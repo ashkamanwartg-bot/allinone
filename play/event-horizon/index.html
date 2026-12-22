@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#05060c" />
+  <meta name="description" content="A cinematic interactive 3D journey through black holes, white holes, galaxies, and nebulae." />
+  <title>Event Horizon: Explore Black Holes in 3D | LearnFun</title>
+<link rel="canonical" href="https://learnfunlive.com/play/event-horizon/">
+  <style>
+    :root {
+      color-scheme: dark;
+      --accent: #70dfff;
+      --accent-rgb: 112,223,255;
+      --hot: #ff9f69;
+      --ink: #f4f7ff;
+      --muted: #a5b2c9;
+      --line: rgba(193,214,255,.16);
+      --glass: rgba(7,11,22,.78);
+    }
+    * { box-sizing: border-box; }
+    html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#02030a; color:var(--ink); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    button, input { font:inherit; }
+    button { -webkit-tap-highlight-color:transparent; }
+    #scene { position:fixed; inset:0; width:100%; height:100%; display:block; outline:none; }
+    .vignette,.grain,.scanlines { position:fixed; inset:0; pointer-events:none; }
+    .vignette { z-index:1; background:radial-gradient(ellipse at 51% 49%,transparent 20%,rgba(0,2,9,.22) 55%,rgba(0,0,0,.86) 125%); }
+    .grain { z-index:2; opacity:.065; mix-blend-mode:screen; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E"); }
+    .scanlines { z-index:2; opacity:.055; background:repeating-linear-gradient(to bottom,transparent 0 4px,rgba(160,190,255,.1) 5px,transparent 6px); }
+    .ui { position:fixed; z-index:3; inset:0; padding:clamp(16px,2.6vw,38px); display:flex; flex-direction:column; justify-content:space-between; pointer-events:none; transition:opacity .5s ease; }
+    .topbar,.brand,.top-actions,.nav,.bottom-bar,.controls,.mode-switch,.readout-row { display:flex; align-items:center; }
+    .topbar { justify-content:space-between; gap:14px; pointer-events:none; }
+    .brand { gap:11px; color:#cbd7eb; text-transform:uppercase; letter-spacing:.18em; font-size:9px; font-weight:800; }
+    .brand-mark { width:29px; height:29px; border:1px solid rgba(var(--accent-rgb),.6); border-radius:50%; display:grid; place-items:center; box-shadow:0 0 20px rgba(var(--accent-rgb),.22),inset 0 0 12px rgba(var(--accent-rgb),.08); }
+    .brand-mark:after { content:""; width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 13px var(--accent); }
+    .top-actions { gap:8px; pointer-events:auto; }
+    .nav { gap:5px; padding:4px; border:1px solid var(--line); border-radius:10px; background:rgba(4,8,18,.52); backdrop-filter:blur(12px); }
+    .nav-btn,.action-btn,.mode-btn,.mini-btn { border:1px solid transparent; color:#c9d5e8; background:transparent; cursor:pointer; transition:all .2s ease; }
+    .nav-btn { padding:9px 12px; border-radius:7px; font-size:9px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .nav-btn:hover,.nav-btn.active { color:#071019; background:var(--accent); box-shadow:0 0 20px rgba(var(--accent-rgb),.24); }
+    .hero { position:absolute; left:clamp(20px,5vw,76px); top:45%; transform:translateY(-50%); width:min(385px,34vw); pointer-events:none; }
+    .eyebrow { color:var(--accent); text-transform:uppercase; letter-spacing:.27em; font-size:9px; font-weight:850; margin:0 0 14px; text-shadow:0 0 18px rgba(var(--accent-rgb),.48); }
+    h1 { margin:0; max-width:500px; font-size:clamp(48px,7vw,94px); line-height:.86; letter-spacing:-.085em; font-weight:650; text-transform:uppercase; text-shadow:0 4px 42px rgba(0,0,0,.7); }
+    h1 span { display:block; color:transparent; -webkit-text-stroke:1px rgba(235,244,255,.76); }
+    .hero-copy { max-width:305px; color:#aebbd1; font-size:11px; line-height:1.8; margin:19px 0 0; letter-spacing:.02em; }
+    .hero-copy strong { color:#f1f6ff; font-weight:650; }
+    .micro-line { width:75px; height:1px; margin:20px 0 13px; background:linear-gradient(90deg,var(--accent),transparent); box-shadow:0 0 12px var(--accent); }
+    .object-tag { display:inline-flex; align-items:center; gap:9px; color:#d9e6f8; text-transform:uppercase; letter-spacing:.15em; font-size:8px; font-weight:800; }
+    .object-tag:before { content:""; width:5px; height:5px; border-radius:50%; background:var(--hot); box-shadow:0 0 10px var(--hot); }
+    .side-panel { position:absolute; right:clamp(16px,2.6vw,38px); top:50%; transform:translateY(-48%); width:min(310px,27vw); max-height:min(72vh,700px); overflow:auto; padding:15px; pointer-events:auto; scrollbar-width:thin; scrollbar-color:rgba(var(--accent-rgb),.4) transparent; }
+    .panel { background:linear-gradient(145deg,rgba(11,17,32,.84),rgba(5,8,17,.73)); border:1px solid var(--line); border-radius:14px; box-shadow:0 18px 65px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.04); backdrop-filter:blur(18px); }
+    .panel-label { margin:0 0 10px 3px; color:#8595b0; font-size:8px; font-weight:850; letter-spacing:.2em; text-transform:uppercase; }
+    .mode-switch { gap:5px; padding:4px; background:rgba(0,0,0,.3); border:1px solid rgba(255,255,255,.065); border-radius:9px; }
+    .mode-btn { flex:1; padding:10px 6px; border-radius:6px; color:#8998b1; font-size:8px; font-weight:850; letter-spacing:.12em; }
+    .mode-btn.active { color:#06111a; background:var(--accent); box-shadow:0 0 17px rgba(var(--accent-rgb),.25); }
+    .object-summary { margin:12px 1px 13px; padding:11px; border-radius:9px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.055); }
+    .object-summary .name { font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .object-summary .mass { margin-top:5px; color:#edf5ff; font-size:20px; font-weight:600; letter-spacing:-.04em; }
+    .object-summary .mass small { color:#9cabc2; font-size:9px; font-weight:500; letter-spacing:.02em; }
+    .object-summary .distance { margin-top:4px; color:#91a1ba; font-size:9px; }
+    .divider { height:1px; background:rgba(210,225,255,.09); margin:14px 0; }
+    .slider-block { margin:12px 2px 14px; }
+    .slider-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+    .slider-head label { color:#b9c6da; font-size:9px; font-weight:750; letter-spacing:.07em; text-transform:uppercase; }
+    .slider-value { color:var(--accent); font:700 9px/1 ui-monospace,SFMono-Regular,Menlo,monospace; }
+    input[type=range] { width:100%; height:4px; display:block; border-radius:99px; appearance:none; -webkit-appearance:none; background:linear-gradient(90deg,var(--accent) 0 var(--fill,50%),rgba(255,255,255,.16) var(--fill,50%) 100%); outline:none; cursor:pointer; }
+    input[type=range]::-webkit-slider-thumb { appearance:none; width:14px; height:14px; border-radius:50%; background:#f4fbff; border:2px solid var(--accent); box-shadow:0 0 13px rgba(var(--accent-rgb),.55); }
+    input[type=range]::-moz-range-thumb { width:11px; height:11px; border-radius:50%; background:#f4fbff; border:2px solid var(--accent); box-shadow:0 0 13px rgba(var(--accent-rgb),.55); }
+    .range-ends { display:flex; justify-content:space-between; color:#6e7e99; font:8px/1.4 ui-monospace,monospace; margin-top:7px; }
+    .tiny-note { margin:7px 2px 0; color:#7888a3; font-size:8px; line-height:1.55; }
+    .toggle-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:5px; }
+    .toggle { display:flex; align-items:center; gap:7px; padding:9px 8px; border:1px solid rgba(255,255,255,.075); background:rgba(255,255,255,.025); border-radius:8px; color:#aab8cd; font-size:8px; letter-spacing:.06em; cursor:pointer; }
+    .toggle input { accent-color:var(--accent); width:12px; height:12px; margin:0; }
+    .bottom-bar { justify-content:space-between; gap:15px; align-items:flex-end; }
+    .coordinates { color:#7585a0; font:8px/1.8 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.07em; text-transform:uppercase; }
+    .coordinates b { color:#d0dbee; font-weight:500; }
+    .bottom-center { display:flex; flex-direction:column; align-items:center; gap:5px; color:#71809a; text-transform:uppercase; letter-spacing:.18em; font-size:8px; }
+    .bottom-center strong { color:#d5e2f4; font-size:9px; }
+    .bottom-center:before { content:""; height:23px; width:1px; background:linear-gradient(transparent,var(--accent)); opacity:.7; margin-bottom:3px; }
+    .controls { gap:7px; pointer-events:auto; }
+    .action-btn { min-height:39px; padding:0 12px; display:inline-flex; gap:8px; justify-content:center; align-items:center; border:1px solid var(--line); border-radius:9px; background:rgba(7,12,24,.72); color:#d5e1f3; backdrop-filter:blur(12px); font-size:8px; font-weight:850; letter-spacing:.12em; text-transform:uppercase; }
+    .action-btn:hover { border-color:rgba(var(--accent-rgb),.62); color:white; box-shadow:0 0 22px rgba(var(--accent-rgb),.13); transform:translateY(-1px); }
+    .action-btn svg { width:13px; height:13px; fill:currentColor; }
+    .hint { position:absolute; right:0; bottom:50px; max-width:220px; text-align:right; color:rgba(161,177,203,.62); font-size:7px; line-height:1.5; pointer-events:none; }
+    .corner { position:fixed; z-index:3; width:20px; height:20px; pointer-events:none; opacity:.5; }
+    .corner:before,.corner:after { content:""; position:absolute; background:rgba(var(--accent-rgb),.75); }
+    .corner:before { width:20px; height:1px; } .corner:after { width:1px; height:20px; }
+    .tl { top:13px; left:13px; } .tr { top:13px; right:13px; transform:rotate(90deg); } .bl { bottom:13px; left:13px; transform:rotate(-90deg); } .br { bottom:13px; right:13px; transform:rotate(180deg); }
+    .loading { position:fixed; inset:0; z-index:20; display:grid; place-items:center; background:#03040a; transition:opacity .8s ease,visibility .8s ease; }
+    .loading.hidden { opacity:0; visibility:hidden; }
+    .loader-inner { text-align:center; color:#aebbd0; text-transform:uppercase; letter-spacing:.23em; font-size:9px; }
+    .loader-ring { width:48px; height:48px; border:1px solid rgba(var(--accent-rgb),.15); border-top-color:var(--accent); border-radius:50%; margin:0 auto 17px; animation:spin 1.1s linear infinite; box-shadow:0 0 24px rgba(var(--accent-rgb),.12); }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .hide-ui .ui,.hide-ui .corner { opacity:0; } .hide-ui { cursor:none; }
+
+    /* Full information page */
+    #infoPage { position:fixed; inset:0; z-index:8; display:none; overflow:auto; background:radial-gradient(ellipse at 75% 0%,rgba(67,100,165,.13),transparent 42%),linear-gradient(145deg,#070b16,#03050c 70%); padding:clamp(18px,4vw,58px); }
+    #infoPage.open { display:block; animation:pageIn .35s ease both; }
+    @keyframes pageIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+    .info-shell { width:min(1180px,100%); margin:0 auto; }
+    .info-top { display:flex; justify-content:space-between; align-items:center; gap:14px; margin-bottom:42px; }
+    .info-kicker { color:var(--accent); font-size:9px; font-weight:850; letter-spacing:.25em; text-transform:uppercase; }
+    .info-title { margin:9px 0 0; font-size:clamp(35px,6vw,68px); line-height:.95; letter-spacing:-.07em; font-weight:650; }
+    .info-intro { max-width:690px; color:#aab8ce; font-size:13px; line-height:1.8; margin:17px 0 34px; }
+    .info-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:17px; align-items:stretch; }
+    .data-card { padding:clamp(17px,2.5vw,25px); border:1px solid var(--line); border-radius:15px; background:linear-gradient(145deg,rgba(15,22,39,.88),rgba(6,9,18,.78)); box-shadow:0 16px 55px rgba(0,0,0,.2); }
+    .data-card.ton { --card-accent:#70dfff; } .data-card.phoenix { --card-accent:#c49bff; }
+    .data-card-head { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; border-bottom:1px solid rgba(255,255,255,.09); padding-bottom:16px; margin-bottom:12px; }
+    .data-card h3 { margin:0; color:var(--card-accent); text-transform:uppercase; letter-spacing:.1em; font-size:16px; }
+    .data-card-head p { margin:6px 0 0; color:#8797b1; font-size:9px; line-height:1.5; }
+    .card-index { color:#63728a; font:9px/1.5 ui-monospace,monospace; letter-spacing:.12em; }
+    .metric-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+    .metric { padding:12px; border-radius:9px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.045); min-height:74px; }
+    .metric .label { color:#8292ad; font-size:8px; font-weight:850; letter-spacing:.13em; text-transform:uppercase; }
+    .metric .value { margin-top:7px; color:#f1f6ff; font-size:17px; font-weight:650; letter-spacing:-.04em; line-height:1.15; }
+    .metric .sub { margin-top:5px; color:#91a0b7; font-size:8px; line-height:1.45; }
+    .caution { margin-top:12px; padding:11px 12px; border-left:2px solid var(--card-accent); border-radius:0 8px 8px 0; background:rgba(255,255,255,.035); color:#b2bfd3; font-size:9px; line-height:1.7; }
+    .info-section { margin-top:27px; padding:22px; border:1px solid var(--line); border-radius:14px; background:rgba(8,13,25,.7); }
+    .info-section h4 { margin:0 0 10px; color:#eaf2ff; font-size:13px; letter-spacing:.04em; }
+    .info-section p { margin:8px 0; color:#a6b4ca; font-size:10px; line-height:1.8; }
+    .info-section a { color:var(--accent); text-decoration:none; border-bottom:1px solid rgba(var(--accent-rgb),.35); }
+    .info-section a:hover { color:white; }
+    .source-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 20px; margin-top:12px; }
+    .source-list a { display:block; color:#a9c9e8; font-size:9px; line-height:1.6; padding:6px 0; }
+    .info-footer { margin:22px 0 5px; color:#73829a; font-size:8px; line-height:1.7; }
+    .toast { position:fixed; z-index:30; left:50%; bottom:26px; transform:translate(-50%,18px); opacity:0; pointer-events:none; max-width:min(90vw,560px); padding:11px 15px; border:1px solid var(--line); border-radius:9px; background:rgba(6,11,22,.95); color:#d9e7fa; box-shadow:0 10px 35px rgba(0,0,0,.4); font-size:10px; line-height:1.5; text-align:center; transition:.25s ease; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .hide-ui .loading { pointer-events:none; }
+    @media(max-width:850px) {
+      .hero { top:34%; width:min(330px,45vw); }
+      .side-panel { width:min(280px,34vw); }
+      .hero-copy { max-width:250px; font-size:10px; }
+      .hint { max-width:170px; }
+    }
+    @media(max-width:650px) {
+      .ui { padding:14px; }
+      .brand { font-size:7px; letter-spacing:.1em; gap:8px; }
+      .brand-mark { width:24px; height:24px; }
+      .nav { gap:2px; padding:3px; }
+      .nav-btn { padding:8px 8px; font-size:7px; }
+      .hero { top:20%; left:18px; transform:none; width:72vw; }
+      .eyebrow { font-size:7px; margin-bottom:10px; }
+      h1 { font-size:clamp(42px,13vw,68px); }
+      .hero-copy { font-size:9px; line-height:1.6; max-width:240px; margin-top:11px; }
+      .micro-line { margin:11px 0 8px; }
+      .object-tag { font-size:7px; }
+      .side-panel { top:auto; bottom:67px; right:14px; width:min(250px,54vw); max-height:43vh; transform:none; padding:11px; }
+      .panel-label { font-size:7px; }
+      .mode-btn { padding:8px 4px; font-size:7px; }
+      .object-summary { padding:8px; margin:8px 0; }
+      .object-summary .mass { font-size:16px; }
+      .slider-block { margin:9px 1px 11px; }
+      .slider-head label { font-size:8px; }
+      .toggle-grid { gap:5px; }
+      .toggle { padding:7px 6px; font-size:7px; }
+      .bottom-bar { align-items:flex-end; }
+      .bottom-center { display:none; }
+      .coordinates { font-size:7px; max-width:116px; }
+      .controls { gap:4px; }
+      .action-btn { min-height:35px; padding:0 9px; font-size:7px; }
+      .action-btn .btn-text { display:none; }
+      .hint { bottom:44px; max-width:140px; font-size:6px; }
+      .info-grid { grid-template-columns:1fr; }
+      .info-top { margin-bottom:27px; }
+      .info-intro { font-size:11px; }
+      .source-list { grid-template-columns:1fr; }
+      .metric .value { font-size:15px; }
+    }
+    @media(max-width:390px) {
+      .brand > span:last-child { max-width:100px; line-height:1.4; }
+      .nav-btn { padding:7px 6px; letter-spacing:.05em; }
+      .hero { top:17%; }
+      .side-panel { width:58vw; }
+      .coordinates { max-width:88px; }
+    }
+
+    .object-select { width:100%; padding:11px 12px; border:1px solid rgba(var(--accent-rgb),.34); border-radius:8px; color:#edf5ff; background:rgba(0,0,0,.35); font-size:10px; font-weight:800; letter-spacing:.07em; outline:none; cursor:pointer; }
+    .object-select:focus { border-color:var(--accent); box-shadow:0 0 0 2px rgba(var(--accent-rgb),.13); }
+    .object-select option,.object-select optgroup { color:#eaf2ff; background:#091020; }
+    .audio-control { display:flex; align-items:center; gap:7px; pointer-events:auto; }
+    .music-btn { min-height:39px; padding:0 11px; border:1px solid var(--line); border-radius:9px; color:#dce9fa; background:rgba(7,12,24,.76); backdrop-filter:blur(12px); cursor:pointer; font-size:8px; font-weight:850; letter-spacing:.1em; text-transform:uppercase; white-space:nowrap; }
+    .music-btn:hover,.music-btn.playing { border-color:rgba(var(--accent-rgb),.65); color:var(--accent); box-shadow:0 0 20px rgba(var(--accent-rgb),.12); }
+    .music-volume { display:flex; align-items:center; gap:6px; padding:0 8px; height:39px; border:1px solid var(--line); border-radius:9px; background:rgba(7,12,24,.68); color:#8292ad; font:8px ui-monospace,monospace; }
+    .music-volume input { width:62px; }
+    .data-card.sgr { --card-accent:#ffbf83; } .data-card.white { --card-accent:#e9f4ff; }
+    .data-card.orion { --card-accent:#ee9dff; } .data-card.tadpole { --card-accent:#79caff; } .data-card.tarantula { --card-accent:#ff9b75; }
+    .data-card.wide { grid-column:1/-1; }
+    .source-credit { margin-top:10px; color:#7586a0; font-size:8px; line-height:1.6; }
+    .score-note { color:#8f9db4; font-size:9px; line-height:1.6; }
+    @media(max-width:650px) { .music-volume { display:none; } .music-btn { min-height:35px; padding:0 8px; font-size:7px; } .data-card.wide { grid-column:auto; } }
+
+  </style>
+<style>.hint{display:none}</style></head>
+<body>
+  <canvas id="scene" aria-label="Interactive animated 3D black hole simulation"></canvas>
+  <div class="vignette"></div><div class="grain"></div><div class="scanlines"></div>
+
+  <main class="ui" id="mainUI">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark"></span><span>Event Horizon <span style="opacity:.38">/</span> Deep Space Observatory</span></div>
+      <div class="top-actions">
+        <nav class="nav" aria-label="Main navigation">
+          <button class="nav-btn active" id="sceneTab">3D Scene</button>
+          <button class="nav-btn" id="infoTab">Information</button>
+        </nav>
+        <div class="audio-control" aria-label="Original space soundtrack">
+          <button class="music-btn" id="musicBtn" aria-pressed="false">♫ <span id="musicText">Play score</span></button>
+          <label class="music-volume" title="Music volume">VOL <input id="musicVolume" type="range" min="0" max="0.55" step="0.01" value="0.22" aria-label="Music volume"></label>
+        </div>
+        <button class="action-btn" id="shareBtn" title="Share this page"><svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7a3.3 3.3 0 0 0 0-1.39l7.05-4.11A3 3 0 1 0 15 5c0 .23.03.46.08.67L8.03 9.78a3 3 0 1 0 0 4.44l7.12 4.16c-.05.2-.07.4-.07.62a2.92 2.92 0 1 0 2.92-2.92Z"/></svg><span class="btn-text">Share</span></button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">A journey beyond the point of no return</p>
+      <h1 id="heroTitle">TON <span>618</span></h1>
+      <p class="hero-copy" id="heroCopy">A hyperluminous quasar powered by an ultramassive black hole. Its brilliant accretion flow outshines the host galaxy.</p>
+      <div class="micro-line"></div>
+      <div class="object-tag" id="objectTag">Quasar · Black hole</div>
+    </section>
+
+    <aside class="side-panel panel" aria-label="Black hole controls">
+      <p class="panel-label">Select cosmic object</p>
+      <div class="mode-switch">
+        <select id="objectPicker" class="object-select" aria-label="Choose a deep-space object">
+          <optgroup label="Black holes">
+            <option value="ton" selected>TON 618 — ultramassive black hole</option>
+            <option value="phoenix">Phoenix A* — black-hole candidate</option>
+            <option value="sgrA">Sagittarius A* — Milky Way centre</option>
+            <option value="whitehole">White hole — theoretical concept</option>
+          </optgroup>
+          <optgroup label="Nebulae">
+            <option value="tarantula">Tarantula Nebula — 30 Doradus</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="object-summary">
+        <div class="name" id="summaryName">TON 618</div>
+        <div class="mass" id="summaryMass">40.7 <small>billion solar masses*</small></div>
+        <div class="distance" id="summaryDistance">About 10.8 billion light-years of lookback time</div>
+      </div>
+      <div class="divider"></div>
+      <p class="panel-label">Live model controls</p>
+      <div class="slider-block">
+        <div class="slider-head"><label for="sizeSlider">Black-hole size</label><output class="slider-value" id="sizeValue">1.00×</output></div>
+        <input id="sizeSlider" type="range" min="0.50" max="1.60" step="0.01" value="1" />
+        <div class="range-ends"><span>0.5×</span><span>1.6×</span></div>
+        <p class="tiny-note">Changes the 3D model scale. The scientific measurements stay unchanged.</p>
+      </div>
+      <div class="slider-block">
+        <div class="slider-head"><label for="speedSlider">Accretion speed</label><output class="slider-value" id="speedValue">1.00×</output></div>
+        <input id="speedSlider" type="range" min="0" max="2.5" step="0.05" value="1" />
+        <div class="range-ends"><span>Stopped</span><span>2.5×</span></div>
+      </div>
+      <div class="slider-block">
+        <div class="slider-head"><label for="tiltSlider">Disk inclination</label><output class="slider-value" id="tiltValue">18°</output></div>
+        <input id="tiltSlider" type="range" min="0" max="65" step="1" value="18" />
+        <div class="range-ends"><span>Face-on</span><span>Edge-on</span></div>
+      </div>
+      <div class="slider-block">
+        <div class="slider-head"><label for="glowSlider">Plasma intensity</label><output class="slider-value" id="glowValue">1.00×</output></div>
+        <input id="glowSlider" type="range" min="0.35" max="2.1" step="0.05" value="1" />
+        <div class="range-ends"><span>Low</span><span>High</span></div>
+      </div>
+      <div class="toggle-grid">
+        <label class="toggle"><input id="jetsToggle" type="checkbox" checked /> Polar jets</label>
+        <label class="toggle"><input id="lensToggle" type="checkbox" checked /> Lens rings</label>
+        <label class="toggle"><input id="orbitToggle" type="checkbox" checked /> Auto orbit</label>
+        <label class="toggle"><input id="starsToggle" type="checkbox" checked /> Starfield</label>
+      </div>
+      <p class="tiny-note">Drag to orbit · Scroll to zoom · Use the catalogue or keys 1–5. Glow, jets and lensing are an artist's view, not a photograph. The nebula scene uses a real telescope picture.</p>
+    </aside>
+
+    <footer class="bottom-bar">
+      <div class="coordinates">LIVE 3D OBSERVATORY<br /><b id="coordinates">RA 12h 28m · DEC +31° 28′</b></div>
+      <div class="bottom-center"><strong>Drag to orbit</strong><span>Scroll to zoom · Keys 1–5 switch object</span></div>
+      <div class="controls">
+        <button class="action-btn" id="pauseBtn" aria-label="Pause animation"><svg id="pauseIcon" viewBox="0 0 24 24"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg><span class="btn-text" id="pauseText">Pause</span></button>
+        <button class="action-btn" id="resetBtn"><svg viewBox="0 0 24 24"><path d="M12 5V1L6 7l6 6V8a7 7 0 1 1-6.32 4H3.52A9 9 0 1 0 12 5z"/></svg><span class="btn-text">Reset view</span></button>
+        <button class="action-btn" id="cinemaBtn" title="Hide interface"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM2 3v4h2V5h2V3zm16 0v2h2v2h2V3zM2 17v4h4v-2H4v-2zm18 0v2h-2v2h4v-4z"/></svg><span class="btn-text">Cinema</span></button>
+      </div>
+      <div class="hint">Scientific values are estimates; the 3D glow, jets and lensing are an artistic visualization, not a telescope photograph.</div>
+    </footer>
+  </main>
+
+  <section id="infoPage" aria-hidden="true">
+    <div class="info-shell">
+      <div class="info-top">
+        <div><div class="info-kicker">Deep Space Observatory · Data archive</div><h2 class="info-title">THE OBJECTS<br />BEHIND THE IMAGE</h2></div>
+        <button class="action-btn" id="backToScene"><span>←</span> Back to 3D scene</button>
+      </div>
+      <p class="info-intro">Travel through seven cosmic scenes: three observed black holes or black-hole candidates, a theoretical white hole, two nearby and distant nebulae, and a galaxy shaped by a cosmic collision. Measurements, derived values, and unknown properties are labelled separately. The pictures are telescope observations where available; the interactive 3D depth and motion are visual reconstructions.</p>
+
+      <div class="info-grid">
+        <article class="data-card ton">
+          <div class="data-card-head"><div><h3>TON 618</h3><p>Hyperluminous quasar · Canes Venatici direction</p></div><div class="card-index">DATA 01 / 02</div></div>
+          <div class="metric-grid">
+            <div class="metric"><div class="label">Mass estimate</div><div class="value">~40.7 billion M☉</div><div class="sub">An often-used later estimate. Older estimate: ~66 billion M☉.</div></div>
+            <div class="metric"><div class="label">Event-horizon diameter</div><div class="value">~1,607 AU</div><div class="sub">~240 billion km / ~0.025 light-years, calculated for 40.7B M☉.</div></div>
+            <div class="metric"><div class="label">Distance / lookback</div><div class="value">~10.8 billion years</div><div class="sub">Light-travel time. Present-day comoving distance is about 18.2 billion light-years.</div></div>
+            <div class="metric"><div class="label">Redshift</div><div class="value">z = 2.219</div><div class="sub">We observe the quasar as it was when the universe was roughly 3 billion years old.</div></div>
+            <div class="metric"><div class="label">Brightness</div><div class="value">~140 trillion Suns</div><div class="sub">Frequently quoted quasar luminosity estimate.</div></div>
+            <div class="metric"><div class="label">Discovery history</div><div class="value">1957 / 1970</div><div class="sub">Catalogued in a sky survey in 1957; identified as a quasar in 1970.</div></div>
+          </div>
+          <div class="caution"><strong>How certain is the mass?</strong> It is inferred from quasar emission lines and the motion of gas, not measured by tracking stars orbiting the black hole. The 40.7B and 66B values are different estimates. The diameter shown is calculated using the non-spinning Schwarzschild formula.</div>
+        </article>
+
+        <article class="data-card phoenix">
+          <div class="data-card-head"><div><h3>PHOENIX A*</h3><p>Central black-hole candidate · Phoenix Cluster</p></div><div class="card-index">DATA 02 / 02</div></div>
+          <div class="metric-grid">
+            <div class="metric"><div class="label">Mass estimate</div><div class="value">Up to ~100 billion M☉</div><div class="sub">An extreme model-based estimate; not a direct measurement.</div></div>
+            <div class="metric"><div class="label">Event-horizon diameter</div><div class="value">~3,948 AU</div><div class="sub">~591 billion km / ~0.062 light-years, if the 100B M☉ estimate is used.</div></div>
+            <div class="metric"><div class="label">Host-cluster distance</div><div class="value">~5.7–5.8 billion ly</div><div class="sub">Distance to the Phoenix Cluster, not a direct measurement of the black-hole edge.</div></div>
+            <div class="metric"><div class="label">Redshift</div><div class="value">z ≈ 0.596–0.597</div><div class="sub">The value reported for the Phoenix Cluster.</div></div>
+            <div class="metric"><div class="label">Location</div><div class="value">Phoenix</div><div class="sub">At the centre of the galaxy cluster SPT-CLJ2344-4243.</div></div>
+            <div class="metric"><div class="label">Observed epoch</div><div class="value">~5.7B years ago</div><div class="sub">Approximate lookback epoch for the host cluster; not the black hole's age.</div></div>
+          </div>
+          <div class="caution"><strong>Important uncertainty:</strong> the ~10¹¹-solar-mass value comes from an extreme galaxy-core growth model discussed in a 2016 study. It is a candidate estimate, not a confirmed weighing. Its true mass could be substantially lower.</div>
+        </article>
+      </div>
+
+
+        <article class="data-card sgr">
+          <div class="data-card-head"><div><h3>SAGITTARIUS A*</h3><p>Supermassive black hole · Centre of the Milky Way</p></div><div class="card-index">DATA 03 / 07</div></div>
+          <div class="metric-grid">
+            <div class="metric"><div class="label">Mass</div><div class="value">~4.3 million M☉</div><div class="sub">Inferred from the orbits of stars near the Galactic Centre.</div></div>
+            <div class="metric"><div class="label">Distance</div><div class="value">~26,000 ly</div><div class="sub">About 8 kiloparsecs from Earth.</div></div>
+            <div class="metric"><div class="label">Event-horizon diameter</div><div class="value">~25.4 million km</div><div class="sub">About 0.17 AU, calculated with the non-spinning Schwarzschild formula.</div></div>
+            <div class="metric"><div class="label">Host galaxy</div><div class="value">Milky Way</div><div class="sub">Located in the direction of Sagittarius, at our Galaxy's centre.</div></div>
+            <div class="metric"><div class="label">Age</div><div class="value">Not known</div><div class="sub">Its exact formation time is not established.</div></div>
+            <div class="metric"><div class="label">EHT ring diameter</div><div class="value">~52 μas</div><div class="sub">Angular diameter of the observed emission ring, not the event horizon itself.</div></div>
+          </div>
+          <div class="caution"><strong>What we know:</strong> stellar orbits provide the mass estimate, while the Event Horizon Telescope imaged the glowing material and shadow-scale structure around Sgr A*. The radio ring is larger than the event horizon.</div>
+        </article>
+
+        <article class="data-card white">
+          <div class="data-card-head"><div><h3>WHITE HOLE</h3><p>Theoretical solution · No confirmed astronomical detection</p></div><div class="card-index">DATA 04 / 07</div></div>
+          <div class="metric-grid">
+            <div class="metric"><div class="label">Status</div><div class="value">Hypothetical</div><div class="sub">A mathematically discussed possibility in general relativity.</div></div>
+            <div class="metric"><div class="label">Mass</div><div class="value">Not measured</div><div class="sub">No known white-hole object has a measured mass.</div></div>
+            <div class="metric"><div class="label">Distance</div><div class="value">No known location</div><div class="sub">No confirmed white hole has been identified in the sky.</div></div>
+            <div class="metric"><div class="label">Diameter</div><div class="value">Not measurable</div><div class="sub">There is no observed white-hole boundary to measure.</div></div>
+            <div class="metric"><div class="label">Age</div><div class="value">Not applicable</div><div class="sub">No confirmed object or formation history is known.</div></div>
+            <div class="metric"><div class="label">Evidence</div><div class="value">None confirmed</div><div class="sub">The concept has not been observed.</div></div>
+          </div>
+          <div class="caution"><strong>Important:</strong> this bright, outward-flowing scene is an educational artistic interpretation of a time-reversed black-hole idea. It is not a photograph, a discovered object, or proof that white holes exist. NASA notes that there is no observational evidence for them.</div>
+        </article>
+
+        <article class="data-card orion">
+          <div class="data-card-head"><div><h3>ORION NEBULA · M42</h3><p>Emission nebula · Nearby stellar nursery</p></div><div class="card-index">DATA 05 / 07</div></div>
+          <div class="metric-grid">
+            <div class="metric"><div class="label">Distance</div><div class="value">~1,500 ly</div><div class="sub">One of the closest large star-forming regions to Earth.</div></div>
+            <div class="metric"><div class="label">Hubble panorama scale</div><div class="value">~13 ly across</div><div class="sub">Approximate span of the wide Hubble view, not a boundary of the whole cloud.</div></div>
+            <div class="metric"><div class="label">Stars in Hubble view</div><div class="value">3,000+</div><div class="sub">Stars appear in the high-resolution Hubble panorama.</div></div>
+            <div class="metric"><div class="label">Young-star ages</div><div class="value">~2 million years</div><div class="sub">Some stars in the region formed around this time; stars have a range of ages.</div></div>
+            <div class="metric"><div class="label">Main ingredients</div><div class="value">Gas + dust</div><div class="sub">Hydrogen, oxygen, dust grains, and young stars.</div></div>
+            <div class="metric"><div class="label">Object mass</div><div class="value">No single value</div><div class="sub">A cloud's mass depends on which gas and dust boundaries are included.</div></div>
+          </div>
+          <div class="caution"><strong>How it shines:</strong> ultraviolet light from hot young stars energizes nearby gas. The telescope colours are assigned to different wavelength filters; they are not a simple naked-eye colour photograph.</div>
+        </article>
+
+        <article class="data-card tadpole">
+          <div class="data-card-head"><div><h3>TADPOLE GALAXY · UGC 10214</h3><p>Disturbed spiral galaxy · Arp 188 · Draco</p></div><div class="card-index">DATA 06 / 07</div></div>
+          <div class="metric-grid">
+            <div class="metric"><div class="label">Distance</div><div class="value">~420 million ly</div><div class="sub">Located in the direction of the constellation Draco.</div></div>
+            <div class="metric"><div class="label">Tidal tail length</div><div class="value">~280,000 ly</div><div class="sub">A long streamer of stars and gas pulled out during a galaxy encounter.</div></div>
+            <div class="metric"><div class="label">Image field span</div><div class="value">~390,000 ly</div><div class="sub">Approximate scale across the NASA image field.</div></div>
+            <div class="metric"><div class="label">Galaxy type</div><div class="value">Spiral, disturbed</div><div class="sub">Also catalogued as Arp 188 and UGC 10214.</div></div>
+            <div class="metric"><div class="label">What caused the tail?</div><div class="value">Gravity</div><div class="sub">A smaller galaxy passed nearby and tidal forces stretched stars and gas outward.</div></div>
+            <div class="metric"><div class="label">Age</div><div class="value">Not a single age</div><div class="sub">The galaxy contains stars of many ages; the exact encounter time is uncertain.</div></div>
+          </div>
+          <div class="caution"><strong>Look closely:</strong> the blue clumps in the tail include young star clusters.</div>
+        </article>
+
+        <article class="data-card tarantula">
+          <div class="data-card-head"><div><h3>TARANTULA NEBULA · 30 DORADUS</h3><p>Powerful star-forming region · Large Magellanic Cloud</p></div><div class="card-index">DATA 07 / 07</div></div>
+          <div class="metric-grid">
+            <div class="metric"><div class="label">Distance</div><div class="value">~160,000 ly</div><div class="sub">In the Large Magellanic Cloud, a satellite galaxy of the Milky Way.</div></div>
+            <div class="metric"><div class="label">Central cluster R136</div><div class="value">A few million years</div><div class="sub">The young central star cluster is only a few million years old.</div></div>
+            <div class="metric"><div class="label">Hubble image span</div><div class="value">~100 ly</div><div class="sub">Approximate field shown in a NASA/Hubble view of the region.</div></div>
+            <div class="metric"><div class="label">Object type</div><div class="value">H II region</div><div class="sub">A vast cloud of ionized hydrogen with active star formation.</div></div>
+            <div class="metric"><div class="label">Young stars</div><div class="value">Thousands</div><div class="sub">R136 contains many thousands of young stars, including extremely massive stars.</div></div>
+            <div class="metric"><div class="label">Mass</div><div class="value">Region-dependent</div><div class="sub">The nebula is an extended gas complex, not one compact object with one mass.</div></div>
+          </div>
+          <div class="caution"><strong>Recent research:</strong> a 2026 Chandra highlight describes energy leaving the region's centre through gas leakage, mixing of hot and cold gas, and heat conduction. The nebula is a dynamic star-forming environment, not a static cloud.</div>
+        </article>
+
+      <section class="info-section">
+        <h4>What does “diameter” mean here?</h4>
+        <p>The event horizon is the boundary beyond which light cannot escape. For a non-spinning black hole, its calculated diameter is <strong>4GM / c²</strong>. This page uses that Schwarzschild estimate: about 1,607 AU for TON 618 at 40.7 billion solar masses, and about 3,948 AU for Phoenix A* if the 100-billion-solar-mass model estimate is assumed. These are derived values, not directly photographed boundaries. A spinning black hole would have a different horizon geometry.</p>
+        <h4 style="margin-top:20px">How old are they?</h4>
+        <p>A precise formation age for either black hole is not known. Distance and lookback time tell us how long the light has travelled, not how long the black hole itself has existed. For TON 618, its redshift means we see it at an epoch when the universe was only about 3 billion years old. The Phoenix Cluster is seen roughly 5.7 billion years in the past. Those are cosmic viewing times, not confirmed black-hole birthdays.</p>
+        <h4 style="margin-top:20px">Reading the simulation</h4>
+        <p>The black central sphere represents the event horizon; the bright rotating structure is an accretion disk; the narrow beams are polar jets; and the thin luminous rings suggest gravitational lensing and photon-orbit effects. The simulation is not a full general-relativistic ray-tracing calculation. The size slider changes the displayed model only and does not alter the science data.</p>
+      </section>
+
+      <section class="info-section">
+        <h4>Sources and further reading</h4>
+        <p>Measurements and estimates were checked against NASA / Chandra material and published research. Phoenix A*'s very large mass remains model-dependent; TON 618's mass depends on the quasar mass-estimation method.</p>
+        <div class="source-list">
+          <a href="https://science.nasa.gov/asset/hubble/phoenix-cluster/" target="_blank" rel="noopener">NASA — Phoenix Cluster distance and image data ↗</a>
+          <a href="https://www.chandra.si.edu/photo/2019/phoenix/" target="_blank" rel="noopener">Chandra — Phoenix Cluster multi-wavelength observations ↗</a>
+          <a href="https://doi.org/10.1051/0004-6361/201526873" target="_blank" rel="noopener">Brockamp et al. (2016) — Unveiling Gargantua; Phoenix central-BH model ↗</a>
+          <a href="https://doi.org/10.1093/mnras/stae2732" target="_blank" rel="noopener">MNRAS study discussing TON 618's 4.07 × 10¹⁰ M☉ estimate ↗</a>
+          <a href="https://www.guinnessworldrecords.com/world-records/76251-heaviest-black-hole" target="_blank" rel="noopener">Guinness World Records — older 66-billion-solar-mass TON 618 estimate ↗</a>
+<a href="https://www.nasa.gov/universe/nasa-animation-sizes-up-the-universes-biggest-black-holes/" target="_blank" rel="noopener">NASA — Sagittarius A*: mass and distance ↗</a>
+          <a href="https://doi.org/10.3847/2041-8213/ac6674" target="_blank" rel="noopener">Event Horizon Telescope Collaboration — Sgr A* image and ring measurements ↗</a>
+          <a href="https://science.nasa.gov/asset/hubble/hubbles-sharpest-view-of-the-orion-nebula/" target="_blank" rel="noopener">NASA / Hubble — Orion Nebula panorama ↗</a>
+          <a href="https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-42/" target="_blank" rel="noopener">NASA — Messier 42 overview and distance ↗</a>
+          <a href="https://science.nasa.gov/missions/hubble/tadpoles-tidal-tail/" target="_blank" rel="noopener">NASA / Hubble — Tadpole Galaxy and its tidal tail ↗</a>
+          <a href="https://science.nasa.gov/asset/hubble/hubble-images-30-doradus-the-effects-of-massive-stars-in-r136/" target="_blank" rel="noopener">NASA / Hubble — Tarantula Nebula and R136 ↗</a>
+          <a href="https://www.chandra.si.edu/graphics/resources/ppt/ss_highlights/2026/Aug-26.pdf" target="_blank" rel="noopener">NASA Chandra — August 2026 Tarantula Nebula research highlight ↗</a>
+          <a href="https://imagine.gsfc.nasa.gov/ask_astro/black_holes.html" target="_blank" rel="noopener">NASA — White holes: theoretical discussion and no observational evidence ↗</a>
+          <a href="https://sciquest.org/ton-618-size-how-heavy-is-ton-618-black-hole/" target="_blank" rel="noopener">TON 618 — comparison of mass estimates and calculated horizon size ↗</a>
+        </div>
+      </section>
+      <p class="info-footer">M☉ = one solar mass · AU = astronomical unit (average Earth–Sun distance) · ly = light-year · μas = microarcsecond. Values are rounded; image-field sizes are not always the full physical size of an object. The Tarantula Nebula picture is loaded from NASA.</p>
+    </div>
+  </section>
+
+  <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+  <div class="loading" id="loading"><div class="loader-inner"><div class="loader-ring"></div>Loading the deep-space observatory</div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+    const $ = (selector) => document.querySelector(selector);
+    const canvas = $('#scene');
+    const loading = $('#loading');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x02030a);
+    scene.fog = new THREE.FogExp2(0x02030a, 0.0068);
+
+    const camera = new THREE.PerspectiveCamera(43, innerWidth / innerHeight, 0.1, 420);
+    camera.position.set(.15, 6.4, 14.4);
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:false, powerPreference:'high-performance' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.28;
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 1.28, .82, .08);
+    composer.addPass(bloom);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = .045;
+    controls.enablePan = false;
+    controls.minDistance = 6.5;
+    controls.maxDistance = 70;
+    controls.maxPolarAngle = Math.PI * .86;
+    controls.minPolarAngle = Math.PI * .14;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = .26;
+    controls.target.set(0,0,0);
+
+    const clock = new THREE.Clock();
+    const world = new THREE.Group(); scene.add(world);
+    const modelRoot = new THREE.Group(); world.add(modelRoot);
+
+    // A wide GPU starfield. Twinkle is calculated in the vertex shader.
+    function makeStarfield(count = 7800) {
+      const positions = new Float32Array(count*3), sizes = new Float32Array(count), phases = new Float32Array(count), hues = new Float32Array(count);
+      for (let i=0;i<count;i++) {
+        const r=34+Math.random()*145, theta=Math.random()*Math.PI*2, u=Math.random()*2-1, s=Math.sqrt(1-u*u);
+        positions[i*3]=r*s*Math.cos(theta); positions[i*3+1]=r*u; positions[i*3+2]=r*s*Math.sin(theta);
+        sizes[i]=.45+Math.random()*1.9; phases[i]=Math.random()*Math.PI*2; hues[i]=Math.random();
+      }
+      const geo=new THREE.BufferGeometry();
+      geo.setAttribute('position',new THREE.BufferAttribute(positions,3)); geo.setAttribute('aSize',new THREE.BufferAttribute(sizes,1)); geo.setAttribute('aPhase',new THREE.BufferAttribute(phases,1)); geo.setAttribute('aHue',new THREE.BufferAttribute(hues,1));
+      const mat=new THREE.ShaderMaterial({
+        transparent:true, depthWrite:false,
+        uniforms:{uTime:{value:0},uPixelRatio:{value:renderer.getPixelRatio()}},
+        vertexShader:`attribute float aSize; attribute float aPhase; attribute float aHue; uniform float uTime; uniform float uPixelRatio; varying float vTwinkle; varying float vHue; void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);vTwinkle=.58+.42*sin(uTime*1.35+aPhase);vHue=aHue;gl_PointSize=aSize*uPixelRatio*(330.0/max(1.0,-mv.z));gl_Position=projectionMatrix*mv;}`,
+        fragmentShader:`varying float vTwinkle; varying float vHue; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float core=1.0-smoothstep(.02,.5,d);float halo=exp(-d*9.0)*.22;vec3 cold=vec3(.48,.66,.95);vec3 warm=vec3(1.0,.79,.59);vec3 c=mix(cold,warm,smoothstep(.72,1.0,vHue));gl_FragColor=vec4(c,(core+halo)*vTwinkle);}`
+      });
+      return new THREE.Points(geo,mat);
+    }
+    const stars=makeStarfield(); scene.add(stars);
+
+    function glowTexture() {
+      const c=document.createElement('canvas'); c.width=c.height=256; const ctx=c.getContext('2d');
+      const g=ctx.createRadialGradient(128,128,0,128,128,128);
+      g.addColorStop(0,'rgba(255,255,255,.95)'); g.addColorStop(.10,'rgba(255,222,181,.7)'); g.addColorStop(.28,'rgba(113,183,255,.23)'); g.addColorStop(1,'rgba(10,24,70,0)');
+      ctx.fillStyle=g; ctx.fillRect(0,0,256,256); const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace; return tex;
+    }
+    const haloTexture=glowTexture();
+
+    const holeGroup=new THREE.Group(); modelRoot.add(holeGroup);
+    const horizon=new THREE.Mesh(new THREE.SphereGeometry(1.42,128,96),new THREE.MeshBasicMaterial({color:0x000000}));
+    holeGroup.add(horizon);
+    const photonRing=new THREE.Mesh(new THREE.TorusGeometry(1.57,.035,16,320),new THREE.MeshBasicMaterial({color:0xffc28a,transparent:true,opacity:.95,blending:THREE.AdditiveBlending}));
+    photonRing.rotation.x=Math.PI/2; holeGroup.add(photonRing);
+    const photonSubring1=new THREE.Mesh(new THREE.TorusGeometry(1.485,.012,8,300),new THREE.MeshBasicMaterial({color:0xfff0d8,transparent:true,opacity:.64,blending:THREE.AdditiveBlending}));
+    const photonSubring2=new THREE.Mesh(new THREE.TorusGeometry(1.68,.009,8,300),new THREE.MeshBasicMaterial({color:0x86d9ff,transparent:true,opacity:.4,blending:THREE.AdditiveBlending}));
+    photonSubring1.rotation.x=photonSubring2.rotation.x=Math.PI/2; holeGroup.add(photonSubring1,photonSubring2);
+    const innerHalo=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTexture,color:0x8fcfff,transparent:true,opacity:.62,blending:THREE.AdditiveBlending,depthWrite:false}));
+    innerHalo.scale.set(5.6,5.6,1); holeGroup.add(innerHalo);
+
+    const whiteCore=new THREE.Mesh(new THREE.SphereGeometry(1.30,128,96),new THREE.MeshBasicMaterial({color:0xf7fbff}));
+    whiteCore.visible=false; holeGroup.add(whiteCore);
+    const whiteAura=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTexture,color:0xccecff,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));
+    whiteAura.scale.set(8.5,8.5,1); whiteAura.visible=false; holeGroup.add(whiteAura);
+
+
+    const diskGroup=new THREE.Group(); modelRoot.add(diskGroup);
+    function makeDiskGeometry(radialSteps=200,angularSteps=500,inner=1.72,outer=5.55) {
+      const vertices=[],uvs=[],indices=[];
+      for(let r=0;r<=radialSteps;r++){
+        const t=r/radialSteps, radius=inner+(outer-inner)*t;
+        for(let a=0;a<=angularSteps;a++){
+          const ang=a/angularSteps*Math.PI*2;
+          vertices.push(Math.cos(ang)*radius,0,Math.sin(ang)*radius); uvs.push(t,a/angularSteps);
+        }
+      }
+      const row=angularSteps+1;
+      for(let r=0;r<radialSteps;r++) for(let a=0;a<angularSteps;a++){
+        const i=r*row+a,j=i+row; indices.push(i,j,i+1,j,j+1,i+1);
+      }
+      const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3)); geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2)); geo.setIndex(indices); geo.computeVertexNormals(); return geo;
+    }
+    const diskUniforms={uTime:{value:0},uHot:{value:new THREE.Color('#ffb174')},uCool:{value:new THREE.Color('#60cfff')},uIntensity:{value:1}};
+    const diskMaterial=new THREE.ShaderMaterial({
+      uniforms:diskUniforms,side:THREE.DoubleSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+      vertexShader:`uniform float uTime; varying vec2 vUv; void main(){vUv=uv;vec3 p=position;float a=uv.y*6.2831853;p.y+=sin(a*7.0+uTime*1.15+uv.x*14.0)*.026;p.y+=cos(a*17.0-uTime*.72)*.009;vec4 wp=modelMatrix*vec4(p,1.0);gl_Position=projectionMatrix*viewMatrix*wp;}`,
+      fragmentShader:`uniform float uTime;uniform vec3 uHot;uniform vec3 uCool;uniform float uIntensity;varying vec2 vUv;void main(){float r=vUv.x;float a=vUv.y*6.2831853;float inner=exp(-pow((r-.055)*16.0,2.0));float outerFade=1.0-smoothstep(.79,1.0,r);float innerFade=smoothstep(0.0,.035,r);float bands=.68+.22*sin(a*26.0+r*33.0-uTime*2.4)+.10*sin(a*61.0-r*19.0+uTime*1.4);float turbulence=.82+.18*sin(a*11.0+r*84.0+sin(a*4.0-uTime)*2.0);float streak=pow(max(0.0,sin(a*9.0-r*28.0-uTime*1.8)),9.0)*.5;float doppler=pow(1.0+.36*cos(a-1.0),2.0);vec3 col=mix(uCool,uHot,clamp(.72-r*.7+inner*.4,0.0,1.0));col=mix(col,vec3(1.0,.86,.7),inner*.72);col*=((bands*turbulence+streak+inner*1.4)*doppler)*uIntensity;float alpha=(.4+inner*.48+streak)*outerFade*innerFade*bands;gl_FragColor=vec4(col,alpha);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`
+    });
+    const disk=new THREE.Mesh(makeDiskGeometry(),diskMaterial); diskGroup.add(disk);
+
+    // Particle plasma forms small turbulent streaks around the main flow.
+    function makePlasma(count=15000){
+      const radius=new Float32Array(count),angle=new Float32Array(count),speed=new Float32Array(count),height=new Float32Array(count),size=new Float32Array(count),color=new Float32Array(count*3);
+      const c1=new THREE.Color('#fff1d8'),c2=new THREE.Color('#ff8b50'),c3=new THREE.Color('#58caff');
+      for(let i=0;i<count;i++){
+        const t=Math.random(); radius[i]=1.72+Math.pow(t,.72)*3.85; angle[i]=Math.random()*Math.PI*2; speed[i]=(.4+1.1*(1-t))*(Math.random()<.5?1:.82); height[i]=(Math.random()-.5)*(.07+t*.13); size[i]=.55+Math.random()*2.6;
+        const m=Math.random(),cc=m<.45?c1:m<.78?c2:c3; color[i*3]=cc.r;color[i*3+1]=cc.g;color[i*3+2]=cc.b;
+      }
+      const geo=new THREE.BufferGeometry(); geo.setAttribute('aRadius',new THREE.BufferAttribute(radius,1));geo.setAttribute('aAngle',new THREE.BufferAttribute(angle,1));geo.setAttribute('aSpeed',new THREE.BufferAttribute(speed,1));geo.setAttribute('aHeight',new THREE.BufferAttribute(height,1));geo.setAttribute('aSize',new THREE.BufferAttribute(size,1));geo.setAttribute('aColor',new THREE.BufferAttribute(color,3));
+      const mat=new THREE.ShaderMaterial({uniforms:{uTime:{value:0},uPixelRatio:{value:renderer.getPixelRatio()},uTint:{value:new THREE.Color('#ffffff')},uIntensity:{value:1}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+        vertexShader:`attribute float aRadius;attribute float aAngle;attribute float aSpeed;attribute float aHeight;attribute float aSize;attribute vec3 aColor;uniform float uTime;uniform float uPixelRatio;varying vec3 vColor;varying float vAlpha;void main(){float a=aAngle+uTime*aSpeed;float r=aRadius+sin(a*3.0+uTime)*.018;vec3 p=vec3(cos(a)*r,aHeight+sin(a*2.0+uTime*1.8)*.025,sin(a)*r);vec4 mv=modelViewMatrix*vec4(p,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(330.0/max(1.0,-mv.z)),1.0,14.0);vColor=aColor;vAlpha=.48+.52*sin(a*5.0+uTime*2.0);}`,
+        fragmentShader:`uniform float uIntensity;varying vec3 vColor;varying float vAlpha;void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float a=exp(-d*8.5)*(1.0-smoothstep(.02,.5,d));gl_FragColor=vec4(vColor*1.55*uIntensity,a*(.52+vAlpha*.48));}`
+      }); return {points:new THREE.Points(geo,mat),material:mat};
+    }
+    const plasma=makePlasma(); diskGroup.add(plasma.points);
+
+    // Polar outflows are animated plasma cones; their switch is controlled in the UI.
+    function makeJet(colorHex,invert=false){
+      const geo=new THREE.ConeGeometry(.42,5.6,56,28,true);
+      const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uColor:{value:new THREE.Color(colorHex)},uIntensity:{value:1}},
+        vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+        fragmentShader:`uniform float uTime;uniform vec3 uColor;uniform float uIntensity;varying vec2 vUv;void main(){float endFade=smoothstep(0.0,.18,vUv.y)*(1.0-smoothstep(.72,1.0,vUv.y));float pulse=.68+.32*sin(vUv.y*35.0-uTime*5.0);float core=exp(-pow((vUv.x-.5)*7.0,2.0));float filament=pow(max(0.0,sin(vUv.y*58.0-uTime*4.0)),7.0);gl_FragColor=vec4(uColor*(1.15+core+filament*.35),endFade*pulse*(.14+core*.34)*uIntensity);}`
+      });
+      const mesh=new THREE.Mesh(geo,mat); mesh.position.y=invert?-4.15:4.15; if(invert)mesh.rotation.z=Math.PI; mesh.scale.set(.72,1,.72); return {mesh,material:mat};
+    }
+    const jetTop=makeJet('#72cfff'),jetBottom=makeJet('#4978cf',true); holeGroup.add(jetTop.mesh,jetBottom.mesh);
+
+    // Photon / lensing-style arcs are separate visual elements so they can be switched off.
+    const lensGroup=new THREE.Group(); modelRoot.add(lensGroup);
+    for(let i=0;i<4;i++){
+      const arc=new THREE.Mesh(new THREE.TorusGeometry(2.0+i*.31,.006+i*.002,6,250,Math.PI*(1.12+i*.16)),new THREE.MeshBasicMaterial({color:i===0?0x9be8ff:0x8299d0,transparent:true,opacity:.28-i*.045,blending:THREE.AdditiveBlending}));
+      arc.rotation.set(Math.PI/2+(i-1.5)*.21,.15+i*.23,.2); arc.position.y=(i-1.5)*.12; lensGroup.add(arc);
+    }
+    const farSideRing=new THREE.Mesh(new THREE.TorusGeometry(2.17,.025,8,260),new THREE.MeshBasicMaterial({color:0x6dbdf7,transparent:true,opacity:.16,blending:THREE.AdditiveBlending}));
+    farSideRing.rotation.set(.34,.1,.12); lensGroup.add(farSideRing);
+
+    scene.add(new THREE.AmbientLight(0x344a78,.55));
+    const hotLight=new THREE.PointLight(0xff9e65,42,22,2); hotLight.position.set(0,1.4,0); scene.add(hotLight);
+    const blueLight=new THREE.PointLight(0x3a9fff,24,24,2); blueLight.position.set(-4,-1.5,2); scene.add(blueLight);
+
+    const dustCount=480,dustPos=new Float32Array(dustCount*3);
+    for(let i=0;i<dustCount;i++){const r=6+Math.random()*22,a=Math.random()*Math.PI*2;dustPos[i*3]=Math.cos(a)*r;dustPos[i*3+1]=(Math.random()-.5)*14;dustPos[i*3+2]=Math.sin(a)*r;}
+    const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));
+    const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0x8bb7e8,size:.018,transparent:true,opacity:.46,depthWrite:false}));world.add(dust);
+
+    // Telescope-image scenes: NASA/Hubble photographs provide the visual base;
+    // foreground stars and parallax particles add subtle 3D depth around them.
+    const galleryGroup=new THREE.Group(); scene.add(galleryGroup); galleryGroup.visible=false;
+    const photoMaterial=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,toneMapped:false});
+    const photoMesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),photoMaterial); photoMesh.position.set(0,0,-2.8); galleryGroup.add(photoMesh);
+    function makeFallbackPhoto(kind){
+      const c=document.createElement('canvas');c.width=1024;c.height=768;const x=c.getContext('2d');
+      x.fillStyle='#030611';x.fillRect(0,0,c.width,c.height);
+      const palettes={orion:['#b84f8e','#ff9b60','#6170bf','#b7c9d9'],tadpole:['#6c9bd0','#a6c4df','#f2c58b','#4a5c96'],tarantula:['#d35e49','#efaa68','#8b6b9e','#b8d5d7']};
+      const colors=palettes[kind]||palettes.orion;
+      for(let i=0;i<40;i++){const px=Math.random()*1024,py=Math.random()*768,rr=35+Math.random()*180,g=x.createRadialGradient(px,py,0,px,py,rr);g.addColorStop(0,colors[i%colors.length]+'88');g.addColorStop(1,'#03061100');x.fillStyle=g;x.beginPath();x.arc(px,py,rr,0,Math.PI*2);x.fill();}
+      for(let i=0;i<1100;i++){const px=Math.random()*1024,py=Math.random()*768,r=Math.random()*1.8;x.fillStyle=`rgba(220,235,255,${.12+Math.random()*.7})`;x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fill();}
+      const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+    }
+    const objectTextures={orion:makeFallbackPhoto('orion'),tadpole:makeFallbackPhoto('tadpole'),tarantula:makeFallbackPhoto('tarantula')};
+    const photoURLs={
+      tarantula:'https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/releases/2012/04/STScI-01EVVHDX47RXW6STTPZ16T1HDT.tif?crop=faces%2Cfocalpoint&fit=crop&h=1536&w=1441'
+    };
+    const imageLoader=new THREE.TextureLoader(); imageLoader.setCrossOrigin('anonymous');
+    function fitPhoto(texture){
+      const w=texture.image?.width||1,h=texture.image?.height||1,aspect=w/h;
+      if(aspect>=1){photoMesh.scale.set(17,17/aspect,1);}else{photoMesh.scale.set(12.5*aspect,12.5,1);}
+    }
+    for(const [key,url] of Object.entries(photoURLs)){
+      imageLoader.load(url,texture=>{
+        texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),8);objectTextures[key]=texture;
+        if(currentMode===key){photoMaterial.map=texture;photoMaterial.needsUpdate=true;fitPhoto(texture);}
+      },undefined,()=>{ /* Procedural fallback remains visible if a telescope image cannot load. */ });
+    }
+    const galleryCount=2600,galleryPos=new Float32Array(galleryCount*3),gallerySize=new Float32Array(galleryCount),galleryPhase=new Float32Array(galleryCount);
+    for(let i=0;i<galleryCount;i++){galleryPos[i*3]=(Math.random()-.5)*17;galleryPos[i*3+1]=(Math.random()-.5)*11;galleryPos[i*3+2]=-1.65+Math.random()*4.2;gallerySize[i]=.35+Math.random()*1.25;galleryPhase[i]=Math.random()*Math.PI*2;}
+    const galleryGeo=new THREE.BufferGeometry();galleryGeo.setAttribute('position',new THREE.BufferAttribute(galleryPos,3));galleryGeo.setAttribute('aSize',new THREE.BufferAttribute(gallerySize,1));galleryGeo.setAttribute('aPhase',new THREE.BufferAttribute(galleryPhase,1));
+    const galleryMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTime:{value:0},uPixelRatio:{value:renderer.getPixelRatio()}},vertexShader:`attribute float aSize;attribute float aPhase;uniform float uTime;uniform float uPixelRatio;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);vA=.28+.72*(.5+.5*sin(uTime*1.1+aPhase));gl_PointSize=clamp(aSize*uPixelRatio*(240.0/max(1.0,-mv.z)),.8,5.0);gl_Position=projectionMatrix*mv;}`,fragmentShader:`varying float vA;void main(){float d=length(gl_PointCoord-.5);float a=(1.0-smoothstep(.05,.5,d))*vA;gl_FragColor=vec4(.72,.84,1.0,a);}`});
+    const galleryPoints=new THREE.Points(galleryGeo,galleryMat);galleryGroup.add(galleryPoints);
+    const galleryGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTexture,color:0xa7d8ff,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));galleryGlow.scale.set(3.6,3.6,1);galleryGlow.position.set(0,-.35,-1.15);galleryGlow.visible=false;galleryGroup.add(galleryGlow);
+
+
+    const modes={
+      ton:{title:'TON',sub:'618',name:'TON 618',accent:'#70dfff',accentRgb:'112,223,255',hot:'#ffad72',cool:'#52cfff',copy:'A hyperluminous quasar powered by an ultramassive black hole. Its brilliant accretion flow outshines the host galaxy.',tag:'Quasar · Black hole',visual:'blackhole',baseScale:1,cameraDistance:14.4,summaryMass:'40.7 <small>billion solar masses*</small>',distance:'About 10.8 billion light-years of lookback time',coords:'RA 12h 28m · DEC +31° 28′'},
+      phoenix:{title:'PHOENIX',sub:'A*',name:'PHOENIX A*',accent:'#c69cff',accentRgb:'198,156,255',hot:'#ffb16f',cool:'#9b78ff',copy:'A candidate ultramassive black hole at the centre of the Phoenix Cluster. Its often-quoted extreme mass comes from modelling, not a direct weighing.',tag:'Phoenix Cluster · Core',visual:'blackhole',baseScale:100/40.7,cameraDistance:35.4,summaryMass:'~100 <small>billion solar masses* (model estimate)</small>',distance:'The Phoenix Cluster is about 5.7–5.8 billion light-years away',coords:'RA 23h 44m · DEC −42° 42′'},
+      sgrA:{title:'SAGITTARIUS',sub:'A*',name:'SAGITTARIUS A*',accent:'#ffbd83',accentRgb:'255,189,131',hot:'#ff8b52',cool:'#55b9ff',copy:'The supermassive black hole at the centre of our own Milky Way. Its mass is measured from the motion of stars orbiting the invisible central object.',tag:'Milky Way · Galactic centre',visual:'blackhole',baseScale:.48,cameraDistance:9.8,summaryMass:'~4.3 <small>million solar masses</small>',distance:'About 26,000 light-years from Earth',coords:'RA 17h 45m · DEC −29° 00′'},
+      whitehole:{title:'WHITE',sub:'HOLE',name:'WHITE HOLE · THEORETICAL',accent:'#e8f5ff',accentRgb:'232,245,255',hot:'#f5fbff',cool:'#82cfff',copy:'A hypothetical time-reversed counterpart to a black hole. This is a mathematical concept, not an observed astronomical object.',tag:'Hypothetical · No detection',visual:'whitehole',baseScale:.72,cameraDistance:12.5,summaryMass:'Unknown <small>no confirmed object</small>',distance:'No known distance · no confirmed location',coords:'THEORETICAL MODEL · NO SKY POSITION'},
+      orion:{title:'ORION',sub:'NEBULA',name:'ORION NEBULA · M42',accent:'#e99aff',accentRgb:'233,154,255',hot:'#ff9c80',cool:'#a68cff',copy:'A nearby stellar nursery: hot young stars illuminate a vast landscape of glowing gas, dark dust lanes, and newborn stars.',tag:'M42 · Emission nebula',visual:'photo',photo:'orion',cameraDistance:16.8,summaryMass:'Gas cloud <small>no single compact-object mass</small>',distance:'About 1,500 light-years from Earth',coords:'ORION · RA 05h 35m · DEC −05° 23′'},
+      tadpole:{title:'TADPOLE',sub:'GALAXY',name:'TADPOLE GALAXY · UGC 10214',accent:'#76caff',accentRgb:'118,202,255',hot:'#ffc28c',cool:'#61b9ff',copy:'A spiral galaxy reshaped by a close encounter. Gravity pulled out a long tidal tail of stars and gas, giving it a tadpole-like outline.',tag:'UGC 10214 · Arp 188 · Draco',visual:'photo',photo:'tadpole',cameraDistance:16.8,summaryMass:'Galaxy <small>not a black hole</small>',distance:'About 420 million light-years away',coords:'DRACO · RA 16h 06m · DEC +55° 25′'},
+      tarantula:{title:'TARANTULA',sub:'NEBULA',name:'TARANTULA NEBULA',accent:'#ff9e7b',accentRgb:'255,158,123',hot:'#ff875e',cool:'#b58fff',copy:'A powerful star-forming region in the Large Magellanic Cloud, filled with turbulent gas, dust, and a dense cluster of extremely young stars.',tag:'30 Doradus · Large Magellanic Cloud',visual:'photo',photo:'tarantula',cameraDistance:16.8,summaryMass:'Gas cloud <small>mass depends on region measured</small>',distance:'About 160,000 light-years away',coords:'DORADO · LARGE MAGELLANIC CLOUD'}
+    };
+    let currentMode='ton',visualScale=1,paused=false,autoOrbit=true,simTime=0;
+    let speed=1,glow=1;
+
+    function setRangeFill(input){const min=Number(input.min),max=Number(input.max),val=Number(input.value);input.style.setProperty('--fill',`${((val-min)/(max-min))*100}%`);}
+    document.querySelectorAll('input[type="range"]').forEach(setRangeFill);
+    function setMode(key,resetCamera=true){
+      const mode=modes[key];if(!mode)return;currentMode=key;
+      document.documentElement.style.setProperty('--accent',mode.accent);document.documentElement.style.setProperty('--accent-rgb',mode.accentRgb);document.documentElement.style.setProperty('--hot',mode.hot);
+      $('#heroTitle').innerHTML=`${mode.title} <span>${mode.sub}</span>`;$('#heroCopy').textContent=mode.copy;$('#objectTag').textContent=mode.tag;
+      $('#summaryName').textContent=mode.name;$('#summaryMass').innerHTML=mode.summaryMass;$('#summaryDistance').textContent=mode.distance;$('#coordinates').textContent=mode.coords;
+      $('#objectPicker').value=key;
+      const isPhoto=mode.visual==='photo',isWhite=mode.visual==='whitehole';
+      modelRoot.visible=!isPhoto;galleryGroup.visible=isPhoto;
+      if(isPhoto){
+        const tex=objectTextures[mode.photo];photoMaterial.map=tex;photoMaterial.needsUpdate=true;fitPhoto(tex);galleryGroup.scale.setScalar(visualScale);
+        galleryGlow.material.color.set(mode.accent);galleryGlow.visible=(mode.photo!=='tadpole');
+      }else{
+        modelRoot.scale.setScalar(mode.baseScale*visualScale);
+        horizon.visible=!isWhite;whiteCore.visible=isWhite;whiteAura.visible=isWhite;
+        diskGroup.visible=true;holeGroup.visible=true;lensGroup.visible=true;
+        diskUniforms.uHot.value.set(mode.hot);diskUniforms.uCool.value.set(mode.cool);
+        plasma.material.uniforms.uTint.value.set(key==='phoenix'?'#e3d0ff':key==='sgrA'?'#ffe0c5':'#ffffff');
+        innerHalo.material.color.set(isWhite?'#d8f1ff':mode.cool);photonRing.material.color.set(isWhite?'#f6fbff':mode.hot);
+        whiteAura.material.color.set(mode.cool);
+        jetTop.mesh.scale.set(isWhite?.9:.72, isWhite?1.16:1, isWhite?.9:.72);
+      }
+      $('#jetsToggle').disabled=isPhoto;$('#lensToggle').disabled=isPhoto;
+      if(isPhoto){jetTop.mesh.visible=false;jetBottom.mesh.visible=false;lensGroup.visible=false;photonSubring1.visible=false;photonSubring2.visible=false;}
+      else{
+        jetTop.mesh.visible=$('#jetsToggle').checked;jetBottom.mesh.visible=$('#jetsToggle').checked;
+        lensGroup.visible=$('#lensToggle').checked;photonSubring1.visible=$('#lensToggle').checked;photonSubring2.visible=$('#lensToggle').checked;
+      }
+      $('#sizeValue').textContent=`${visualScale.toFixed(2)}×`;
+      if(resetCamera){
+        controls.target.set(0,0,0);
+        if(isPhoto){camera.position.set(0,.15,mode.cameraDistance);controls.minDistance=7;controls.maxDistance=44;}
+        else{const d=mode.cameraDistance;camera.position.set(.15*(d/14.4),6.4*(d/14.4),d);controls.minDistance=Math.max(4.5,d*.43);controls.maxDistance=Math.max(45,d*4.4);}
+        controls.update();
+      }
+    }
+    $('#objectPicker').addEventListener('change',e=>setMode(e.target.value,true));
+
+    $('#sizeSlider').addEventListener('input',e=>{visualScale=Number(e.target.value);if(modes[currentMode].visual==='photo')galleryGroup.scale.setScalar(visualScale);else modelRoot.scale.setScalar(modes[currentMode].baseScale*visualScale);$('#sizeValue').textContent=`${visualScale.toFixed(2)}×`;setRangeFill(e.target);});
+    $('#speedSlider').addEventListener('input',e=>{speed=Number(e.target.value);$('#speedValue').textContent=`${speed.toFixed(2)}×`;setRangeFill(e.target);});
+    $('#tiltSlider').addEventListener('input',e=>{const deg=Number(e.target.value);diskGroup.rotation.x=THREE.MathUtils.degToRad(deg);$('#tiltValue').textContent=`${deg}°`;setRangeFill(e.target);});
+    $('#glowSlider').addEventListener('input',e=>{glow=Number(e.target.value);diskUniforms.uIntensity.value=glow;plasma.material.uniforms.uIntensity.value=glow;jetTop.material.uniforms.uIntensity.value=glow;jetBottom.material.uniforms.uIntensity.value=glow;bloom.strength=1.05+glow*.28;$('#glowValue').textContent=`${glow.toFixed(2)}×`;setRangeFill(e.target);});
+    $('#jetsToggle').addEventListener('change',e=>{jetTop.mesh.visible=e.target.checked;jetBottom.mesh.visible=e.target.checked;});
+    $('#lensToggle').addEventListener('change',e=>{lensGroup.visible=e.target.checked;photonSubring1.visible=e.target.checked;photonSubring2.visible=e.target.checked;});
+    $('#orbitToggle').addEventListener('change',e=>{autoOrbit=e.target.checked;controls.autoRotate=autoOrbit&&!paused;});
+    $('#starsToggle').addEventListener('change',e=>{stars.visible=e.target.checked;dust.visible=e.target.checked;});
+
+    const pauseBtn=$('#pauseBtn');
+    pauseBtn.addEventListener('click',()=>{paused=!paused;pauseBtn.setAttribute('aria-label',paused?'Resume animation':'Pause animation');$('#pauseText').textContent=paused?'Resume':'Pause';$('#pauseIcon').innerHTML=paused?'<path d="M8 5v14l11-7z"/>':'<path d="M7 5h4v14H7zm6 0h4v14h-4z"/>';controls.autoRotate=autoOrbit&&!paused;});
+    $('#resetBtn').addEventListener('click',()=>{visualScale=1;$('#sizeSlider').value='1';setRangeFill($('#sizeSlider'));$('#sizeValue').textContent='1.00×';$('#speedSlider').value='1';speed=1;$('#speedValue').textContent='1.00×';setRangeFill($('#speedSlider'));$('#tiltSlider').value='18';diskGroup.rotation.x=THREE.MathUtils.degToRad(18);$('#tiltValue').textContent='18°';setRangeFill($('#tiltSlider'));$('#glowSlider').value='1';glow=1;diskUniforms.uIntensity.value=1;plasma.material.uniforms.uIntensity.value=1;jetTop.material.uniforms.uIntensity.value=1;jetBottom.material.uniforms.uIntensity.value=1;bloom.strength=1.28;$('#glowValue').textContent='1.00×';setRangeFill($('#glowSlider'));$('#jetsToggle').checked=true;$('#lensToggle').checked=true;$('#orbitToggle').checked=true;$('#starsToggle').checked=true;jetTop.mesh.visible=jetBottom.mesh.visible=lensGroup.visible=stars.visible=dust.visible=photonSubring1.visible=photonSubring2.visible=true;autoOrbit=true;controls.autoRotate=!paused;setMode(currentMode,true);});
+    $('#cinemaBtn').addEventListener('click',()=>document.body.classList.toggle('hide-ui'));
+
+    function openInfo(){document.body.classList.remove('hide-ui');$('#infoPage').classList.add('open');$('#infoPage').setAttribute('aria-hidden','false');$('#infoTab').classList.add('active');$('#sceneTab').classList.remove('active');}
+    function closeInfo(){ $('#infoPage').classList.remove('open');$('#infoPage').setAttribute('aria-hidden','true');$('#sceneTab').classList.add('active');$('#infoTab').classList.remove('active'); }
+    $('#infoTab').addEventListener('click',openInfo);$('#sceneTab').addEventListener('click',closeInfo);$('#backToScene').addEventListener('click',closeInfo);
+
+    let toastTimer;
+    function showToast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),4400);}
+    $('#shareBtn').addEventListener('click',async()=>{
+      const shareData={title:'Event Horizon — TON 618 / Phoenix A',text:'Explore the interactive 3D black-hole observatory.',url:location.href};
+      if(location.protocol==='file:'){
+        showToast('This copy is running as a local file. Its address is not a public website yet — upload the project to a web host to create a link anyone can open.');
+        try{await navigator.clipboard.writeText(location.href);}catch{}
+        return;
+      }
+      try{if(navigator.share)await navigator.share(shareData);else{await navigator.clipboard.writeText(location.href);showToast('Page link copied. Share it with anyone.');}}catch(err){if(err?.name!=='AbortError'){try{await navigator.clipboard.writeText(location.href);showToast('Page link copied.');}catch{showToast('Copy the page address from your browser bar to share it.');}}}
+    });
+
+
+    // Original ambient space-adventure score, synthesized locally with Web Audio.
+    // Audio starts only after the visitor presses the music button (browser gesture rule).
+    let audioContext=null,masterGain=null,musicOn=false,musicTimer=null,scoreStep=0,padVoices=[];
+    const musicBtn=$('#musicBtn'),musicVolume=$('#musicVolume');
+    const scoreNotes=[293.66,349.23,440.00,523.25,440.00,392.00,349.23,261.63,293.66,392.00,493.88,587.33,493.88,440.00,392.00,349.23];
+    function createSpaceScore(){
+      const AC=window.AudioContext||window.webkitAudioContext;if(!AC){showToast('This browser does not support Web Audio.');return false;}
+      audioContext=new AC();
+      const master=audioContext.createGain();master.gain.value=0;masterGain=master;
+      const compressor=audioContext.createDynamicsCompressor();compressor.threshold.value=-24;compressor.knee.value=22;compressor.ratio.value=3;compressor.attack.value=.04;compressor.release.value=.35;
+      const delay=audioContext.createDelay(1.2);delay.delayTime.value=.42;const feedback=audioContext.createGain();feedback.gain.value=.22;delay.connect(feedback);feedback.connect(delay);
+      const dry=audioContext.createGain();dry.gain.value=.78;const wet=audioContext.createGain();wet.gain.value=.27;
+      const lowpass=audioContext.createBiquadFilter();lowpass.type='lowpass';lowpass.frequency.value=1150;lowpass.Q.value=.45;
+      master.connect(compressor);compressor.connect(audioContext.destination);
+      const padBus=audioContext.createGain();padBus.gain.value=.58;padBus.connect(lowpass);lowpass.connect(dry);dry.connect(master);lowpass.connect(delay);delay.connect(wet);wet.connect(master);
+      // Slow, layered synth pad with gentle detuning and movement.
+      const padFrequencies=[55,82.41,110,164.81,220];
+      padFrequencies.forEach((freq,i)=>{
+        const osc=audioContext.createOscillator(),gain=audioContext.createGain(),lfo=audioContext.createOscillator(),lfoGain=audioContext.createGain();
+        osc.type=i<2?'sine':'triangle';osc.frequency.value=freq;osc.detune.value=(i%2?5:-4);
+        gain.gain.value=i===0?.075:i===1?.035:.018;
+        lfo.type='sine';lfo.frequency.value=.035+i*.012;lfoGain.gain.value=2.5+i*.5;lfo.connect(lfoGain);lfoGain.connect(osc.detune);
+        osc.connect(gain);gain.connect(padBus);osc.start();lfo.start();padVoices.push({osc,gain,lfo,lfoGain,base:freq});
+      });
+      // Subtle low-frequency pulse for scale and motion.
+      const sub=audioContext.createOscillator(),subGain=audioContext.createGain(),subFilter=audioContext.createBiquadFilter();
+      sub.type='sine';sub.frequency.value=36.71;subFilter.type='lowpass';subFilter.frequency.value=90;subGain.gain.value=.045;sub.connect(subFilter);subFilter.connect(subGain);subGain.connect(master);sub.start();padVoices.push({osc:sub,gain:subGain});
+      const volume=Number(musicVolume.value);master.gain.setTargetAtTime(volume,audioContext.currentTime,2.4);
+      const playNote=(freq,step)=>{
+        const now=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain(),filter=audioContext.createBiquadFilter(),pan=audioContext.createStereoPanner();
+        osc.type='sine';osc.frequency.setValueAtTime(freq,now);filter.type='lowpass';filter.frequency.value=2200;filter.Q.value=.5;
+        gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.035,now+.08);gain.gain.exponentialRampToValueAtTime(.0001,now+2.2);
+        pan.pan.value=Math.sin(step*.47)*.62;osc.connect(filter);filter.connect(gain);gain.connect(pan);pan.connect(padBus);osc.start(now);osc.stop(now+2.25);
+      };
+      scoreStep=0;musicTimer=setInterval(()=>{if(!musicOn||!audioContext)return;const n=scoreNotes[scoreStep%scoreNotes.length];playNote(n*(scoreStep%4===3?.5:1),scoreStep);if(scoreStep%8===0)playNote(n*2,scoreStep+2);scoreStep++;},1450);
+      return true;
+    }
+    async function toggleMusic(){
+      if(!audioContext){musicOn=true;if(!createSpaceScore()){musicOn=false;return;}await audioContext.resume();}
+      else{musicOn=!musicOn;if(musicOn)await audioContext.resume();}
+      const target=musicOn?Number(musicVolume.value):0;masterGain.gain.setTargetAtTime(target,audioContext.currentTime,musicOn?1.8:.65);
+      musicBtn.classList.toggle('playing',musicOn);musicBtn.setAttribute('aria-pressed',String(musicOn));$('#musicText').textContent=musicOn?'Music on':'Play score';
+    }
+    musicBtn.addEventListener('click',toggleMusic);
+    musicVolume.addEventListener('input',()=>{setRangeFill(musicVolume);if(masterGain&&musicOn)masterGain.gain.setTargetAtTime(Number(musicVolume.value),audioContext.currentTime,.25);});
+    setRangeFill(musicVolume);
+
+    document.addEventListener('keydown',e=>{
+      if(e.code==='Space'&&!['BUTTON','INPUT'].includes(document.activeElement.tagName)&&!$('#infoPage').classList.contains('open')){e.preventDefault();pauseBtn.click();}
+      if(e.key.toLowerCase()==='h'&&!$('#infoPage').classList.contains('open'))document.body.classList.toggle('hide-ui');
+      if(e.key==='1')setMode('ton',true);if(e.key==='2')setMode('phoenix',true);if(e.key==='3')setMode('sgrA',true);if(e.key==='4')setMode('whitehole',true);if(e.key==='5')setMode('tarantula',true);if(e.key==='Escape')closeInfo();
+    });
+
+    function resize(){const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);composer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,2));stars.material.uniforms.uPixelRatio.value=renderer.getPixelRatio();plasma.material.uniforms.uPixelRatio.value=renderer.getPixelRatio();galleryMat.uniforms.uPixelRatio.value=renderer.getPixelRatio();}
+    addEventListener('resize',resize);
+
+    function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(!paused){simTime+=dt*speed;const t=simTime;diskUniforms.uTime.value=t;plasma.material.uniforms.uTime.value=t;stars.material.uniforms.uTime.value=t;galleryMat.uniforms.uTime.value=t;jetTop.material.uniforms.uTime.value=t;jetBottom.material.uniforms.uTime.value=t;diskGroup.rotation.y=Math.sin(t*.08)*.035;lensGroup.rotation.y=t*.035;lensGroup.rotation.z=Math.sin(t*.12)*.025;photonRing.rotation.z=Math.sin(t*.2)*.025;photonSubring1.rotation.z=-t*.035;photonSubring2.rotation.z=t*.025;innerHalo.material.opacity=.54+.12*Math.sin(t*1.2);whiteAura.material.opacity=.68+.22*Math.sin(t*1.3);whiteCore.scale.setScalar(1+Math.sin(t*1.3)*.018);hotLight.intensity=39+Math.sin(t*1.8)*3.5;dust.rotation.y+=dt*.008*speed;galleryPoints.rotation.z+=dt*.0015*speed;galleryGlow.material.opacity=.24+.12*Math.sin(t*.8);}controls.update();composer.render();}
+
+    setMode('ton',true);diskGroup.rotation.x=THREE.MathUtils.degToRad(18);animate();setTimeout(()=>loading.classList.add('hidden'),900);
+  </script>
+</body>
+</html>
