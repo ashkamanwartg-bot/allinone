@@ -76,7 +76,7 @@ window.COURSES = [
     ],
     aims: ["Add and subtract fractions with different denominators","Compare and calculate with decimals","Use divisibility tests, HCF and LCM","Solve problems with two or three steps","Find area, perimeter and volume"],
     stuck: [["Adding tops and bottoms of fractions","We show why with a picture, then find a common denominator."], ["Thinking 0.25 is bigger than 0.3","We line up the decimal points and use money."], ["Rushing","We estimate first, so a wrong answer stands out."]],
-    apps: ["slicer","imposter","repeat","constellation","longdiv","circleparts"]
+    apps: ["bakery","gumslicer","repeat","constellation","longdiv","circleparts"]
   },
   {
     id: "c6", slug: "class-6-maths", group: "maths", tile: "6", name: "Class 6 maths",

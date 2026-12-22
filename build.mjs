@@ -215,7 +215,7 @@ const CLASS_PAGES = {
     rows: () => COURSES.filter(c => c.group === "maths").map(c => [c, c.weeks.slice(0, 3).map(w => w[1]).join("; ")]),
     faqs: [["Which boards do you teach?", "CBSE, ICSE and state boards. Tell us your board and textbook, and the teacher follows that order."],
       ["How do I know where my child should start?", "Take the free maths check. It asks eight questions for your child's grade and shows what is going well and what to practise. The teacher looks again in the demo class."]],
-    next: ["Not sure where to start?", "Eight questions show what is going well and what to practise.", "/maths-check/", "Take the free maths check"], apps: ["mathwarmup", "slicer", "eqquest"]
+    next: ["Not sure where to start?", "Eight questions show what is going well and what to practise.", "/maths-check/", "Take the free maths check"], apps: ["mathwarmup", "percentcity", "eqquest"]
   },
   coding: {
     path: "/classes/coding-for-kids/", crumb: "Coding classes for kids", h1: "Online coding classes for kids", title: "Online Coding Classes for Kids: Courses, Ages & Fees",
