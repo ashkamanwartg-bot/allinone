@@ -8,8 +8,8 @@ import { COURSE, LESSONS } from "./codequest/search.js";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(ROOT, "dist");
 globalThis.window = {};
-for (const f of ["site.js", "apps.js", "courses.js", "guides.js", "src/cards.js", "src/skills.js"]) (0, eval)(fs.readFileSync(path.join(ROOT, f), "utf8"));
-const { SITE, APPS, COURSES, GUIDES, GUIDES_UPDATED, SKILLS, LF } = window, { SUBJECTS, esc, slug, plural, gradeText, cards, groups } = LF;
+for (const f of ["site.js", "apps.js", "courses.js", "guides.js", "src/cards.js", "src/skills.js", "play/sky-islands/curriculum.js", "play/sky-islands/questions.js", "play/sky-islands/q-number.js", "play/sky-islands/q-world.js"]) (0, eval)(fs.readFileSync(path.join(ROOT, f), "utf8"));
+const { SITE, APPS, COURSES, GUIDES, GUIDES_UPDATED, SKILLS, SKY, SKYQ, LF } = window, { SUBJECTS, esc, slug, plural, gradeText, cards, groups } = LF;
 
 const lessons = JSON.parse(fs.readFileSync(path.join(ROOT, "codequest/lessons.json"), "utf8")).map(l => {
   if (!LESSONS[l.id]) throw new Error(`codequest/search.js: lesson ${l.id} needs an address, a question and an answer`);
@@ -91,11 +91,31 @@ for (let g = 1; g <= 12; g++) {
     path: `/grade-${g}/`, crumb: `Grade ${g}`, grade: g, apps, tone: g < 3 ? "green" : g < 6 ? "yellow" : g < 9 ? "blue" : "purple",
     h1: `Grade ${g} learning apps`, title: `Grade ${g} Maths & Coding Games: ${apps.length} Free Apps | LearnFun`,
     intro: `${plural(apps.length)} for Grade ${g}, free to play in the browser. ${topics.length ? `Maths covers ${and(topics)}. ` : ""}You will also find ${and(others)}.`,
-    body: groups(apps, { mixed: true, pages: Object.fromEntries(Object.entries(TOPICS).map(([t, [s]]) => [t, `/${s}/`])) })
+    body: (g === 1 ? `<aside class="nudge"><p><b>Start here:</b> Sky Islands has ${SKY.SKILLS.length} Year 1 maths skills at Easy, Medium and Hard, with puzzles and a teacher's view.</p><a class="btn ink" href="/year-1-maths/">See the skills</a></aside>` : "") + groups(apps, { mixed: true, pages: Object.fromEntries(Object.entries(TOPICS).map(([t, [s]]) => [t, `/${s}/`])) })
+  });
+}
+// Year 1 maths: the skills inside Sky Islands. Each topic and each skill has its own page further down.
+const SKY_PATH = "/year-1-maths/";
+const skyLink = s => `${SKY_PATH}${s.slug}/`;
+const skyCurriculum = t => t.codes.length ? `Australian Curriculum v9.0: ${t.codes.join(", ")}.` : "Extension: these go beyond the Year 1 curriculum.";
+const SKY_CREDIT = `<p class="note">Curriculum content descriptions © Australian Curriculum, Assessment and Reporting Authority (ACARA), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. ACARA does not endorse this site. Some states, including New South Wales, publish their own syllabus.</p>`;
+{
+  const apps = ["skyislands", "cove", "safari", "pip"].map(id => APPS.find(a => a.id === id));
+  pages.push({
+    path: SKY_PATH, crumb: "Year 1 maths", parent: ["Maths", "/maths/"], subject: "maths", apps, tone: "blue",
+    links: [["Grade 1 apps", "/grade-1/"], ["Year 1 maths games", "/year-1-maths-games/"], ["Grade 1 maths check", "/maths-check/?grade=1"], ["Class 1 and 2 classes", "/classes/class-1-2-maths/"]],
+    h1: "Year 1 maths: skills, games and puzzles", title: "Year 1 Maths (Australian Curriculum): Free Skills & Games | LearnFun",
+    intro: `Free Year 1 (Grade 1) maths that follows the Australian Curriculum: ${SKY.SKILLS.length} hands-on skills at Easy, Medium and Hard, ${SKY.PUZZLES.length} kinds of logic puzzle, printable worksheets and a teacher's dashboard.`,
+    body: `<p class="actions"><a class="btn big ink" href="/play/sky-islands/" data-app="skyislands">Play Sky Islands</a><a class="btn big" href="/play/sky-islands/#/teacher">For teachers</a></p>
+${SKY.ISLANDS.map(t => `<section class="topic"><h2>${t.letter}. <a href="${skyLink(t)}">${esc(t.name)}</a></h2><p class="note">${esc(skyCurriculum(t))}</p><ul class="ticks">${SKY.SKILLS.filter(s => s.island === t.id).map(s => `<li>${s.code} <a href="${skyLink(s)}">${esc(s.name)}</a>: ${esc(s.goal)}</li>`).join("")}</ul></section>`).join("\n")}
+<section class="topic"><h2>Logic and olympiad puzzles</h2><ul class="ticks">${SKY.PUZZLES.map(p => `<li><b>${esc(p.name)}.</b> ${esc(p.about)}</li>`).join("")}<li><b>Big challenge.</b> Twelve original contest-style questions for 3, 4 and 5 points.</li></ul></section>
+<section class="topic"><h2>Every kind of learner</h2><ul class="ticks"><li>Easy uses pictures to help. Medium asks your child to work it out and type the answer. Hard asks for reasoning and often more than one step.</li><li>A medal is won with 8 right first time out of the last 10. A score never drops back to nothing.</li><li>A first mistake gets a clue, a second shows why. No timers, lives or ranking.</li><li>Questions can be read aloud, and calm mode stops the movement.</li></ul></section>
+<section class="topic"><h2>Books that go well with it</h2><ul class="ticks">${SKY.BOOKS.map(([t, by, why]) => `<li><b>${esc(t)}</b> (${esc(by)}). ${esc(why)}</li>`).join("")}</ul></section>
+${SKY_CREDIT}`
   });
 }
 {
-  const first = ["cove", "safari", "pip", "gumnut"], apps = [...first, ...inGrade(1).filter(a => a.subject === "maths" && !first.includes(a.id)).map(a => a.id)].map(id => APPS.find(a => a.id === id));
+  const first = ["cove", "skyislands", "safari", "pip", "gumnut"], apps = [...first, ...inGrade(1).filter(a => a.subject === "maths" && !first.includes(a.id)).map(a => a.id)].map(id => APPS.find(a => a.id === id));
   pages.push({
     path: "/year-1-maths-games/", crumb: "Year 1 maths games", parent: ["Maths", "/maths/"], subject: "maths", apps, tone: "green",
     links: [["Grade 1 apps", "/grade-1/"], ["Grade 1 maths check", "/maths-check/?grade=1"], ["Number sense", "/number-sense/"], ["Addition and subtraction", "/addition-subtraction/"], ["Class 1 and 2 classes", "/classes/class-1-2-maths/"]],
@@ -473,6 +493,48 @@ function parentsPage() {
 ${booking({})}`);
 }
 
+// ---------- one page for each Year 1 topic, and one for each skill ----------
+function skyTopicPage(t) {
+  const trail = [["Home", "/"], ["Year 1 maths", SKY_PATH]], path = skyLink(t), h1 = `${t.name}: Year 1`;
+  const list = SKY.SKILLS.filter(s => s.island === t.id), intro = t.codes.length ? `${list.length} hands-on skills, with a lesson idea, common mistakes and worksheets.` : `${list.length} skills for children who are ready to go beyond Year 1.`;
+  return html({
+    kind: "listing", path, crumb: t.name, subject: "maths", title: `${t.name}: Year 1 Maths Lessons & Games | LearnFun`,
+    description: `Year 1 ${t.name.toLowerCase()}: ${intro}`,
+    schema: [ORG, { "@type": "LearningResource", name: h1, url: BASE + path, teaches: t.codes.map(c => SKY.CODES[c]), educationalLevel: "Year 1", typicalAgeRange: "5-7", learningResourceType: ["Lesson plan", "Interactive app"], isAccessibleForFree: true, inLanguage: "en", provider: { "@id": ORG["@id"] } },
+      crumbs([...trail, [t.name, path]])]
+  }, `${lead(trail, h1, intro, "blue", `<p class="actions"><a class="btn big ink" href="/play/sky-islands/#/island/${t.id}">Play these skills free</a><a class="btn big" href="/play/sky-islands/#/teacher/plans">Lesson plans and worksheets</a></p>`)}
+<div class="wrap course">${t.codes.length ? `<section><h2>What the curriculum asks</h2><dl>${t.codes.map(c => `<dt>${c}</dt><dd>${esc(SKY.CODES[c][0].toUpperCase() + SKY.CODES[c].slice(1))}.</dd>`).join("")}</dl></section>` : ""}
+<div class="two"><section><h2>How to teach it</h2><ul class="ticks"><li><b>Start with real things.</b> ${esc(t.hands)}</li><li><b>Ask.</b> ${esc(t.ask)}</li></ul></section>
+<section><h2>Every child</h2><dl><dt>Common mistake</dt><dd>${esc(t.watch)}</dd><dt>If your child needs more time</dt><dd>${esc(t.help)}</dd><dt>If your child is flying</dt><dd>${esc(t.stretch)}</dd></dl></section></div>
+<section><h2>Skills</h2><ul class="ticks">${list.map(s => `<li>${s.code} <a href="${skyLink(s)}">${esc(s.name)}</a>: ${esc(s.goal)}</li>`).join("")}</ul></section>
+${SKY_CREDIT}</div>
+${booking({ grade: 1 })}`);
+}
+function skyPage(s, i) {
+  const t = SKY.topic[s.island], trail = [["Home", "/"], ["Year 1 maths", SKY_PATH], [t.name, skyLink(t)]];
+  const seed = [...s.id].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7), seen = new Set();
+  // two questions at each level; the same seed every build, so a page only changes when the skill does
+  const levels = SKY.LEVELS.map(([name], l) => {
+    const samples = [];
+    for (let n = 0; n < 60 && samples.length < 2; n++) { const q = SKYQ.make(s.id, l + 1, SKYQ.seeded(seed + n * 101)); if (!seen.has(q.text)) { seen.add(q.text); samples.push(q); } }
+    return [name, samples];
+  });
+  const choices = q => q.k === "choice" && q.text === q.prompt && q.options.every(o => o.t) ? ` (${q.options.map(o => o.t).join(", ")})` : "";
+  const answer = q => { const a = SKYQ.answerText(q); return a === q.why ? esc(a) : `<b>${esc(a)}</b>. ${esc(q.why)}`; };
+  const around = [SKY.SKILLS[i - 1], SKY.SKILLS[i + 1]].filter(Boolean), play = `/play/sky-islands/#/play/${s.id}`;
+  const h1 = `${s.name}: Year 1`, path = skyLink(s);
+  return html({
+    kind: "listing", path, crumb: s.name, subject: "maths", title: `${s.name}: Year 1 Maths Game & Questions | LearnFun`,
+    description: `${s.goal} Free Year 1 practice at Easy, Medium and Hard, with answers.`,
+    schema: [ORG, { "@type": "LearningResource", name: h1, url: BASE + path, description: s.goal, teaches: s.goal, educationalLevel: "Year 1", typicalAgeRange: "5-7", learningResourceType: ["Practice questions", "Interactive app"], isAccessibleForFree: true, inLanguage: "en", provider: { "@id": ORG["@id"] } },
+      crumbs([...trail, [s.name, path]])]
+  }, `${lead(trail, h1, s.goal, "blue", `<p class="actions"><a class="btn big ink" href="${play}">Play this skill free</a><a class="btn big" href="/play/sky-islands/#/teacher/sheet/${s.id}">Print a worksheet</a></p>`)}
+<div class="wrap course"><p>Tip to say to your child: “${esc(s.idea)}” For a lesson idea and common mistakes, see <a href="${skyLink(t)}">${esc(t.name)}</a>. ${esc(skyCurriculum(t))}</p>
+${levels.map(([name, samples]) => `<section><h2>${name} questions</h2>${samples.map(q => `<details><summary>${esc(q.text + choices(q))}</summary><p>${answer(q)}</p></details>`).join("")}</section>`).join("")}
+<nav class="chips" aria-label="More Year 1 skills">${around.map(x => `<a class="maths" href="${skyLink(x)}">${esc(x.name)}</a>`).join("")}<a class="maths" href="${SKY_PATH}">All ${SKY.SKILLS.length} skills</a></nav></div>
+${booking({ grade: 1 })}`);
+}
+
 // ---------- listing pages ----------
 function listing(p) {
   const trail = [["Home", "/"], ...(p.parent ? [p.parent] : []), [p.crumb, p.path]];
@@ -587,6 +649,8 @@ for (const g of GUIDES) write(`parents/${g.slug}/index.html`, guidePage(g));
 for (const c of COURSES) write(c.path + "index.html", coursePage(c));
 for (const g in CLASS_PAGES) write(CLASS_PAGES[g].path + "index.html", classGroupPage(g));
 lessons.forEach((l, i) => write(l.path + "index.html", lessonPage(l, i)));
+SKY.ISLANDS.forEach(t => write(skyLink(t) + "index.html", skyTopicPage(t)));
+SKY.SKILLS.forEach((s, i) => write(skyLink(s) + "index.html", skyPage(s, i)));
 for (const f of fs.readdirSync(ROOT).filter(f => /^google[0-9a-f]+\.html$/.test(f))) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f)); // Google Search Console
 write("404.html", html({ kind: "listing", noindex: true, path: "/404", title: "Page not found | LearnFun", description: "This page does not exist.", schema: [ORG] },
   `<div class="lead yellow"><div class="wrap"><h1>This page is missing</h1><p class="intro">The address may have changed. Search above, or start again from the grades.</p><div class="actions"><a class="btn big ink" href="/#grades">Pick a grade</a></div></div></div>`));
@@ -598,7 +662,7 @@ const changed = u => {
   dates[u] = seen[u]?.[0] === is ? seen[u] : [is, today];
   return dates[u][1];
 };
-write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/", "/maths-check/", "/classes/", "/parents/", ...GUIDES.map(g => `/parents/${g.slug}/`), ...Object.values(CLASS_PAGES).map(g => g.path), ...COURSES.map(c => c.path), ...pages.map(p => p.path), ...lessons.map(l => l.path), ...PLAY].map(u => `<url><loc>${BASE + u}</loc><lastmod>${changed(u)}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/", "/maths-check/", "/classes/", "/parents/", ...GUIDES.map(g => `/parents/${g.slug}/`), ...Object.values(CLASS_PAGES).map(g => g.path), ...COURSES.map(c => c.path), ...pages.map(p => p.path), ...lessons.map(l => l.path), ...SKY.ISLANDS.map(skyLink), ...SKY.SKILLS.map(skyLink), ...PLAY].map(u => `<url><loc>${BASE + u}</loc><lastmod>${changed(u)}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 if (!process.env.SITE_URL) fs.writeFileSync(DATES, JSON.stringify(dates, null, 0).replace(/\],/g, "],\n") + "\n");
 // Hostinger and other Apache-style hosts read this; Vercel uses vercel.json instead
 write(".htaccess", `ErrorDocument 404 /404.html
@@ -625,4 +689,4 @@ Header set Cache-Control "public, max-age=604800"
 fs.copyFileSync(path.join(ROOT, "assets/favicon.ico"), path.join(OUT, "favicon.ico"));
 write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
 write("site.webmanifest", JSON.stringify({ name: "LearnFun Apps", short_name: "LearnFun", start_url: "/", display: "standalone", background_color: "#FFD23F", theme_color: "#FFD23F", icons: [{ src: "/assets/icon-512.png", sizes: "512x512", type: "image/png" }] }));
-console.log(`Built ${pages.length + COURSES.length + GUIDES.length + lessons.length + Object.keys(CLASS_PAGES).length + 4} pages for ${APPS.length} apps at ${BASE}`);
+console.log(`Built ${pages.length + COURSES.length + GUIDES.length + lessons.length + SKY.ISLANDS.length + SKY.SKILLS.length + Object.keys(CLASS_PAGES).length + 4} pages for ${APPS.length} apps at ${BASE}`);

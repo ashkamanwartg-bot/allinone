@@ -20,6 +20,7 @@ The LearnFun site: 157 free learning apps by grade, subject and topic, and the l
 | Phone, WhatsApp, prices for every country | `site.js` |
 | Courses: weekly plans, ages, length | `courses.js` |
 | Answers for parents | `guides.js` |
+| Sky Islands (Year 1 maths) | Skills and teacher notes in `play/sky-islands/curriculum.js`, questions in `questions.js`, `q-number.js` and `q-world.js`, then run `node test-sky.mjs`. Each topic and skill also gets a page under `/year-1-maths/` |
 | Maths check questions | `src/skills.js`, then run `node test-skills.mjs` |
 | Words on the pages, page titles | `build.mjs` |
 | Look and motion | `src/style.css` |

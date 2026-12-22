@@ -34,6 +34,7 @@ window.APPS = [
   // ---------- MATHS: warm-ups and mixed practice ----------
   { id: "galaxy", title: "Warm-Up Galaxy", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 12], about: "Pick your grade, choose a planet and play a 15-minute warm-up.", url: "https://warriors-warmups.vercel.app" },
   { id: "mathwarmup", title: "Math Warm-Up", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 10], about: "Endless questions that get harder or gentler as you play.", url: "/play/warm-up/" },
+  { id: "skyislands", title: "Sky Islands", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "Australian Year 1 maths: over 100 skills at Easy, Medium and Hard, logic puzzles and a teacher's dashboard.", url: "/play/sky-islands/" },
   { id: "pip", title: "Pip's Outback Maths Arcade", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "Ten-frames, make 10, patterns, skip counting and Australian coins.", url: PIP },
   { id: "cove", title: "Maths Cove", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "Twenty games with Captain Pip: numbers, sharing, money, time, measuring and graphs.", url: "/play/maths-cove/" },
   { id: "safari", title: "Maths Safari", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "Fifteen short activities on numbers, patterns, measuring and shapes.", url: "/play/maths-safari/" },
