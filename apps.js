@@ -56,6 +56,9 @@ window.APPS = [
   { id: "carnival", title: "Integer Carnival", subject: "maths", topic: "Number sense", grades: [6, 7], about: "Zap zero pairs and beat the timer.", url: STUDIO + "games/subtract-integers-b6" },
   { id: "negpowers", title: "Negative Integers and Powers", subject: "maths", topic: "Number sense", grades: [7, 7], about: "Practice sets with instant checking and worked solutions.", url: IXL + "yuvan/Numbers/negativeIntegersAndPowers.html" },
   { id: "rootcellar", title: "Root Cellar", subject: "maths", topic: "Number sense", grades: [5, 8], about: "Dig down with Midge the mole to square numbers and square roots.", url: NIGHTS + "night04-root-cellar/" },
+  { id: "endlesszoom", title: "The Endless Zoom", subject: "maths", topic: "Number sense", grades: [4, 7], about: "Zoom out past a million and in past a millionth.", url: NIGHTS + "night01-endless-zoom/" },
+  { id: "nothingshop", title: "The Nothing Shop", subject: "maths", topic: "Number sense", grades: [4, 7], about: "A ghost shopkeeper explains zero, negatives, powers and Roman numerals.", url: NIGHTS + "night02-nothing-shop/" },
+  { id: "hotelforever", title: "Hotel Forever", subject: "maths", topic: "Number sense", grades: [5, 9], about: "Find room in a full hotel that never ends, and add up endless sums.", url: NIGHTS + "night09-hotel-forever/" },
 
   // ---------- MATHS: abacus ----------
   { id: "soroban", title: "Soroban Kids", subject: "maths", topic: "Abacus", grades: [1, 4], about: "Move the beads on a full Japanese abacus.", url: IXL + "abacus/Soroban.html" },
@@ -114,6 +117,9 @@ window.APPS = [
   { id: "repeat", title: "The Repeat Machine", subject: "maths", topic: "Patterns", grades: [5, 6], about: "Build a repeating pattern, then find bead 100 without counting.", url: PATTERN + "app1-repeat/" },
   { id: "growing", title: "Growing Patterns", subject: "maths", topic: "Patterns", grades: [5, 6], about: "Matchsticks, triangle and square numbers, and Fibonacci.", url: PATTERN + "app2-grow/" },
   { id: "grids", title: "Number Grids", subject: "maths", topic: "Patterns", grades: [5, 6], about: "Remainders, calendars, multiples and primes on a grid.", url: PATTERN + "app3-grids/" },
+  { id: "stackattack", title: "Stack Attack", subject: "maths", topic: "Patterns", grades: [4, 8], about: "Build staircases and squares from blocks, and add 1 to 100 in seconds.", url: NIGHTS + "night05-stack-attack/" },
+  { id: "spiralseason", title: "Spiral Season", subject: "maths", topic: "Patterns", grades: [4, 8], about: "Grow vines, shells and sunflowers with Fibonacci numbers.", url: NIGHTS + "night06-spiral-season/" },
+  { id: "pinballpyramid", title: "Pinball Pyramid", subject: "maths", topic: "Patterns", grades: [4, 8], about: "Drop balls through Pascal's triangle and hunt for hidden patterns.", url: NIGHTS + "night07-pinball-pyramid/" },
 
   // ---------- MATHS: algebra ----------
   { id: "satisfy", title: "Does x Satisfy the Equation?", subject: "maths", topic: "Algebra", grades: [6, 6], about: "Substitute a value and check if both sides match.", url: STUDIO + "math/one-variable%20equation" },
@@ -127,6 +133,7 @@ window.APPS = [
   { id: "funcfactory", title: "Function Factory", subject: "maths", topic: "Algebra", grades: [8, 9], about: "Fill the table, plot the points and find the slope.", url: "/play/function-factory/" },
   { id: "skater", title: "Boardwalk Slope Skater", subject: "maths", topic: "Algebra", grades: [7, 8], about: "Build a ramp to see what rise over run means.", url: "/play/slope-skater/" },
   { id: "turbo", title: "Algebra 1 Turbo Warm-Up", subject: "maths", topic: "Algebra", grades: [8, 9], about: "Four stations: equations, systems, exponents and area models.", url: "/play/algebra-turbo/" },
+  { id: "grandgala", title: "The Grand Gala", subject: "maths", topic: "Algebra", grades: [7, 11], about: "See why minus times minus is plus, and meet i as a quarter turn.", url: NIGHTS + "night12-grand-gala/" },
   { id: "systems", title: "Systems Quest", subject: "maths", topic: "Algebra", grades: [8, 9], about: "Find where two lines meet, by graphing, substitution and elimination.", url: "/play/systems-quest/", laptop: true },
 
   // ---------- MATHS: geometry ----------
@@ -143,6 +150,7 @@ window.APPS = [
   { id: "bisector", title: "Bridge Stabilizer", subject: "maths", topic: "Geometry", grades: [8, 10], about: "See a perpendicular from the centre bisect a chord.", url: FLIX + "phineasBridgeStabilizer.html" },
   { id: "bridge", title: "Bridge Engineering Challenge", subject: "maths", topic: "Geometry", grades: [8, 10], about: "Find chord distances with Pythagoras.", url: FLIX + "phineasBridgeChallange.html" },
   { id: "trig", title: "Tri-Fun-ometry Journey", subject: "maths", topic: "Geometry", grades: [9, 10], about: "A hands-on first look at right-angle trigonometry.", url: "https://tri-fun-ometry-journey.vercel.app" },
+  { id: "frostforge", title: "Frost Forge", subject: "maths", topic: "Geometry", grades: [5, 9], about: "Snowflakes with endless edges, solid shapes and the golden ratio.", url: NIGHTS + "night10-frost-forge/" },
 
   // ---------- MATHS: coordinates ----------
   { id: "constellation", title: "Constellation Connect", subject: "maths", topic: "Coordinates", grades: [5, 7], about: "Plot points in order to draw a constellation.", url: FLIX + "connectTheDots.html" },
@@ -160,6 +168,7 @@ window.APPS = [
   // ---------- MATHS: olympiad ----------
   { id: "jmckit", title: "JMC Survival Kit", subject: "maths", topic: "Olympiad and contests", grades: [7, 8], about: "A grid-paths calculator and ten quick drills for the Junior Maths Challenge.", url: STUDIO + "jmc2024/index.html" },
   { id: "polygon", title: "The Polygon Problem", subject: "maths", topic: "Olympiad and contests", grades: [7, 9], about: "Work through a Junior Olympiad question on unit squares.", url: STUDIO + "jmc/polygon-sides" },
+  { id: "backstage", title: "Backstage Shuffle", subject: "maths", topic: "Olympiad and contests", grades: [5, 9], about: "Count line-ups, handshakes and choices with a cast of puppets.", url: NIGHTS + "night08-backstage-shuffle/" },
 
   // ---------- LOGIC ----------
   { id: "braingym", title: "Brain Gym", subject: "logic", topic: "Logic puzzles", grades: [1, 2], about: "Odd one out, pattern trains, analogies and detective grids.", url: QUEST + "brain-gym/" },
@@ -168,6 +177,7 @@ window.APPS = [
   { id: "filmreel", title: "Glim's Film Reel", subject: "logic", topic: "Logic puzzles", grades: [1, 2], about: "Put the story pictures in order, then watch them play.", url: QUESTS + "junior1-film-reel/" },
   { id: "pon", title: "Pon and the Wobbly Islands", subject: "logic", topic: "Paths, loops and bridges", grades: [3, 6], about: "Learn six thinking moves and join every island.", url: QUESTS + "app3-bridges/" },
   { id: "lanterns", title: "Kage and the Thousand Lanterns", subject: "logic", topic: "Clues and deduction", grades: [5, 8], about: "Light a ninja town with Akari lantern puzzles.", url: QUESTS + "ninja1-lanterns/" },
+  { id: "proofcourt", title: "The Proof Court", subject: "logic", topic: "Clues and deduction", grades: [5, 10], about: "Break false claims, catch patterns that lie and build a real proof.", url: NIGHTS + "night11-proof-court/" },
   { id: "railrush", title: "Rail Rush", subject: "logic", topic: "Paths, loops and bridges", grades: [3, 6], about: "Lay the track so every row and column total is right.", url: LAGOON + "play/tracks/0" },
   { id: "islands", title: "Island Bridges", subject: "logic", topic: "Paths, loops and bridges", grades: [2, 6], about: "Connect the numbered islands with planks.", url: LAGOON + "play/bridge/0" },
   { id: "meadow", title: "Meadow Loop", subject: "logic", topic: "Paths, loops and bridges", grades: [3, 7], about: "Draw one unbroken loop through every stone.", url: LAGOON + "play/loop/0" },

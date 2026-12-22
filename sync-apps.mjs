@@ -1,5 +1,6 @@
 /* Copies finished apps from your own folders into play/, so they live on this site.
    Run it after you improve one of them:   node sync-apps.mjs
+   To copy only some:                      node sync-apps.mjs number-nights logic-quest
    It only reads the original folders. Nothing there is changed. */
 import fs from "node:fs";
 import os from "node:os";
@@ -26,7 +27,7 @@ const onePage = (about, edit = t => t) => text => edit(text).replace(/<\/title>/
 // name in play/, folder it comes from, the only files to take (or null for all), a change to make to each file, and a file to rename to index.html
 const APPS = [
   ["logic-quest", path.join(LOGIC, "logic-quest"), ["index.html", "img", "css", "js", "app1-mix-up", "app3-bridges", "junior1-film-reel", "ninja1-lanterns"]],
-  ["number-nights", path.join(LOGIC, "number-nights"), ["index.html", "night03-dot-disco", "night04-root-cellar"]],
+  ["number-nights", path.join(LOGIC, "number-nights"), ["index.html", "img", "kit", ...["01-endless-zoom", "02-nothing-shop", "03-dot-disco", "04-root-cellar", "05-stack-attack", "06-spiral-season", "07-pinball-pyramid", "08-backstage-shuffle", "09-hotel-forever", "10-frost-forge", "11-proof-court", "12-grand-gala"].map(n => "night" + n)]],
   ["year1-outback-arcade", path.join(LOGIC, "year1-outback-arcade"), ["index.html", "js", "css", "img", "app1-gumnut-spill"]],
   ["logic-lagoon", LAGOON, ["index.html", "js", "assets", ...["style", "boards", "comic", "motion", "chess", "match", "big-chess"].map(n => n + ".css")]],
   ["maths-safari", path.join(LAGOON, "maths-safari/dist"), null],
@@ -43,7 +44,11 @@ const APPS = [
 ];
 const SKIP = /(^|[\\/])(\.git|\.studio|node_modules|tools|tests|README\.md|robots\.txt|sitemap\.xml|debug\.log)([\\/]|$)/;
 
+const pick = process.argv.slice(2), unknown = pick.filter(n => !APPS.some(a => a[0] === n));
+if (unknown.length) { console.error(`No app called ${unknown.join(", ")}. Choose from: ${APPS.map(a => a[0]).join(", ")}`); process.exit(1); }
+
 for (const [name, from, only, change, main] of APPS) {
+  if (pick.length && !pick.includes(name)) continue;
   if (!fs.existsSync(from)) { console.log(`skipped ${name}: ${from} is not on this computer`); continue; }
   const to = path.join(ROOT, "play", name);
   fs.rmSync(to, { recursive: true, force: true });
