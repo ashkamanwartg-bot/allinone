@@ -1,6 +1,6 @@
 /* Shared by the page builder and the browser, so cards look the same in both. */
 window.LF = (() => {
-  const SUBJECTS = { maths: "Maths", coding: "Coding", logic: "Logic", science: "Science", chess: "Chess", typing: "Typing" };
+  const SUBJECTS = { maths: "Maths", coding: "Coding", logic: "Logic", science: "Science", english: "English", chess: "Chess", typing: "Typing" };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const plural = n => `${n} app${n === 1 ? "" : "s"}`;

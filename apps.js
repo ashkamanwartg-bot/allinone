@@ -5,7 +5,7 @@
 
      id       short, unique, never change it later (shared links use it)
      title    what students see
-     subject  maths | coding | logic | science | chess | typing
+     subject  maths | coding | logic | science | english | chess | typing
      topic    the heading the app sits under
      grades   [from, to], for example [5, 6], or [7, 7] for one grade
      about    one short line: what the student does
@@ -153,6 +153,7 @@ window.APPS = [
   { id: "shieldlab", title: "Inequality Shield Lab", subject: "maths", topic: "Algebra", grades: [8, 10], about: "See why the sign flips, then draw solutions on a number line.", url: "/play/games/inequality-shield-lab/" },
   { id: "expdimension", title: "Exponent Dimension", subject: "maths", topic: "Algebra", grades: [7, 9], about: "Stack and slice 3D blocks to see the rules for powers, down to negative ones.", url: "/play/games/exponent-dimension/" },
   { id: "xray", title: "Systems X-Ray", subject: "maths", topic: "Algebra", grades: [8, 10], about: "One answer, none or endless? Slide two lines and find out.", url: "/play/games/systems-x-ray/" },
+  { id: "radicallab", title: "Radical Lab", subject: "maths", topic: "Algebra", grades: [8, 10], about: "Build a square from tiles to see why √18 is 3√2, then simplify more roots.", url: "/play/radical-lab/" },
 
   // ---------- MATHS: geometry ----------
   { id: "shapehero", title: "Shape Hero", subject: "maths", topic: "Geometry", grades: [3, 4], about: "Name triangles and quadrilaterals by their sides and angles.", url: IXL + "grade3/shape3.html" },
@@ -169,6 +170,8 @@ window.APPS = [
   { id: "trig", title: "Tri-Fun-ometry Journey", subject: "maths", topic: "Geometry", grades: [9, 10], about: "A hands-on first look at right-angle trigonometry.", url: "https://tri-fun-ometry-journey.vercel.app" },
   { id: "frostforge", title: "Frost Forge", subject: "maths", topic: "Geometry", grades: [5, 9], about: "Snowflakes with endless edges, solid shapes and the golden ratio.", url: NIGHTS + "night10-frost-forge/" },
   { id: "rayzap", title: "Ray-Zap", subject: "maths", topic: "Geometry", grades: [6, 8], about: "Bounce a laser with mirrors, then find missing angles on lines and in triangles.", url: "/play/games/ray-zap/" },
+  { id: "shapesafari", title: "Shape Safari", subject: "maths", topic: "Geometry", grades: [4, 6], about: "Mirror a pattern, split a multiplication and watch powers grow in 72 puzzles.", url: "/play/puzzle-quest/#book/safari" },
+  { id: "cubekingdom", title: "Cube Kingdom", subject: "maths", topic: "Geometry", grades: [5, 8], about: "Take 3D buildings apart, jump across zero and balance equations.", url: "/play/puzzle-quest/#book/sky" },
 
   // ---------- MATHS: coordinates ----------
   { id: "constellation", title: "Constellation Connect", subject: "maths", topic: "Coordinates", grades: [5, 7], about: "Plot points in order to draw a constellation.", url: FLIX + "connectTheDots.html" },
@@ -189,6 +192,7 @@ window.APPS = [
   { id: "outlier", title: "The Outlier Hunter", subject: "maths", topic: "Data and statistics", grades: [7, 9], about: "Remove the number that does not belong and watch the mean and median.", url: "/play/games/outlier-hunter/" },
   { id: "datadetective", title: "Data Detective", subject: "maths", topic: "Data and statistics", grades: [5, 8], about: "Decide how data was collected, sort it by type and choose the right chart.", url: "/play/games/data-detective/" },
   { id: "monty", title: "Monty's Door Lab", subject: "maths", topic: "Data and statistics", grades: [7, 10], about: "Stick or switch? Play the famous three-door puzzle hundreds of times.", url: "/play/games/montys-door-lab/" },
+  { id: "probpatrol", title: "Probability Patrol", subject: "maths", topic: "Data and statistics", grades: [7, 11], about: "Fifteen chapters on counting and chance, from dice to Pascal's triangle.", url: "/play/puzzle-quest/#book/orbit" },
 
   // ---------- MATHS: olympiad ----------
   { id: "jmckit", title: "JMC Survival Kit", subject: "maths", topic: "Olympiad and contests", grades: [7, 8], about: "A grid-paths calculator and ten quick drills for the Junior Maths Challenge.", url: STUDIO + "jmc2024/index.html" },
@@ -213,11 +217,14 @@ window.APPS = [
   { id: "vault", title: "Secret Vault", subject: "logic", topic: "Clues and deduction", grades: [3, 7], about: "Combine the clues to crack a code of shapes.", url: LAGOON + "play/vault/0" },
   { id: "treasure", title: "Treasure Hunt", subject: "logic", topic: "Clues and deduction", grades: [3, 7], about: "Place one gem in every region, row and column.", url: LAGOON + "play/treasure/0" },
   { id: "sunmoon", title: "Sun and Moon", subject: "logic", topic: "Clues and deduction", grades: [2, 6], about: "Fill the sky without four in a line.", url: LAGOON + "play/eclipse/0" },
+  { id: "logicdetectives", title: "Logic Detectives", subject: "logic", topic: "Clues and deduction", grades: [4, 6], about: "Count disguises, share evidence and put the suspects in order.", url: "/play/puzzle-quest/#book/detectives" },
+  { id: "logictower", title: "The Logic Tower", subject: "logic", topic: "Clues and deduction", grades: [6, 10], about: "Mark what must be true, what cannot be and what nobody knows yet.", url: "/play/puzzle-quest/#book/tower" },
   { id: "pixel", title: "Pixel Pictures", subject: "logic", topic: "Picture and planning puzzles", grades: [2, 6], about: "Use the number clues to paint a hidden picture.", url: LAGOON + "play/pixel/0" },
   { id: "lights", title: "Light Switch", subject: "logic", topic: "Picture and planning puzzles", grades: [2, 7], about: "Each tap flips its neighbours. Turn on every light.", url: LAGOON + "play/lights/0" },
   { id: "target11", title: "Target 11 Clock", subject: "logic", topic: "Logic puzzles", grades: [3, 6], about: "Find every time whose digits add up to 11.", url: "https://eleven-dusky-five.vercel.app" },
   { id: "gizmo", title: "Gizmo Vault", subject: "logic", topic: "Logic puzzles", grades: [4, 7], about: "Open twelve locks with scales, rule machines and switches.", url: "/play/games/gizmo-vault/" },
   { id: "skypost", title: "Mochi's Sky-Post Express", subject: "logic", topic: "Logic puzzles", grades: [3, 6], about: "Sort parcels with AND, OR and NOT, then balance the clouds.", url: "/play/games/sky-post/" },
+  { id: "puzzlecarnival", title: "Puzzle Carnival", subject: "logic", topic: "Logic puzzles", grades: [6, 11], about: "River crossings, water jugs, queens, magic squares and mazes: 360 classic puzzles.", url: "/play/puzzle-quest/#book/carnival" },
   { id: "f2l", title: "F2L Cube Guide", subject: "logic", topic: "Rubik's Cube", grades: [3, 12], about: "Answer simple questions to solve the first two layers.", url: "https://f2l-six.vercel.app" },
 
   // ---------- CODING: first steps ----------
@@ -265,6 +272,11 @@ window.APPS = [
   { id: "current", title: "Inside an Electric Current", subject: "science", topic: "Physics", grades: [7, 10], about: "Change voltage and resistance, and see electrons drift through a wire.", url: "/play/games/electric-current/" },
   { id: "tractor", title: "Tractor Torque Lab", subject: "science", topic: "Physics", grades: [8, 11], about: "Find out how gears swap speed for turning force, then drive a tractor through mud.", url: "/play/games/tractor-torque-lab/" },
   { id: "projectile", title: "Projectile Lab", subject: "science", topic: "Physics", grades: [9, 11], about: "Hit the target by changing speed, angle, mass and gravity.", url: "/play/games/projectile-lab/" },
+  { id: "eventhorizon", title: "Event Horizon", subject: "science", topic: "Physics", grades: [6, 12], about: "Orbit a black hole in 3D and compare three real giants.", url: "/play/event-horizon/", laptop: true },
+
+  // ---------- ENGLISH ----------
+  { id: "spellbeat", title: "Spellbeat", subject: "english", topic: "Spelling and phonics", grades: [1, 5], about: "Hear, build and write words in 60 spelling sessions with a DJ cat.", url: "/play/spellbeat/" },
+  { id: "inkworld", title: "Ink World", subject: "english", topic: "Vocabulary", grades: [4, 10], about: "Learn 504 words to paint a comic-book city back to life.", url: "/play/ink-world/" },
 
   // ---------- CHESS ----------
   { id: "endgame", title: "Chess Endgame Trainer", subject: "chess", topic: "Chess", grades: [3, 12], about: "Queen, rook and other basic checkmates on a live board.", url: IXL + "chess/endgameTrainer.html" },

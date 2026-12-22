@@ -76,6 +76,16 @@ Object.assign(TOPICS, {
   "Physics": ["physics", "Physics games and simulations", "Launch, drive and wire things up. Change one thing at a time and see what happens to speed, force and electric current.", "Physics Games and Simulations: Free for Grades 6 to 11"],
   "Chemistry": ["chemistry", "Chemistry games and labs", "Build atoms in 3D, explore the periodic table and test yourself on protons, neutrons and electrons.", "Chemistry Games and Atom Labs: Free for Grades 6 to 10"]
 });
+// The word lists on the English pages come from the apps themselves
+const within = (file, from, re, n) => { const t = fs.readFileSync(path.join(ROOT, "play", file), "utf8"), i = from ? t.indexOf(from) : 0, all = [...t.slice(i, i + 60000).matchAll(re)].slice(0, n); if (i < 0 || all.length !== n) throw new Error(`play/${file}: expected ${n} entries, found ${all.length}. Update build.mjs.`); return all.map(m => m.slice(1)); };
+const SPELL = within("spellbeat/index.html", "[[`Short A Sound Lab`", /\[`([^`]*)`,`([^`]*)`,`([^`]*)`,`([^`]*)`\]/g, 60);
+const SPELL_UNITS = within("spellbeat/index.html", "[`Short vowels`,", /`([^`]*)`/g, 12).map(u => u[0]);
+const INK = ["spell", "works", "play", "wide"].flatMap(f => fs.readFileSync(path.join(ROOT, `play/ink-world/js/words-${f}.js`), "utf8").split(/\bI\.add\(\{/).slice(1).map(t => ({ topic: /topic: '((?:[^'\\]|\\.)*)'/.exec(t)[1], words: [...t.matchAll(/^([^|\n`{}]+)\|[a-z]+\|([^|\n]+)\|/gm)].map(m => [m[1].trim(), m[2].trim()]) })));
+if (INK.length !== 21 || INK.some(p => p.words.length !== 24)) throw new Error("play/ink-world: expected 21 places of 24 words, found " + INK.map(p => p.words.length));
+Object.assign(TOPICS, {
+  "Spelling and phonics": ["spelling", "Spelling and phonics games", "Say the sounds, build the word, then write it. Sixty short sessions go from cat to because, and every word can be played aloud.", "Spelling and Phonics Games, with 60 Free Word Lists"],
+  "Vocabulary": ["vocabulary", "Vocabulary games for ages 9 to 16", "Learn 504 words by using them: sort them, build them, spot the odd one out and put them in your own writing.", "Vocabulary Games for Ages 9 to 16: 504 Words, Free"]
+});
 // A short lesson under the games on some topic pages: a table, a worked example and a common mistake
 const facts = ([head, ...rows]) => `<div class="scroll"><table class="facts-table"><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 const lesson = parts => parts.map(([h, body]) => `<section class="topic help"><h2>${h}</h2>${body.map(b => Array.isArray(b) ? facts(b) : `<p>${b}</p>`).join("")}</section>`).join("");
@@ -107,11 +117,23 @@ const HELP = {
     ["What age is Scratch for?", ["Ages 8 to 13 suit this course. Children join blocks instead of typing, so they can think about the game and not about spelling. When typing feels easy, <a href=\"/python/\">Python</a> is a good next step."]],
     ["Want a teacher?", ["Our live <a href=\"/classes/scratch-coding/\">Scratch classes</a> are for ages 7 to 11, one to one or in a small group. <a href=\"/parents/scratch-or-python/\">Scratch or Python: which first?</a>"]]])
 };
+Object.assign(HELP, {
+  "Spelling and phonics": lesson([
+    ["Four spelling rules worth teaching first", [[["Rule", "Example"], ["Silent e makes the vowel say its name", "cap → cape, kit → kite"], ["Short vowel then one consonant: double it before -ing", "run → running, stop → stopping"], ["Ends in silent e: drop it before -ing", "make → making, ride → riding"], ["Consonant then y: change y to i before -es", "baby → babies, city → cities"]], "English breaks its own rules now and then, so treat these as a good first guess and check the word."]],
+    ["How do I practise spelling at home?", ["Say the word. Ask your child to tap each sound, then write a letter or letter team for each tap. Cover it and write it again from memory. Ten words a few times a week is plenty.", "If a word goes wrong, find the one sound that slipped. In <i>trane</i> for <i>train</i> only the long a is wrong, and the rest deserves praise."]],
+    ["When should I ask for help?", ["If reading or writing stays very hard after steady practice, talk to your child's school. They can check what support would help."]]])
+    + `<section class="topic help"><h2>60 spelling word lists, by sound</h2><p>These are the lists used in <a href="/play/spellbeat/" data-app="spellbeat">Spellbeat</a>, in teaching order. Use them for dictation too.</p>${SPELL_UNITS.map((u, i) => `<h3>${i + 1}. ${esc(u)}</h3>` + facts([["Session", "Words", "Sentence to write"], ...SPELL.slice(i * 5, i * 5 + 5).map(([n, , w, s]) => [esc(n), esc(w.includes("|") ? w.split("|").join(", ") : w.split(" ").join(", ")), esc(s.split("|")[0])])])).join("")}</section>`,
+  "Vocabulary": lesson([
+    ["How do I learn a new word so it stays?", ["Meet it, use it, then meet it again later. Say what it means in your own words, put it in a sentence about your own day, and test yourself after a day and again after a week."]],
+    ["What is the difference between a synonym and an antonym?", ["Synonyms mean nearly the same thing, like <i>big</i> and <i>large</i>. Antonyms are opposites, like <i>big</i> and <i>small</i>."]]])
+    + `<section class="topic help"><h2>What Ink World teaches</h2><p>There are 21 places in <a href="/play/ink-world/" data-app="inkworld">Ink World</a>, each with 24 words at three levels. Here is an easy, a medium and a hard word from each.</p>${facts([["Topic", "Easy", "Medium", "Hard"], ...INK.map(p => [esc(p.topic), ...[0, 8, 16].map(i => `<b>${esc(p.words[i][0])}</b>: ${esc(p.words[i][1])}`)])])}</section>`
+});
 const SUBJECT_INFO = {
   maths: ["Maths games and apps", "From first counting to algebra and trigonometry. Every app gives the student something to move, build or test, then asks questions about it."],
   coding: ["Coding apps for kids and teens", "Start with what a computer does, write real Python in the browser, build websites with HTML, CSS and JavaScript, then watch algorithms run line by line."],
   logic: ["Logic puzzles for kids", "Clue grids, odd one out, number paths and picture sudoku. Short puzzles that train careful thinking."],
   science: ["Science apps", "Read a measuring cylinder, move electrons and explore the periodic table."],
+  english: ["English games for kids", "Learn to spell by ear, then grow a bigger vocabulary. Children hear, build and use every word, and nothing needs a sign-up."],
   chess: ["Chess endgame practice", "Learn the checkmates every player needs, on a board that answers back."],
   typing: ["Typing games for kids", "Learn where each finger goes, one key at a time, then pop bubbles at speed."]
 };
@@ -189,7 +211,7 @@ ${SKY_CREDIT}`
 for (const [key, [h1, intro]] of Object.entries(SUBJECT_INFO)) {
   const apps = APPS.filter(a => a.subject === key);
   pages.push({
-    path: `/${key}/`, crumb: SUBJECTS[key], subject: key, apps, tone: { maths: "blue", coding: "purple", logic: "pink", science: "green", chess: "yellow", typing: "orange" }[key],
+    path: `/${key}/`, crumb: SUBJECTS[key], subject: key, apps, tone: { maths: "blue", coding: "purple", logic: "pink", science: "green", english: "pink", chess: "yellow", typing: "orange" }[key],
     h1, title: `${h1}: ${apps.length} Free Apps for ${span12(apps)} | LearnFun`, intro,
     body: groups(apps, { pages: Object.fromEntries(Object.entries(TOPICS).map(([t, [s]]) => [t, `/${s}/`])) })
   });
@@ -665,7 +687,7 @@ ${booking({})}
 </div></div></section>`;
   return html({
     kind: "home", path: "/", title: "Free Maths & Coding Apps, and Live Online Classes | LearnFun",
-    description: `Play ${APPS.length} free maths, coding and science apps for Grades 1 to 12. Book a free demo of LearnFun's live online classes, one to one or in a small group.`,
+    description: `Play ${APPS.length} free maths, English, coding and science apps for Grades 1 to 12. Book a free demo of LearnFun's live online classes, one to one or in a small group.`,
     schema: [ORG, { "@type": "WebSite", "@id": BASE + "/#site", name: "LearnFun Apps", url: BASE + "/", publisher: { "@id": ORG["@id"] } },
       { "@type": "Service", name: "LearnFun live online classes", serviceType: "Online tutoring in maths and coding", url: BASE + "/classes/", provider: { "@id": ORG["@id"] }, audience: { "@type": "EducationalAudience", educationalRole: "student" } }]
   }, main);

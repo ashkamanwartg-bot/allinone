@@ -14,6 +14,7 @@ globalThis.window = {};
 const ADDRESS = window.SITE.address;
 const LOGIC = path.join(HOME, "Desktop/appsLogic"), LAGOON = path.join(HOME, "Documents/ChatGPT/logicalGamesForKids");
 const PICNIC = path.join(HOME, "Documents/Codex/2026-12-21/new-chat/outputs");   // made in a Codex chat: move it somewhere lasting and change this line
+const DOWN = path.join(HOME, "Downloads");   // Spellbeat, Radical Lab and Event Horizon: move them somewhere lasting and change this line
 const WARM = path.join(HOME, "Desktop/mathWarmUp"), RENDER = path.join(HOME, "Desktop/htmlGameRenderer"), SYSTEMS = path.join(HOME, "Desktop/sajeev/systems-quest/dist");
 
 // Math Warm-Up was written for the top of a website, so its links need the folder name in front
@@ -23,6 +24,21 @@ const intoFolder = base => (text, file) => text.replace(/\b(href|src|content)="\
   .replace(/^(\s*(?:\{ )?"(?:start_url|src)": ")\//gm, file.endsWith(".webmanifest") ? `$1${base}` : "$&");
 // A page that is one file: give it a description for Google
 const onePage = (about, edit = t => t) => text => edit(text).replace(/<\/title>/, /name="description"/.test(text) ? "</title>" : `</title>\n<meta name="description" content="${about}">`);
+
+// Repairs for the public copy. Each text must be found, so a changed original cannot slip through unrepaired.
+const repair = (...pairs) => text => pairs.reduce((t, [a, b]) => { if (!t.includes(a)) throw new Error("Not found, so check the repair in sync-apps.mjs: " + a.slice(0, 70)); return t.replaceAll(a, () => b); }, text);
+const LEARNER = repair(["Start with what she can do", "Start with what your child can do"], ["Ask her to spell each aloud, then write it. Ask her to copy", "Ask your child to spell each aloud, then write it. Then ask them to copy"]);
+// Two of the telescope pictures cannot be shown from another site, so those two scenes are left out. Their facts stay on the Information page.
+const SPACE = t => repair(["Use the catalogue or keys 1–7", "Use the catalogue or keys 1–5"], ["Keys 1–7 switch object", "Keys 1–5 switch object"], ["if(e.key==='5')setMode('orion',true);if(e.key==='6')setMode('tadpole',true);if(e.key==='7')", "if(e.key==='5')"],
+  ["Nebulae and galaxies", "Nebulae"], [" The 3D view uses a Hubble image as its photographic base with subtle foreground depth particles.", ""], ["NASA/Hubble/APOD image textures are linked from their credited source pages.", "The Tarantula Nebula picture is loaded from NASA."],
+  ["</head>", "<style>.hint{display:none}</style></head>"], ["Photo scenes use real telescope imagery with animated depth particles.", "Glow, jets and lensing are an artist's view, not a photograph. The nebula scene uses a real telescope picture."])(
+  t.replace(/\s*<option value="(?:orion|tadpole)">.*?<\/option>/g, "").replace(/\n\s*(?:orion|tadpole):'https:[^\n]*/g, ""));
+// Puzzle Quest shares Logic Lagoon's fonts and badge, and says plainly that it is not the books' own app
+const QUEST = (text, file) => {
+  const t = text.replace(/\.\.\/assets\//g, "/play/logic-lagoon/assets/");
+  return { "index.html": repair(["<title>Puzzle Quest • LearnFun</title>", "<title>Puzzle Quest: 1,032 Maths and Logic Puzzles for Ages 9 to 16 | LearnFun</title>"], ["Explore six interactive math and logic book companions. Play 1,032 illustrated puzzles with moving models, hints and worked solutions for ages 9–16.", "Play 1,032 maths and logic puzzles free: river crossings, mirrors, cubes, mazes, probability and more. Moving models, hints and worked solutions for ages 9 to 16."]),
+    "app.js": repair(["<p>${b.title}</p>", "<p>Topics from ${b.title}</p>"], ['<p class="eyebrow">${b.title} ·', '<p class="eyebrow">Topics from ${b.title} ·'], ["These independent LearnFun companions follow each book’s chapter order.", "These are LearnFun’s own puzzles on the topics of each book, in the same order. LearnFun is not connected with the books, their authors or their publishers."]) }[path.basename(file)]?.(t) ?? t;
+};
 
 // name in play/, folder it comes from, the only files to take (or null for all), a change to make to each file, and a file to rename to index.html
 const APPS = [
@@ -34,6 +50,11 @@ const APPS = [
   ["maths-cove", path.join(LAGOON, "maths-cove/dist"), null],
   ["warm-up", WARM, ["index.html", "css", "js", "assets", "math-warm-up", "manifest.webmanifest"], intoFolder("/play/warm-up/")],
   ["block-comics", path.join(LOGIC, "block-comics"), ["index.html", "teacher.html", "css", "js", "img"]],
+  ["ink-world", path.join(LOGIC, "ink-world"), ["index.html", "teacher.html", "css", "js", "img"], (t, f) => f.endsWith(".html") ? t.replaceAll('href="https://learnfun.in/ink-world/teacher.html"', `href="${ADDRESS}/play/ink-world/teacher.html"`) : t],
+  ["puzzle-quest", path.join(LAGOON, "puzzle-quest"), ["index.html", ...["quest", "models"].map(n => n + ".css"), ...["books", "models", "adventures", "carnival", "orbit", "app", "motion", "replay", "play"].map(n => n + ".js"), "sky.webp", "stories.webp"], QUEST],
+  ["spellbeat", DOWN, ["Spellbeat.html"], onePage("Learn to spell with 60 free phonics sessions: short vowels, blends, magic e, vowel teams and tricky words. Hear, build, type and write each word. By LearnFun.", t => LEARNER(t).replace("Spellbeat • Spelling studio", "Spellbeat: 60 Free Spelling and Phonics Sessions | LearnFun")), "Spellbeat.html"],
+  ["radical-lab", DOWN, ["Radical_Lab.html"], onePage("Simplify square roots by building them from tiles. A free Algebra 1 lesson with 35 steps, hints and homework, by LearnFun.", t => t.replace("Radical Lab • LearnFun", "Radical Lab: Simplify Square Roots with Tiles | LearnFun")), "Radical_Lab.html"],
+  ["event-horizon", DOWN, ["event-horizon-observatory.html"], onePage("Orbit a black hole in 3D. Compare TON 618, Phoenix A* and Sagittarius A*, and read the facts behind each one. Free, by LearnFun.", t => SPACE(t).replace("EVENT HORIZON — Deep Space Observatory", "Event Horizon: Explore Black Holes in 3D | LearnFun")), "event-horizon-observatory.html"],
   ["pips-picnic", PICNIC, ["Pips-Picnic.html"], onePage("Learn Python strings, lists, tuples and dictionaries by packing a picnic with Pip. Real Python runs in the browser, with puzzles and a project. Free, by LearnFun."), "Pips-Picnic.html"],
   ["systems-quest", SYSTEMS, ["systems-quest-web.html"], null, "systems-quest-web.html"],
   ["cosmic-crunch", RENDER, ["cosmic_crunch_grade_7_math_warm_up.html"], onePage("A Grade 7 maths warm-up with four hands-on labs: integers, equations, percentages and angles. Free to play, by LearnFun."), "cosmic_crunch_grade_7_math_warm_up.html"],
@@ -69,7 +90,7 @@ for (const [name, from, only, change, main] of APPS) {
   for (const f of files.filter(f => /\.(html|css|js|webmanifest)$/.test(f) && fs.existsSync(f))) {
     const before = fs.readFileSync(f, "utf8");
     let text = before.replaceAll(`https://learnfun.in/${name}/`, `${ADDRESS}/play/${name}/`);
-    if (change && /\.(html|js|webmanifest)$/.test(f)) text = change(text, f);
+    if (change && (/\.(html|js|webmanifest)$/.test(f) || name === "puzzle-quest")) text = change(text, f);
     for (const [a, b] of renamed) text = text.replaceAll(a, b);
     if (f === path.join(to, "index.html") && !/rel="canonical"/.test(text)) text = text.replace(/<\/title>/, `</title>\n<link rel="canonical" href="${ADDRESS}/play/${name}/">`);
     if (text !== before) fs.writeFileSync(f, text);
