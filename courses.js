@@ -148,7 +148,7 @@ window.COURSES = [
     ],
     aims: ["Place irrational numbers on a number line","Use the remainder and factor theorems","Plot points and draw the graph of a line","Write a geometry proof with reasons","Use Heron's formula and read grouped data"],
     stuck: [["Writing proofs","We use one layout every time: given, to prove, proof."], ["Is √2 a real number?","We draw it with a right triangle."], ["Graphs of equations","We plot three points, so the third checks the first two."]],
-    apps: ["systems","funcfactory","anglelab","congruent","chords","zombie"]
+    apps: ["systems","funcfactory","anglelab","congruent","xray","zombie"]
   },
   {
     id: "c10", slug: "class-10-maths", group: "maths", tile: "10", name: "Class 10 maths",
@@ -167,7 +167,7 @@ window.COURSES = [
     ],
     aims: ["Solve pairs of linear equations and quadratics","Use arithmetic progressions","Work with similar triangles, tangents and coordinates","Use trigonometry for heights and distances","Finish a full paper in exam time"],
     stuck: [["Which method for a quadratic?","We factorise when it is easy and use the formula when it is not."], ["Trigonometric identities","We turn everything into sin and cos, then simplify."], ["Running out of time","We practise full papers and sort mistakes by type."]],
-    apps: ["bridge","trig","bisector","chords"]
+    apps: ["bridge","trig","bisector","xray"]
   },
   {
     id: "c12", slug: "class-12-maths", group: "maths", tile: "12", name: "CBSE Class 12 maths",

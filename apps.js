@@ -164,7 +164,6 @@ window.APPS = [
   { id: "parallel", title: "Parallel Lines", subject: "maths", topic: "Geometry", grades: [8, 9], about: "Drag a line across two parallels, then chase the angles.", url: STUDIO + "math/geometry/parallel-lines" },
   { id: "transform", title: "Rigid Motion Rescue", subject: "maths", topic: "Geometry", grades: [8, 9], about: "Rotate, translate and dilate shapes to match the outline.", url: STUDIO + "math/geometry/cartoon-transformations" },
   { id: "congruent", title: "Triangle Quest", subject: "maths", topic: "Geometry", grades: [8, 9], about: "Study the congruence rules, then test yourself.", url: "https://congruent-triangles.vercel.app" },
-  { id: "chords", title: "DNA Match: Equal Chords", subject: "maths", topic: "Geometry", grades: [8, 10], about: "Drag a chord and discover what its central angle does.", url: FLIX + "ben10DnaMatch.html" },
   { id: "bisector", title: "Bridge Stabilizer", subject: "maths", topic: "Geometry", grades: [8, 10], about: "See a perpendicular from the centre bisect a chord.", url: FLIX + "phineasBridgeStabilizer.html" },
   { id: "bridge", title: "Bridge Engineering Challenge", subject: "maths", topic: "Geometry", grades: [8, 10], about: "Find chord distances with Pythagoras.", url: FLIX + "phineasBridgeChallange.html" },
   { id: "trig", title: "Tri-Fun-ometry Journey", subject: "maths", topic: "Geometry", grades: [9, 10], about: "A hands-on first look at right-angle trigonometry.", url: "https://tri-fun-ometry-journey.vercel.app" },
