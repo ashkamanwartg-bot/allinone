@@ -704,11 +704,11 @@ Header set Cache-Control "no-cache"
 </FilesMatch>
 </IfModule>
 `);
-// The apps under play/ link their files by plain names, and many load further modules, so browsers recheck
-// their scripts and styles on every visit. An unchanged file costs only a short "not modified" reply.
+// The apps under play/ link their files by plain names, and many load further modules, so browsers keep their
+// scripts and styles for five minutes, not a week. (With "no-cache" this host sends the whole file every time.)
 write("play/.htaccess", `<IfModule mod_headers.c>
 <FilesMatch "\\.(js|mjs|css|json|webmanifest)$">
-Header set Cache-Control "no-cache"
+Header set Cache-Control "public, max-age=300"
 </FilesMatch>
 </IfModule>
 `);
