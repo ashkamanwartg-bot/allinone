@@ -704,6 +704,14 @@ Header set Cache-Control "no-cache"
 </FilesMatch>
 </IfModule>
 `);
+// The apps under play/ link their files by plain names, and many load further modules, so browsers recheck
+// their scripts and styles on every visit. An unchanged file costs only a short "not modified" reply.
+write("play/.htaccess", `<IfModule mod_headers.c>
+<FilesMatch "\\.(js|mjs|css|json|webmanifest)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>
+`);
 fs.copyFileSync(path.join(ROOT, "assets/favicon.ico"), path.join(OUT, "favicon.ico"));
 write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
 write("site.webmanifest", JSON.stringify({ name: "LearnFun Apps", short_name: "LearnFun", start_url: "/", display: "standalone", background_color: "#FFD23F", theme_color: "#FFD23F", icons: [{ src: "/assets/icon-512.png", sizes: "512x512", type: "image/png" }] }));
