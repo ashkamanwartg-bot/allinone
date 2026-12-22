@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Powers of 10 Machine | LearnFun</title><meta name="description" content="Multiply and divide by 10, 100 and 1,000, and watch the digits shift."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+    
+    
+    
+    <!-- Tailwind CSS -->
+    <script src="../lib/tailwind.js"></script>
+    <!-- FontAwesome Icons -->
+    <script src="../lib/fastyle.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .font-fun {
+            font-family: 'Fredoka', cursive;
+        }
+        .digit-box {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .shift-left {
+            animation: shiftLeft 0.4s ease-out;
+        }
+        .shift-right {
+            animation: shiftRight 0.4s ease-out;
+        }
+        @keyframes shiftLeft {
+            0% { transform: translateX(20px) scale(0.9); opacity: 0.5; }
+            100% { transform: translateX(0) scale(1); opacity: 1; }
+        }
+        @keyframes shiftRight {
+            0% { transform: translateX(-20px) scale(0.9); opacity: 0.5; }
+            100% { transform: translateX(0) scale(1); opacity: 1; }
+        }
+        .pulse-glow {
+            animation: pulseGlow 2s infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(99, 102, 241, 0.4); }
+            50% { box-shadow: 0 0 25px rgba(99, 102, 241, 0.8); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/20 p-2.5 rounded-2xl backdrop-blur-md border border-white/30">
+                    <i class="fa-solid font-fun text-2xl text-yellow-300">10<sup>n</sup></i>
+                </div>
+                <div>
+                    <span class="bg-yellow-400 text-indigo-950 font-bold text-xs px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                        Grade 5
+                    </span>
+                    <h1 class="text-xl md:text-2xl font-fun font-bold leading-tight">
+                        Chapter 1.3: Patterns & Powers of 10
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Stats/Score Header Widget -->
+            <div class="flex items-center gap-4 bg-white/10 px-4 py-1.5 rounded-2xl backdrop-blur-md border border-white/20">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-star text-yellow-300 text-lg"></i>
+                    <div>
+                        <div class="text-xs text-indigo-100 font-medium">Stars Earned</div>
+                        <div id="starCount" class="font-fun font-bold text-lg leading-none">0</div>
+                    </div>
+                </div>
+                <div class="h-8 w-px bg-white/20"></div>
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-fire text-orange-400 text-lg"></i>
+                    <div>
+                        <div class="text-xs text-indigo-100 font-medium">Streak</div>
+                        <div id="streakCount" class="font-fun font-bold text-lg leading-none">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="bg-indigo-950/30 px-4 pt-1 flex justify-center gap-2 overflow-x-auto">
+            <button onclick="switchTab('explorer')" id="tab-explorer" class="tab-btn px-5 py-2.5 font-fun font-medium text-sm md:text-base border-b-4 border-yellow-400 text-white transition flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-yellow-300"></i> Visual Machine
+            </button>
+            <button onclick="switchTab('learn')" id="tab-learn" class="tab-btn px-5 py-2.5 font-fun font-medium text-sm md:text-base border-b-4 border-transparent text-indigo-200 hover:text-white transition flex items-center gap-2">
+                <i class="fa-solid fa-book-open text-pink-300"></i> Key Lessons
+            </button>
+            <button onclick="switchTab('practice')" id="tab-practice" class="tab-btn px-5 py-2.5 font-fun font-medium text-sm md:text-base border-b-4 border-transparent text-indigo-200 hover:text-white transition flex items-center gap-2">
+                <i class="fa-solid fa-graduation-cap text-green-300"></i> Practice Arena
+            </button>
+            <button onclick="switchTab('game')" id="tab-game" class="tab-btn px-5 py-2.5 font-fun font-medium text-sm md:text-base border-b-4 border-transparent text-indigo-200 hover:text-white transition flex items-center gap-2">
+                <i class="fa-solid fa-bolt text-yellow-400"></i> Power Rush Game
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6">
+
+        <!-- TAB 1: VISUAL PLACE VALUE MACHINE -->
+        <section id="view-explorer" class="space-y-6">
+            <!-- Top Controls Box -->
+            <div class="bg-white rounded-3xl p-6 shadow-xl border border-slate-200/80">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-fun font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i> Digital Place Value Shift Machine
+                        </h2>
+                        <p class="text-slate-500 text-sm">Watch how digits shift left when multiplying (10¹, 10², 10³) and right when dividing!</p>
+                    </div>
+
+                    <!-- Input Controls -->
+                    <div class="flex items-center gap-3 bg-slate-50 p-2 rounded-2xl border border-slate-200">
+                        <label for="customNumber" class="text-xs font-bold uppercase tracking-wider text-slate-500 pl-2">Start Number:</label>
+                        <input type="number" id="customNumber" value="3.4" step="0.01" class="w-28 px-3 py-1.5 font-fun text-xl font-bold rounded-xl border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none text-center bg-white text-indigo-900 shadow-inner">
+                        <button onclick="resetMachine()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-3 py-2 rounded-xl text-xs transition flex items-center gap-1">
+                            <i class="fa-solid fa-rotate-left"></i> Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Multiplier & Divider Action Buttons -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Multiply Group -->
+                    <div class="bg-indigo-50/80 p-4 rounded-2xl border border-indigo-100 flex flex-col gap-2">
+                        <span class="text-xs font-bold text-indigo-900 uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-arrow-left text-indigo-600"></i> Multiply (Digits shift LEFT / Decimal moves RIGHT)
+                        </span>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="applyOperation('mult', 1)" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-fun font-bold py-3 px-2 rounded-xl shadow-md transition flex flex-col items-center">
+                                <span class="text-lg">× 10</span>
+                                <span class="text-[11px] opacity-80 font-normal">(10¹) • 1 place</span>
+                            </button>
+                            <button onclick="applyOperation('mult', 2)" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-fun font-bold py-3 px-2 rounded-xl shadow-md transition flex flex-col items-center">
+                                <span class="text-lg">× 100</span>
+                                <span class="text-[11px] opacity-80 font-normal">(10²) • 2 places</span>
+                            </button>
+                            <button onclick="applyOperation('mult', 3)" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-fun font-bold py-3 px-2 rounded-xl shadow-md transition flex flex-col items-center">
+                                <span class="text-lg">× 1,000</span>
+                                <span class="text-[11px] opacity-80 font-normal">(10³) • 3 places</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Divide Group -->
+                    <div class="bg-purple-50/80 p-4 rounded-2xl border border-purple-100 flex flex-col gap-2">
+                        <span class="text-xs font-bold text-purple-900 uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-arrow-right text-purple-600"></i> Divide (Digits shift RIGHT / Decimal moves LEFT)
+                        </span>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="applyOperation('div', 1)" class="bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-fun font-bold py-3 px-2 rounded-xl shadow-md transition flex flex-col items-center">
+                                <span class="text-lg">÷ 10</span>
+                                <span class="text-[11px] opacity-80 font-normal">(10¹) • 1 place</span>
+                            </button>
+                            <button onclick="applyOperation('div', 2)" class="bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-fun font-bold py-3 px-2 rounded-xl shadow-md transition flex flex-col items-center">
+                                <span class="text-lg">÷ 100</span>
+                                <span class="text-[11px] opacity-80 font-normal">(10²) • 2 places</span>
+                            </button>
+                            <button onclick="applyOperation('div', 3)" class="bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-fun font-bold py-3 px-2 rounded-xl shadow-md transition flex flex-col items-center">
+                                <span class="text-lg">÷ 1,000</span>
+                                <span class="text-[11px] opacity-80 font-normal">(10³) • 3 places</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Place Value Display Board -->
+            <div class="bg-slate-900 text-white rounded-3xl p-6 shadow-2xl overflow-x-auto relative">
+                <!-- Result Equation Header -->
+                <div class="text-center mb-6">
+                    <span class="text-xs font-bold text-indigo-300 uppercase tracking-widest bg-indigo-950/80 px-4 py-1 rounded-full border border-indigo-700/50">Current Equation</span>
+                    <div id="equationDisplay" class="text-2xl md:text-4xl font-fun font-bold text-yellow-300 mt-2 tracking-wide min-h-[44px]">
+                        3.4
+                    </div>
+                </div>
+
+                <!-- Interactive Columns Grid -->
+                <div class="min-w-[700px] grid grid-cols-7 gap-2 text-center relative">
+                    <!-- Thousands Column -->
+                    <div class="flex flex-col items-center">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Thousands<br><span class="text-indigo-400">1,000</span></div>
+                        <div id="col-thousands" class="w-full h-20 bg-slate-800/80 border border-slate-700 rounded-2xl flex items-center justify-center font-fun text-3xl font-bold text-amber-300 digit-box">0</div>
+                    </div>
+
+                    <!-- Hundreds Column -->
+                    <div class="flex flex-col items-center">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Hundreds<br><span class="text-indigo-400">100</span></div>
+                        <div id="col-hundreds" class="w-full h-20 bg-slate-800/80 border border-slate-700 rounded-2xl flex items-center justify-center font-fun text-3xl font-bold text-amber-300 digit-box">0</div>
+                    </div>
+
+                    <!-- Tens Column -->
+                    <div class="flex flex-col items-center">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Tens<br><span class="text-indigo-400">10</span></div>
+                        <div id="col-tens" class="w-full h-20 bg-slate-800/80 border border-slate-700 rounded-2xl flex items-center justify-center font-fun text-3xl font-bold text-amber-300 digit-box">0</div>
+                    </div>
+
+                    <!-- Ones Column -->
+                    <div class="flex flex-col items-center relative">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Ones<br><span class="text-indigo-400">1</span></div>
+                        <div id="col-ones" class="w-full h-20 bg-indigo-950/60 border-2 border-indigo-500/50 rounded-2xl flex items-center justify-center font-fun text-3xl font-bold text-white digit-box">3</div>
+
+                        <!-- Decimal Point Marker -->
+                        <div class="absolute -right-3 top-12 z-20 flex flex-col items-center">
+                            <div class="w-5 h-5 bg-pink-500 rounded-full border-2 border-white shadow-lg pulse-glow flex items-center justify-center">
+                                <div class="w-2 h-2 bg-white rounded-full"></div>
+                            </div>
+                            <span class="text-[10px] font-bold text-pink-400 mt-1 uppercase">Decimal</span>
+                        </div>
+                    </div>
+
+                    <!-- Tenths Column -->
+                    <div class="flex flex-col items-center">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Tenths<br><span class="text-indigo-400">0.1</span></div>
+                        <div id="col-tenths" class="w-full h-20 bg-slate-800/80 border border-slate-700 rounded-2xl flex items-center justify-center font-fun text-3xl font-bold text-sky-300 digit-box">4</div>
+                    </div>
+
+                    <!-- Hundredths Column -->
+                    <div class="flex flex-col items-center">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Hundredths<br><span class="text-indigo-400">0.01</span></div>
+                        <div id="col-hundredths" class="w-full h-20 bg-slate-800/80 border border-slate-700 rounded-2xl flex items-center justify-center font-fun text-3xl font-bold text-sky-300 digit-box">0</div>
+                    </div>
+
+                    <!-- Thousandths Column -->
+                    <div class="flex flex-col items-center">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Thousandths<br><span class="text-indigo-400">0.001</span></div>
+                        <div id="col-thousandths" class="w-full h-20 bg-slate-800/80 border border-slate-700 rounded-2xl flex items-center justify-center font-fun text-3xl font-bold text-sky-300 digit-box">0</div>
+                    </div>
+                </div>
+
+                <!-- Machine Explanation Toast -->
+                <div id="machineFeedback" class="mt-6 bg-slate-800 border border-slate-700 rounded-2xl p-4 text-slate-300 text-sm flex items-start gap-3">
+                    <i class="fa-solid fa-lightbulb text-yellow-400 text-xl mt-0.5"></i>
+                    <div>
+                        <div id="feedbackTitle" class="font-bold text-white mb-0.5">Understanding the Movement</div>
+                        <div id="feedbackBody">Enter a starting number above or click one of the multiplier/divider buttons to see how the place values change!</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- TAB 2: KEY LESSONS & CONCEPT RULES -->
+        <section id="view-learn" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-200">
+                <div class="max-w-3xl">
+                    <span class="bg-indigo-100 text-indigo-700 font-bold text-xs px-3 py-1 rounded-full uppercase tracking-wider">Big Ideas Summary</span>
+                    <h2 class="text-3xl font-fun font-bold text-slate-800 mt-2 mb-4">Lesson 1.3: Patterns & Powers of 10</h2>
+                    <p class="text-slate-600 text-base leading-relaxed">
+                        A <strong>Power of 10</strong> is any number formed by multiplying 10 by itself. We can write powers of 10 using <strong>exponents</strong>!
+                    </p>
+                </div>
+
+                <hr class="my-8 border-slate-200">
+
+                <!-- 3 Core Concept Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                    <!-- Card 1: What is an Exponent? -->
+                    <div class="bg-amber-50 rounded-2xl p-6 border border-amber-200 flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 bg-amber-500 text-white rounded-xl flex items-center justify-center font-fun font-bold text-xl mb-4">1</div>
+                            <h3 class="font-fun font-bold text-xl text-amber-950 mb-2">Powers & Exponents</h3>
+                            <p class="text-sm text-amber-900/80 mb-4">The exponent tells you how many times 10 is multiplied by itself—and matches the number of zeros!</p>
+
+                            <div class="bg-white p-3 rounded-xl border border-amber-200 space-y-2 font-fun">
+                                <div class="flex justify-between items-center text-sm">
+                                    <span>10<sup>1</sup> = 10</span>
+                                    <span class="text-xs text-amber-600 font-sans">1 zero</span>
+                                </div>
+                                <div class="flex justify-between items-center text-sm">
+                                    <span>10<sup>2</sup> = 10 × 10 = 100</span>
+                                    <span class="text-xs text-amber-600 font-sans">2 zeros</span>
+                                </div>
+                                <div class="flex justify-between items-center text-sm">
+                                    <span>10<sup>3</sup> = 10 × 10 × 10 = 1,000</span>
+                                    <span class="text-xs text-amber-600 font-sans">3 zeros</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Multiplying Pattern -->
+                    <div class="bg-indigo-50 rounded-2xl p-6 border border-indigo-200 flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 bg-indigo-600 text-white rounded-xl flex items-center justify-center font-fun font-bold text-xl mb-4">2</div>
+                            <h3 class="font-fun font-bold text-xl text-indigo-950 mb-2">Multiplying Pattern</h3>
+                            <p class="text-sm text-indigo-900/80 mb-4">When multiplying by a power of 10, shift the decimal point <strong>RIGHT</strong> by the exponent count!</p>
+
+                            <div class="bg-white p-3 rounded-xl border border-indigo-200 space-y-2 text-sm">
+                                <div class="font-fun text-indigo-900">
+                                    4.56 × 10<sup>1</sup> = <span class="text-indigo-600 font-bold">45.6</span>
+                                </div>
+                                <div class="font-fun text-indigo-900">
+                                    4.56 × 10<sup>2</sup> = <span class="text-indigo-600 font-bold">456</span>
+                                </div>
+                                <div class="font-fun text-indigo-900">
+                                    4.56 × 10<sup>3</sup> = <span class="text-indigo-600 font-bold">4,560</span>
+                                </div>
+                                <p class="text-xs text-indigo-500 pt-1 border-t border-indigo-100">
+                                    <i class="fa-solid fa-arrow-right"></i> Move decimal 1, 2, or 3 spots right.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Dividing Pattern -->
+                    <div class="bg-purple-50 rounded-2xl p-6 border border-purple-200 flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 bg-purple-600 text-white rounded-xl flex items-center justify-center font-fun font-bold text-xl mb-4">3</div>
+                            <h3 class="font-fun font-bold text-xl text-purple-950 mb-2">Dividing Pattern</h3>
+                            <p class="text-sm text-purple-900/80 mb-4">When dividing by a power of 10, shift the decimal point <strong>LEFT</strong> by the exponent count!</p>
+
+                            <div class="bg-white p-3 rounded-xl border border-purple-200 space-y-2 text-sm">
+                                <div class="font-fun text-purple-900">
+                                    820 ÷ 10<sup>1</sup> = <span class="text-purple-600 font-bold">82</span>
+                                </div>
+                                <div class="font-fun text-purple-900">
+                                    820 ÷ 10<sup>2</sup> = <span class="text-purple-600 font-bold">8.2</span>
+                                </div>
+                                <div class="font-fun text-purple-900">
+                                    820 ÷ 10<sup>3</sup> = <span class="text-purple-600 font-bold">0.82</span>
+                                </div>
+                                <p class="text-xs text-purple-500 pt-1 border-t border-purple-100">
+                                    <i class="fa-solid fa-arrow-left"></i> Move decimal 1, 2, or 3 spots left.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Helpful Memory Trick Box -->
+                <div class="mt-8 bg-gradient-to-r from-pink-500 to-indigo-600 rounded-2xl p-6 text-white shadow-lg flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="text-4xl bg-white/20 p-3 rounded-2xl backdrop-blur-md">💡</div>
+                        <div>
+                            <h4 class="font-fun text-xl font-bold">Quick Memory Trick!</h4>
+                            <p class="text-sm text-indigo-100">
+                                <strong>Multiplication makes numbers LARGER</strong> $\rightarrow$ Decimal moves RIGHT 👉<br>
+                                <strong>Division makes numbers SMALLER</strong> $\rightarrow$ Decimal moves LEFT 👈
+                            </p>
+                        </div>
+                    </div>
+                    <button onclick="switchTab('practice')" class="bg-yellow-400 hover:bg-yellow-300 text-indigo-950 font-fun font-bold px-6 py-3 rounded-xl shadow-md transition whitespace-nowrap">
+                        Try Practice Questions <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- TAB 3: PRACTICE ARENA -->
+        <section id="view-practice" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-200 max-w-3xl mx-auto">
+                <!-- Practice Header -->
+                <div class="flex items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200">
+                    <div>
+                        <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Interactive Quiz</span>
+                        <h2 class="text-2xl md:text-3xl font-fun font-bold text-slate-800">Practice Arena</h2>
+                    </div>
+                    <div class="bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-100 font-fun text-sm text-indigo-700">
+                        Problem <span id="questionNum">1</span> of 10
+                    </div>
+                </div>
+
+                <!-- Question Card Container -->
+                <div id="questionCard" class="space-y-6">
+                    <!-- Dynamic Question Text -->
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 text-center">
+                        <span id="questionTag" class="inline-block bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wider">
+                            Multiplying Decimals
+                        </span>
+                        <div id="questionText" class="text-3xl md:text-4xl font-fun font-bold text-slate-900 tracking-wide my-2">
+                            7.2 × 10<sup>2</sup> = ?
+                        </div>
+                        <p id="questionHintText" class="text-slate-500 text-sm mt-2">
+                            Tip: Multiplying by 10² shifts the decimal point 2 places to the right!
+                        </p>
+                    </div>
+
+                    <!-- Interactive Options Grid / Input Box -->
+                    <div id="optionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <!-- Options injected dynamically -->
+                    </div>
+
+                    <!-- Action Footer & Explanation -->
+                    <div id="practiceFeedback" class="hidden rounded-2xl p-4 text-sm flex flex-col gap-2 transition">
+                        <div id="feedbackStatus" class="font-fun font-bold text-lg"></div>
+                        <div id="feedbackDetail" class="text-slate-700"></div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-4">
+                        <button onclick="getHint()" class="text-slate-500 hover:text-indigo-600 text-xs font-bold flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-lightbulb text-yellow-500"></i> Need a Hint?
+                        </button>
+                        <button id="nextBtn" onclick="nextQuestion()" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white font-fun font-bold px-6 py-2.5 rounded-xl transition flex items-center gap-2">
+                            Next Question <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- TAB 4: POWER RUSH MINI-GAME -->
+        <section id="view-game" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-200 max-w-2xl mx-auto text-center">
+
+                <!-- Start Screen -->
+                <div id="gameStartScreen" class="space-y-6 py-4">
+                    <div class="w-20 h-20 bg-yellow-400 text-indigo-950 rounded-3xl flex items-center justify-center font-fun text-4xl font-bold mx-auto shadow-lg shadow-yellow-200">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-3xl font-fun font-bold text-slate-800">Power of 10 Speed Rush!</h2>
+                        <p class="text-slate-500 text-sm mt-2 max-w-md mx-auto">
+                            Solve as many power of 10 equations as you can in <strong>45 seconds</strong>! Earn stars and level up your math superpowers.
+                        </p>
+                    </div>
+
+                    <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4 flex justify-around max-w-md mx-auto text-indigo-900 font-fun">
+                        <div>
+                            <div class="text-xs text-indigo-500 uppercase">Time Limit</div>
+                            <div class="text-xl font-bold">45 Seconds</div>
+                        </div>
+                        <div class="w-px bg-indigo-200"></div>
+                        <div>
+                            <div class="text-xs text-indigo-500 uppercase">Target</div>
+                            <div class="text-xl font-bold">10+ Correct</div>
+                        </div>
+                    </div>
+
+                    <button onclick="startGame()" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-fun font-bold text-xl px-10 py-4 rounded-2xl shadow-xl hover:shadow-2xl transition transform active:scale-95">
+                        Start Speed Game! <i class="fa-solid fa-play ml-2"></i>
+                    </button>
+                </div>
+
+                <!-- Active Game Screen -->
+                <div id="gameActiveScreen" class="hidden space-y-6">
+                    <!-- Game HUD Header -->
+                    <div class="flex justify-between items-center bg-slate-900 text-white p-4 rounded-2xl">
+                        <div class="text-left">
+                            <span class="text-xs text-slate-400 uppercase tracking-wider block">Time Left</span>
+                            <span id="gameTimer" class="font-fun text-2xl font-bold text-yellow-400">45s</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs text-slate-400 uppercase tracking-wider block">Game Score</span>
+                            <span id="gameScore" class="font-fun text-2xl font-bold text-green-400">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Question Display -->
+                    <div class="bg-slate-50 p-8 rounded-2xl border-2 border-indigo-100">
+                        <div id="gameProblem" class="text-4xl md:text-5xl font-fun font-bold text-indigo-950 tracking-wider">
+                            3.5 × 100 = ?
+                        </div>
+                    </div>
+
+                    <!-- Fast Choice Options -->
+                    <div id="gameOptions" class="grid grid-cols-2 gap-3">
+                        <!-- Dynamic options here -->
+                    </div>
+                </div>
+
+                <!-- Game Over Screen -->
+                <div id="gameOverScreen" class="hidden space-y-6 py-4">
+                    <div class="w-20 h-20 bg-indigo-600 text-white rounded-3xl flex items-center justify-center font-fun text-3xl font-bold mx-auto shadow-xl">
+                        🏆
+                    </div>
+                    <div>
+                        <h2 class="text-3xl font-fun font-bold text-slate-800">Time's Up! Excellent Effort!</h2>
+                        <p class="text-slate-500 text-sm mt-1">Here is your speed performance summary:</p>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 max-w-md mx-auto space-y-3">
+                        <div class="flex justify-between text-amber-900 font-fun text-lg">
+                            <span>Questions Answered:</span>
+                            <span id="finalScore" class="font-bold">0</span>
+                        </div>
+                        <div class="flex justify-between text-amber-900 font-fun text-lg">
+                            <span>Bonus Stars Earned:</span>
+                            <span id="finalStars" class="font-bold text-yellow-600">+0 Stars</span>
+                        </div>
+                    </div>
+
+                    <button onclick="startGame()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-fun font-bold px-8 py-3.5 rounded-2xl shadow-lg transition">
+                        Play Again <i class="fa-solid fa-rotate-right ml-1"></i>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Web Audio API Synthesizer Helper -->
+    <script>
+        // Web Audio Context for fun sound effects without external files
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(type) {
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'pop') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(400, now);
+                    osc.frequency.exponentialRampToValueAtTime(800, now + 0.08);
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.linearRampToValueAtTime(0, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'success') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.linearRampToValueAtTime(0, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(150, now + 0.15);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.linearRampToValueAtTime(0, now + 0.15);
+                    osc.start(now);
+                    osc.stop(now + 0.15);
+                }
+            } catch(e) {
+                // Fail quietly if audio isn't allowed
+            }
+        }
+    </script>
+
+    <!-- Application Logic Script -->
+    <script>
+        // App State
+        let currentTab = 'explorer';
+        let stars = 0;
+        let streak = 0;
+
+        // Place Value Machine State
+        let currentMachineVal = 3.4;
+
+        // Navigation Switcher
+        function switchTab(tabId) {
+            currentTab = tabId;
+            playSound('pop');
+
+            // Hide all views
+            document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+            // Show active view
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+
+            // Reset tab styles
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-yellow-400', 'text-white');
+                btn.classList.add('border-transparent', 'text-indigo-200');
+            });
+
+            // Active tab style
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            activeBtn.classList.remove('border-transparent', 'text-indigo-200');
+            activeBtn.classList.add('border-yellow-400', 'text-white');
+
+            if (tabId === 'practice' && currentQuestionIndex === 0) {
+                loadQuestion();
+            }
+        }
+
+        // ==========================================
+        // 1. PLACE VALUE MACHINE CONTROLLER
+        // ==========================================
+
+        function updatePlaceValueDisplay(val, equationText = "", explanationText = "") {
+            currentMachineVal = parseFloat(val.toFixed(4));
+            const formattedStr = currentMachineVal.toString();
+
+            // Update Header Equation
+            if (equationText) {
+                document.getElementById('equationDisplay').innerHTML = equationText;
+            } else {
+                document.getElementById('equationDisplay').innerText = formattedStr;
+            }
+
+            // Break down value into integer and fraction components
+            const parts = formattedStr.split('.');
+            const intPart = parts[0] || "0";
+            const decPart = parts[1] || "";
+
+            // Helper to get digit at specific place relative to decimal
+            const getIntDigit = (indexFromRight) => {
+                if (indexFromRight < intPart.length) {
+                    return intPart[intPart.length - 1 - indexFromRight];
+                }
+                return "0";
+            };
+
+            const getDecDigit = (indexFromLeft) => {
+                if (indexFromLeft < decPart.length) {
+                    return decPart[indexFromLeft];
+                }
+                return "0";
+            };
+
+            // Map values to columns
+            const digits = {
+                thousands: getIntDigit(3),
+                hundreds: getIntDigit(2),
+                tens: getIntDigit(1),
+                ones: getIntDigit(0),
+                tenths: getDecDigit(0),
+                hundredths: getDecDigit(1),
+                thousandths: getDecDigit(2)
+            };
+
+            // Update DOM digits
+            Object.keys(digits).forEach(col => {
+                const el = document.getElementById(`col-${col}`);
+                if (el) {
+                    el.innerText = digits[col];
+                    // Add subtle glow if non-zero
+                    if (digits[col] !== "0") {
+                        el.classList.add('border-indigo-400', 'bg-slate-800');
+                        el.classList.remove('text-slate-600');
+                    } else {
+                        el.classList.remove('border-indigo-400');
+                    }
+                }
+            });
+
+            if (explanationText) {
+                document.getElementById('feedbackBody').innerHTML = explanationText;
+            }
+        }
+
+        function resetMachine() {
+            playSound('pop');
+            const startVal = parseFloat(document.getElementById('customNumber').value) || 3.4;
+            updatePlaceValueDisplay(startVal, `${startVal}`, `Reset to starting number: <strong>${startVal}</strong>.`);
+        }
+
+        function applyOperation(op, exponent) {
+            playSound('pop');
+            const power = Math.pow(10, exponent);
+            const startVal = currentMachineVal;
+            let newVal = 0;
+            let eqSymbol = op === 'mult' ? '×' : '÷';
+            let expFormatted = `10<sup>${exponent}</sup>`;
+            let shiftDirection = op === 'mult' ? 'LEFT' : 'RIGHT';
+            let decimalDirection = op === 'mult' ? 'RIGHT' : 'LEFT';
+
+            if (op === 'mult') {
+                newVal = startVal * power;
+            } else {
+                newVal = startVal / power;
+            }
+
+            // Animate digits shifting
+            const columns = ['thousands', 'hundreds', 'tens', 'ones', 'tenths', 'hundredths', 'thousandths'];
+            columns.forEach(col => {
+                const el = document.getElementById(`col-${col}`);
+                if (el) {
+                    el.classList.remove('shift-left', 'shift-right');
+                    void el.offsetWidth; // Trigger reflow
+                    el.classList.add(op === 'mult' ? 'shift-left' : 'shift-right');
+                }
+            });
+
+            const equationText = `${startVal} ${eqSymbol} ${expFormatted} (${power}) = <span class="text-green-400">${Number(newVal.toFixed(4))}</span>`;
+            const explanation = `Digits shifted <strong>${exponent} place(s) ${shiftDirection}</strong> (which is equivalent to moving the decimal point <strong>${exponent} place(s) ${decimalDirection}</strong>)!`;
+
+            updatePlaceValueDisplay(newVal, equationText, explanation);
+        }
+
+        // Handle user changing starting input number
+        document.getElementById('customNumber').addEventListener('change', (e) => {
+            resetMachine();
+        });
+
+
+        // ==========================================
+        // 2. PRACTICE ARENA CONTROLLER
+        // ==========================================
+
+        const practiceQuestions = [
+            {
+                tag: "Multiplying Decimals",
+                num: 7.2,
+                op: "×",
+                exp: 2,
+                options: ["720", "72", "0.072", "7,200"],
+                correct: "720",
+                hint: "Multiplying by 10² (100) shifts the decimal point 2 places to the RIGHT.",
+                explain: "7.2 × 10² = 7.2 × 100 = 720. Moving the decimal 2 spots right gives 720."
+            },
+            {
+                tag: "Dividing Decimals",
+                num: 450,
+                op: "÷",
+                exp: 2,
+                options: ["4.5", "45", "0.45", "4,500"],
+                correct: "4.5",
+                hint: "Dividing by 10² (100) shifts the decimal point 2 places to the LEFT.",
+                explain: "450 ÷ 10² = 450 ÷ 100 = 4.5. Moving the decimal 2 spots left gives 4.5."
+            },
+            {
+                tag: "Exponent Recognition",
+                num: 0.8,
+                op: "×",
+                exp: 3,
+                options: ["800", "80", "8,000", "0.008"],
+                correct: "800",
+                hint: "10³ equals 1,000 (3 zeros). Shift decimal 3 places to the RIGHT.",
+                explain: "0.8 × 10³ = 0.8 × 1,000 = 800."
+            },
+            {
+                tag: "Dividing Decimals",
+                num: 3.9,
+                op: "÷",
+                exp: 1,
+                options: ["0.39", "39", "0.039", "390"],
+                correct: "0.39",
+                hint: "Dividing by 10¹ (10) shifts the decimal point 1 place to the LEFT.",
+                explain: "3.9 ÷ 10¹ = 3.9 ÷ 10 = 0.39."
+            },
+            {
+                tag: "Multiplying Whole Numbers",
+                num: 64,
+                op: "×",
+                exp: 3,
+                options: ["64,000", "6,400", "640", "0.064"],
+                correct: "64,000",
+                hint: "10³ has 3 zeros. Append 3 zeros to 64!",
+                explain: "64 × 10³ = 64 × 1,000 = 64,000."
+            },
+            {
+                tag: "Dividing Decimals",
+                num: 12.5,
+                op: "÷",
+                exp: 3,
+                options: ["0.0125", "0.125", "1.25", "125"],
+                correct: "0.0125",
+                hint: "Move the decimal 3 spots LEFT. Fill empty spots with zeros!",
+                explain: "12.5 ÷ 10³ = 12.5 ÷ 1,000 = 0.0125."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let selectedOption = null;
+
+        function loadQuestion() {
+            const q = practiceQuestions[currentQuestionIndex];
+            selectedOption = null;
+
+            document.getElementById('questionNum').innerText = currentQuestionIndex + 1;
+            document.getElementById('questionTag').innerText = q.tag;
+            document.getElementById('questionText').innerHTML = `${q.num} ${q.op} 10<sup>${q.exp}</sup> = ?`;
+            document.getElementById('questionHintText').innerText = "Select the correct answer from below:";
+
+            const feedbackEl = document.getElementById('practiceFeedback');
+            feedbackEl.classList.add('hidden');
+
+            document.getElementById('nextBtn').classList.add('hidden');
+
+            // Render option buttons
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "opt-btn bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 border-2 border-slate-200 text-slate-800 font-fun font-bold text-xl py-4 rounded-2xl transition shadow-sm flex items-center justify-center";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(opt, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function getHint() {
+            playSound('pop');
+            const q = practiceQuestions[currentQuestionIndex];
+            document.getElementById('questionHintText').innerHTML = `<span class="text-indigo-600 font-bold"><i class="fa-solid fa-lightbulb"></i> Hint:</span> ${q.hint}`;
+        }
+
+        function checkAnswer(chosen, btnEl) {
+            const q = practiceQuestions[currentQuestionIndex];
+            const feedbackEl = document.getElementById('practiceFeedback');
+            const statusEl = document.getElementById('feedbackStatus');
+            const detailEl = document.getElementById('feedbackDetail');
+
+            // Disable further clicks on options
+            document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+
+            if (chosen === q.correct) {
+                playSound('success');
+                btnEl.classList.remove('bg-slate-50', 'border-slate-200');
+                btnEl.classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+
+                statusEl.innerText = "✨ Outstanding! That's Correct!";
+                statusEl.className = "font-fun font-bold text-lg text-green-700";
+                detailEl.innerText = q.explain;
+
+                feedbackEl.className = "rounded-2xl p-4 text-sm flex flex-col gap-1 bg-green-50 border border-green-200";
+                feedbackEl.classList.remove('hidden');
+
+                // Reward stars & streak
+                stars += 10;
+                streak += 1;
+                updateStatsDisplay();
+
+            } else {
+                playSound('error');
+                btnEl.classList.remove('bg-slate-50', 'border-slate-200');
+                btnEl.classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+
+                statusEl.innerText = "❌ Not quite! Let's review.";
+                statusEl.className = "font-fun font-bold text-lg text-red-700";
+                detailEl.innerText = `${q.explain}`;
+
+                feedbackEl.className = "rounded-2xl p-4 text-sm flex flex-col gap-1 bg-red-50 border border-red-200";
+                feedbackEl.classList.remove('hidden');
+
+                streak = 0;
+                updateStatsDisplay();
+            }
+
+            document.getElementById('nextBtn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            playSound('pop');
+            currentQuestionIndex = (currentQuestionIndex + 1) % practiceQuestions.length;
+            loadQuestion();
+        }
+
+        function updateStatsDisplay() {
+            document.getElementById('starCount').innerText = stars;
+            document.getElementById('streakCount').innerText = streak;
+        }
+
+
+        // ==========================================
+        // 3. POWER RUSH MINI-GAME CONTROLLER
+        // ==========================================
+
+        let gameTimer = 45;
+        let gameScore = 0;
+        let gameInterval = null;
+        let currentProblem = null;
+
+        function startGame() {
+            playSound('pop');
+            gameTimer = 45;
+            gameScore = 0;
+
+            document.getElementById('gameStartScreen').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            document.getElementById('gameActiveScreen').classList.remove('hidden');
+
+            document.getElementById('gameTimer').innerText = `${gameTimer}s`;
+            document.getElementById('gameScore').innerText = gameScore;
+
+            nextGameProblem();
+
+            gameInterval = setInterval(() => {
+                gameTimer--;
+                document.getElementById('gameTimer').innerText = `${gameTimer}s`;
+
+                if (gameTimer <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function generateRandomProblem() {
+            const isMultiply = Math.random() > 0.4; // 60% multiply, 40% divide
+            const exponents = [1, 2, 3];
+            const exp = exponents[Math.floor(Math.random() * exponents.length)];
+
+            // Generate nice grade 5 numbers
+            let base = 0;
+            if (isMultiply) {
+                base = parseFloat((Math.random() * 20 + 0.1).toFixed(1));
+            } else {
+                base = parseFloat((Math.random() * 500 + 10).toFixed(0));
+            }
+
+            const op = isMultiply ? '×' : '÷';
+            const power = Math.pow(10, exp);
+            let correctVal = isMultiply ? base * power : base / power;
+            correctVal = Number(correctVal.toFixed(3));
+
+            // Generate wrong distractors
+            let options = [correctVal];
+            while (options.length < 4) {
+                let wrongVal = 0;
+                const shiftFactor = Math.pow(10, Math.floor(Math.random() * 3) + 1);
+                wrongVal = Math.random() > 0.5 ? correctVal * shiftFactor : correctVal / shiftFactor;
+                wrongVal = Number(wrongVal.toFixed(3));
+
+                if (!options.includes(wrongVal) && !isNaN(wrongVal)) {
+                    options.push(wrongVal);
+                }
+            }
+
+            // Shuffle choices
+            options.sort(() => Math.random() - 0.5);
+
+            return {
+                base,
+                op,
+                exp,
+                power,
+                correctVal,
+                options
+            };
+        }
+
+        function nextGameProblem() {
+            currentProblem = generateRandomProblem();
+            document.getElementById('gameProblem').innerHTML = `${currentProblem.base} ${currentProblem.op} 10<sup>${currentProblem.exp}</sup> = ?`;
+
+            const container = document.getElementById('gameOptions');
+            container.innerHTML = '';
+
+            currentProblem.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "bg-white hover:bg-yellow-100 border-2 border-indigo-200 hover:border-yellow-400 text-indigo-950 font-fun font-bold text-2xl py-4 rounded-2xl shadow-md transition transform active:scale-95";
+                btn.innerText = opt;
+                btn.onclick = () => answerGameProblem(opt);
+                container.appendChild(btn);
+            });
+        }
+
+        function answerGameProblem(val) {
+            if (val === currentProblem.correctVal) {
+                playSound('success');
+                gameScore++;
+                document.getElementById('gameScore').innerText = gameScore;
+            } else {
+                playSound('error');
+            }
+            nextGameProblem();
+        }
+
+        function endGame() {
+            clearInterval(gameInterval);
+            playSound('success');
+
+            document.getElementById('gameActiveScreen').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.remove('hidden');
+
+            const bonusStars = gameScore * 5;
+            stars += bonusStars;
+            updateStatsDisplay();
+
+            document.getElementById('finalScore').innerText = `${gameScore} correct`;
+            document.getElementById('finalStars').innerText = `+${bonusStars} Stars!`;
+        }
+
+        // Initialize starting view on load
+        window.onload = function() {
+            updatePlaceValueDisplay(3.4, "3.4", "Enter a starting number or click the power buttons to see how place values move!");
+        };
+    </script>
+</body>
+</html>

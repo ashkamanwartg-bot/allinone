@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Detective | LearnFun</title><meta name="description" content="Decide how data was collected, sort it by type and choose the right chart."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+    
+    
+    
+    
+    <!-- Tailwind CSS -->
+    <script src="../lib/tailwind.js"></script>
+    
+    <!-- Chart.js -->
+    <script src="../lib/chart.js"></script>
+
+    <!-- Google Fonts: Cartoonish vibes -->
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="../lib/phosphorstyle.js"></script>
+
+    <style>
+        :root {
+            --lab-purple: #6B21A8;
+            --lab-green: #10B981;
+            --lab-orange: #F59E0B;
+            --lab-dark: #1F2937;
+            --cartoon-border: 3px solid #000;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #f3f4f6;
+            background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 20px 20px;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .cartoon-title {
+            font-family: 'Bangers', cursive;
+            letter-spacing: 1px;
+        }
+
+        .btn-cartoon {
+            transition: all 0.1s;
+            box-shadow: 4px 4px 0px #000;
+            border: 3px solid #000;
+        }
+
+        .btn-cartoon:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #000;
+        }
+
+        .card-cartoon {
+            background: white;
+            border: 3px solid #000;
+            box-shadow: 8px 8px 0px rgba(0,0,0,0.1);
+            border-radius: 1rem;
+        }
+
+        .bubble {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .drop-zone {
+            transition: all 0.3s ease;
+            border: 3px dashed #cbd5e1;
+        }
+
+        .drop-zone.drag-over {
+            background-color: #d1fae5;
+            border-color: #10b981;
+            transform: scale(1.02);
+        }
+
+        .correct-anim {
+            animation: bounce 0.5s;
+            background-color: #86efac !important;
+        }
+
+        .wrong-anim {
+            animation: shake 0.5s;
+            background-color: #fca5a5 !important;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Machine Lights */
+        .light {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ef4444;
+            border: 2px solid #000;
+            animation: blink 1s infinite alternate;
+        }
+        .light:nth-child(2) { animation-delay: 0.3s; background: #fbbf24; }
+        .light:nth-child(3) { animation-delay: 0.6s; background: #10b981; }
+
+        @keyframes blink {
+            from { opacity: 0.4; }
+            to { opacity: 1; box-shadow: 0 0 10px currentColor; }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-800 selection:bg-purple-200">
+
+    <!-- Top Bar -->
+    <header class="bg-purple-700 text-white border-b-4 border-black sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="ph ph-flask text-3xl animate-bounce"></i>
+                <span class="text-2xl cartoon-title tracking-widest text-yellow-300">DATA DETECTIVE LAB</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="bg-black/20 px-3 py-1 rounded-full border-2 border-white/20 font-bold">
+                    Score: <span id="score-display">0</span>
+                </div>
+                <button onclick="app.resetGame()" class="text-sm underline hover:text-yellow-300">Restart</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Game Area -->
+    <main class="max-w-3xl mx-auto p-4 mt-4 pb-20">
+        
+        <!-- Intro Screen -->
+        <div id="intro-screen" class="card-cartoon p-8 text-center bg-yellow-50">
+            <div class="flex justify-center mb-6">
+                <div class="bg-purple-600 p-6 rounded-full border-4 border-black shadow-lg relative">
+                    <i class="ph ph-robot text-6xl text-white"></i>
+                    <div class="absolute -top-2 -right-2 flex gap-1">
+                        <div class="light"></div><div class="light"></div><div class="light"></div>
+                    </div>
+                </div>
+            </div>
+            <h1 class="text-4xl text-purple-800 mb-4">Welcome, Cadet!</h1>
+            <p class="text-xl mb-6 font-medium">I am Professor Pixel. The Data Stream is chaotic! I need you to <span class="text-purple-600 font-bold">Collect</span>, <span class="text-green-600 font-bold">Classify</span>, and <span class="text-orange-600 font-bold">Graph</span> the information before the lab explodes!</p>
+            
+            <div class="bg-white p-4 rounded-lg border-2 border-gray-300 mb-8 text-left text-sm space-y-2">
+                <p><strong><i class="ph ph-check-circle text-green-500"></i> Primary Data:</strong> Data YOU collect yourself.</p>
+                <p><strong><i class="ph ph-check-circle text-green-500"></i> Secondary Data:</strong> Data someone else collected (books, internet).</p>
+                <p><strong><i class="ph ph-check-circle text-blue-500"></i> Discrete Data:</strong> Counted values (whole numbers, categories).</p>
+                <p><strong><i class="ph ph-check-circle text-blue-500"></i> Continuous Data:</strong> Measured values (can be decimals like height, time).</p>
+            </div>
+
+            <button onclick="app.startGame()" class="btn-cartoon bg-green-500 text-white text-2xl px-8 py-3 rounded-lg hover:bg-green-600 w-full md:w-auto">
+                Start Mission <i class="ph ph-play-circle ml-2"></i>
+            </button>
+        </div>
+
+        <!-- Gameplay Container (Hidden initially) -->
+        <div id="game-container" class="hidden space-y-6">
+            
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-300 rounded-full h-4 border-2 border-black overflow-hidden">
+                <div id="progress-bar" class="bg-yellow-400 h-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <!-- Stage 1: Collection -->
+            <div id="stage-collection" class="card-cartoon p-6 bg-blue-50">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h2 class="text-2xl text-blue-800">Mission <span id="mission-number">1</span></h2>
+                        <p id="mission-desc" class="text-gray-600 text-lg">Collect data on: <span class="font-bold text-black">Class Heights</span></p>
+                    </div>
+                    <div class="bg-white px-3 py-1 rounded border-2 border-black font-bold text-sm">Step 1/3</div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg border-2 border-dashed border-gray-400 text-center min-h-[200px] flex flex-col items-center justify-center gap-4 relative overflow-hidden">
+                    <div id="data-particles" class="absolute inset-0 pointer-events-none"></div>
+                    
+                    <p class="text-gray-500 italic" id="collection-prompt">Click the button to gather data points!</p>
+                    
+                    <div id="collected-data-display" class="grid grid-cols-5 gap-2 w-full max-w-md hidden">
+                        <!-- Data points appear here -->
+                    </div>
+
+                    <button id="collect-btn" onclick="app.collectData()" class="btn-cartoon bg-blue-500 text-white text-xl px-6 py-2 rounded-full hover:bg-blue-600 z-10">
+                        <i class="ph ph-magnet"></i> Activate Sensor
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stage 2: Classification -->
+            <div id="stage-classification" class="card-cartoon p-6 bg-purple-50 hidden">
+                <div class="flex justify-between items-start mb-4">
+                    <h2 class="text-2xl text-purple-800">Analyze Data</h2>
+                    <div class="bg-white px-3 py-1 rounded border-2 border-black font-bold text-sm">Step 2/3</div>
+                </div>
+
+                <!-- Primary vs Secondary Question -->
+                <div class="mb-6 bg-white p-4 rounded border-2 border-black">
+                    <p class="font-bold text-lg mb-3 text-center">Where did this data come from?</p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button onclick="app.checkSource('primary')" class="btn-cartoon bg-gray-100 hover:bg-yellow-100 py-3 rounded text-lg font-bold text-center">
+                            <i class="ph ph-user-focus block text-2xl mb-1 mx-auto text-purple-600"></i>
+                            Primary
+                            <span class="block text-xs font-normal text-gray-500 mt-1">(I measured it)</span>
+                        </button>
+                        <button onclick="app.checkSource('secondary')" class="btn-cartoon bg-gray-100 hover:bg-yellow-100 py-3 rounded text-lg font-bold text-center">
+                            <i class="ph ph-globe block text-2xl mb-1 mx-auto text-blue-600"></i>
+                            Secondary
+                            <span class="block text-xs font-normal text-gray-500 mt-1">(Found online/book)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Discrete vs Continuous Drag Drop -->
+                <div id="type-classification-area" class="opacity-50 pointer-events-none transition-opacity">
+                    <p class="font-bold text-lg mb-3 text-center">What type of data is it?</p>
+                    
+                    <!-- Draggable Item -->
+                    <div class="flex justify-center mb-4">
+                        <div id="draggable-data" draggable="true" class="cursor-grab active:cursor-grabbing bg-yellow-300 text-black font-bold px-6 py-2 rounded-full border-2 border-black shadow-md flex items-center gap-2">
+                            <i class="ph ph-database"></i> <span id="draggable-label">Class Heights</span>
+                        </div>
+                    </div>
+
+                    <!-- Drop Zones -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div id="zone-discrete" class="drop-zone bg-red-50 p-4 rounded-lg text-center h-32 flex flex-col justify-center items-center">
+                            <h4 class="font-bold text-red-600 text-xl">Discrete</h4>
+                            <p class="text-xs text-gray-500">Counted / Categories<br>(e.g. Shoe Size, Pets)</p>
+                        </div>
+                        <div id="zone-continuous" class="drop-zone bg-blue-50 p-4 rounded-lg text-center h-32 flex flex-col justify-center items-center">
+                            <h4 class="font-bold text-blue-600 text-xl">Continuous</h4>
+                            <p class="text-xs text-gray-500">Measured<br>(e.g. Height, Time)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stage 3: Graph Selection -->
+            <div id="stage-graph" class="card-cartoon p-6 bg-orange-50 hidden">
+                <div class="flex justify-between items-start mb-4">
+                    <h2 class="text-2xl text-orange-800">Graph-o-Tron</h2>
+                    <div class="bg-white px-3 py-1 rounded border-2 border-black font-bold text-sm">Step 3/3</div>
+                </div>
+
+                <p class="text-center mb-4 font-bold">Select the best way to visualize this data:</p>
+
+                <div class="grid grid-cols-3 gap-2 mb-6">
+                    <button onclick="app.selectGraph('bar')" class="btn-cartoon bg-white hover:bg-orange-100 p-2 rounded flex flex-col items-center gap-1">
+                        <i class="ph ph-chart-bar text-3xl text-orange-500"></i>
+                        <span class="text-sm font-bold">Bar Chart</span>
+                    </button>
+                    <button onclick="app.selectGraph('line')" class="btn-cartoon bg-white hover:bg-orange-100 p-2 rounded flex flex-col items-center gap-1">
+                        <i class="ph ph-chart-line-up text-3xl text-blue-500"></i>
+                        <span class="text-sm font-bold">Line Graph</span>
+                    </button>
+                    <button onclick="app.selectGraph('pie')" class="btn-cartoon bg-white hover:bg-orange-100 p-2 rounded flex flex-col items-center gap-1">
+                        <i class="ph ph-chart-pie-slice text-3xl text-green-500"></i>
+                        <span class="text-sm font-bold">Pie Chart</span>
+                    </button>
+                </div>
+
+                <!-- Canvas for Chart.js -->
+                <div class="bg-white p-2 border-2 border-black rounded-lg h-64 relative">
+                    <canvas id="resultChart"></canvas>
+                    <div id="graph-feedback" class="absolute inset-0 bg-white/90 flex items-center justify-center hidden z-10">
+                        <p class="text-xl font-bold cartoon-title" id="graph-feedback-text"></p>
+                    </div>
+                </div>
+
+                <button id="next-mission-btn" onclick="app.nextMission()" class="mt-6 w-full btn-cartoon bg-green-500 text-white font-bold py-3 rounded hidden">
+                    Next Mission <i class="ph ph-arrow-right"></i>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- End Screen -->
+        <div id="end-screen" class="hidden card-cartoon p-8 text-center bg-yellow-50 mt-10">
+            <i class="ph ph-medal text-6xl text-yellow-500 mb-4 animate-bounce"></i>
+            <h1 class="text-4xl text-purple-800 mb-2">Mission Complete!</h1>
+            <p class="text-xl mb-6">Final Score: <span id="final-score" class="font-bold text-3xl">0</span></p>
+            <p id="rank-text" class="mb-8 font-bold text-gray-600"></p>
+            <button onclick="app.resetGame()" class="btn-cartoon bg-purple-600 text-white text-xl px-8 py-3 rounded-lg hover:bg-purple-700">
+                Play Again
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Feedback Toast -->
+    <div id="toast" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-black text-white px-6 py-3 rounded-full shadow-lg border-2 border-white translate-y-20 transition-transform duration-300 z-50 font-bold flex items-center gap-2">
+        <i id="toast-icon" class="ph ph-info"></i>
+        <span id="toast-msg">Message</span>
+    </div>
+
+    <script>
+        // Game Data Scenarios
+        const scenarios = [
+            {
+                id: 1,
+                title: "Class Heights",
+                desc: "You measure everyone in class with a tape measure.",
+                source: "primary", // I measured it
+                type: "continuous", // Measurement
+                bestGraph: ["bar", "line"], // Histogram usually, but Bar fits KS3 simplified. Line for trends. Let's accept Bar or Line for distribution visualization context in game logic.
+                dataLabel: "Height (cm)",
+                dataPoints: [145, 152, 148, 160, 155, 162], // Simulated data
+                labels: ["Ali", "Ben", "Cat", "Dan", "Eve", "Fay"]
+            },
+            {
+                id: 2,
+                title: "Favorite Snacks",
+                desc: "You ask your friends what they like to eat.",
+                source: "primary",
+                type: "discrete", // Categories
+                bestGraph: ["bar", "pie"],
+                dataLabel: "Votes",
+                dataPoints: [5, 8, 3, 6, 2],
+                labels: ["Chips", "Choc", "Fruit", "Nuts", "Popcorn"]
+            },
+            {
+                id: 3,
+                title: "Daily Temperature",
+                desc: "You look up the last 7 days of weather on a website.",
+                source: "secondary",
+                type: "continuous", // Temp is measured
+                bestGraph: ["line"], // Time series
+                dataLabel: "Temp (°C)",
+                dataPoints: [18, 19, 22, 21, 20, 18, 17],
+                labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+            },
+            {
+                id: 4,
+                title: "Number of Siblings",
+                desc: "You ask people how many brothers/sisters they have.",
+                source: "primary",
+                type: "discrete", // Counted, can't have 2.5 siblings
+                bestGraph: ["bar", "pie"],
+                dataLabel: "Count",
+                dataPoints: [4, 10, 5, 2, 1],
+                labels: ["0", "1", "2", "3", "4+"]
+            },
+            {
+                id: 5,
+                title: "Car Colors in Parking Lot",
+                desc: "You create a tally chart of cars in the supermarket lot.",
+                source: "primary",
+                type: "discrete",
+                bestGraph: ["bar", "pie"],
+                dataLabel: "Count",
+                dataPoints: [12, 5, 8, 3, 10],
+                labels: ["Red", "Blue", "Silver", "Black", "White"]
+            }
+        ];
+
+        class GameApp {
+            constructor() {
+                this.score = 0;
+                this.currentScenarioIndex = 0;
+                this.currentStage = 'intro'; // intro, collection, classification, graph, end
+                this.chartInstance = null;
+                
+                // DOM Elements
+                this.scoreDisplay = document.getElementById('score-display');
+                this.introScreen = document.getElementById('intro-screen');
+                this.gameContainer = document.getElementById('game-container');
+                this.endScreen = document.getElementById('end-screen');
+                
+                this.stageCollection = document.getElementById('stage-collection');
+                this.stageClassification = document.getElementById('stage-classification');
+                this.stageGraph = document.getElementById('stage-graph');
+                
+                this.progressBar = document.getElementById('progress-bar');
+                
+                this.setupDragAndDrop();
+            }
+
+            startGame() {
+                this.score = 0;
+                this.currentScenarioIndex = 0;
+                this.scoreDisplay.textContent = this.score;
+                this.introScreen.classList.add('hidden');
+                this.gameContainer.classList.remove('hidden');
+                this.loadScenario();
+            }
+
+            loadScenario() {
+                const scenario = scenarios[this.currentScenarioIndex];
+                
+                // Update UI Text
+                document.getElementById('mission-number').textContent = this.currentScenarioIndex + 1;
+                document.getElementById('mission-desc').innerHTML = `Task: <span class="font-bold text-black">${scenario.title}</span><br><span class="text-sm italic">${scenario.desc}</span>`;
+                document.getElementById('collection-prompt').textContent = "Click 'Activate Sensor' to gather raw data!";
+                document.getElementById('collected-data-display').classList.add('hidden');
+                document.getElementById('draggable-label').textContent = scenario.title;
+                
+                // Reset Stages
+                this.stageCollection.classList.remove('hidden');
+                this.stageClassification.classList.add('hidden');
+                this.stageGraph.classList.add('hidden');
+                
+                // Reset Classification State
+                document.getElementById('type-classification-area').classList.add('opacity-50', 'pointer-events-none');
+                
+                // Progress
+                const progress = (this.currentScenarioIndex / scenarios.length) * 100;
+                this.progressBar.style.width = `${progress}%`;
+            }
+
+            collectData() {
+                const scenario = scenarios[this.currentScenarioIndex];
+                const display = document.getElementById('collected-data-display');
+                display.innerHTML = '';
+                display.classList.remove('hidden');
+                document.getElementById('collection-prompt').textContent = "Data received! Uploading to Analyzer...";
+                
+                // Simulate data generation animation
+                scenario.dataPoints.forEach((pt, i) => {
+                    setTimeout(() => {
+                        const div = document.createElement('div');
+                        div.className = 'bg-gray-200 border border-black rounded p-1 text-center font-bold text-sm transform scale-0 transition-transform duration-300';
+                        div.textContent = pt;
+                        display.appendChild(div);
+                        
+                        // Trigger reflow
+                        void div.offsetWidth;
+                        div.classList.remove('scale-0');
+                    }, i * 150);
+                });
+
+                setTimeout(() => {
+                    this.showToast("Data Collected!", "success");
+                    this.stageCollection.classList.add('hidden');
+                    this.stageClassification.classList.remove('hidden');
+                    
+                    // Add smooth entry
+                    this.stageClassification.classList.add('animate-bounce');
+                    setTimeout(() => this.stageClassification.classList.remove('animate-bounce'), 500);
+                }, scenario.dataPoints.length * 150 + 1000);
+            }
+
+            checkSource(answer) {
+                const scenario = scenarios[this.currentScenarioIndex];
+                if (answer === scenario.source) {
+                    this.addScore(10);
+                    this.showToast("Correct Source!", "success");
+                    // Unlock next part
+                    document.getElementById('type-classification-area').classList.remove('opacity-50', 'pointer-events-none');
+                    // Scroll to it
+                    document.getElementById('type-classification-area').scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    this.showToast("Incorrect Source! Try again.", "error");
+                    this.addScore(-5);
+                }
+            }
+
+            setupDragAndDrop() {
+                const draggable = document.getElementById('draggable-data');
+                const zoneDiscrete = document.getElementById('zone-discrete');
+                const zoneContinuous = document.getElementById('zone-continuous');
+
+                draggable.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', 'data');
+                    e.target.style.opacity = '0.5';
+                });
+
+                draggable.addEventListener('dragend', (e) => {
+                    e.target.style.opacity = '1';
+                });
+
+                ['dragover', 'dragenter'].forEach(type => {
+                    [zoneDiscrete, zoneContinuous].forEach(zone => {
+                        zone.addEventListener(type, (e) => {
+                            e.preventDefault();
+                            zone.classList.add('drag-over');
+                        });
+                    });
+                });
+
+                ['dragleave', 'drop'].forEach(type => {
+                    [zoneDiscrete, zoneContinuous].forEach(zone => {
+                        zone.addEventListener(type, (e) => {
+                            zone.classList.remove('drag-over');
+                        });
+                    });
+                });
+
+                zoneDiscrete.addEventListener('drop', () => this.handleDrop('discrete'));
+                zoneContinuous.addEventListener('drop', () => this.handleDrop('continuous'));
+            }
+
+            handleDrop(zoneType) {
+                const scenario = scenarios[this.currentScenarioIndex];
+                if (zoneType === scenario.type) {
+                    this.addScore(20);
+                    this.showToast("Correct Classification!", "success");
+                    this.stageClassification.classList.add('hidden');
+                    this.stageGraph.classList.remove('hidden');
+                    this.renderChart(null); // Clear previous
+                    document.getElementById('next-mission-btn').classList.add('hidden');
+                    document.getElementById('graph-feedback').classList.add('hidden');
+                } else {
+                    this.showToast(`Incorrect! ${scenario.title} is ${scenario.type}.`, "error");
+                    this.addScore(-5);
+                }
+            }
+
+            selectGraph(type) {
+                const scenario = scenarios[this.currentScenarioIndex];
+                const feedback = document.getElementById('graph-feedback');
+                const feedbackText = document.getElementById('graph-feedback-text');
+                const nextBtn = document.getElementById('next-mission-btn');
+                
+                // Visual Rendering
+                this.renderChart(type, scenario);
+
+                if (scenario.bestGraph.includes(type)) {
+                    this.addScore(20);
+                    this.showToast("Excellent Graph Choice!", "success");
+                    feedback.classList.remove('hidden');
+                    feedback.className = "absolute inset-0 flex items-center justify-center z-10 bg-green-100/80 transition-opacity";
+                    feedbackText.textContent = "Great Choice!";
+                    feedbackText.className = "text-3xl font-bold text-green-700 cartoon-title";
+                    
+                    nextBtn.classList.remove('hidden');
+                } else {
+                    this.addScore(-5);
+                    this.showToast("Not quite right...", "error");
+                    feedback.classList.remove('hidden');
+                    feedback.className = "absolute inset-0 flex items-center justify-center z-10 bg-red-100/80 transition-opacity";
+                    feedbackText.textContent = "Try Another Graph!";
+                    feedbackText.className = "text-3xl font-bold text-red-600 cartoon-title";
+                    
+                    // Auto hide feedback to let them try again
+                    setTimeout(() => {
+                        feedback.classList.add('hidden');
+                    }, 1000);
+                }
+            }
+
+            renderChart(type, scenario) {
+                const ctx = document.getElementById('resultChart').getContext('2d');
+                if (this.chartInstance) {
+                    this.chartInstance.destroy();
+                }
+
+                if (!scenario) return;
+
+                // Chart.js Configuration
+                const config = {
+                    type: type === 'bar' ? 'bar' : (type === 'line' ? 'line' : 'pie'),
+                    data: {
+                        labels: scenario.labels,
+                        datasets: [{
+                            label: scenario.dataLabel,
+                            data: scenario.dataPoints,
+                            backgroundColor: [
+                                '#F87171', '#60A5FA', '#34D399', '#FBBF24', '#A78BFA', '#F472B6'
+                            ],
+                            borderColor: '#000',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: type === 'pie'
+                            }
+                        },
+                        scales: type === 'pie' ? {} : {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                };
+
+                this.chartInstance = new Chart(ctx, config);
+            }
+
+            nextMission() {
+                this.currentScenarioIndex++;
+                if (this.currentScenarioIndex < scenarios.length) {
+                    this.loadScenario();
+                } else {
+                    this.showEndScreen();
+                }
+            }
+
+            showEndScreen() {
+                this.gameContainer.classList.add('hidden');
+                this.endScreen.classList.remove('hidden');
+                document.getElementById('final-score').textContent = this.score;
+                
+                const rankText = document.getElementById('rank-text');
+                if (this.score > 200) rankText.textContent = "Rank: Chief Data Scientist!";
+                else if (this.score > 100) rankText.textContent = "Rank: Lab Assistant";
+                else rankText.textContent = "Rank: Intern (Needs Practice!)";
+                
+                this.progressBar.style.width = '100%';
+            }
+
+            resetGame() {
+                this.endScreen.classList.add('hidden');
+                this.introScreen.classList.remove('hidden');
+                this.gameContainer.classList.add('hidden');
+            }
+
+            addScore(points) {
+                this.score += points;
+                this.scoreDisplay.textContent = this.score;
+                // Animation for score
+                this.scoreDisplay.parentElement.classList.add('scale-110', 'bg-yellow-400');
+                setTimeout(() => {
+                    this.scoreDisplay.parentElement.classList.remove('scale-110', 'bg-yellow-400');
+                }, 200);
+            }
+
+            showToast(msg, type) {
+                const toast = document.getElementById('toast');
+                const icon = document.getElementById('toast-icon');
+                const text = document.getElementById('toast-msg');
+
+                text.textContent = msg;
+                toast.classList.remove('translate-y-20');
+                
+                if (type === 'success') {
+                    toast.className = "fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-green-600 text-white px-6 py-3 rounded-full shadow-lg border-2 border-black transition-transform duration-300 z-50 font-bold flex items-center gap-2";
+                    icon.className = "ph ph-check-circle text-xl";
+                } else {
+                    toast.className = "fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-red-600 text-white px-6 py-3 rounded-full shadow-lg border-2 border-black transition-transform duration-300 z-50 font-bold flex items-center gap-2";
+                    icon.className = "ph ph-warning-circle text-xl";
+                }
+
+                setTimeout(() => {
+                    toast.classList.add('translate-y-20');
+                }, 2000);
+            }
+        }
+
+        // Initialize
+        const app = new GameApp();
+
+    </script>
+</body>
+</html>

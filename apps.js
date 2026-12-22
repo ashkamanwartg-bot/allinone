@@ -59,6 +59,8 @@ window.APPS = [
   { id: "endlesszoom", title: "The Endless Zoom", subject: "maths", topic: "Number sense", grades: [4, 7], about: "Zoom out past a million and in past a millionth.", url: NIGHTS + "night01-endless-zoom/" },
   { id: "nothingshop", title: "The Nothing Shop", subject: "maths", topic: "Number sense", grades: [4, 7], about: "A ghost shopkeeper explains zero, negatives, powers and Roman numerals.", url: NIGHTS + "night02-nothing-shop/" },
   { id: "hotelforever", title: "Hotel Forever", subject: "maths", topic: "Number sense", grades: [5, 9], about: "Find room in a full hotel that never ends, and add up endless sums.", url: NIGHTS + "night09-hotel-forever/" },
+  { id: "foundry", title: "Lumi's Base-10 Foundry", subject: "maths", topic: "Number sense", grades: [2, 3], about: "Fuse crystals into tens and hundreds, then build the number in each recipe.", url: "/play/games/base-10-foundry/" },
+  { id: "floatdive", title: "Float and Dive", subject: "maths", topic: "Number sense", grades: [6, 7], about: "Move Bloop above and below sea level to learn negative numbers.", url: "/play/games/float-and-dive/" },
 
   // ---------- MATHS: abacus ----------
   { id: "soroban", title: "Soroban Kids", subject: "maths", topic: "Abacus", grades: [1, 4], about: "Move the beads on a full Japanese abacus.", url: IXL + "abacus/Soroban.html" },
@@ -87,6 +89,9 @@ window.APPS = [
   { id: "boxdiv", title: "Box Method Division", subject: "maths", topic: "Multiplying and dividing", grades: [5, 6], about: "Break the dividend into easy chunks, box by box.", url: IXL + "grade6/boxdivision.html" },
   { id: "divlab", title: "Division Fun Lab", subject: "maths", topic: "Multiplying and dividing", grades: [5, 6], about: "Long division and the box method, one step at a time.", url: IXL + "grade6/longDivisionBoxMethod.html" },
   { id: "calc7", title: "Calculations and Estimation", subject: "maths", topic: "Multiplying and dividing", grades: [7, 7], about: "Real-life problems with hidden solutions to check.", url: IXL + "yuvan/Numbers/Calculation.html" },
+  { id: "timesquest", title: "Times Quest", subject: "maths", topic: "Multiplying and dividing", grades: [2, 5], about: "Build arrays, find missing factors and fix a robot's mistakes.", url: "/play/games/times-quest/" },
+  { id: "orchard", title: "Lumi's Starlight Orchard", subject: "maths", topic: "Multiplying and dividing", grades: [4, 6], about: "Count big groups fast by circling, slicing and doubling, not one by one.", url: "/play/games/starlight-orchard/" },
+  { id: "blueprint", title: "Blueprint Slicer", subject: "maths", topic: "Multiplying and dividing", grades: [5, 6], about: "Slice a floor plan into friendly rooms to do long division.", url: "/play/games/blueprint-slicer/" },
 
   // ---------- MATHS: factors and primes ----------
   { id: "primes", title: "Prime Sieve Playground", subject: "maths", topic: "Factors and primes", grades: [4, 6], about: "Sweep away multiples until only the primes are left.", url: IXL + "grade4/primeNumbers.html" },
@@ -112,6 +117,22 @@ window.APPS = [
   { id: "vacuum", title: "Oggy's Kitchen Vacuum", subject: "maths", topic: "Fractions", grades: [4, 5], about: "Group the tiles to simplify a fraction.", url: OGGY + "game3.html" },
   { id: "clothesline", title: "Oggy's Clothesline Hops", subject: "maths", topic: "Fractions", grades: [4, 5], about: "Hang each fraction in its place on the line.", url: OGGY + "game4.html" },
   { id: "imposter", title: "Oggy's Imposter Hunt", subject: "maths", topic: "Fractions", grades: [4, 5], about: "Pop the fractions that do not belong to the family.", url: OGGY + "game5.html" },
+  { id: "gumslicer", title: "The Infinite Gum Slicer", subject: "maths", topic: "Fractions", grades: [4, 6], about: "Keep cutting a strip in half. Will it ever reach zero?", url: "/play/games/infinite-gum-slicer/" },
+  { id: "bakery", title: "Beat-Slice Bakery", subject: "maths", topic: "Fractions", grades: [3, 5], about: "Slice waffles and pies into equal amounts to make equivalent fractions.", url: "/play/games/beat-slice-bakery/" },
+  { id: "decimallab", title: "Decimal Lab", subject: "maths", topic: "Decimals", grades: [5, 6], about: "Break wholes into tenths and hundredths to divide a decimal fairly.", url: "/play/games/decimal-lab/" },
+  { id: "captaincent", title: "Captain Cent", subject: "maths", topic: "Decimals", grades: [6, 7], about: "Twelve comic missions that link percentages, fractions and decimals.", url: "/play/games/captain-cent/" },
+  { id: "powersten", title: "Powers of 10 Machine", subject: "maths", topic: "Decimals", grades: [5, 7], about: "Multiply and divide by 10, 100 and 1,000, and watch the digits shift.", url: "/play/games/powers-of-10/" },
+  { id: "decrypter", title: "Decimal Decrypter", subject: "maths", topic: "Decimals", grades: [5, 7], about: "Turn 20 fractions into decimals in three steps.", url: "/play/games/decimal-decrypter/" },
+  { id: "decimalarcade", title: "Decimal Arcade", subject: "maths", topic: "Decimals", grades: [4, 6], about: "Make the target number with ones, tenths and hundredths.", url: "/play/games/decimal-arcade/" },
+  { id: "overlord", title: "Decimal Overlord", subject: "maths", topic: "Decimals", grades: [6, 8], about: "Fifteen quick challenges on rounding, comparing and calculating.", url: "/play/games/decimal-overlord/" },
+  { id: "shrinklab", title: "Shrink Lab", subject: "maths", topic: "Decimals", grades: [5, 6], about: "Slide digits along a place value chart to divide by 10, 100 and 1,000.", url: "/play/games/shrink-lab/" },
+  { id: "maestro", title: "Maestro Ratio", subject: "maths", topic: "Percentages and ratio", grades: [6, 8], about: "Mix, scale and share musical orbs to learn ratios and unit rates.", url: "/play/games/maestro-ratio/" },
+  { id: "ratiomaster", title: "Ratio Master", subject: "maths", topic: "Percentages and ratio", grades: [6, 7], about: "From counting beads to word problems, with bar models and number lines.", url: "/play/games/ratio-master/" },
+  { id: "percentdojo", title: "Percent Dojo", subject: "maths", topic: "Percentages and ratio", grades: [6, 8], about: "Paint grids and fill tanks, then solve tax and discount problems.", url: "/play/games/percent-dojo/" },
+  { id: "percentcity", title: "Percent City", subject: "maths", topic: "Percentages and ratio", grades: [6, 8], about: "Thirteen kinds of question, from coloured grids to sale prices.", url: "/play/games/percent-city/" },
+  { id: "powerup", title: "Percentage Power-Up", subject: "maths", topic: "Percentages and ratio", grades: [5, 7], about: "Fill a 100-square to see a percentage as a fraction and a decimal, then go shopping.", url: "/play/games/percentage-power-up/" },
+  { id: "alchemist", title: "The Alchemist's Ratio", subject: "maths", topic: "Percentages and ratio", grades: [6, 8], about: "Scale potion recipes up and down, including fractions and decimals.", url: "/play/games/alchemists-ratio/" },
+  { id: "barbuilder", title: "Ratio Bar Builder", subject: "maths", topic: "Percentages and ratio", grades: [6, 8], about: "Draw the bar model with blocks, then use it to share an amount in a ratio.", url: "/play/games/ratio-bar-builder/" },
 
   // ---------- MATHS: patterns ----------
   { id: "repeat", title: "The Repeat Machine", subject: "maths", topic: "Patterns", grades: [5, 6], about: "Build a repeating pattern, then find bead 100 without counting.", url: PATTERN + "app1-repeat/" },
@@ -135,6 +156,9 @@ window.APPS = [
   { id: "turbo", title: "Algebra 1 Turbo Warm-Up", subject: "maths", topic: "Algebra", grades: [8, 9], about: "Four stations: equations, systems, exponents and area models.", url: "/play/algebra-turbo/" },
   { id: "grandgala", title: "The Grand Gala", subject: "maths", topic: "Algebra", grades: [7, 11], about: "See why minus times minus is plus, and meet i as a quarter turn.", url: NIGHTS + "night12-grand-gala/" },
   { id: "systems", title: "Systems Quest", subject: "maths", topic: "Algebra", grades: [8, 9], about: "Find where two lines meet, by graphing, substitution and elimination.", url: "/play/systems-quest/", laptop: true },
+  { id: "shieldlab", title: "Inequality Shield Lab", subject: "maths", topic: "Algebra", grades: [8, 10], about: "See why the sign flips, then draw solutions on a number line.", url: "/play/games/inequality-shield-lab/" },
+  { id: "expdimension", title: "Exponent Dimension", subject: "maths", topic: "Algebra", grades: [7, 9], about: "Stack and slice 3D blocks to see the rules for powers, down to negative ones.", url: "/play/games/exponent-dimension/" },
+  { id: "xray", title: "Systems X-Ray", subject: "maths", topic: "Algebra", grades: [8, 10], about: "One answer, none or endless? Slide two lines and find out.", url: "/play/games/systems-x-ray/" },
 
   // ---------- MATHS: geometry ----------
   { id: "shapehero", title: "Shape Hero", subject: "maths", topic: "Geometry", grades: [3, 4], about: "Name triangles and quadrilaterals by their sides and angles.", url: IXL + "grade3/shape3.html" },
@@ -151,6 +175,7 @@ window.APPS = [
   { id: "bridge", title: "Bridge Engineering Challenge", subject: "maths", topic: "Geometry", grades: [8, 10], about: "Find chord distances with Pythagoras.", url: FLIX + "phineasBridgeChallange.html" },
   { id: "trig", title: "Tri-Fun-ometry Journey", subject: "maths", topic: "Geometry", grades: [9, 10], about: "A hands-on first look at right-angle trigonometry.", url: "https://tri-fun-ometry-journey.vercel.app" },
   { id: "frostforge", title: "Frost Forge", subject: "maths", topic: "Geometry", grades: [5, 9], about: "Snowflakes with endless edges, solid shapes and the golden ratio.", url: NIGHTS + "night10-frost-forge/" },
+  { id: "rayzap", title: "Ray-Zap", subject: "maths", topic: "Geometry", grades: [6, 8], about: "Bounce a laser with mirrors, then find missing angles on lines and in triangles.", url: "/play/games/ray-zap/" },
 
   // ---------- MATHS: coordinates ----------
   { id: "constellation", title: "Constellation Connect", subject: "maths", topic: "Coordinates", grades: [5, 7], about: "Plot points in order to draw a constellation.", url: FLIX + "connectTheDots.html" },
@@ -161,9 +186,16 @@ window.APPS = [
   { id: "zombie", title: "Zombie Radar", subject: "maths", topic: "Coordinates", grades: [7, 9], about: "Spot the linear pattern and predict the next points.", url: FLIX + "zombieRadar.html" },
 
   // ---------- MATHS: data ----------
-  { id: "charts", title: "Visual Stats Lab", subject: "maths", topic: "Data and statistics", grades: [7, 7], about: "Pie charts, bar charts and tables with worked solutions.", url: "https://piechartart.vercel.app" },
   { id: "scatter", title: "Scatter Plot and Best-Fit Line", subject: "maths", topic: "Data and statistics", grades: [8, 9], about: "Read a trend, draw the line and predict a value.", url: IXL + "statistics/interpretScatterPlot.html" },
   { id: "scattercity", title: "Scatter City", subject: "maths", topic: "Data and statistics", grades: [8, 9], about: "Play with outliers and correlation.", url: IXL + "statistics/scatterplotInterpretOutlier.html" },
+  { id: "statlab", title: "StatLab", subject: "maths", topic: "Data and statistics", grades: [5, 8], about: "Balance a beam to find the mean, then explore median, mode, range and outliers.", url: "/play/games/statlab/" },
+  { id: "chance", title: "Probability Academy", subject: "maths", topic: "Data and statistics", grades: [5, 8], about: "Flip coins, roll dice, spin a wheel and draw marbles to see how chance works.", url: "/play/games/probability-academy/" },
+  { id: "marblejar", title: "The Marble Jar", subject: "maths", topic: "Data and statistics", grades: [5, 8], about: "Count the marbles and write each probability as a fraction.", url: "/play/games/marble-jar/" },
+  { id: "fairground", title: "Fortune Fairground", subject: "maths", topic: "Data and statistics", grades: [6, 8], about: "Spin a crooked wheel, record what happens and find the relative frequency.", url: "/play/games/fortune-fairground/" },
+  { id: "probuniverse", title: "Probability Universe", subject: "maths", topic: "Data and statistics", grades: [6, 8], about: "A visual lesson on outcomes, events and chance, with spinners to test.", url: "/play/games/probability-universe/" },
+  { id: "outlier", title: "The Outlier Hunter", subject: "maths", topic: "Data and statistics", grades: [7, 9], about: "Remove the number that does not belong and watch the mean and median.", url: "/play/games/outlier-hunter/" },
+  { id: "datadetective", title: "Data Detective", subject: "maths", topic: "Data and statistics", grades: [5, 8], about: "Decide how data was collected, sort it by type and choose the right chart.", url: "/play/games/data-detective/" },
+  { id: "monty", title: "Monty's Door Lab", subject: "maths", topic: "Data and statistics", grades: [7, 10], about: "Stick or switch? Play the famous three-door puzzle hundreds of times.", url: "/play/games/montys-door-lab/" },
 
   // ---------- MATHS: olympiad ----------
   { id: "jmckit", title: "JMC Survival Kit", subject: "maths", topic: "Olympiad and contests", grades: [7, 8], about: "A grid-paths calculator and ten quick drills for the Junior Maths Challenge.", url: STUDIO + "jmc2024/index.html" },
@@ -191,6 +223,8 @@ window.APPS = [
   { id: "pixel", title: "Pixel Pictures", subject: "logic", topic: "Picture and planning puzzles", grades: [2, 6], about: "Use the number clues to paint a hidden picture.", url: LAGOON + "play/pixel/0" },
   { id: "lights", title: "Light Switch", subject: "logic", topic: "Picture and planning puzzles", grades: [2, 7], about: "Each tap flips its neighbours. Turn on every light.", url: LAGOON + "play/lights/0" },
   { id: "target11", title: "Target 11 Clock", subject: "logic", topic: "Logic puzzles", grades: [3, 6], about: "Find every time whose digits add up to 11.", url: "https://eleven-dusky-five.vercel.app" },
+  { id: "gizmo", title: "Gizmo Vault", subject: "logic", topic: "Logic puzzles", grades: [4, 7], about: "Open twelve locks with scales, rule machines and switches.", url: "/play/games/gizmo-vault/" },
+  { id: "skypost", title: "Mochi's Sky-Post Express", subject: "logic", topic: "Logic puzzles", grades: [3, 6], about: "Sort parcels with AND, OR and NOT, then balance the clouds.", url: "/play/games/sky-post/" },
   { id: "f2l", title: "F2L Cube Guide", subject: "logic", topic: "Rubik's Cube", grades: [3, 12], about: "Answer simple questions to solve the first two layers.", url: "https://f2l-six.vercel.app" },
 
   // ---------- CODING: first steps ----------
@@ -198,6 +232,8 @@ window.APPS = [
   { id: "cinematic", title: "Cinematic Lessons", subject: "coding", topic: "First steps in coding", grades: [4, 8], about: "What is coding? Then build a web page piece by piece.", url: "https://demodemodemo-alpha.vercel.app" },
   { id: "adventure", title: "My Coding Adventure", subject: "coding", topic: "First steps in coding", grades: [4, 8], about: "Choose Python or web development for a first project.", url: "https://project-codingal.vercel.app" },
   { id: "comiccode", title: "Comic Coding Class", subject: "coding", topic: "First steps in coding", grades: [4, 8], about: "A comic slide lesson that starts the coding journey.", url: "https://demo-python58.vercel.app", laptop: true },
+  { id: "starquest", title: "Pip's Starlight Steps", subject: "coding", topic: "First steps in coding", grades: [2, 6], about: "Plan a path with command tiles, then reuse steps in a spell.", url: "/play/games/starlight-steps/" },
+  { id: "blockcomics", title: "Block Comics", subject: "coding", topic: "Scratch", grades: [3, 8], about: "Learn Scratch by building seven games with real blocks.", url: "/play/block-comics/", laptop: true },
   { id: "codekids", title: "CodeQuest Kids", subject: "coding", topic: "Web development", grades: [4, 12], about: "44 lessons on HTML, CSS and JavaScript, with an editor that checks your code.", url: "/play/codequest-kids/", laptop: true },
 
   // ---------- CODING: Python ----------
@@ -216,6 +252,10 @@ window.APPS = [
   { id: "pybegin", title: "Python for Beginners", subject: "coding", topic: "Python", grades: [5, 9], about: "Short chapters, a playground, quizzes and projects.", url: "https://ashkampython.vercel.app" },
   { id: "pyinterview", title: "Python Interview Drills", subject: "coding", topic: "Python", grades: [10, 12], about: "Read the question, imagine the code, then reveal it.", url: IXL + "python/leetCodePlacement.html" },
   { id: "pyinterview2", title: "Python Drill Lab: Interview Edition", subject: "coding", topic: "Python", grades: [10, 12], about: "Choose a topic and difficulty, from lists to nested functions.", url: IXL + "python/pythonDrillLeetcode.html" },
+  { id: "robopet", title: "Chomp's Robo-Pet Lab", subject: "coding", topic: "Python", grades: [5, 8], about: "Feed a hungry robot to see when a while loop stops.", url: "/play/games/robo-pet-lab/" },
+  { id: "ifelif", title: "If, Elif, Boom!", subject: "coding", topic: "Python", grades: [5, 9], about: "Predict which branch of the code runs in ten silly movie scenes.", url: "/play/games/if-elif-boom/" },
+  { id: "pylogic", title: "Py-Logic Arcade", subject: "coding", topic: "Python", grades: [6, 9], about: "Fix, order and indent Python decisions, up to FizzBuzz.", url: "/play/games/py-logic-arcade/" },
+  { id: "looprunner", title: "Loop Runner", subject: "coding", topic: "Python", grades: [8, 11], about: "Break, continue, pass or return? Choose the right word in time.", url: "/play/games/loop-runner/" },
 
   // ---------- CODING: computer science ----------
   { id: "algorithms", title: "Fundamentals of Algorithms", subject: "coding", topic: "Computer science and algorithms", grades: [9, 10], about: "AQA GCSE 3.1: flowcharts, pseudocode and trace tables.", url: "https://aqa-lac.vercel.app" },
@@ -226,8 +266,13 @@ window.APPS = [
   // ---------- SCIENCE ----------
   { id: "density", title: "Matter and Density Test", subject: "science", topic: "Chemistry", grades: [6, 8], about: "A 70-mark unit test with hints and worked solutions.", url: "https://sajeevtestchemistrygrade8.vercel.app" },
   { id: "periodic", title: "Periodic Playground", subject: "science", topic: "Chemistry", grades: [11, 11], about: "NCERT Unit 3: blocks, periodic trends, flashcards and a quiz.", url: "https://class11science1.vercel.app" },
+  { id: "atomexplorer", title: "Atom Explorer", subject: "science", topic: "Chemistry", grades: [6, 10], about: "Build a 3D atom of each element and count its protons, neutrons and electrons.", url: "/play/games/atom-explorer/", laptop: true },
+  { id: "tellatom", title: "Tell Me Why: The Atom", subject: "science", topic: "Chemistry", grades: [8, 10], about: "What atoms are made of, then a quiz on isotopes and ions.", url: "/play/games/tell-me-why-the-atom/" },
   { id: "physics", title: "What Is Physics?", subject: "science", topic: "Physics", grades: [6, 9], about: "Swipe through gravity and motion demos.", url: "https://physics-blush.vercel.app" },
   { id: "static", title: "Static Shock", subject: "science", topic: "Physics", grades: [6, 9], about: "Rub materials, move electrons and work out the net charge.", url: FLIX + "static-shock.html" },
+  { id: "current", title: "Inside an Electric Current", subject: "science", topic: "Physics", grades: [7, 10], about: "Change voltage and resistance, and see electrons drift through a wire.", url: "/play/games/electric-current/" },
+  { id: "tractor", title: "Tractor Torque Lab", subject: "science", topic: "Physics", grades: [8, 11], about: "Find out how gears swap speed for turning force, then drive a tractor through mud.", url: "/play/games/tractor-torque-lab/" },
+  { id: "projectile", title: "Projectile Lab", subject: "science", topic: "Physics", grades: [9, 11], about: "Hit the target by changing speed, angle, mass and gravity.", url: "/play/games/projectile-lab/" },
 
   // ---------- CHESS ----------
   { id: "endgame", title: "Chess Endgame Trainer", subject: "chess", topic: "Chess", grades: [3, 12], about: "Queen, rook and other basic checkmates on a live board.", url: IXL + "chess/endgameTrainer.html" },

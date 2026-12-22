@@ -1,0 +1,3539 @@
+<!DOCTYPE html>
+<html lang="en" data-font-scale="1">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StatLab | LearnFun</title><meta name="description" content="Balance a beam to find the mean, then explore median, mode, range and outliers."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+  
+  
+
+  <!-- Open Graph & Social Metadata -->
+  <meta property="og:title" content="StatLab: The Data Detective Studio — Interactive Statistics by LearnFun" />
+  <meta property="og:description" content="Make learning visible and thinking interactive. Hands-on Mean seesaws, Median sorters, Mode towers, Outlier labs, and musical data play for Grades 5–8." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://learnfun.in/statlab" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="StatLab: The Data Detective Studio — LearnFun" />
+  <meta name="twitter:description" content="Concept-first, big-font interactive statistics studio for Grades 5–8 students, parents, and teachers." />
+
+  <!--
+    SEO Deployment Notes (Companion Server Files):
+    1) robots.txt:
+       User-agent: *
+       Allow: /
+       Sitemap: https://learnfun.in/sitemap.xml
+    2) sitemap.xml:
+       Include <url><loc>https://learnfun.in/statlab</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  -->
+
+  <!-- Structured Data (JSON-LD: EducationalOrganization & Course) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "EducationalOrganization",
+        "name": "LearnFun",
+        "url": "https://learnfun.in",
+        "slogan": "Make learning visible. Make thinking interactive.",
+        "telephone": "+91-88396-94312",
+        "contactPoint": [
+          {
+            "@type": "ContactPoint",
+            "telephone": "+91-80024-16363",
+            "contactType": "WhatsApp Enquiries",
+            "availableLanguage": ["English", "Hindi"]
+          },
+          {
+            "@type": "ContactPoint",
+            "telephone": "+91-88396-94312",
+            "contactType": "Phone Enquiries",
+            "availableLanguage": ["English", "Hindi"]
+          }
+        ]
+      },
+      {
+        "@type": "Course",
+        "name": "StatLab: The Data Detective Studio (Interactive Statistics)",
+        "description": "Concept-first interactive learning module teaching Mean, Median, Mode, Range, Outliers, Dot Plots, and Bar Charts using Concrete-Pictorial-Abstract manipulatives for Grades 5 to 8.",
+        "provider": {
+          "@type": "EducationalOrganization",
+          "name": "LearnFun",
+          "sameAs": "https://learnfun.in"
+        },
+        "educationalLevel": "Grades 5-8 (Ages 10-14)",
+        "teaches": [
+          "Mean as Balance Point and Fair Share",
+          "Median for Odd and Even Datasets",
+          "Mode, Bimodal and Frequency Clusters",
+          "Range and Data Spread",
+          "Outlier Sensitivity Analysis",
+          "Dot Plots and Bar Charts"
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <!-- Google Fonts: Fredoka (Comic Friendly Display) + Lexend (Ultra-Legible Body & Numbers) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="../lib/tailwind.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            sans: ['Lexend', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FFFBF2',
+            softblue: '#F2F6FC',
+            ink: '#1E293B',
+            mean: '#2563EB',
+            median: '#10B981',
+            mode: '#F59E0B',
+            outlier: '#F43F5E',
+            purplefun: '#7C3AED',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- GSAP 3 & Tone.js CDNs (App gracefully falls back if offline) -->
+  <script src="../lib/gsap.js"></script>
+  <script src="../lib/tone.js"></script>
+
+  <style>
+    /* ============================================================
+       STATLAB COMIC STUDIO — DESIGN SYSTEM & BIG-FONT TOKENS
+       ============================================================ */
+    :root {
+      --font-scale: 1;
+      --ink: #1E293B;
+      --cream: #FFFBF2;
+      --surface: #FFFFFF;
+      --mean: #2563EB;
+      --median: #10B981;
+      --mode: #F59E0B;
+      --outlier: #F43F5E;
+      --purple: #7C3AED;
+    }
+
+    html {
+      font-size: calc(20px * var(--font-scale));
+      scroll-behavior: smooth;
+    }
+
+    html[data-font-scale="1"] { --font-scale: 1; }
+    html[data-font-scale="1.15"] { --font-scale: 1.15; }
+    html[data-font-scale="1.3"] { --font-scale: 1.3; }
+
+    /* Responsive font protection on tiny mobile viewports so layout never overflows */
+    @media (max-width: 640px) {
+      html {
+        font-size: calc(17px * var(--font-scale));
+      }
+    }
+
+    body {
+      font-family: 'Lexend', system-ui, sans-serif;
+      background-color: var(--cream);
+      color: var(--ink);
+      line-height: 1.5;
+      overflow-x: hidden;
+      background-image: radial-gradient(rgba(30, 41, 59, 0.06) 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Fredoka', system-ui, sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Crisp Comic-Book Surfaces & Tactile Buttons */
+    .comic-card {
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      border-radius: 1.25rem;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    .comic-card-sm {
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      border-radius: 1rem;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .comic-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 56px;
+      min-width: 56px;
+      padding: 0.6rem 1.15rem;
+      border: 3px solid var(--ink);
+      border-radius: 1rem;
+      box-shadow: 4px 4px 0 var(--ink);
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .comic-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    .comic-btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .comic-btn:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+      outline: 4px solid #F59E0B;
+      outline-offset: 2px;
+    }
+
+    .comic-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .comic-pill {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0.3rem 0.75rem;
+      border: 2.5px solid var(--ink);
+      border-radius: 9999px;
+      box-shadow: 2.5px 2.5px 0 var(--ink);
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .comic-pill:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0.5px 0.5px 0 var(--ink);
+    }
+
+    /* Speech Bubble Tail */
+    .speech-bubble {
+      position: relative;
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      border-radius: 1.25rem;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    @media (min-width: 768px) {
+      .speech-bubble::before {
+        content: '';
+        position: absolute;
+        left: -14px;
+        top: 24px;
+        width: 0;
+        height: 0;
+        border-top: 10px solid transparent;
+        border-bottom: 10px solid transparent;
+        border-right: 14px solid var(--ink);
+      }
+      .speech-bubble::after {
+        content: '';
+        position: absolute;
+        left: -9px;
+        top: 26px;
+        width: 0;
+        height: 0;
+        border-top: 8px solid transparent;
+        border-bottom: 8px solid transparent;
+        border-right: 11px solid #FFFFFF;
+      }
+    }
+
+    /* Halftone Accent Band */
+    .halftone-amber {
+      background-color: #FEF3C7;
+      background-image: radial-gradient(rgba(245, 158, 11, 0.25) 2px, transparent 2px);
+      background-size: 14px 14px;
+    }
+
+    .halftone-blue {
+      background-color: #EFF6FF;
+      background-image: radial-gradient(rgba(37, 99, 235, 0.18) 2px, transparent 2px);
+      background-size: 14px 14px;
+    }
+
+    /* Comic SFX Burst Overlay (Non-blocking) */
+    #sfx-burst-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      overflow: hidden;
+    }
+
+    .sfx-pop {
+      position: absolute;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1.6rem;
+      padding: 0.45rem 1.1rem;
+      border: 3px solid var(--ink);
+      border-radius: 9999px;
+      box-shadow: 4px 4px 0 var(--ink);
+      transform-origin: center;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Range Slider Big Thumb */
+    input[type="range"].big-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 16px;
+      border-radius: 999px;
+      border: 3px solid var(--ink);
+      background: #E2E8F0;
+      cursor: pointer;
+    }
+
+    input[type="range"].big-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--thumb-color, #2563EB);
+      border: 3px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: grab;
+    }
+
+    input[type="range"].big-slider::-moz-range-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--thumb-color, #2563EB);
+      border: 3px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: grab;
+    }
+
+    /* Flip Cards for Stage 8 */
+    .flip-card {
+      perspective: 1000px;
+      min-height: 210px;
+      cursor: pointer;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 210px;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border: 3px solid var(--ink);
+      border-radius: 1.15rem;
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Reduced Motion Respect */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Print Styles for Teacher Dashboard & Comic Card */
+    @media print {
+      header, footer, #floating-wa, #mascot-bar, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+      }
+      .comic-card {
+        box-shadow: none !important;
+      }
+    }
+
+    /* Stage Rail scrollbar hide */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-ink selection:bg-amber-200">
+
+  <!-- Non-blocking Comic SFX Layer -->
+  <div id="sfx-burst-layer" aria-hidden="true"></div>
+
+  <!-- ============================================================
+       TOP NAVIGATION & ACCESSIBILITY BAR
+       ============================================================ -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur border-b-[3px] border-ink shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+
+      <!-- Brand & Home Trigger -->
+      <div class="flex items-center gap-2.5">
+        <button id="btn-home" onclick="App.goToStage(0)" class="flex items-center gap-2.5 text-left group focus:outline-none" aria-label="Return to StatLab Home Hub">
+          <div class="w-12 h-12 rounded-2xl bg-amber-400 border-[3px] border-ink shadow-[3px_3px_0_#1E293B] flex items-center justify-center group-hover:rotate-[-4deg] transition-transform">
+            <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect x="4" y="20" width="6" height="12" rx="2" fill="#2563EB" stroke="#1E293B" stroke-width="2.5"/>
+              <rect x="15" y="10" width="6" height="22" rx="2" fill="#10B981" stroke="#1E293B" stroke-width="2.5"/>
+              <rect x="26" y="15" width="6" height="17" rx="2" fill="#F43F5E" stroke="#1E293B" stroke-width="2.5"/>
+              <circle cx="18" cy="5" r="3" fill="#FFFBF2" stroke="#1E293B" stroke-width="2"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-display font-bold text-xl sm:text-2xl leading-none tracking-tight text-ink">StatLab</div>
+            <div class="text-xs font-semibold text-slate-600 leading-tight">by <span class="text-mean font-bold">LearnFun</span></div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Controls Cluster: Font Switcher + Audio Pill + Teacher + Parent/Contact -->
+      <div class="flex flex-wrap items-center gap-2">
+
+        <!-- Live Big-Font Switcher (A / A+ / A++) -->
+        <div class="flex items-center bg-white border-[2.5px] border-ink rounded-full p-0.5 shadow-[2px_2px_0_#1E293B]" role="group" aria-label="Font size controls">
+          <button type="button" data-scale="1" onclick="App.setFontScale(1)" class="font-scale-btn px-2.5 py-1 rounded-full text-sm font-display font-bold transition-colors" aria-label="Standard large font size">A</button>
+          <button type="button" data-scale="1.15" onclick="App.setFontScale(1.15)" class="font-scale-btn px-2.5 py-1 rounded-full text-base font-display font-bold transition-colors" aria-label="Extra large font size">A+</button>
+          <button type="button" data-scale="1.3" onclick="App.setFontScale(1.3)" class="font-scale-btn px-2.5 py-1 rounded-full text-lg font-display font-bold transition-colors" aria-label="Screen-share jumbo font size">A++</button>
+        </div>
+
+        <!-- Audio Control Pill -->
+        <div class="flex items-center gap-1.5 bg-white border-[2.5px] border-ink rounded-full px-2.5 py-1 shadow-[2px_2px_0_#1E293B]">
+          <button type="button" id="btn-mute" onclick="AudioEngine.toggleMute()" class="w-9 h-9 rounded-full bg-amber-100 border-2 border-ink flex items-center justify-center text-base hover:bg-amber-200" aria-label="Toggle sound effects" title="Mute or Unmute Musical Audio">
+            <span id="mute-icon">🔊</span>
+          </button>
+          <input id="vol-slider" type="range" min="0" max="1" step="0.1" value="0.7" oninput="AudioEngine.setVolume(this.value)" class="w-14 sm:w-16 accent-blue-600 cursor-pointer" aria-label="Audio volume" title="Volume" />
+          <button type="button" id="btn-narrate" onclick="AudioEngine.toggleNarration()" class="w-9 h-9 rounded-full bg-slate-100 border-2 border-ink flex items-center justify-center text-base hover:bg-blue-100" aria-label="Toggle read-aloud narration" title="Read Captain Median Aloud">
+            <span id="narrate-icon">🗣️</span>
+          </button>
+        </div>
+
+        <!-- Teacher View Toggle -->
+        <button type="button" onclick="TeacherUI.open()" class="comic-pill bg-purple-100 hover:bg-purple-200 text-ink text-sm flex items-center gap-1.5" aria-label="Open Teacher Dashboard">
+          <span>🎓</span><span class="hidden sm:inline">Teacher View</span>
+        </button>
+
+        <!-- Parent / Contact Drawer -->
+        <button type="button" onclick="ContactDrawer.open()" class="comic-pill bg-emerald-100 hover:bg-emerald-200 text-ink text-sm flex items-center gap-1.5" aria-label="Open Parent Info and LearnFun Contact">
+          <span>💬</span><span class="hidden md:inline">Parents &amp; Demo</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Stage Progress Rail (Always visible on stages 1–8, compact & scrollable) -->
+    <nav id="stage-rail-wrap" class="border-t-2 border-slate-200 bg-white/90" aria-label="Learning stages navigation">
+      <div id="stage-rail" class="max-w-7xl mx-auto px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </nav>
+  </header>
+
+  <!-- ============================================================
+       MAIN INTERACTIVE WORKSPACE
+       ============================================================ -->
+  <main id="main-content" class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-5">
+
+    <!-- Inline Captain Median Mascot Bar (Visible in Stages 1–8, Zero Pop-up Blocking!) -->
+    <section id="mascot-bar" class="hidden mb-4" aria-live="polite">
+      <div class="flex flex-col md:flex-row items-stretch md:items-center gap-3">
+        <!-- Captain Median SVG Mascot -->
+        <div class="flex items-center gap-3 shrink-0">
+          <div id="mascot-avatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-amber-300 border-[3px] border-ink shadow-[4px_4px_0_#1E293B] flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16" role="img" aria-label="Captain Median comic mascot">
+              <!-- Detective Cap -->
+              <path d="M16 30 Q40 10 64 30 Z" fill="#2563EB" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M12 31 Q40 24 68 31" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="40" cy="18" r="4" fill="#F59E0B" stroke="#1E293B" stroke-width="2.5"/>
+              <!-- Face -->
+              <circle cx="40" cy="48" r="22" fill="#FDE68A" stroke="#1E293B" stroke-width="3.5"/>
+              <!-- Detective Glasses -->
+              <circle cx="31" cy="45" r="7" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+              <circle cx="49" cy="45" r="7" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+              <line x1="38" y1="45" x2="42" y2="45" stroke="#1E293B" stroke-width="3"/>
+              <circle cx="32" cy="45" r="2.8" fill="#1E293B"/>
+              <circle cx="50" cy="45" r="2.8" fill="#1E293B"/>
+              <!-- Smile -->
+              <path d="M32 56 Q40 63 48 56" fill="none" stroke="#1E293B" stroke-width="3.2" stroke-linecap="round"/>
+              <!-- Rosy Cheeks -->
+              <circle cx="24" cy="52" r="3" fill="#FDA4AF" opacity="0.7"/>
+              <circle cx="56" cy="52" r="3" fill="#FDA4AF" opacity="0.7"/>
+            </svg>
+          </div>
+          <div class="md:hidden">
+            <div class="font-display font-bold text-lg text-ink">Captain Median</div>
+            <div class="text-xs font-semibold text-slate-600">Your Data Detective Guide</div>
+          </div>
+        </div>
+
+        <!-- Speech Bubble -->
+        <div class="speech-bubble flex-1 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="max-w-[65ch]">
+            <span class="inline-block font-display font-bold text-xs uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-100 text-mean border border-ink mr-2 align-middle">Captain Median</span>
+            <span id="mascot-text" class="text-base sm:text-lg font-medium text-ink align-middle">Welcome, Data Detective! Ready to investigate numbers with your hands and ears?</span>
+          </div>
+          <button type="button" onclick="AudioEngine.speak(document.getElementById('mascot-text').textContent)" class="comic-pill bg-amber-100 hover:bg-amber-200 text-sm shrink-0 self-start sm:self-center" aria-label="Read Captain Median message aloud">
+            🔊 Read
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic Stage Container -->
+    <div id="stage-container" class="w-full">
+      <!-- All 9 views (Hub + Stages 1–8) render cleanly here -->
+    </div>
+
+  </main>
+
+  <!-- ============================================================
+       TRUSTWORTHY PARENT-FACING FOOTER (LearnFun)
+       ============================================================ -->
+  <footer class="mt-10 border-t-[3px] border-ink bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+        <!-- Brand Column -->
+        <div>
+          <div class="font-display font-bold text-2xl text-ink flex items-center gap-2">
+            <span class="inline-block w-4 h-4 rounded-full bg-amber-400 border-2 border-ink"></span>
+            LearnFun
+          </div>
+          <p class="mt-2 text-base font-medium text-slate-700 max-w-[40ch]">
+            Make learning visible. Make thinking interactive. Concept-first math experiences for Grades 5–8 across CBSE, ICSE, IB MYP, IGCSE &amp; Common Core.
+          </p>
+          <a href="https://learnfun.in" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 mt-3 font-display font-bold text-mean underline decoration-2 underline-offset-4 hover:text-blue-800">
+            🌐 Visit learnfun.in &rarr;
+          </a>
+        </div>
+
+        <!-- Distinct Contact Labels Column -->
+        <div class="space-y-2.5">
+          <h3 class="font-display font-bold text-xl text-ink">Contact LearnFun</h3>
+          <div class="flex flex-col gap-2 text-base">
+            <a href="https://wa.me/918002416363?text=Hi%20LearnFun%2C%20I%20explored%20StatLab%20and%20would%20like%20to%20enquire%20about%20classes." target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 font-semibold text-emerald-800 hover:underline">
+              <span class="px-2 py-0.5 rounded-lg bg-emerald-100 border-2 border-ink text-xs font-display font-bold">WhatsApp</span>
+              <span class="tabular-nums">+91 80024 16363</span>
+            </a>
+            <a href="tel:+918839694312" class="inline-flex items-center gap-2 font-semibold text-blue-800 hover:underline">
+              <span class="px-2 py-0.5 rounded-lg bg-blue-100 border-2 border-ink text-xs font-display font-bold">Contact Phone</span>
+              <span class="tabular-nums">+91 88396 94312</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Parent CTAs Column -->
+        <div class="flex flex-col gap-2.5">
+          <h3 class="font-display font-bold text-xl text-ink">For Parents</h3>
+          <div class="flex flex-wrap gap-2.5">
+            <a href="https://wa.me/918002416363?text=Hi%20LearnFun%2C%20I%20would%20like%20to%20book%20a%20Demo%20Class%20for%20my%20child." target="_blank" rel="noopener noreferrer" class="comic-btn bg-emerald-400 hover:bg-emerald-300 text-ink text-base">
+              📅 Book a Demo Class
+            </a>
+            <a href="https://wa.me/918002416363?text=Hi%20LearnFun%2C%20I%20would%20like%20to%20enquire%20about%20Math%20classes%20for%20Grades%205-8." target="_blank" rel="noopener noreferrer" class="comic-btn bg-amber-300 hover:bg-amber-200 text-ink text-base">
+              💬 Enquire About Classes
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 pt-4 border-t-2 border-slate-200 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+        <span>© <span id="year-now"></span> LearnFun (`https://learnfun.in`) — StatLab: The Data Detective Studio</span>
+        <span>Zero Timers • Self-Paced • Big-Font Accessible</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       FLOATING NON-INTRUSIVE WHATSAPP BUTTON
+       ============================================================ -->
+  <a id="floating-wa" href="https://wa.me/918002416363?text=Hi%20LearnFun%2C%20I%27m%20trying%20StatLab%20and%20would%20love%20to%20book%20a%20demo%20class!" target="_blank" rel="noopener noreferrer" aria-label="Chat with LearnFun on WhatsApp at +91 80024 16363" class="fixed bottom-4 right-4 z-40 comic-pill bg-emerald-400 hover:bg-emerald-300 text-ink flex items-center gap-2 px-4 py-2.5 text-base shadow-[4px_4px_0_#1E293B]">
+    <svg class="w-6 h-6 shrink-0" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+      <path d="M16 3C8.8 3 3 8.8 3 16c0 2.3.6 4.5 1.7 6.5L3 29l6.7-1.7c1.9 1 4.1 1.6 6.3 1.6 7.2 0 13-5.8 13-13S23.2 3 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-4 1 1.1-3.9-.3-.4C5.7 19.9 5.2 18 5.2 16c0-5.9 4.8-10.8 10.8-10.8S26.8 10.1 26.8 16 21.9 26.6 16 26.6zm5.9-8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.2-.2.2-.3.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.6.1-.1.3-.3.5-.5.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.2-.7-1.7-1-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1.1 2.8 1.2 3c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/>
+    </svg>
+    <span class="font-display font-bold hidden sm:inline">WhatsApp LearnFun</span>
+  </a>
+
+  <!-- ============================================================
+       TEACHER DASHBOARD OVERLAY (Full Featured, Live Class Ready)
+       ============================================================ -->
+  <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-ink/50 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="teacher-title">
+    <div class="comic-card w-full max-w-5xl max-h-[92vh] overflow-y-auto bg-cream p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-[3px] border-ink">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-lg bg-purple-200 border-2 border-ink text-xs font-display font-bold uppercase">Live Class &amp; Analytics</span>
+          <h2 id="teacher-title" class="font-display font-bold text-2xl sm:text-3xl text-ink mt-1">🎓 Teacher Dashboard — StatLab</h2>
+        </div>
+        <button type="button" onclick="TeacherUI.close()" class="comic-btn bg-rose-200 hover:bg-rose-300 text-ink text-base" aria-label="Close Teacher Dashboard">✕ Close</button>
+      </div>
+      <div id="teacher-body" class="mt-4 space-y-5">
+        <!-- Populated dynamically by TeacherUI.render() -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       PARENT & CONTACT DRAWER
+       ============================================================ -->
+  <div id="contact-drawer" class="hidden fixed inset-0 z-50 bg-ink/50 backdrop-blur-xs flex justify-end" role="dialog" aria-modal="true" aria-labelledby="contact-drawer-title">
+    <div class="w-full max-w-lg bg-cream border-l-[3px] border-ink h-full overflow-y-auto p-5 sm:p-6 flex flex-col justify-between gap-6">
+      <div class="space-y-5">
+        <div class="flex items-center justify-between pb-3 border-b-[3px] border-ink">
+          <h2 id="contact-drawer-title" class="font-display font-bold text-2xl text-ink">👨‍👩‍👧 For Parents &amp; Contact</h2>
+          <button type="button" onclick="ContactDrawer.close()" class="comic-pill bg-rose-200 hover:bg-rose-300 text-ink text-base" aria-label="Close Contact Drawer">✕</button>
+        </div>
+
+        <div class="comic-card-sm p-4 bg-amber-50">
+          <h3 class="font-display font-bold text-xl text-ink">Why LearnFun Works</h3>
+          <p class="text-base text-slate-700 mt-1">
+            Children master statistics deeply when they <strong>see and feel</strong> numbers balance, sort, and shift—before memorizing formulas. Designed for <strong>Grades 5–8</strong> across CBSE, ICSE, IB MYP, IGCSE, and US Common Core.
+          </p>
+        </div>
+
+        <div class="comic-card-sm p-4 bg-white space-y-3">
+          <h3 class="font-display font-bold text-xl text-ink">Reach LearnFun Directly</h3>
+          <a href="https://learnfun.in" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-softblue border-2 border-ink hover:bg-blue-100">
+            <span class="font-bold text-ink">🌐 Official Website</span>
+            <span class="text-mean font-bold underline">learnfun.in</span>
+          </a>
+          <a href="https://wa.me/918002416363?text=Hi%20LearnFun%2C%20I%20would%20like%20to%20book%20a%20Demo%20Class%20after%20trying%20StatLab." target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-emerald-50 border-2 border-ink hover:bg-emerald-100">
+            <span class="font-bold text-ink">💬 WhatsApp</span>
+            <span class="font-bold text-emerald-800 tabular-nums">+91 80024 16363</span>
+          </a>
+          <a href="tel:+918839694312" class="flex items-center justify-between p-3 rounded-xl bg-amber-50 border-2 border-ink hover:bg-amber-100">
+            <span class="font-bold text-ink">📞 Contact Phone</span>
+            <span class="font-bold text-amber-900 tabular-nums">+91 88396 94312</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <a href="https://wa.me/918002416363?text=Hi%20LearnFun%2C%20I%20would%20like%20to%20Book%20a%20Demo%20Class." target="_blank" rel="noopener noreferrer" class="comic-btn bg-emerald-400 hover:bg-emerald-300 text-ink w-full text-lg">
+            📅 Book a Demo Class
+          </a>
+          <a href="https://wa.me/918002416363?text=Hi%20LearnFun%2C%20please%20share%20details%20about%20Grades%205-8%20Math%20classes." target="_blank" rel="noopener noreferrer" class="comic-btn bg-amber-300 hover:bg-amber-200 text-ink w-full text-lg">
+            ✨ Enquire About Classes
+          </a>
+          <a href="tel:+918839694312" class="comic-btn bg-blue-200 hover:bg-blue-300 text-ink w-full text-lg">
+            📞 Contact LearnFun (+91 88396 94312)
+          </a>
+        </div>
+      </div>
+
+      <p class="text-sm text-slate-600 text-center">LearnFun — Make learning visible. Make thinking interactive.</p>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       APPLICATION JAVASCRIPT (MODULAR STATE, MATH, AUDIO, UI)
+       ============================================================ -->
+  <script>
+  (function () {
+    'use strict';
+
+    /* ============================================================
+       1. PURE STATISTICS ENGINE (Exact, Tested Helpers)
+       ============================================================ */
+    const StatMath = {
+      sum(arr) {
+        return arr.reduce((a, b) => a + b, 0);
+      },
+      mean(arr) {
+        if (!arr.length) return 0;
+        return +(this.sum(arr) / arr.length).toFixed(2);
+      },
+      sorted(arr) {
+        return [...arr].sort((a, b) => a - b);
+      },
+      median(arr) {
+        if (!arr.length) return 0;
+        const s = this.sorted(arr);
+        const mid = Math.floor(s.length / 2);
+        if (s.length % 2 === 1) return s[mid];
+        return +((s[mid - 1] + s[mid]) / 2).toFixed(2);
+      },
+      modes(arr) {
+        if (!arr.length) return { values: [], maxFreq: 0, type: 'none' };
+        const freq = {};
+        arr.forEach(n => { freq[n] = (freq[n] || 0) + 1; });
+        const counts = Object.values(freq);
+        const maxFreq = Math.max(...counts);
+        if (maxFreq <= 1) return { values: [], maxFreq: 1, type: 'none' };
+        const vals = Object.keys(freq)
+          .filter(k => freq[k] === maxFreq)
+          .map(Number)
+          .sort((a, b) => a - b);
+        const allSameFreq = counts.every(c => c === maxFreq) && vals.length > 2;
+        if (allSameFreq) return { values: [], maxFreq, type: 'none' };
+        return {
+          values: vals,
+          maxFreq,
+          type: vals.length === 1 ? 'unimodal' : (vals.length === 2 ? 'bimodal' : 'multimodal')
+        };
+      },
+      range(arr) {
+        if (!arr.length) return 0;
+        return +(Math.max(...arr) - Math.min(...arr)).toFixed(2);
+      },
+      fmt(num) {
+        return Number.isInteger(num) ? String(num) : String(+(num.toFixed(2)));
+      },
+      detectOutlier(arr) {
+        if (arr.length < 4) return null;
+        const s = this.sorted(arr);
+        const q1 = s[Math.floor(s.length * 0.25)];
+        const q3 = s[Math.floor(s.length * 0.75)];
+        const iqr = Math.max(1, q3 - q1);
+        const high = q3 + 1.5 * iqr;
+        const low = q1 - 1.5 * iqr;
+        const outliers = s.filter(v => v > high || v < low);
+        return outliers.length ? outliers : null;
+      }
+    };
+
+    /* ============================================================
+       2. MUSICAL DATA SONIFIER (Tone.js + Native Web Audio Fallback)
+       ============================================================ */
+    const AudioEngine = {
+      muted: false,
+      volume: 0.7,
+      narrationOn: false,
+      synth: null,
+      ctx: null,
+      // Bright C-Major Pentatonic Scale spanning 2+ octaves (indices 0..20)
+      pentatonicNotes: [
+        'C4','D4','E4','G4','A4',
+        'C5','D5','E5','G5','A5',
+        'C6','D6','E6','G6','A6',
+        'C7','D7','E7','G7','A7','C7'
+      ],
+      pentatonicFreqs: [
+        261.63, 293.66, 329.63, 392.00, 440.00,
+        523.25, 587.33, 659.25, 783.99, 880.00,
+        1046.50, 1174.66, 1318.51, 1567.98, 1760.00,
+        2093.00, 2349.32, 2637.02, 3135.96, 3520.00, 3520.00
+      ],
+
+      init() {
+        if (this.muted) return;
+        try {
+          if (window.Tone && !this.synth) {
+            if (Tone.context.state !== 'running') {
+              Tone.start().catch(() => {});
+            }
+            this.synth = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.015, decay: 0.22, sustain: 0.08, release: 0.45 }
+            }).toDestination();
+            this.applyVolume();
+          } else if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+        } catch (e) {
+          // Graceful silent fallback
+        }
+      },
+
+      applyVolume() {
+        if (this.synth && window.Tone) {
+          const db = this.volume <= 0.01 ? -60 : (Math.log10(this.volume) * 20) - 4;
+          this.synth.volume.value = db;
+        }
+      },
+
+      toggleMute() {
+        this.muted = !this.muted;
+        State.prefs.muted = this.muted;
+        State.save();
+        this.updateUI();
+        if (!this.muted) this.playPlink(6);
+      },
+
+      setVolume(val) {
+        this.volume = parseFloat(val);
+        State.prefs.volume = this.volume;
+        if (this.volume > 0 && this.muted) {
+          this.muted = false;
+          State.prefs.muted = false;
+        }
+        this.applyVolume();
+        State.save();
+        this.updateUI();
+      },
+
+      toggleNarration() {
+        this.narrationOn = !this.narrationOn;
+        State.prefs.narrationOn = this.narrationOn;
+        State.save();
+        this.updateUI();
+        if (this.narrationOn) {
+          this.speak('Captain Median voice guide is on!');
+        } else if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      },
+
+      updateUI() {
+        const icon = document.getElementById('mute-icon');
+        const slider = document.getElementById('vol-slider');
+        const narrBtn = document.getElementById('btn-narrate');
+        if (icon) icon.textContent = (this.muted || this.volume <= 0.01) ? '🔇' : '🔊';
+        if (slider) slider.value = this.volume;
+        if (narrBtn) {
+          narrBtn.classList.toggle('bg-blue-200', this.narrationOn);
+          narrBtn.classList.toggle('bg-slate-100', !this.narrationOn);
+        }
+      },
+
+      playToneFallback(freq, duration = 0.25, type = 'triangle') {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!this.ctx) this.ctx = new AudioCtx();
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(Math.max(0.01, this.volume * 0.25), this.ctx.currentTime + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration + 0.02);
+        } catch (e) {}
+      },
+
+      playPlink(val = 5) {
+        if (this.muted || this.volume <= 0.01) return;
+        this.init();
+        const idx = Math.max(0, Math.min(this.pentatonicNotes.length - 1, Math.round(val)));
+        try {
+          if (this.synth && window.Tone) {
+            this.synth.triggerAttackRelease(this.pentatonicNotes[idx], '8n');
+          } else {
+            this.playToneFallback(this.pentatonicFreqs[idx], 0.22, 'triangle');
+          }
+        } catch (e) {}
+      },
+
+      playBalancedChord() {
+        if (this.muted || this.volume <= 0.01) return;
+        this.init();
+        try {
+          if (this.synth && window.Tone) {
+            this.synth.triggerAttackRelease(['C4', 'E4', 'G4', 'C5'], '4n');
+          } else {
+            [261.63, 329.63, 392.00, 523.25].forEach((f, i) => {
+              setTimeout(() => this.playToneFallback(f, 0.45, 'triangle'), i * 55);
+            });
+          }
+        } catch (e) {}
+      },
+
+      playOutlierBoing() {
+        if (this.muted || this.volume <= 0.01) return;
+        this.init();
+        try {
+          if (this.synth && window.Tone) {
+            this.synth.triggerAttackRelease('G2', '8n');
+            setTimeout(() => this.synth && this.synth.triggerAttackRelease('D3', '16n'), 110);
+          } else {
+            this.playToneFallback(130.81, 0.3, 'sine');
+            setTimeout(() => this.playToneFallback(196, 0.18, 'sine'), 100);
+          }
+        } catch (e) {}
+      },
+
+      playSuccessRiff() {
+        if (this.muted || this.volume <= 0.01) return;
+        this.init();
+        const notes = ['C5', 'E5', 'G5', 'C6'];
+        const freqs = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((n, i) => {
+          setTimeout(() => {
+            try {
+              if (this.synth && window.Tone) {
+                this.synth.triggerAttackRelease(n, '16n');
+              } else {
+                this.playToneFallback(freqs[i], 0.2, 'triangle');
+              }
+            } catch (e) {}
+          }, i * 95);
+        });
+      },
+
+      sonifyDataset(arr, onStep) {
+        if (!arr || !arr.length) return;
+        const sorted = StatMath.sorted(arr);
+        sorted.forEach((val, idx) => {
+          setTimeout(() => {
+            this.playPlink(val);
+            if (typeof onStep === 'function') onStep(val, idx, sorted.length);
+          }, idx * 230);
+        });
+      },
+
+      speak(text) {
+        if (!('speechSynthesis' in window) || !text) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.rate = 0.98;
+          utter.pitch = 1.05;
+          utter.volume = Math.max(0.2, this.volume);
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+    };
+
+    /* ============================================================
+       3. COMIC SFX BURST & MASCOT HELPER
+       ============================================================ */
+    const FX = {
+      burst(label, bgClass = 'bg-amber-300', xPct = 50, yPct = 24) {
+        const layer = document.getElementById('sfx-burst-layer');
+        if (!layer) return;
+        const el = document.createElement('div');
+        el.className = `sfx-pop ${bgClass} text-ink`;
+        el.textContent = label;
+        el.style.left = `${xPct}%`;
+        el.style.top = `${yPct}%`;
+        el.style.transform = 'translate(-50%, -50%) scale(0.5) rotate(-6deg)';
+        layer.appendChild(el);
+
+        if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          gsap.fromTo(el,
+            { scale: 0.4, opacity: 0, rotation: -10, y: 12 },
+            { scale: 1.12, opacity: 1, rotation: 3, y: -12, duration: 0.32, ease: 'back.out(2.2)',
+              onComplete: () => {
+                gsap.to(el, {
+                  scale: 0.9, opacity: 0, y: -38, duration: 0.45, delay: 0.55,
+                  onComplete: () => el.remove()
+                });
+              }
+            }
+          );
+        } else {
+          el.style.opacity = '1';
+          setTimeout(() => el.remove(), 950);
+        }
+      },
+
+      say(msg, autoSpeak = false) {
+        const box = document.getElementById('mascot-text');
+        if (box) box.textContent = msg;
+        const avatar = document.getElementById('mascot-avatar');
+        if (avatar && window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          gsap.fromTo(avatar, { rotation: -6, scale: 0.95 }, { rotation: 0, scale: 1, duration: 0.35, ease: 'back.out(2)' });
+        }
+        if (autoSpeak && AudioEngine.narrationOn) {
+          AudioEngine.speak(msg);
+        }
+      }
+    };
+
+    /* ============================================================
+       4. PERSISTENT APPLICATION STATE & ANALYTICS (localStorage)
+       ============================================================ */
+    const STORAGE_KEY = 'learnfun_statlab_v1';
+
+    const STAGES = [
+      { id: 0, short: 'Hub', title: 'Comic Hub', icon: '🏠' },
+      { id: 1, short: '1. Warm-Up', title: 'Data Eyes Warm-Up', icon: '👀' },
+      { id: 2, short: '2. Mean Lab', title: 'Mean Seesaw Lab', icon: '⚖️' },
+      { id: 3, short: '3. Explore', title: 'Median, Mode & Outliers', icon: '🔍' },
+      { id: 4, short: '4. Guided', title: 'Guided Practice (We Do)', icon: '🧭' },
+      { id: 5, short: '5. Practice', title: 'Independent Practice', icon: '🎯' },
+      { id: 6, short: '6. Create', title: 'Data Journalist Studio', icon: '📰' },
+      { id: 7, short: '7. Reverse', title: 'Reverse-Design Challenge', icon: '🧩' },
+      { id: 8, short: '8. Recap', title: 'Recap & Badge', icon: '🏆' }
+    ];
+
+    const defaultState = () => ({
+      studentName: 'Detective Alex',
+      currentStage: 0,
+      completedStages: [],
+      stageTimeSec: { 0:0, 1:0, 2:0, 3:0, 4:0, 5:0, 6:0, 7:0, 8:0 },
+      prefs: { fontScale: 1, muted: false, volume: 0.7, narrationOn: false },
+      mastery: {
+        mean: { right: 0, total: 0 },
+        oddMedian: { right: 0, total: 0 },
+        evenMedian: { right: 0, total: 0 },
+        mode: { right: 0, total: 0 },
+        range: { right: 0, total: 0 },
+        outliers: { right: 0, total: 0 }
+      },
+      misconceptions: {
+        'Unsorted Median': 0,
+        'Even-Median Trap': 0,
+        'Mean/Median Swap': 0,
+        'Range Addition Error': 0
+      },
+      activityLog: [],
+      // Shared interactive datasets (can be injected by Teacher!)
+      seesawData: [2, 4, 6, 8, 10],
+      exploreData: [3, 5, 5, 7, 10],
+      journalistData: {
+        theme: 'Cricket Runs 🏏',
+        unit: 'runs',
+        title: 'Our Weekend Cricket Over!',
+        values: [4, 6, 2, 6, 1, 5]
+      }
+    });
+
+    const State = {
+      ...defaultState(),
+      lastTick: Date.now(),
+
+      load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            Object.assign(this, defaultState(), parsed);
+            this.prefs = { ...defaultState().prefs, ...(parsed.prefs || {}) };
+            this.mastery = { ...defaultState().mastery, ...(parsed.mastery || {}) };
+            this.misconceptions = { ...defaultState().misconceptions, ...(parsed.misconceptions || {}) };
+            this.stageTimeSec = { ...defaultState().stageTimeSec, ...(parsed.stageTimeSec || {}) };
+          }
+        } catch (e) {}
+      },
+
+      save() {
+        try {
+          const payload = {
+            studentName: this.studentName,
+            currentStage: this.currentStage,
+            completedStages: this.completedStages,
+            stageTimeSec: this.stageTimeSec,
+            prefs: this.prefs,
+            mastery: this.mastery,
+            misconceptions: this.misconceptions,
+            activityLog: this.activityLog.slice(-60),
+            seesawData: this.seesawData,
+            exploreData: this.exploreData,
+            journalistData: this.journalistData
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (e) {}
+      },
+
+      markStageDone(stageId) {
+        if (!this.completedStages.includes(stageId)) {
+          this.completedStages.push(stageId);
+          this.save();
+          App.renderRail();
+        }
+      },
+
+      logAttempt({ stage, conceptKey, prompt, answer, correct, working = '', hintsUsed = 0, misconception = null }) {
+        if (conceptKey && this.mastery[conceptKey]) {
+          this.mastery[conceptKey].total += 1;
+          if (correct) this.mastery[conceptKey].right += 1;
+        }
+        if (misconception && this.misconceptions[misconception] !== undefined) {
+          this.misconceptions[misconception] += 1;
+        }
+        this.activityLog.unshift({
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          stage,
+          conceptKey,
+          prompt,
+          answer: String(answer),
+          correct,
+          working,
+          hintsUsed,
+          misconception
+        });
+        this.save();
+      },
+
+      tickPassiveTime() {
+        const now = Date.now();
+        const delta = Math.round((now - this.lastTick) / 1000);
+        this.lastTick = now;
+        if (delta > 0 && delta < 30) {
+          this.stageTimeSec[this.currentStage] = (this.stageTimeSec[this.currentStage] || 0) + delta;
+          this.save();
+        }
+      },
+
+      resetAll() {
+        Object.assign(this, defaultState());
+        this.save();
+      }
+    };
+
+    /* ============================================================
+       5. STAGE CONTROLLERS (All 9 Screens Fully Functional)
+       ============================================================ */
+
+    /* --- STAGE 0: HERO & QUICK-START COMIC HUB --- */
+    const Stage0 = {
+      render() {
+        return `
+          <div class="space-y-8">
+            <!-- Hero Comic Panel -->
+            <section class="comic-card halftone-amber p-6 sm:p-10 relative overflow-hidden">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-5">
+                  <div class="inline-flex flex-wrap items-center gap-2">
+                    <span class="px-3 py-1 rounded-full bg-white border-2 border-ink font-display font-bold text-sm shadow-[2px_2px_0_#1E293B]">✨ Grades 5–8 Interactive Studio</span>
+                    <span class="px-3 py-1 rounded-full bg-emerald-200 border-2 border-ink font-display font-bold text-sm shadow-[2px_2px_0_#1E293B]">🎵 Musical &amp; Zero-Timer</span>
+                  </div>
+
+                  <h1 class="font-display font-bold text-4xl sm:text-5xl leading-[1.12] text-ink">
+                    StatLab: The Data Detective Studio
+                  </h1>
+
+                  <p class="text-lg sm:text-xl text-slate-800 max-w-[58ch]">
+                    Balance glowing crates on a <strong>Mean Seesaw</strong>, peel conveyor belts for the <strong>Median</strong>, stack <strong>Mode Skyscrapers</strong>, and launch the <strong>Outlier Wrecking Ball</strong>!
+                  </p>
+
+                  <!-- Student Name + Launch CTA -->
+                  <div class="comic-card-sm bg-white p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-2xl">
+                    <label for="student-name-input" class="font-display font-bold text-base text-slate-700 shrink-0">Detective Name:</label>
+                    <input id="student-name-input" type="text" value="${escapeHtml(State.studentName)}" maxlength="28" oninput="App.setStudentName(this.value)" class="flex-1 px-3 py-2 rounded-xl border-2 border-ink bg-cream font-bold text-lg text-ink" placeholder="Enter your name..." />
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <button type="button" onclick="App.goToStage(1)" class="comic-btn bg-mean hover:bg-blue-700 text-white text-xl px-7 py-3.5">
+                      🚀 Launch StatLab
+                    </button>
+                    <button type="button" onclick="App.goToStage(2)" class="comic-btn bg-white hover:bg-blue-50 text-ink text-lg">
+                      ⚖️ Jump to Mean Seesaw
+                    </button>
+                    <button type="button" onclick="AudioEngine.sonifyDataset([2,4,6,8,10]); FX.burst('DATA MUSIC! 🎵','bg-amber-300',50,35)" class="comic-btn bg-amber-300 hover:bg-amber-200 text-ink text-lg">
+                      🎵 Hear Data Play
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Interactive Comic Preview Card -->
+                <div class="lg:col-span-5">
+                  <div class="comic-card bg-white p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                      <span class="font-display font-bold text-lg text-ink">🕵️ 8 Hands-On Labs</span>
+                      <span class="px-2.5 py-0.5 rounded-full bg-blue-100 border-2 border-ink text-xs font-bold tabular-nums">${State.completedStages.length} / 8 Completed</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                      ${STAGES.slice(1).map(s => {
+                        const done = State.completedStages.includes(s.id);
+                        return `
+                          <button type="button" onclick="App.goToStage(${s.id})" class="text-left p-3 rounded-xl border-2 border-ink ${done ? 'bg-emerald-100' : 'bg-cream hover:bg-amber-100'} shadow-[2.5px_2.5px_0_#1E293B] transition-transform hover:-translate-y-0.5">
+                            <div class="flex items-center justify-between">
+                              <span class="text-xl">${s.icon}</span>
+                              ${done ? '<span class="text-xs font-bold text-emerald-800">✓ Done</span>' : '<span class="text-xs font-bold text-slate-500">Stage ' + s.id + '</span>'}
+                            </div>
+                            <div class="font-display font-bold text-base mt-1 leading-tight">${s.short.replace(/^\d+\.\s*/, '')}</div>
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Below-the-Fold Parent Overview Band -->
+            <section class="comic-card bg-white p-6 sm:p-8 space-y-6" aria-labelledby="parent-band-heading">
+              <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b-2 border-slate-200 pb-4">
+                <div>
+                  <span class="inline-block px-3 py-0.5 rounded-lg bg-blue-100 border-2 border-ink text-xs font-display font-bold uppercase text-mean">For Parents &amp; Educators</span>
+                  <h2 id="parent-band-heading" class="font-display font-bold text-3xl text-ink mt-1">Concept-First Statistics for Grades 5–8</h2>
+                </div>
+                <div class="flex flex-wrap gap-2 text-sm font-bold">
+                  <span class="px-3 py-1 rounded-full bg-softblue border-2 border-ink">CBSE</span>
+                  <span class="px-3 py-1 rounded-full bg-softblue border-2 border-ink">ICSE</span>
+                  <span class="px-3 py-1 rounded-full bg-softblue border-2 border-ink">IB MYP</span>
+                  <span class="px-3 py-1 rounded-full bg-softblue border-2 border-ink">IGCSE</span>
+                  <span class="px-3 py-1 rounded-full bg-softblue border-2 border-ink">Common Core</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="p-4 rounded-2xl bg-softblue border-2 border-ink">
+                  <div class="text-2xl">🧱 → 📊 → ➗</div>
+                  <h3 class="font-display font-bold text-xl mt-2">Concrete → Pictorial → Abstract</h3>
+                  <p class="text-base text-slate-700 mt-1">Students physically balance crates and peel sorted data before ever seeing formulas like <code>Sum ÷ Count</code>.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-ink">
+                  <div class="text-2xl">🧠 Misconception Coaching</div>
+                  <h3 class="font-display font-bold text-xl mt-2">Productive Failure, Zero Timers</h3>
+                  <p class="text-base text-slate-700 mt-1">Detects unsorted median mistakes, even-median traps, and mean/median swaps—guiding kids with playful hints instead of red X's.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-amber-50 border-2 border-ink">
+                  <div class="text-2xl">🎓 Live Teacher View</div>
+                  <h3 class="font-display font-bold text-xl mt-2">Built for Screen-Share &amp; Mastery</h3>
+                  <p class="text-base text-slate-700 mt-1">Includes jumbo <strong>A++</strong> fonts, custom dataset injection, and a mastery matrix separating mastered concepts from revision topics.</p>
+                </div>
+              </div>
+
+              <!-- Parent Conversion Strip -->
+              <div class="p-5 rounded-2xl halftone-blue border-[3px] border-ink flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                <div>
+                  <h3 class="font-display font-bold text-2xl text-ink">Want interactive 1-on-1 or small-group math classes?</h3>
+                  <p class="text-base text-slate-700 mt-0.5">Experience how LearnFun makes thinking visible with a live demo session.</p>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                  <a href="https://wa.me/918002416363?text=Hi%20LearnFun%2C%20I%20would%20like%20to%20Book%20a%20Demo%20Class%20for%20Statistics%2FMath." target="_blank" rel="noopener noreferrer" class="comic-btn bg-emerald-400 hover:bg-emerald-300 text-ink text-base">
+                    📅 Book a Demo Class
+                  </a>
+                  <button type="button" onclick="ContactDrawer.open()" class="comic-btn bg-white hover:bg-amber-100 text-ink text-base">
+                    📞 Contact LearnFun
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+        `;
+      }
+    };
+
+    /* --- STAGE 1: WARM-UP (DATA EYES) --- */
+    const Stage1 = {
+      idx: 0,
+      guess: 5,
+      checked: false,
+      puzzles: [
+        {
+          title: 'Puzzle 1 of 3: Pizza Party Slices 🍕',
+          story: 'Three friends got 2, 5, and 8 slices on a tray. Slide the blue triangle where the tray will balance!',
+          emoji: '🍕',
+          data: [2, 5, 8],
+          hint: 'Notice how 2 is 3 steps left of 5, and 8 is 3 steps right of 5!'
+        },
+        {
+          title: 'Puzzle 2 of 3: Comic Book Stacks 📚',
+          story: 'Stacks sit at spots 3, 3, 6, and 8. Where does the balance triangle belong?',
+          emoji: '📚',
+          data: [3, 3, 6, 8],
+          hint: 'Two stacks on the left at 3 pull strongly—try right in the middle around 5!'
+        },
+        {
+          title: 'Puzzle 3 of 3: Puppy Treats 🦴',
+          story: 'Four bowls sit at 1, 4, 7, and 8. Use your Data Eyes to estimate the balance point!',
+          emoji: '🦴',
+          data: [1, 4, 7, 8],
+          hint: 'Look at how far left 1 is compared to 7 and 8 on the right.'
+        }
+      ],
+
+      render() {
+        const p = this.puzzles[this.idx];
+        const trueMean = StatMath.mean(p.data);
+        const tilt = this.checked ? Math.max(-14, Math.min(14, (trueMean - this.guess) * 3.5)) : 0;
+
+        // Count items per slot 0..10
+        const counts = {};
+        p.data.forEach(v => { counts[v] = (counts[v] || 0) + 1; });
+
+        return `
+          <div class="comic-card p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="px-3 py-0.5 rounded-full bg-amber-200 border-2 border-ink font-display font-bold text-xs uppercase">Stage 1 • Warm-Up</span>
+                <h1 class="font-display font-bold text-2xl sm:text-3xl mt-1">${p.title}</h1>
+              </div>
+              <div class="flex gap-2">
+                ${this.puzzles.map((_, i) => `
+                  <button type="button" onclick="Stage1.select(${i})" class="comic-pill text-sm ${i === this.idx ? 'bg-mean text-white' : 'bg-white text-ink'}">${i + 1}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <p class="text-lg text-slate-800 max-w-[65ch]">${p.story}</p>
+
+            <!-- Interactive Estimation Beam -->
+            <div class="rounded-2xl bg-softblue border-[3px] border-ink p-4 sm:p-6 overflow-hidden">
+              <div class="relative pt-14 pb-10 px-2">
+                <!-- Tilting Beam -->
+                <div id="warmup-beam" class="relative w-full transition-transform duration-500 ease-out" style="transform: rotate(${tilt}deg); transform-origin: ${this.guess * 10}% 100%;">
+                  <!-- Items stacked on slots 0..10 -->
+                  <div class="grid grid-cols-11 gap-1 items-end min-h-[76px] mb-1">
+                    ${Array.from({ length: 11 }, (_, n) => {
+                      const c = counts[n] || 0;
+                      return `
+                        <div class="flex flex-col items-center justify-end gap-0.5">
+                          ${Array.from({ length: c }, () => `<span class="text-2xl sm:text-3xl leading-none drop-shadow-xs">${p.emoji}</span>`).join('')}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                  <!-- Plank -->
+                  <div class="h-4 w-full bg-amber-400 border-[3px] border-ink rounded-full"></div>
+                  <!-- Number ticks -->
+                  <div class="grid grid-cols-11 gap-1 mt-1 text-center font-display font-bold text-base sm:text-lg tabular-nums">
+                    ${Array.from({ length: 11 }, (_, n) => `<span>${n}</span>`).join('')}
+                  </div>
+                </div>
+
+                <!-- Fulcrum Triangle Positioned Under Guess -->
+                <div class="relative h-10 mt-1">
+                  <div style="left: ${(this.guess / 10) * 100}%;" class="absolute -translate-x-1/2 top-0 flex flex-col items-center transition-all duration-150">
+                    <div class="w-0 h-0 border-l-[16px] border-r-[16px] border-b-[26px] border-l-transparent border-r-transparent border-b-mean drop-shadow-[0_2px_0_#1E293B]"></div>
+                    <span class="text-xs font-display font-bold bg-mean text-white px-2 py-0.5 rounded-full border-2 border-ink -mt-1 tabular-nums">Guess: ${this.guess}</span>
+                  </div>
+                  ${this.checked ? `
+                    <div style="left: ${(trueMean / 10) * 100}%;" class="absolute -translate-x-1/2 -top-2 flex flex-col items-center">
+                      <span class="px-2 py-0.5 rounded-full bg-emerald-400 border-2 border-ink text-xs font-display font-bold text-ink whitespace-nowrap">✓ Balance: ${trueMean}</span>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+
+              <!-- Big Tactile Slider + Stepper Buttons -->
+              <div class="mt-4 flex flex-col sm:flex-row items-center gap-4 bg-white p-4 rounded-2xl border-2 border-ink">
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" onclick="Stage1.nudge(-0.5)" class="comic-btn bg-slate-100 text-xl" aria-label="Move balance point left">◀</button>
+                  <span class="font-display font-bold text-2xl tabular-nums min-w-[4.5rem] text-center text-mean">${this.guess}</span>
+                  <button type="button" onclick="Stage1.nudge(0.5)" class="comic-btn bg-slate-100 text-xl" aria-label="Move balance point right">▶</button>
+                </div>
+                <input type="range" min="0" max="10" step="0.5" value="${this.guess}" oninput="Stage1.setGuess(this.value)" class="big-slider flex-1" style="--thumb-color:#2563EB" aria-label="Slide to estimate the balance point from 0 to 10" />
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-3">
+                <button type="button" onclick="Stage1.check()" class="comic-btn bg-emerald-400 hover:bg-emerald-300 text-ink text-lg">
+                  ⚖️ Test My Balance!
+                </button>
+                <button type="button" onclick="AudioEngine.sonifyDataset([${p.data.join(',')}])" class="comic-btn bg-amber-200 hover:bg-amber-300 text-ink text-base">
+                  🎵 Play Data
+                </button>
+              </div>
+              <div class="flex gap-3">
+                ${this.idx < this.puzzles.length - 1 ? `
+                  <button type="button" onclick="Stage1.select(${this.idx + 1})" class="comic-btn bg-mean text-white text-lg">Next Puzzle &rarr;</button>
+                ` : `
+                  <button type="button" onclick="State.markStageDone(1); App.goToStage(2)" class="comic-btn bg-mean text-white text-lg">Enter Mean Seesaw Lab &rarr;</button>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      select(i) {
+        this.idx = i;
+        this.guess = 5;
+        this.checked = false;
+        App.renderStage();
+        FX.say(`Use your Data Eyes! ${this.puzzles[i].story}`);
+      },
+
+      setGuess(val) {
+        this.guess = parseFloat(val);
+        this.checked = false;
+        AudioEngine.playPlink(this.guess);
+        App.renderStage();
+      },
+
+      nudge(delta) {
+        this.guess = Math.max(0, Math.min(10, +(this.guess + delta).toFixed(1)));
+        this.checked = false;
+        AudioEngine.playPlink(this.guess);
+        App.renderStage();
+      },
+
+      check() {
+        const p = this.puzzles[this.idx];
+        const trueMean = StatMath.mean(p.data);
+        const diff = Math.abs(this.guess - trueMean);
+        this.checked = true;
+        App.renderStage();
+
+        if (diff <= 0.5) {
+          AudioEngine.playBalancedChord();
+          FX.burst('BALANCED! ⚖️', 'bg-emerald-300', 52, 32);
+          FX.say(`Spot on! The balance point is ${trueMean}. Every side pulls with equal weight!`, true);
+          if (this.idx === this.puzzles.length - 1) State.markStageDone(1);
+        } else {
+          AudioEngine.playOutlierBoing();
+          FX.burst('TIPPED! 🔍', 'bg-amber-300', 52, 32);
+          FX.say(`Whoa, the beam tipped toward ${trueMean}! ${p.hint} Try sliding closer and testing again!`, true);
+        }
+      }
+    };
+
+    /* --- STAGE 2: CONCEPT DISCOVERY (THE MEAN SEESAW LAB) --- */
+    const Stage2 = {
+      fulcrum: 5,
+      fairShareMode: false,
+      fairStacks: [],
+      slowMo: false,
+      formulaRevealed: false,
+      balancedOnce: false,
+      discoveryAnswered: false,
+
+      init() {
+        this.fulcrum = Math.max(1, Math.min(19, Math.round(StatMath.mean(State.seesawData) - 2)));
+        if (Math.abs(this.fulcrum - StatMath.mean(State.seesawData)) < 0.5) this.fulcrum = 3;
+        this.fairShareMode = false;
+        this.fairStacks = [...State.seesawData];
+      },
+
+      render() {
+        const data = State.seesawData;
+        const mean = StatMath.mean(data);
+        const sum = StatMath.sum(data);
+        const diff = mean - this.fulcrum;
+        const isBalanced = Math.abs(diff) <= 0.15;
+        const tiltDeg = isBalanced ? 0 : Math.max(-15, Math.min(15, diff * 2.6));
+
+        // Frequency map 0..20
+        const counts = {};
+        data.forEach(v => { counts[v] = (counts[v] || 0) + 1; });
+
+        return `
+          <div class="space-y-5">
+            <div class="comic-card p-5 sm:p-6 space-y-5">
+              <!-- Header & Mode Toggle -->
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span class="px-3 py-0.5 rounded-full bg-blue-100 border-2 border-ink font-display font-bold text-xs uppercase text-mean">Stage 2 • Concept Discovery</span>
+                  <h1 class="font-display font-bold text-2xl sm:text-3xl mt-1">⚖️ The Mean Seesaw Lab</h1>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="Stage2.setMode(false)" class="comic-pill text-sm ${!this.fairShareMode ? 'bg-mean text-white' : 'bg-white text-ink'}">⚖️ Seesaw Balance</button>
+                  <button type="button" onclick="Stage2.setMode(true)" class="comic-pill text-sm ${this.fairShareMode ? 'bg-emerald-400 text-ink' : 'bg-white text-ink'}">🧱 Fair Share Mode</button>
+                  <button type="button" onclick="Stage2.toggleSlowMo()" class="comic-pill text-sm ${this.slowMo ? 'bg-amber-300 text-ink' : 'bg-slate-100 text-ink'}">🐢 Slow-Mo: ${this.slowMo ? 'ON' : 'OFF'}</button>
+                </div>
+              </div>
+
+              ${!this.fairShareMode ? `
+                <!-- SEESAW INTERACTIVE WORKSPACE -->
+                <div class="rounded-2xl bg-softblue border-[3px] border-ink p-4 sm:p-5">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-base">
+                    <span class="font-bold text-slate-700">Tap any number (1–19) to drop a crate! Click a crate to remove it.</span>
+                    <span class="px-3 py-1 rounded-full border-2 border-ink font-display font-bold tabular-nums ${isBalanced ? 'bg-emerald-300 text-ink' : 'bg-amber-200 text-ink'}">
+                      ${isBalanced ? '✨ BALANCED! Mean = ' + StatMath.fmt(mean) : (diff > 0 ? '↘ Tipping Right!' : '↙ Tipping Left!')}
+                    </span>
+                  </div>
+
+                  <!-- Tilting Beam Assembly -->
+                  <div class="relative pt-8 pb-12 px-1 overflow-x-auto">
+                    <div class="min-w-[620px]">
+                      <div id="mean-beam" class="transition-transform duration-300 ease-out" style="transform: rotate(${tiltDeg}deg); transform-origin: ${(this.fulcrum / 20) * 100}% 100%;">
+                        <!-- Crate Columns 0..20 -->
+                        <div class="grid grid-cols-[repeat(21,minmax(0,1fr))] gap-0.5 items-end min-h-[116px] pb-1">
+                          ${Array.from({ length: 21 }, (_, n) => {
+                            const c = counts[n] || 0;
+                            return `
+                              <div class="flex flex-col items-center justify-end gap-1">
+                                ${Array.from({ length: c }, (_, idx) => `
+                                  <button type="button" onclick="Stage2.removeCrate(${n})" title="Remove crate at ${n}" aria-label="Remove crate at ${n}" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-400 hover:bg-rose-300 border-2 border-ink shadow-[2px_2px_0_#1E293B] font-display font-bold text-xs flex items-center justify-center transition-transform hover:scale-105">
+                                    ${n}
+                                  </button>
+                                `).join('')}
+                                ${n >= 1 && n <= 19 ? `
+                                  <button type="button" onclick="Stage2.addCrate(${n})" title="Add crate at ${n}" aria-label="Drop crate at ${n}" class="w-7 h-7 rounded-md border-2 border-dashed border-slate-400 hover:border-mean hover:bg-blue-100 text-slate-500 hover:text-mean text-sm font-bold flex items-center justify-center">+</button>
+                                ` : '<div class="h-7"></div>'}
+                              </div>
+                            `;
+                          }).join('')}
+                        </div>
+
+                        <!-- Beam Plank -->
+                        <div class="h-4 w-full ${isBalanced ? 'bg-emerald-400' : 'bg-blue-400'} border-[3px] border-ink rounded-full transition-colors"></div>
+
+                        <!-- Number Line Labels 0..20 -->
+                        <div class="grid grid-cols-[repeat(21,minmax(0,1fr))] gap-0.5 mt-1 text-center font-display font-bold text-sm sm:text-base tabular-nums">
+                          ${Array.from({ length: 21 }, (_, n) => `<span class="${n === Math.round(this.fulcrum) ? 'text-mean scale-110' : 'text-slate-700'}">${n}</span>`).join('')}
+                        </div>
+                      </div>
+
+                      <!-- Draggable / Slidable Fulcrum Track -->
+                      <div class="relative h-12 mt-1">
+                        <div style="left: ${(this.fulcrum / 20) * 100}%;" class="absolute -translate-x-1/2 top-0 flex flex-col items-center transition-all duration-100">
+                          <div class="w-0 h-0 border-l-[18px] border-r-[18px] border-b-[28px] border-l-transparent border-r-transparent ${isBalanced ? 'border-b-emerald-500' : 'border-b-mean'}"></div>
+                          <span class="px-2.5 py-0.5 rounded-full bg-ink text-white text-xs font-display font-bold -mt-1 tabular-nums">Fulcrum: ${StatMath.fmt(this.fulcrum)}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Big Tactile Fulcrum Controls -->
+                  <div class="mt-3 bg-white p-4 rounded-2xl border-2 border-ink flex flex-col md:flex-row items-center gap-4">
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="font-display font-bold text-base text-mean">Slide Fulcrum:</span>
+                      <button type="button" onclick="Stage2.nudgeFulcrum(-0.5)" class="comic-btn bg-slate-100 text-xl" aria-label="Slide fulcrum left">◀</button>
+                      <span class="font-display font-bold text-2xl tabular-nums min-w-[3.8rem] text-center text-mean">${StatMath.fmt(this.fulcrum)}</span>
+                      <button type="button" onclick="Stage2.nudgeFulcrum(0.5)" class="comic-btn bg-slate-100 text-xl" aria-label="Slide fulcrum right">▶</button>
+                    </div>
+                    <input type="range" min="1" max="19" step="0.1" value="${this.fulcrum}" oninput="Stage2.setFulcrum(this.value)" class="big-slider flex-1" style="--thumb-color:#2563EB" aria-label="Slide Mean fulcrum from 1 to 19" />
+                    <button type="button" onclick="Stage2.autoBalance()" class="comic-btn bg-emerald-300 hover:bg-emerald-200 text-ink text-base shrink-0">🎯 Snap to Balance</button>
+                  </div>
+                </div>
+              ` : `
+                <!-- FAIR SHARE MODE WORKSPACE -->
+                <div class="rounded-2xl bg-emerald-50 border-[3px] border-ink p-4 sm:p-6 space-y-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 class="font-display font-bold text-2xl text-ink">🧱 Fair Share Mode: Level the Towers!</h2>
+                      <p class="text-base text-slate-700">The <strong>Mean</strong> is what every stack gets when we share blocks equally!</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                      <button type="button" onclick="Stage2.fairShareStep()" class="comic-btn bg-amber-300 hover:bg-amber-200 text-ink text-base">🤲 Move 1 Block</button>
+                      <button type="button" onclick="Stage2.fairShareAll()" class="comic-btn bg-emerald-400 hover:bg-emerald-300 text-ink text-base">✨ Auto Fair Share</button>
+                      <button type="button" onclick="Stage2.resetFairShare()" class="comic-btn bg-white text-ink text-base">↺ Reset</button>
+                    </div>
+                  </div>
+
+                  <div class="bg-white rounded-2xl border-2 border-ink p-4 flex items-end justify-around gap-3 min-h-[240px] overflow-x-auto">
+                    ${this.fairStacks.map((h, i) => {
+                      const intH = Math.floor(h);
+                      const frac = +(h - intH).toFixed(2);
+                      const isTarget = Math.abs(h - mean) < 0.05;
+                      return `
+                        <div class="flex flex-col items-center gap-2 min-w-[64px]">
+                          <span class="font-display font-bold text-xl tabular-nums ${isTarget ? 'text-emerald-700' : 'text-ink'}">${StatMath.fmt(h)}</span>
+                          <div class="flex flex-col-reverse gap-1 items-center">
+                            ${Array.from({ length: Math.min(16, intH) }, () => `
+                              <div class="w-11 h-4 rounded-md border-2 border-ink ${isTarget ? 'bg-emerald-400' : 'bg-blue-400'}"></div>
+                            `).join('')}
+                            ${frac > 0.05 ? `<div class="w-11 rounded-md border-2 border-ink bg-amber-300" style="height:${Math.max(5, Math.round(frac * 16))}px"></div>` : ''}
+                          </div>
+                          <span class="text-xs font-bold text-slate-500">Stack ${i + 1}</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `}
+
+              <!-- Live Dataset Strip + Music + Formula Reveal -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                <div class="lg:col-span-7 comic-card-sm p-4 bg-cream flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div class="text-xs font-display font-bold uppercase text-slate-600">Current Crates (${data.length} items)</div>
+                    <div class="font-display font-bold text-2xl tabular-nums text-ink mt-0.5">[ ${StatMath.sorted(data).join(', ')} ]</div>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="Stage2.playSong()" class="comic-btn bg-amber-300 hover:bg-amber-200 text-ink text-base">🎵 Play My Data</button>
+                    <button type="button" onclick="Stage2.loadPreset()" class="comic-btn bg-white hover:bg-slate-100 text-ink text-base">🎲 New Set</button>
+                  </div>
+                </div>
+
+                <!-- Formula Reveal (Abstract step ONLY after visual discovery!) -->
+                <div class="lg:col-span-5 comic-card-sm p-4 ${this.formulaRevealed ? 'bg-blue-50' : 'bg-white'} flex flex-col justify-center">
+                  ${this.formulaRevealed ? `
+                    <div class="text-xs font-display font-bold uppercase text-mean">✨ Abstract Formula Unlocked</div>
+                    <div class="font-display font-bold text-xl sm:text-2xl tabular-nums text-ink mt-1">
+                      Mean = <span class="text-mean">${sum}</span> ÷ <span class="text-purplefun">${data.length}</span> = <span class="px-2 py-0.5 rounded-lg bg-emerald-300 border-2 border-ink">${StatMath.fmt(mean)}</span>
+                    </div>
+                    <p class="text-sm text-slate-700 mt-1">Sum of all crates divided by how many crates!</p>
+                  ` : `
+                    <div class="flex items-center justify-between gap-3">
+                      <div>
+                        <div class="font-display font-bold text-lg text-ink">Ready for the secret formula?</div>
+                        <p class="text-sm text-slate-600">Balance the seesaw first—or reveal when you spot the pattern!</p>
+                      </div>
+                      <button type="button" onclick="Stage2.revealFormula()" class="comic-btn bg-purple-200 hover:bg-purple-300 text-ink text-base shrink-0">🔓 Reveal</button>
+                    </div>
+                  `}
+                </div>
+              </div>
+
+              <!-- Quick Discovery Check -->
+              <div class="p-4 rounded-2xl bg-amber-50 border-2 border-ink flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div>
+                  <span class="font-display font-bold text-lg text-ink">Quick Check:</span>
+                  <span class="text-base text-slate-800 ml-1">If we add a heavy crate far to the right, which way must the Mean fulcrum slide?</span>
+                </div>
+                <div class="flex flex-wrap gap-2 shrink-0">
+                  <button type="button" onclick="Stage2.answerCheck('left')" class="comic-pill bg-white hover:bg-amber-100 text-base">⬅️ Left</button>
+                  <button type="button" onclick="Stage2.answerCheck('right')" class="comic-pill bg-white hover:bg-emerald-200 text-base">➡️ Right</button>
+                  <button type="button" onclick="State.markStageDone(2); App.goToStage(3)" class="comic-btn bg-mean text-white text-base">Stage 3: Explore &rarr;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      addCrate(n) {
+        if (State.seesawData.length >= 12) {
+          FX.say('Our seesaw holds up to 12 crates! Tap any crate to remove one first.');
+          return;
+        }
+        State.seesawData.push(n);
+        this.fairStacks = [...State.seesawData];
+        State.save();
+        AudioEngine.playPlink(n);
+        FX.burst('PLINK!', 'bg-amber-200', 48, 28);
+        App.renderStage();
+      },
+
+      removeCrate(n) {
+        if (State.seesawData.length <= 2) {
+          FX.say('Keep at least 2 crates on the beam so we can balance them!');
+          return;
+        }
+        const i = State.seesawData.indexOf(n);
+        if (i !== -1) State.seesawData.splice(i, 1);
+        this.fairStacks = [...State.seesawData];
+        State.save();
+        AudioEngine.playPlink(Math.max(1, n - 2));
+        App.renderStage();
+      },
+
+      setFulcrum(val) {
+        this.fulcrum = parseFloat(val);
+        this.checkBalanceSound();
+        App.renderStage();
+      },
+
+      nudgeFulcrum(delta) {
+        this.fulcrum = Math.max(1, Math.min(19, +(this.fulcrum + delta).toFixed(1)));
+        this.checkBalanceSound();
+        App.renderStage();
+      },
+
+      autoBalance() {
+        this.fulcrum = StatMath.mean(State.seesawData);
+        this.checkBalanceSound(true);
+        App.renderStage();
+      },
+
+      checkBalanceSound(force = false) {
+        const mean = StatMath.mean(State.seesawData);
+        if (Math.abs(mean - this.fulcrum) <= 0.15) {
+          if (!this.balancedOnce || force) {
+            this.balancedOnce = true;
+            this.formulaRevealed = true;
+            State.markStageDone(2);
+            AudioEngine.playBalancedChord();
+            FX.burst('BALANCED! ⚖️', 'bg-emerald-300', 50, 26);
+            FX.say(`Boom! The beam leveled out at ${StatMath.fmt(mean)}! Notice how Mean = Sum (${StatMath.sum(State.seesawData)}) ÷ Count (${State.seesawData.length})!`, true);
+          }
+        } else {
+          AudioEngine.playPlink(this.fulcrum);
+        }
+      },
+
+      setMode(isFair) {
+        this.fairShareMode = isFair;
+        this.fairStacks = [...State.seesawData];
+        App.renderStage();
+        FX.say(isFair
+          ? 'Fair Share Mode! Tap "Move 1 Block" to donate from the tallest stack to the shortest stack until all are equal!'
+          : 'Seesaw Mode! Slide the blue triangle until the beam sits perfectly flat.');
+      },
+
+      toggleSlowMo() {
+        this.slowMo = !this.slowMo;
+        App.renderStage();
+      },
+
+      fairShareStep() {
+        const mean = StatMath.mean(State.seesawData);
+        const maxVal = Math.max(...this.fairStacks);
+        const minVal = Math.min(...this.fairStacks);
+        if (maxVal - minVal < 0.05) {
+          AudioEngine.playBalancedChord();
+          FX.burst('FAIR SHARE! 🧱', 'bg-emerald-300', 50, 30);
+          FX.say(`Every single stack is now ${StatMath.fmt(mean)}! That's why Mean means Fair Share!`, true);
+          this.formulaRevealed = true;
+          App.renderStage();
+          return;
+        }
+        const iMax = this.fairStacks.indexOf(maxVal);
+        const iMin = this.fairStacks.indexOf(minVal);
+        const transfer = Math.min(1, maxVal - mean, mean - minVal);
+        const step = transfer > 0.01 ? transfer : (maxVal - minVal) / 2;
+        this.fairStacks[iMax] = +(this.fairStacks[iMax] - step).toFixed(2);
+        this.fairStacks[iMin] = +(this.fairStacks[iMin] + step).toFixed(2);
+        AudioEngine.playPlink(this.fairStacks[iMin]);
+        App.renderStage();
+      },
+
+      fairShareAll() {
+        const delay = this.slowMo ? 520 : 180;
+        let guard = 0;
+        const loop = () => {
+          guard++;
+          const maxVal = Math.max(...this.fairStacks);
+          const minVal = Math.min(...this.fairStacks);
+          if (maxVal - minVal < 0.05 || guard > 35) {
+            const mean = StatMath.mean(State.seesawData);
+            this.fairStacks = this.fairStacks.map(() => mean);
+            this.formulaRevealed = true;
+            AudioEngine.playBalancedChord();
+            FX.burst('EQUAL STACKS! ✨', 'bg-emerald-300', 50, 30);
+            FX.say(`All ${this.fairStacks.length} stacks leveled at ${StatMath.fmt(mean)}! Fair Share complete!`, true);
+            App.renderStage();
+            return;
+          }
+          this.fairShareStep();
+          setTimeout(loop, delay);
+        };
+        loop();
+      },
+
+      resetFairShare() {
+        this.fairStacks = [...State.seesawData];
+        App.renderStage();
+      },
+
+      revealFormula() {
+        this.formulaRevealed = true;
+        AudioEngine.playSuccessRiff();
+        FX.burst('FORMULA UNLOCKED! 🔓', 'bg-purple-200', 55, 30);
+        App.renderStage();
+      },
+
+      loadPreset() {
+        const sets = [
+          [2, 4, 6, 8, 10],
+          [3, 3, 6, 12],
+          [1, 5, 5, 9, 10],
+          [4, 7, 8, 9, 12],
+          [2, 3, 5, 14]
+        ];
+        const next = sets[Math.floor(Math.random() * sets.length)];
+        State.seesawData = [...next];
+        this.fairStacks = [...next];
+        this.fulcrum = Math.max(1, Math.round(StatMath.mean(next) - 2));
+        this.balancedOnce = false;
+        State.save();
+        AudioEngine.playPlink(7);
+        App.renderStage();
+      },
+
+      playSong() {
+        FX.burst('PLAYING DATA 🎵', 'bg-amber-300', 50, 26);
+        AudioEngine.sonifyDataset(State.seesawData);
+      },
+
+      answerCheck(dir) {
+        if (dir === 'right') {
+          AudioEngine.playSuccessRiff();
+          FX.burst('EXACTLY RIGHT! 🎯', 'bg-emerald-300', 52, 35);
+          FX.say('Yes! Adding weight on the right pulls the balance point (Mean) to the right!', true);
+          State.logAttempt({ stage: 'Stage 2', conceptKey: 'mean', prompt: 'Direction Mean shifts when right weight added', answer: 'Right', correct: true });
+          State.markStageDone(2);
+        } else {
+          AudioEngine.playOutlierBoing();
+          FX.say('Think like a seesaw! When a heavier friend sits on the right side, the fulcrum has to move RIGHT to keep it balanced!', true);
+          State.logAttempt({ stage: 'Stage 2', conceptKey: 'mean', prompt: 'Direction Mean shifts when right weight added', answer: 'Left', correct: false });
+        }
+      }
+    };
+
+    /* --- STAGE 3: INTERACTIVE EXPLORATION (MEDIAN, MODE & OUTLIER LAB) --- */
+    const Stage3 = {
+      subTab: 'median', // 'median' | 'mode' | 'outlier'
+      // Median Conveyor State
+      conveyorRaw: [9, 2, 7, 4, 11],
+      conveyorSorted: false,
+      peelCount: 0,
+      evenMode: false,
+      // Mode Skyscraper State
+      modeData: [4, 6, 6, 2, 8, 6, 4],
+      // Outlier Wrecking Ball State
+      outlierBase: [3, 4, 4, 5, 6],
+      outlierVal: 6,
+      outlierPredicted: false,
+      outlierGuess: null,
+
+      render() {
+        return `
+          <div class="space-y-5">
+            <!-- Sub-lab Switcher Card -->
+            <div class="comic-card p-5 sm:p-6 space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span class="px-3 py-0.5 rounded-full bg-emerald-200 border-2 border-ink font-display font-bold text-xs uppercase">Stage 3 • Interactive Exploration</span>
+                  <h1 class="font-display font-bold text-2xl sm:text-3xl mt-1">🔍 Median, Mode &amp; Outlier Labs</h1>
+                </div>
+                <div class="flex flex-wrap gap-2" role="tablist" aria-label="Exploration sub-labs">
+                  <button type="button" role="tab" aria-selected="${this.subTab === 'median'}" onclick="Stage3.switchTab('median')" class="comic-btn text-base ${this.subTab === 'median' ? 'bg-emerald-400 text-ink' : 'bg-white text-ink'}">
+                    📦 Median Conveyor
+                  </button>
+                  <button type="button" role="tab" aria-selected="${this.subTab === 'mode'}" onclick="Stage3.switchTab('mode')" class="comic-btn text-base ${this.subTab === 'mode' ? 'bg-amber-400 text-ink' : 'bg-white text-ink'}">
+                    🏙️ Mode Skyscrapers
+                  </button>
+                  <button type="button" role="tab" aria-selected="${this.subTab === 'outlier'}" onclick="Stage3.switchTab('outlier')" class="comic-btn text-base ${this.subTab === 'outlier' ? 'bg-rose-400 text-white' : 'bg-white text-ink'}">
+                    ☄️ Outlier Wrecking Ball
+                  </button>
+                </div>
+              </div>
+
+              ${this.subTab === 'median' ? this.renderMedianLab() : ''}
+              ${this.subTab === 'mode' ? this.renderModeLab() : ''}
+              ${this.subTab === 'outlier' ? this.renderOutlierLab() : ''}
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t-2 border-slate-200">
+                <button type="button" onclick="App.goToStage(2)" class="comic-btn bg-white text-ink text-base">&larr; Back to Mean Lab</button>
+                <button type="button" onclick="State.markStageDone(3); App.goToStage(4)" class="comic-btn bg-mean text-white text-lg">Stage 4: Guided Practice &rarr;</button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      renderMedianLab() {
+        const list = this.conveyorSorted ? StatMath.sorted(this.conveyorRaw) : [...this.conveyorRaw];
+        const maxPeels = Math.floor((list.length - 1) / 2);
+        const fullyPeeled = this.conveyorSorted && this.peelCount >= maxPeels;
+        const med = StatMath.median(this.conveyorRaw);
+
+        return `
+          <div class="rounded-2xl bg-emerald-50 border-[3px] border-ink p-4 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display font-bold text-2xl text-ink">📦 The Median Conveyor Sorter</h2>
+                <p class="text-base text-slate-700">Step 1: Sort crates smallest-to-largest. Step 2: Peel outer pairs until the true middle remains!</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="Stage3.newConveyor(false)" class="comic-pill text-sm ${!this.evenMode ? 'bg-emerald-400 text-ink' : 'bg-white text-ink'}">Odd Count (5)</button>
+                <button type="button" onclick="Stage3.newConveyor(true)" class="comic-pill text-sm ${this.evenMode ? 'bg-emerald-400 text-ink' : 'bg-white text-ink'}">Even Count (6)</button>
+              </div>
+            </div>
+
+            <!-- Conveyor Belt -->
+            <div class="bg-white rounded-2xl border-[3px] border-ink p-5">
+              <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 min-h-[110px]">
+                ${list.map((val, idx) => {
+                  const isPeeled = this.conveyorSorted && (idx < this.peelCount || idx >= list.length - this.peelCount);
+                  const isMiddle = fullyPeeled && !isPeeled;
+                  return `
+                    <div class="flex flex-col items-center gap-1 transition-all duration-300 ${isPeeled ? 'opacity-30 scale-90' : 'scale-100'}">
+                      <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-[3px] border-ink flex items-center justify-center font-display font-bold text-3xl tabular-nums shadow-[4px_4px_0_#1E293B] ${isMiddle ? 'bg-emerald-400 text-ink ring-4 ring-amber-300' : (this.conveyorSorted ? 'bg-blue-100 text-ink' : 'bg-amber-200 text-ink')}">
+                        ${val}
+                      </div>
+                      <span class="text-xs font-bold uppercase ${isMiddle ? 'text-emerald-700' : 'text-slate-500'}">
+                        ${isMiddle ? '★ MIDDLE' : (isPeeled ? 'Peeled' : (this.conveyorSorted ? '#' + (idx + 1) : 'Unsorted'))}
+                      </span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Conveyor Rollers -->
+              <div class="mt-4 h-4 rounded-full bg-slate-800 flex items-center justify-around px-3">
+                ${Array.from({ length: 8 }, () => `<span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>`).join('')}
+              </div>
+            </div>
+
+            <!-- Step Controls + Live Result -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-3">
+                <button type="button" onclick="Stage3.sortConveyor()" ${this.conveyorSorted ? 'disabled' : ''} class="comic-btn bg-amber-300 hover:bg-amber-200 text-ink text-lg">
+                  🐢 Step 1: Sort Smallest &rarr; Largest
+                </button>
+                <button type="button" onclick="Stage3.peelPair()" ${!this.conveyorSorted || fullyPeeled ? 'disabled' : ''} class="comic-btn bg-emerald-400 hover:bg-emerald-300 text-ink text-lg">
+                  ✂️ Step 2: Peel Outer Pair
+                </button>
+                <button type="button" onclick="AudioEngine.sonifyDataset([${this.conveyorRaw.join(',')}])" class="comic-btn bg-white text-ink text-base">🎵 Play</button>
+              </div>
+
+              ${fullyPeeled ? `
+                <div class="px-4 py-2.5 rounded-2xl bg-emerald-300 border-[3px] border-ink font-display font-bold text-xl tabular-nums">
+                  ${list.length % 2 === 0
+                    ? `Midpoint of ${list[list.length/2 - 1]} &amp; ${list[list.length/2]} = Median ${StatMath.fmt(med)}!`
+                    : `Median = ${StatMath.fmt(med)}!`}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      },
+
+      renderModeLab() {
+        const data = this.modeData;
+        const mInfo = StatMath.modes(data);
+        const freq = {};
+        data.forEach(n => { freq[n] = (freq[n] || 0) + 1; });
+
+        return `
+          <div class="rounded-2xl bg-amber-50 border-[3px] border-ink p-4 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display font-bold text-2xl text-ink">🏙️ The Mode Skyscraper Builder</h2>
+                <p class="text-base text-slate-700">Tap any number below to drop a block! Watch the tallest skyscraper(s) light up with <strong>PEAK!</strong></p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="Stage3.setModePreset('bimodal')" class="comic-pill bg-white hover:bg-amber-200 text-sm">⚡ Try Bimodal Tie</button>
+                <button type="button" onclick="Stage3.setModePreset('nomode')" class="comic-pill bg-white hover:bg-amber-200 text-sm">🤷 Try No Mode</button>
+                <button type="button" onclick="Stage3.clearMode()" class="comic-pill bg-rose-100 hover:bg-rose-200 text-sm">🗑️ Clear</button>
+              </div>
+            </div>
+
+            <!-- Skyscraper Columns 1..10 -->
+            <div class="bg-white rounded-2xl border-[3px] border-ink p-4 overflow-x-auto">
+              <div class="grid grid-cols-10 gap-2 min-w-[560px] items-end min-h-[210px] pt-8">
+                ${Array.from({ length: 10 }, (_, idx) => {
+                  const num = idx + 1;
+                  const count = freq[num] || 0;
+                  const isPeak = mInfo.values.includes(num);
+                  return `
+                    <div class="flex flex-col items-center justify-end gap-1.5">
+                      ${isPeak ? `<span class="px-2 py-0.5 rounded-full bg-amber-400 border-2 border-ink font-display font-bold text-xs animate-bounce">PEAK!</span>` : '<span class="h-6"></span>'}
+                      <div class="flex flex-col-reverse gap-1 items-center">
+                        ${Array.from({ length: Math.min(7, count) }, () => `
+                          <div class="w-10 h-6 rounded-md border-2 border-ink ${isPeak ? 'bg-amber-400' : 'bg-blue-200'} shadow-[2px_2px_0_#1E293B]"></div>
+                        `).join('')}
+                      </div>
+                      <button type="button" onclick="Stage3.dropModeBlock(${num})" class="w-12 h-12 rounded-xl border-[2.5px] border-ink font-display font-bold text-xl tabular-nums ${isPeak ? 'bg-amber-300' : 'bg-cream hover:bg-amber-100'} shadow-[2px_2px_0_#1E293B]" aria-label="Add block to column ${num}">
+                        ${num}
+                      </button>
+                      <span class="text-xs font-bold text-slate-500 tabular-nums">${count}×</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Mode Readout Banner -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border-2 border-ink">
+              <div class="font-display font-bold text-xl sm:text-2xl text-ink">
+                ${mInfo.type === 'none'
+                  ? 'Mode: <span class="text-slate-600">No Mode</span> (no number repeats more than the rest!)'
+                  : (mInfo.type === 'unimodal'
+                    ? `Mode = <span class="px-2.5 py-0.5 rounded-lg bg-amber-300 border-2 border-ink tabular-nums">${mInfo.values[0]}</span> (appears ${mInfo.maxFreq} times)`
+                    : `Bimodal / Multi-Mode! Tie at <span class="px-2.5 py-0.5 rounded-lg bg-amber-300 border-2 border-ink tabular-nums">${mInfo.values.join(' & ')}</span> (${mInfo.maxFreq}× each)`)}
+              </div>
+              <button type="button" onclick="AudioEngine.sonifyDataset([${data.join(',')}])" class="comic-btn bg-amber-300 text-ink text-base">🎵 Hear Clusters</button>
+            </div>
+          </div>
+        `;
+      },
+
+      renderOutlierLab() {
+        const full = [...this.outlierBase, this.outlierVal];
+        const mean = StatMath.mean(full);
+        const median = StatMath.median(full);
+        const range = StatMath.range(full);
+        const isOutlier = this.outlierVal >= 13;
+
+        return `
+          <div class="rounded-2xl bg-rose-50 border-[3px] border-ink p-4 sm:p-6 space-y-5">
+            <div>
+              <h2 class="font-display font-bold text-2xl text-ink">☄️ The Outlier Wrecking Ball (Sensitivity Lab)</h2>
+              <p class="text-base text-slate-700">We have 5 regular points at <strong>[3, 4, 4, 5, 6]</strong> plus <strong>1 Wrecking Ball</strong>.</p>
+            </div>
+
+            ${!this.outlierPredicted ? `
+              <!-- Active Prediction Gate before Dragging -->
+              <div class="comic-card-sm bg-white p-5 space-y-3">
+                <div class="font-display font-bold text-xl text-ink">🔮 Detective Prediction First!</div>
+                <p class="text-lg text-slate-800">If we drag the red Wrecking Ball all the way up to <strong>20</strong>, which marker will chase it further?</p>
+                <div class="flex flex-wrap gap-3">
+                  <button type="button" onclick="Stage3.predictOutlier('mean')" class="comic-btn bg-blue-100 hover:bg-blue-200 text-ink text-lg">🚀 Mean (Balance Point)</button>
+                  <button type="button" onclick="Stage3.predictOutlier('median')" class="comic-btn bg-emerald-100 hover:bg-emerald-200 text-ink text-lg">⚓ Median (Middle Spot)</button>
+                  <button type="button" onclick="Stage3.predictOutlier('same')" class="comic-btn bg-amber-100 hover:bg-amber-200 text-ink text-lg">⚖️ Both Move Equally</button>
+                </div>
+              </div>
+            ` : `
+              <!-- Live Dual-Marker Track -->
+              <div class="bg-white rounded-2xl border-[3px] border-ink p-5 space-y-6">
+                <div class="relative pt-12 pb-12 px-2">
+                  <!-- Mean Rocket Marker (Above) -->
+                  <div style="left: ${(mean / 20) * 100}%;" class="absolute top-0 -translate-x-1/2 transition-all duration-150 flex flex-col items-center z-10">
+                    <span class="px-2.5 py-0.5 rounded-full bg-mean text-white border-2 border-ink font-display font-bold text-sm whitespace-nowrap shadow-[2px_2px_0_#1E293B] tabular-nums">🚀 Mean: ${StatMath.fmt(mean)}</span>
+                    <div class="w-0.5 h-3 bg-mean"></div>
+                  </div>
+
+                  <!-- Number Track 0..20 -->
+                  <div class="relative h-5 bg-slate-200 border-[3px] border-ink rounded-full">
+                    ${this.outlierBase.map((v, i) => `
+                      <div style="left: ${(v / 20) * 100}%;" class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-700 border-2 border-white" title="Base point ${v}"></div>
+                    `).join('')}
+                    <!-- Outlier Wrecking Ball -->
+                    <div style="left: ${(this.outlierVal / 20) * 100}%;" class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-outlier border-[3px] border-ink shadow-[2px_2px_0_#1E293B] flex items-center justify-center text-white font-display font-bold text-sm tabular-nums transition-all duration-100">
+                      ${this.outlierVal}
+                    </div>
+                  </div>
+
+                  <!-- Scale Ticks -->
+                  <div class="flex justify-between text-sm font-display font-bold text-slate-600 mt-1 tabular-nums">
+                    <span>0</span><span>5</span><span>10</span><span>15</span><span>20</span>
+                  </div>
+
+                  <!-- Median Anchor Marker (Below) -->
+                  <div style="left: ${(median / 20) * 100}%;" class="absolute bottom-0 -translate-x-1/2 transition-all duration-150 flex flex-col items-center">
+                    <div class="w-0.5 h-3 bg-median"></div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-400 text-ink border-2 border-ink font-display font-bold text-sm whitespace-nowrap shadow-[2px_2px_0_#1E293B] tabular-nums">⚓ Median: ${StatMath.fmt(median)}</span>
+                  </div>
+                </div>
+
+                <!-- Wrecking Ball Slider -->
+                <div class="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-xl bg-rose-50 border-2 border-ink">
+                  <span class="font-display font-bold text-lg text-outlier shrink-0">Drag Wrecking Ball:</span>
+                  <input type="range" min="1" max="20" step="1" value="${this.outlierVal}" oninput="Stage3.setOutlier(this.value)" class="big-slider flex-1" style="--thumb-color:#F43F5E" aria-label="Drag outlier value from 1 to 20" />
+                  <span class="font-display font-bold text-2xl tabular-nums px-3 py-1 rounded-xl bg-white border-2 border-ink">${this.outlierVal}</span>
+                </div>
+
+                <!-- Live Comparison Stat Badges -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+                  <div class="p-3 rounded-xl bg-blue-50 border-2 border-ink">
+                    <div class="text-xs font-display font-bold uppercase text-mean">Mean (Chases Outlier!)</div>
+                    <div class="font-display font-bold text-3xl tabular-nums text-mean">${StatMath.fmt(mean)}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-emerald-50 border-2 border-ink">
+                    <div class="text-xs font-display font-bold uppercase text-emerald-700">Median (Stays Grounded!)</div>
+                    <div class="font-display font-bold text-3xl tabular-nums text-emerald-700">${StatMath.fmt(median)}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-rose-100 border-2 border-ink">
+                    <div class="text-xs font-display font-bold uppercase text-outlier">Range (Max − Min)</div>
+                    <div class="font-display font-bold text-3xl tabular-nums text-outlier">${StatMath.fmt(range)}</div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-base font-medium text-slate-700">
+                    ${isOutlier ? '⚡ Notice that! The Outlier pulled the Mean rocket way out, while the Median anchor stayed at 4.5!' : 'Drag the red ball past 14 to unleash an extreme outlier!'}
+                  </span>
+                  <button type="button" onclick="AudioEngine.sonifyDataset([${full.join(',')}])" class="comic-btn bg-amber-300 text-ink text-base">🎵 Hear the Outlier</button>
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+      },
+
+      switchTab(tab) {
+        this.subTab = tab;
+        AudioEngine.playPlink(6);
+        App.renderStage();
+        if (tab === 'median') FX.say('Remember Detective Rule #1 for Median: ALWAYS sort the crates before peeling from the outside!');
+        if (tab === 'mode') FX.say('Tap numbers to build Mode Skyscrapers! The tallest tower wins the PEAK badge!');
+        if (tab === 'outlier') FX.say('Make a prediction first, then drag the Wrecking Ball to see Mean 🚀 vs Median ⚓!');
+      },
+
+      newConveyor(isEven) {
+        this.evenMode = isEven;
+        this.conveyorSorted = false;
+        this.peelCount = 0;
+        const oddSets = [[9, 2, 7, 4, 11], [14, 3, 8, 5, 10], [12, 1, 6, 9, 4]];
+        const evenSets = [[10, 2, 7, 4, 12, 5], [15, 3, 6, 8, 2, 10], [9, 1, 4, 8, 6, 12]];
+        const pool = isEven ? evenSets : oddSets;
+        this.conveyorRaw = [...pool[Math.floor(Math.random() * pool.length)]];
+        AudioEngine.playPlink(5);
+        App.renderStage();
+      },
+
+      sortConveyor() {
+        this.conveyorSorted = true;
+        AudioEngine.playSuccessRiff();
+        FX.burst('SORTED! 📦', 'bg-amber-300', 50, 28);
+        FX.say('Awesome! Now that the crates are lined up smallest-to-largest, click "Peel Outer Pair"!', true);
+        App.renderStage();
+      },
+
+      peelPair() {
+        const maxPeels = Math.floor((this.conveyorRaw.length - 1) / 2);
+        if (this.peelCount < maxPeels) {
+          this.peelCount++;
+          AudioEngine.playPlink(4 + this.peelCount * 2);
+          if (this.peelCount === maxPeels) {
+            AudioEngine.playBalancedChord();
+            FX.burst('MEDIAN FOUND! ★', 'bg-emerald-300', 50, 28);
+            const med = StatMath.median(this.conveyorRaw);
+            FX.say(this.conveyorRaw.length % 2 === 0
+              ? `Two middle crates left! Halfway between them gives Median = ${StatMath.fmt(med)}!`
+              : `One middle crate standing tall! The Median is ${StatMath.fmt(med)}!`, true);
+          }
+          App.renderStage();
+        }
+      },
+
+      dropModeBlock(num) {
+        this.modeData.push(num);
+        AudioEngine.playPlink(num);
+        FX.burst('PLINK!', 'bg-amber-200', 48, 26);
+        App.renderStage();
+      },
+
+      setModePreset(kind) {
+        if (kind === 'bimodal') {
+          this.modeData = [3, 3, 3, 7, 7, 7, 5, 9];
+          FX.say('Look! Both 3 and 7 tied for tallest skyscraper—that is called a BIMODAL dataset!');
+        } else {
+          this.modeData = [2, 4, 6, 8, 9];
+          FX.say('Every skyscraper is height 1—no number appears more often, so there is NO MODE!');
+        }
+        AudioEngine.playPlink(7);
+        App.renderStage();
+      },
+
+      clearMode() {
+        this.modeData = [];
+        App.renderStage();
+      },
+
+      predictOutlier(choice) {
+        this.outlierPredicted = true;
+        this.outlierGuess = choice;
+        State.logAttempt({
+          stage: 'Stage 3',
+          conceptKey: 'outliers',
+          prompt: 'Prediction: Which moves more with an outlier?',
+          answer: choice,
+          correct: choice === 'mean'
+        });
+        AudioEngine.playPlink(8);
+        FX.say(choice === 'mean'
+          ? 'Smart hypothesis! Now drag the red Wrecking Ball up to 20 to verify your prediction!'
+          : 'Great guess—let’s test it! Drag the red Wrecking Ball up to 20 and watch closely!');
+        App.renderStage();
+      },
+
+      setOutlier(val) {
+        const prev = this.outlierVal;
+        this.outlierVal = parseInt(val, 10);
+        if (this.outlierVal >= 15 && prev < 15) {
+          AudioEngine.playOutlierBoing();
+          FX.burst('OUTLIER ZAP! ☄️', 'bg-rose-300', 54, 28);
+          State.markStageDone(3);
+        } else {
+          AudioEngine.playPlink(this.outlierVal);
+        }
+        App.renderStage();
+      }
+    };
+
+    /* --- STAGE 4: GUIDED PRACTICE (WE DO + 3-TIER HINT LADDER) --- */
+    const Stage4 = {
+      idx: 0,
+      hintTier: 0,
+      sortedVisual: false,
+      feedback: null,
+      solved: [false, false, false, false],
+      missions: [
+        {
+          conceptKey: 'mean',
+          title: 'Guided 1: Find the Mean',
+          prompt: 'Five daily step scores are [ 4, 6, 6, 8, 6 ]. What is the Mean (fair share)?',
+          data: [4, 6, 6, 8, 6],
+          answer: 6,
+          hints: [
+            'Visual Nudge 👀: Look at 8 and 4. If 8 gives 2 blocks to 4, what height does every stack become?',
+            'Rule Reminder 📏: Mean = (Add all numbers) ÷ (How many numbers).',
+            'Guided Walkthrough 🧭: Sum = 4 + 6 + 6 + 8 + 6 = 30. Count = 5. So 30 ÷ 5 = 6!'
+          ]
+        },
+        {
+          conceptKey: 'oddMedian',
+          title: 'Guided 2: Find the Odd Median',
+          prompt: 'Find the Median of these unsorted quiz scores: [ 12, 4, 9, 2, 7 ]',
+          data: [12, 4, 9, 2, 7],
+          answer: 7,
+          hints: [
+            'Visual Nudge 👀: Click "Sort Visual Crates" first—9 is in the middle right now ONLY because it is unsorted!',
+            'Rule Reminder 📏: Order from smallest to largest, then peel pairs from both ends.',
+            'Guided Walkthrough 🧭: Sorted order is [ 2, 4, 7, 9, 12 ]. The exact middle number is 7!'
+          ]
+        },
+        {
+          conceptKey: 'evenMedian',
+          title: 'Guided 3: Find the Even Median',
+          prompt: 'Find the Median of these 6 speeds: [ 10, 3, 6, 8, 2, 12 ]',
+          data: [10, 3, 6, 8, 2, 12],
+          answer: 7,
+          hints: [
+            'Visual Nudge 👀: Sort the 6 crates first. Notice TWO crates share the middle!',
+            'Rule Reminder 📏: With an even count, find the midpoint (average) of the two middle numbers.',
+            'Guided Walkthrough 🧭: Sorted is [ 2, 3, 6, 8, 10, 12 ]. Middle two are 6 and 8. Halfway between 6 and 8 is 7!'
+          ]
+        },
+        {
+          conceptKey: 'range',
+          title: 'Guided 4: Find the Range',
+          prompt: 'Daily temperatures (°C) were [ 18, 24, 15, 29, 21 ]. What is the Range (spread)?',
+          data: [18, 24, 15, 29, 21],
+          answer: 14,
+          hints: [
+            'Visual Nudge 👀: Find the smallest number (15) and largest number (29) on the strip.',
+            'Rule Reminder 📏: Range = Maximum − Minimum (subtract, do not add!).',
+            'Guided Walkthrough 🧭: Largest = 29, Smallest = 15. Range = 29 − 15 = 14!'
+          ]
+        }
+      ],
+
+      render() {
+        const m = this.missions[this.idx];
+        const disp = this.sortedVisual ? StatMath.sorted(m.data) : m.data;
+        const doneCount = this.solved.filter(Boolean).length;
+
+        return `
+          <div class="comic-card p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="px-3 py-0.5 rounded-full bg-purple-200 border-2 border-ink font-display font-bold text-xs uppercase">Stage 4 • Guided Practice (We Do)</span>
+                <h1 class="font-display font-bold text-2xl sm:text-3xl mt-1">${m.title}</h1>
+              </div>
+              <div class="flex gap-2">
+                ${this.missions.map((_, i) => `
+                  <button type="button" onclick="Stage4.select(${i})" class="comic-pill text-sm ${i === this.idx ? 'bg-mean text-white' : (this.solved[i] ? 'bg-emerald-300 text-ink' : 'bg-white text-ink')}">
+                    ${this.solved[i] ? '✓ ' : ''}${i + 1}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <p class="text-xl font-semibold text-ink max-w-[65ch]">${m.prompt}</p>
+
+            <!-- Visual Helper Crates -->
+            <div class="rounded-2xl bg-softblue border-[3px] border-ink p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-display font-bold text-base text-slate-700">Interactive Visual Helper:</span>
+                <button type="button" onclick="Stage4.toggleSort()" class="comic-pill bg-amber-300 hover:bg-amber-200 text-sm">
+                  ${this.sortedVisual ? '✓ Sorted Smallest → Largest' : '🔀 Sort Visual Crates'}
+                </button>
+              </div>
+              <div class="flex flex-wrap justify-center gap-3 py-2">
+                ${disp.map((n, i) => {
+                  const highlightMid = this.sortedVisual && (m.conceptKey === 'oddMedian' && i === 2 || m.conceptKey === 'evenMedian' && (i === 2 || i === 3));
+                  const highlightMinMax = this.sortedVisual && m.conceptKey === 'range' && (i === 0 || i === disp.length - 1);
+                  return `
+                    <div class="w-16 h-16 rounded-2xl border-[3px] border-ink flex items-center justify-center font-display font-bold text-2xl tabular-nums shadow-[3px_3px_0_#1E293B] ${highlightMid ? 'bg-emerald-300' : (highlightMinMax ? 'bg-rose-300' : 'bg-white')}">
+                      ${n}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Answer Input + 3-Tier Hint Ladder -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <form onsubmit="Stage4.submit(event)" class="lg:col-span-6 comic-card-sm p-4 bg-white space-y-3">
+                <label for="guided-ans" class="block font-display font-bold text-lg text-ink">Your Answer:</label>
+                <div class="flex gap-3">
+                  <input id="guided-ans" type="number" step="0.5" required class="w-36 px-4 py-2 rounded-xl border-[3px] border-ink bg-cream font-display font-bold text-2xl tabular-nums" placeholder="?" />
+                  <button type="submit" class="comic-btn bg-emerald-400 hover:bg-emerald-300 text-ink text-lg flex-1">Check Answer ✓</button>
+                </div>
+                ${this.feedback ? `<div class="p-3 rounded-xl border-2 border-ink ${this.feedback.ok ? 'bg-emerald-100' : 'bg-amber-100'} text-base font-medium">${this.feedback.msg}</div>` : ''}
+              </form>
+
+              <div class="lg:col-span-6 comic-card-sm p-4 bg-amber-50 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-display font-bold text-lg text-ink">🪜 3-Tier Hint Ladder (No Penalty!)</span>
+                  <button type="button" onclick="Stage4.nextHint()" ${this.hintTier >= 3 ? 'disabled' : ''} class="comic-pill bg-amber-300 hover:bg-amber-200 text-sm">
+                    💡 Hint ${Math.min(3, this.hintTier + 1)}/3
+                  </button>
+                </div>
+                ${this.hintTier === 0 ? `<p class="text-base text-slate-600">Stuck? Tap Hint 1 for a gentle visual nudge!</p>` : `
+                  <ul class="space-y-2 text-base">
+                    ${m.hints.slice(0, this.hintTier).map((h, i) => `
+                      <li class="p-2.5 rounded-xl bg-white border-2 border-ink"><strong>Tier ${i + 1}:</strong> ${h}</li>
+                    `).join('')}
+                  </ul>
+                `}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t-2 border-slate-200">
+              <span class="font-display font-bold text-base text-slate-600">Solved: ${doneCount} / ${this.missions.length}</span>
+              <div class="flex gap-3">
+                ${this.idx < this.missions.length - 1 ? `
+                  <button type="button" onclick="Stage4.select(${this.idx + 1})" class="comic-btn bg-amber-300 text-ink text-base">Next Mission &rarr;</button>
+                ` : ''}
+                <button type="button" onclick="State.markStageDone(4); App.goToStage(5)" class="comic-btn bg-mean text-white text-lg">Stage 5: Independent Practice &rarr;</button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      select(i) {
+        this.idx = i;
+        this.hintTier = 0;
+        this.sortedVisual = false;
+        this.feedback = null;
+        App.renderStage();
+      },
+
+      toggleSort() {
+        this.sortedVisual = !this.sortedVisual;
+        AudioEngine.playPlink(7);
+        App.renderStage();
+      },
+
+      nextHint() {
+        if (this.hintTier < 3) {
+          this.hintTier++;
+          AudioEngine.playPlink(5 + this.hintTier);
+          App.renderStage();
+        }
+      },
+
+      submit(e) {
+        e.preventDefault();
+        const input = document.getElementById('guided-ans');
+        const val = parseFloat(input.value);
+        const m = this.missions[this.idx];
+        const diagnosis = diagnoseMisconception(m.conceptKey, m.data, val, m.answer);
+
+        if (Math.abs(val - m.answer) < 0.05) {
+          this.solved[this.idx] = true;
+          this.feedback = { ok: true, msg: `🎉 Spot on! Answer is ${m.answer}. Great detective work!` };
+          AudioEngine.playSuccessRiff();
+          FX.burst('NAILED IT! ⭐', 'bg-emerald-300', 50, 28);
+          FX.say(`Fantastic! You solved ${m.title} cleanly!`, true);
+          State.logAttempt({
+            stage: 'Stage 4',
+            conceptKey: m.conceptKey,
+            prompt: m.title,
+            answer: val,
+            correct: true,
+            working: this.sortedVisual ? 'Sorted visual crates' : 'Mental/direct',
+            hintsUsed: this.hintTier
+          });
+          if (this.solved.filter(Boolean).length >= 3) State.markStageDone(4);
+        } else {
+          AudioEngine.playOutlierBoing();
+          this.feedback = { ok: false, msg: diagnosis.message };
+          FX.say(diagnosis.message, true);
+          State.logAttempt({
+            stage: 'Stage 4',
+            conceptKey: m.conceptKey,
+            prompt: m.title,
+            answer: val,
+            correct: false,
+            working: this.sortedVisual ? 'Sorted visual crates' : 'Did not sort crates',
+            hintsUsed: this.hintTier,
+            misconception: diagnosis.tag
+          });
+        }
+        App.renderStage();
+      }
+    };
+
+    /* ============================================================
+       MISCONCEPTION DETECTION ENGINE (Shared by Stages 4 & 5)
+       ============================================================ */
+    function diagnoseMisconception(conceptKey, data, studentVal, correctVal) {
+      const s = StatMath.sorted(data);
+      const mean = StatMath.mean(data);
+      const med = StatMath.median(data);
+
+      // 1. Unsorted Median Error
+      if ((conceptKey === 'oddMedian' || conceptKey === 'evenMedian') && data.length >= 3) {
+        const rawMidIdx = Math.floor(data.length / 2);
+        const rawMid = data.length % 2 === 1 ? data[rawMidIdx] : (data[rawMidIdx - 1] + data[rawMidIdx]) / 2;
+        if (Math.abs(studentVal - rawMid) < 0.05 && Math.abs(rawMid - correctVal) > 0.05) {
+          return {
+            tag: 'Unsorted Median',
+            message: `🕵️ Spot a data bug! You picked ${studentVal}, which is the middle of the UNSORTED list! Remember: line the crates up smallest-to-largest first!`
+          };
+        }
+      }
+
+      // 2. Even-Median Trap (picked one of the two middle values)
+      if (conceptKey === 'evenMedian' && data.length % 2 === 0) {
+        const m1 = s[s.length / 2 - 1];
+        const m2 = s[s.length / 2];
+        if ((Math.abs(studentVal - m1) < 0.05 || Math.abs(studentVal - m2) < 0.05) && m1 !== m2) {
+          return {
+            tag: 'Even-Median Trap',
+            message: `🔍 Almost! ${studentVal} is ONE of the two middle crates (${m1} and ${m2}). Find the midpoint halfway between ${m1} and ${m2}!`
+          };
+        }
+      }
+
+      // 3. Mean / Median Swap
+      if ((conceptKey === 'oddMedian' || conceptKey === 'evenMedian') && Math.abs(studentVal - mean) < 0.15 && Math.abs(mean - med) > 0.2) {
+        return {
+          tag: 'Mean/Median Swap',
+          message: `🔄 Clever catch—${studentVal} is the MEAN (balance point)! We are hunting for the MEDIAN (the middle spot after sorting).`
+        };
+      }
+      if (conceptKey === 'mean' && Math.abs(studentVal - med) < 0.15 && Math.abs(mean - med) > 0.2) {
+        return {
+          tag: 'Mean/Median Swap',
+          message: `🔄 Careful! ${studentVal} is the MEDIAN (middle spot). For the MEAN, add all the crates and share equally!`
+        };
+      }
+
+      // 4. Range Addition Error
+      if (conceptKey === 'range') {
+        const maxPlusMin = Math.max(...data) + Math.min(...data);
+        if (Math.abs(studentVal - maxPlusMin) < 0.05) {
+          return {
+            tag: 'Range Addition Error',
+            message: `📏 Whoa! It looks like you ADDED Max (${Math.max(...data)}) + Min (${Math.min(...data)}) = ${maxPlusMin}! Range is the GAP between them: Max MINUS Min!`
+          };
+        }
+      }
+
+      return {
+        tag: null,
+        message: `🧐 Not quite ${studentVal} yet—you're investigating well! Double-check the visual crates or tap a hint and try again!`
+      };
+    }
+
+    /* --- STAGE 5: INDEPENDENT PRACTICE (ADAPTIVE YOU DO) --- */
+    const Stage5 = {
+      currentQ: null,
+      sortedScratch: false,
+      streak: 0,
+      solvedCount: 0,
+      feedback: null,
+
+      generate(forceType = null) {
+        this.sortedScratch = false;
+        this.feedback = null;
+        const types = ['mean', 'oddMedian', 'evenMedian', 'mode', 'range', 'scenario'];
+        const pick = forceType || types[this.solvedCount % types.length];
+
+        if (pick === 'mean') {
+          const sets = [[2, 4, 6, 8, 10], [3, 5, 7, 9], [4, 4, 7, 9, 11], [2, 6, 8, 12], [5, 7, 9, 11, 13]];
+          const data = sets[Math.floor(Math.random() * sets.length)];
+          this.currentQ = {
+            type: 'number', conceptKey: 'mean', badge: 'MEAN',
+            prompt: `Find the MEAN (fair share) of these numbers:`,
+            data, answer: StatMath.mean(data)
+          };
+        } else if (pick === 'oddMedian') {
+          const sets = [[11, 3, 9, 5, 2], [14, 2, 10, 6, 4], [15, 7, 12, 3, 8], [9, 1, 13, 5, 4]];
+          const data = sets[Math.floor(Math.random() * sets.length)];
+          this.currentQ = {
+            type: 'number', conceptKey: 'oddMedian', badge: 'ODD MEDIAN',
+            prompt: `Find the MEDIAN of this unsorted dataset:`,
+            data, answer: StatMath.median(data)
+          };
+        } else if (pick === 'evenMedian') {
+          const sets = [[12, 2, 8, 4, 10, 6], [14, 3, 9, 5, 11, 7], [10, 1, 7, 3, 9, 5], [16, 4, 10, 6, 12, 8]];
+          const data = sets[Math.floor(Math.random() * sets.length)];
+          this.currentQ = {
+            type: 'number', conceptKey: 'evenMedian', badge: 'EVEN MEDIAN',
+            prompt: `Find the MEDIAN of these 6 unsorted numbers (remember the midpoint!):`,
+            data, answer: StatMath.median(data)
+          };
+        } else if (pick === 'mode') {
+          const sets = [[4, 7, 4, 9, 2, 4], [8, 3, 8, 5, 8, 2, 5], [6, 9, 2, 9, 5, 9], [3, 5, 3, 7, 3, 8]];
+          const data = sets[Math.floor(Math.random() * sets.length)];
+          this.currentQ = {
+            type: 'number', conceptKey: 'mode', badge: 'MODE',
+            prompt: `Find the MODE (most frequent number) of this dataset:`,
+            data, answer: StatMath.modes(data).values[0]
+          };
+        } else if (pick === 'range') {
+          const sets = [[19, 4, 12, 7, 15], [22, 8, 14, 5, 18], [30, 11, 25, 16, 19], [17, 3, 11, 9, 14]];
+          const data = sets[Math.floor(Math.random() * sets.length)];
+          this.currentQ = {
+            type: 'number', conceptKey: 'range', badge: 'RANGE',
+            prompt: `Find the RANGE (spread from smallest to largest) of:`,
+            data, answer: StatMath.range(data)
+          };
+        } else {
+          const scenarios = [
+            {
+              prompt: 'Five neighborhood houses cost ₹40L, ₹42L, ₹45L, ₹48L, and one billionaire palace costs ₹500L! Which average tells the truth about a typical house?',
+              options: [
+                { id: 'median', label: '⚓ Median (ignores the extreme outlier!)' },
+                { id: 'mean', label: '🚀 Mean (gets pulled huge by ₹500L)' },
+                { id: 'range', label: '📏 Range (just shows max minus min)' }
+              ],
+              answer: 'median',
+              explain: 'Spot on! Because ₹500L is a massive outlier, the Median (₹45L) represents a typical home honestly!'
+            },
+            {
+              prompt: 'A sneaker shop wants to order extra pairs of the MOST POPULAR shoe size sold this week. Which statistic should the owner check?',
+              options: [
+                { id: 'mode', label: '🏙️ Mode (most frequent shoe size!)' },
+                { id: 'mean', label: '⚖️ Mean (e.g., Size 6.37 doesn’t exist!)' },
+                { id: 'range', label: '📏 Range (spread between sizes)' }
+              ],
+              answer: 'mode',
+              explain: 'Exactly! Shoe shops care about the Mode—the size customers actually buy most often!'
+            }
+          ];
+          const sc = scenarios[Math.floor(Math.random() * scenarios.length)];
+          this.currentQ = {
+            type: 'choice', conceptKey: 'outliers', badge: 'REAL-WORLD DETECTIVE',
+            ...sc
+          };
+        }
+      },
+
+      render() {
+        if (!this.currentQ) this.generate();
+        const q = this.currentQ;
+        const disp = q.data ? (this.sortedScratch ? StatMath.sorted(q.data) : q.data) : null;
+
+        return `
+          <div class="comic-card p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="px-3 py-0.5 rounded-full bg-amber-300 border-2 border-ink font-display font-bold text-xs uppercase">Stage 5 • Independent Practice (You Do)</span>
+                <h1 class="font-display font-bold text-2xl sm:text-3xl mt-1">🎯 Adaptive Detective Cases</h1>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-emerald-200 border-2 border-ink font-display font-bold text-base tabular-nums">Solved: ${this.solvedCount}</span>
+                <span class="px-3 py-1 rounded-full bg-amber-200 border-2 border-ink font-display font-bold text-base tabular-nums">🔥 Streak: ${this.streak}</span>
+              </div>
+            </div>
+
+            <!-- Topic Filter Pills -->
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-bold text-slate-600">Practice Focus:</span>
+              <button type="button" onclick="Stage5.newTopic('mean')" class="comic-pill bg-blue-100 text-sm">Mean</button>
+              <button type="button" onclick="Stage5.newTopic('oddMedian')" class="comic-pill bg-emerald-100 text-sm">Odd Median</button>
+              <button type="button" onclick="Stage5.newTopic('evenMedian')" class="comic-pill bg-emerald-100 text-sm">Even Median</button>
+              <button type="button" onclick="Stage5.newTopic('mode')" class="comic-pill bg-amber-100 text-sm">Mode</button>
+              <button type="button" onclick="Stage5.newTopic('range')" class="comic-pill bg-rose-100 text-sm">Range</button>
+              <button type="button" onclick="Stage5.newTopic('scenario')" class="comic-pill bg-purple-100 text-sm">Which Average?</button>
+            </div>
+
+            <!-- Question Box -->
+            <div class="rounded-2xl bg-softblue border-[3px] border-ink p-5 space-y-4">
+              <span class="inline-block px-3 py-0.5 rounded-lg bg-ink text-white font-display font-bold text-xs tracking-wider">${q.badge}</span>
+              <p class="text-xl sm:text-2xl font-display font-bold text-ink max-w-[60ch]">${q.prompt}</p>
+
+              ${disp ? `
+                <div class="space-y-3">
+                  <div class="flex flex-wrap gap-3 py-2">
+                    ${disp.map(n => `
+                      <div class="w-16 h-16 rounded-2xl border-[3px] border-ink bg-white shadow-[3px_3px_0_#1E293B] flex items-center justify-center font-display font-bold text-2xl tabular-nums">${n}</div>
+                    `).join('')}
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="Stage5.toggleScratch()" class="comic-pill bg-amber-200 hover:bg-amber-300 text-sm">
+                      ${this.sortedScratch ? '✓ Sorted Scratchpad' : '🔀 Sort Crates on Scratchpad'}
+                    </button>
+                    <button type="button" onclick="AudioEngine.sonifyDataset([${q.data.join(',')}])" class="comic-pill bg-white text-sm">🎵 Hear Data</button>
+                  </div>
+                </div>
+
+                <form onsubmit="Stage5.checkNumber(event)" class="flex flex-wrap items-center gap-3 pt-2">
+                  <label for="indep-ans" class="font-display font-bold text-lg">Answer:</label>
+                  <input id="indep-ans" type="number" step="0.5" required class="w-36 px-4 py-2 rounded-xl border-[3px] border-ink bg-white font-display font-bold text-2xl tabular-nums" placeholder="?" />
+                  <button type="submit" class="comic-btn bg-emerald-400 hover:bg-emerald-300 text-ink text-lg">Submit Answer ✓</button>
+                </form>
+              ` : `
+                <div class="grid grid-cols-1 gap-3 pt-2">
+                  ${q.options.map(opt => `
+                    <button type="button" onclick="Stage5.checkChoice('${opt.id}')" class="comic-btn bg-white hover:bg-amber-100 text-ink text-lg justify-start px-5 text-left">
+                      ${opt.label}
+                    </button>
+                  `).join('')}
+                </div>
+              `}
+
+              ${this.feedback ? `
+                <div class="p-4 rounded-2xl border-[3px] border-ink ${this.feedback.ok ? 'bg-emerald-200' : 'bg-amber-100'} text-lg font-medium flex flex-wrap items-center justify-between gap-3">
+                  <span>${this.feedback.msg}</span>
+                  ${this.feedback.ok ? `<button type="button" onclick="Stage5.nextQ()" class="comic-btn bg-mean text-white text-base">Next Case &rarr;</button>` : ''}
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t-2 border-slate-200">
+              <button type="button" onclick="Stage5.nextQ()" class="comic-btn bg-white text-ink text-base">🎲 Skip / New Question</button>
+              <button type="button" onclick="State.markStageDone(5); App.goToStage(6)" class="comic-btn bg-mean text-white text-lg">Stage 6: Data Journalist &rarr;</button>
+            </div>
+          </div>
+        `;
+      },
+
+      newTopic(topic) {
+        this.generate(topic);
+        App.renderStage();
+      },
+
+      nextQ() {
+        this.generate();
+        App.renderStage();
+      },
+
+      toggleScratch() {
+        this.sortedScratch = !this.sortedScratch;
+        AudioEngine.playPlink(6);
+        App.renderStage();
+      },
+
+      checkNumber(e) {
+        e.preventDefault();
+        const val = parseFloat(document.getElementById('indep-ans').value);
+        const q = this.currentQ;
+        if (Math.abs(val - q.answer) < 0.05) {
+          this.streak++;
+          this.solvedCount++;
+          this.feedback = { ok: true, msg: `🌟 Case cracked! The ${q.badge} is ${StatMath.fmt(q.answer)}!` };
+          AudioEngine.playSuccessRiff();
+          FX.burst('CASE CRACKED! 🎯', 'bg-emerald-300', 50, 28);
+          FX.say(`Awesome reasoning! Your streak is now ${this.streak}!`, true);
+          State.logAttempt({
+            stage: 'Stage 5', conceptKey: q.conceptKey, prompt: `${q.badge}: [${q.data.join(',')}]`,
+            answer: val, correct: true, working: this.sortedScratch ? 'Used sort scratchpad' : 'Direct calculation'
+          });
+          if (this.solvedCount >= 3) State.markStageDone(5);
+        } else {
+          this.streak = 0;
+          const diag = diagnoseMisconception(q.conceptKey, q.data, val, q.answer);
+          this.feedback = { ok: false, msg: diag.message };
+          AudioEngine.playOutlierBoing();
+          FX.say(diag.message, true);
+          State.logAttempt({
+            stage: 'Stage 5', conceptKey: q.conceptKey, prompt: `${q.badge}: [${q.data.join(',')}]`,
+            answer: val, correct: false, working: this.sortedScratch ? 'Sorted' : 'Unsorted', misconception: diag.tag
+          });
+        }
+        App.renderStage();
+      },
+
+      checkChoice(id) {
+        const q = this.currentQ;
+        if (id === q.answer) {
+          this.streak++;
+          this.solvedCount++;
+          this.feedback = { ok: true, msg: `🌟 ${q.explain}` };
+          AudioEngine.playSuccessRiff();
+          FX.burst('TRUTH TOLD! 📰', 'bg-emerald-300', 50, 28);
+          State.logAttempt({ stage: 'Stage 5', conceptKey: 'outliers', prompt: q.prompt.slice(0, 48) + '...', answer: id, correct: true });
+          if (this.solvedCount >= 3) State.markStageDone(5);
+        } else {
+          this.streak = 0;
+          this.feedback = { ok: false, msg: '🤔 Think about which measure matches the real-world goal—try another option!' };
+          AudioEngine.playOutlierBoing();
+          State.logAttempt({ stage: 'Stage 5', conceptKey: 'outliers', prompt: q.prompt.slice(0, 48) + '...', answer: id, correct: false });
+        }
+        App.renderStage();
+      }
+    };
+
+    /* --- STAGE 6: CREATIVE MISSION (DATA JOURNALIST) --- */
+    const Stage6 = {
+      chartType: 'bar', // 'bar' | 'dot'
+      published: false,
+      themes: [
+        { theme: 'Cricket Runs 🏏', unit: 'runs', title: 'Our Weekend Cricket Over!', values: [4, 6, 2, 6, 1, 5] },
+        { theme: 'Reading Minutes 📚', unit: 'mins', title: '5-Day Reading Streak!', values: [15, 20, 20, 25, 30] },
+        { theme: 'Pet Jump Heights 🐾', unit: 'cm', title: 'Puppy Agility Contest!', values: [8, 10, 10, 12, 18] },
+        { theme: 'Daily Screen Time 📱', unit: 'hrs', title: 'Weekly Screen Balance', values: [2, 2, 3, 2, 4, 3, 5] }
+      ],
+
+      render() {
+        const jd = State.journalistData;
+        const vals = jd.values;
+        const mean = StatMath.mean(vals);
+        const median = StatMath.median(vals);
+        const mInfo = StatMath.modes(vals);
+        const range = StatMath.range(vals);
+        const maxV = Math.max(10, ...vals);
+
+        return `
+          <div class="comic-card p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="px-3 py-0.5 rounded-full bg-rose-200 border-2 border-ink font-display font-bold text-xs uppercase">Stage 6 • Creative Mission</span>
+                <h1 class="font-display font-bold text-2xl sm:text-3xl mt-1">📰 Data Journalist Studio</h1>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="Stage6.setChart('bar')" class="comic-pill text-sm ${this.chartType === 'bar' ? 'bg-mean text-white' : 'bg-white text-ink'}">📊 Bar Chart</button>
+                <button type="button" onclick="Stage6.setChart('dot')" class="comic-pill text-sm ${this.chartType === 'dot' ? 'bg-emerald-400 text-ink' : 'bg-white text-ink'}">🔵 Dot Plot</button>
+              </div>
+            </div>
+
+            <!-- Theme Selector + Story Title -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-5 space-y-3">
+                <div class="font-display font-bold text-base text-slate-700">1. Choose a Survey Theme:</div>
+                <div class="flex flex-wrap gap-2">
+                  ${this.themes.map((t, i) => `
+                    <button type="button" onclick="Stage6.pickTheme(${i})" class="comic-pill text-sm ${jd.theme === t.theme ? 'bg-amber-300 text-ink' : 'bg-white text-ink'}">${t.theme}</button>
+                  `).join('')}
+                </div>
+                <div class="pt-1">
+                  <label for="story-headline" class="block font-display font-bold text-base text-slate-700">2. Your Newspaper Headline:</label>
+                  <input id="story-headline" type="text" value="${escapeHtml(jd.title)}" oninput="Stage6.setTitle(this.value)" class="w-full mt-1 px-3 py-2 rounded-xl border-2 border-ink bg-cream font-display font-bold text-lg" />
+                </div>
+
+                <!-- Add / Edit Data Points -->
+                <div class="p-3.5 rounded-2xl bg-softblue border-2 border-ink space-y-2.5">
+                  <div class="font-display font-bold text-base">3. Add or Remove Data (${jd.unit}):</div>
+                  <div class="flex gap-2">
+                    <input id="new-datum-input" type="number" min="0" max="50" value="8" class="w-24 px-3 py-2 rounded-xl border-2 border-ink bg-white font-display font-bold text-xl tabular-nums" aria-label="New data value" />
+                    <button type="button" onclick="Stage6.addDatum()" class="comic-btn bg-emerald-400 text-ink text-base flex-1">+ Add Point</button>
+                  </div>
+                  <div class="flex flex-wrap gap-2 pt-1">
+                    ${vals.map((v, i) => `
+                      <button type="button" onclick="Stage6.removeDatum(${i})" title="Remove ${v}" class="px-3 py-1 rounded-xl bg-white hover:bg-rose-200 border-2 border-ink font-display font-bold text-base tabular-nums">
+                        ${v} <span class="text-rose-600 text-xs">✕</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Synchronized Chart -->
+              <div class="lg:col-span-7 comic-card-sm bg-white p-4 flex flex-col justify-between gap-4">
+                <div class="flex items-center justify-between">
+                  <h2 class="font-display font-bold text-xl text-ink">${escapeHtml(jd.title)}</h2>
+                  <button type="button" onclick="AudioEngine.sonifyDataset([${vals.join(',')}]); FX.burst('DATA SONG! 🎵','bg-amber-300',55,30)" class="comic-pill bg-amber-300 text-sm">🎵 Play Song</button>
+                </div>
+
+                ${this.chartType === 'bar' ? `
+                  <!-- SVG / Flex Bar Chart -->
+                  <div class="flex items-end justify-around gap-2 h-52 pt-6 px-2 border-b-[3px] border-ink bg-cream/60 rounded-t-xl">
+                    ${vals.map((v, i) => {
+                      const pct = Math.max(10, Math.round((v / maxV) * 100));
+                      return `
+                        <div class="flex flex-col items-center justify-end h-full flex-1 max-w-[64px]">
+                          <span class="font-display font-bold text-base tabular-nums mb-1">${v}</span>
+                          <div class="w-full rounded-t-xl border-[2.5px] border-ink bg-blue-400 transition-all duration-300" style="height:${pct}%"></div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                  <div class="flex justify-around text-xs font-bold text-slate-600">
+                    ${vals.map((_, i) => `<span>#${i + 1}</span>`).join('')}
+                  </div>
+                ` : `
+                  <!-- Interactive Dot Plot -->
+                  ${renderDotPlotHTML(vals)}
+                `}
+
+                <!-- Live Stats Strip -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                  <div class="p-2 rounded-xl bg-blue-50 border-2 border-ink">
+                    <div class="text-xs font-bold text-mean">MEAN</div>
+                    <div class="font-display font-bold text-xl tabular-nums">${StatMath.fmt(mean)}</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-emerald-50 border-2 border-ink">
+                    <div class="text-xs font-bold text-emerald-700">MEDIAN</div>
+                    <div class="font-display font-bold text-xl tabular-nums">${StatMath.fmt(median)}</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-amber-50 border-2 border-ink">
+                    <div class="text-xs font-bold text-amber-700">MODE</div>
+                    <div class="font-display font-bold text-xl tabular-nums">${mInfo.values.length ? mInfo.values.join(', ') : 'None'}</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-rose-50 border-2 border-ink">
+                    <div class="text-xs font-bold text-outlier">RANGE</div>
+                    <div class="font-display font-bold text-xl tabular-nums">${StatMath.fmt(range)}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Publish Comic Newspaper Card -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <button type="button" onclick="Stage6.publish()" class="comic-btn bg-amber-300 hover:bg-amber-200 text-ink text-lg">
+                🗞️ Publish Comic Data Card
+              </button>
+              <button type="button" onclick="State.markStageDone(6); App.goToStage(7)" class="comic-btn bg-mean text-white text-lg">Stage 7: Challenge Round &rarr;</button>
+            </div>
+
+            ${this.published ? `
+              <div class="comic-card halftone-amber p-5 space-y-2">
+                <div class="flex items-center justify-between border-b-2 border-ink pb-2">
+                  <span class="font-display font-bold text-sm uppercase tracking-widest">THE STATLAB DAILY • BY ${escapeHtml(State.studentName.toUpperCase())}</span>
+                  <span class="font-display font-bold text-sm">${jd.theme}</span>
+                </div>
+                <h3 class="font-display font-bold text-3xl text-ink">${escapeHtml(jd.title)}</h3>
+                <p class="text-lg text-slate-800">
+                  Our investigation of <strong>${vals.length} data points</strong> [ ${StatMath.sorted(vals).join(', ')} ] revealed a Mean of <strong>${StatMath.fmt(mean)} ${jd.unit}</strong>, a Median of <strong>${StatMath.fmt(median)} ${jd.unit}</strong>, and a Range of <strong>${StatMath.fmt(range)} ${jd.unit}</strong>!
+                </p>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      },
+
+      pickTheme(i) {
+        State.journalistData = JSON.parse(JSON.stringify(this.themes[i]));
+        this.published = false;
+        State.save();
+        AudioEngine.playPlink(6 + i);
+        App.renderStage();
+      },
+
+      setTitle(val) {
+        State.journalistData.title = val;
+        State.save();
+      },
+
+      setChart(t) {
+        this.chartType = t;
+        AudioEngine.playPlink(5);
+        App.renderStage();
+      },
+
+      addDatum() {
+        const el = document.getElementById('new-datum-input');
+        const n = Math.max(0, Math.min(50, parseInt(el.value || '0', 10)));
+        if (State.journalistData.values.length >= 10) {
+          FX.say('10 data points max for your newspaper story! Remove one to add another.');
+          return;
+        }
+        State.journalistData.values.push(n);
+        State.save();
+        AudioEngine.playPlink(Math.min(20, n));
+        App.renderStage();
+      },
+
+      removeDatum(idx) {
+        if (State.journalistData.values.length <= 2) return;
+        State.journalistData.values.splice(idx, 1);
+        State.save();
+        AudioEngine.playPlink(3);
+        App.renderStage();
+      },
+
+      publish() {
+        this.published = true;
+        State.markStageDone(6);
+        AudioEngine.playSuccessRiff();
+        FX.burst('EXTRA! EXTRA! 🗞️', 'bg-amber-300', 50, 28);
+        FX.say(`Headline published! Look at that crisp comic report, ${State.studentName}!`, true);
+        App.renderStage();
+      }
+    };
+
+    /* --- STAGE 7: CHALLENGE ROUND (REVERSE-DESIGN SANDBOX) --- */
+    const Stage7 = {
+      idx: 0,
+      blocks: [3, 5, 5, 7, 10],
+      challenges: [
+        {
+          title: 'Challenge 1: The Classic Clue',
+          goalText: 'Build 5 blocks (1–12) with Mean = 6, Median = 5, and Mode = 5!',
+          count: 5,
+          checks: [
+            { label: 'Count = 5', test: a => a.length === 5 },
+            { label: 'Mean = 6', test: a => a.length === 5 && Math.abs(StatMath.mean(a) - 6) < 0.01 },
+            { label: 'Median = 5', test: a => a.length === 5 && StatMath.median(a) === 5 },
+            { label: 'Mode = 5', test: a => StatMath.modes(a).values.length === 1 && StatMath.modes(a).values[0] === 5 }
+          ]
+        },
+        {
+          title: 'Challenge 2: Even-Median Engineer',
+          goalText: 'Build 6 blocks (1–12) with Median = 5.5, Mode = 4, and Range = 6!',
+          count: 6,
+          checks: [
+            { label: 'Count = 6', test: a => a.length === 6 },
+            { label: 'Median = 5.5', test: a => a.length === 6 && StatMath.median(a) === 5.5 },
+            { label: 'Mode = 4', test: a => StatMath.modes(a).values.includes(4) },
+            { label: 'Range = 6', test: a => a.length >= 2 && StatMath.range(a) === 6 }
+          ]
+        },
+        {
+          title: 'Challenge 3: Master of Outliers',
+          goalText: 'Build 5 blocks (1–12) where Mean = 6, yet Median is 5 or LESS (hint: add one high block)!',
+          count: 5,
+          checks: [
+            { label: 'Count = 5', test: a => a.length === 5 },
+            { label: 'Mean = 6', test: a => a.length === 5 && Math.abs(StatMath.mean(a) - 6) < 0.01 },
+            { label: 'Median ≤ 5', test: a => a.length === 5 && StatMath.median(a) <= 5 },
+            { label: 'Range ≥ 7', test: a => a.length >= 2 && StatMath.range(a) >= 7 }
+          ]
+        }
+      ],
+
+      render() {
+        const ch = this.challenges[this.idx];
+        const results = ch.checks.map(c => ({ ...c, pass: c.test(this.blocks) }));
+        const allPass = results.every(r => r.pass);
+
+        const freq = {};
+        this.blocks.forEach(n => { freq[n] = (freq[n] || 0) + 1; });
+
+        return `
+          <div class="comic-card p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="px-3 py-0.5 rounded-full bg-purple-200 border-2 border-ink font-display font-bold text-xs uppercase">Stage 7 • High-Ceiling Challenge</span>
+                <h1 class="font-display font-bold text-2xl sm:text-3xl mt-1">🧩 ${ch.title}</h1>
+              </div>
+              <div class="flex gap-2">
+                ${this.challenges.map((_, i) => `
+                  <button type="button" onclick="Stage7.select(${i})" class="comic-pill text-sm ${i === this.idx ? 'bg-mean text-white' : 'bg-white text-ink'}">Puzzle ${i + 1}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <p class="text-xl font-semibold text-ink">${ch.goalText}</p>
+
+            <!-- Target Clue Checklist -->
+            <div class="flex flex-wrap gap-3">
+              ${results.map(r => `
+                <div class="px-4 py-2 rounded-2xl border-[3px] border-ink font-display font-bold text-base shadow-[3px_3px_0_#1E293B] ${r.pass ? 'bg-emerald-300 text-ink' : 'bg-white text-slate-600'}">
+                  ${r.pass ? '✅' : '⬜'} ${r.label}
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Interactive Dot Builder 1..12 -->
+            <div class="rounded-2xl bg-softblue border-[3px] border-ink p-4 overflow-x-auto">
+              <div class="text-sm font-bold text-slate-700 mb-2">Tap a number button to ADD a block; tap any colored block to REMOVE it.</div>
+              <div class="grid grid-cols-12 gap-1.5 min-w-[600px] items-end min-h-[175px]">
+                ${Array.from({ length: 12 }, (_, idx) => {
+                  const n = idx + 1;
+                  const c = freq[n] || 0;
+                  return `
+                    <div class="flex flex-col items-center justify-end gap-1">
+                      ${Array.from({ length: c }, () => `
+                        <button type="button" onclick="Stage7.remove(${n})" aria-label="Remove block at ${n}" class="w-9 h-9 rounded-full bg-purple-400 hover:bg-rose-400 text-white border-2 border-ink font-display font-bold text-sm shadow-[2px_2px_0_#1E293B]">${n}</button>
+                      `).join('')}
+                      <button type="button" onclick="Stage7.add(${n})" aria-label="Add block at ${n}" class="w-11 h-11 rounded-xl bg-white hover:bg-amber-200 border-[2.5px] border-ink font-display font-bold text-lg tabular-nums shadow-[2px_2px_0_#1E293B]">
+                        ${n}
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Live Readout Bar -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+              <div class="p-2.5 rounded-xl bg-white border-2 border-ink"><div class="text-xs font-bold text-slate-500">COUNT</div><div class="font-display font-bold text-2xl tabular-nums">${this.blocks.length}</div></div>
+              <div class="p-2.5 rounded-xl bg-blue-50 border-2 border-ink"><div class="text-xs font-bold text-mean">MEAN</div><div class="font-display font-bold text-2xl tabular-nums">${StatMath.fmt(StatMath.mean(this.blocks))}</div></div>
+              <div class="p-2.5 rounded-xl bg-emerald-50 border-2 border-ink"><div class="text-xs font-bold text-emerald-700">MEDIAN</div><div class="font-display font-bold text-2xl tabular-nums">${StatMath.fmt(StatMath.median(this.blocks))}</div></div>
+              <div class="p-2.5 rounded-xl bg-amber-50 border-2 border-ink"><div class="text-xs font-bold text-amber-700">MODE</div><div class="font-display font-bold text-2xl tabular-nums">${StatMath.modes(this.blocks).values.join(', ') || 'None'}</div></div>
+              <div class="p-2.5 rounded-xl bg-rose-50 border-2 border-ink"><div class="text-xs font-bold text-outlier">RANGE</div><div class="font-display font-bold text-2xl tabular-nums">${StatMath.fmt(StatMath.range(this.blocks))}</div></div>
+            </div>
+
+            ${allPass ? `
+              <div class="p-4 rounded-2xl bg-emerald-300 border-[3px] border-ink flex flex-wrap items-center justify-between gap-3">
+                <span class="font-display font-bold text-2xl text-ink">🏆 GENIUS ENGINEER! Dataset [ ${StatMath.sorted(this.blocks).join(', ')} ] satisfies every clue!</span>
+                ${this.idx < this.challenges.length - 1 ? `<button type="button" onclick="Stage7.select(${this.idx + 1})" class="comic-btn bg-white text-ink text-base">Next Puzzle &rarr;</button>` : ''}
+              </div>
+            ` : ''}
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t-2 border-slate-200">
+              <div class="flex gap-2">
+                <button type="button" onclick="Stage7.clear()" class="comic-btn bg-rose-100 text-ink text-base">🗑️ Clear Blocks</button>
+                <button type="button" onclick="AudioEngine.sonifyDataset([${this.blocks.join(',')}])" class="comic-btn bg-amber-200 text-ink text-base">🎵 Play</button>
+              </div>
+              <button type="button" onclick="State.markStageDone(7); App.goToStage(8)" class="comic-btn bg-mean text-white text-lg">Stage 8: Recap &amp; Badge &rarr;</button>
+            </div>
+          </div>
+        `;
+      },
+
+      select(i) {
+        this.idx = i;
+        this.blocks = [];
+        App.renderStage();
+      },
+
+      add(n) {
+        if (this.blocks.length >= 8) {
+          FX.say('Remove a block before adding more!');
+          return;
+        }
+        this.blocks.push(n);
+        AudioEngine.playPlink(n);
+        this.checkWin();
+        App.renderStage();
+      },
+
+      remove(n) {
+        const i = this.blocks.indexOf(n);
+        if (i !== -1) this.blocks.splice(i, 1);
+        AudioEngine.playPlink(Math.max(1, n - 2));
+        this.checkWin();
+        App.renderStage();
+      },
+
+      clear() {
+        this.blocks = [];
+        App.renderStage();
+      },
+
+      checkWin() {
+        const ch = this.challenges[this.idx];
+        if (ch.checks.every(c => c.test(this.blocks))) {
+          AudioEngine.playBalancedChord();
+          FX.burst('LEVEL UP! 🧩', 'bg-emerald-300', 50, 28);
+          FX.say(`Brilliant! You reverse-engineered [${StatMath.sorted(this.blocks).join(', ')}]!`, true);
+          State.markStageDone(7);
+          State.logAttempt({ stage: 'Stage 7', conceptKey: 'mean', prompt: ch.title, answer: StatMath.sorted(this.blocks).join(','), correct: true });
+        }
+      }
+    };
+
+    /* --- STAGE 8: RECAP, RETRIEVAL & CELEBRATION BADGE --- */
+    const Stage8 = {
+      flipped: {},
+      matchIdx: 0,
+      matchDone: false,
+      cards: [
+        { id: 'mean', icon: '⚖️', title: 'Mean', color: 'bg-blue-100', back: 'Physical Balance Point & Fair Share.\nFormula: Sum ÷ Count.' },
+        { id: 'median', icon: '⚓', title: 'Median', color: 'bg-emerald-100', back: 'True Middle after sorting! If even count, average the middle two.' },
+        { id: 'mode', icon: '🏙️', title: 'Mode', color: 'bg-amber-100', back: 'Tallest Skyscraper (most frequent value). Can be bimodal or none!' },
+        { id: 'range', icon: '📏', title: 'Range', color: 'bg-purple-100', back: 'Data Spread.\nFormula: Maximum − Minimum.' },
+        { id: 'outlier', icon: '☄️', title: 'Outlier', color: 'bg-rose-100', back: 'Extreme value that pulls the Mean rocket while Median stays anchored!' }
+      ],
+      quickChecks: [
+        { q: 'Which statistic stays calm and anchored even if a giant outlier joins the data?', ans: 'Median' },
+        { q: 'Which statistic means sharing blocks so every stack has equal height?', ans: 'Mean' },
+        { q: 'Which statistic tells you the tallest frequency tower?', ans: 'Mode' }
+      ],
+
+      render() {
+        const qc = this.quickChecks[this.matchIdx];
+        return `
+          <div class="space-y-6">
+            <div class="comic-card p-5 sm:p-6 space-y-5">
+              <div>
+                <span class="px-3 py-0.5 rounded-full bg-amber-300 border-2 border-ink font-display font-bold text-xs uppercase">Stage 8 • Recap &amp; Retrieval</span>
+                <h1 class="font-display font-bold text-2xl sm:text-3xl mt-1">🏆 Tap to Flip Your Detective Field Cards!</h1>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                ${this.cards.map(c => `
+                  <div class="flip-card ${this.flipped[c.id] ? 'flipped' : ''}" tabindex="0" role="button" aria-label="Flip ${c.title} summary card" onclick="Stage8.flip('${c.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();Stage8.flip('${c.id}')}">
+                    <div class="flip-inner">
+                      <div class="flip-face ${c.color}">
+                        <div class="text-4xl">${c.icon}</div>
+                        <div class="font-display font-bold text-2xl mt-2">${c.title}</div>
+                        <span class="text-xs font-bold text-slate-600 mt-2">Tap to Flip ↻</span>
+                      </div>
+                      <div class="flip-face flip-back bg-white">
+                        <div class="font-display font-bold text-lg text-mean">${c.title}</div>
+                        <p class="text-sm sm:text-base font-medium text-ink mt-1 whitespace-pre-line">${c.back}</p>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- Spaced Retrieval Quick Check -->
+              <div class="rounded-2xl bg-softblue border-[3px] border-ink p-5 space-y-3">
+                <div class="font-display font-bold text-xl text-ink">⚡ Lightning Retrieval Check (${this.matchIdx + 1}/${this.quickChecks.length})</div>
+                ${!this.matchDone ? `
+                  <p class="text-lg font-medium text-ink">${qc.q}</p>
+                  <div class="flex flex-wrap gap-3">
+                    ${['Mean', 'Median', 'Mode', 'Range'].map(opt => `
+                      <button type="button" onclick="Stage8.answerCheck('${opt}')" class="comic-btn bg-white hover:bg-amber-200 text-ink text-lg">${opt}</button>
+                    `).join('')}
+                  </div>
+                ` : `
+                  <p class="text-xl font-display font-bold text-emerald-800">✨ All Retrieval Checks Mastered! You earned your official StatLab Badge below!</p>
+                `}
+              </div>
+            </div>
+
+            <!-- Personalized Celebration Badge -->
+            <section class="comic-card halftone-amber p-6 sm:p-8 text-center space-y-4">
+              <div class="inline-flex w-20 h-20 rounded-full bg-emerald-400 border-[3px] border-ink shadow-[4px_4px_0_#1E293B] items-center justify-center text-4xl">🏅</div>
+              <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink">Certified Data Detective: ${escapeHtml(State.studentName)}!</h2>
+              <p class="text-lg text-slate-800 max-w-[55ch] mx-auto">
+                You discovered Mean, Median, Mode, Range, Outliers, and Interactive Charts through hands-on experimentation at <strong>LearnFun StatLab</strong>!
+              </p>
+              <div class="flex flex-wrap justify-center gap-3 pt-2">
+                <button type="button" onclick="AudioEngine.playSuccessRiff(); FX.burst('HOORAY! 🎉','bg-emerald-300',50,35)" class="comic-btn bg-emerald-400 text-ink text-lg">🎉 Celebrate with Music!</button>
+                <button type="button" onclick="TeacherUI.open()" class="comic-btn bg-purple-200 text-ink text-lg">🎓 View Progress Report</button>
+                <button type="button" onclick="App.goToStage(0)" class="comic-btn bg-white text-ink text-lg">🏠 Back to Hub</button>
+              </div>
+            </section>
+          </div>
+        `;
+      },
+
+      flip(id) {
+        this.flipped[id] = !this.flipped[id];
+        AudioEngine.playPlink(7);
+        App.renderStage();
+      },
+
+      answerCheck(choice) {
+        const qc = this.quickChecks[this.matchIdx];
+        if (choice === qc.ans) {
+          AudioEngine.playSuccessRiff();
+          FX.burst('SPOT ON! ⭐', 'bg-emerald-300', 50, 30);
+          if (this.matchIdx < this.quickChecks.length - 1) {
+            this.matchIdx++;
+          } else {
+            this.matchDone = true;
+            State.markStageDone(8);
+            AudioEngine.playBalancedChord();
+          }
+          App.renderStage();
+        } else {
+          AudioEngine.playOutlierBoing();
+          FX.say(`Hint: Flip the ${qc.ans} card above to refresh your detective memory, then tap again!`, true);
+        }
+      }
+    };
+
+    /* Helper: Crisp Reusable Dot Plot Renderer */
+    function renderDotPlotHTML(values) {
+      if (!values.length) return '<p class="text-slate-500">Add numbers to see the dot plot!</p>';
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const span = Math.max(1, max - min);
+      const freq = {};
+      values.forEach(v => { freq[v] = (freq[v] || 0) + 1; });
+      const uniqueSorted = Object.keys(freq).map(Number).sort((a, b) => a - b);
+
+      return `
+        <div class="p-4 bg-cream/60 rounded-xl border-2 border-slate-200 overflow-x-auto">
+          <div class="flex items-end justify-around gap-3 min-h-[150px] border-b-[3px] border-ink pb-2">
+            ${uniqueSorted.map(val => `
+              <div class="flex flex-col items-center justify-end gap-1.5 min-w-[44px]">
+                ${Array.from({ length: freq[val] }, () => `
+                  <div class="w-6 h-6 rounded-full bg-emerald-400 border-2 border-ink shadow-[1.5px_1.5px_0_#1E293B]"></div>
+                `).join('')}
+              </div>
+            `).join('')}
+          </div>
+          <div class="flex justify-around gap-3 pt-1 font-display font-bold text-base tabular-nums">
+            ${uniqueSorted.map(val => `<span class="min-w-[44px] text-center">${val}</span>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* ============================================================
+       6. TEACHER DASHBOARD & LIVE CLASS TOOLS
+       ============================================================ */
+    const TeacherUI = {
+      confirmReset: false,
+      copyToast: '',
+
+      open() {
+        State.tickPassiveTime();
+        this.confirmReset = false;
+        this.copyToast = '';
+        document.getElementById('teacher-modal').classList.remove('hidden');
+        this.render();
+      },
+
+      close() {
+        document.getElementById('teacher-modal').classList.add('hidden');
+      },
+
+      render() {
+        const totalAttempts = State.activityLog.length;
+        const totalRight = State.activityLog.filter(a => a.correct).length;
+        const acc = totalAttempts ? Math.round((totalRight / totalAttempts) * 100) : 0;
+
+        const masteryLabels = {
+          mean: 'Mean (Balance / Fair Share)',
+          oddMedian: 'Odd Median',
+          evenMedian: 'Even Median',
+          mode: 'Mode & Frequency',
+          range: 'Range (Max − Min)',
+          outliers: 'Outliers & Choosing Average'
+        };
+
+        const activeMisconceptions = Object.entries(State.misconceptions).filter(([_, c]) => c > 0);
+        const totalSecs = Object.values(State.stageTimeSec).reduce((a, b) => a + b, 0);
+
+        document.getElementById('teacher-body').innerHTML = `
+          <!-- Session Overview Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="comic-card-sm p-3.5 bg-white">
+              <div class="text-xs font-display font-bold uppercase text-slate-500">Student Profile</div>
+              <input type="text" value="${escapeHtml(State.studentName)}" oninput="App.setStudentName(this.value)" class="w-full mt-1 px-2 py-1 rounded-lg border-2 border-ink font-display font-bold text-lg bg-cream" aria-label="Edit student name" />
+            </div>
+            <div class="comic-card-sm p-3.5 bg-blue-50">
+              <div class="text-xs font-display font-bold uppercase text-mean">Accuracy</div>
+              <div class="font-display font-bold text-3xl tabular-nums mt-0.5">${acc}% <span class="text-sm font-sans text-slate-600">(${totalRight}/${totalAttempts})</span></div>
+            </div>
+            <div class="comic-card-sm p-3.5 bg-emerald-50">
+              <div class="text-xs font-display font-bold uppercase text-emerald-700">Stages Completed</div>
+              <div class="font-display font-bold text-3xl tabular-nums mt-0.5">${State.completedStages.length} / 8</div>
+            </div>
+            <div class="comic-card-sm p-3.5 bg-amber-50">
+              <div class="text-xs font-display font-bold uppercase text-amber-800">Passive Session Time</div>
+              <div class="font-display font-bold text-3xl tabular-nums mt-0.5">${Math.floor(totalSecs / 60)}m ${totalSecs % 60}s</div>
+            </div>
+          </div>
+
+          <!-- Live Class Tools: Teacher Jump + Custom Dataset Injector -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="comic-card-sm p-4 bg-white space-y-2.5">
+              <h3 class="font-display font-bold text-xl text-ink">🚀 Teacher Jump (Live Screen-Share)</h3>
+              <div class="flex flex-wrap gap-2">
+                ${STAGES.map(s => `
+                  <button type="button" onclick="TeacherUI.jump(${s.id})" class="comic-pill text-sm ${State.currentStage === s.id ? 'bg-mean text-white' : 'bg-cream hover:bg-amber-200 text-ink'}">
+                    ${s.icon} ${s.short}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="comic-card-sm p-4 bg-white space-y-2.5">
+              <h3 class="font-display font-bold text-xl text-ink">💉 Custom Dataset Injector</h3>
+              <p class="text-sm text-slate-600">Paste 3–12 numbers (1–19) to inject live into the Mean Seesaw or Median Conveyor:</p>
+              <div class="flex flex-wrap gap-2">
+                <input id="inject-input" type="text" value="${State.seesawData.join(', ')}" class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border-2 border-ink bg-cream font-bold tabular-nums text-base" placeholder="e.g. 2, 4, 4, 7, 18" />
+                <button type="button" onclick="TeacherUI.injectDataset('seesaw')" class="comic-pill bg-blue-200 hover:bg-blue-300 text-sm">→ Mean Lab</button>
+                <button type="button" onclick="TeacherUI.injectDataset('median')" class="comic-pill bg-emerald-200 hover:bg-emerald-300 text-sm">→ Median Lab</button>
+              </div>
+              <div id="inject-msg" class="text-sm font-bold text-emerald-700"></div>
+            </div>
+          </div>
+
+          <!-- Mastery Matrix & Common Misconceptions Alert -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="comic-card-sm p-4 bg-white space-y-3">
+              <h3 class="font-display font-bold text-xl text-ink">📊 Mastery &amp; Revision Matrix</h3>
+              <div class="space-y-2">
+                ${Object.entries(masteryLabels).map(([key, label]) => {
+                  const m = State.mastery[key] || { right: 0, total: 0 };
+                  let badge = '<span class="px-2.5 py-0.5 rounded-full bg-slate-100 border border-ink text-xs font-bold">Not Tried</span>';
+                  if (m.total > 0) {
+                    const pct = m.right / m.total;
+                    badge = pct >= 0.75
+                      ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-300 border border-ink text-xs font-bold">✓ Mastered</span>'
+                      : '<span class="px-2.5 py-0.5 rounded-full bg-rose-200 border border-ink text-xs font-bold">⚠ Needs Revision</span>';
+                  }
+                  return `
+                    <div class="flex items-center justify-between gap-2 text-base border-b border-slate-100 pb-1.5">
+                      <span class="font-medium">${label}</span>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-xs font-bold text-slate-500 tabular-nums">${m.right}/${m.total}</span>
+                        ${badge}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="comic-card-sm p-4 bg-white space-y-3">
+              <h3 class="font-display font-bold text-xl text-ink">🚨 Common Misconceptions Alert</h3>
+              ${activeMisconceptions.length ? `
+                <ul class="space-y-2">
+                  ${activeMisconceptions.map(([tag, count]) => `
+                    <li class="p-3 rounded-xl bg-rose-50 border-2 border-ink text-base">
+                      <div class="font-display font-bold text-rose-800">${tag} (${count}× detected)</div>
+                      <div class="text-sm text-slate-700 mt-0.5">
+                        ${tag === 'Unsorted Median' ? 'Recommendation: Revisit Stage 3 Median Conveyor and practice sorting before peeling.' : ''}
+                        ${tag === 'Even-Median Trap' ? 'Recommendation: Practice Even Count (6) in Stage 3 and highlight midpoint averaging.' : ''}
+                        ${tag === 'Mean/Median Swap' ? 'Recommendation: Contrast Balance Point (Stage 2) vs Middle Spot (Stage 3).' : ''}
+                        ${tag === 'Range Addition Error' ? 'Recommendation: Emphasize Range as distance/gap (Max − Min) on the number line.' : ''}
+                      </div>
+                    </li>
+                  `).join('')}
+                </ul>
+              ` : `
+                <div class="p-4 rounded-xl bg-emerald-50 border-2 border-ink text-base text-emerald-900">
+                  ✅ No recurring misconceptions flagged yet! As the student solves Guided &amp; Independent cases, any patterns appear automatically here.
+                </div>
+              `}
+            </div>
+          </div>
+
+          <!-- Detailed Activity Log -->
+          <div class="comic-card-sm p-4 bg-white space-y-2.5">
+            <h3 class="font-display font-bold text-xl text-ink">📝 Detailed Activity Log</h3>
+            ${State.activityLog.length ? `
+              <div class="overflow-x-auto max-h-60 overflow-y-auto border-2 border-slate-200 rounded-xl">
+                <table class="w-full text-left text-sm">
+                  <thead class="bg-slate-100 font-display sticky top-0">
+                    <tr>
+                      <th class="p-2.5">Time</th>
+                      <th class="p-2.5">Stage</th>
+                      <th class="p-2.5">Prompt</th>
+                      <th class="p-2.5">Answer</th>
+                      <th class="p-2.5">Status</th>
+                      <th class="p-2.5">Notes / Hints</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200">
+                    ${State.activityLog.map(row => `
+                      <tr>
+                        <td class="p-2 tabular-nums whitespace-nowrap">${row.time}</td>
+                        <td class="p-2 font-bold whitespace-nowrap">${row.stage}</td>
+                        <td class="p-2">${escapeHtml(row.prompt)}</td>
+                        <td class="p-2 font-bold tabular-nums">${escapeHtml(row.answer)}</td>
+                        <td class="p-2">${row.correct ? '<span class="px-2 py-0.5 rounded bg-emerald-200 font-bold">Correct</span>' : '<span class="px-2 py-0.5 rounded bg-amber-200 font-bold">Revise</span>'}</td>
+                        <td class="p-2 text-xs text-slate-600">${row.working || ''} ${row.hintsUsed ? `(Hints: ${row.hintsUsed})` : ''} ${row.misconception ? `• ⚠ ${row.misconception}` : ''}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : `<p class="text-base text-slate-600">No practice answers logged yet. Try Stage 4 or Stage 5 to see live step-by-step tracking!</p>`}
+          </div>
+
+          <!-- Export, Print & Safe Reset -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t-2 border-slate-200">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="button" onclick="TeacherUI.copyJSON()" class="comic-btn bg-blue-200 hover:bg-blue-300 text-ink text-base">📋 Copy JSON Report</button>
+              <button type="button" onclick="window.print()" class="comic-btn bg-amber-200 hover:bg-amber-300 text-ink text-base">🖨️ Print Summary</button>
+              ${this.copyToast ? `<span class="font-bold text-emerald-700 text-sm">${this.copyToast}</span>` : ''}
+            </div>
+
+            <div>
+              ${!this.confirmReset ? `
+                <button type="button" onclick="TeacherUI.confirmReset = true; TeacherUI.render()" class="comic-pill bg-rose-100 hover:bg-rose-200 text-sm text-rose-800">↺ Reset Session Data</button>
+              ` : `
+                <div class="inline-flex items-center gap-2 bg-rose-100 border-2 border-ink rounded-full px-3 py-1">
+                  <span class="text-sm font-bold">Clear all progress?</span>
+                  <button type="button" onclick="TeacherUI.doReset()" class="px-2.5 py-0.5 rounded-full bg-rose-500 text-white font-bold text-xs">Yes, Reset</button>
+                  <button type="button" onclick="TeacherUI.confirmReset = false; TeacherUI.render()" class="px-2.5 py-0.5 rounded-full bg-white border border-ink font-bold text-xs">Cancel</button>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      },
+
+      jump(stageId) {
+        this.close();
+        App.goToStage(stageId);
+      },
+
+      injectDataset(target) {
+        const raw = document.getElementById('inject-input').value;
+        const nums = raw.split(/[\s,]+/).map(Number).filter(n => !Number.isNaN(n) && n >= 1 && n <= 19).slice(0, 12);
+        const msgEl = document.getElementById('inject-msg');
+        if (nums.length < 3) {
+          msgEl.textContent = 'Please enter at least 3 numbers between 1 and 19 (e.g., 2, 4, 4, 7, 18).';
+          msgEl.className = 'text-sm font-bold text-rose-700';
+          return;
+        }
+        if (target === 'seesaw') {
+          State.seesawData = nums;
+          Stage2.init();
+          State.save();
+          this.close();
+          App.goToStage(2);
+          FX.say(`Teacher injected a custom live dataset: [ ${nums.join(', ')} ]! Slide the fulcrum to balance it!`, true);
+        } else {
+          Stage3.conveyorRaw = nums;
+          Stage3.conveyorSorted = false;
+          Stage3.peelCount = 0;
+          Stage3.evenMode = nums.length % 2 === 0;
+          Stage3.subTab = 'median';
+          this.close();
+          App.goToStage(3);
+          FX.say(`Teacher loaded [ ${nums.join(', ')} ] onto the Median Conveyor! Ready to sort and peel?`, true);
+        }
+      },
+
+      copyJSON() {
+        const report = JSON.stringify({
+          app: 'LearnFun StatLab',
+          exportedAt: new Date().toISOString(),
+          studentName: State.studentName,
+          completedStages: State.completedStages,
+          stageTimeSec: State.stageTimeSec,
+          mastery: State.mastery,
+          misconceptions: State.misconceptions,
+          activityLog: State.activityLog
+        }, null, 2);
+
+        const ta = document.createElement('textarea');
+        ta.value = report;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          this.copyToast = '✓ Copied JSON to clipboard!';
+        } catch (e) {
+          this.copyToast = 'Could not copy automatically.';
+        }
+        ta.remove();
+        this.render();
+      },
+
+      doReset() {
+        State.resetAll();
+        this.confirmReset = false;
+        this.render();
+        App.renderRail();
+        App.renderStage();
+      }
+    };
+
+    /* ============================================================
+       7. CONTACT DRAWER CONTROLLER
+       ============================================================ */
+    const ContactDrawer = {
+      open() {
+        document.getElementById('contact-drawer').classList.remove('hidden');
+      },
+      close() {
+        document.getElementById('contact-drawer').classList.add('hidden');
+      }
+    };
+
+    /* ============================================================
+       8. MAIN APPLICATION CONTROLLER
+       ============================================================ */
+    const App = {
+      init() {
+        State.load();
+        document.getElementById('year-now').textContent = new Date().getFullYear();
+
+        // Apply persisted preferences
+        this.setFontScale(State.prefs.fontScale || 1, false);
+        AudioEngine.muted = !!State.prefs.muted;
+        AudioEngine.volume = State.prefs.volume ?? 0.7;
+        AudioEngine.narrationOn = !!State.prefs.narrationOn;
+        AudioEngine.updateUI();
+
+        Stage2.init();
+        this.renderRail();
+        this.goToStage(State.currentStage || 0, false);
+
+        // Passive session time tracker (never displayed as a countdown to students)
+        setInterval(() => State.tickPassiveTime(), 10000);
+
+        // Close modals on Escape key
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            TeacherUI.close();
+            ContactDrawer.close();
+          }
+        });
+      },
+
+      setFontScale(scale, save = true) {
+        document.documentElement.setAttribute('data-font-scale', String(scale));
+        document.querySelectorAll('.font-scale-btn').forEach(btn => {
+          const active = parseFloat(btn.dataset.scale) === parseFloat(scale);
+          btn.classList.toggle('bg-amber-300', active);
+          btn.classList.toggle('text-ink', active);
+          btn.classList.toggle('bg-transparent', !active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+        if (save) {
+          State.prefs.fontScale = scale;
+          State.save();
+          AudioEngine.playPlink(8);
+        }
+      },
+
+      setStudentName(val) {
+        State.studentName = val.trim() || 'Detective Alex';
+        State.save();
+      },
+
+      renderRail() {
+        const rail = document.getElementById('stage-rail');
+        if (!rail) return;
+        rail.innerHTML = STAGES.map(s => {
+          const active = State.currentStage === s.id;
+          const done = State.completedStages.includes(s.id);
+          return `
+            <button type="button" onclick="App.goToStage(${s.id})" aria-current="${active ? 'step' : 'false'}" class="shrink-0 px-3 py-1.5 rounded-full border-2 border-ink font-display font-bold text-sm transition-all flex items-center gap-1.5 ${active ? 'bg-mean text-white shadow-[2px_2px_0_#1E293B]' : (done ? 'bg-emerald-200 text-ink hover:bg-emerald-300' : 'bg-cream text-ink hover:bg-amber-100')}">
+              <span>${done && !active ? '✓' : s.icon}</span>
+              <span>${s.short}</span>
+            </button>
+          `;
+        }).join('');
+      },
+
+      goToStage(stageId, playSound = true) {
+        State.tickPassiveTime();
+        State.currentStage = stageId;
+        State.save();
+        if (playSound) AudioEngine.playPlink(4 + stageId);
+
+        const mascotBar = document.getElementById('mascot-bar');
+        if (mascotBar) mascotBar.classList.toggle('hidden', stageId === 0);
+
+        this.renderRail();
+        this.renderStage();
+
+        // Contextual Captain Median greeting per stage
+        const greetings = {
+          1: 'Warm up your Data Eyes! Slide the blue triangle where you think the beam will balance, then test it!',
+          2: 'Welcome to the Mean Seesaw Lab! Tap + to add crates and slide the fulcrum until the beam snaps level!',
+          3: 'Explore all three labs! Sort & peel for Median, stack towers for Mode, and test the Outlier Wrecking Ball!',
+          4: 'Let’s solve these together! Use the visual crate sorter and the 3-tier Hint Ladder anytime.',
+          5: 'Your turn, Detective! Crack independent cases—watch out for unsorted lists and even-count medians!',
+          6: 'Grab your press badge! Build your own survey dataset, play its musical pattern, and publish a comic card!',
+          7: 'High-ceiling challenge! Add and remove dots until every target clue turns bright green!',
+          8: 'Flip each summary card to lock in your learning, pass the quick check, and celebrate your Detective Badge!'
+        };
+        if (greetings[stageId]) FX.say(greetings[stageId]);
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      renderStage() {
+        const container = document.getElementById('stage-container');
+        if (!container) return;
+        const map = {
+          0: () => Stage0.render(),
+          1: () => Stage1.render(),
+          2: () => Stage2.render(),
+          3: () => Stage3.render(),
+          4: () => Stage4.render(),
+          5: () => Stage5.render(),
+          6: () => Stage6.render(),
+          7: () => Stage7.render(),
+          8: () => Stage8.render()
+        };
+        container.innerHTML = (map[State.currentStage] || map[0])();
+      }
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Expose controllers safely to inline event handlers
+    window.App = App;
+    window.State = State;
+    window.AudioEngine = AudioEngine;
+    window.FX = FX;
+    window.Stage1 = Stage1;
+    window.Stage2 = Stage2;
+    window.Stage3 = Stage3;
+    window.Stage4 = Stage4;
+    window.Stage5 = Stage5;
+    window.Stage6 = Stage6;
+    window.Stage7 = Stage7;
+    window.Stage8 = Stage8;
+    window.TeacherUI = TeacherUI;
+    window.ContactDrawer = ContactDrawer;
+
+    // Initialize cleanly on window load
+    window.addEventListener('DOMContentLoaded', () => App.init());
+  })();
+  </script>
+</body>
+</html>

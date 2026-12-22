@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inside an Electric Current | LearnFun</title><meta name="description" content="Change voltage and resistance, and see electrons drift through a wire."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+    
+    
+    
+    <!-- Tailwind CSS for UI -->
+    <script src="../lib/tailwind.js"></script>
+    <!-- Three.js for 3D Rendering -->
+    <script src="../lib/threeold.js"></script>
+    <script src="../lib/orbitcontrols.js"></script>
+    <!-- Matter.js for 2D Physics -->
+    <script src="../lib/matter.js"></script>
+    
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #0f172a; color: white; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        #canvas-container { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; }
+        #ui-layer { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 10; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 1rem; box-sizing: border-box; }
+        .interactive-panel { pointer-events: auto; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 1.25rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5); }
+        
+        input[type=range] {
+            -webkit-appearance: none; width: 100%; background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 16px; width: 16px; border-radius: 50%; background: #3b82f6; cursor: pointer; margin-top: -6px; box-shadow: 0 0 10px rgba(59, 130, 246, 0.8);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 4px; cursor: pointer; background: #334155; border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- UI Overlay -->
+    <div id="ui-layer">
+        <!-- Header & Educational Info -->
+        <div class="interactive-panel max-w-xl mx-auto w-full mb-4">
+            <h1 class="text-2xl font-bold mb-2 text-blue-400 text-center">Microscopic Electric Current</h1>
+            <p class="text-sm text-gray-300 leading-relaxed text-center hidden md:block">
+                In a conductor, free electrons (blue) move randomly at high speeds. When <b>Voltage</b> (electric field) is applied, they experience a constant force, creating a slow net movement called <b>Drift Velocity</b>. <b>Resistance</b> occurs when electrons collide with the stationary lattice atoms (red), converting kinetic energy into heat.
+            </p>
+            <p class="text-xs text-gray-400 mt-2 text-center">Rotate view: Drag/Swipe | Zoom: Pinch/Scroll</p>
+        </div>
+
+        <!-- Controls and Stats -->
+        <div class="w-full flex flex-col md:flex-row gap-4 justify-between items-end pb-4">
+            
+            <!-- Controls -->
+            <div class="interactive-panel w-full md:w-80">
+                <h2 class="text-lg font-semibold mb-4 text-white border-b border-gray-600 pb-1">Circuit Controls</h2>
+                
+                <div class="mb-4">
+                    <label class="flex justify-between text-sm mb-1">
+                        <span>Voltage (Electric Field Force)</span>
+                        <span id="volt-val" class="font-mono text-blue-400">Low</span>
+                    </label>
+                    <input type="range" id="voltage-slider" min="0" max="0.005" step="0.0001" value="0.001">
+                </div>
+
+                <div class="mb-2">
+                    <label class="flex justify-between text-sm mb-1">
+                        <span>Resistance (Atom Density)</span>
+                        <span id="res-val" class="font-mono text-red-400">Medium</span>
+                    </label>
+                    <input type="range" id="resistance-slider" min="20" max="150" step="10" value="80">
+                </div>
+            </div>
+
+            <!-- Telemetry / Meters -->
+            <div class="interactive-panel w-full md:w-64">
+                <h2 class="text-lg font-semibold mb-4 text-white border-b border-gray-600 pb-1">Measurements</h2>
+                
+                <div class="flex flex-col gap-3">
+                    <div>
+                        <div class="text-xs text-gray-400 uppercase tracking-wider">Drift Velocity (v_d)</div>
+                        <div class="text-2xl font-mono text-green-400" id="drift-meter">0.00</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-gray-400 uppercase tracking-wider">Current (I)</div>
+                        <div class="text-2xl font-mono text-yellow-400" id="current-meter">0</div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        // --- Configuration & State ---
+        const WIRE_LENGTH = 800;
+        const WIRE_RADIUS = 120;
+        const NUM_ELECTRONS = 100;
+        let voltageForce = 0.001;
+        let atomCount = 80;
+
+        // Statistics
+        let driftVelocity = 0;
+        let currentCount = 0; // Electrons passing right boundary
+        let lastTime = performance.now();
+        let crossCountBuffer = [];
+
+        // Entities arrays
+        let electrons = [];
+        let atoms = [];
+        let boundaries = [];
+
+        // --- Three.js Setup (3D Graphics) ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x0f172a, 0.0015);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 2000);
+        camera.position.set(0, 0, 500);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.minDistance = 200;
+        controls.maxDistance = 1000;
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+        scene.add(ambientLight);
+        const pointLight = new THREE.PointLight(0x3b82f6, 1, 1000);
+        pointLight.position.set(0, 0, 200);
+        scene.add(pointLight);
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.6);
+        directionalLight.position.set(100, 200, 100);
+        scene.add(directionalLight);
+
+        // Visual Assets
+        // 1. The Wire (Translucent Cylinder)
+        const wireGeo = new THREE.CylinderGeometry(WIRE_RADIUS, WIRE_RADIUS, WIRE_LENGTH, 32, 1, true);
+        wireGeo.rotateZ(Math.PI / 2); // Align with X axis
+        const wireMat = new THREE.MeshPhysicalMaterial({ 
+            color: 0x475569, transparent: true, opacity: 0.15, 
+            roughness: 0.1, transmission: 0.9, thickness: 2
+        });
+        const wireMesh = new THREE.Mesh(wireGeo, wireMat);
+        scene.add(wireMesh);
+
+        // Wire glowing core / background plane for physical bounds mapping
+        const planeGeo = new THREE.PlaneGeometry(WIRE_LENGTH, WIRE_RADIUS * 2);
+        const planeMat = new THREE.MeshBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.3, side: THREE.DoubleSide });
+        const planeMesh = new THREE.Mesh(planeGeo, planeMat);
+        planeMesh.position.z = -10; // Slightly behind the physics plane
+        scene.add(planeMesh);
+
+        // Geometries/Materials for Particles
+        const electronGeo = new THREE.SphereGeometry(4, 16, 16);
+        const electronMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x2563eb, emissiveIntensity: 0.5, roughness: 0.2 });
+        
+        const atomGeo = new THREE.SphereGeometry(12, 16, 16);
+        const atomMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.7, metalness: 0.3 });
+
+        // --- Matter.js Setup (2D Physics Engine) ---
+        const engine = Matter.Engine.create();
+        const world = engine.world;
+        engine.gravity.y = 0; // No gravity; motion is driven by electric field and thermal energy
+        engine.gravity.x = 0;
+
+        // Boundaries to keep electrons inside the wire cross-section
+        const wallThickness = 50;
+        boundaries.push(Matter.Bodies.rectangle(0, -WIRE_RADIUS - wallThickness/2, WIRE_LENGTH, wallThickness, { isStatic: true, friction: 0, restitution: 1 }));
+        boundaries.push(Matter.Bodies.rectangle(0, WIRE_RADIUS + wallThickness/2, WIRE_LENGTH, wallThickness, { isStatic: true, friction: 0, restitution: 1 }));
+        Matter.World.add(world, boundaries);
+
+        // --- Entity Creation ---
+        function createAtoms(count) {
+            // Clear existing atoms
+            atoms.forEach(a => {
+                Matter.World.remove(world, a.body);
+                scene.remove(a.mesh);
+            });
+            atoms = [];
+
+            // Distribute atoms relatively evenly to form a "lattice"
+            for (let i = 0; i < count; i++) {
+                let x = (Math.random() - 0.5) * (WIRE_LENGTH - 40);
+                let y = (Math.random() - 0.5) * (WIRE_RADIUS * 2 - 40);
+                
+                const body = Matter.Bodies.circle(x, y, 12, { 
+                    isStatic: true, 
+                    restitution: 0.8, // Bouncy collisions
+                    friction: 0
+                });
+                
+                const mesh = new THREE.Mesh(atomGeo, atomMat);
+                mesh.position.set(x, y, 0);
+                
+                atoms.push({ body, mesh });
+                Matter.World.add(world, body);
+                scene.add(mesh);
+            }
+        }
+
+        function createElectrons(count) {
+            for (let i = 0; i < count; i++) {
+                let x = (Math.random() - 0.5) * WIRE_LENGTH;
+                let y = (Math.random() - 0.5) * (WIRE_RADIUS * 2 - 20);
+                
+                const body = Matter.Bodies.circle(x, y, 4, {
+                    restitution: 0.9, // Almost perfectly elastic
+                    friction: 0,
+                    frictionAir: 0.01, // Slight air friction to prevent infinite velocity buildup
+                    mass: 0.1
+                });
+
+                // Initial random thermal velocity
+                Matter.Body.setVelocity(body, {
+                    x: (Math.random() - 0.5) * 15,
+                    y: (Math.random() - 0.5) * 15
+                });
+                
+                const mesh = new THREE.Mesh(electronGeo, electronMat);
+                mesh.position.set(x, y, 0);
+                
+                electrons.push({ body, mesh });
+                Matter.World.add(world, body);
+                scene.add(mesh);
+            }
+        }
+
+        // Initialize entities
+        createAtoms(atomCount);
+        createElectrons(NUM_ELECTRONS);
+
+        // --- Main Simulation Loop ---
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            const now = performance.now();
+            const dt = Math.min(now - lastTime, 32); // Max step 32ms
+            lastTime = now;
+
+            // 1. Update Physics
+            Matter.Engine.update(engine, dt);
+            
+            let totalVelocityX = 0;
+
+            // 2. Process Electrons (Apply Voltage, Boundaries, Sync 3D)
+            electrons.forEach(el => {
+                // Apply Voltage (Electric Field) - Constant force to the right
+                Matter.Body.applyForce(el.body, el.body.position, { x: voltageForce, y: 0 });
+
+                // Add random "Thermal" perturbation (simulates temperature/random kinetic energy)
+                if (Math.random() < 0.1) {
+                    Matter.Body.applyForce(el.body, el.body.position, {
+                        x: (Math.random() - 0.5) * 0.002,
+                        y: (Math.random() - 0.5) * 0.002
+                    });
+                }
+
+                // Periodic Boundary Condition: If electron exits right, wrap to left
+                if (el.body.position.x > WIRE_LENGTH / 2) {
+                    Matter.Body.setPosition(el.body, { 
+                        x: -WIRE_LENGTH / 2, 
+                        y: el.body.position.y 
+                    });
+                    currentCount++; // Count for current measurement
+                    crossCountBuffer.push(now);
+                } else if (el.body.position.x < -WIRE_LENGTH / 2) {
+                    Matter.Body.setPosition(el.body, { 
+                        x: WIRE_LENGTH / 2, 
+                        y: el.body.position.y 
+                    });
+                }
+
+                totalVelocityX += el.body.velocity.x;
+
+                // Sync Three.js Mesh with Matter.js Body
+                el.mesh.position.x = el.body.position.x;
+                el.mesh.position.y = el.body.position.y;
+                
+                // Add a little depth (Z) wiggle to electrons so it feels more 3D
+                el.mesh.position.z = Math.sin(el.body.position.x * 0.1 + now * 0.01) * 20; 
+            });
+
+            // 3. Optional: Jiggle atoms slightly to simulate thermal vibration of lattice
+            atoms.forEach((a, i) => {
+                a.mesh.position.x = a.body.position.x + Math.sin(now * 0.01 + i) * 1.5;
+                a.mesh.position.y = a.body.position.y + Math.cos(now * 0.01 + i) * 1.5;
+            });
+
+            // 4. Calculate Telemetry
+            driftVelocity = totalVelocityX / NUM_ELECTRONS;
+            document.getElementById('drift-meter').innerText = driftVelocity.toFixed(2);
+
+            // Calculate current (electrons passing per second)
+            // Remove hits older than 1 second
+            crossCountBuffer = crossCountBuffer.filter(t => now - t < 1000); 
+            document.getElementById('current-meter').innerText = crossCountBuffer.length;
+
+            // 5. Render
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // --- UI Event Listeners ---
+        const voltSlider = document.getElementById('voltage-slider');
+        const voltLabel = document.getElementById('volt-val');
+        voltSlider.addEventListener('input', (e) => {
+            voltageForce = parseFloat(e.target.value);
+            if(voltageForce < 0.001) voltLabel.innerText = "Low";
+            else if(voltageForce < 0.003) voltLabel.innerText = "Medium";
+            else voltLabel.innerText = "High";
+        });
+
+        const resSlider = document.getElementById('resistance-slider');
+        const resLabel = document.getElementById('res-val');
+        resSlider.addEventListener('input', (e) => {
+            // Throttle atom recreation slightly for performance on slider drag
+            clearTimeout(window.resTimer);
+            window.resTimer = setTimeout(() => {
+                atomCount = parseInt(e.target.value);
+                createAtoms(atomCount);
+                if(atomCount < 50) resLabel.innerText = "Low";
+                else if(atomCount < 100) resLabel.innerText = "Medium";
+                else resLabel.innerText = "High";
+            }, 100);
+        });
+
+        // --- Window Resize Handling ---
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Start Animation
+        animate();
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,3266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lumi's Starlight Orchard | LearnFun</title><meta name="description" content="Count big groups fast by circling, slicing and doubling, not one by one."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+
+  <!-- Tailwind CSS & Google Fonts -->
+  <script src="../lib/tailwind.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tone.js for Procedural Low-Volume Future Bass Audio -->
+  <script src="../lib/tone.js"></script>
+
+  <style>
+    :root {
+      --sky-deep: #131b3a;
+      --sky-mid: #1f2e63;
+      --sky-glow: #324b8a;
+      --brass: #ffc46b;
+      --brass-dark: #c9862b;
+      --teal: #38d9a9;
+      --cream: #fff8ec;
+      --coral: #ff6b8b;
+      --amber: #ffb703;
+      --mint: #64dfdf;
+      --ghost: #c77dff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(175deg, #101733 0%, #1d2c5e 52%, #2c4678 100%);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Background Parallax Canvas */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Tactile Conservatory Glass Card */
+    .glass-card {
+      background: linear-gradient(155deg, rgba(25, 38, 82, 0.84), rgba(16, 24, 56, 0.90));
+      border: 2px solid rgba(255, 196, 107, 0.28);
+      box-shadow:
+        0 18px 42px rgba(6, 10, 28, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        inset 0 -3px 12px rgba(56, 217, 169, 0.08);
+      backdrop-filter: blur(12px);
+      border-radius: 28px;
+    }
+
+    /* Ceramic Tile Pill */
+    .ceramic-pill {
+      background: linear-gradient(180deg, #fffdf8 0%, #f6ebd8 100%);
+      color: #1c2541;
+      border: 2px solid #e6cfa9;
+      box-shadow:
+        0 6px 0 #c7a97b,
+        0 10px 20px rgba(0, 0, 0, 0.25);
+      border-radius: 18px;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+    }
+    .ceramic-pill:active {
+      transform: translateY(4px) scale(0.97);
+      box-shadow: 0 2px 0 #c7a97b, 0 4px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Tactile Toon-style Action Buttons */
+    .btn-gold {
+      background: linear-gradient(180deg, #ffd670 0%, #f59f00 100%);
+      color: #241800;
+      border: 2px solid #ffeaad;
+      box-shadow: 0 5px 0 #b86e00, 0 10px 24px rgba(245, 159, 0, 0.35);
+      border-radius: 18px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-gold:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-gold:active { transform: translateY(4px) scale(0.97); box-shadow: 0 1px 0 #b86e00; }
+
+    .btn-teal {
+      background: linear-gradient(180deg, #63e6be 0%, #12b886 100%);
+      color: #062920;
+      border: 2px solid #b2f2bb;
+      box-shadow: 0 5px 0 #097c59, 0 10px 22px rgba(18, 184, 134, 0.3);
+      border-radius: 18px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-teal:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-teal:active { transform: translateY(4px) scale(0.97); box-shadow: 0 1px 0 #097c59; }
+
+    .btn-ghost-purple {
+      background: linear-gradient(180deg, #d8a3ff 0%, #9d4edd 100%);
+      color: #ffffff;
+      border: 2px solid #edd4ff;
+      box-shadow: 0 5px 0 #66249c, 0 10px 22px rgba(157, 78, 221, 0.35);
+      border-radius: 18px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+    }
+    .btn-ghost-purple:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    .btn-ghost-purple:active { transform: translateY(4px) scale(0.97); box-shadow: 0 1px 0 #66249c; }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      color: var(--cream);
+      border-radius: 14px;
+      font-weight: 700;
+      transition: background 0.15s ease, transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-glass:hover { background: rgba(255, 255, 255, 0.18); }
+    .btn-glass:active { transform: scale(0.95); }
+    .btn-glass.active-tool {
+      background: linear-gradient(180deg, rgba(255, 196, 107, 0.35), rgba(255, 183, 3, 0.2));
+      border-color: #ffd166;
+      color: #fff3cc;
+      box-shadow: 0 0 18px rgba(255, 196, 107, 0.32);
+    }
+
+    /* Keypad Buttons */
+    .keypad-btn {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      color: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      padding: 10px 0;
+      box-shadow: 0 4px 0 rgba(7, 11, 28, 0.55);
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.12s;
+    }
+    .keypad-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .keypad-btn:active { transform: translateY(3px) scale(0.95); box-shadow: 0 1px 0 rgba(7, 11, 28, 0.55); }
+
+    /* Interactive SVG Stage */
+    #orchard-stage {
+      touch-action: none;
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Spring Pop & Animations */
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes wingFlutter {
+      0%, 100% { transform: rotate(-10deg) scaleY(1); }
+      50% { transform: rotate(14deg) scaleY(0.86); }
+    }
+    @keyframes wingFlutterRight {
+      0%, 100% { transform: rotate(10deg) scaleY(1); }
+      50% { transform: rotate(-14deg) scaleY(0.86); }
+    }
+    @keyframes lumiCelebrate {
+      0% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+      20% { transform: translateY(6px) scale(1.12, 0.88) rotate(-4deg); }
+      50% { transform: translateY(-18px) scale(0.94, 1.1) rotate(360deg); }
+      78% { transform: translateY(3px) scale(1.06, 0.94) rotate(360deg); }
+      100% { transform: translateY(0) scale(1, 1) rotate(360deg); }
+    }
+    @keyframes lumiCurious {
+      0%, 100% { transform: rotate(0deg); }
+      30% { transform: rotate(-14deg) translateX(-4px); }
+      65% { transform: rotate(9deg) translateX(2px); }
+    }
+    @keyframes ghostPulse {
+      0%, 100% { opacity: 0.72; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.07); }
+    }
+    @keyframes popBubble {
+      0% { opacity: 0.95; transform: translateY(0) scale(1); }
+      60% { opacity: 0.85; transform: translateY(-28px) scale(1.22); }
+      100% { opacity: 0; transform: translateY(-56px) scale(1.55); }
+    }
+    @keyframes laserFlash {
+      0% { opacity: 0; stroke-width: 2; }
+      25% { opacity: 1; stroke-width: 8; }
+      100% { opacity: 0.85; stroke-width: 3; }
+    }
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
+    }
+    @keyframes springIn {
+      0% { opacity: 0; transform: scale(0.82) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .lumi-bob { animation: floatBob 3.2s ease-in-out infinite; }
+    .lumi-wing-l { transform-origin: 48px 52px; animation: wingFlutter 0.24s ease-in-out infinite; }
+    .lumi-wing-r { transform-origin: 72px 52px; animation: wingFlutterRight 0.24s ease-in-out infinite; }
+    .lumi-celebrate { animation: lumiCelebrate 0.95s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .lumi-curious { animation: lumiCurious 0.7s ease-in-out; }
+    .ghost-orb-anim { transform-box: fill-box; transform-origin: center; animation: ghostPulse 1.8s ease-in-out infinite; }
+    .ghost-pop-anim { transform-box: fill-box; transform-origin: center; animation: popBubble 0.65s ease-out forwards; }
+    .laser-beam { animation: laserFlash 0.45s ease-out forwards; }
+    .gentle-wobble { animation: gentleShake 0.4s ease-in-out; }
+    .spring-in { animation: springIn 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    /* Array Slice Slide Transition */
+    .slice-group {
+      transition: transform 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Rotate Trellis Transition */
+    .rotate-trellis {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform 0.62s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Toast Notification */
+    #toast-box {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      z-index: 80;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    #toast-box.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Custom Scrollbar for Tutor Drawer */
+    .tutor-scroll::-webkit-scrollbar { width: 6px; }
+    .tutor-scroll::-webkit-scrollbar-thumb { background: rgba(255, 196, 107, 0.35); border-radius: 999px; }
+  </style>
+</head>
+<body class="relative">
+  <!-- Parallax Starlight Conservatory Background Canvas -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Main App Shell -->
+  <div class="relative z-10 max-w-6xl mx-auto px-3 sm:px-5 py-3 sm:py-4 flex flex-col min-h-screen">
+
+    <!-- Top Navigation & Audio Header -->
+    <header class="glass-card px-3.5 sm:px-5 py-2.5 mb-3 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand & Act Progress -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-orange-600 flex items-center justify-center shadow-lg border border-amber-200/70">
+          <span class="text-xl" aria-hidden="true">✨</span>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-wide text-amber-200 leading-tight">
+            Lumi’s Starlight Orchard
+          </h1>
+          <div class="flex items-center gap-1.5 text-[11px] sm:text-xs text-indigo-200/90 font-bold">
+            <span id="header-act-label">Class 6 • Multiplication & Arrays</span>
+            <span class="text-amber-300/60">•</span>
+            <span id="header-mode-pill" class="px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">Standard</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Act Stepper Dots -->
+      <div class="hidden md:flex items-center gap-1.5 bg-indigo-950/60 px-3 py-1.5 rounded-full border border-amber-200/20" id="act-stepper">
+        <button onclick="window.jumpToAct(1)" data-act="1" class="act-dot px-2.5 py-1 rounded-full text-xs font-bold transition">1. Lasso</button>
+        <button onclick="window.jumpToAct(2)" data-act="2" class="act-dot px-2.5 py-1 rounded-full text-xs font-bold transition">2. Loom</button>
+        <button onclick="window.jumpToAct(3)" data-act="3" class="act-dot px-2.5 py-1 rounded-full text-xs font-bold transition">3. Ghosts</button>
+        <button onclick="window.jumpToAct(4)" data-act="4" class="act-dot px-2.5 py-1 rounded-full text-xs font-bold transition">4. Master</button>
+      </div>
+
+      <!-- Voice-First Audio & Tutor Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btn-music-cycle" onclick="window.cycleMusicPreset()" class="btn-glass px-2.5 sm:px-3 py-1.5 text-xs flex items-center gap-1.5" title="Cycle Future Bass Music Volume">
+          <span>🎵</span>
+          <span id="music-preset-label">Low 14%</span>
+        </button>
+        <button id="btn-voice-duck" onclick="window.toggleVoiceDuck()" class="btn-glass px-2.5 sm:px-3 py-1.5 text-xs flex items-center gap-1.5" title="Duck music -12dB while talking">
+          <span>🎙️</span>
+          <span class="hidden sm:inline">Talk</span>
+        </button>
+        <button onclick="window.toggleTutorDrawer()" class="btn-glass px-2.5 py-1.5 text-xs flex items-center gap-1" title="Tutor Console (Shift + T)">
+          <span>⚙️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+
+      <!-- Left / Center Interactive Conservatory Stage (8 cols on desktop) -->
+      <section class="lg:col-span-8 glass-card p-3.5 sm:p-5 flex flex-col justify-between relative overflow-hidden">
+
+        <!-- Stage Top Banner: Puzzle Title, Prompt & Subtle Progress -->
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-2.5 relative z-10">
+          <div class="flex-1 min-w-[200px]">
+            <div class="flex items-center gap-2 mb-0.5">
+              <span id="puzzle-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-400/20 text-amber-200 border border-amber-300/40">
+                Act 1 • Puzzle 1 / 3
+              </span>
+              <span id="strategy-spark-badge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-400/25 text-emerald-200 border border-emerald-300/40 spring-in">
+                ✨ Friendly Anchor!
+              </span>
+            </div>
+            <h2 id="puzzle-title" class="text-xl sm:text-2xl font-bold text-white leading-snug">
+              The Firefly Lasso
+            </h2>
+            <p id="puzzle-prompt" class="text-sm sm:text-[15px] text-indigo-100/90 font-semibold mt-0.5">
+              Spot equal bunches instead of counting one by one! Draw a glowing loop around a neat group.
+            </p>
+          </div>
+
+          <!-- Compact Lumi Companion Rig -->
+          <div class="flex items-center gap-2 shrink-0">
+            <div id="lumi-speech-mini" class="hidden sm:block max-w-[190px] bg-indigo-950/75 border border-amber-200/30 rounded-2xl rounded-br-sm px-3 py-2 text-xs text-amber-100 font-bold leading-snug shadow-md">
+              Ready to harvest star-berries, Arjun?
+            </div>
+            <div id="lumi-wrapper" class="w-16 h-16 sm:w-20 sm:h-20 relative cursor-pointer" onclick="window.pokeLumi()" title="Tap Lumi!">
+              <svg id="lumi-svg" viewBox="0 0 120 120" class="w-full h-full lumi-bob drop-shadow-[0_10px_14px_rgba(255,196,107,0.35)]">
+                <defs>
+                  <radialGradient id="lumiCoreGlow" cx="50%" cy="55%" r="50%">
+                    <stop offset="0%" stop-color="#fff4b8" />
+                    <stop offset="55%" stop-color="#ffb703" />
+                    <stop offset="100%" stop-color="#fb8500" />
+                  </radialGradient>
+                  <linearGradient id="lumiBodyGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fff9eb" />
+                    <stop offset="65%" stop-color="#f5e1bc" />
+                    <stop offset="100%" stop-color="#d4a359" />
+                  </linearGradient>
+                  <linearGradient id="wingGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#9ef0f0" stop-opacity="0.85" />
+                    <stop offset="100%" stop-color="#38d9a9" stop-opacity="0.35" />
+                  </linearGradient>
+                </defs>
+                <!-- Glowing Aura -->
+                <circle cx="60" cy="68" r="38" fill="#ffb703" opacity="0.16" />
+                <!-- Fluttering Wings -->
+                <ellipse cx="32" cy="50" rx="18" ry="9" fill="url(#wingGrad)" stroke="#c3fae8" stroke-width="1.5" class="lumi-wing-l" />
+                <ellipse cx="88" cy="50" rx="18" ry="9" fill="url(#wingGrad)" stroke="#c3fae8" stroke-width="1.5" class="lumi-wing-r" />
+                <!-- Springy Brass Antennae -->
+                <path d="M48 34 Q40 16 32 18" fill="none" stroke="#ffc46b" stroke-width="3" stroke-linecap="round" />
+                <circle cx="31" cy="18" r="4.5" fill="#64dfdf" stroke="#fff" stroke-width="1.2" />
+                <path d="M72 34 Q80 16 88 18" fill="none" stroke="#ffc46b" stroke-width="3" stroke-linecap="round" />
+                <circle cx="89" cy="18" r="4.5" fill="#ffd166" stroke="#fff" stroke-width="1.2" />
+                <!-- Warm Amber Firefly Lantern Belly -->
+                <ellipse cx="60" cy="84" rx="20" ry="15" fill="url(#lumiCoreGlow)" stroke="#ffe599" stroke-width="2" />
+                <!-- Clockwork Ceramic Head/Body -->
+                <rect x="33" y="32" width="54" height="46" rx="23" fill="url(#lumiBodyGrad)" stroke="#ffc46b" stroke-width="2.5" />
+                <!-- Visor Faceplate -->
+                <rect x="40" y="42" width="40" height="24" rx="12" fill="#182246" stroke="#5368a8" stroke-width="1.5" />
+                <!-- Expressive Tracking Eyes -->
+                <g id="lumi-eyes">
+                  <circle cx="51" cy="54" r="6.2" fill="#64dfdf" />
+                  <circle cx="69" cy="54" r="6.2" fill="#64dfdf" />
+                  <circle id="lumi-pupil-l" cx="52" cy="53" r="3" fill="#0d132b" />
+                  <circle id="lumi-pupil-r" cx="70" cy="53" r="3" fill="#0d132b" />
+                  <circle cx="49.5" cy="51.2" r="1.8" fill="#ffffff" />
+                  <circle cx="67.5" cy="51.2" r="1.8" fill="#ffffff" />
+                </g>
+                <!-- Smile -->
+                <path id="lumi-smile" d="M55 62 Q60 66 65 62" fill="none" stroke="#ffd166" stroke-width="2" stroke-linecap="round" />
+                <!-- Laser Safety Goggles Layer (Visible in Slice Mode) -->
+                <g id="lumi-goggles" class="hidden">
+                  <rect x="38" y="45" width="21" height="15" rx="6" fill="#38d9a9" fill-opacity="0.38" stroke="#63e6be" stroke-width="2.2" />
+                  <rect x="61" y="45" width="21" height="15" rx="6" fill="#38d9a9" fill-opacity="0.38" stroke="#63e6be" stroke-width="2.2" />
+                  <line x1="59" y1="52" x2="61" y2="52" stroke="#ffc46b" stroke-width="3" />
+                </g>
+                <!-- Brass Megaphone Layer (Visible in Verbal Gate) -->
+                <g id="lumi-megaphone" class="hidden" transform="translate(78, 56) rotate(-14)">
+                  <polygon points="0,8 22,0 22,22 0,14" fill="#ffc46b" stroke="#fff3cc" stroke-width="1.8" />
+                  <ellipse cx="22" cy="11" rx="3.5" ry="11" fill="#ff9f1c" stroke="#fff3cc" stroke-width="1.5" />
+                  <rect x="-4" y="8" width="6" height="6" rx="2" fill="#c9862b" />
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage Contextual Action Toolbar (Dynamic per Act) -->
+        <div id="stage-toolbar" class="flex flex-wrap items-center gap-2 mb-2.5 min-h-[38px] relative z-10"></div>
+
+        <!-- Interactive SVG Starlight Conservatory Canvas -->
+        <div id="stage-container" class="relative flex-1 min-h-[300px] sm:min-h-[370px] rounded-3xl bg-gradient-to-b from-[#0f1735]/90 via-[#16234e]/85 to-[#1b2e5a]/90 border-2 border-amber-200/20 shadow-inner flex items-center justify-center p-2 overflow-hidden">
+          <!-- Conservatory Glass Dome Decorative Arch -->
+          <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-25" preserveAspectRatio="none" viewBox="0 0 600 400">
+            <path d="M 30 400 Q 30 40 300 25 Q 570 40 570 400" fill="none" stroke="#ffc46b" stroke-width="2" stroke-dasharray="6 8" />
+            <line x1="300" y1="25" x2="300" y2="400" stroke="#64dfdf" stroke-width="1" opacity="0.25" />
+          </svg>
+
+          <!-- Main Interactive SVG Stage -->
+          <svg id="orchard-stage" viewBox="0 0 640 420" class="max-h-[420px] w-full relative z-10"></svg>
+
+          <!-- Overlay for Verbal Gate & Welcome Start Screen -->
+          <div id="stage-overlay" class="hidden absolute inset-0 z-20 bg-[#101838]/92 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center"></div>
+        </div>
+
+        <!-- Live Emerging Visual Equation Bar (Brilliant-Style Discovery Strip) -->
+        <div id="equation-strip" class="mt-3 px-4 py-2.5 rounded-2xl bg-indigo-950/75 border border-amber-300/25 flex flex-wrap items-center justify-between gap-2 min-h-[54px]">
+          <div id="equation-content" class="flex flex-wrap items-center gap-2 text-base sm:text-lg font-extrabold text-amber-100">
+            <span class="text-indigo-200/80 text-sm">Your visual grouping equation will appear right here ✨</span>
+          </div>
+          <div id="equation-meta" class="text-xs font-bold text-teal-200/90"></div>
+        </div>
+      </section>
+
+      <!-- Right Control Panel: Answer Pad, Discovery Tracker & Feedback (4 cols on desktop) -->
+      <aside class="lg:col-span-4 glass-card p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+
+        <!-- Live Strategy Insight Card -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs uppercase tracking-wider font-extrabold text-amber-200/90">Harvest Answer</span>
+            <span id="streak-pill" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-400/20 text-amber-200 border border-amber-300/30">
+              ⭐ Harvested: 0
+            </span>
+          </div>
+
+          <!-- Big Ceramic Answer Display -->
+          <div id="answer-display-box" class="ceramic-pill px-4 py-3 mb-3 flex items-center justify-between">
+            <span id="answer-prefix" class="text-xs sm:text-sm font-extrabold text-slate-500 uppercase tracking-wide">Total Berries</span>
+            <span id="answer-value" class="font-display text-3xl sm:text-4xl font-bold text-indigo-950 tracking-wider min-w-[60px] text-right">?</span>
+          </div>
+
+          <!-- Tactile Number Pad -->
+          <div id="keypad-grid" class="grid grid-cols-3 gap-2 mb-3">
+            <button class="keypad-btn" onclick="window.inputDigit('1')">1</button>
+            <button class="keypad-btn" onclick="window.inputDigit('2')">2</button>
+            <button class="keypad-btn" onclick="window.inputDigit('3')">3</button>
+            <button class="keypad-btn" onclick="window.inputDigit('4')">4</button>
+            <button class="keypad-btn" onclick="window.inputDigit('5')">5</button>
+            <button class="keypad-btn" onclick="window.inputDigit('6')">6</button>
+            <button class="keypad-btn" onclick="window.inputDigit('7')">7</button>
+            <button class="keypad-btn" onclick="window.inputDigit('8')">8</button>
+            <button class="keypad-btn" onclick="window.inputDigit('9')">9</button>
+            <button class="keypad-btn text-amber-200 text-base" onclick="window.clearAnswer()">C</button>
+            <button class="keypad-btn" onclick="window.inputDigit('0')">0</button>
+            <button class="keypad-btn text-rose-200 text-base" onclick="window.backspaceAnswer()">⌫</button>
+          </div>
+
+          <!-- Primary Submit / Next Button -->
+          <button id="btn-submit-answer" onclick="window.checkAnswer()" class="btn-gold w-full py-3 text-lg tracking-wide flex items-center justify-center gap-2">
+            <span>Harvest Berries</span>
+            <span>🌟</span>
+          </button>
+        </div>
+
+        <!-- Gentle Brilliant-Style Feedback & Guidance Card -->
+        <div id="feedback-card" class="rounded-2xl p-3.5 bg-indigo-950/65 border border-indigo-300/20 text-sm text-indigo-100 leading-relaxed">
+          <div class="flex items-start gap-2.5">
+            <span id="feedback-icon" class="text-xl shrink-0">💡</span>
+            <div>
+              <div id="feedback-title" class="font-extrabold text-amber-200 text-xs uppercase tracking-wider mb-0.5">Grapes of Math Clue</div>
+              <p id="feedback-text" class="text-xs sm:text-sm font-semibold text-indigo-100/95">
+                Look for matching clusters instead of counting every single star-berry!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Crate / Progress Mini-Rack (Used in Act 2 Build & Overall Progress) -->
+        <div id="side-extra-card" class="rounded-2xl p-3 bg-teal-950/35 border border-teal-300/20">
+          <div class="flex items-center justify-between text-xs font-extrabold text-teal-200 mb-1.5">
+            <span id="side-extra-title">Orchard Progress</span>
+            <span id="side-extra-count">0 / 14 Puzzles</span>
+          </div>
+          <div class="w-full h-2.5 bg-indigo-950/80 rounded-full overflow-hidden border border-white/10">
+            <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-teal-400 via-amber-300 to-amber-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
+          <div id="crate-rack-list" class="hidden mt-2 flex flex-wrap gap-1.5"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Hidden Tutor Diagnostic Console Drawer (Shift + T or ⚙️) -->
+  <div id="tutor-drawer" class="fixed inset-y-0 right-0 w-full max-w-sm z-50 translate-x-full transition-transform duration-300 ease-out bg-[#0f1633]/96 backdrop-blur-xl border-l-2 border-amber-300/35 shadow-2xl flex flex-col">
+    <div class="p-4 border-b border-white/10 flex items-center justify-between">
+      <div>
+        <h3 class="font-display text-lg font-bold text-amber-200">Tutor Console • Class 6</h3>
+        <p class="text-[11px] text-indigo-200/80 font-bold">Shortcut: Shift + T • Live Controls & Diagnostics</p>
+      </div>
+      <button onclick="window.toggleTutorDrawer()" class="btn-glass px-3 py-1 text-sm">✕</button>
+    </div>
+
+    <div class="p-4 space-y-4 overflow-y-auto tutor-scroll flex-1 text-sm">
+      <!-- Live Difficulty Dial -->
+      <div class="bg-white/5 rounded-2xl p-3 border border-white/10">
+        <div class="text-xs uppercase font-extrabold text-amber-200/90 mb-2">Difficulty Mode</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="tutor-mode-standard" onclick="window.setDifficulty('standard')" class="py-2 rounded-xl text-xs font-extrabold border transition">
+            Standard (≤10×10)
+          </button>
+          <button id="tutor-mode-stretch" onclick="window.setDifficulty('stretch')" class="py-2 rounded-xl text-xs font-extrabold border transition">
+            Stretch (>100 Splits)
+          </button>
+        </div>
+      </div>
+
+      <!-- Direct Act Jumper -->
+      <div class="bg-white/5 rounded-2xl p-3 border border-white/10">
+        <div class="text-xs uppercase font-extrabold text-amber-200/90 mb-2">Jump Directly to Act</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="window.jumpToAct(1); window.toggleTutorDrawer();" class="btn-glass py-2 text-xs">Act 1: Firefly Lasso</button>
+          <button onclick="window.jumpToAct(2); window.toggleTutorDrawer();" class="btn-glass py-2 text-xs">Act 2: Array Loom</button>
+          <button onclick="window.jumpToAct(3); window.toggleTutorDrawer();" class="btn-glass py-2 text-xs">Act 3: Ghost Orbs</button>
+          <button onclick="window.jumpToAct(4); window.toggleTutorDrawer();" class="btn-glass py-2 text-xs">Act 4: Master Harvest</button>
+          <button onclick="window.jumpToAct('verbal'); window.toggleTutorDrawer();" class="btn-glass py-2 text-xs col-span-2 text-amber-200">🎙️ Verbal Gate ("Tell Lumi")</button>
+        </div>
+      </div>
+
+      <!-- Discussion Replay & Audio Sliders -->
+      <div class="bg-white/5 rounded-2xl p-3 border border-white/10 space-y-3">
+        <div class="text-xs uppercase font-extrabold text-amber-200/90">Audio & Discussion Tools</div>
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span>Future Bass Bed (D Maj)</span>
+            <span id="tutor-music-pct" class="font-extrabold text-amber-200">14%</span>
+          </div>
+          <input id="slider-music" type="range" min="0" max="60" value="14" class="w-full accent-amber-400" oninput="window.setMusicVolumePct(this.value)" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span>Interactive SFX</span>
+            <span id="tutor-sfx-pct" class="font-extrabold text-teal-200">70%</span>
+          </div>
+          <input id="slider-sfx" type="range" min="0" max="100" value="70" class="w-full accent-teal-400" oninput="window.setSfxVolumePct(this.value)" />
+        </div>
+        <button onclick="window.replayLastStrategy(); window.toggleTutorDrawer();" class="btn-teal w-full py-2 text-xs">
+          🔁 Replay Arjun’s Last Visual Move
+        </button>
+      </div>
+
+      <!-- Silent Diagnostic Snapshot -->
+      <div class="bg-white/5 rounded-2xl p-3 border border-amber-300/20 space-y-2">
+        <div class="text-xs uppercase font-extrabold text-amber-200/90">Live Diagnostic Signals</div>
+        <div class="space-y-1.5 text-xs">
+          <div class="flex justify-between">
+            <span class="text-indigo-200">1. Avg Lasso Chunk Size:</span>
+            <span id="diag-chunk" class="font-extrabold text-white">—</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-indigo-200">2. Friendly Slice Anchors:</span>
+            <span id="diag-slice" class="font-extrabold text-white">—</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-indigo-200">3. Ghost-Orb / Mirror Uses:</span>
+            <span id="diag-ghost" class="font-extrabold text-white">0</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-indigo-200">4. Capstones Solved (1st Try):</span>
+            <span id="diag-master" class="font-extrabold text-white">0 / 3</span>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 pt-2 border-t border-white/10 text-xs cursor-pointer">
+          <input id="diag-verbal-check" type="checkbox" class="accent-emerald-400 w-4 h-4 rounded" onchange="window.updateDiagnosticsUI()" />
+          <span class="text-emerald-200 font-bold">Arjun clearly explained his visual strategy aloud</span>
+        </label>
+
+        <button onclick="window.copyDiagnosticSnapshot()" class="btn-gold w-full py-2.5 text-xs mt-2">
+          📋 Copy Class 6 Snapshot
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast Message Box (Never uses alert()) -->
+  <div id="toast-box" class="px-5 py-3 rounded-2xl bg-indigo-950/95 border-2 border-amber-300/60 text-amber-100 font-bold text-sm shadow-2xl flex items-center gap-2">
+    <span id="toast-icon">✨</span>
+    <span id="toast-msg">Copied!</span>
+  </div>
+
+  <script>
+    /* =========================================================================
+       LUMI'S STARLIGHT ORCHARD — CLASS 6: MULTIPLICATION & ARRAYS
+       Book Pairing: "The Grapes of Math" by Greg Tang
+       Architecture:
+         1. Parallax Conservatory Canvas Renderer
+         2. Hardened Tone.js Low-Volume Future Bass Audio Engine (D Major, 132 BPM)
+         3. Data-Driven Puzzle Bank (Standard & Stretch across Acts 1–4)
+         4. Interactive SVG Stage Engine (Lasso, Array Loom/Rotate/Slice, Ghost Orbs, Mirror)
+         5. Tutor Console & Silent Diagnostic Snapshot
+       ========================================================================= */
+
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+         1. BACKGROUND PARALLAX CONSERVATORY CANVAS
+         ----------------------------------------------------------------------- */
+      const bgCanvas = document.getElementById('bg-canvas');
+      const bgCtx = bgCanvas.getContext('2d');
+      let bgW = 0, bgH = 0;
+      let fireflies = [];
+      let clouds = [];
+      let fireworks = [];
+      let fireworksActive = false;
+
+      function resizeBgCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        bgW = window.innerWidth;
+        bgH = window.innerHeight;
+        bgCanvas.width = Math.floor(bgW * dpr);
+        bgCanvas.height = Math.floor(bgH * dpr);
+        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initBgParticles();
+      }
+
+      function initBgParticles() {
+        fireflies = Array.from({ length: 34 }, () => ({
+          x: Math.random() * bgW,
+          y: Math.random() * bgH,
+          r: 1.5 + Math.random() * 3.8,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: -0.12 - Math.random() * 0.28,
+          phase: Math.random() * Math.PI * 2,
+          color: Math.random() > 0.35 ? '#ffd166' : '#64dfdf'
+        }));
+
+        clouds = Array.from({ length: 6 }, (_, i) => ({
+          x: (bgW / 5) * i + Math.random() * 90,
+          y: bgH * (0.14 + (i % 3) * 0.26),
+          w: 160 + Math.random() * 140,
+          h: 44 + Math.random() * 28,
+          speed: 0.12 + (i % 3) * 0.08,
+          alpha: 0.05 + (i % 3) * 0.03
+        }));
+      }
+
+      function spawnFireworkBurst(cx, cy) {
+        const colors = ['#ffd166', '#ff6b8b', '#64dfdf', '#c77dff', '#63e6be'];
+        for (let i = 0; i < 28; i++) {
+          const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.2;
+          const speed = 1.8 + Math.random() * 4.4;
+          fireworks.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1,
+            decay: 0.014 + Math.random() * 0.014,
+            r: 2.2 + Math.random() * 3,
+            color: colors[i % colors.length]
+          });
+        }
+      }
+
+      function animateBg() {
+        bgCtx.clearRect(0, 0, bgW, bgH);
+
+        // Soft ambient conservatory moonlight halo
+        const grad = bgCtx.createRadialGradient(bgW * 0.5, bgH * 0.12, 20, bgW * 0.5, bgH * 0.28, Math.max(bgW, bgH) * 0.72);
+        grad.addColorStop(0, 'rgba(255, 196, 107, 0.11)');
+        grad.addColorStop(0.45, 'rgba(56, 217, 169, 0.05)');
+        grad.addColorStop(1, 'rgba(16, 23, 51, 0)');
+        bgCtx.fillStyle = grad;
+        bgCtx.fillRect(0, 0, bgW, bgH);
+
+        // Parallax Clouds
+        for (const c of clouds) {
+          c.x += c.speed;
+          if (c.x - c.w > bgW) c.x = -c.w;
+          bgCtx.fillStyle = `rgba(195, 225, 255, ${c.alpha})`;
+          bgCtx.beginPath();
+          bgCtx.ellipse(c.x, c.y, c.w * 0.5, c.h * 0.5, 0, 0, Math.PI * 2);
+          bgCtx.ellipse(c.x - c.w * 0.25, c.y + 8, c.w * 0.34, c.h * 0.42, 0, 0, Math.PI * 2);
+          bgCtx.ellipse(c.x + c.w * 0.26, c.y + 6, c.w * 0.32, c.h * 0.4, 0, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+
+        // Golden Starlight Bokeh Fireflies
+        for (const f of fireflies) {
+          f.x += f.vx;
+          f.y += f.vy;
+          f.phase += 0.03;
+          if (f.y < -20) { f.y = bgH + 20; f.x = Math.random() * bgW; }
+          if (f.x < -20) f.x = bgW + 20;
+          if (f.x > bgW + 20) f.x = -20;
+          const alpha = 0.22 + 0.42 * (0.5 + 0.5 * Math.sin(f.phase));
+          bgCtx.save();
+          bgCtx.globalAlpha = alpha;
+          bgCtx.fillStyle = f.color;
+          bgCtx.beginPath();
+          bgCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          bgCtx.fill();
+          bgCtx.restore();
+        }
+
+        // Celebration Fireworks
+        if (fireworksActive && Math.random() < 0.05) {
+          spawnFireworkBurst(bgW * (0.15 + Math.random() * 0.7), bgH * (0.15 + Math.random() * 0.45));
+        }
+        for (let i = fireworks.length - 1; i >= 0; i--) {
+          const p = fireworks[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.055;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            fireworks.splice(i, 1);
+            continue;
+          }
+          bgCtx.save();
+          bgCtx.globalAlpha = Math.max(0, p.life);
+          bgCtx.fillStyle = p.color;
+          bgCtx.beginPath();
+          bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          bgCtx.fill();
+          bgCtx.restore();
+        }
+
+        requestAnimationFrame(animateBg);
+      }
+
+      /* -----------------------------------------------------------------------
+         2. HARDENED LOW-VOLUME FUTURE BASS AUDIO ENGINE (Tone.js — D Major)
+         ----------------------------------------------------------------------- */
+      const AudioEngine = (() => {
+        let initialized = false;
+        let musicPct = 14; // Voice-first default 14%
+        let sfxPct = 70;
+        let voiceDucked = false;
+        let presetIndex = 0; // 0: Low 14%, 1: Off 0%, 2: Med 36%
+        const presets = [
+          { label: 'Low 14%', pct: 14 },
+          { label: 'Off', pct: 0 },
+          { label: 'Med 36%', pct: 36 }
+        ];
+
+        // Monotonic timestamp guard per synth channel to guarantee zero Tone.js scheduling errors
+        const lastTimes = {};
+        function getSafeTime(channel, offset = 0.005) {
+          const now = Tone.now() + offset;
+          const prev = lastTimes[channel] || 0;
+          const next = now <= prev ? prev + 0.015 : now;
+          lastTimes[channel] = next;
+          return next;
+        }
+
+        let musicGain, sfxGain, duckGain;
+        let bgChords, bgSub, bgKick, bgHat;
+        let sfxPluck, sfxLeftBell, sfxRightBell, sfxGhostPad, sfxKalimba, sfxMiss;
+        let dropChords, dropLead, dropKick;
+        let loopEvent;
+
+        // D Major Future Bass Progression: GMaj9 -> A6 -> F#m7 -> Bm9
+        const chordProg = [
+          { notes: ['G3', 'B3', 'D4', 'F#4', 'A4'], root: 'G1' },
+          { notes: ['A3', 'C#4', 'E4', 'F#4', 'A4'], root: 'A1' },
+          { notes: ['F#3', 'A3', 'C#4', 'E4', 'A4'], root: 'F#1' },
+          { notes: ['B2', 'D3', 'F#3', 'A3', 'C#4'], root: 'B1' }
+        ];
+        const dMajPent = ['D4', 'E4', 'F#4', 'A4', 'B4', 'D5', 'E5', 'F#5', 'A5'];
+
+        function updateGains() {
+          if (!initialized) return;
+          try {
+            const musicLin = (musicPct / 100) * 0.55;
+            const sfxLin = (sfxPct / 100) * 0.72;
+            const duckFactor = voiceDucked ? 0.25 : 1.0; // -12dB ducking
+            musicGain.gain.rampTo(musicLin, 0.15);
+            sfxGain.gain.rampTo(sfxLin, 0.08);
+            duckGain.gain.rampTo(duckFactor, 0.15);
+          } catch (e) { /* safe fallback */ }
+        }
+
+        async function init() {
+          if (initialized || typeof Tone === 'undefined') return;
+          try {
+            await Tone.start();
+            Tone.Transport.bpm.value = 132;
+
+            const masterComp = new Tone.Limiter(-3).toDestination();
+            duckGain = new Tone.Gain(1).connect(masterComp);
+            musicGain = new Tone.Gain(0.08).connect(duckGain);
+            sfxGain = new Tone.Gain(0.5).connect(masterComp);
+
+            const reverb = new Tone.Reverb({ decay: 2.4, wet: 0.28 }).connect(musicGain);
+            const sfxReverb = new Tone.Reverb({ decay: 1.6, wet: 0.22 }).connect(sfxGain);
+
+            // Background Breathing Future Bass Supersaw Chords
+            const chordFilter = new Tone.Filter({ frequency: 1150, type: 'lowpass', rolloff: -24 }).connect(reverb);
+            const lfo = new Tone.LFO('4n', 550, 2100).start();
+            lfo.connect(chordFilter.frequency);
+
+            bgChords = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'fatsawtooth', count: 3, spread: 24 },
+              envelope: { attack: 0.08, decay: 0.35, sustain: 0.55, release: 0.9 }
+            }).connect(chordFilter);
+            bgChords.volume.value = -10;
+
+            bgSub = new Tone.MonoSynth({
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.04, decay: 0.2, sustain: 0.75, release: 0.4 }
+            }).connect(musicGain);
+            bgSub.volume.value = -12;
+
+            bgKick = new Tone.MembraneSynth({
+              pitchDecay: 0.04,
+              octaves: 4,
+              envelope: { attack: 0.004, decay: 0.18, sustain: 0, release: 0.1 }
+            }).connect(musicGain);
+            bgKick.volume.value = -14;
+
+            const hatFilter = new Tone.Filter(6800, 'highpass').connect(musicGain);
+            bgHat = new Tone.NoiseSynth({
+              noise: { type: 'white' },
+              envelope: { attack: 0.002, decay: 0.045, sustain: 0 }
+            }).connect(hatFilter);
+            bgHat.volume.value = -24;
+
+            // Dedicated Interactive SFX Synths (Completely decoupled from BG groove)
+            sfxPluck = new Tone.PolySynth(Tone.FMSynth, {
+              harmonicity: 2,
+              modulationIndex: 3.5,
+              envelope: { attack: 0.008, decay: 0.22, sustain: 0.05, release: 0.35 }
+            }).connect(sfxReverb);
+            sfxPluck.volume.value = -4;
+
+            const panLeft = new Tone.Panner(-0.55).connect(sfxReverb);
+            const panRight = new Tone.Panner(0.55).connect(sfxReverb);
+            sfxLeftBell = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.01, decay: 0.28, sustain: 0.12, release: 0.4 }
+            }).connect(panLeft);
+            sfxRightBell = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.01, decay: 0.28, sustain: 0.12, release: 0.4 }
+            }).connect(panRight);
+            sfxLeftBell.volume.value = -6;
+            sfxRightBell.volume.value = -6;
+
+            sfxGhostPad = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.12, decay: 0.3, sustain: 0.4, release: 0.8 }
+            }).connect(sfxReverb);
+            sfxGhostPad.volume.value = -7;
+
+            sfxKalimba = new Tone.Synth({
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.005, decay: 0.16, sustain: 0, release: 0.12 }
+            }).connect(sfxReverb);
+            sfxKalimba.volume.value = -5;
+
+            sfxMiss = new Tone.Synth({
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.01, decay: 0.18, sustain: 0, release: 0.15 }
+            }).connect(new Tone.Filter(600, 'lowpass').connect(sfxGain));
+            sfxMiss.volume.value = -7;
+
+            // Dedicated Victory Drop Synths
+            dropChords = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'fatsawtooth', count: 3, spread: 28 },
+              envelope: { attack: 0.04, decay: 0.25, sustain: 0.5, release: 0.7 }
+            }).connect(new Tone.Filter(2400, 'lowpass').connect(sfxReverb));
+            dropChords.volume.value = -8;
+
+            dropLead = new Tone.MonoSynth({
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.015, decay: 0.2, sustain: 0.3, release: 0.4 }
+            }).connect(sfxReverb);
+            dropLead.volume.value = -6;
+
+            dropKick = new Tone.MembraneSynth({
+              pitchDecay: 0.05,
+              octaves: 5,
+              envelope: { attack: 0.004, decay: 0.22, sustain: 0, release: 0.1 }
+            }).connect(sfxGain);
+            dropKick.volume.value = -9;
+
+            // Gentle Half-Time Future Bass Loop
+            let step = 0;
+            loopEvent = new Tone.Loop((time) => {
+              if (musicPct <= 0) return;
+              const bar = Math.floor(step / 8) % 4;
+              const beat = step % 8;
+              const chord = chordProg[bar];
+
+              try {
+                if (beat === 0) {
+                  bgChords.triggerAttackRelease(chord.notes, '2n.', time, 0.55);
+                  bgSub.triggerAttackRelease(chord.root, '2n.', time, 0.7);
+                  bgKick.triggerAttackRelease('D1', '8n', time, 0.65);
+                } else if (beat === 3) {
+                  bgChords.triggerAttackRelease(chord.notes, '4n', time, 0.38);
+                } else if (beat === 5) {
+                  bgKick.triggerAttackRelease('D1', '8n', time, 0.45);
+                }
+                if (beat % 2 === 1) {
+                  bgHat.triggerAttackRelease('32n', time, 0.28);
+                }
+              } catch (err) { /* swallow transient clock jitter */ }
+              step++;
+            }, '8n').start(0);
+
+            Tone.Transport.start();
+            initialized = true;
+            updateGains();
+          } catch (e) {
+            /* Graceful silent mode if WebAudio blocked */
+          }
+        }
+
+        function playPluck(stepIdx = 0, vel = 0.65) {
+          if (!initialized || sfxPct <= 0) return;
+          try {
+            const note = dMajPent[Math.abs(stepIdx) % dMajPent.length];
+            sfxPluck.triggerAttackRelease(note, '8n', getSafeTime('pluck'), vel);
+          } catch (e) {}
+        }
+
+        function playLassoChime(groupSize) {
+          if (!initialized || sfxPct <= 0) return;
+          try {
+            const base = getSafeTime('lasso');
+            const notes = groupSize >= 5 ? ['D4', 'F#4', 'A4', 'D5'] : ['D4', 'A4'];
+            notes.forEach((n, idx) => {
+              sfxPluck.triggerAttackRelease(n, '8n', base + idx * 0.055, 0.62);
+            });
+            lastTimes['lasso'] = base + notes.length * 0.06;
+          } catch (e) {}
+        }
+
+        function playStereoSlice() {
+          if (!initialized || sfxPct <= 0) return;
+          try {
+            const t = getSafeTime('slice');
+            sfxLeftBell.triggerAttackRelease(['D4', 'F#4', 'A4'], '4n', t, 0.65);
+            sfxRightBell.triggerAttackRelease(['A4', 'B4', 'D5'], '4n', t + 0.09, 0.65);
+            lastTimes['slice'] = t + 0.14;
+          } catch (e) {}
+        }
+
+        function playGhostDrop(count = 1) {
+          if (!initialized || sfxPct <= 0) return;
+          try {
+            const note = dMajPent[(count + 2) % dMajPent.length];
+            sfxGhostPad.triggerAttackRelease(note, '8n', getSafeTime('ghost'), 0.52);
+          } catch (e) {}
+        }
+
+        function playGhostLock() {
+          if (!initialized || sfxPct <= 0) return;
+          try {
+            sfxGhostPad.triggerAttackRelease(['D4', 'F#4', 'A4', 'C#5', 'E5'], '2n', getSafeTime('ghostLock'), 0.62);
+          } catch (e) {}
+        }
+
+        function playGhostPop(holeCount) {
+          if (!initialized || sfxPct <= 0) return;
+          try {
+            const pops = Math.min(Math.max(holeCount, 2), 6);
+            const t = getSafeTime('kalimba');
+            for (let i = 0; i < pops; i++) {
+              const note = dMajPent[Math.max(0, 7 - i)];
+              sfxKalimba.triggerAttackRelease(note, '16n', t + i * 0.065, 0.65);
+            }
+            lastTimes['kalimba'] = t + pops * 0.07;
+          } catch (e) {}
+        }
+
+        function playSoftMiss() {
+          if (!initialized || sfxPct <= 0) return;
+          try {
+            const t = getSafeTime('miss');
+            sfxMiss.triggerAttackRelease('E4', '16n', t, 0.5);
+            sfxMiss.triggerAttackRelease('D4', '8n', t + 0.11, 0.42);
+            lastTimes['miss'] = t + 0.16;
+          } catch (e) {}
+        }
+
+        function playSuccessChime() {
+          if (!initialized || sfxPct <= 0) return;
+          try {
+            const t = getSafeTime('success');
+            const arp = ['D4', 'F#4', 'A4', 'D5', 'F#5'];
+            arp.forEach((n, i) => {
+              sfxPluck.triggerAttackRelease(n, '8n', t + i * 0.06, 0.68);
+            });
+            lastTimes['success'] = t + 0.36;
+          } catch (e) {}
+        }
+
+        function playVictoryDrop() {
+          if (!initialized || sfxPct <= 0) return;
+          try {
+            const t = getSafeTime('drop', 0.02);
+            const dropProgression = [
+              { c: ['G3', 'B3', 'D4', 'F#4', 'A4'], l: 'D5' },
+              { c: ['A3', 'C#4', 'E4', 'A4'], l: 'E5' },
+              { c: ['F#3', 'A3', 'C#4', 'E4'], l: 'F#5' },
+              { c: ['D3', 'F#3', 'A3', 'D4', 'F#4'], l: 'A5' }
+            ];
+            dropProgression.forEach((step, idx) => {
+              const st = t + idx * 0.45;
+              dropChords.triggerAttackRelease(step.c, '4n.', st, 0.65);
+              dropLead.triggerAttackRelease(step.l, '8n.', st + 0.06, 0.7);
+              dropKick.triggerAttackRelease('D1', '8n', st, 0.72);
+            });
+            lastTimes['drop'] = t + 2.0;
+          } catch (e) {}
+        }
+
+        function cyclePreset() {
+          init();
+          presetIndex = (presetIndex + 1) % presets.length;
+          musicPct = presets[presetIndex].pct;
+          updateGains();
+          return presets[presetIndex];
+        }
+
+        function setMusicPct(val) {
+          init();
+          musicPct = Math.max(0, Math.min(60, Number(val) || 0));
+          updateGains();
+          return musicPct;
+        }
+
+        function setSfxPct(val) {
+          init();
+          sfxPct = Math.max(0, Math.min(100, Number(val) || 0));
+          updateGains();
+          return sfxPct;
+        }
+
+        function toggleDuck() {
+          init();
+          voiceDucked = !voiceDucked;
+          updateGains();
+          return voiceDucked;
+        }
+
+        return {
+          init,
+          cyclePreset,
+          setMusicPct,
+          setSfxPct,
+          toggleDuck,
+          playPluck,
+          playLassoChime,
+          playStereoSlice,
+          playGhostDrop,
+          playGhostLock,
+          playGhostPop,
+          playSoftMiss,
+          playSuccessChime,
+          playVictoryDrop,
+          getState: () => ({ musicPct, sfxPct, voiceDucked })
+        };
+      })();
+
+      /* -----------------------------------------------------------------------
+         3. DATA-DRIVEN PUZZLE BANK (Standard & Stretch)
+         ----------------------------------------------------------------------- */
+      function buildClusterCoords(centers, offsets) {
+        const berries = [];
+        let id = 0;
+        centers.forEach((c, ci) => {
+          offsets.forEach((o) => {
+            berries.push({ id: id++, x: c.x + o.dx, y: c.y + o.dy, cluster: ci });
+          });
+        });
+        return berries;
+      }
+
+      const PETAL_6 = [
+        { dx: 0, dy: -28 }, { dx: 25, dy: -14 }, { dx: 25, dy: 14 },
+        { dx: 0, dy: 28 }, { dx: -25, dy: 14 }, { dx: -25, dy: -14 }
+      ];
+      const DICE_5 = [
+        { dx: -18, dy: -18 }, { dx: 18, dy: -18 },
+        { dx: 0, dy: 0 },
+        { dx: -18, dy: 18 }, { dx: 18, dy: 18 }
+      ];
+      const GRID_3X3 = [];
+      for (let r = -1; r <= 1; r++) {
+        for (let c = -1; c <= 1; c++) {
+          GRID_3X3.push({ dx: c * 26, dy: r * 26 });
+        }
+      }
+
+      function makeMask(rows, cols, holeFn) {
+        const mask = [];
+        for (let r = 0; r < rows; r++) {
+          const row = [];
+          for (let c = 0; c < cols; c++) {
+            row.push(holeFn(r, c) ? 0 : 1);
+          }
+          mask.push(row);
+        }
+        return mask;
+      }
+
+      function getPuzzleBank(mode) {
+        const isStretch = mode === 'stretch';
+
+        // ACT 1: Firefly Lasso (3 Visual Grouping Puzzles)
+        const act1 = [
+          {
+            id: 'a1p1',
+            act: 1,
+            type: 'lasso',
+            title: 'Star-Petal Clusters',
+            prompt: 'Don’t count one by one! Draw a glowing loop around each matching flower bunch.',
+            clue: isStretch
+              ? 'Spot 6 matching petals of 6 berries each!'
+              : 'Spot 4 matching petals of 6 berries each!',
+            answer: isStretch ? 36 : 24,
+            flashMode: false,
+            berries: isStretch
+              ? buildClusterCoords(
+                  [{ x: 145, y: 120 }, { x: 320, y: 120 }, { x: 495, y: 120 }, { x: 145, y: 290 }, { x: 320, y: 290 }, { x: 495, y: 290 }],
+                  PETAL_6
+                )
+              : buildClusterCoords(
+                  [{ x: 190, y: 125 }, { x: 450, y: 125 }, { x: 190, y: 290 }, { x: 450, y: 290 }],
+                  PETAL_6
+                )
+          },
+          {
+            id: 'a1p2',
+            act: 1,
+            type: 'lasso',
+            title: 'Lantern Ring of Fives',
+            prompt: 'Pair up the neat 5-clusters to make friendly 10s, then add the center sparks!',
+            clue: isStretch
+              ? 'Eight groups of 5 make 40 — plus 8 glowing berries inside the ring!'
+              : 'Six groups of 5 make 30 — plus 2 glowing berries right in the middle!',
+            answer: isStretch ? 48 : 32,
+            flashMode: false,
+            berries: (() => {
+              if (!isStretch) {
+                const outer = buildClusterCoords(
+                  [
+                    { x: 155, y: 105 }, { x: 320, y: 80 }, { x: 485, y: 105 },
+                    { x: 155, y: 315 }, { x: 320, y: 340 }, { x: 485, y: 315 }
+                  ],
+                  DICE_5
+                );
+                let id = outer.length;
+                outer.push({ id: id++, x: 296, y: 210, cluster: 6 });
+                outer.push({ id: id++, x: 344, y: 210, cluster: 6 });
+                return outer;
+              } else {
+                const outer = buildClusterCoords(
+                  [
+                    { x: 115, y: 95 }, { x: 250, y: 72 }, { x: 390, y: 72 }, { x: 525, y: 95 },
+                    { x: 115, y: 325 }, { x: 250, y: 348 }, { x: 390, y: 348 }, { x: 525, y: 325 }
+                  ],
+                  DICE_5
+                );
+                let id = outer.length;
+                const innerPts = [
+                  { x: 245, y: 190 }, { x: 295, y: 190 }, { x: 345, y: 190 }, { x: 395, y: 190 },
+                  { x: 245, y: 230 }, { x: 295, y: 230 }, { x: 345, y: 230 }, { x: 395, y: 230 }
+                ];
+                innerPts.forEach((p) => outer.push({ id: id++, x: p.x, y: p.y, cluster: 8 }));
+                return outer;
+              }
+            })()
+          },
+          {
+            id: 'a1p3',
+            act: 1,
+            type: 'lasso',
+            title: 'Twilight Flash Sight-Check',
+            prompt: 'Quick eyes! The star-berries dim after 5 seconds — grab the square groups right away!',
+            clue: isStretch
+              ? 'Five neat 3 × 3 squares of 9 berries each!'
+              : 'Three neat 3 × 3 squares of 9 berries each!',
+            answer: isStretch ? 45 : 27,
+            flashMode: true,
+            berries: isStretch
+              ? buildClusterCoords(
+                  [{ x: 160, y: 115 }, { x: 320, y: 115 }, { x: 480, y: 115 }, { x: 240, y: 295 }, { x: 400, y: 295 }],
+                  GRID_3X3
+                )
+              : buildClusterCoords(
+                  [{ x: 140, y: 210 }, { x: 320, y: 210 }, { x: 500, y: 210 }],
+                  GRID_3X3
+                )
+          }
+        ];
+
+        // ACT 2: The Array Loom (1 Shape-Shifter Build/Rotate + 3 Laser Slice Puzzles)
+        const act2 = [
+          {
+            id: 'a2p1',
+            act: 2,
+            type: 'build',
+            title: 'Shape-Shifting Crates',
+            prompt: isStretch
+              ? 'Stretch the brass crate to pack 36 berries in 2 DIFFERENT rectangle shapes! Try Spin 90° too.'
+              : 'Stretch the brass crate to pack 24 berries in 2 DIFFERENT rectangle shapes! Try Spin 90° too.',
+            clue: isStretch
+              ? 'Can you find two different factor pairs for 36 (like 4 × 9, 6 × 6, or 3 × 12)?'
+              : 'Can you find two different factor pairs for 24 (like 4 × 6, 3 × 8, or 2 × 12)?',
+            targetTotal: isStretch ? 36 : 24,
+            neededCrates: 2,
+            maxRows: 12,
+            maxCols: 12
+          },
+          {
+            id: 'a2p2',
+            act: 2,
+            type: 'slice',
+            title: 'Laser Slice: Friendly Split',
+            prompt: isStretch
+              ? 'Slice this big 6 × 12 trellis into two friendly pieces (hint: try slicing at 10 or 6!).'
+              : 'Slice this 6 × 7 trellis into two friendly pieces (hint: try slicing off a 5-chunk!).',
+            clue: isStretch
+              ? 'Split 12 into 10 + 2: (6 × 10) + (6 × 2) = 60 + 12!'
+              : 'Split 7 into 5 + 2: (6 × 5) + (6 × 2) = 30 + 12!',
+            rows: 6,
+            cols: isStretch ? 12 : 7,
+            answer: isStretch ? 72 : 42,
+            friendlyCols: isStretch ? [10, 2, 6, 5] : [5, 2],
+            friendlyRows: [3, 5, 1]
+          },
+          {
+            id: 'a2p3',
+            act: 2,
+            type: 'slice',
+            title: 'Laser Slice: Double or Ten',
+            prompt: isStretch
+              ? 'Use Lumi’s Laser Beam to split 5 × 14 into easy mental chunks, then enter the total.'
+              : 'Use Lumi’s Laser Beam to split 6 × 8 into easy mental chunks (like halves or 5 + 3!).',
+            clue: isStretch
+              ? 'Split 14 into 10 + 4: (5 × 10) + (5 × 4) = 50 + 20!'
+              : 'Split 8 into 4 + 4 (doubles!) or 5 + 3!',
+            rows: isStretch ? 5 : 6,
+            cols: isStretch ? 14 : 8,
+            answer: isStretch ? 70 : 48,
+            friendlyCols: isStretch ? [10, 4, 7] : [4, 5, 3],
+            friendlyRows: isStretch ? [2, 3] : [3, 5]
+          },
+          {
+            id: 'a2p4',
+            act: 2,
+            type: 'slice',
+            title: 'Laser Slice: Master Split',
+            prompt: isStretch
+              ? 'A tall 7 × 13 orchard wall! Slice cleanly into a friendly 10-chunk plus the rest.'
+              : 'A rich 7 × 9 orchard wall! Slice cleanly into a friendly 5-chunk plus the rest.',
+            clue: isStretch
+              ? 'Split 13 into 10 + 3: (7 × 10) + (7 × 3) = 70 + 21!'
+              : 'Split 9 into 5 + 4: (7 × 5) + (7 × 4) = 35 + 28!',
+            rows: 7,
+            cols: isStretch ? 13 : 9,
+            answer: isStretch ? 91 : 63,
+            friendlyCols: isStretch ? [10, 3, 5] : [5, 4],
+            friendlyRows: [5, 2]
+          }
+        ];
+
+        // ACT 3: The Ghost-Orb Trick & Mirror Fold (4 Puzzles)
+        const act3 = [
+          {
+            id: 'a3p1',
+            act: 3,
+            type: 'ghost',
+            title: 'The Missing Corner Trick',
+            prompt: 'Tap the empty sockets to drop Ghost Orbs and complete the rectangle — then Pop Ghosts to subtract!',
+            clue: isStretch
+              ? 'Full 7 × 8 grid = 56. Pop the 6 corner ghosts: 56 − 6!'
+              : 'Full 5 × 6 grid = 30. Pop the 4 corner ghosts: 30 − 4!',
+            rows: isStretch ? 7 : 5,
+            cols: isStretch ? 8 : 6,
+            mask: isStretch
+              ? makeMask(7, 8, (r, c) => r < 2 && c >= 5) // 6 holes
+              : makeMask(5, 6, (r, c) => r < 2 && c >= 4), // 4 holes
+            holeCount: isStretch ? 6 : 4,
+            answer: isStretch ? 50 : 26
+          },
+          {
+            id: 'a3p2',
+            act: 3,
+            type: 'ghost',
+            title: 'The Hollow Star Fountain',
+            prompt: 'Fill the empty fountain in the middle with Ghost Orbs to see the full square, then pop them!',
+            clue: isStretch
+              ? 'Full 7 × 7 square = 49. Pop the 3 × 3 center fountain (9): 49 − 9!'
+              : 'Full 6 × 6 square = 36. Pop the 2 × 2 center fountain (4): 36 − 4!',
+            rows: isStretch ? 7 : 6,
+            cols: isStretch ? 7 : 6,
+            mask: isStretch
+              ? makeMask(7, 7, (r, c) => r >= 2 && r <= 4 && c >= 2 && c <= 4) // 9 holes
+              : makeMask(6, 6, (r, c) => r >= 2 && r <= 3 && c >= 2 && c <= 3), // 4 holes
+            holeCount: isStretch ? 9 : 4,
+            answer: isStretch ? 40 : 32
+          },
+          {
+            id: 'a3p3',
+            act: 3,
+            type: 'mirror',
+            title: 'Mirror Butterfly Wings',
+            prompt: 'This orchard is perfectly symmetric! Turn on the Mirror Line, solve just the left wing, then double it!',
+            clue: isStretch
+              ? 'Left wing staircase: 1 + 2 + 3 + 4 + 5 + 6 = 21. Mirror double: 21 × 2!'
+              : 'Left wing staircase: 1 + 2 + 3 + 4 + 5 = 15. Mirror double: 15 × 2!',
+            rows: isStretch ? 6 : 5,
+            cols: isStretch ? 12 : 10,
+            leftTotal: isStretch ? 21 : 15,
+            answer: isStretch ? 42 : 30,
+            mask: (() => {
+              const rows = isStretch ? 6 : 5;
+              const half = rows;
+              const cols = half * 2;
+              return makeMask(rows, cols, (r, c) => {
+                // Left side has (r + 1) berries hugging the mirror line; right side mirrors it
+                const distFromCenter = c < half ? (half - 1 - c) : (c - half);
+                return distFromCenter > r;
+              });
+            })()
+          },
+          {
+            id: 'a3p4',
+            act: 3,
+            type: 'ghost',
+            title: 'Almost-Ten Rows',
+            prompt: 'Rows of 9 are almost rows of 10! Drop 1 Ghost Orb at the end of each row to snap to 10s, then pop!',
+            clue: isStretch
+              ? '7 rows of 10 = 70. Pop the 7 ghosts at the end: 70 − 7!'
+              : '4 rows of 10 = 40. Pop the 4 ghosts at the end: 40 − 4!',
+            rows: isStretch ? 7 : 4,
+            cols: 10,
+            mask: makeMask(isStretch ? 7 : 4, 10, (r, c) => c === 9),
+            holeCount: isStretch ? 7 : 4,
+            answer: isStretch ? 63 : 36
+          }
+        ];
+
+        // ACT 4: Master Harvest (3 Zero-Hint Capstones — Free Toolkit Choice)
+        const act4 = [
+          {
+            id: 'a4p1',
+            act: 4,
+            type: 'master',
+            title: 'Capstone 1: The Starlight Wall',
+            prompt: isStretch
+              ? 'Zero hints! Choose any visual trick (or solve mentally) for this 9 × 12 grand wall!'
+              : 'Zero hints! Choose any visual trick (or solve mentally) for this 6 × 12 starlight wall!',
+            clue: 'Zero-hint capstone! Try slicing 12 into 10 + 2, or solve in your head.',
+            rows: isStretch ? 9 : 6,
+            cols: 12,
+            mask: makeMask(isStretch ? 9 : 6, 12, () => false),
+            holeCount: 0,
+            answer: isStretch ? 108 : 72
+          },
+          {
+            id: 'a4p2',
+            act: 4,
+            type: 'master',
+            title: 'Capstone 2: Four-Corner Courtyard',
+            prompt: 'Zero hints! Pick your favorite visual tool (Ghost Orbs, Laser Slice, or Mental) to count the berries.',
+            clue: 'Zero-hint capstone! Notice the full square and the 4 empty corners.',
+            rows: isStretch ? 9 : 7,
+            cols: isStretch ? 9 : 7,
+            mask: makeMask(isStretch ? 9 : 7, isStretch ? 9 : 7, (r, c) => {
+              const last = (isStretch ? 9 : 7) - 1;
+              return (r === 0 || r === last) && (c === 0 || c === last);
+            }),
+            holeCount: 4,
+            answer: isStretch ? 77 : 45
+          },
+          {
+            id: 'a4p3',
+            act: 4,
+            type: 'master',
+            title: 'Capstone 3: The Crystal Octagon',
+            prompt: 'Final Harvest! This symmetric crystal can be solved 3 different ways — pick your favorite trick!',
+            clue: 'Zero-hint capstone! Works with Ghost Orbs, Laser Slice, or Mirror Fold.',
+            rows: isStretch ? 7 : 6,
+            cols: isStretch ? 10 : 8,
+            mask: isStretch
+              ? makeMask(7, 10, (r, c) => (r < 2 || r > 4) && (c < 2 || c > 7)) // 70 - 16 = 54
+              : makeMask(6, 8, (r, c) => (r === 0 || r === 5) && (c < 2 || c > 5)), // 48 - 8 = 40
+            holeCount: isStretch ? 16 : 8,
+            answer: isStretch ? 54 : 40
+          }
+        ];
+
+        return { 1: act1, 2: act2, 3: act3, 4: act4 };
+      }
+
+      /* -----------------------------------------------------------------------
+         4. APPLICATION STATE & DIAGNOSTICS
+         ----------------------------------------------------------------------- */
+      const state = {
+        started: false,
+        mode: 'standard', // 'standard' | 'stretch'
+        act: 1,           // 1 | 2 | 3 | 4 | 'verbal' | 'victory'
+        puzzleIdx: 0,
+        answerStr: '',
+        harvestedCount: 0,
+        solvedIds: new Set(),
+        puzzleAttempts: {},
+
+        // Act 1 Lasso runtime
+        lassoGroups: [], // [{ berryIds: [], colorIdx, cx, cy }]
+        isDrawingLasso: false,
+        lassoPathPts: [],
+        flashDimmed: false,
+        flashTimer: null,
+
+        // Act 2 Build & Slice runtime
+        buildRows: 3,
+        buildCols: 4,
+        buildRotated: false,
+        savedCrates: [], // [{ r, c, key }]
+        sliceAxis: 'col', // 'col' | 'row'
+        sliceAt: null,    // integer index where cut occurred
+
+        // Act 3 Ghost & Mirror runtime
+        ghostFilled: new Set(), // "r,c"
+        ghostPopped: false,
+        mirrorActive: false,
+
+        // Act 4 Master Free Toolkit
+        masterTool: 'none', // 'none' | 'slice' | 'ghost' | 'mirror'
+
+        // Last strategy for Tutor Replay
+        lastStrategySnapshot: null,
+
+        // Silent Diagnostic Telemetry
+        diagnostics: {
+          chunkSizes: [],
+          sliceAttempts: 0,
+          friendlySlices: 0,
+          ghostOrMirrorUses: 0,
+          masterFirstTry: 0,
+          masterCompleted: 0,
+          stretchAttempted: false
+        }
+      };
+
+      const GROUP_COLORS = [
+        { fill: 'rgba(255, 183, 3, 0.24)', stroke: '#ffd166', text: '#ffe599' },
+        { fill: 'rgba(100, 223, 223, 0.24)', stroke: '#64dfdf', text: '#b8f7f7' },
+        { fill: 'rgba(255, 107, 139, 0.24)', stroke: '#ff6b8b', text: '#ffc2d1' },
+        { fill: 'rgba(199, 125, 255, 0.24)', stroke: '#c77dff', text: '#ebd2ff' },
+        { fill: 'rgba(56, 217, 169, 0.24)', stroke: '#38d9a9', text: '#b2f2bb' },
+        { fill: 'rgba(116, 192, 252, 0.24)', stroke: '#74c0fc', text: '#d0ebff' }
+      ];
+
+      /* -----------------------------------------------------------------------
+         5. DOM HELPERS & LUMI COMPANION ACTING
+         ----------------------------------------------------------------------- */
+      const stageSvg = document.getElementById('orchard-stage');
+      const stageToolbar = document.getElementById('stage-toolbar');
+      const stageOverlay = document.getElementById('stage-overlay');
+      const equationContent = document.getElementById('equation-content');
+      const equationMeta = document.getElementById('equation-meta');
+      const answerValEl = document.getElementById('answer-value');
+      const answerPrefixEl = document.getElementById('answer-prefix');
+      const feedbackTitleEl = document.getElementById('feedback-title');
+      const feedbackTextEl = document.getElementById('feedback-text');
+      const feedbackIconEl = document.getElementById('feedback-icon');
+      const lumiSpeechEl = document.getElementById('lumi-speech-mini');
+      const lumiSvg = document.getElementById('lumi-svg');
+      const lumiGoggles = document.getElementById('lumi-goggles');
+      const lumiMegaphone = document.getElementById('lumi-megaphone');
+      const sparkBadge = document.getElementById('strategy-spark-badge');
+
+      let toastTimer = null;
+      function showToast(msg, icon = '✨') {
+        const box = document.getElementById('toast-box');
+        document.getElementById('toast-msg').textContent = msg;
+        document.getElementById('toast-icon').textContent = icon;
+        box.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => box.classList.remove('show'), 2600);
+      }
+
+      function setLumiMood(mood, speech) {
+        if (speech) lumiSpeechEl.textContent = speech;
+        lumiSvg.classList.remove('lumi-celebrate', 'lumi-curious');
+        void lumiSvg.offsetWidth;
+        if (mood === 'celebrate') {
+          lumiSvg.classList.add('lumi-celebrate');
+        } else if (mood === 'curious') {
+          lumiSvg.classList.add('lumi-curious');
+        }
+        lumiGoggles.classList.toggle('hidden', mood !== 'slice');
+        lumiMegaphone.classList.toggle('hidden', mood !== 'megaphone');
+      }
+
+      function setFeedback(icon, title, text) {
+        feedbackIconEl.textContent = icon;
+        feedbackTitleEl.textContent = title;
+        feedbackTextEl.textContent = text;
+      }
+
+      function flashSparkBadge(text) {
+        sparkBadge.textContent = text;
+        sparkBadge.classList.remove('hidden');
+        sparkBadge.classList.remove('spring-in');
+        void sparkBadge.offsetWidth;
+        sparkBadge.classList.add('spring-in');
+      }
+
+      function hideSparkBadge() {
+        sparkBadge.classList.add('hidden');
+      }
+
+      // Pointer Eye-Tracking for Lumi
+      window.addEventListener('pointermove', (e) => {
+        const rect = lumiSvg.getBoundingClientRect();
+        if (!rect.width) return;
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = Math.max(-2.4, Math.min(2.4, (e.clientX - cx) / 90));
+        const dy = Math.max(-2.0, Math.min(2.0, (e.clientY - cy) / 90));
+        const pl = document.getElementById('lumi-pupil-l');
+        const pr = document.getElementById('lumi-pupil-r');
+        if (pl && pr) {
+          pl.setAttribute('cx', (51 + dx).toFixed(1));
+          pl.setAttribute('cy', (54 + dy).toFixed(1));
+          pr.setAttribute('cx', (69 + dx).toFixed(1));
+          pr.setAttribute('cy', (54 + dy).toFixed(1));
+        }
+      });
+
+      /* -----------------------------------------------------------------------
+         6. PUZZLE NAVIGATION & LIFECYCLE
+         ----------------------------------------------------------------------- */
+      function clearPuzzleTimers() {
+        if (state.flashTimer) {
+          clearTimeout(state.flashTimer);
+          state.flashTimer = null;
+        }
+      }
+
+      function getCurrentPuzzle() {
+        const bank = getPuzzleBank(state.mode);
+        if (!bank[state.act]) return null;
+        return bank[state.act][state.puzzleIdx] || null;
+      }
+
+      function updateHeaderUI() {
+        const actNames = {
+          1: 'Act 1 • The Firefly Lasso',
+          2: 'Act 2 • The Array Loom',
+          3: 'Act 3 • The Ghost-Orb Trick',
+          4: 'Act 4 • Master Harvest',
+          verbal: 'Verbal Gate • Tell Lumi Your Trick',
+          victory: 'Orchard Complete!'
+        };
+        document.getElementById('header-act-label').textContent = actNames[state.act] || 'Class 6';
+        const modePill = document.getElementById('header-mode-pill');
+        modePill.textContent = state.mode === 'stretch' ? 'Stretch (>100)' : 'Standard';
+        modePill.className = state.mode === 'stretch'
+          ? 'px-2 py-0.5 rounded-full bg-fuchsia-400/25 text-fuchsia-200 border border-fuchsia-300/40'
+          : 'px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30';
+
+        // Stepper highlights
+        document.querySelectorAll('.act-dot').forEach((btn) => {
+          const a = Number(btn.dataset.act);
+          const isCurrent = state.act === a;
+          btn.className = isCurrent
+            ? 'act-dot px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-400 text-indigo-950 shadow'
+            : 'act-dot px-2.5 py-1 rounded-full text-xs font-bold text-indigo-200 hover:bg-white/10 transition';
+        });
+
+        // Overall progress bar (14 total puzzles across Acts 1-4)
+        const totalPuzzles = 14;
+        const done = state.solvedIds.size;
+        document.getElementById('streak-pill').textContent = `⭐ Harvested: ${done}`;
+        document.getElementById('side-extra-count').textContent = `${done} / ${totalPuzzles} Puzzles`;
+        document.getElementById('progress-bar-fill').style.width = `${Math.min(100, Math.round((done / totalPuzzles) * 100))}%`;
+
+        // Tutor mode buttons
+        const stdBtn = document.getElementById('tutor-mode-standard');
+        const strBtn = document.getElementById('tutor-mode-stretch');
+        if (stdBtn && strBtn) {
+          stdBtn.className = state.mode === 'standard'
+            ? 'py-2 rounded-xl text-xs font-extrabold border bg-emerald-400/25 border-emerald-300 text-emerald-100'
+            : 'py-2 rounded-xl text-xs font-bold border border-white/15 bg-white/5 text-indigo-200';
+          strBtn.className = state.mode === 'stretch'
+            ? 'py-2 rounded-xl text-xs font-extrabold border bg-fuchsia-400/25 border-fuchsia-300 text-fuchsia-100'
+            : 'py-2 rounded-xl text-xs font-bold border border-white/15 bg-white/5 text-indigo-200';
+        }
+      }
+
+      function resetPuzzleRuntime() {
+        clearPuzzleTimers();
+        state.answerStr = '';
+        state.lassoGroups = [];
+        state.isDrawingLasso = false;
+        state.lassoPathPts = [];
+        state.flashDimmed = false;
+        state.buildRows = 3;
+        state.buildCols = 4;
+        state.buildRotated = false;
+        state.savedCrates = [];
+        state.sliceAxis = 'col';
+        state.sliceAt = null;
+        state.ghostFilled = new Set();
+        state.ghostPopped = false;
+        state.mirrorActive = false;
+        state.masterTool = 'none';
+        hideSparkBadge();
+        updateAnswerDisplay();
+      }
+
+      function loadCurrentPuzzle() {
+        resetPuzzleRuntime();
+        fireworksActive = false;
+        stageOverlay.classList.add('hidden');
+        updateHeaderUI();
+
+        if (state.act === 'verbal') {
+          renderVerbalGate();
+          return;
+        }
+        if (state.act === 'victory') {
+          renderVictoryScreen();
+          return;
+        }
+
+        const bank = getPuzzleBank(state.mode);
+        const list = bank[state.act];
+        const puzzle = list[state.puzzleIdx];
+        if (!puzzle) return;
+
+        document.getElementById('puzzle-badge').textContent = `Act ${state.act} • Puzzle ${state.puzzleIdx + 1} / ${list.length}`;
+        document.getElementById('puzzle-title').textContent = puzzle.title;
+        document.getElementById('puzzle-prompt').textContent = puzzle.prompt;
+
+        // Toggle keypad vs build crate mode
+        const keypadGrid = document.getElementById('keypad-grid');
+        const submitBtn = document.getElementById('btn-submit-answer');
+        const crateRack = document.getElementById('crate-rack-list');
+
+        if (puzzle.type === 'build') {
+          keypadGrid.classList.add('opacity-40', 'pointer-events-none');
+          answerPrefixEl.textContent = 'Crate Area';
+          submitBtn.innerHTML = '<span>Pack This Crate</span> <span>📦</span>';
+          crateRack.classList.remove('hidden');
+          document.getElementById('side-extra-title').textContent = `Crates Packed (Goal: ${puzzle.neededCrates})`;
+        } else {
+          keypadGrid.classList.remove('opacity-40', 'pointer-events-none');
+          answerPrefixEl.textContent = 'Total Berries';
+          submitBtn.innerHTML = '<span>Harvest Berries</span> <span>🌟</span>';
+          crateRack.classList.add('hidden');
+          document.getElementById('side-extra-title').textContent = 'Orchard Progress';
+        }
+
+        // Act-specific Lumi acting & setup
+        if (puzzle.type === 'lasso') {
+          setLumiMood('idle', 'Draw a loop around matching bunches!');
+          setFeedback('🪢', 'Firefly Lasso Tip', puzzle.clue);
+          if (puzzle.flashMode) {
+            state.flashTimer = setTimeout(() => {
+              state.flashDimmed = true;
+              renderStage();
+              setLumiMood('idle', 'Soft twilight mode! Remember the neat squares?');
+            }, 5000);
+          }
+        } else if (puzzle.type === 'build') {
+          setLumiMood('idle', `Stretch the brass trellis to pack ${puzzle.targetTotal}!`);
+          setFeedback('📐', 'Shape-Shifter Tip', puzzle.clue);
+        } else if (puzzle.type === 'slice') {
+          setLumiMood('slice', 'Safety goggles on! Tap a glowing divider to slice!');
+          setFeedback('⚡', 'Distributive Laser Tip', puzzle.clue);
+        } else if (puzzle.type === 'ghost') {
+          setLumiMood('idle', 'Drop Ghost Orbs into the holes to make a full grid!');
+          setFeedback('👻', 'Grapes of Math Trick', puzzle.clue);
+        } else if (puzzle.type === 'mirror') {
+          setLumiMood('idle', 'Turn on the Mirror Line — solve half, then double!');
+          setFeedback('🪞', 'Symmetry Trick', puzzle.clue);
+        } else if (puzzle.type === 'master') {
+          setLumiMood('idle', 'Zero-hint Harvest! Pick any tool or solve mentally!');
+          setFeedback('🏆', 'Master Harvest', puzzle.clue);
+        }
+
+        renderToolbar(puzzle);
+        renderStage();
+        renderEquation(puzzle);
+        updateDiagnosticsUI();
+      }
+
+      /* -----------------------------------------------------------------------
+         7. TOOLBAR RENDERING PER PUZZLE TYPE
+         ----------------------------------------------------------------------- */
+      function renderToolbar(puzzle) {
+        stageToolbar.innerHTML = '';
+        if (!puzzle) return;
+
+        if (puzzle.type === 'lasso') {
+          const btns = [
+            `<button onclick="window.undoLasso()" class="btn-glass px-3 py-1.5 text-xs">↩️ Undo Loop</button>`,
+            `<button onclick="window.clearLasso()" class="btn-glass px-3 py-1.5 text-xs">🧹 Clear Loops</button>`
+          ];
+          if (puzzle.flashMode) {
+            btns.push(`<button onclick="window.peekFlash()" class="btn-teal px-3 py-1.5 text-xs">🔦 Peek 3s</button>`);
+          }
+          btns.push(`<span class="text-xs text-amber-200/80 font-bold ml-auto">Drag a glowing loop around equal groups</span>`);
+          stageToolbar.innerHTML = btns.join('');
+        } else if (puzzle.type === 'build') {
+          stageToolbar.innerHTML = `
+            <div class="flex flex-wrap items-center gap-2 w-full">
+              <div class="flex items-center gap-1 bg-indigo-950/70 px-2.5 py-1 rounded-xl border border-amber-200/20 text-xs font-bold">
+                <span class="text-amber-200">Rows:</span>
+                <button onclick="window.adjustBuild(-1, 0)" class="btn-glass w-7 h-7 flex items-center justify-center">−</button>
+                <span id="tb-rows" class="w-5 text-center font-extrabold">${state.buildRows}</span>
+                <button onclick="window.adjustBuild(1, 0)" class="btn-glass w-7 h-7 flex items-center justify-center">+</button>
+              </div>
+              <div class="flex items-center gap-1 bg-indigo-950/70 px-2.5 py-1 rounded-xl border border-teal-200/20 text-xs font-bold">
+                <span class="text-teal-200">Cols:</span>
+                <button onclick="window.adjustBuild(0, -1)" class="btn-glass w-7 h-7 flex items-center justify-center">−</button>
+                <span id="tb-cols" class="w-5 text-center font-extrabold">${state.buildCols}</span>
+                <button onclick="window.adjustBuild(0, 1)" class="btn-glass w-7 h-7 flex items-center justify-center">+</button>
+              </div>
+              <button onclick="window.spinBuildTrellis()" class="btn-teal px-3 py-1.5 text-xs ml-auto">🔄 Spin 90°</button>
+            </div>
+          `;
+        } else if (puzzle.type === 'slice') {
+          stageToolbar.innerHTML = `
+            <button onclick="window.setSliceAxis('col')" class="btn-glass px-3 py-1.5 text-xs ${state.sliceAxis === 'col' ? 'active-tool' : ''}">✂️ Vertical Cut</button>
+            <button onclick="window.setSliceAxis('row')" class="btn-glass px-3 py-1.5 text-xs ${state.sliceAxis === 'row' ? 'active-tool' : ''}">✂️ Horizontal Cut</button>
+            <button onclick="window.clearSlice()" class="btn-glass px-3 py-1.5 text-xs">↩️ Reset Cut</button>
+            <span class="text-xs text-amber-200/80 font-bold ml-auto">Tap any glowing divider line</span>
+          `;
+        } else if (puzzle.type === 'ghost') {
+          const allFilled = state.ghostFilled.size >= puzzle.holeCount;
+          stageToolbar.innerHTML = `
+            <button onclick="window.fillAllGhosts()" class="btn-ghost-purple px-3.5 py-1.5 text-xs ${allFilled ? 'opacity-50' : ''}">👻 Fill Gaps (${state.ghostFilled.size}/${puzzle.holeCount})</button>
+            <button onclick="window.popGhosts()" class="btn-teal px-3.5 py-1.5 text-xs ${!allFilled || state.ghostPopped ? 'opacity-45' : ''}">🫧 Pop Ghosts (−${puzzle.holeCount})</button>
+            <button onclick="window.resetGhosts()" class="btn-glass px-3 py-1.5 text-xs ml-auto">↩️ Reset</button>
+          `;
+        } else if (puzzle.type === 'mirror') {
+          stageToolbar.innerHTML = `
+            <button onclick="window.toggleMirror()" class="btn-teal px-3.5 py-1.5 text-xs">${state.mirrorActive ? '🦋 Unfold Both Wings' : '🪞 Turn On Mirror Line'}</button>
+            <span class="text-xs text-indigo-200 font-bold ml-auto">${state.mirrorActive ? 'Solve left wing, then × 2!' : 'Spot the symmetry down the center'}</span>
+          `;
+        } else if (puzzle.type === 'master') {
+          const hasHoles = puzzle.holeCount > 0;
+          const allFilled = hasHoles && state.ghostFilled.size >= puzzle.holeCount;
+          stageToolbar.innerHTML = `
+            <span class="text-[11px] uppercase font-extrabold text-amber-200/80 mr-1">Your Toolkit:</span>
+            <button onclick="window.setMasterTool('slice')" class="btn-glass px-2.5 py-1.5 text-xs ${state.masterTool === 'slice' ? 'active-tool' : ''}">⚡ Slice</button>
+            ${hasHoles ? `<button onclick="window.setMasterTool('ghost')" class="btn-glass px-2.5 py-1.5 text-xs ${state.masterTool === 'ghost' ? 'active-tool' : ''}">👻 Ghost Orbs</button>` : ''}
+            <button onclick="window.setMasterTool('mirror')" class="btn-glass px-2.5 py-1.5 text-xs ${state.masterTool === 'mirror' ? 'active-tool' : ''}">🪞 Mirror</button>
+            ${state.masterTool === 'ghost' && hasHoles ? `
+              <button onclick="window.fillAllGhosts()" class="btn-ghost-purple px-2.5 py-1.5 text-xs">Fill</button>
+              <button onclick="window.popGhosts()" class="btn-teal px-2.5 py-1.5 text-xs ${!allFilled ? 'opacity-45' : ''}">Pop</button>
+            ` : ''}
+            ${state.masterTool === 'slice' ? `<button onclick="window.toggleSliceAxis()" class="btn-glass px-2.5 py-1.5 text-xs ml-auto">Axis: ${state.sliceAxis === 'col' ? 'Vert' : 'Horiz'}</button>` : ''}
+          `;
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         8. SVG RENDERERS FOR ALL 4 ACTS
+         ----------------------------------------------------------------------- */
+      function svgEl(tag, attrs = {}) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, v);
+        }
+        return el;
+      }
+
+      function addSharedDefs(svg) {
+        const defs = svgEl('defs');
+        defs.innerHTML = `
+          <radialGradient id="berryAmber" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#fff4cc" />
+            <stop offset="40%" stop-color="#ffd166" />
+            <stop offset="85%" stop-color="#f59f00" />
+            <stop offset="100%" stop-color="#b85d00" />
+          </radialGradient>
+          <radialGradient id="berryCyan" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#e3fafc" />
+            <stop offset="45%" stop-color="#64dfdf" />
+            <stop offset="85%" stop-color="#15aabf" />
+            <stop offset="100%" stop-color="#0b7285" />
+          </radialGradient>
+          <radialGradient id="berryCoral" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#fff0f3" />
+            <stop offset="45%" stop-color="#ff8fab" />
+            <stop offset="85%" stop-color="#ff4d6d" />
+            <stop offset="100%" stop-color="#a4133c" />
+          </radialGradient>
+          <radialGradient id="berryGhost" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#f3d9fa" stop-opacity="0.95" />
+            <stop offset="55%" stop-color="#c77dff" stop-opacity="0.6" />
+            <stop offset="100%" stop-color="#7b2cbf" stop-opacity="0.35" />
+          </radialGradient>
+          <filter id="glowSoft" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        `;
+        svg.appendChild(defs);
+      }
+
+      function drawStarBerry(parent, cx, cy, r, style = 'amber', dimmed = false) {
+        const g = svgEl('g', { opacity: dimmed ? '0.26' : '1' });
+        const fillMap = {
+          amber: 'url(#berryAmber)',
+          cyan: 'url(#berryCyan)',
+          coral: 'url(#berryCoral)'
+        };
+        // Soft Halo
+        g.appendChild(svgEl('circle', {
+          cx, cy, r: r * 1.28,
+          fill: style === 'cyan' ? '#64dfdf' : style === 'coral' ? '#ff6b8b' : '#ffd166',
+          opacity: dimmed ? '0.06' : '0.18'
+        }));
+        // Berry Sphere
+        g.appendChild(svgEl('circle', {
+          cx, cy, r,
+          fill: fillMap[style] || fillMap.amber,
+          stroke: '#fff7e0',
+          'stroke-width': '1.2'
+        }));
+        // Specular Gloss Highlight
+        g.appendChild(svgEl('ellipse', {
+          cx: cx - r * 0.28,
+          cy: cy - r * 0.3,
+          rx: r * 0.3,
+          ry: r * 0.18,
+          fill: '#ffffff',
+          opacity: '0.78',
+          transform: `rotate(-25 ${cx - r * 0.28} ${cy - r * 0.3})`
+        }));
+        parent.appendChild(g);
+        return g;
+      }
+
+      function renderStage() {
+        const puzzle = getCurrentPuzzle();
+        stageSvg.innerHTML = '';
+        addSharedDefs(stageSvg);
+        if (!puzzle) return;
+
+        if (puzzle.type === 'lasso') {
+          renderLassoStage(puzzle);
+        } else if (puzzle.type === 'build') {
+          renderBuildStage(puzzle);
+        } else if (puzzle.type === 'slice') {
+          renderSliceStage(puzzle, false);
+        } else if (puzzle.type === 'ghost') {
+          renderGhostStage(puzzle, false);
+        } else if (puzzle.type === 'mirror') {
+          renderMirrorStage(puzzle, false);
+        } else if (puzzle.type === 'master') {
+          renderMasterStage(puzzle);
+        }
+      }
+
+      /* ---------------- ACT 1: FIREFLY LASSO ---------------- */
+      function renderLassoStage(puzzle) {
+        const berryLayer = svgEl('g');
+        const groupLayer = svgEl('g');
+        stageSvg.appendChild(groupLayer);
+        stageSvg.appendChild(berryLayer);
+
+        // Draw existing lassoed groups with glowing hulls + count badges
+        const berryMap = new Map(puzzle.berries.map((b) => [b.id, b]));
+        const groupedSet = new Set();
+
+        state.lassoGroups.forEach((grp) => {
+          const col = GROUP_COLORS[grp.colorIdx % GROUP_COLORS.length];
+          const pts = grp.berryIds.map((id) => berryMap.get(id)).filter(Boolean);
+          pts.forEach((p) => groupedSet.add(p.id));
+          if (!pts.length) return;
+
+          const minX = Math.min(...pts.map((p) => p.x)) - 22;
+          const maxX = Math.max(...pts.map((p) => p.x)) + 22;
+          const minY = Math.min(...pts.map((p) => p.y)) - 22;
+          const maxY = Math.max(...pts.map((p) => p.y)) + 22;
+
+          groupLayer.appendChild(svgEl('rect', {
+            x: minX, y: minY,
+            width: maxX - minX, height: maxY - minY,
+            rx: 22,
+            fill: col.fill,
+            stroke: col.stroke,
+            'stroke-width': '2.8',
+            'stroke-dasharray': '7 5'
+          }));
+
+          // Floating Group Count Badge
+          const bx = (minX + maxX) / 2;
+          const by = minY - 4;
+          const badge = svgEl('g');
+          badge.appendChild(svgEl('rect', {
+            x: bx - 18, y: by - 13, width: 36, height: 24, rx: 12,
+            fill: '#131b3a', stroke: col.stroke, 'stroke-width': '2'
+          }));
+          const txt = svgEl('text', {
+            x: bx, y: by + 4,
+            'text-anchor': 'middle',
+            fill: col.text,
+            'font-family': 'Fredoka, sans-serif',
+            'font-size': '14',
+            'font-weight': '700'
+          });
+          txt.textContent = String(pts.length);
+          badge.appendChild(txt);
+          groupLayer.appendChild(badge);
+        });
+
+        // Subtle animated starter hint on first puzzle before first lasso
+        if (state.puzzleIdx === 0 && state.lassoGroups.length === 0 && !state.isDrawingLasso) {
+          const firstCluster = puzzle.berries.filter((b) => b.cluster === 0);
+          if (firstCluster.length) {
+            const cx = firstCluster.reduce((s, b) => s + b.x, 0) / firstCluster.length;
+            const cy = firstCluster.reduce((s, b) => s + b.y, 0) / firstCluster.length;
+            const hint = svgEl('circle', {
+              cx, cy, r: 46,
+              fill: 'none',
+              stroke: '#ffd166',
+              'stroke-width': '2',
+              'stroke-dasharray': '6 6',
+              opacity: '0.55'
+            });
+            groupLayer.appendChild(hint);
+            const htxt = svgEl('text', {
+              x: cx, y: cy + 64,
+              'text-anchor': 'middle',
+              fill: '#ffe599',
+              'font-size': '12',
+              'font-weight': '800',
+              opacity: '0.85'
+            });
+            htxt.textContent = 'Draw loop here!';
+            groupLayer.appendChild(htxt);
+          }
+        }
+
+        // Draw Star-Berries
+        puzzle.berries.forEach((b) => {
+          const isGrouped = groupedSet.has(b.id);
+          const style = isGrouped ? 'cyan' : 'amber';
+          drawStarBerry(berryLayer, b.x, b.y, 10.5, style, state.flashDimmed && !isGrouped);
+        });
+
+        // Active Lasso Ribbon Path
+        const activeRibbon = svgEl('path', {
+          id: 'active-lasso-path',
+          d: buildSvgPath(state.lassoPathPts),
+          fill: 'rgba(255, 209, 102, 0.16)',
+          stroke: '#ffd166',
+          'stroke-width': '3.5',
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+          'stroke-dasharray': '8 6',
+          filter: 'url(#glowSoft)'
+        });
+        stageSvg.appendChild(activeRibbon);
+      }
+
+      function buildSvgPath(pts) {
+        if (!pts || pts.length < 2) return '';
+        return pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ') + ' Z';
+      }
+
+      function pointInPolygon(pt, poly) {
+        let inside = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const xi = poly[i].x, yi = poly[i].y;
+          const xj = poly[j].x, yj = poly[j].y;
+          const intersect = ((yi > pt.y) !== (yj > pt.y)) &&
+            (pt.x < ((xj - xi) * (pt.y - yi)) / (yj - yi + 0.00001) + xi);
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      }
+
+      function getSvgPoint(evt) {
+        const pt = stageSvg.createSVGPoint();
+        pt.x = evt.clientX;
+        pt.y = evt.clientY;
+        const ctm = stageSvg.getScreenCTM();
+        if (!ctm) return { x: 0, y: 0 };
+        const res = pt.matrixTransform(ctm.inverse());
+        return { x: res.x, y: res.y };
+      }
+
+      // Pointer handlers for Act 1 Lasso & Act 2 Drag-Resize
+      let isDraggingBuildCorner = false;
+
+      stageSvg.addEventListener('pointerdown', (e) => {
+        AudioEngine.init();
+        const puzzle = getCurrentPuzzle();
+        if (!puzzle) return;
+
+        if (puzzle.type === 'lasso') {
+          stageSvg.setPointerCapture(e.pointerId);
+          state.isDrawingLasso = true;
+          state.lassoPathPts = [getSvgPoint(e)];
+          renderStage();
+        }
+      });
+
+      stageSvg.addEventListener('pointermove', (e) => {
+        const puzzle = getCurrentPuzzle();
+        if (!puzzle) return;
+
+        if (puzzle.type === 'lasso' && state.isDrawingLasso) {
+          const p = getSvgPoint(e);
+          const last = state.lassoPathPts[state.lassoPathPts.length - 1];
+          if (!last || Math.hypot(p.x - last.x, p.y - last.y) > 7) {
+            state.lassoPathPts.push(p);
+            const pathEl = document.getElementById('active-lasso-path');
+            if (pathEl) pathEl.setAttribute('d', buildSvgPath(state.lassoPathPts));
+          }
+        } else if (puzzle.type === 'build' && isDraggingBuildCorner) {
+          const p = getSvgPoint(e);
+          const originX = 110;
+          const originY = 48;
+          const cell = 28;
+          const newCols = Math.max(1, Math.min(puzzle.maxCols, Math.round((p.x - originX) / cell)));
+          const newRows = Math.max(1, Math.min(puzzle.maxRows, Math.round((p.y - originY) / cell)));
+          if (newCols !== state.buildCols || newRows !== state.buildRows) {
+            state.buildCols = newCols;
+            state.buildRows = newRows;
+            AudioEngine.playPluck(newCols + newRows, 0.45);
+            renderToolbar(puzzle);
+            renderStage();
+            renderEquation(puzzle);
+          }
+        }
+      });
+
+      function finishPointerAction() {
+        const puzzle = getCurrentPuzzle();
+        if (isDraggingBuildCorner) {
+          isDraggingBuildCorner = false;
+          return;
+        }
+        if (!puzzle || puzzle.type !== 'lasso' || !state.isDrawingLasso) return;
+        state.isDrawingLasso = false;
+
+        const poly = state.lassoPathPts;
+        state.lassoPathPts = [];
+
+        if (poly.length >= 3) {
+          // Determine ungrouped berries inside polygon (or within bounding box fallback if quick loop)
+          const alreadyGrouped = new Set(state.lassoGroups.flatMap((g) => g.berryIds));
+          const caught = [];
+
+          for (const b of puzzle.berries) {
+            if (alreadyGrouped.has(b.id)) continue;
+            if (pointInPolygon(b, poly)) {
+              caught.push(b.id);
+            }
+          }
+
+          if (caught.length > 0) {
+            state.lassoGroups.push({
+              berryIds: caught,
+              colorIdx: state.lassoGroups.length
+            });
+            state.diagnostics.chunkSizes.push(caught.length);
+            state.lastStrategySnapshot = {
+              act: 1,
+              summary: `Lassoed a group of ${caught.length} star-berries`
+            };
+            AudioEngine.playLassoChime(caught.length);
+
+            if (caught.length <= 2) {
+              setLumiMood('curious', 'Tiny spark! Try looping a bigger neat bunch!');
+            } else if (caught.length >= 5) {
+              flashSparkBadge(`✨ Power Chunk: ${caught.length}!`);
+              setLumiMood('celebrate', `Awesome eye! Neat bunch of ${caught.length}!`);
+            } else {
+              setLumiMood('idle', `Nice loop of ${caught.length}! Keep grouping!`);
+            }
+          }
+        }
+
+        renderStage();
+        renderEquation(puzzle);
+        updateDiagnosticsUI();
+      }
+
+      stageSvg.addEventListener('pointerup', finishPointerAction);
+      stageSvg.addEventListener('pointercancel', finishPointerAction);
+
+      /* ---------------- ACT 2A: ARRAY LOOM (BUILD & SPIN) ---------------- */
+      function renderBuildStage(puzzle) {
+        const cell = 28;
+        const originX = 110;
+        const originY = 48;
+        const maxW = puzzle.maxCols * cell;
+        const maxH = puzzle.maxRows * cell;
+
+        // Subtle Brass Guide Lattice (12 x 12)
+        const lattice = svgEl('g', { opacity: '0.25' });
+        for (let r = 0; r <= puzzle.maxRows; r++) {
+          lattice.appendChild(svgEl('line', {
+            x1: originX, y1: originY + r * cell,
+            x2: originX + maxW, y2: originY + r * cell,
+            stroke: '#94a3b8', 'stroke-width': '1'
+          }));
+        }
+        for (let c = 0; c <= puzzle.maxCols; c++) {
+          lattice.appendChild(svgEl('line', {
+            x1: originX + c * cell, y1: originY,
+            x2: originX + c * cell, y2: originY + maxH,
+            stroke: '#94a3b8', 'stroke-width': '1'
+          }));
+        }
+        stageSvg.appendChild(lattice);
+
+        const curW = state.buildCols * cell;
+        const curH = state.buildRows * cell;
+        const total = state.buildRows * state.buildCols;
+        const matches = total === puzzle.targetTotal;
+
+        const trellisGroup = svgEl('g', { class: 'rotate-trellis' });
+        if (state.buildRotated) {
+          trellisGroup.setAttribute('transform', 'rotate(0)');
+        }
+
+        // Brass Crate Backing
+        trellisGroup.appendChild(svgEl('rect', {
+          x: originX - 4, y: originY - 4,
+          width: curW + 8, height: curH + 8,
+          rx: 14,
+          fill: matches ? 'rgba(56, 217, 169, 0.22)' : 'rgba(255, 196, 107, 0.14)',
+          stroke: matches ? '#63e6be' : '#ffc46b',
+          'stroke-width': '3'
+        }));
+
+        // Berries inside crate
+        for (let r = 0; r < state.buildRows; r++) {
+          for (let c = 0; c < state.buildCols; c++) {
+            drawStarBerry(
+              trellisGroup,
+              originX + c * cell + cell / 2,
+              originY + r * cell + cell / 2,
+              9.5,
+              matches ? 'cyan' : 'amber',
+              false
+            );
+          }
+        }
+
+        // Row & Column Dimension Labels
+        const rowLbl = svgEl('text', {
+          x: originX - 24, y: originY + curH / 2 + 6,
+          'text-anchor': 'middle', fill: '#ffd166',
+          'font-family': 'Fredoka, sans-serif', 'font-size': '18', 'font-weight': '700'
+        });
+        rowLbl.textContent = `${state.buildRows}`;
+        trellisGroup.appendChild(rowLbl);
+
+        const colLbl = svgEl('text', {
+          x: originX + curW / 2, y: originY - 14,
+          'text-anchor': 'middle', fill: '#64dfdf',
+          'font-family': 'Fredoka, sans-serif', 'font-size': '18', 'font-weight': '700'
+        });
+        colLbl.textContent = `${state.buildCols}`;
+        trellisGroup.appendChild(colLbl);
+
+        stageSvg.appendChild(trellisGroup);
+
+        // Draggable Glowing Brass Corner Handle
+        const handle = svgEl('g', { cursor: 'nwse-resize' });
+        handle.appendChild(svgEl('circle', {
+          cx: originX + curW + 4, cy: originY + curH + 4, r: 15,
+          fill: '#ffb703', stroke: '#fff8ec', 'stroke-width': '3',
+          filter: 'url(#glowSoft)'
+        }));
+        const icon = svgEl('text', {
+          x: originX + curW + 4, y: originY + curH + 9,
+          'text-anchor': 'middle', fill: '#1a1200', 'font-size': '13', 'font-weight': '900'
+        });
+        icon.textContent = '⤡';
+        handle.appendChild(icon);
+        handle.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          AudioEngine.init();
+          isDraggingBuildCorner = true;
+          stageSvg.setPointerCapture(e.pointerId);
+        });
+        stageSvg.appendChild(handle);
+
+        // Update Right-Side Area Display & Crate Rack
+        answerValEl.textContent = `${total}`;
+        const rack = document.getElementById('crate-rack-list');
+        rack.innerHTML = state.savedCrates.map((cr) =>
+          `<span class="px-2.5 py-1 rounded-xl bg-teal-400/20 border border-teal-300/40 text-teal-100 text-xs font-extrabold">📦 ${cr.r} × ${cr.c} = ${puzzle.targetTotal}</span>`
+        ).join('');
+      }
+
+      /* ---------------- ACT 2B & ACT 4: LASER SLICE STAGE ---------------- */
+      function renderSliceStage(puzzle, isMaster) {
+        const rows = puzzle.rows;
+        const cols = puzzle.cols;
+        const mask = puzzle.mask || makeMask(rows, cols, () => false);
+        const maxW = 480;
+        const maxH = 290;
+        const cell = Math.min(42, Math.floor(maxW / cols), Math.floor(maxH / rows));
+        const gridW = cols * cell;
+        const gridH = rows * cell;
+        const startX = (640 - gridW) / 2;
+        const startY = (420 - gridH) / 2 + 8;
+
+        const isCol = state.sliceAxis === 'col';
+        const splitIdx = state.sliceAt;
+        const gap = splitIdx ? 28 : 0;
+
+        const gA = svgEl('g', {
+          class: 'slice-group',
+          style: `transform: translate(${splitIdx && isCol ? -gap / 2 : 0}px, ${splitIdx && !isCol ? -gap / 2 : 0}px)`
+        });
+        const gB = svgEl('g', {
+          class: 'slice-group',
+          style: `transform: translate(${splitIdx && isCol ? gap / 2 : 0}px, ${splitIdx && !isCol ? gap / 2 : 0}px)`
+        });
+
+        // Draw Sub-array Backing Frames
+        if (!splitIdx) {
+          gA.appendChild(svgEl('rect', {
+            x: startX - 10, y: startY - 10, width: gridW + 20, height: gridH + 20, rx: 18,
+            fill: 'rgba(255, 196, 107, 0.1)', stroke: 'rgba(255, 196, 107, 0.45)', 'stroke-width': '2.5'
+          }));
+        } else if (isCol) {
+          gA.appendChild(svgEl('rect', {
+            x: startX - 10, y: startY - 10, width: splitIdx * cell + 14, height: gridH + 20, rx: 16,
+            fill: 'rgba(255, 183, 3, 0.15)', stroke: '#ffd166', 'stroke-width': '2.5'
+          }));
+          gB.appendChild(svgEl('rect', {
+            x: startX + splitIdx * cell - 4, y: startY - 10, width: (cols - splitIdx) * cell + 14, height: gridH + 20, rx: 16,
+            fill: 'rgba(100, 223, 223, 0.15)', stroke: '#64dfdf', 'stroke-width': '2.5'
+          }));
+        } else {
+          gA.appendChild(svgEl('rect', {
+            x: startX - 10, y: startY - 10, width: gridW + 20, height: splitIdx * cell + 14, rx: 16,
+            fill: 'rgba(255, 183, 3, 0.15)', stroke: '#ffd166', 'stroke-width': '2.5'
+          }));
+          gB.appendChild(svgEl('rect', {
+            x: startX - 10, y: startY + splitIdx * cell - 4, width: gridW + 20, height: (rows - splitIdx) * cell + 14, rx: 16,
+            fill: 'rgba(100, 223, 223, 0.15)', stroke: '#64dfdf', 'stroke-width': '2.5'
+          }));
+        }
+
+        // Draw Berries into Block A and Block B
+        const berryR = Math.max(8, Math.min(13.5, cell * 0.34));
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (mask[r][c] === 0) continue;
+            const cx = startX + c * cell + cell / 2;
+            const cy = startY + r * cell + cell / 2;
+            const inFirst = !splitIdx || (isCol ? c < splitIdx : r < splitIdx);
+            drawStarBerry(inFirst ? gA : gB, cx, cy, berryR, inFirst ? 'amber' : 'cyan', false);
+          }
+        }
+
+        // Dimension labels for sliced blocks
+        if (!splitIdx) {
+          addSvgLabel(gA, startX + gridW / 2, startY - 22, `${cols} columns`, '#64dfdf', 15);
+          addSvgLabel(gA, startX - 28, startY + gridH / 2 + 5, `${rows}`, '#ffd166', 17);
+        } else if (isCol) {
+          addSvgLabel(gA, startX + (splitIdx * cell) / 2, startY - 22, `${rows} × ${splitIdx}`, '#ffd166', 16);
+          addSvgLabel(gB, startX + splitIdx * cell + ((cols - splitIdx) * cell) / 2, startY - 22, `${rows} × ${cols - splitIdx}`, '#64dfdf', 16);
+        } else {
+          addSvgLabel(gA, startX - 38, startY + (splitIdx * cell) / 2 + 5, `${splitIdx} × ${cols}`, '#ffd166', 15);
+          addSvgLabel(gB, startX - 38, startY + splitIdx * cell + ((rows - splitIdx) * cell) / 2 + 5, `${rows - splitIdx} × ${cols}`, '#64dfdf', 15);
+        }
+
+        stageSvg.appendChild(gA);
+        stageSvg.appendChild(gB);
+
+        // Glowing Laser Beam at active cut
+        if (splitIdx) {
+          if (isCol) {
+            const lx = startX + splitIdx * cell;
+            stageSvg.appendChild(svgEl('line', {
+              x1: lx, y1: startY - 24, x2: lx, y2: startY + gridH + 24,
+              stroke: '#63e6be', 'stroke-width': '3.5', 'stroke-dasharray': '8 6',
+              class: 'laser-beam', filter: 'url(#glowSoft)'
+            }));
+          } else {
+            const ly = startY + splitIdx * cell;
+            stageSvg.appendChild(svgEl('line', {
+              x1: startX - 24, y1: ly, x2: startX + gridW + 24, y2: ly,
+              stroke: '#63e6be', 'stroke-width': '3.5', 'stroke-dasharray': '8 6',
+              class: 'laser-beam', filter: 'url(#glowSoft)'
+            }));
+          }
+        }
+
+        // Interactive Clickable Laser Divider Handles
+        const count = isCol ? cols : rows;
+        for (let i = 1; i < count; i++) {
+          const hit = svgEl('g', { cursor: 'pointer' });
+          if (isCol) {
+            const dx = startX + i * cell + (splitIdx ? (i < splitIdx ? -gap / 2 : i > splitIdx ? gap / 2 : 0) : 0);
+            hit.appendChild(svgEl('line', {
+              x1: dx, y1: startY - 12, x2: dx, y2: startY + gridH + 12,
+              stroke: 'transparent', 'stroke-width': '16'
+            }));
+            hit.appendChild(svgEl('circle', {
+              cx: dx, cy: startY + gridH + 24, r: splitIdx === i ? 9 : 7,
+              fill: splitIdx === i ? '#63e6be' : 'rgba(255, 196, 107, 0.32)',
+              stroke: splitIdx === i ? '#ffffff' : '#ffd166',
+              'stroke-width': '2'
+            }));
+            const num = svgEl('text', {
+              x: dx, y: startY + gridH + 44,
+              'text-anchor': 'middle', fill: splitIdx === i ? '#63e6be' : '#cbd5e1',
+              'font-size': '11', 'font-weight': '800'
+            });
+            num.textContent = `${i}`;
+            hit.appendChild(num);
+          } else {
+            const dy = startY + i * cell + (splitIdx ? (i < splitIdx ? -gap / 2 : i > splitIdx ? gap / 2 : 0) : 0);
+            hit.appendChild(svgEl('line', {
+              x1: startX - 12, y1: dy, x2: startX + gridW + 12, y2: dy,
+              stroke: 'transparent', 'stroke-width': '16'
+            }));
+            hit.appendChild(svgEl('circle', {
+              cx: startX + gridW + 24, cy: dy, r: splitIdx === i ? 9 : 7,
+              fill: splitIdx === i ? '#63e6be' : 'rgba(255, 196, 107, 0.32)',
+              stroke: splitIdx === i ? '#ffffff' : '#ffd166',
+              'stroke-width': '2'
+            }));
+            const num = svgEl('text', {
+              x: startX + gridW + 42, y: dy + 4,
+              'text-anchor': 'middle', fill: splitIdx === i ? '#63e6be' : '#cbd5e1',
+              'font-size': '11', 'font-weight': '800'
+            });
+            num.textContent = `${i}`;
+            hit.appendChild(num);
+          }
+
+          hit.addEventListener('click', () => {
+            AudioEngine.init();
+            applyLaserSlice(puzzle, i, isMaster);
+          });
+          stageSvg.appendChild(hit);
+        }
+      }
+
+      function applyLaserSlice(puzzle, cutIndex, isMaster) {
+        state.sliceAt = cutIndex;
+        AudioEngine.playStereoSlice();
+        state.diagnostics.sliceAttempts++;
+
+        const isCol = state.sliceAxis === 'col';
+        const friendlyList = isCol ? (puzzle.friendlyCols || [5, 10]) : (puzzle.friendlyRows || [5, 10]);
+        const otherPart = (isCol ? puzzle.cols : puzzle.rows) - cutIndex;
+        const isFriendly = friendlyList.includes(cutIndex) || cutIndex === otherPart || cutIndex === 5 || cutIndex === 10 || otherPart === 5 || otherPart === 10;
+
+        if (isFriendly) {
+          state.diagnostics.friendlySlices++;
+          flashSparkBadge(`⚡ Friendly Split (${cutIndex} + ${otherPart})!`);
+          setLumiMood('slice', `Smart cut! ${cutIndex} and ${otherPart} are super friendly!`);
+        } else {
+          hideSparkBadge();
+          setLumiMood('slice', `Sliced into ${cutIndex} and ${otherPart}! Could a 5 or 10 cut be even faster?`);
+        }
+
+        state.lastStrategySnapshot = {
+          act: state.act,
+          summary: `Laser sliced ${isCol ? 'vertically' : 'horizontally'} at ${cutIndex} (${cutIndex} + ${otherPart})`
+        };
+
+        renderStage();
+        renderEquation(puzzle);
+        updateDiagnosticsUI();
+      }
+
+      /* ---------------- ACT 3 & ACT 4: GHOST-ORB STAGE ---------------- */
+      function renderGhostStage(puzzle, isMaster) {
+        const rows = puzzle.rows;
+        const cols = puzzle.cols;
+        const mask = puzzle.mask;
+        const cell = Math.min(44, Math.floor(470 / cols), Math.floor(300 / rows));
+        const gridW = cols * cell;
+        const gridH = rows * cell;
+        const startX = (640 - gridW) / 2;
+        const startY = (420 - gridH) / 2 + 8;
+
+        const allFilled = state.ghostFilled.size >= puzzle.holeCount && puzzle.holeCount > 0;
+
+        // Outer Bounding Trellis Frame
+        stageSvg.appendChild(svgEl('rect', {
+          x: startX - 10, y: startY - 10, width: gridW + 20, height: gridH + 20, rx: 18,
+          fill: allFilled && !state.ghostPopped ? 'rgba(199, 125, 255, 0.14)' : 'rgba(255, 196, 107, 0.08)',
+          stroke: allFilled ? '#ffd166' : 'rgba(255, 196, 107, 0.35)',
+          'stroke-width': allFilled ? '3.5' : '2',
+          'stroke-dasharray': allFilled ? 'none' : '8 6'
+        }));
+
+        // Golden Locking Brackets when full rectangle is formed
+        if (allFilled) {
+          addSvgLabel(stageSvg, startX + gridW / 2, startY - 22, `${cols} columns`, '#ffd166', 16);
+          addSvgLabel(stageSvg, startX - 28, startY + gridH / 2 + 5, `${rows}`, '#ffd166', 17);
+        } else {
+          addSvgLabel(stageSvg, startX + gridW / 2, startY - 22, `${cols}`, '#94a3b8', 14);
+          addSvgLabel(stageSvg, startX - 26, startY + gridH / 2 + 5, `${rows}`, '#94a3b8', 14);
+        }
+
+        const berryR = Math.max(8, Math.min(14, cell * 0.34));
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const cx = startX + c * cell + cell / 2;
+            const cy = startY + r * cell + cell / 2;
+            const key = `${r},${c}`;
+
+            if (mask[r][c] === 1) {
+              drawStarBerry(stageSvg, cx, cy, berryR, 'amber', false);
+            } else {
+              // Empty socket or Ghost Orb
+              const isFilled = state.ghostFilled.has(key);
+              const socket = svgEl('g', { cursor: 'pointer' });
+              socket.appendChild(svgEl('circle', {
+                cx, cy, r: berryR + 2,
+                fill: 'rgba(15, 23, 53, 0.72)',
+                stroke: isFilled ? '#c77dff' : 'rgba(199, 125, 255, 0.55)',
+                'stroke-width': '2',
+                'stroke-dasharray': '4 3'
+              }));
+
+              if (isFilled) {
+                const ghostOrb = svgEl('g', {
+                  class: state.ghostPopped ? 'ghost-pop-anim' : 'ghost-orb-anim'
+                });
+                ghostOrb.appendChild(svgEl('circle', {
+                  cx, cy, r: berryR,
+                  fill: 'url(#berryGhost)',
+                  stroke: '#f3d9fa',
+                  'stroke-width': '1.6'
+                }));
+                const gTxt = svgEl('text', {
+                  x: cx, y: cy + 4,
+                  'text-anchor': 'middle', fill: '#fff', 'font-size': '11', 'font-weight': '800'
+                });
+                gTxt.textContent = '👻';
+                ghostOrb.appendChild(gTxt);
+                socket.appendChild(ghostOrb);
+              } else {
+                const plus = svgEl('text', {
+                  x: cx, y: cy + 5,
+                  'text-anchor': 'middle', fill: 'rgba(216, 163, 255, 0.75)', 'font-size': '14', 'font-weight': '900'
+                });
+                plus.textContent = '+';
+                socket.appendChild(plus);
+              }
+
+              socket.addEventListener('click', () => {
+                AudioEngine.init();
+                if (state.ghostPopped) return;
+                if (!state.ghostFilled.has(key)) {
+                  state.ghostFilled.add(key);
+                  AudioEngine.playGhostDrop(state.ghostFilled.size);
+                  if (state.ghostFilled.size === puzzle.holeCount) {
+                    state.diagnostics.ghostOrMirrorUses++;
+                    AudioEngine.playGhostLock();
+                    flashSparkBadge(`✨ Full ${rows} × ${cols} Locked!`);
+                    setLumiMood('celebrate', `Boom! A complete ${rows} × ${cols} grid! Now tap Pop Ghosts!`);
+                  }
+                  renderToolbar(puzzle);
+                  renderStage();
+                  renderEquation(puzzle);
+                  updateDiagnosticsUI();
+                }
+              });
+              stageSvg.appendChild(socket);
+            }
+          }
+        }
+      }
+
+      /* ---------------- ACT 3 & ACT 4: MIRROR FOLD STAGE ---------------- */
+      function renderMirrorStage(puzzle, isMaster) {
+        const rows = puzzle.rows;
+        const cols = puzzle.cols;
+        const mask = puzzle.mask;
+        const cell = Math.min(42, Math.floor(490 / cols), Math.floor(300 / rows));
+        const gridW = cols * cell;
+        const gridH = rows * cell;
+        const startX = (640 - gridW) / 2;
+        const startY = (420 - gridH) / 2 + 10;
+        const midX = startX + gridW / 2;
+        const halfCols = cols / 2;
+
+        // Backing Glow
+        stageSvg.appendChild(svgEl('rect', {
+          x: startX - 10, y: startY - 10, width: gridW + 20, height: gridH + 20, rx: 18,
+          fill: 'rgba(100, 223, 223, 0.08)', stroke: 'rgba(100, 223, 223, 0.35)', 'stroke-width': '2'
+        }));
+
+        // Highlight Left Wing when Mirror is Active
+        if (state.mirrorActive) {
+          stageSvg.appendChild(svgEl('rect', {
+            x: startX - 8, y: startY - 8, width: gridW / 2 + 4, height: gridH + 16, rx: 14,
+            fill: 'rgba(255, 183, 3, 0.14)', stroke: '#ffd166', 'stroke-width': '2.5'
+          }));
+        }
+
+        const berryR = Math.max(8, Math.min(13.5, cell * 0.34));
+        for (let r = 0; r < rows; r++) {
+          let leftRowCount = 0;
+          for (let c = 0; c < cols; c++) {
+            if (mask[r][c] === 0) continue;
+            const isRight = c >= halfCols;
+            if (!isRight) leftRowCount++;
+            const cx = startX + c * cell + cell / 2;
+            const cy = startY + r * cell + cell / 2;
+            drawStarBerry(
+              stageSvg, cx, cy, berryR,
+              isRight ? 'cyan' : 'amber',
+              state.mirrorActive && isRight
+            );
+          }
+          // Helpful left row counter badges in Act 3 (non-master) when mirror is on
+          if (!isMaster && state.mirrorActive && leftRowCount > 0) {
+            addSvgLabel(stageSvg, startX - 24, startY + r * cell + cell / 2 + 5, `${leftRowCount}`, '#ffd166', 14);
+          }
+        }
+
+        // Glowing Center Mirror Line
+        if (state.mirrorActive) {
+          stageSvg.appendChild(svgEl('line', {
+            x1: midX, y1: startY - 26, x2: midX, y2: startY + gridH + 26,
+            stroke: '#64dfdf', 'stroke-width': '4', 'stroke-dasharray': '9 6',
+            filter: 'url(#glowSoft)'
+          }));
+          addSvgLabel(stageSvg, startX + gridW * 0.25, startY - 20, 'Solve Left Wing', '#ffd166', 14);
+          addSvgLabel(stageSvg, startX + gridW * 0.75, startY - 20, 'Mirror × 2', '#64dfdf', 14);
+        }
+      }
+
+      /* ---------------- ACT 4: MASTER HARVEST FREE TOOLKIT ---------------- */
+      function renderMasterStage(puzzle) {
+        if (state.masterTool === 'slice') {
+          renderSliceStage(puzzle, true);
+        } else if (state.masterTool === 'ghost' && puzzle.holeCount > 0) {
+          renderGhostStage(puzzle, true);
+        } else if (state.masterTool === 'mirror') {
+          renderMirrorStage(puzzle, true);
+        } else {
+          // Clean zero-hint display
+          const rows = puzzle.rows;
+          const cols = puzzle.cols;
+          const mask = puzzle.mask;
+          const cell = Math.min(42, Math.floor(480 / cols), Math.floor(295 / rows));
+          const gridW = cols * cell;
+          const gridH = rows * cell;
+          const startX = (640 - gridW) / 2;
+          const startY = (420 - gridH) / 2 + 8;
+
+          stageSvg.appendChild(svgEl('rect', {
+            x: startX - 10, y: startY - 10, width: gridW + 20, height: gridH + 20, rx: 18,
+            fill: 'rgba(255, 196, 107, 0.08)', stroke: 'rgba(255, 196, 107, 0.35)', 'stroke-width': '2'
+          }));
+          addSvgLabel(stageSvg, startX + gridW / 2, startY - 20, `${cols}`, '#cbd5e1', 15);
+          addSvgLabel(stageSvg, startX - 24, startY + gridH / 2 + 5, `${rows}`, '#cbd5e1', 15);
+
+          const berryR = Math.max(7.5, Math.min(13, cell * 0.33));
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (mask[r][c] === 0) continue;
+              drawStarBerry(stageSvg, startX + c * cell + cell / 2, startY + r * cell + cell / 2, berryR, 'amber', false);
+            }
+          }
+        }
+      }
+
+      function addSvgLabel(parent, x, y, text, color, size = 15) {
+        const el = svgEl('text', {
+          x, y,
+          'text-anchor': 'middle',
+          fill: color,
+          'font-family': 'Fredoka, sans-serif',
+          'font-size': String(size),
+          'font-weight': '700'
+        });
+        el.textContent = text;
+        parent.appendChild(el);
+      }
+
+      /* -----------------------------------------------------------------------
+         9. LIVE EMERGING EQUATION STRIP (Brilliant-Style Discovery)
+         ----------------------------------------------------------------------- */
+      function renderEquation(puzzle) {
+        if (!puzzle) return;
+        equationMeta.textContent = '';
+
+        if (puzzle.type === 'lasso') {
+          if (state.lassoGroups.length === 0) {
+            equationContent.innerHTML = `<span class="text-indigo-200/80 text-sm">Draw loops around neat clusters to build your equation ✨</span>`;
+            return;
+          }
+          const counts = state.lassoGroups.map((g) => g.berryIds.length);
+          const groupedTotal = counts.reduce((a, b) => a + b, 0);
+          const remaining = puzzle.berries.length - groupedTotal;
+
+          // Group identical sizes to spotlight multiplication!
+          const freq = new Map();
+          counts.forEach((n) => freq.set(n, (freq.get(n) || 0) + 1));
+          const parts = [];
+          freq.forEach((times, size) => {
+            if (times > 1) {
+              parts.push(`<span class="px-2.5 py-0.5 rounded-xl bg-amber-400/20 border border-amber-300/40 text-amber-200">(${times} × ${size})</span>`);
+            } else {
+              parts.push(`<span class="px-2.5 py-0.5 rounded-xl bg-teal-400/20 border border-teal-300/40 text-teal-200">${size}</span>`);
+            }
+          });
+          equationContent.innerHTML = `${parts.join(' <span class="text-amber-300">+</span> ')} <span class="text-indigo-300">= ?</span>`;
+          equationMeta.textContent = remaining === 0 ? 'All berries grouped!' : `${remaining} ungrouped`;
+        } else if (puzzle.type === 'build') {
+          const area = state.buildRows * state.buildCols;
+          const match = area === puzzle.targetTotal;
+          equationContent.innerHTML = `
+            <span class="text-amber-200">${state.buildRows} rows</span>
+            <span>×</span>
+            <span class="text-teal-200">${state.buildCols} cols</span>
+            <span>=</span>
+            <span class="px-2.5 py-0.5 rounded-xl ${match ? 'bg-emerald-400/25 text-emerald-200 border border-emerald-300/40' : 'bg-white/10 text-white'}">${area}</span>
+          `;
+          equationMeta.textContent = match ? 'Target Matched! Tap Pack This Crate' : `Target: ${puzzle.targetTotal}`;
+        } else if (puzzle.type === 'slice') {
+          if (!state.sliceAt) {
+            equationContent.innerHTML = `<span>${puzzle.rows} × ${puzzle.cols}</span> <span class="text-indigo-300 text-sm font-bold ml-1">(Tap a glowing cut line to split!)</span>`;
+          } else if (state.sliceAxis === 'col') {
+            const a = state.sliceAt;
+            const b = puzzle.cols - a;
+            equationContent.innerHTML = `
+              <span class="text-indigo-200">${puzzle.rows} × ${puzzle.cols}</span>
+              <span>=</span>
+              <span class="px-2 py-0.5 rounded-xl bg-amber-400/20 text-amber-200">(${puzzle.rows} × ${a})</span>
+              <span>+</span>
+              <span class="px-2 py-0.5 rounded-xl bg-teal-400/20 text-teal-200">(${puzzle.rows} × ${b})</span>
+              <span>= ?</span>
+            `;
+            equationMeta.textContent = `${puzzle.rows * a} + ${puzzle.rows * b}`;
+          } else {
+            const a = state.sliceAt;
+            const b = puzzle.rows - a;
+            equationContent.innerHTML = `
+              <span class="text-indigo-200">${puzzle.rows} × ${puzzle.cols}</span>
+              <span>=</span>
+              <span class="px-2 py-0.5 rounded-xl bg-amber-400/20 text-amber-200">(${a} × ${puzzle.cols})</span>
+              <span>+</span>
+              <span class="px-2 py-0.5 rounded-xl bg-teal-400/20 text-teal-200">(${b} × ${puzzle.cols})</span>
+              <span>= ?</span>
+            `;
+            equationMeta.textContent = `${a * puzzle.cols} + ${b * puzzle.cols}`;
+          }
+        } else if (puzzle.type === 'ghost') {
+          const full = puzzle.rows * puzzle.cols;
+          const allFilled = state.ghostFilled.size >= puzzle.holeCount;
+          if (!allFilled) {
+            equationContent.innerHTML = `<span class="text-indigo-200 text-sm">Drop Ghost Orbs into the ${puzzle.holeCount} empty holes to snap into a full ${puzzle.rows} × ${puzzle.cols} grid!</span>`;
+          } else if (!state.ghostPopped) {
+            equationContent.innerHTML = `
+              <span class="px-2.5 py-0.5 rounded-xl bg-amber-400/20 text-amber-200">Full Grid: ${puzzle.rows} × ${puzzle.cols} = ${full}</span>
+              <span class="text-fuchsia-200 text-sm ml-1">Now tap Pop Ghosts!</span>
+            `;
+          } else {
+            equationContent.innerHTML = `
+              <span class="text-amber-200">${full}</span>
+              <span class="text-fuchsia-300">−</span>
+              <span class="px-2 py-0.5 rounded-xl bg-fuchsia-400/25 text-fuchsia-200">${puzzle.holeCount} ghosts</span>
+              <span>= ?</span>
+            `;
+          }
+        } else if (puzzle.type === 'mirror') {
+          if (!state.mirrorActive) {
+            equationContent.innerHTML = `<span class="text-indigo-200 text-sm">Tap 🪞 Turn On Mirror Line to split into two matching wings!</span>`;
+          } else {
+            equationContent.innerHTML = `
+              <span class="px-2.5 py-0.5 rounded-xl bg-amber-400/20 text-amber-200">Left Wing</span>
+              <span>×</span>
+              <span class="px-2.5 py-0.5 rounded-xl bg-teal-400/20 text-teal-200">2</span>
+              <span>= ?</span>
+            `;
+          }
+        } else if (puzzle.type === 'master') {
+          // Zero-hint rule: no pre-computed totals shown!
+          equationContent.innerHTML = `<span class="text-amber-200/90 text-sm font-extrabold">🏆 Zero-Hint Capstone • Active Tool: ${state.masterTool === 'none' ? 'Mental / Free Choice' : state.masterTool.toUpperCase()}</span>`;
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         10. ANSWER VALIDATION, PROGRESSION & VERBAL GATE
+         ----------------------------------------------------------------------- */
+      function updateAnswerDisplay() {
+        const puzzle = getCurrentPuzzle();
+        if (puzzle && puzzle.type === 'build') {
+          answerValEl.textContent = String(state.buildRows * state.buildCols);
+        } else {
+          answerValEl.textContent = state.answerStr || '?';
+        }
+      }
+
+      function advanceAfterSuccess() {
+        const bank = getPuzzleBank(state.mode);
+        const list = bank[state.act];
+        if (state.puzzleIdx + 1 < list.length) {
+          state.puzzleIdx++;
+          loadCurrentPuzzle();
+        } else if (state.act < 4) {
+          state.act++;
+          state.puzzleIdx = 0;
+          AudioEngine.playVictoryDrop();
+          showToast(`Act ${state.act} Unlocked!`, '🌟');
+          loadCurrentPuzzle();
+        } else {
+          state.act = 'verbal';
+          loadCurrentPuzzle();
+        }
+      }
+
+      function renderVerbalGate() {
+        updateHeaderUI();
+        setLumiMood('megaphone', 'Tell me how your eyes saw the star-berries!');
+        stageToolbar.innerHTML = '';
+        equationContent.innerHTML = `<span class="text-amber-200 font-bold">🎙️ Verbal Strategy Gate — Explain your favorite trick aloud!</span>`;
+        equationMeta.textContent = '';
+
+        stageOverlay.classList.remove('hidden');
+        stageOverlay.innerHTML = `
+          <div class="max-w-md space-y-4 spring-in">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-extrabold uppercase tracking-wider">
+              🎙️ Tell Lumi Your Trick!
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">
+              How did your eyes group the orchard, Arjun?
+            </h2>
+            <p class="text-sm sm:text-base text-indigo-100/90 font-semibold leading-relaxed">
+              Before we launch the Starlight Harvest, tell your tutor aloud:
+              <span class="text-amber-200 block mt-2">
+                “Which trick felt coolest today — Lasso Groups, Laser Slicing into 5s/10s, Ghost-Orb Subtraction, or Mirror Doubling — and how did you solve the final crystal?”
+              </span>
+            </p>
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button onclick="window.launchHarvestFinale()" class="btn-gold px-7 py-3.5 text-lg w-full sm:w-auto">
+                🚀 Launch Harvest!
+              </button>
+              <button onclick="window.toggleTutorDrawer()" class="btn-glass px-4 py-3 text-xs">
+                ⚙️ Open Tutor Snapshot
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderVictoryScreen() {
+        updateHeaderUI();
+        fireworksActive = true;
+        AudioEngine.playVictoryDrop();
+        setLumiMood('celebrate', 'WE HARVESTED THE ENTIRE STARLIGHT ORCHARD!');
+        stageToolbar.innerHTML = '';
+        equationContent.innerHTML = `<span class="text-emerald-200 font-extrabold">🌟 Class 6 Mastered — Visual Multiplication, Distributive Splits & Complement Reasoning!</span>`;
+
+        stageOverlay.classList.remove('hidden');
+        stageOverlay.innerHTML = `
+          <div class="max-w-md space-y-4 spring-in">
+            <div class="text-5xl">🎆🌟🎉</div>
+            <h2 class="font-display text-3xl font-bold text-amber-200">
+              Master Orchard Harvester!
+            </h2>
+            <p class="text-sm sm:text-base text-indigo-100 font-semibold">
+              Incredible visual thinking, Arjun! You spotted hidden arrays, sliced big rectangles into friendly chunks, and used Ghost Orbs and Symmetry like a pro!
+            </p>
+            <div class="flex flex-wrap justify-center gap-2 pt-2">
+              <button onclick="window.copyDiagnosticSnapshot()" class="btn-teal px-5 py-3 text-sm">
+                📋 Copy Class 6 Snapshot
+              </button>
+              <button onclick="window.setDifficulty('stretch'); window.jumpToAct(1);" class="btn-gold px-5 py-3 text-sm">
+                🚀 Try Stretch Mode (>100)
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderWelcomeOverlay() {
+        stageOverlay.classList.remove('hidden');
+        stageOverlay.innerHTML = `
+          <div class="max-w-md space-y-4 spring-in">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-400/20 border border-teal-300/40 text-teal-200 text-xs font-extrabold uppercase tracking-wider">
+              ✨ Inspired by “The Grapes of Math”
+            </div>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-amber-200 leading-tight">
+              Lumi’s Starlight Orchard
+            </h2>
+            <p class="text-sm sm:text-base text-indigo-100/90 font-semibold leading-relaxed">
+              Welcome back, Arjun! Skip counting one-by-one — spot hidden arrays, fire Lumi’s Laser Slicer, drop Ghost Orbs, and fold Mirrors to harvest glowing star-berries!
+            </p>
+            <div class="text-xs text-indigo-200/80 font-bold">
+              🎵 Starts with gentle Low Music (14%) so you and your tutor can chat easily.
+            </div>
+            <button onclick="window.startOrchard()" class="btn-gold px-8 py-3.5 text-lg mt-2">
+              Enter Conservatory ✨
+            </button>
+          </div>
+        `;
+      }
+
+      /* -----------------------------------------------------------------------
+         11. DIAGNOSTIC SNAPSHOT & GLOBAL EXPORTS
+         ----------------------------------------------------------------------- */
+      function updateDiagnosticsUI() {
+        const d = state.diagnostics;
+        const avgChunk = d.chunkSizes.length
+          ? (d.chunkSizes.reduce((a, b) => a + b, 0) / d.chunkSizes.length).toFixed(1)
+          : '—';
+        document.getElementById('diag-chunk').textContent = avgChunk === '—' ? '—' : `${avgChunk} berries/loop`;
+        document.getElementById('diag-slice').textContent = d.sliceAttempts
+          ? `${d.friendlySlices} / ${d.sliceAttempts} friendly`
+          : '—';
+        document.getElementById('diag-ghost').textContent = `${d.ghostOrMirrorUses} uses`;
+        document.getElementById('diag-master').textContent = `${d.masterFirstTry} / 3`;
+      }
+
+      function copyTextReliable(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      // Export all interactive functions cleanly onto window for sandboxed preview safety
+      window.startOrchard = function () {
+        AudioEngine.init();
+        state.started = true;
+        stageOverlay.classList.add('hidden');
+        AudioEngine.playSuccessChime();
+        loadCurrentPuzzle();
+      };
+
+      window.pokeLumi = function () {
+        AudioEngine.init();
+        AudioEngine.playPluck(Math.floor(Math.random() * 8), 0.6);
+        setLumiMood('celebrate', 'Heehee! Look for friendly 5s, 10s, and rectangles!');
+      };
+
+      window.cycleMusicPreset = function () {
+        const p = AudioEngine.cyclePreset();
+        document.getElementById('music-preset-label').textContent = p.label;
+        document.getElementById('slider-music').value = p.pct;
+        document.getElementById('tutor-music-pct').textContent = `${p.pct}%`;
+      };
+
+      window.toggleVoiceDuck = function () {
+        const ducked = AudioEngine.toggleDuck();
+        const btn = document.getElementById('btn-voice-duck');
+        btn.classList.toggle('active-tool', ducked);
+        showToast(ducked ? 'Voice-Over Duck ON (−12dB)' : 'Voice-Over Duck OFF', '🎙️');
+      };
+
+      window.setMusicVolumePct = function (val) {
+        const pct = AudioEngine.setMusicPct(val);
+        document.getElementById('tutor-music-pct').textContent = `${pct}%`;
+        document.getElementById('music-preset-label').textContent = pct === 0 ? 'Off' : `${pct}%`;
+      };
+
+      window.setSfxVolumePct = function (val) {
+        const pct = AudioEngine.setSfxPct(val);
+        document.getElementById('tutor-sfx-pct').textContent = `${pct}%`;
+      };
+
+      window.toggleTutorDrawer = function () {
+        const drawer = document.getElementById('tutor-drawer');
+        drawer.classList.toggle('translate-x-full');
+        updateDiagnosticsUI();
+      };
+
+      window.setDifficulty = function (mode) {
+        state.mode = mode;
+        if (mode === 'stretch') state.diagnostics.stretchAttempted = true;
+        showToast(`Switched to ${mode === 'stretch' ? 'Stretch (>100)' : 'Standard'} Mode`, '🎚️');
+        if (state.started) loadCurrentPuzzle();
+        else updateHeaderUI();
+      };
+
+      window.jumpToAct = function (act) {
+        AudioEngine.init();
+        state.started = true;
+        state.act = act;
+        state.puzzleIdx = 0;
+        loadCurrentPuzzle();
+      };
+
+      // Act 1 Lasso Controls
+      window.undoLasso = function () {
+        if (!state.lassoGroups.length) return;
+        state.lassoGroups.pop();
+        AudioEngine.playPluck(1, 0.45);
+        renderStage();
+        renderEquation(getCurrentPuzzle());
+      };
+
+      window.clearLasso = function () {
+        state.lassoGroups = [];
+        AudioEngine.playPluck(0, 0.45);
+        renderStage();
+        renderEquation(getCurrentPuzzle());
+      };
+
+      window.peekFlash = function () {
+        clearPuzzleTimers();
+        state.flashDimmed = false;
+        AudioEngine.playPluck(5, 0.5);
+        renderStage();
+        state.flashTimer = setTimeout(() => {
+          state.flashDimmed = true;
+          renderStage();
+        }, 3000);
+      };
+
+      // Act 2 Build & Spin Controls
+      window.adjustBuild = function (dr, dc) {
+        AudioEngine.init();
+        const puzzle = getCurrentPuzzle();
+        if (!puzzle || puzzle.type !== 'build') return;
+        state.buildRows = Math.max(1, Math.min(puzzle.maxRows, state.buildRows + dr));
+        state.buildCols = Math.max(1, Math.min(puzzle.maxCols, state.buildCols + dc));
+        AudioEngine.playPluck(state.buildRows + state.buildCols, 0.48);
+        renderToolbar(puzzle);
+        renderStage();
+        renderEquation(puzzle);
+      };
+
+      window.spinBuildTrellis = function () {
+        AudioEngine.init();
+        const puzzle = getCurrentPuzzle();
+        if (!puzzle || puzzle.type !== 'build') return;
+        const oldR = state.buildRows;
+        state.buildRows = state.buildCols;
+        state.buildCols = oldR;
+        AudioEngine.playStereoSlice();
+        flashSparkBadge(`🔄 ${oldR} × ${state.buildRows} = ${state.buildRows} × ${oldR}!`);
+        setLumiMood('celebrate', `Same total (${state.buildRows * state.buildCols}) — just spun 90°!`);
+        renderToolbar(puzzle);
+        renderStage();
+        renderEquation(puzzle);
+      };
+
+      // Act 2 Slice Controls
+      window.setSliceAxis = function (axis) {
+        AudioEngine.init();
+        state.sliceAxis = axis;
+        state.sliceAt = null;
+        const puzzle = getCurrentPuzzle();
+        renderToolbar(puzzle);
+        renderStage();
+        renderEquation(puzzle);
+      };
+
+      window.toggleSliceAxis = function () {
+        window.setSliceAxis(state.sliceAxis === 'col' ? 'row' : 'col');
+      };
+
+      window.clearSlice = function () {
+        state.sliceAt = null;
+        hideSparkBadge();
+        const puzzle = getCurrentPuzzle();
+        renderStage();
+        renderEquation(puzzle);
+      };
+
+      // Act 3 Ghost & Mirror Controls
+      window.fillAllGhosts = function () {
+        AudioEngine.init();
+        const puzzle = getCurrentPuzzle();
+        if (!puzzle || !puzzle.mask) return;
+        for (let r = 0; r < puzzle.rows; r++) {
+          for (let c = 0; c < puzzle.cols; c++) {
+            if (puzzle.mask[r][c] === 0) state.ghostFilled.add(`${r},${c}`);
+          }
+        }
+        state.ghostPopped = false;
+        state.diagnostics.ghostOrMirrorUses++;
+        AudioEngine.playGhostLock();
+        flashSparkBadge(`👻 Full ${puzzle.rows} × ${puzzle.cols} Locked!`);
+        setLumiMood('celebrate', `Full rectangle locked! Now tap Pop Ghosts!`);
+        state.lastStrategySnapshot = {
+          act: state.act,
+          summary: `Filled ${puzzle.holeCount} Ghost Orbs into a full ${puzzle.rows} × ${puzzle.cols} rectangle`
+        };
+        renderToolbar(puzzle);
+        renderStage();
+        renderEquation(puzzle);
+        updateDiagnosticsUI();
+      };
+
+      window.popGhosts = function () {
+        AudioEngine.init();
+        const puzzle = getCurrentPuzzle();
+        if (!puzzle || state.ghostFilled.size < puzzle.holeCount) {
+          showToast('Fill the empty holes with Ghost Orbs first!', '👻');
+          return;
+        }
+        state.ghostPopped = true;
+        AudioEngine.playGhostPop(puzzle.holeCount);
+        setLumiMood('celebrate', `Pop! Subtract ${puzzle.holeCount} from ${puzzle.rows * puzzle.cols}!`);
+        state.lastStrategySnapshot = {
+          act: state.act,
+          summary: `Popped ${puzzle.holeCount} Ghost Orbs: (${puzzle.rows} × ${puzzle.cols}) − ${puzzle.holeCount}`
+        };
+        renderToolbar(puzzle);
+        renderStage();
+        renderEquation(puzzle);
+      };
+
+      window.resetGhosts = function () {
+        state.ghostFilled = new Set();
+        state.ghostPopped = false;
+        hideSparkBadge();
+        const puzzle = getCurrentPuzzle();
+        renderToolbar(puzzle);
+        renderStage();
+        renderEquation(puzzle);
+      };
+
+      window.toggleMirror = function () {
+        AudioEngine.init();
+        const puzzle = getCurrentPuzzle();
+        state.mirrorActive = !state.mirrorActive;
+        if (state.mirrorActive) {
+          state.diagnostics.ghostOrMirrorUses++;
+          AudioEngine.playStereoSlice();
+          setLumiMood('celebrate', 'Mirror ON! Count just the glowing left wing, then × 2!');
+          state.lastStrategySnapshot = { act: state.act, summary: 'Activated Mirror Symmetry Line (left wing × 2)' };
+        }
+        renderToolbar(puzzle);
+        renderStage();
+        renderEquation(puzzle);
+        updateDiagnosticsUI();
+      };
+
+      // Act 4 Master Free Toolkit
+      window.setMasterTool = function (tool) {
+        AudioEngine.init();
+        const puzzle = getCurrentPuzzle();
+        state.masterTool = state.masterTool === tool ? 'none' : tool;
+        state.sliceAt = null;
+        state.ghostFilled = new Set();
+        state.ghostPopped = false;
+        state.mirrorActive = state.masterTool === 'mirror';
+        if (state.masterTool === 'slice') setLumiMood('slice', 'Laser ready! Tap any divider!');
+        else if (state.masterTool === 'ghost') setLumiMood('idle', 'Tap holes to drop Ghost Orbs!');
+        else if (state.masterTool === 'mirror') {
+          state.diagnostics.ghostOrMirrorUses++;
+          setLumiMood('idle', 'Mirror ON! Double the left wing!');
+        } else {
+          setLumiMood('idle', 'Mental mode — go for it!');
+        }
+        renderToolbar(puzzle);
+        renderStage();
+        renderEquation(puzzle);
+      };
+
+      // Keypad Input
+      window.inputDigit = function (d) {
+        AudioEngine.init();
+        const puzzle = getCurrentPuzzle();
+        if (!puzzle || puzzle.type === 'build') return;
+        if (state.answerStr.length >= 3) return;
+        state.answerStr += d;
+        AudioEngine.playPluck(Number(d), 0.42);
+        updateAnswerDisplay();
+      };
+
+      window.clearAnswer = function () {
+        state.answerStr = '';
+        updateAnswerDisplay();
+      };
+
+      window.backspaceAnswer = function () {
+        state.answerStr = state.answerStr.slice(0, -1);
+        updateAnswerDisplay();
+      };
+
+      // Submit & Check Answer
+      window.checkAnswer = function () {
+        AudioEngine.init();
+        const puzzle = getCurrentPuzzle();
+        if (!puzzle) return;
+
+        // Special handling for Act 2 Build Crates
+        if (puzzle.type === 'build') {
+          const area = state.buildRows * state.buildCols;
+          if (area !== puzzle.targetTotal) {
+            AudioEngine.playSoftMiss();
+            setLumiMood('curious', `That crate holds ${area}. Stretch or shrink to make ${puzzle.targetTotal}!`);
+            const box = document.getElementById('answer-display-box');
+            box.classList.remove('gentle-wobble');
+            void box.offsetWidth;
+            box.classList.add('gentle-wobble');
+            return;
+          }
+
+          // Canonical factor pair key (so 4x6 and 6x4 are recognized as rotated twins!)
+          const pairKey = [Math.min(state.buildRows, state.buildCols), Math.max(state.buildRows, state.buildCols)].join('x');
+          if (state.savedCrates.some((c) => c.key === pairKey)) {
+            AudioEngine.playSoftMiss();
+            setLumiMood('curious', `We already packed that shape (even spun 90°)! Find a DIFFERENT rectangle for ${puzzle.targetTotal}!`);
+            showToast('Same factor pair! Try a new shape!', '📐');
+            return;
+          }
+
+          state.savedCrates.push({ r: state.buildRows, c: state.buildCols, key: pairKey });
+          AudioEngine.playSuccessChime();
+          renderStage();
+
+          if (state.savedCrates.length >= puzzle.neededCrates) {
+            state.solvedIds.add(puzzle.id);
+            updateHeaderUI();
+            setLumiMood('celebrate', 'Two awesome factor rectangles packed!');
+            showToast(`Crate Challenge Complete!`, '📦');
+            setTimeout(advanceAfterSuccess, 900);
+          } else {
+            setLumiMood('celebrate', `Packed ${state.buildRows} × ${state.buildCols}! Now find 1 more shape!`);
+            showToast(`1 / ${puzzle.neededCrates} packed! Find another shape!`, '✨');
+          }
+          return;
+        }
+
+        // Numeric Answer Puzzles (Acts 1, 2B, 3, 4)
+        const guess = parseInt(state.answerStr, 10);
+        if (isNaN(guess)) {
+          showToast('Tap a number on the keypad first!', '🔢');
+          return;
+        }
+
+        state.puzzleAttempts[puzzle.id] = (state.puzzleAttempts[puzzle.id] || 0) + 1;
+
+        if (guess === puzzle.answer) {
+          AudioEngine.playSuccessChime();
+          state.solvedIds.add(puzzle.id);
+          if (puzzle.type === 'master') {
+            state.diagnostics.masterCompleted++;
+            if (state.puzzleAttempts[puzzle.id] === 1) state.diagnostics.masterFirstTry++;
+          }
+          updateHeaderUI();
+          updateDiagnosticsUI();
+          setLumiMood('celebrate', `Spot on! ${puzzle.answer} star-berries harvested!`);
+          showToast(`Brilliant! ${puzzle.answer} harvested!`, '🌟');
+          spawnFireworkBurst(bgW * 0.5, bgH * 0.35);
+          setTimeout(advanceAfterSuccess, 950);
+        } else {
+          AudioEngine.playSoftMiss();
+          const box = document.getElementById('answer-display-box');
+          box.classList.remove('gentle-wobble');
+          void box.offsetWidth;
+          box.classList.add('gentle-wobble');
+
+          const diffHint = guess < puzzle.answer ? 'a bit higher' : 'a bit lower';
+          setLumiMood('curious', `Close! Check your visual groups — try ${diffHint}!`);
+          setFeedback('🔍', 'Look Again Gently', `${puzzle.clue} (Your guess ${guess} is ${diffHint}.)`);
+          state.answerStr = '';
+          updateAnswerDisplay();
+        }
+      };
+
+      window.launchHarvestFinale = function () {
+        AudioEngine.init();
+        state.act = 'victory';
+        loadCurrentPuzzle();
+      };
+
+      window.replayLastStrategy = function () {
+        if (!state.lastStrategySnapshot) {
+          showToast('No visual move recorded yet to replay.', '🔁');
+          return;
+        }
+        AudioEngine.playStereoSlice();
+        showToast(`Replay: ${state.lastStrategySnapshot.summary}`, '🔁');
+        setLumiMood('celebrate', state.lastStrategySnapshot.summary);
+      };
+
+      window.copyDiagnosticSnapshot = function () {
+        const d = state.diagnostics;
+        const avgChunk = d.chunkSizes.length
+          ? (d.chunkSizes.reduce((a, b) => a + b, 0) / d.chunkSizes.length).toFixed(1)
+          : 'N/A';
+        const verbalOk = document.getElementById('diag-verbal-check').checked ? 'Yes — explained clearly' : 'Pending / Needs prompting';
+        const snapshot = [
+          '=== ARJUN • CLASS 6 DIAGNOSTIC SNAPSHOT (Lumi’s Starlight Orchard) ===',
+          `Topic: Multiplication & Arrays (Book: The Grapes of Math)`,
+          `Mode Reached: ${state.mode === 'stretch' || d.stretchAttempted ? 'Stretch (>100 splits)' : 'Standard (≤10×10)'}`,
+          `Puzzles Harvested: ${state.solvedIds.size} / 14`,
+          `1. Visual Grouping Efficiency (Act 1 Avg Chunk): ${avgChunk} berries/loop`,
+          `2. Distributive Fluency (Act 2 Friendly Anchors): ${d.friendlySlices} / ${d.sliceAttempts} cuts`,
+          `3. Complement & Symmetry Reasoning (Ghost/Mirror): ${d.ghostOrMirrorUses} tool uses`,
+          `4. Zero-Hint Capstones (1st-Try Accuracy): ${d.masterFirstTry} / 3`,
+          `5. Verbal Strategy Explanation: ${verbalOk}`
+        ].join('\n');
+
+        copyTextReliable(snapshot);
+        showToast('Class 6 Diagnostic Snapshot copied!', '📋');
+      };
+
+      // Global Keyboard Shortcuts (Digits, Enter, Backspace, Shift+T for Tutor)
+      window.addEventListener('keydown', (e) => {
+        if (e.shiftKey && (e.key === 'T' || e.key === 't')) {
+          e.preventDefault();
+          window.toggleTutorDrawer();
+          return;
+        }
+        if (!state.started || state.act === 'verbal' || state.act === 'victory') return;
+        if (e.key >= '0' && e.key <= '9') {
+          window.inputDigit(e.key);
+        } else if (e.key === 'Backspace') {
+          window.backspaceAnswer();
+        } else if (e.key === 'Enter') {
+          window.checkAnswer();
+        }
+      });
+
+      // Boot on window load
+      window.onload = function () {
+        resizeBgCanvas();
+        window.addEventListener('resize', resizeBgCanvas);
+        animateBg();
+        updateHeaderUI();
+        renderWelcomeOverlay();
+      };
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,3775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shrink Lab | LearnFun</title><meta name="description" content="Slide digits along a place value chart to divide by 10, 100 and 1,000."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+  <!-- Google Fonts: Fredoka for playful Toon-Comic numbers/headers, Nunito for crisp readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — DAYLIGHT TOON-MEETS-COMIC POP ART 2.5D
+       ========================================================================== */
+    :root {
+      --ink: #1E293B;
+      --ink-soft: #475569;
+      --cream: #FFFDF5;
+      --sky-bg: #E0F2FE;
+      --sun-bg: #FEF9C3;
+      --card: #FFFFFF;
+
+      --teal: #14B8A6;
+      --teal-dark: #0D9488;
+      --mango: #FACC15;
+      --mango-dark: #CA8A04;
+      --coral: #FB7185;
+      --coral-dark: #E11D48;
+      --violet: #8B5CF6;
+      --violet-dark: #6D28D9;
+      --sky: #38BDF8;
+      --sky-dark: #0284C7;
+      --emerald: #22C55E;
+      --emerald-dark: #15803D;
+
+      /* Column Place-Value Colors */
+      --col-th: #FB7185;
+      --col-h: #FB923C;
+      --col-t: #FACC15;
+      --col-o: #4ADE80;
+      --col-dec1: #38BDF8;
+      --col-dec2: #818CF8;
+      --col-dec3: #C084FC;
+
+      --border: 3px solid var(--ink);
+      --border-sm: 2.5px solid var(--ink);
+      --shadow-25d: 0 5px 0 var(--ink);
+      --shadow-25d-sm: 0 3px 0 var(--ink);
+      --shadow-card: 0 7px 0 rgba(30, 41, 59, 0.14);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(250, 204, 21, 0.35) 0%, transparent 32%),
+        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.32) 0%, transparent 35%),
+        radial-gradient(circle at 80% 88%, rgba(251, 113, 133, 0.22) 0%, transparent 35%),
+        linear-gradient(180deg, #F0F9FF 0%, #FFFDF5 55%, #FEFCE8 100%);
+      overflow-x: hidden;
+    }
+
+    /* Subtle comic halftone dot texture overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(30, 41, 59, 0.06) 1.2px, transparent 1.2px);
+      background-size: 18px 18px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body.focus-mode::before {
+      opacity: 0.25;
+    }
+
+    body.focus-mode .deco-hide {
+      opacity: 0.12 !important;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    h1, h2, h3, .font-comic {
+      font-family: 'Fredoka', system-ui, sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    /* ==========================================================================
+       2. APP SHELL — ZERO-SCROLL DESKTOP STAGE, FLUID MOBILE LAYOUT
+       ========================================================================== */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 10px 14px 12px;
+      min-height: 100dvh;
+      gap: 10px;
+    }
+
+    @media (min-width: 960px) and (min-height: 700px) {
+      .app-shell {
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .main-stage {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: thin;
+      }
+    }
+
+    /* ==========================================================================
+       3. TOP NAVIGATION HEADER
+       ========================================================================== */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: var(--border);
+      border-radius: var(--radius-lg);
+      padding: 8px 14px;
+      box-shadow: var(--shadow-25d);
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, var(--mango) 0%, #FDE047 100%);
+      border: var(--border-sm);
+      border-radius: 14px;
+      padding: 5px 12px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .brand-logo:hover { transform: translateY(-1px); }
+    .brand-logo:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+
+    .world-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #E0F2FE;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--ink);
+    }
+
+    .hud-cluster {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #FFFBEB;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-weight: 900;
+      font-size: 0.88rem;
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .stat-badge.streak {
+      background: #FFE4E6;
+    }
+
+    /* ==========================================================================
+       4. TACTILE 2.5D COMIC BUTTONS
+       ========================================================================== */
+    .btn {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: var(--border-sm);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: var(--shadow-25d-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 var(--ink);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 var(--ink);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #2DD4BF 0%, #14B8A6 100%);
+      color: #FFFFFF;
+      text-shadow: 0 1px 0 rgba(0,0,0,0.25);
+    }
+
+    .btn-mango {
+      background: linear-gradient(180deg, #FDE047 0%, #FACC15 100%);
+      color: var(--ink);
+    }
+
+    .btn-coral {
+      background: linear-gradient(180deg, #FDA4AF 0%, #FB7185 100%);
+      color: #FFFFFF;
+      text-shadow: 0 1px 0 rgba(0,0,0,0.25);
+    }
+
+    .btn-violet {
+      background: linear-gradient(180deg, #A78BFA 0%, #8B5CF6 100%);
+      color: #FFFFFF;
+      text-shadow: 0 1px 0 rgba(0,0,0,0.25);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(180deg, #4ADE80 0%, #22C55E 100%);
+      color: #FFFFFF;
+      text-shadow: 0 1px 0 rgba(0,0,0,0.25);
+    }
+
+    .btn-icon {
+      padding: 6px 10px;
+      font-size: 0.9rem;
+    }
+
+    .btn-icon.active-toggle {
+      background: var(--mango);
+    }
+
+    .btn-lg {
+      padding: 12px 22px;
+      font-size: 1.12rem;
+      border-radius: 16px;
+      box-shadow: var(--shadow-25d);
+    }
+
+    /* ==========================================================================
+       5. MAIN STAGE CARD & MASCOT BAR
+       ========================================================================== */
+    .main-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--card);
+      border: var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      box-shadow: var(--shadow-25d);
+      position: relative;
+    }
+
+    /* Bolt Mascot Speech Strip */
+    .mascot-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(90deg, #F0FDFA 0%, #FFFBEB 100%);
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      padding: 8px 14px;
+      position: relative;
+    }
+
+    .bolt-wrap {
+      width: 66px;
+      height: 66px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .bolt-svg {
+      width: 64px;
+      height: 64px;
+      overflow: visible;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .bolt-svg.mood-idle { animation: boltFloat 2.8s ease-in-out infinite; }
+    .bolt-svg.mood-cheering { animation: boltJump 0.55s ease-in-out infinite; }
+    .bolt-svg.mood-oops { animation: boltWobble 0.45s ease-in-out 2; }
+    .bolt-svg.mood-thinking { transform: rotate(-6deg); }
+    .bolt-svg.mood-excited { transform: scale(1.1) rotate(4deg); }
+
+    @keyframes boltFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes boltJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-9px) scale(1.06); }
+    }
+    @keyframes boltWobble {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-10deg); }
+      75% { transform: rotate(10deg); }
+    }
+
+    .bolt-bubble {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .bolt-name {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--teal-dark);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bolt-text {
+      font-size: clamp(0.92rem, 1.6vw, 1.05rem);
+      font-weight: 800;
+      color: var(--ink);
+      margin: 2px 0 0;
+      line-height: 1.32;
+    }
+
+    /* Phase Progress Pills */
+    .phase-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .phase-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .phase-pill {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: #F1F5F9;
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .phase-pill.active {
+      background: var(--mango);
+      color: var(--ink);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .phase-pill.done {
+      background: #DCFCE7;
+      color: #166534;
+    }
+
+    .q-progress-dots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .q-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      background: #E2E8F0;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .q-dot.current {
+      background: var(--mango);
+      transform: scale(1.25);
+    }
+
+    .q-dot.solved {
+      background: var(--emerald);
+    }
+
+    /* ==========================================================================
+       6. THE 7-COLUMN BOLTED DECIMAL PLACE-VALUE TRACK
+       ========================================================================== */
+    .track-container {
+      background: #F8FAFC;
+      border: var(--border);
+      border-radius: 20px;
+      padding: 12px 10px 14px;
+      position: relative;
+      overflow-x: auto;
+    }
+
+    .pv-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(56px, 1fr)) 36px repeat(3, minmax(56px, 1fr));
+      gap: 6px;
+      align-items: stretch;
+      min-width: 490px;
+    }
+
+    .pv-col-head {
+      text-align: center;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 5px 3px;
+      font-family: 'Fredoka', sans-serif;
+      color: var(--ink);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .pv-col-head .col-short {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .pv-col-head .col-val {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .c-0 { background: #FFE4E6; }
+    .c-1 { background: #FFEDD5; }
+    .c-2 { background: #FEF9C3; }
+    .c-3 { background: #DCFCE7; }
+    .c-4 { background: #E0F2FE; }
+    .c-5 { background: #E0E7FF; }
+    .c-6 { background: #F3E8FF; }
+
+    /* Bolted Decimal Pillar */
+    .bolted-pillar {
+      grid-row: 1 / span 3;
+      grid-column: 5;
+      background: linear-gradient(180deg, #94A3B8 0%, #64748B 50%, #475569 100%);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), 0 3px 0 var(--ink);
+      position: relative;
+    }
+
+    .bolt-screw {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #CBD5E1;
+      border: 1.8px solid var(--ink);
+      position: relative;
+    }
+
+    .bolt-screw::after {
+      content: "";
+      position: absolute;
+      inset: 3px 1px;
+      background: var(--ink);
+      transform: rotate(35deg);
+    }
+
+    .decimal-dot-giant {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--mango);
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .bolted-tag {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.54rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      opacity: 0.92;
+    }
+
+    /* Row labels & Slots */
+    .pv-slot {
+      min-height: 58px;
+      border-radius: 14px;
+      border: 2.5px dashed #94A3B8;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .pv-slot.start-slot {
+      border-style: solid;
+      border-color: #CBD5E1;
+      background: #F1F5F9;
+      min-height: 54px;
+    }
+
+    .pv-slot.answer-slot {
+      cursor: pointer;
+      background: #FFFFFF;
+    }
+
+    .pv-slot.answer-slot:hover {
+      border-color: var(--teal-dark);
+      background: #F0FDFA;
+    }
+
+    .pv-slot.selected-seat {
+      border: 3px solid var(--teal-dark);
+      background: #CCFBF1;
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.25);
+      transform: translateY(-2px);
+    }
+
+    .pv-slot.drag-over {
+      border: 3px solid var(--violet);
+      background: #EDE9FE;
+      transform: scale(1.04);
+    }
+
+    .pv-slot.hint-target {
+      border: 3px solid var(--mango-dark);
+      background: #FEF9C3;
+      animation: pulseSeat 1.1s ease-in-out infinite;
+    }
+
+    .pv-slot.ghost-needed {
+      border: 3px dashed var(--coral-dark);
+      background: #FFE4E6;
+      animation: pulseSeat 0.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseSeat {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+    }
+
+    .digit-chip {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 2.5px solid var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--mango);
+      color: var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      user-select: none;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .digit-chip.start-chip {
+      background: #E2E8F0;
+      color: var(--ink);
+      box-shadow: 0 2px 0 #64748B;
+      border-color: #475569;
+    }
+
+    .digit-chip.ghost-chip {
+      background: linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%);
+      border-style: dashed;
+      color: var(--sky-dark);
+      box-shadow: 0 3px 0 var(--sky-dark);
+    }
+
+    .digit-chip.pop-in {
+      animation: chipPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .digit-chip.wobble-err {
+      animation: boltWobble 0.4s ease-in-out;
+      background: #FECDD3;
+    }
+
+    @keyframes chipPop {
+      0% { transform: scale(0.5); opacity: 0.2; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Hint Shift Arrow Overlay inside Track */
+    .hint-arrows-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 6px 12px;
+      background: #FEF9C3;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    /* Digit Tile Tray */
+    .tile-tray {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #FFFBEB;
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 10px 14px;
+    }
+
+    .tray-tiles {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tray-tile {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      min-width: 46px;
+      height: 46px;
+      padding: 0 10px;
+      border-radius: 12px;
+      border: 2.5px solid var(--ink);
+      background: #FFFFFF;
+      color: var(--ink);
+      box-shadow: 0 4px 0 var(--ink);
+      cursor: grab;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .tray-tile:hover {
+      transform: translateY(-2px);
+      background: #FEF9C3;
+    }
+
+    .tray-tile:active {
+      cursor: grabbing;
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .tray-tile.ghost-btn {
+      background: #E0F2FE;
+      border-style: dashed;
+      color: var(--sky-dark);
+      font-size: 1.05rem;
+    }
+
+    .live-readout {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ink);
+      color: var(--mango);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      padding: 6px 16px;
+      border-radius: 14px;
+      min-width: 130px;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       7. PROMPT BANNER, FEEDBACK STRIP & ACTION BAR
+       ========================================================================== */
+    .prompt-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #EEF2FF 0%, #E0F2FE 100%);
+      border: var(--border-sm);
+      border-radius: 18px;
+      padding: 10px 16px;
+    }
+
+    .equation-giant {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.45rem, 3.2vw, 2.15rem);
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .exp-sup {
+      font-size: 0.62em;
+      vertical-align: super;
+      color: var(--coral-dark);
+    }
+
+    .tier-badge {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: #FFFFFF;
+    }
+
+    .tier-easy { background: #DCFCE7; color: #166534; }
+    .tier-med { background: #FEF9C3; color: #854D0E; }
+    .tier-hard { background: #FFE4E6; color: #9F1239; }
+
+    .inline-feedback {
+      border-radius: 14px;
+      border: 2.5px solid var(--ink);
+      padding: 9px 14px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      animation: chipPop 0.22s ease;
+    }
+
+    .inline-feedback.ok { background: #DCFCE7; color: #14532D; }
+    .inline-feedback.nudge { background: #FEF3C7; color: #78350F; }
+    .inline-feedback.hint { background: #E0F2FE; color: #0C4A6E; }
+
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    /* ==========================================================================
+       8. SANDBOX ZOOM LENS, PATTERN TABLE & WORLD 3/4 CARDS
+       ========================================================================== */
+    .split-panel {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 820px) {
+      .split-panel.two-col {
+        grid-template-columns: 1.45fr 1fr;
+      }
+    }
+
+    .comic-card {
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: 0 4px 0 rgba(30, 41, 59, 0.12);
+    }
+
+    .pattern-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .pattern-table th, .pattern-table td {
+      border: 2px solid var(--ink);
+      padding: 6px 8px;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .pattern-table th {
+      background: #FEF9C3;
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .pattern-table tr.active-row td {
+      background: #CCFBF1;
+    }
+
+    /* Choice Cards (Diagnostic, World 3, World 4) */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .choice-btn {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      padding: 14px 12px;
+      border-radius: 16px;
+      border: var(--border-sm);
+      background: #FFFFFF;
+      color: var(--ink);
+      box-shadow: var(--shadow-25d-sm);
+      cursor: pointer;
+      transition: all 0.12s ease;
+      text-align: center;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      background: #FEF9C3;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 0 var(--ink);
+    }
+
+    .choice-btn.selected-choice {
+      background: #CCFBF1;
+      border-color: var(--teal-dark);
+    }
+
+    .choice-btn.correct-choice {
+      background: #86EFAC;
+      border-color: var(--emerald-dark);
+    }
+
+    .choice-btn.wrong-choice {
+      background: #FECDD3;
+      animation: boltWobble 0.35s ease;
+    }
+
+    /* Shrink-O-Matic Machine (World 3) */
+    .machine-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #FFF7ED 0%, #FEF3C7 100%);
+      border: var(--border);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .machine-box {
+      background: #FFFFFF;
+      border: var(--border);
+      border-radius: 16px;
+      padding: 10px 18px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.3rem, 3vw, 1.9rem);
+      font-weight: 700;
+      box-shadow: var(--shadow-25d-sm);
+      min-width: 100px;
+      text-align: center;
+    }
+
+    .machine-portal {
+      background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
+      color: #FFFFFF;
+      border: var(--border);
+      border-radius: 18px;
+      padding: 12px 18px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-25d);
+    }
+
+    /* Bar Model Visualizer (World 4) */
+    .bar-model-wrap {
+      background: #F0FDF4;
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .bar-strip {
+      height: 36px;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      background: #FFFFFF;
+      display: flex;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .bar-slice {
+      flex: 1;
+      border-right: 1.5px solid rgba(30, 41, 59, 0.35);
+      background: #BAE6FD;
+      transition: background 0.25s ease;
+    }
+
+    .bar-slice:first-child {
+      background: var(--mango);
+    }
+
+    .bar-slice:last-child {
+      border-right: none;
+    }
+
+    /* Vault Tumblers (World 4 Boss) */
+    .vault-rings {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .vault-ring {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 3px solid var(--ink);
+      background: #E2E8F0;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+    }
+
+    .vault-ring.unlocked {
+      background: var(--emerald);
+      color: #FFFFFF;
+      transform: scale(1.08);
+    }
+
+    .vault-ring.active-ring {
+      background: var(--mango);
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.45);
+    }
+
+    /* Numeric Input Box for World 4 */
+    .num-input-comic {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      border: var(--border);
+      border-radius: 14px;
+      padding: 8px 14px;
+      width: 190px;
+      text-align: center;
+      background: #FFFFFF;
+      color: var(--ink);
+      box-shadow: inset 0 3px 0 rgba(0,0,0,0.06);
+      outline: none;
+    }
+
+    .num-input-comic:focus {
+      border-color: var(--teal-dark);
+      box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.22);
+    }
+
+    /* Comic Action Burst Badge */
+    .comic-burst {
+      position: fixed;
+      top: 18%;
+      left: 50%;
+      transform: translateX(-50%) scale(0.4) rotate(-8deg);
+      background: var(--mango);
+      color: var(--ink);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      padding: 10px 22px;
+      border: 3.5px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 0 6px 0 var(--ink);
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .comic-burst.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1.05) rotate(-4deg);
+    }
+
+    /* ==========================================================================
+       9. MODALS (WORLD MAP, SYNTH-PAD BEAT JAM, TEACHER LAB)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      background: var(--cream);
+      border: 3.5px solid var(--ink);
+      border-radius: 24px;
+      box-shadow: 0 10px 0 var(--ink);
+      width: 100%;
+      max-width: 780px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      position: relative;
+      animation: chipPop 0.24s ease;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 2.5px dashed #CBD5E1;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .world-map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .world-card {
+      background: #FFFFFF;
+      border: var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow-25d-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .world-card:hover {
+      transform: translateY(-3px);
+      background: #FFFBEB;
+    }
+
+    .world-card.active-world {
+      background: #F0FDFA;
+      border-color: var(--teal-dark);
+    }
+
+    /* Synth-Pad Beat Jam Pads */
+    .synth-pads-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    @media (max-width: 640px) {
+      .synth-pads-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .synth-pad {
+      height: 110px;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 0 6px 0 var(--ink);
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s ease;
+    }
+
+    .synth-pad:active, .synth-pad.pad-hit {
+      transform: translateY(5px) scale(0.97);
+      box-shadow: 0 1px 0 var(--ink);
+      filter: brightness(1.15);
+    }
+
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 120;
+    }
+
+    /* Range Slider Styling */
+    .power-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 16px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      border: 2.5px solid var(--ink);
+      outline: none;
+    }
+
+    .power-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--mango);
+      border: 3px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      cursor: pointer;
+    }
+
+    .rule-blank {
+      display: inline-block;
+      min-width: 110px;
+      padding: 4px 12px;
+      margin: 0 4px;
+      border: 2.5px dashed var(--teal-dark);
+      border-radius: 10px;
+      background: #F0FDFA;
+      font-family: 'Fredoka', sans-serif;
+      color: var(--teal-dark);
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .rule-blank.filled {
+      border-style: solid;
+      background: var(--mango);
+      color: var(--ink);
+    }
+
+    .teacher-key-item {
+      border: 2px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      background: #FFFFFF;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+  <div id="comicBurst" class="comic-burst">10× SMALLER!</div>
+
+  <div class="app-shell">
+    <!-- ==================== TOP HEADER BAR ==================== -->
+    <header class="top-bar">
+      <div class="brand-cluster">
+        <button class="brand-logo" id="btnHomeMap" title="Open World Map">
+          <span>🔩</span> SHRINK LAB 10×
+        </button>
+        <span class="world-pill" id="headerWorldPill">Quick Warm-Up</span>
+      </div>
+
+      <div class="hud-cluster">
+        <span class="stat-badge" title="Total Stars Earned">⭐ <span id="hudStars">0</span></span>
+        <span class="stat-badge streak deco-hide" title="Current Win Streak (4 unlocks Beat Jam!)">🔥 <span id="hudStreak">0</span></span>
+        <button class="btn btn-icon btn-mango" id="btnOpenMap" title="Jump to any World">🗺️ Map</button>
+        <button class="btn btn-icon" id="btnOpenSynth" title="Synth-Pad Beat Jam">🎹 Jam</button>
+        <button class="btn btn-icon" id="btnFocusMode" title="Focus Mode (hide distractions)">🎯</button>
+        <button class="btn btn-icon active-toggle" id="btnSfx" title="Sound Effects On/Off">🔊</button>
+        <button class="btn btn-icon" id="btnMusic" title="Chill Future Bass Groove On/Off">🎵</button>
+        <button class="btn btn-icon" id="btnVoice" title="Voice Coach On/Off">🗣️</button>
+        <button class="btn btn-icon" id="btnTeacherLab" title="Teacher & Parent Lab (PIN)">⚙️</button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN INTERACTIVE STAGE ==================== -->
+    <main class="main-stage" id="mainStage">
+      <!-- Mascot Bar -->
+      <section class="mascot-strip" aria-live="polite">
+        <div class="bolt-wrap" id="boltClickZone" title="Tap Bolt for a friendly cheer!">
+          <!-- Inline SVG Mascot: Bolt the Place-Value Bot -->
+          <svg id="boltSvg" class="bolt-svg mood-idle" viewBox="0 0 100 100" aria-label="Bolt the Place-Value Bot">
+            <!-- Antenna -->
+            <line x1="50" y1="18" x2="50" y2="7" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+            <circle id="boltLight" cx="50" cy="6" r="5" fill="#FACC15" stroke="#1E293B" stroke-width="2.5"/>
+            <!-- Robot Head / Body -->
+            <rect x="20" y="20" width="60" height="54" rx="16" fill="#14B8A6" stroke="#1E293B" stroke-width="4"/>
+            <!-- Ear Bolts -->
+            <rect x="11" y="38" width="9" height="16" rx="4" fill="#FACC15" stroke="#1E293B" stroke-width="3"/>
+            <rect x="80" y="38" width="9" height="16" rx="4" fill="#FACC15" stroke="#1E293B" stroke-width="3"/>
+            <!-- Visor Face -->
+            <rect x="28" y="29" width="44" height="28" rx="9" fill="#1E293B"/>
+            <!-- Eyes -->
+            <circle id="boltEyeL" cx="41" cy="43" r="5.2" fill="#38BDF8"/>
+            <circle id="boltEyeR" cx="59" cy="43" r="5.2" fill="#38BDF8"/>
+            <circle cx="42.5" cy="41.5" r="1.8" fill="#FFFFFF"/>
+            <circle cx="60.5" cy="41.5" r="1.8" fill="#FFFFFF"/>
+            <!-- Mouth -->
+            <path id="boltMouth" d="M 40 64 Q 50 71 60 64" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Wrench in side hand -->
+            <g transform="translate(76, 63) rotate(-25)">
+              <rect x="0" y="5" width="16" height="6" rx="3" fill="#CBD5E1" stroke="#1E293B" stroke-width="2.5"/>
+              <circle cx="17" cy="8" r="6" fill="#CBD5E1" stroke="#1E293B" stroke-width="2.5"/>
+              <rect x="16" y="5.5" width="7" height="5" fill="#FFFDF5"/>
+            </g>
+            <!-- Feet -->
+            <rect x="30" y="74" width="14" height="10" rx="5" fill="#FB7185" stroke="#1E293B" stroke-width="3"/>
+            <rect x="56" y="74" width="14" height="10" rx="5" fill="#FB7185" stroke="#1E293B" stroke-width="3"/>
+          </svg>
+        </div>
+
+        <div class="bolt-bubble">
+          <div class="bolt-name">
+            <span>BOLT THE PLACE-VALUE BOT</span>
+            <span id="boltMoodTag" style="font-size:0.72rem; background:#FEF9C3; border:1.5px solid #1E293B; border-radius:999px; padding:1px 8px; color:#1E293B;">Grade 5</span>
+          </div>
+          <p class="bolt-text" id="boltSpeech">
+            Welcome to SHRINK LAB 10×! Remember the golden secret: the decimal point is BOLTED down—the digits slide right!
+          </p>
+        </div>
+      </section>
+
+      <!-- Dynamic Stage Content Injected Here -->
+      <section id="stageContent" style="display:flex; flex-direction:column; gap:10px; flex:1;"></section>
+    </main>
+  </div>
+
+  <!-- ==================== WORLD MAP MODAL ==================== -->
+  <div class="modal-backdrop" id="mapModal" role="dialog" aria-modal="true" aria-labelledby="mapModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="mapModalTitle" style="margin:0;">🗺️ SHRINK LAB 10× — World Map</h2>
+        <button class="btn btn-icon" data-close="mapModal">✕ Close</button>
+      </div>
+      <p style="margin:0 0 12px; font-weight:700; color:var(--ink-soft);">
+        All 4 worlds are open! Follow the path in order or jump straight to any lab.
+      </p>
+      <div class="world-map-grid" id="worldMapGrid"></div>
+      <div style="margin-top:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <button class="btn" id="btnReplayDiag">⚡ Replay 3-Tap Warm-Up</button>
+        <button class="btn btn-mango" id="btnMapToSynth">🎹 Open Synth-Pad Beat Jam</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SYNTH-PAD BEAT JAM MODAL ==================== -->
+  <div class="modal-backdrop" id="synthModal" role="dialog" aria-modal="true" aria-labelledby="synthTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="synthTitle" style="margin:0;">🎹 Place-Value Synth-Pad Beat Jam!</h2>
+        <button class="btn btn-icon" data-close="synthModal">✕ Back to Lab</button>
+      </div>
+      <p style="margin:0; font-weight:800; color:var(--ink-soft);">
+        Tap the 7 Place-Value Columns (or press keys <strong>1–7</strong>) to hear how shrinking by 10 steps down the musical scale!
+      </p>
+      <div class="synth-pads-grid" id="synthPadsGrid"></div>
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; background:#F1F5F9; border:2px solid var(--ink); border-radius:14px; padding:10px 14px;">
+        <div style="font-weight:800;">🎶 Last Power Played: <span id="synthReadout" style="color:var(--teal-dark);">Tap a pad!</span></div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-violet" id="btnSynthAutoRiff">✨ Play ÷1000 Drop Riff</button>
+          <button class="btn btn-mango" id="btnSynthGroove">🥁 Toggle Chill Groove</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TEACHER & PARENT LAB MODAL (PIN: 2026) ==================== -->
+  <div class="modal-backdrop" id="teacherModal" role="dialog" aria-modal="true" aria-labelledby="teacherTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="teacherTitle" style="margin:0;">⚙️ Teacher & Parent Lab</h2>
+        <button class="btn btn-icon" data-close="teacherModal">✕ Close</button>
+      </div>
+
+      <!-- PIN Gate -->
+      <div id="teacherPinGate" style="text-align:center; padding:18px 8px;">
+        <p style="font-weight:800; font-size:1.05rem; margin-bottom:10px;">
+          Enter the 4-digit Educator PIN to view the Complete Solution Key, exam Alignment & Misconception Tracker.
+        </p>
+        <p style="font-size:0.86rem; color:var(--ink-soft); margin-bottom:14px;">(Default PIN: <strong>2026</strong>)</p>
+        <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+          <input type="password" id="teacherPinInput" class="num-input-comic" maxlength="4" placeholder="••••" style="width:140px;" />
+          <button class="btn btn-primary" id="btnUnlockTeacher">🔓 Unlock Lab</button>
+        </div>
+        <p id="teacherPinError" style="color:var(--coral-dark); font-weight:800; min-height:22px; margin-top:8px;"></p>
+      </div>
+
+      <!-- Unlocked Teacher Content -->
+      <div id="teacherUnlocked" style="display:none;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <button class="btn btn-mango" data-ttab="tracker">📊 Misconception Tracker</button>
+          <button class="btn" data-ttab="alignment">📚 exam & Map</button>
+          <button class="btn" data-ttab="solutions">🔑 Complete Solution Key (44 Qs)</button>
+        </div>
+        <div id="teacherTabContent"></div>
+        <div style="margin-top:16px; border-top:2px dashed #CBD5E1; padding-top:12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <span style="font-size:0.85rem; font-weight:700; color:var(--ink-soft);">Local browser progress is saved automatically.</span>
+          <div id="resetConfirmWrap">
+            <button class="btn btn-coral" id="btnAskReset">🗑️ Reset Student Progress</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== COMPLETE APPLICATION LOGIC ==================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. PLACE-VALUE METADATA & CURRICULUM DATA (44 VERIFIED GRADE 5 ITEMS)
+         ======================================================================== */
+      const COLUMNS = [
+        { idx: 0, name: "Thousands", short: "Th", val: "1,000", power: 3, cls: "c-0", note: 523.25 }, // C5
+        { idx: 1, name: "Hundreds",  short: "H",  val: "100",   power: 2, cls: "c-1", note: 440.00 }, // A4
+        { idx: 2, name: "Tens",      short: "T",  val: "10",    power: 1, cls: "c-2", note: 392.00 }, // G4
+        { idx: 3, name: "Ones",      short: "O",  val: "1",     power: 0, cls: "c-3", note: 329.63 }, // E4
+        { idx: 4, name: "Tenths",    short: "t",  val: "0.1",   power: -1, cls: "c-4", note: 293.66 }, // D4
+        { idx: 5, name: "Hundredths",short: "h",  val: "0.01",  power: -2, cls: "c-5", note: 261.63 }, // C4
+        { idx: 6, name: "Thousandths",short:"th", val: "0.001", power: -3, cls: "c-6", note: 220.00 }  // A3
+      ];
+
+      // Quick 3-Tap Diagnostic Questions
+      const DIAGNOSTIC_QS = [
+        {
+          id: "d1",
+          prompt: "In the number 4.72, which digit sits in the TENTHS place?",
+          choices: ["4", "7", "2", "0"],
+          answer: "7",
+          explain: "Tenths is the very first seat right after the bolted decimal point!"
+        },
+        {
+          id: "d2",
+          prompt: "What happens to the value of 50 when you divide it by 10?",
+          choices: ["500", "5", "0.5", "40"],
+          answer: "5",
+          explain: "Dividing by 10 makes a number 10× smaller: 5 Tens slide right to become 5 Ones!"
+        },
+        {
+          id: "d3",
+          prompt: "Dividing by 100 shifts every digit how many place-value seats to the RIGHT?",
+          choices: ["1 seat right", "2 seats right", "3 seats right", "2 seats left"],
+          answer: "2 seats right",
+          explain: "100 = 10 × 10 (two zeros / 10²), so every digit glides 2 seats right!"
+        }
+      ];
+
+      // WORLD 1: 10 Practice Questions (÷ 10, Easy -> Medium -> Hard)
+      const W1_QUESTIONS = [
+        { id: "w1-1", start: "70",    div: "10",  shifts: 1, ans: "7",     tier: "Easy",   tag: "whole",   misconception: "Leaving trailing zeros or shifting left" },
+        { id: "w1-2", start: "45",    div: "10",  shifts: 1, ans: "4.5",   tier: "Easy",   tag: "whole",   misconception: "Writing 450 instead of crossing the decimal" },
+        { id: "w1-3", start: "308",   div: "10",  shifts: 1, ans: "30.8",  tier: "Easy",   tag: "internal0", misconception: "Dropping the internal zero (writing 3.8)" },
+        { id: "w1-4", start: "6.4",   div: "10",  shifts: 1, ans: "0.64",  tier: "Medium", tag: "decimal", misconception: "Forgetting digits slide across the decimal point" },
+        { id: "w1-5", start: "19.2",  div: "10",  shifts: 1, ans: "1.92",  tier: "Medium", tag: "decimal", misconception: "Only shifting the whole-number part" },
+        { id: "w1-6", start: "0.8",   div: "10",  shifts: 1, ans: "0.08",  tier: "Medium", tag: "ghost0",  misconception: "Forgetting the Ghost Zero in Tenths" },
+        { id: "w1-7", start: "40.5",  div: "10",  shifts: 1, ans: "4.05",  tier: "Hard",   tag: "internal0", misconception: "Collapsing 4.05 into 4.5" },
+        { id: "w1-8", start: "102.3", div: "10",  shifts: 1, ans: "10.23", tier: "Hard",   tag: "internal0", misconception: "Misaligning multi-digit decimal shifts" },
+        { id: "w1-9", start: "0.09",  div: "10",  shifts: 1, ans: "0.009", tier: "Hard",   tag: "ghost0",  misconception: "Missing double placeholder zeros to thousandths" },
+        { id: "w1-10",start: "500.4", div: "10",  shifts: 1, ans: "50.04", tier: "Hard",   tag: "internal0", misconception: "Dropping zeros around the decimal point" }
+      ];
+
+      // WORLD 2: 12 Practice Questions (÷ 10, 100, 1000, Exponents & Ghost Zeros)
+      const W2_QUESTIONS = [
+        { id: "w2-1",  start: "840",  div: "100",  exp: null, shifts: 2, ans: "8.4",   tier: "Easy",   tag: "power10",   misconception: "Shifting only 1 seat instead of 2" },
+        { id: "w2-2",  start: "7200", div: "1000", exp: null, shifts: 3, ans: "7.2",   tier: "Easy",   tag: "power10",   misconception: "Counting zeros incorrectly in 1,000" },
+        { id: "w2-3",  start: "56.4", div: "10",   exp: null, shifts: 1, ans: "5.64",  tier: "Easy",   tag: "power10",   misconception: "Over-shifting when divisor is 10" },
+        { id: "w2-4",  start: "390",  div: "100",  exp: null, shifts: 2, ans: "3.9",   tier: "Easy",   tag: "power10",   misconception: "Shifting left to 39,000" },
+        { id: "w2-5",  start: "34.5", div: "10²",  exp: 2,    shifts: 2, ans: "0.345", tier: "Medium", tag: "exponents", misconception: "Treating 10² as dividing by 20 instead of 100" },
+        { id: "w2-6",  start: "910",  div: "10³",  exp: 3,    shifts: 3, ans: "0.91",  tier: "Medium", tag: "exponents", misconception: "Treating 10³ as 30 instead of 1,000" },
+        { id: "w2-7",  start: "4.8",  div: "100",  exp: null, shifts: 2, ans: "0.048", tier: "Medium", tag: "ghost0",    misconception: "Omitting the Ghost Zero in Tenths (writing 0.48)" },
+        { id: "w2-8",  start: "25",   div: "10²",  exp: 2,    shifts: 2, ans: "0.25",  tier: "Medium", tag: "exponents", misconception: "Writing 2.5 instead of shifting 2 places" },
+        { id: "w2-9",  start: "7",    div: "1000", exp: null, shifts: 3, ans: "0.007", tier: "Hard",   tag: "ghost0",    misconception: "Using only one Ghost Zero (writing 0.07)" },
+        { id: "w2-10", start: "0.5",  div: "10²",  exp: 2,    shifts: 2, ans: "0.005", tier: "Hard",   tag: "ghost0",    misconception: "Forgetting the existing Tenths digit already sits right of decimal" },
+        { id: "w2-11", start: "30.4", div: "100",  exp: null, shifts: 2, ans: "0.304", tier: "Hard",   tag: "internal0", misconception: "Dropping the internal 0 between 3 and 4" },
+        { id: "w2-12", start: "80.0", div: "10³",  exp: 3,    shifts: 3, ans: "0.08",  tier: "Hard",   tag: "ghost0",    misconception: "Confused by trailing .0 when shifting 3 seats right" }
+      ];
+
+      // WORLD 3: 12 Beast Code-Cracker Arena Logic Puzzles (1★, 2★, 3★)
+      const W3_QUESTIONS = [
+        {
+          id: "w3-1", stars: 1, mode: "portal", tag: "power10",
+          title: "Mystery Portal #1",
+          input: "47.2", output: "0.472",
+          prompt: "47.2 entered the Shrink-O-Matic and came out as 0.472! Which portal is hidden inside?",
+          choices: ["÷ 10", "÷ 100", "÷ 1000", "× 10"],
+          answer: "÷ 100",
+          hint1: "Look at where the 4 started (Tens) and where it landed (Tenths).",
+          hint2: "Tens → Ones (1) → Tenths (2). That's 2 seats to the right!",
+          hint3: "2 seats right means dividing by 100 (10²).",
+          misconception: "Miscounting the number of place-value seats shifted"
+        },
+        {
+          id: "w3-2", stars: 1, mode: "portal", tag: "exponents",
+          title: "Exponent Portal",
+          input: "650", output: "0.65",
+          prompt: "650 shrunk all the way to 0.65! Pick the matching exponent portal:",
+          choices: ["÷ 10¹", "÷ 10²", "÷ 10³", "÷ 10⁴"],
+          answer: "÷ 10³",
+          hint1: "Track the 6: it started in Hundreds and landed in Tenths.",
+          hint2: "Hundreds → Tens (1) → Ones (2) → Tenths (3). Three shifts!",
+          hint3: "3 shifts right = dividing by 1,000, which is 10³.",
+          misconception: "Confusing exponent count with the number of digits"
+        },
+        {
+          id: "w3-3", stars: 1, mode: "myth", tag: "errorAnalysis",
+          title: "Myth Buster: Glitch's Blunder",
+          rivalQuote: "Glitch says: \"To do 5.2 ÷ 100, just tuck two zeros right after the decimal point to get 5.002!\"",
+          prompt: "Busted! What is the REAL answer to 5.2 ÷ 100?",
+          choices: ["5.002", "0.52", "0.052", "520"],
+          answer: "0.052",
+          explain: "EVERY digit must slide 2 seats right—not just the 2! The 5 slides from Ones to Hundredths, leaving a Ghost 0 in Tenths.",
+          hint1: "Glitch forgot to move the 5! In 5.002, the 5 is still worth 5 Ones.",
+          hint2: "Slide BOTH digits 2 seats right: 5 (Ones → Hundredths) and 2 (Tenths → Thousandths).",
+          hint3: "Put a Ghost 0 in Tenths: 0.052.",
+          misconception: "Inserting zeros after the decimal instead of shifting all digits"
+        },
+        {
+          id: "w3-4", stars: 1, mode: "reverse", tag: "reverseShift",
+          title: "Reverse Shrink #1",
+          equation: "??? ÷ 10 = 6.3",
+          prompt: "Run the Shrink-O-Matic in REVERSE! What number started the machine?",
+          choices: ["0.63", "63", "630", "6.30"],
+          answer: "63",
+          hint1: "To undo ÷ 10 (1 seat right), slide every digit 1 seat LEFT!",
+          hint2: "6 slides from Ones → Tens. 3 slides from Tenths → Ones.",
+          hint3: "6 Tens and 3 Ones = 63. Check: 63 ÷ 10 = 6.3!",
+          misconception: "Dividing again instead of reversing the shift"
+        },
+        {
+          id: "w3-5", stars: 2, mode: "portal", tag: "ghost0",
+          title: "Ghost-Zero Portal",
+          input: "8.1", output: "0.081",
+          prompt: "8.1 went in and 0.081 came out with a Ghost Zero! Which portal did it pass through?",
+          choices: ["÷ 10¹", "÷ 10²", "÷ 10³", "× 10²"],
+          answer: "÷ 10²",
+          hint1: "Track the 8: it started in Ones and landed in Hundredths.",
+          hint2: "Ones → Tenths (1) → Hundredths (2). That's 2 places right!",
+          hint3: "2 places right = ÷ 10² (÷ 100).",
+          misconception: "Counting leading zeros as the shift count"
+        },
+        {
+          id: "w3-6", stars: 2, mode: "reverse", tag: "reverseShift",
+          title: "Reverse Shrink #2",
+          equation: "??? ÷ 100 = 0.36",
+          prompt: "What starting number shrinks to 0.36 after dividing by 100?",
+          choices: ["3.6", "36", "360", "0.0036"],
+          answer: "36",
+          hint1: "Undo ÷ 100 by sliding every digit 2 seats LEFT (making it 100× bigger).",
+          hint2: "3 slides: Tenths → Ones → Tens. 6 slides: Hundredths → Tenths → Ones.",
+          hint3: "36 ÷ 100 = 0.36!",
+          misconception: "Shifting only 1 place left when reversing ÷ 100"
+        },
+        {
+          id: "w3-7", stars: 2, mode: "myth", tag: "errorAnalysis",
+          title: "Myth Buster: Wrong Direction!",
+          rivalQuote: "Glitch says: \"40.8 ÷ 10 = 408 because dividing by 10 moves the decimal point to the right!\"",
+          prompt: "Fix Glitch's mistake! What is 40.8 ÷ 10?",
+          choices: ["408", "4.8", "4.08", "0.408"],
+          answer: "4.08",
+          explain: "Dividing by 10 makes a number 10× SMALLER—the digits move RIGHT, never making 40.8 grow into 408! Keep the internal 0: 4.08.",
+          hint1: "Check reasonableness: can 40.8 divided by 10 be bigger than 40.8? No!",
+          hint2: "Slide 4, 0, and 8 one seat right across the bolted decimal point.",
+          hint3: "4 → Ones, 0 → Tenths, 8 → Hundredths = 4.08.",
+          misconception: "Confusing direction of shift & dropping internal zero"
+        },
+        {
+          id: "w3-8", stars: 2, mode: "balance", tag: "power10",
+          title: "Balance Scale Duel #1",
+          leftExpr: "4.5 ÷ 10", rightExpr: "45 ÷ 100",
+          prompt: "Compare both sides of the scale! Choose <, =, or >:",
+          choices: ["<", "=", ">"],
+          answer: "=",
+          explain: "4.5 ÷ 10 = 0.45 AND 45 ÷ 100 = 0.45. Perfect balance!",
+          hint1: "Compute the left side first: 4.5 shifted 1 seat right is 0.45.",
+          hint2: "Now compute the right side: 45 shifted 2 seats right is also 0.45!",
+          hint3: "Since 0.45 equals 0.45, choose '='.",
+          misconception: "Assuming ÷ 100 always gives a smaller result regardless of starting number"
+        },
+        {
+          id: "w3-9", stars: 3, mode: "chain", tag: "exponents",
+          title: "Beast Mode: Double Portal Chain",
+          input: "850", portal1: "÷ 100", portal2: "÷ 10",
+          prompt: "850 travels through TWO portals in a row! What number pops out at the end?",
+          choices: ["8.5", "0.85", "0.085", "85"],
+          answer: "0.85",
+          explain: "÷ 100 shifts 2 seats right (8.5), then ÷ 10 shifts 1 more seat right (0.85)—3 seats total, just like ÷ 10³!",
+          hint1: "After the first portal (÷ 100), 850 becomes 8.5.",
+          hint2: "Now pass 8.5 through the second portal (÷ 10): shift 1 more seat right!",
+          hint3: "8.5 ÷ 10 = 0.85.",
+          misconception: "Adding divisors (100+10=110) instead of combining shifts (2+1=3)"
+        },
+        {
+          id: "w3-10", stars: 3, mode: "reverse", tag: "reverseShift",
+          title: "Beast Mode: Triple Reverse",
+          equation: "??? ÷ 10³ = 0.409",
+          prompt: "Crack the code! What starting number was divided by 10³ to make 0.409?",
+          choices: ["40.9", "409", "4,090", "4.09"],
+          answer: "409",
+          hint1: "10³ = 1,000 (3 shifts). Reverse it by sliding every digit 3 seats LEFT!",
+          hint2: "4 slides: Tenths → Ones → Tens → Hundreds.",
+          hint3: "0 → Tens, 9 → Ones. The start number is 409!",
+          misconception: "Dropping the internal 0 or shifting wrong count on 10³"
+        },
+        {
+          id: "w3-11", stars: 3, mode: "balance", tag: "exponents",
+          title: "Beast Mode: Scale Duel #2",
+          leftExpr: "7.2 ÷ 10²", rightExpr: "720 ÷ 10³",
+          prompt: "Watch closely! Which symbol balances the scale?",
+          choices: ["<", "=", ">"],
+          answer: "<",
+          explain: "Left is 7.2 ÷ 100 = 0.072. Right is 720 ÷ 1000 = 0.72. Since 0.072 < 0.72, left is smaller!",
+          hint1: "Left side: shift 7.2 two seats right → 0.072.",
+          hint2: "Right side: shift 720 three seats right → 0.72.",
+          hint3: "Compare Tenths: 0.072 has 0 Tenths, 0.72 has 7 Tenths, so 0.072 < 0.72!",
+          misconception: "Ignoring place-value magnitude when digits look similar"
+        },
+        {
+          id: "w3-12", stars: 3, mode: "chain", tag: "ghost0",
+          title: "Beast Mode: Twin Shrink",
+          input: "9.4", portal1: "÷ 10", portal2: "÷ 10",
+          prompt: "9.4 passes through ÷ 10 TWICE in a row. What comes out?",
+          choices: ["0.94", "0.094", "0.0094", "94"],
+          answer: "0.094",
+          explain: "÷ 10 then ÷ 10 is the exact same as ÷ 100 (10²)! 9.4 shifts 2 seats right to 0.094.",
+          hint1: "First ÷ 10: 9.4 becomes 0.94.",
+          hint2: "Second ÷ 10: 0.94 shifts 1 more seat right—don't forget the Ghost Zero!",
+          hint3: "0.94 ÷ 10 = 0.094.",
+          misconception: "Forgetting the Ghost Zero on the second consecutive shift"
+        }
+      ];
+
+      // WORLD 4: 5 Real-World Scale Missions + 5-Tumbler Mega-Shrink Boss Vault
+      const W4_QUESTIONS = [
+        {
+          id: "w4-1", boss: false, tag: "wordProblems", barParts: 100, barLabel: "100 comic books = 48.5 cm",
+          title: "Mission 1: The Comic Tower",
+          story: "A neat stack of 100 Beast Academy comic books is 48.5 cm tall. Every book has the same thickness. How thick is 1 comic book (in cm)?",
+          equationHint: "48.5 ÷ 100",
+          inputType: "number", unit: "cm", answer: "0.485",
+          hint1: "Splitting 48.5 cm equally among 100 books means 48.5 ÷ 100.",
+          hint2: "100 has 2 zeros → slide every digit of 48.5 two seats RIGHT.",
+          hint3: "4 (Tens → Tenths), 8 (Ones → Hundredths), 5 (Tenths → Thousandths) = 0.485 cm.",
+          misconception: "Multiplying instead of dividing in equal-groups word problems"
+        },
+        {
+          id: "w4-2", boss: false, tag: "wordProblems", barParts: 10, barLabel: "6.4 g → 10 canisters → 10 slides each",
+          title: "Mission 2: Lunar Meteorite Dust (2-Step)",
+          story: "Bolt splits 6.4 grams of lunar dust equally into 10 canisters, then splits 1 canister equally onto 10 microscope slides. How many grams of dust are on 1 slide?",
+          equationHint: "6.4 ÷ 10 ÷ 10",
+          inputType: "number", unit: "g", answer: "0.064",
+          hint1: "First divide 6.4 by 10 (1 canister = 0.64 g). Then divide by 10 again!",
+          hint2: "÷ 10 and ÷ 10 again = 2 shifts right total (just like ÷ 100).",
+          hint3: "Shift 6.4 two seats right and snap a Ghost 0 in Tenths → 0.064 g.",
+          misconception: "Stopping after the first step (0.64) or forgetting Ghost 0"
+        },
+        {
+          id: "w4-3", boss: false, tag: "wordProblems", barParts: 1000, barLabel: "1,000 origami sheets = 125 mm",
+          title: "Mission 3: Origami Micro-Measure",
+          story: "A giant studio pack of 1,000 origami sheets is 125 mm tall. How thick is 1 single sheet of paper (in mm)?",
+          equationHint: "125 ÷ 1,000",
+          inputType: "number", unit: "mm", answer: "0.125",
+          hint1: "To find 1 sheet out of 1,000 equal sheets, compute 125 ÷ 1,000.",
+          hint2: "1,000 = 10³ → slide every digit 3 seats RIGHT past the bolted decimal!",
+          hint3: "1 → Tenths, 2 → Hundredths, 5 → Thousandths = 0.125 mm.",
+          misconception: "Shifting only 2 seats (1.25) when dividing by 1,000"
+        },
+        {
+          id: "w4-4", boss: false, tag: "wordProblems", barParts: 1000, barLabel: "1,000 mm = 1 meter (345 mm = ? m)",
+          title: "Mission 4: Metric Bridge Conversion",
+          story: "In the metric system, 1,000 millimeters = 1 meter. A model bridge measures 345 millimeters long. How many meters long is it?",
+          equationHint: "345 ÷ 1,000",
+          inputType: "number", unit: "m", answer: "0.345",
+          hint1: "To convert millimeters to meters, divide by 1,000 (10³).",
+          hint2: "Slide 3, 4, and 5 three places right across the bolted decimal point.",
+          hint3: "345 ÷ 1,000 = 0.345 meters!",
+          misconception: "Multiplying by 1,000 instead of dividing when converting small-to-large units"
+        },
+        {
+          id: "w4-5", boss: false, tag: "wordProblems", barParts: 100, barLabel: "Store A: $25 ÷ 100  vs  Store B: $3 ÷ 10",
+          title: "Mission 5: Smart Sticker Shopper",
+          story: "Store A sells 100 glow stickers for $25. Store B sells 10 glow stickers for $3. Which store has the LOWER price per sticker?",
+          equationHint: "Compare 25 ÷ 100 vs 3 ÷ 10",
+          inputType: "choice",
+          choices: ["Store A ($0.25 each)", "Store B ($0.30 each)", "Same price ($0.25 each)", "Store A ($2.50 each)"],
+          answer: "Store A ($0.25 each)",
+          hint1: "Find Store A's unit price: $25 ÷ 100 = $0.25 per sticker.",
+          hint2: "Find Store B's unit price: $3 ÷ 10 = $0.30 per sticker.",
+          hint3: "$0.25 is cheaper than $0.30, so Store A ($0.25 each) wins!",
+          misconception: "Comparing total prices ($25 vs $3) instead of unit rates"
+        },
+        // 5-TUMBLER MEGA-SHRINK BOSS VAULT
+        {
+          id: "w4-6", boss: true, tumbler: 1, tag: "exponents",
+          title: "Vault Tumbler 1/5: Exponent Lock",
+          story: "Crack Tumbler 1! Solve: 73.2 ÷ 10²",
+          inputType: "number", unit: "", answer: "0.732",
+          hint1: "10² means dividing by 100 (2 seats right).",
+          hint2: "7 slides from Tens → Tenths, 3 → Hundredths, 2 → Thousandths.",
+          hint3: "The tumbler code is 0.732!",
+          misconception: "Misreading 10² as ×2 or ÷20"
+        },
+        {
+          id: "w4-7", boss: true, tumbler: 2, tag: "ghost0",
+          title: "Vault Tumbler 2/5: Ghost-Zero Trap",
+          story: "Watch out for empty seats! Solve: 9 ÷ 10³",
+          inputType: "number", unit: "", answer: "0.009",
+          hint1: "10³ = 1,000 → slide the 9 three seats right from Ones to Thousandths.",
+          hint2: "Tenths and Hundredths are both empty—they need TWO Ghost Zeros!",
+          hint3: "0.009 unlocks Tumbler 2!",
+          misconception: "Missing one of the two placeholder zeros"
+        },
+        {
+          id: "w4-8", boss: true, tumbler: 3, tag: "power10",
+          title: "Vault Tumbler 3/5: Missing Power",
+          story: "Find the missing power of 10:  140 ÷ [ ? ] = 0.14",
+          inputType: "choice",
+          choices: ["10¹ (10)", "10² (100)", "10³ (1,000)", "10⁴ (10,000)"],
+          answer: "10³ (1,000)",
+          hint1: "Track the 1: it moved from Hundreds to Tenths.",
+          hint2: "Hundreds → Tens (1) → Ones (2) → Tenths (3).",
+          hint3: "3 shifts right = 10³ (1,000)!",
+          misconception: "Counting only the 2 visible digits in 0.14"
+        },
+        {
+          id: "w4-9", boss: true, tumbler: 4, tag: "errorAnalysis",
+          title: "Vault Tumbler 4/5: Equivalence Check",
+          story: "Which expression equals EXACTLY 0.62?",
+          inputType: "choice",
+          choices: ["6.2 ÷ 10²", "62 ÷ 10²", "620 ÷ 10²", "0.62 ÷ 10"],
+          answer: "62 ÷ 10²",
+          hint1: "Test each choice by shifting right according to the exponent.",
+          hint2: "62 shifted 2 seats right puts 6 in Tenths and 2 in Hundredths → 0.62!",
+          hint3: "Choose 62 ÷ 10² to crack Tumbler 4!",
+          misconception: "Confusing 6.2 ÷ 100 (0.062) with 62 ÷ 100 (0.62)"
+        },
+        {
+          id: "w4-10", boss: true, tumbler: 5, tag: "wordProblems",
+          title: "Vault Tumbler 5/5: Final Laser Boss!",
+          story: "A 100-meter laser beam is shrunk by ÷ 10 for a mirror test, then shrunk by ÷ 10² for a microchip. How many meters long is the final beam?",
+          inputType: "number", unit: "m", answer: "0.1",
+          hint1: "Step 1: 100 ÷ 10 = 10 meters.",
+          hint2: "Step 2: 10 ÷ 10² (÷ 100) shifts 10 two seats right.",
+          hint3: "10 ÷ 100 = 0.1 meters! Crack the Vault!",
+          misconception: "Only applying one of the two power-of-10 reductions"
+        }
+      ];
+
+      const WORLD_META = [
+        { id: 1, title: "World 1: Bolted Decimal Sandbox", subtitle: "Singapore Math CPA • ÷ 10 Intuition", icon: "🔩", color: "#CCFBF1", total: W1_QUESTIONS.length },
+        { id: 2, title: "World 2: Pattern & Ghost-Zero Lab", subtitle: "Mindset Math • 10¹, 10², 10³ & Zeros", icon: "👻", color: "#FEF9C3", total: W2_QUESTIONS.length },
+        { id: 3, title: "World 3: Beast Code-Cracker Arena", subtitle: "Beast Academy • 1★–3★ Logic Puzzles", icon: "⚡", color: "#EDE9FE", total: W3_QUESTIONS.length },
+        { id: 4, title: "World 4: Scale Mission & Boss Vault", subtitle: "Challenge Math • exam & 5-Ring Vault", icon: "🏆", color: "#FFE4E6", total: W4_QUESTIONS.length }
+      ];
+
+      /* ========================================================================
+         2. AUDIO ENGINE — WEB AUDIO SYNTHESIS + SONIFICATION + VOICE COACH
+         ======================================================================== */
+      const AudioEngine = {
+        ctx: null,
+        sfxOn: true,
+        musicOn: false,
+        voiceOn: false,
+        grooveTimer: null,
+        grooveStep: 0,
+
+        ensureCtx() {
+          try {
+            if (!this.ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) this.ctx = new AC();
+            }
+            if (this.ctx && this.ctx.state === "suspended") {
+              this.ctx.resume();
+            }
+          } catch (e) { /* Ignore blocked audio */ }
+          return this.ctx;
+        },
+
+        playTone(freq, dur = 0.14, type = "triangle", vol = 0.14, delay = 0) {
+          if (!this.sfxOn) return;
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          try {
+            const now = ctx.currentTime + delay;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.02);
+          } catch (e) {}
+        },
+
+        click() { this.playTone(620, 0.045, "sine", 0.08); },
+        snap()  { this.playTone(520, 0.07, "triangle", 0.13); this.playTone(780, 0.07, "sine", 0.09, 0.03); },
+        ghostPop() { this.playTone(680, 0.08, "sine", 0.11); this.playTone(920, 0.09, "sine", 0.1, 0.045); },
+        bonk()  { this.playTone(190, 0.16, "triangle", 0.14); this.playTone(155, 0.18, "sine", 0.12, 0.07); },
+
+        // Pitch-mapped shrinking riff: 1, 2, or 3 descending marimba steps!
+        shrinkSteps(steps = 1) {
+          const notes = [523.25, 392.0, 329.63, 261.63]; // C5 -> G4 -> E4 -> C4
+          const count = Math.min(Math.max(steps, 1), 3);
+          for (let i = 0; i <= count; i++) {
+            this.playTone(notes[i], 0.19, "triangle", 0.16, i * 0.11);
+          }
+        },
+
+        victory() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            this.playTone(f, 0.22, "triangle", 0.14, i * 0.08);
+          });
+        },
+
+        synthPad(freq) {
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          try {
+            const now = ctx.currentTime;
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc1.type = "triangle";
+            osc2.type = "sine";
+            osc1.frequency.setValueAtTime(freq, now);
+            osc2.frequency.setValueAtTime(freq * 1.5, now); // warm fifth shimmer
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.2, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+            osc1.connect(gain);
+            osc2.connect(gain);
+            gain.connect(ctx.destination);
+            osc1.start(now); osc2.start(now);
+            osc1.stop(now + 0.45); osc2.stop(now + 0.45);
+          } catch (e) {}
+        },
+
+        // Soft meditative Future Bass chord groove
+        toggleGroove(forceState) {
+          this.musicOn = typeof forceState === "boolean" ? forceState : !this.musicOn;
+          if (this.grooveTimer) {
+            clearInterval(this.grooveTimer);
+            this.grooveTimer = null;
+          }
+          if (this.musicOn) {
+            this.ensureCtx();
+            const chords = [
+              [261.63, 329.63, 392.00, 493.88], // Cmaj7
+              [220.00, 261.63, 329.63, 392.00], // Am7
+              [174.61, 220.00, 261.63, 329.63], // Fmaj7
+              [196.00, 246.94, 293.66, 392.00]  // G6
+            ];
+            this.grooveStep = 0;
+            const playStep = () => {
+              if (!this.musicOn) return;
+              const ctx = this.ensureCtx();
+              if (!ctx) return;
+              try {
+                const now = ctx.currentTime;
+                const bar = Math.floor(this.grooveStep / 4) % chords.length;
+                const beat = this.grooveStep % 4;
+                if (beat === 0) {
+                  // Lush soft pad chord
+                  chords[bar].forEach(f => {
+                    const o = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    o.type = "sine";
+                    o.frequency.setValueAtTime(f, now);
+                    g.gain.setValueAtTime(0.001, now);
+                    g.gain.linearRampToValueAtTime(0.024, now + 0.12);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 1.55);
+                    o.connect(g); g.connect(ctx.destination);
+                    o.start(now); o.stop(now + 1.6);
+                  });
+                }
+                // Gentle pluck pulse
+                const pluckNote = chords[bar][beat % chords[bar].length] * 2;
+                const po = ctx.createOscillator();
+                const pg = ctx.createGain();
+                po.type = "triangle";
+                po.frequency.setValueAtTime(pluckNote, now);
+                pg.gain.setValueAtTime(0.001, now);
+                pg.gain.linearRampToValueAtTime(0.018, now + 0.01);
+                pg.gain.exponentialRampToValueAtTime(0.0008, now + 0.2);
+                po.connect(pg); pg.connect(ctx.destination);
+                po.start(now); po.stop(now + 0.22);
+                this.grooveStep++;
+              } catch (e) {}
+            };
+            playStep();
+            this.grooveTimer = setInterval(playStep, 460);
+          }
+          return this.musicOn;
+        },
+
+        speak(text) {
+          if (!this.voiceOn) return;
+          try {
+            if ("speechSynthesis" in window) {
+              window.speechSynthesis.cancel();
+              const clean = text
+                .replace(/÷/g, " divided by ")
+                .replace(/×/g, " times ")
+                .replace(/10¹/g, "10 to the first power")
+                .replace(/10²/g, "10 to the second power")
+                .replace(/10³/g, "10 to the third power")
+                .replace(/10ⁿ/g, "10 to the power of n");
+              const u = new SpeechSynthesisUtterance(clean);
+              u.rate = 1.03;
+              u.pitch = 1.1;
+              window.speechSynthesis.speak(u);
+            }
+          } catch (e) {}
+        }
+      };
+
+      // Safe HTML attribute/text escaper for symbols like < and >
+      function escHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      /* ========================================================================
+         3. CONFETTI BURST ENGINE (RESPONSIVE CANVAS)
+         ======================================================================== */
+      const Confetti = {
+        canvas: null,
+        ctx: null,
+        particles: [],
+        running: false,
+
+        init() {
+          this.canvas = document.getElementById("confettiCanvas");
+          this.ctx = this.canvas.getContext("2d");
+          this.resize();
+          window.addEventListener("resize", () => this.resize());
+        },
+
+        resize() {
+          if (!this.canvas) return;
+          this.canvas.width = window.innerWidth;
+          this.canvas.height = window.innerHeight;
+        },
+
+        burst(count = 55) {
+          const colors = ["#FACC15", "#14B8A6", "#FB7185", "#8B5CF6", "#38BDF8", "#4ADE80"];
+          for (let i = 0; i < count; i++) {
+            this.particles.push({
+              x: window.innerWidth * (0.3 + Math.random() * 0.4),
+              y: window.innerHeight * 0.35,
+              vx: (Math.random() - 0.5) * 12,
+              vy: -5 - Math.random() * 9,
+              size: 6 + Math.random() * 7,
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 0.25,
+              color: colors[i % colors.length],
+              life: 1
+            });
+          }
+          if (!this.running) {
+            this.running = true;
+            this.loop();
+          }
+        },
+
+        loop() {
+          if (!this.ctx) return;
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          this.particles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.28;
+            p.rot += p.vrot;
+            p.life -= 0.013;
+            this.ctx.save();
+            this.ctx.translate(p.x, p.y);
+            this.ctx.rotate(p.rot);
+            this.ctx.globalAlpha = Math.max(0, p.life);
+            this.ctx.fillStyle = p.color;
+            this.ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            this.ctx.restore();
+          });
+          this.particles = this.particles.filter(p => p.life > 0);
+          if (this.particles.length > 0) {
+            requestAnimationFrame(() => this.loop());
+          } else {
+            this.running = false;
+            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          }
+        }
+      };
+
+      /* ========================================================================
+         4. STATE MANAGEMENT & SAFE LOCALSTORAGE PERSISTENCE
+         ======================================================================== */
+      const STORAGE_KEY = "shrink_lab_10x_v1";
+
+      function defaultState() {
+        return {
+          view: "diagnostic", // "diagnostic" | "world"
+          diagIndex: 0,
+          diagScore: 0,
+          diagDone: false,
+          world: 1,
+          phase: "sandbox", // World 1: sandbox|predict|practice; World 2: slider|rule|practice; World 3/4: practice
+          qIndex: 0,
+          stars: 0,
+          streak: 0,
+          solvedIds: {},
+          mistakesByTag: {
+            ghost0: 0,
+            exponents: 0,
+            power10: 0,
+            reverseShift: 0,
+            errorAnalysis: 0,
+            wordProblems: 0,
+            internal0: 0
+          },
+          focusMode: false
+        };
+      }
+
+      let state = defaultState();
+
+      // Ephemeral UI state per active screen
+      let ui = {
+        sandboxNum: "42",
+        sandboxShifted: false,
+        predictSlots: Array(7).fill(""),
+        predictTested: false,
+        sliderNum: "542",
+        sliderPow: 0, // 0, 1, 2, 3
+        ruleBlank1: "",
+        ruleBlank2: "",
+        ruleSolved: false,
+        answerSlots: Array(7).fill(""),
+        selectedSeat: 3,
+        hintLevel: 0,
+        feedback: null, // { type: 'ok'|'nudge'|'hint', msg: '' }
+        qSolvedCurrent: false,
+        teacherUnlocked: false,
+        teacherTab: "tracker",
+        w4InputVal: "",
+        selectedChoice: null
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state = Object.assign(defaultState(), parsed);
+            state.mistakesByTag = Object.assign(defaultState().mistakesByTag, parsed.mistakesByTag || {});
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      /* ========================================================================
+         5. PLACE-VALUE MATH HELPERS (EXACT STRING-BASED, ZERO FLOAT ERRORS!)
+         ======================================================================== */
+      // Maps a number string like "40.5" into a 7-slot array [Th, H, T, O, t, h, th]
+      function numberToSlots(numStr) {
+        const slots = Array(7).fill("");
+        const clean = String(numStr).trim();
+        const parts = clean.split(".");
+        const whole = parts[0] || "0";
+        const frac = parts[1] || "";
+
+        // Fill whole part right-to-left starting at Ones (idx 3)
+        for (let i = 0; i < whole.length; i++) {
+          const col = 3 - (whole.length - 1 - i);
+          if (col >= 0 && col <= 3) slots[col] = whole[i];
+        }
+        // Fill fractional part left-to-right starting at Tenths (idx 4)
+        for (let i = 0; i < frac.length; i++) {
+          const col = 4 + i;
+          if (col >= 4 && col <= 6) slots[col] = frac[i];
+        }
+        return slots;
+      }
+
+      // Shifts a 7-slot array right by `shifts` places and inserts required placeholder zeros
+      function shiftSlotsRight(startSlots, shifts) {
+        const out = Array(7).fill("");
+        for (let i = 0; i < 7; i++) {
+          if (startSlots[i] !== "" && i + shifts < 7) {
+            out[i + shifts] = startSlots[i];
+          }
+        }
+        // Trim unnecessary trailing fractional zeros for clean mathematical display
+        let lastNonZeroFrac = -1;
+        for (let i = 6; i >= 4; i--) {
+          if (out[i] !== "" && out[i] !== "0") { lastNonZeroFrac = i; break; }
+        }
+        for (let i = 6; i > lastNonZeroFrac && i >= 4; i--) {
+          if (out[i] === "0") out[i] = "";
+        }
+        // Fill required Ghost Zeros between decimal point and rightmost fractional digit
+        if (lastNonZeroFrac >= 4) {
+          for (let i = 4; i < lastNonZeroFrac; i++) {
+            if (out[i] === "") out[i] = "0";
+          }
+          // Leading zero in Ones if no whole digits exist
+          const hasWhole = out.slice(0, 4).some(d => d !== "" && d !== "0");
+          if (!hasWhole) {
+            out[0] = ""; out[1] = ""; out[2] = ""; out[3] = "0";
+          }
+        }
+        // Trim leading zeros before whole numbers (except single 0 in Ones)
+        let firstWhole = -1;
+        for (let i = 0; i <= 3; i++) {
+          if (out[i] !== "" && out[i] !== "0") { firstWhole = i; break; }
+        }
+        if (firstWhole !== -1) {
+          for (let i = 0; i < firstWhole; i++) out[i] = "";
+        }
+        return out;
+      }
+
+      // Converts 7 slots into a readable preview string (preserving gaps with '_' if missing Ghost Zero!)
+      function slotsToDisplay(slots) {
+        const hasAny = slots.some(d => d !== "");
+        if (!hasAny) return "—";
+
+        let firstW = -1;
+        for (let i = 0; i <= 3; i++) { if (slots[i] !== "") { firstW = i; break; } }
+        let lastF = -1;
+        for (let i = 6; i >= 4; i--) { if (slots[i] !== "") { lastF = i; break; } }
+
+        let wholeStr = "";
+        if (firstW !== -1) {
+          for (let i = firstW; i <= 3; i++) wholeStr += (slots[i] === "" ? "_" : slots[i]);
+        } else {
+          wholeStr = "0";
+        }
+
+        let fracStr = "";
+        if (lastF !== -1) {
+          for (let i = 4; i <= lastF; i++) fracStr += (slots[i] === "" ? "_" : slots[i]);
+          return `${wholeStr}.${fracStr}`;
+        }
+        return wholeStr;
+      }
+
+      // Checks a student's 7-slot track placement against the exact expected answer string
+      function evaluateTrackAnswer(slots, expectedStr) {
+        const hasAny = slots.some(d => d !== "");
+        if (!hasAny) {
+          return { ok: false, reason: "empty", msg: "Place your digit tiles on the Answer Track first!" };
+        }
+
+        // Check for missing internal Ghost Zeros (empty gap between decimal point and a placed digit!)
+        let lastF = -1;
+        for (let i = 6; i >= 4; i--) { if (slots[i] !== "") { lastF = i; break; } }
+        const missingGhostCols = [];
+        if (lastF >= 4) {
+          for (let i = 4; i < lastF; i++) {
+            if (slots[i] === "") missingGhostCols.push(i);
+          }
+        }
+        let firstW = -1;
+        for (let i = 0; i <= 3; i++) { if (slots[i] !== "") { firstW = i; break; } }
+        if (firstW !== -1) {
+          for (let i = firstW + 1; i <= 3; i++) {
+            if (slots[i] === "") missingGhostCols.push(i);
+          }
+        }
+
+        if (missingGhostCols.length > 0) {
+          return {
+            ok: false,
+            reason: "ghost",
+            missingCols: missingGhostCols,
+            msg: "Ghost-Zero Alert! You left an empty seat between the decimal point and your digit. Snap a Ghost 0 in there so the digit keeps its true place value!"
+          };
+        }
+
+        const studentVal = parseFloat(slotsToDisplay(slots));
+        const targetVal = parseFloat(expectedStr);
+
+        if (!isNaN(studentVal) && Math.abs(studentVal - targetVal) < 1e-9) {
+          const exactDisp = slotsToDisplay(slots);
+          const leadingZeroMissing = (targetVal < 1 && slots[3] === "");
+          const trailingExtra = exactDisp !== expectedStr && !leadingZeroMissing;
+          let extraTip = "";
+          if (leadingZeroMissing) extraTip = " (Pro tip: putting 0 in Ones as " + expectedStr + " makes decimals super clear!)";
+          else if (trailingExtra) extraTip = " (Equal to " + expectedStr + " in simplest form!)";
+          return { ok: true, msg: `Spot on! ${expectedStr}${extraTip}` };
+        }
+
+        // Diagnose common error: shifted left instead of right?
+        if (studentVal > targetVal * 5) {
+          return {
+            ok: false,
+            reason: "wrong_dir",
+            msg: "Whoa, that number got BIGGER! Remember: dividing by powers of 10 shifts digits to the RIGHT."
+          };
+        }
+        return {
+          ok: false,
+          reason: "mismatch",
+          msg: `Not quite! Your track reads ${slotsToDisplay(slots)}. Check how many seats right each digit should glide—or tap 💡 Hint!`
+        };
+      }
+
+      /* ========================================================================
+         6. BOLT MASCOT, COMIC BURST & HUD HELPERS
+         ======================================================================== */
+      function setBolt(mood, text, speakIt = false) {
+        const svg = document.getElementById("boltSvg");
+        const speech = document.getElementById("boltSpeech");
+        const mouth = document.getElementById("boltMouth");
+        const light = document.getElementById("boltLight");
+        if (!svg || !speech) return;
+
+        svg.setAttribute("class", "bolt-svg mood-" + mood);
+        speech.textContent = text;
+
+        if (mood === "cheering" || mood === "excited") {
+          mouth.setAttribute("d", "M 37 62 Q 50 75 63 62");
+          light.setAttribute("fill", "#4ADE80");
+        } else if (mood === "oops") {
+          mouth.setAttribute("d", "M 41 68 Q 50 63 59 68");
+          light.setAttribute("fill", "#FB7185");
+        } else if (mood === "thinking") {
+          mouth.setAttribute("d", "M 42 66 L 58 65");
+          light.setAttribute("fill", "#38BDF8");
+        } else {
+          mouth.setAttribute("d", "M 40 64 Q 50 71 60 64");
+          light.setAttribute("fill", "#FACC15");
+        }
+        if (speakIt) AudioEngine.speak(text);
+      }
+
+      function showBurst(label) {
+        const el = document.getElementById("comicBurst");
+        if (!el) return;
+        el.textContent = label;
+        el.classList.add("show");
+        setTimeout(() => el.classList.remove("show"), 950);
+      }
+
+      function updateHUD() {
+        document.getElementById("hudStars").textContent = state.stars;
+        document.getElementById("hudStreak").textContent = state.streak;
+        const pill = document.getElementById("headerWorldPill");
+        if (state.view === "diagnostic") {
+          pill.textContent = "⚡ Quick Warm-Up (3 Taps)";
+        } else {
+          const wm = WORLD_META[state.world - 1];
+          pill.textContent = `${wm.icon} World ${wm.id} of 4`;
+        }
+        document.body.classList.toggle("focus-mode", !!state.focusMode);
+        document.getElementById("btnFocusMode").classList.toggle("active-toggle", !!state.focusMode);
+        document.getElementById("btnSfx").classList.toggle("active-toggle", AudioEngine.sfxOn);
+        document.getElementById("btnSfx").textContent = AudioEngine.sfxOn ? "🔊" : "🔇";
+        document.getElementById("btnMusic").classList.toggle("active-toggle", AudioEngine.musicOn);
+        document.getElementById("btnVoice").classList.toggle("active-toggle", AudioEngine.voiceOn);
+      }
+
+      function recordWin(qId, burstText = "SHRINK MASTER!") {
+        const firstTime = !state.solvedIds[qId];
+        state.solvedIds[qId] = true;
+        if (firstTime) state.stars += 1;
+        state.streak += 1;
+        saveState();
+        updateHUD();
+        AudioEngine.victory();
+        Confetti.burst(state.streak % 4 === 0 ? 90 : 45);
+        showBurst(state.streak > 0 && state.streak % 4 === 0 ? "🔥 4-STREAK! BEAT JAM UNLOCKED!" : burstText);
+      }
+
+      function recordMistake(tag) {
+        state.streak = 0;
+        if (tag && typeof state.mistakesByTag[tag] === "number") {
+          state.mistakesByTag[tag] += 1;
+        }
+        saveState();
+        updateHUD();
+        AudioEngine.bonk();
+      }
+
+      /* ========================================================================
+         7. REUSABLE TRACK RENDERER (HTML + INTERACTIVE BINDING)
+         ======================================================================== */
+      function renderPlaceValueTrackHTML(opts) {
+        const {
+          startSlots,
+          answerSlots,
+          interactive = false,
+          selectedSeat = -1,
+          hintCols = [],
+          ghostErrorCols = [],
+          row1Label = "START",
+          row2Label = "AFTER SHIFT"
+        } = opts;
+
+        let html = `<div class="track-container">`;
+        html += `<div class="pv-grid">`;
+
+        // Row 1: Column Headers (0..3, Pillar spans 3 rows at col 5, 4..6)
+        for (let i = 0; i < 4; i++) {
+          const c = COLUMNS[i];
+          html += `<div class="pv-col-head ${c.cls}"><span class="col-short">${c.name}</span><span class="col-val">${c.val}</span></div>`;
+        }
+        html += `
+          <div class="bolted-pillar" title="The Decimal Point is BOLTED to the floor!">
+            <div class="bolt-screw"></div>
+            <div class="decimal-dot-giant"></div>
+            <span class="bolted-tag">BOLTED</span>
+            <div class="bolt-screw"></div>
+          </div>`;
+        for (let i = 4; i < 7; i++) {
+          const c = COLUMNS[i];
+          html += `<div class="pv-col-head ${c.cls}"><span class="col-short">${c.name}</span><span class="col-val">${c.val}</span></div>`;
+        }
+
+        // Row 2: Start Number Slots
+        for (let i = 0; i < 7; i++) {
+          const d = startSlots[i];
+          html += `
+            <div class="pv-slot start-slot" title="${row1Label}: ${COLUMNS[i].name}">
+              ${d !== "" ? `<span class="digit-chip start-chip">${d}</span>` : `<span style="font-size:0.7rem;color:#94A3B8;font-weight:700;">${i === 3 ? row1Label : ""}</span>`}
+            </div>`;
+        }
+
+        // Row 3: Shifted / Answer Slots
+        for (let i = 0; i < 7; i++) {
+          const d = answerSlots[i];
+          const isSel = interactive && i === selectedSeat;
+          const isHint = hintCols.includes(i);
+          const isGhostErr = ghostErrorCols.includes(i);
+          const isGhostDigit = d === "0" && (i >= 4 || (i === 3 && answerSlots.slice(0, 3).every(x => x === "")));
+          html += `
+            <div class="pv-slot ${interactive ? "answer-slot" : ""} ${isSel ? "selected-seat" : ""} ${isHint ? "hint-target" : ""} ${isGhostErr ? "ghost-needed" : ""}"
+                 data-seat="${i}"
+                 title="${row2Label}: ${COLUMNS[i].name}">
+              ${d !== ""
+                ? `<span class="digit-chip pop-in ${isGhostDigit ? "ghost-chip" : ""}">${d}</span>`
+                : `<span style="font-size:0.72rem;color:${isGhostErr ? "#E11D48" : "#94A3B8"};font-weight:800;">${isGhostErr ? "0?" : (interactive ? "tap" : "")}</span>`
+              }
+            </div>`;
+        }
+
+        html += `</div>`; // end pv-grid
+        html += `</div>`; // end track-container
+        return html;
+      }
+
+      function bindTrackInteractions(container, slotsArr, onChange) {
+        // Click seat to select (or clear if already selected & filled)
+        container.querySelectorAll(".answer-slot").forEach(slotEl => {
+          const idx = parseInt(slotEl.dataset.seat, 10);
+          slotEl.addEventListener("click", () => {
+            AudioEngine.click();
+            if (ui.selectedSeat === idx && slotsArr[idx] !== "") {
+              slotsArr[idx] = "";
+              onChange();
+            } else {
+              ui.selectedSeat = idx;
+              onChange();
+            }
+          });
+
+          // Drag-and-drop support
+          slotEl.addEventListener("dragover", e => {
+            e.preventDefault();
+            slotEl.classList.add("drag-over");
+          });
+          slotEl.addEventListener("dragleave", () => slotEl.classList.remove("drag-over"));
+          slotEl.addEventListener("drop", e => {
+            e.preventDefault();
+            slotEl.classList.remove("drag-over");
+            const val = e.dataTransfer.getData("text/plain");
+            if (/^[0-9]$/.test(val)) {
+              slotsArr[idx] = val;
+              ui.selectedSeat = Math.min(6, idx + 1);
+              val === "0" ? AudioEngine.ghostPop() : AudioEngine.snap();
+              onChange();
+            }
+          });
+        });
+
+        // Digit Tray tiles (click OR drag)
+        container.querySelectorAll(".tray-tile[data-digit]").forEach(btn => {
+          const digit = btn.dataset.digit;
+          btn.addEventListener("click", () => {
+            slotsArr[ui.selectedSeat] = digit;
+            digit === "0" ? AudioEngine.ghostPop() : AudioEngine.snap();
+            if (ui.selectedSeat < 6) ui.selectedSeat++;
+            onChange();
+          });
+          btn.addEventListener("dragstart", e => {
+            e.dataTransfer.setData("text/plain", digit);
+            AudioEngine.click();
+          });
+        });
+      }
+
+      /* ========================================================================
+         8. MASTER RENDER ROUTER
+         ======================================================================== */
+      function render() {
+        updateHUD();
+        const stage = document.getElementById("stageContent");
+        stage.innerHTML = "";
+
+        if (state.view === "diagnostic") {
+          renderDiagnostic(stage);
+          return;
+        }
+
+        if (state.world === 1) renderWorld1(stage);
+        else if (state.world === 2) renderWorld2(stage);
+        else if (state.world === 3) renderWorld3(stage);
+        else if (state.world === 4) renderWorld4(stage);
+      }
+
+      /* ========================================================================
+         9. VIEW: QUICK 3-TAP DIAGNOSTIC WARM-UP
+         ======================================================================== */
+      function renderDiagnostic(stage) {
+        const q = DIAGNOSTIC_QS[state.diagIndex];
+        setBolt("idle", `Quick 3-tap warm-up (${state.diagIndex + 1}/3) so I can tune your lab! Or skip straight to World 1 anytime.`);
+
+        stage.innerHTML = `
+          <div class="prompt-hero">
+            <div>
+              <span class="tier-badge tier-easy">⚡ Warm-Up ${state.diagIndex + 1} of 3</span>
+              <h2 style="margin:6px 0 0; font-size:clamp(1.15rem, 2.5vw, 1.55rem);">${q.prompt}</h2>
+            </div>
+            <button class="btn" id="btnSkipDiag">Skip to World 1 →</button>
+          </div>
+
+          <div class="choice-grid" style="margin-top:6px;">
+            ${q.choices.map(c => `
+              <button class="choice-btn ${ui.selectedChoice === c ? (c === q.answer ? "correct-choice" : "wrong-choice") : ""}" data-choice="${c}">
+                ${c}
+              </button>
+            `).join("")}
+          </div>
+
+          ${ui.feedback ? `
+            <div class="inline-feedback ${ui.feedback.type}">
+              <span>${ui.feedback.msg}</span>
+              <button class="btn btn-primary" id="btnNextDiag">${state.diagIndex < 2 ? "Next Tap →" : "Enter SHRINK LAB →"}</button>
+            </div>
+          ` : `
+            <div class="comic-card" style="background:#FFFBEB; text-align:center;">
+              <strong>Zero timers, zero pressure!</strong> Tap an answer to see how Bolt responds.
+            </div>
+          `}
+        `;
+
+        document.getElementById("btnSkipDiag").addEventListener("click", () => {
+          AudioEngine.click();
+          state.view = "world";
+          state.diagDone = true;
+          enterWorld(1);
+        });
+
+        stage.querySelectorAll(".choice-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (ui.feedback) return;
+            const pick = btn.dataset.choice;
+            ui.selectedChoice = pick;
+            if (pick === q.answer) {
+              state.diagScore++;
+              AudioEngine.victory();
+              setBolt("cheering", "Awesome! " + q.explain, true);
+              ui.feedback = { type: "ok", msg: "✅ " + q.explain };
+            } else {
+              AudioEngine.bonk();
+              setBolt("thinking", "Good try! " + q.explain, true);
+              ui.feedback = { type: "nudge", msg: "💡 " + q.explain };
+            }
+            render();
+          });
+        });
+
+        const nextBtn = document.getElementById("btnNextDiag");
+        if (nextBtn) {
+          nextBtn.addEventListener("click", () => {
+            AudioEngine.click();
+            ui.feedback = null;
+            ui.selectedChoice = null;
+            if (state.diagIndex < DIAGNOSTIC_QS.length - 1) {
+              state.diagIndex++;
+              render();
+            } else {
+              state.view = "world";
+              state.diagDone = true;
+              saveState();
+              enterWorld(1);
+            }
+          });
+        }
+      }
+
+      function enterWorld(wNum, customPhase) {
+        state.view = "world";
+        state.world = wNum;
+        state.qIndex = 0;
+        if (customPhase) {
+          state.phase = customPhase;
+        } else {
+          if (wNum === 1) state.phase = "sandbox";
+          else if (wNum === 2) state.phase = "slider";
+          else state.phase = "practice";
+        }
+        resetQuestionUI();
+        saveState();
+        render();
+      }
+
+      function resetQuestionUI() {
+        ui.answerSlots = Array(7).fill("");
+        ui.predictSlots = Array(7).fill("");
+        ui.predictTested = false;
+        ui.selectedSeat = 3;
+        ui.hintLevel = 0;
+        ui.feedback = null;
+        ui.qSolvedCurrent = false;
+        ui.selectedChoice = null;
+        ui.w4InputVal = "";
+      }
+
+      /* ========================================================================
+         10. WORLD 1: THE BOLTED DECIMAL SANDBOX (÷ 10)
+         ======================================================================== */
+      function renderWorld1(stage) {
+        const phaseBar = `
+          <div class="phase-strip">
+            <div class="phase-pills">
+              <button class="phase-pill ${state.phase === "sandbox" ? "active" : "done"}" data-p="sandbox">1. Concrete Sandbox</button>
+              <button class="phase-pill ${state.phase === "predict" ? "active" : (state.phase === "practice" ? "done" : "")}" data-p="predict">2. Predict & Pull</button>
+              <button class="phase-pill ${state.phase === "practice" ? "active" : ""}" data-p="practice">3. Practice Lab (10 Qs)</button>
+            </div>
+            <div class="q-progress-dots">
+              ${W1_QUESTIONS.map((q, idx) => `<span class="q-dot ${state.solvedIds[q.id] ? "solved" : ""} ${state.phase === "practice" && state.qIndex === idx ? "current" : ""}" title="Q${idx+1}"></span>`).join("")}
+            </div>
+          </div>
+        `;
+
+        if (state.phase === "sandbox") {
+          const startSlots = numberToSlots(ui.sandboxNum);
+          const afterSlots = ui.sandboxShifted ? shiftSlotsRight(startSlots, 1) : Array(7).fill("");
+          const resultStr = ui.sandboxShifted ? slotsToDisplay(afterSlots) : "?";
+
+          setBolt(
+            ui.sandboxShifted ? "excited" : "idle",
+            ui.sandboxShifted
+              ? `BOOM! Every digit slid 1 seat RIGHT past the bolted decimal point: ${ui.sandboxNum} ÷ 10 = ${resultStr}!`
+              : `Pick a test number below, then pull my giant ÷ 10 Lever to watch the digits slide right while the decimal point stays BOLTED!`
+          );
+
+          stage.innerHTML = `
+            ${phaseBar}
+            <div class="split-panel two-col">
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div class="prompt-hero">
+                  <div class="equation-giant">
+                    <span>${ui.sandboxNum}</span>
+                    <span style="color:var(--coral-dark);">÷ 10</span>
+                    <span>=</span>
+                    <span style="color:var(--teal-dark);">${resultStr}</span>
+                  </div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    ${["42", "38.5", "6.4", "0.8"].map(n => `
+                      <button class="btn btn-icon ${ui.sandboxNum === n ? "btn-mango" : ""}" data-snum="${n}">${n}</button>
+                    `).join("")}
+                  </div>
+                </div>
+
+                ${renderPlaceValueTrackHTML({ startSlots, answerSlots: afterSlots, interactive: false })}
+
+                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+                  <button class="btn btn-coral btn-lg" id="btnPullLever">
+                    ${ui.sandboxShifted ? "🔄 Reset & Pull Again" : "🕹️ PULL ÷ 10 LEVER!"}
+                  </button>
+                  <button class="btn btn-primary btn-lg" id="btnW1ToPredict">Next: Predict It Yourself →</button>
+                </div>
+              </div>
+
+              <!-- Singapore Math Concrete 10x Zoom Lens -->
+              <div class="comic-card" style="display:flex; flex-direction:column; justify-content:space-between; background:#FFFBEB;">
+                <div>
+                  <h3 style="margin:0 0 6px; font-size:1.05rem;">🔬 10× Shrink Zoom Lens</h3>
+                  <p style="margin:0 0 8px; font-size:0.86rem; font-weight:700; color:var(--ink-soft);">
+                    ${ui.sandboxShifted
+                      ? "1 whole block split into 10 equal tenth-rods! Each piece is 10× smaller."
+                      : "Pull the ÷ 10 lever to watch 1 place-value block shatter into 10 smaller pieces!"}
+                  </p>
+                </div>
+                <svg viewBox="0 0 220 115" style="width:100%; max-height:125px; background:#FFFFFF; border:2px solid var(--ink); border-radius:12px;">
+                  ${!ui.sandboxShifted ? `
+                    <rect x="24" y="18" width="76" height="76" rx="8" fill="#4ADE80" stroke="#1E293B" stroke-width="3"/>
+                    <text x="62" y="62" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#1E293B">1 WHOLE</text>
+                    <text x="160" y="60" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="14" fill="#64748B">Pull ÷ 10!</text>
+                  ` : `
+                    <rect x="12" y="24" width="54" height="54" rx="6" fill="#4ADE80" stroke="#1E293B" stroke-width="2.5" opacity="0.45"/>
+                    <path d="M 74 52 L 100 52" stroke="#E11D48" stroke-width="4" stroke-linecap="round"/>
+                    <polygon points="100,45 112,52 100,59" fill="#E11D48"/>
+                    <text x="90" y="42" text-anchor="middle" font-family="Fredoka" font-size="12" font-weight="700" fill="#E11D48">÷ 10</text>
+                    ${Array.from({length: 10}).map((_, k) => `
+                      <rect x="${120 + k * 9}" y="18" width="6.5" height="76" rx="2" fill="${k === 0 ? "#FACC15" : "#38BDF8"}" stroke="#1E293B" stroke-width="1.3"/>
+                    `).join("")}
+                    <text x="165" y="108" text-anchor="middle" font-family="Fredoka" font-size="11" font-weight="700" fill="#0284C7">10 Tenths (0.1 each!)</text>
+                  `}
+                </svg>
+                <div style="font-size:0.82rem; font-weight:800; color:var(--teal-dark); margin-top:6px;">
+                  💡 Every seat to the RIGHT is 10× smaller!
+                </div>
+              </div>
+            </div>
+          `;
+
+          stage.querySelectorAll("[data-snum]").forEach(b => {
+            b.addEventListener("click", () => {
+              AudioEngine.click();
+              ui.sandboxNum = b.dataset.snum;
+              ui.sandboxShifted = false;
+              render();
+            });
+          });
+          document.getElementById("btnPullLever").addEventListener("click", () => {
+            ui.sandboxShifted = !ui.sandboxShifted;
+            if (ui.sandboxShifted) {
+              AudioEngine.shrinkSteps(1);
+              showBurst("10× SMALLER!");
+            } else {
+              AudioEngine.click();
+            }
+            render();
+          });
+          document.getElementById("btnW1ToPredict").addEventListener("click", () => {
+            AudioEngine.click();
+            state.phase = "predict";
+            resetQuestionUI();
+            render();
+          });
+        } else if (state.phase === "predict") {
+          const startNum = "38.5";
+          const startSlots = numberToSlots(startNum);
+          setBolt(
+            ui.predictTested ? "cheering" : "thinking",
+            ui.predictTested
+              ? "Boom! Your prediction matched the lever! You're ready for the 10-question Practice Lab."
+              : "Now the lever is LOCKED! Tap or drag the digits 3, 8, and 5 onto their predicted seats for 38.5 ÷ 10, then test it!"
+          );
+
+          stage.innerHTML = `
+            ${phaseBar}
+            <div class="prompt-hero">
+              <div class="equation-giant">
+                <span>Predict:</span>
+                <span>38.5 ÷ 10 =</span>
+                <span class="live-readout">${slotsToDisplay(ui.predictSlots)}</span>
+              </div>
+              <span class="tier-badge tier-med">🔒 Predict Before Pulling</span>
+            </div>
+
+            ${renderPlaceValueTrackHTML({ startSlots, answerSlots: ui.predictSlots, interactive: true, selectedSeat: ui.selectedSeat })}
+
+            <div class="tile-tray">
+              <div class="tray-tiles">
+                <span style="font-weight:800; font-size:0.85rem;">Tap or Drag Digits:</span>
+                ${["3", "8", "5", "0"].map(d => `
+                  <button class="tray-tile ${d === "0" ? "ghost-btn" : ""}" draggable="true" data-digit="${d}">
+                    ${d === "0" ? "👻 0" : d}
+                  </button>
+                `).join("")}
+                <button class="btn btn-icon" id="btnClearPredict">🧹 Clear</button>
+              </div>
+              <button class="btn btn-coral btn-lg" id="btnTestPredict">🕹️ Test My Prediction!</button>
+            </div>
+
+            ${ui.feedback ? `
+              <div class="inline-feedback ${ui.feedback.type}">
+                <span>${ui.feedback.msg}</span>
+                ${ui.predictTested ? `<button class="btn btn-emerald" id="btnGoW1Practice">Start 10-Question Lab →</button>` : ""}
+              </div>
+            ` : ""}
+          `;
+
+          bindTrackInteractions(stage, ui.predictSlots, render);
+          document.getElementById("btnClearPredict").addEventListener("click", () => {
+            AudioEngine.click();
+            ui.predictSlots = Array(7).fill("");
+            ui.selectedSeat = 3;
+            ui.feedback = null;
+            render();
+          });
+          document.getElementById("btnTestPredict").addEventListener("click", () => {
+            const check = evaluateTrackAnswer(ui.predictSlots, "3.85");
+            if (check.ok) {
+              ui.predictTested = true;
+              ui.feedback = { type: "ok", msg: "🎉 Nailed it! 38.5 ÷ 10 = 3.85 — every digit glided 1 seat right!" };
+              AudioEngine.shrinkSteps(1);
+              Confetti.burst(40);
+            } else {
+              AudioEngine.bonk();
+              ui.feedback = { type: "nudge", msg: check.msg };
+            }
+            render();
+          });
+          const goBtn = document.getElementById("btnGoW1Practice");
+          if (goBtn) {
+            goBtn.addEventListener("click", () => {
+              AudioEngine.click();
+              state.phase = "practice";
+              state.qIndex = 0;
+              resetQuestionUI();
+              render();
+            });
+          }
+        } else {
+          // WORLD 1 PRACTICE LAB (10 Questions)
+          renderTrackPractice(stage, W1_QUESTIONS, phaseBar, 2);
+        }
+
+        // Bind phase pills
+        stage.querySelectorAll(".phase-pill[data-p]").forEach(p => {
+          p.addEventListener("click", () => {
+            AudioEngine.click();
+            state.phase = p.dataset.p;
+            resetQuestionUI();
+            render();
+          });
+        });
+      }
+
+      /* ========================================================================
+         11. WORLD 2: PATTERN DETECTIVE & GHOST-ZERO LAB
+         ======================================================================== */
+      function renderWorld2(stage) {
+        const phaseBar = `
+          <div class="phase-strip">
+            <div class="phase-pills">
+              <button class="phase-pill ${state.phase === "slider" ? "active" : "done"}" data-p="slider">1. Power Slider</button>
+              <button class="phase-pill ${state.phase === "rule" ? "active" : (state.phase === "practice" ? "done" : "")}" data-p="rule">2. Name the Rule</button>
+              <button class="phase-pill ${state.phase === "practice" ? "active" : ""}" data-p="practice">3. Practice Lab (12 Qs)</button>
+            </div>
+            <div class="q-progress-dots">
+              ${W2_QUESTIONS.map((q, idx) => `<span class="q-dot ${state.solvedIds[q.id] ? "solved" : ""} ${state.phase === "practice" && state.qIndex === idx ? "current" : ""}" title="Q${idx+1}"></span>`).join("")}
+            </div>
+          </div>
+        `;
+
+        if (state.phase === "slider") {
+          const startSlots = numberToSlots(ui.sliderNum);
+          const shiftedSlots = ui.sliderPow === 0 ? startSlots : shiftSlotsRight(startSlots, ui.sliderPow);
+          const powLabels = ["÷ 1 (Start)", "÷ 10 (10¹)", "÷ 100 (10²)", "÷ 1,000 (10³)"];
+          const hasGhost = ui.sliderPow > 0 && shiftedSlots.slice(4).includes("0");
+
+          setBolt(
+            hasGhost ? "excited" : "idle",
+            hasGhost
+              ? `Aha! Spot that glowing Ghost 0? When digits slide past empty seats, a Ghost Zero locks in to hold their place!`
+              : `Drag the Power Slider to watch ${ui.sliderNum} shrink by 10¹, 10², and 10³—and watch the Pattern Table fill in!`
+          );
+
+          stage.innerHTML = `
+            ${phaseBar}
+            <div class="split-panel two-col">
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div class="prompt-hero">
+                  <div class="equation-giant">
+                    <span>${ui.sliderNum}</span>
+                    <span style="color:var(--violet-dark);">${powLabels[ui.sliderPow]}</span>
+                    <span>=</span>
+                    <span style="color:var(--teal-dark);">${slotsToDisplay(shiftedSlots)}</span>
+                  </div>
+                  <div style="display:flex; gap:6px;">
+                    ${["542", "63", "7"].map(n => `
+                      <button class="btn btn-icon ${ui.sliderNum === n ? "btn-mango" : ""}" data-slnum="${n}">${n}</button>
+                    `).join("")}
+                  </div>
+                </div>
+
+                ${renderPlaceValueTrackHTML({ startSlots, answerSlots: shiftedSlots, interactive: false })}
+
+                <div class="comic-card" style="background:#EEF2FF;">
+                  <div style="display:flex; justify-content:space-between; font-family:'Fredoka'; font-weight:700; margin-bottom:6px;">
+                    <span>Start</span>
+                    <span>÷ 10¹ (1 right)</span>
+                    <span>÷ 10² (2 right)</span>
+                    <span>÷ 10³ (3 right)</span>
+                  </div>
+                  <input type="range" min="0" max="3" step="1" value="${ui.sliderPow}" id="powerSliderInput" class="power-slider" />
+                </div>
+              </div>
+
+              <!-- Live Pattern Detective Table -->
+              <div class="comic-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+                <div>
+                  <h3 style="margin:0 0 8px;">🔎 Live Pattern Table</h3>
+                  <table class="pattern-table">
+                    <thead>
+                      <tr><th>Divisor</th><th>Exponent</th><th>Seats →</th><th>Result</th></tr>
+                    </thead>
+                    <tbody>
+                      ${[1, 2, 3].map(p => {
+                        const res = slotsToDisplay(shiftSlotsRight(startSlots, p));
+                        return `
+                          <tr class="${ui.sliderPow === p ? "active-row" : ""}">
+                            <td>÷ ${Math.pow(10, p).toLocaleString()}</td>
+                            <td>10<span class="exp-sup">${p}</span></td>
+                            <td>${p} right</td>
+                            <td style="color:var(--teal-dark);">${res}</td>
+                          </tr>`;
+                      }).join("")}
+                    </tbody>
+                  </table>
+                </div>
+                <button class="btn btn-primary btn-lg" id="btnW2ToRule">I Spot the Pattern! Name the Rule →</button>
+              </div>
+            </div>
+          `;
+
+          stage.querySelectorAll("[data-slnum]").forEach(b => {
+            b.addEventListener("click", () => {
+              AudioEngine.click();
+              ui.sliderNum = b.dataset.slnum;
+              render();
+            });
+          });
+          document.getElementById("powerSliderInput").addEventListener("input", e => {
+            const val = parseInt(e.target.value, 10);
+            ui.sliderPow = val;
+            if (val > 0) AudioEngine.shrinkSteps(val);
+            else AudioEngine.click();
+            render();
+          });
+          document.getElementById("btnW2ToRule").addEventListener("click", () => {
+            AudioEngine.click();
+            state.phase = "rule";
+            ui.feedback = null;
+            render();
+          });
+        } else if (state.phase === "rule") {
+          setBolt(
+            ui.ruleSolved ? "cheering" : "thinking",
+            ui.ruleSolved
+              ? "Brilliant mathematician! You stated the exact Grade 5 rule in your own words!"
+              : "Tap the comic word tiles below to snap your Power-of-10 Pattern Rule together!"
+          );
+
+          stage.innerHTML = `
+            ${phaseBar}
+            <div class="comic-card" style="background:linear-gradient(135deg,#FFFBEB 0%,#F0FDFA 100%); padding:22px; text-align:center;">
+              <h2 style="margin:0 0 14px;">🧩 Build the Pattern Rule</h2>
+              <p style="font-size:clamp(1.1rem, 2.3vw, 1.45rem); font-weight:800; line-height:2.1;">
+                Dividing by 10<span class="exp-sup">n</span> makes a number 10<span class="exp-sup">n</span> times
+                <span class="rule-blank ${ui.ruleBlank1 ? "filled" : ""}" id="blank1">${ui.ruleBlank1 || "tap word 1"}</span>
+                and shifts every digit <strong>n</strong> places to the
+                <span class="rule-blank ${ui.ruleBlank2 ? "filled" : ""}" id="blank2">${ui.ruleBlank2 || "tap word 2"}</span>!
+              </p>
+
+              <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:16px;">
+                ${["smaller", "bigger", "right", "left"].map(w => `
+                  <button class="btn btn-mango" data-word="${w}" style="font-size:1.1rem; padding:10px 18px;">${w}</button>
+                `).join("")}
+              </div>
+
+              <div style="margin-top:18px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+                <button class="btn btn-primary btn-lg" id="btnCheckRule">✅ Lock In My Rule!</button>
+                ${ui.ruleSolved ? `<button class="btn btn-emerald btn-lg" id="btnGoW2Practice">Enter 12-Question Ghost-Zero Lab →</button>` : ""}
+              </div>
+            </div>
+            ${ui.feedback ? `<div class="inline-feedback ${ui.feedback.type}"><span>${ui.feedback.msg}</span></div>` : ""}
+          `;
+
+          document.getElementById("blank1").addEventListener("click", () => { ui.ruleBlank1 = ""; AudioEngine.click(); render(); });
+          document.getElementById("blank2").addEventListener("click", () => { ui.ruleBlank2 = ""; AudioEngine.click(); render(); });
+          stage.querySelectorAll("[data-word]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              AudioEngine.snap();
+              const w = btn.dataset.word;
+              if (w === "smaller" || w === "bigger") ui.ruleBlank1 = w;
+              else ui.ruleBlank2 = w;
+              render();
+            });
+          });
+          document.getElementById("btnCheckRule").addEventListener("click", () => {
+            if (ui.ruleBlank1 === "smaller" && ui.ruleBlank2 === "right") {
+              ui.ruleSolved = true;
+              ui.feedback = { type: "ok", msg: "🌟 Rule Verified! Dividing by 10ⁿ makes numbers smaller and glides every digit n places RIGHT!" };
+              AudioEngine.victory();
+              Confetti.burst(50);
+              showBurst("RULE UNLOCKED!");
+            } else {
+              AudioEngine.bonk();
+              ui.feedback = { type: "nudge", msg: "Almost! Think about 50 ÷ 10 = 5: did the number get smaller or bigger, and which way did the 5 slide?" };
+            }
+            render();
+          });
+          const goBtn = document.getElementById("btnGoW2Practice");
+          if (goBtn) {
+            goBtn.addEventListener("click", () => {
+              AudioEngine.click();
+              state.phase = "practice";
+              state.qIndex = 0;
+              resetQuestionUI();
+              render();
+            });
+          }
+        } else {
+          // WORLD 2 PRACTICE LAB (12 Questions)
+          renderTrackPractice(stage, W2_QUESTIONS, phaseBar, 3);
+        }
+
+        stage.querySelectorAll(".phase-pill[data-p]").forEach(p => {
+          p.addEventListener("click", () => {
+            AudioEngine.click();
+            state.phase = p.dataset.p;
+            resetQuestionUI();
+            render();
+          });
+        });
+      }
+
+      /* ========================================================================
+         12. SHARED TRACK PRACTICE ENGINE (USED BY WORLD 1 & WORLD 2)
+         ======================================================================== */
+      function renderTrackPractice(stage, list, phaseBar, nextWorldNum) {
+        if (state.qIndex >= list.length) {
+          renderWorldComplete(stage, state.world, nextWorldNum);
+          return;
+        }
+        const q = list[state.qIndex];
+        const startSlots = numberToSlots(q.start);
+        const targetSlots = shiftSlotsRight(startSlots, q.shifts);
+
+        // Compute hint visuals
+        const hintCols = [];
+        let hintBanner = "";
+        if (ui.hintLevel >= 1) {
+          hintBanner = `💡 Hint 1 (Count Shifts): ${q.div} means shift EVERY digit ${q.shifts} seat${q.shifts > 1 ? "s" : ""} to the RIGHT!`;
+        }
+        if (ui.hintLevel >= 2) {
+          targetSlots.forEach((d, idx) => { if (d !== "") hintCols.push(idx); });
+          hintBanner = `✨ Hint 2 (Landing Seats): The glowing yellow seats show where your digits (and any Ghost 0s) land!`;
+        }
+        if (ui.hintLevel >= 3) {
+          hintBanner = `🧭 Hint 3 (Walkthrough): Tap "Step ÷ 10" or fill: ${q.start} shifted ${q.shifts} right = ${q.ans}.`;
+        }
+
+        // Extract unique digits from start + Ghost 0
+        const digitSet = Array.from(new Set(q.start.replace(".", "").split("").filter(d => d !== "0")));
+        const ghostErrorCols = (ui.feedback && ui.feedback.missingCols) ? ui.feedback.missingCols : [];
+
+        if (!ui.feedback) {
+          setBolt("idle", `Question ${state.qIndex + 1} of ${list.length}: Slide the digits of ${q.start} across the bolted decimal point for ${q.start} ÷ ${q.div}!`);
+        }
+
+        const tierCls = q.tier === "Easy" ? "tier-easy" : (q.tier === "Medium" ? "tier-med" : "tier-hard");
+        const divHtml = q.exp ? `10<span class="exp-sup">${q.exp}</span>` : q.div;
+
+        stage.innerHTML = `
+          ${phaseBar}
+          <div class="prompt-hero">
+            <div class="equation-giant">
+              <span>${q.start}</span>
+              <span style="color:var(--coral-dark);">÷ ${divHtml}</span>
+              <span>=</span>
+              <span class="live-readout">${slotsToDisplay(ui.answerSlots)}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="tier-badge ${tierCls}">${q.tier} • Q${state.qIndex + 1}/${list.length}</span>
+            </div>
+          </div>
+
+          ${renderPlaceValueTrackHTML({
+            startSlots,
+            answerSlots: ui.answerSlots,
+            interactive: !ui.qSolvedCurrent,
+            selectedSeat: ui.selectedSeat,
+            hintCols,
+            ghostErrorCols
+          })}
+
+          ${hintBanner ? `<div class="hint-arrows-bar">${hintBanner}</div>` : ""}
+
+          <div class="tile-tray">
+            <div class="tray-tiles">
+              <span style="font-weight:800; font-size:0.84rem;">Digits (or type 0–9):</span>
+              ${digitSet.map(d => `<button class="tray-tile" draggable="true" data-digit="${d}">${d}</button>`).join("")}
+              <button class="tray-tile ghost-btn" draggable="true" data-digit="0" title="Place a 0 or Ghost Zero">👻 0</button>
+              <button class="btn btn-icon" id="btnClearTrack">🧹 Clear</button>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-icon" id="btnHintLadder">💡 Hint (${ui.hintLevel}/3)</button>
+              ${ui.hintLevel >= 3 && !ui.qSolvedCurrent ? `<button class="btn btn-violet btn-icon" id="btnAutoWalk">🎬 Show Shift</button>` : ""}
+            </div>
+          </div>
+
+          ${ui.feedback ? `
+            <div class="inline-feedback ${ui.feedback.type}">
+              <span>${ui.feedback.msg}</span>
+              ${ui.qSolvedCurrent ? `<button class="btn btn-emerald" id="btnNextQ">${state.qIndex + 1 < list.length ? "Next Question →" : "Finish World →"}</button>` : ""}
+            </div>
+          ` : ""}
+
+          <div class="action-bar">
+            <button class="btn" id="btnPrevQ" ${state.qIndex === 0 ? "disabled" : ""}>← Previous</button>
+            ${!ui.qSolvedCurrent
+              ? `<button class="btn btn-primary btn-lg" id="btnCheckTrack">✅ Check My Shift</button>`
+              : `<button class="btn btn-emerald btn-lg" id="btnNextQBottom">${state.qIndex + 1 < list.length ? "Continue →" : "Complete World! 🏆"}</button>`
+            }
+          </div>
+        `;
+
+        if (!ui.qSolvedCurrent) {
+          bindTrackInteractions(stage, ui.answerSlots, render);
+        }
+
+        document.getElementById("btnClearTrack").addEventListener("click", () => {
+          if (ui.qSolvedCurrent) return;
+          AudioEngine.click();
+          ui.answerSlots = Array(7).fill("");
+          ui.selectedSeat = 3;
+          ui.feedback = null;
+          render();
+        });
+
+        document.getElementById("btnHintLadder").addEventListener("click", () => {
+          AudioEngine.click();
+          ui.hintLevel = Math.min(3, ui.hintLevel + 1);
+          setBolt("thinking", ui.hintLevel === 1
+            ? `Count the zeros or exponent in ${q.div}! Shift ${q.shifts} seat${q.shifts > 1 ? "s" : ""} right.`
+            : ui.hintLevel === 2
+              ? `Look at the glowing seats on the Answer Track—place each digit right inside!`
+              : `Tap "Show Shift" to watch every digit glide into place step by step!`);
+          render();
+        });
+
+        const autoWalk = document.getElementById("btnAutoWalk");
+        if (autoWalk) {
+          autoWalk.addEventListener("click", () => {
+            AudioEngine.shrinkSteps(q.shifts);
+            ui.answerSlots = targetSlots.slice();
+            setBolt("excited", `Watch how ${q.start} glided ${q.shifts} seat${q.shifts > 1 ? "s" : ""} right to form ${q.ans}! Now tap Check.`);
+            render();
+          });
+        }
+
+        const checkBtn = document.getElementById("btnCheckTrack");
+        if (checkBtn) {
+          checkBtn.addEventListener("click", () => {
+            const res = evaluateTrackAnswer(ui.answerSlots, q.ans);
+            if (res.ok) {
+              ui.qSolvedCurrent = true;
+              ui.feedback = { type: "ok", msg: "🌟 " + res.msg };
+              recordWin(q.id, q.shifts === 3 ? "1000× SHRINK!" : (q.shifts === 2 ? "100× SHRINK!" : "10× SHRINK!"));
+              AudioEngine.shrinkSteps(q.shifts);
+              setBolt("cheering", res.msg, true);
+            } else {
+              ui.feedback = { type: "nudge", msg: "🤔 " + res.msg, missingCols: res.missingCols || [] };
+              recordMistake(res.reason === "ghost" ? "ghost0" : q.tag);
+              setBolt("oops", res.msg, true);
+            }
+            render();
+          });
+        }
+
+        const advance = () => {
+          AudioEngine.click();
+          state.qIndex++;
+          resetQuestionUI();
+          render();
+        };
+        const n1 = document.getElementById("btnNextQ");
+        const n2 = document.getElementById("btnNextQBottom");
+        if (n1) n1.addEventListener("click", advance);
+        if (n2) n2.addEventListener("click", advance);
+
+        document.getElementById("btnPrevQ").addEventListener("click", () => {
+          if (state.qIndex > 0) {
+            AudioEngine.click();
+            state.qIndex--;
+            resetQuestionUI();
+            render();
+          }
+        });
+      }
+
+      /* ========================================================================
+         13. WORLD 3: BEAST CODE-CRACKER ARENA (12 LOGIC PUZZLES)
+         ======================================================================== */
+      function renderWorld3(stage) {
+        if (state.qIndex >= W3_QUESTIONS.length) {
+          renderWorldComplete(stage, 3, 4);
+          return;
+        }
+        const q = W3_QUESTIONS[state.qIndex];
+        const starIcons = "★".repeat(q.stars) + "☆".repeat(3 - q.stars);
+        const tierCls = q.stars === 1 ? "tier-easy" : (q.stars === 2 ? "tier-med" : "tier-hard");
+
+        if (!ui.feedback) {
+          setBolt("thinking", `Beast Arena Puzzle ${state.qIndex + 1}/12 (${starIcons}): Read the machine clue carefully and crack the logic!`);
+        }
+
+        // Visual centerpiece per mode
+        let visualHTML = "";
+        if (q.mode === "portal") {
+          visualHTML = `
+            <div class="machine-stage">
+              <div class="machine-box">${q.input}</div>
+              <span style="font-size:1.6rem; font-weight:900;">➔</span>
+              <div class="machine-portal">${ui.qSolvedCurrent ? q.answer : "[ ? ]"}</div>
+              <span style="font-size:1.6rem; font-weight:900;">➔</span>
+              <div class="machine-box" style="background:#DCFCE7;">${q.output}</div>
+            </div>`;
+        } else if (q.mode === "chain") {
+          visualHTML = `
+            <div class="machine-stage">
+              <div class="machine-box">${q.input}</div>
+              <span style="font-size:1.4rem; font-weight:900;">➔</span>
+              <div class="machine-portal">${q.portal1}</div>
+              <span style="font-size:1.4rem; font-weight:900;">➔</span>
+              <div class="machine-portal" style="background:linear-gradient(135deg,#F43F5E,#E11D48);">${q.portal2}</div>
+              <span style="font-size:1.4rem; font-weight:900;">➔</span>
+              <div class="machine-box" style="background:#FEF9C3;">${ui.qSolvedCurrent ? q.answer : "?"}</div>
+            </div>`;
+        } else if (q.mode === "reverse") {
+          visualHTML = `
+            <div class="machine-stage" style="background:linear-gradient(135deg,#ECFDF5,#CCFBF1);">
+              <div class="machine-box" style="background:#FEF9C3;">${ui.qSolvedCurrent ? q.answer : "???"}</div>
+              <span style="font-size:1.5rem; font-weight:900;">${q.equation.replace("???", "")}</span>
+            </div>`;
+        } else if (q.mode === "myth") {
+          visualHTML = `
+            <div class="comic-card" style="background:#FFF1F2; border-color:var(--coral-dark);">
+              <div style="font-family:'Fredoka'; font-size:0.9rem; color:var(--coral-dark); font-weight:700;">👾 RIVAL GLITCH'S CLAIM:</div>
+              <div style="font-size:1.15rem; font-weight:900; margin-top:4px;">${q.rivalQuote}</div>
+            </div>`;
+        } else if (q.mode === "balance") {
+          visualHTML = `
+            <div class="machine-stage" style="background:linear-gradient(135deg,#EEF2FF,#E0F2FE);">
+              <div class="machine-box">${q.leftExpr}</div>
+              <div class="machine-portal" style="min-width:68px; text-align:center;">${ui.qSolvedCurrent ? q.answer : "?"}</div>
+              <div class="machine-box">${q.rightExpr}</div>
+            </div>`;
+        }
+
+        const hintText = ui.hintLevel === 1 ? q.hint1 : (ui.hintLevel === 2 ? q.hint2 : (ui.hintLevel === 3 ? q.hint3 : ""));
+
+        stage.innerHTML = `
+          <div class="phase-strip">
+            <span class="tier-badge ${tierCls}">${starIcons} ${q.title}</span>
+            <div class="q-progress-dots">
+              ${W3_QUESTIONS.map((item, idx) => `<span class="q-dot ${state.solvedIds[item.id] ? "solved" : ""} ${state.qIndex === idx ? "current" : ""}"></span>`).join("")}
+            </div>
+          </div>
+
+          <div class="prompt-hero">
+            <h2 style="margin:0; font-size:clamp(1.08rem, 2.2vw, 1.38rem);">${q.prompt}</h2>
+            <button class="btn btn-icon" id="btnW3Hint">💡 Hint (${ui.hintLevel}/3)</button>
+          </div>
+
+          ${visualHTML}
+
+          ${hintText ? `<div class="hint-arrows-bar">💡 ${hintText}</div>` : ""}
+
+          <div class="choice-grid">
+            ${q.choices.map(c => {
+              let cls = "";
+              if (ui.qSolvedCurrent && c === q.answer) cls = "correct-choice";
+              else if (ui.selectedChoice === c && c !== q.answer) cls = "wrong-choice";
+              return `<button class="choice-btn ${cls}" data-w3c="${escHtml(c)}" ${ui.qSolvedCurrent ? "disabled" : ""}>${escHtml(c)}</button>`;
+            }).join("")}
+          </div>
+
+          ${ui.feedback ? `
+            <div class="inline-feedback ${ui.feedback.type}">
+              <span>${ui.feedback.msg}</span>
+              ${ui.qSolvedCurrent ? `<button class="btn btn-emerald" id="btnW3Next">${state.qIndex + 1 < W3_QUESTIONS.length ? "Next Puzzle →" : "Finish Beast Arena! 🏆"}</button>` : ""}
+            </div>
+          ` : ""}
+
+          <div class="action-bar">
+            <button class="btn" id="btnW3Prev" ${state.qIndex === 0 ? "disabled" : ""}>← Previous</button>
+            <span style="font-weight:800; font-size:0.86rem; color:var(--ink-soft);">Puzzle ${state.qIndex + 1} of ${W3_QUESTIONS.length}</span>
+          </div>
+        `;
+
+        document.getElementById("btnW3Hint").addEventListener("click", () => {
+          AudioEngine.click();
+          ui.hintLevel = Math.min(3, ui.hintLevel + 1);
+          setBolt("thinking", ui.hintLevel === 1 ? q.hint1 : (ui.hintLevel === 2 ? q.hint2 : q.hint3));
+          render();
+        });
+
+        stage.querySelectorAll("[data-w3c]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const pick = btn.dataset.w3c;
+            ui.selectedChoice = pick;
+            if (pick === q.answer) {
+              ui.qSolvedCurrent = true;
+              const okMsg = q.explain || `Code cracked! The answer is ${q.answer}!`;
+              ui.feedback = { type: "ok", msg: "⚡ " + okMsg };
+              recordWin(q.id, q.stars === 3 ? "BEAST MODE CRACKED!" : "CODE CRACKED!");
+              setBolt("cheering", okMsg, true);
+            } else {
+              ui.feedback = { type: "nudge", msg: "Not that one! Try tracking where one digit starts and lands—or tap 💡 Hint!" };
+              recordMistake(q.tag);
+              setBolt("oops", "Safe retry! Track a single digit's seat jump and try again.", true);
+            }
+            render();
+          });
+        });
+
+        const nextBtn = document.getElementById("btnW3Next");
+        if (nextBtn) {
+          nextBtn.addEventListener("click", () => {
+            AudioEngine.click();
+            state.qIndex++;
+            resetQuestionUI();
+            render();
+          });
+        }
+        document.getElementById("btnW3Prev").addEventListener("click", () => {
+          if (state.qIndex > 0) {
+            AudioEngine.click();
+            state.qIndex--;
+            resetQuestionUI();
+            render();
+          }
+        });
+      }
+
+      /* ========================================================================
+         14. WORLD 4: SCALE MISSION & THE MEGA-SHRINK BOSS VAULT
+         ======================================================================== */
+      function renderWorld4(stage) {
+        if (state.qIndex >= W4_QUESTIONS.length) {
+          renderWorldComplete(stage, 4, null);
+          return;
+        }
+        const q = W4_QUESTIONS[state.qIndex];
+        const hintText = ui.hintLevel === 1 ? q.hint1 : (ui.hintLevel === 2 ? q.hint2 : (ui.hintLevel === 3 ? q.hint3 : ""));
+
+        if (!ui.feedback) {
+          setBolt(
+            q.boss ? "excited" : "idle",
+            q.boss
+              ? `BOSS VAULT! Crack Tumbler ${q.tumbler} of 5 to unlock the Mega-Shrink Vault!`
+              : `Real-world Lab Mission ${state.qIndex + 1}/5! Use the visual bar model to spot the power-of-10 division.`
+          );
+        }
+
+        const visualSlices = q.barParts ? Math.min(q.barParts, 10) : 0;
+
+        stage.innerHTML = `
+          <div class="phase-strip">
+            <span class="tier-badge ${q.boss ? "tier-hard" : "tier-med"}">${q.boss ? "🔐 MEGA-SHRINK VAULT" : "🧪 SCALE MISSION"} • ${q.title}</span>
+            <div class="q-progress-dots">
+              ${W4_QUESTIONS.map((item, idx) => `<span class="q-dot ${state.solvedIds[item.id] ? "solved" : ""} ${state.qIndex === idx ? "current" : ""}"></span>`).join("")}
+            </div>
+          </div>
+
+          ${q.boss ? `
+            <div class="vault-rings">
+              ${[1,2,3,4,5].map(t => {
+                const done = state.solvedIds["w4-" + (t + 5)];
+                const curr = q.tumbler === t;
+                return `<div class="vault-ring ${done ? "unlocked" : ""} ${curr ? "active-ring" : ""}">${done ? "🔓" : t}</div>`;
+              }).join("")}
+            </div>
+          ` : ""}
+
+          <div class="prompt-hero">
+            <div style="flex:1;">
+              <p style="margin:0; font-size:clamp(1.05rem, 2vw, 1.3rem); font-weight:800; line-height:1.4;">${q.story}</p>
+            </div>
+            <button class="btn btn-icon" id="btnW4Hint">💡 Hint (${ui.hintLevel}/3)</button>
+          </div>
+
+          ${!q.boss && q.barParts ? `
+            <div class="bar-model-wrap">
+              <div style="display:flex; justify-content:space-between; font-weight:800; font-size:0.86rem;">
+                <span>📊 Visual Bar Model: ${q.barLabel}</span>
+                <span style="color:var(--teal-dark);">1 yellow slice = 1 unit</span>
+              </div>
+              <div class="bar-strip">
+                ${Array.from({length: visualSlices}).map((_, i) => `<div class="bar-slice" title="${i === 0 ? "1 equal part" : ""}"></div>`).join("")}
+              </div>
+              <div style="font-size:0.78rem; font-weight:700; color:var(--ink-soft); margin-top:4px;">
+                ${q.barParts > 10 ? `(Showing 10 zoomed slices out of ${q.barParts.toLocaleString()} equal parts!)` : "(Split into 10 equal parts!)"}
+              </div>
+            </div>
+          ` : ""}
+
+          ${hintText ? `<div class="hint-arrows-bar">💡 ${hintText}</div>` : ""}
+
+          ${q.inputType === "choice" ? `
+            <div class="choice-grid">
+              ${q.choices.map(c => {
+                let cls = "";
+                if (ui.qSolvedCurrent && c === q.answer) cls = "correct-choice";
+                else if (ui.selectedChoice === c && c !== q.answer) cls = "wrong-choice";
+                return `<button class="choice-btn ${cls}" data-w4c="${c}" ${ui.qSolvedCurrent ? "disabled" : ""}>${c}</button>`;
+              }).join("")}
+            </div>
+          ` : `
+            <div class="comic-card" style="display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; background:#FFFBEB;">
+              <label for="w4NumInput" style="font-family:'Fredoka'; font-size:1.15rem; font-weight:700;">Your Answer:</label>
+              <input id="w4NumInput" type="text" inputmode="decimal" class="num-input-comic" placeholder="0.000" value="${ui.w4InputVal}" ${ui.qSolvedCurrent ? "disabled" : ""} />
+              ${q.unit ? `<span style="font-family:'Fredoka'; font-size:1.25rem; font-weight:700;">${q.unit}</span>` : ""}
+              ${!ui.qSolvedCurrent ? `<button class="btn btn-primary btn-lg" id="btnW4Submit">✅ Check Answer</button>` : ""}
+            </div>
+          `}
+
+          ${ui.feedback ? `
+            <div class="inline-feedback ${ui.feedback.type}">
+              <span>${ui.feedback.msg}</span>
+              ${ui.qSolvedCurrent ? `<button class="btn btn-emerald" id="btnW4Next">${state.qIndex + 1 < W4_QUESTIONS.length ? (state.qIndex === 4 ? "Enter Boss Vault! 🔐" : "Next →") : "CRACK THE VAULT! 🏆"}</button>` : ""}
+            </div>
+          ` : ""}
+
+          <div class="action-bar">
+            <button class="btn" id="btnW4Prev" ${state.qIndex === 0 ? "disabled" : ""}>← Previous</button>
+            <span style="font-weight:800; font-size:0.86rem; color:var(--ink-soft);">Challenge ${state.qIndex + 1} of ${W4_QUESTIONS.length}</span>
+          </div>
+        `;
+
+        document.getElementById("btnW4Hint").addEventListener("click", () => {
+          AudioEngine.click();
+          ui.hintLevel = Math.min(3, ui.hintLevel + 1);
+          setBolt("thinking", ui.hintLevel === 1 ? q.hint1 : (ui.hintLevel === 2 ? q.hint2 : q.hint3));
+          render();
+        });
+
+        if (q.inputType === "choice") {
+          stage.querySelectorAll("[data-w4c]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const pick = btn.dataset.w4c;
+              ui.selectedChoice = pick;
+              if (pick === q.answer) {
+                ui.qSolvedCurrent = true;
+                ui.feedback = { type: "ok", msg: `🏆 Spot on! ${q.answer}` };
+                recordWin(q.id, q.boss ? `TUMBLER ${q.tumbler} UNLOCKED!` : "MISSION COMPLETE!");
+                setBolt("cheering", `Awesome work! ${q.answer} is right on target!`, true);
+              } else {
+                ui.feedback = { type: "nudge", msg: "Not quite—check the power of 10 or tap 💡 Hint!" };
+                recordMistake(q.tag);
+                setBolt("oops", "Safe retry! Take a closer look at the place-value shift.", true);
+              }
+              render();
+            });
+          });
+        } else {
+          const inp = document.getElementById("w4NumInput");
+          const checkNum = () => {
+            const raw = inp.value.trim();
+            ui.w4InputVal = raw;
+            if (!raw || !/^\d*\.?\d+$/.test(raw)) {
+              ui.feedback = { type: "nudge", msg: "Enter a valid decimal number (digits and optional decimal point only)!" };
+              render();
+              return;
+            }
+            const num = parseFloat(raw);
+            const target = parseFloat(q.answer);
+            if (!isNaN(num) && Math.abs(num - target) < 1e-9) {
+              ui.qSolvedCurrent = true;
+              ui.feedback = { type: "ok", msg: `🌟 Boom! ${q.answer} ${q.unit || ""} — digits shifted cleanly!` };
+              recordWin(q.id, q.boss ? `TUMBLER ${q.tumbler} CRACKED!` : "MISSION SOLVED!");
+              setBolt("cheering", `Fantastic! ${q.answer} ${q.unit || ""} is exact!`, true);
+            } else {
+              ui.feedback = { type: "nudge", msg: `Your answer (${raw}) is slightly off. Check how many seats right to glide—or tap 💡 Hint!` };
+              recordMistake(q.tag);
+              setBolt("oops", "Almost! Remember: count the zeros/exponent and check for Ghost Zeros.", true);
+            }
+            render();
+          };
+          inp.addEventListener("input", e => { ui.w4InputVal = e.target.value; });
+          inp.addEventListener("keydown", e => { if (e.key === "Enter") checkNum(); });
+          const sub = document.getElementById("btnW4Submit");
+          if (sub) sub.addEventListener("click", checkNum);
+          if (!ui.qSolvedCurrent) setTimeout(() => inp.focus(), 40);
+        }
+
+        const nextBtn = document.getElementById("btnW4Next");
+        if (nextBtn) {
+          nextBtn.addEventListener("click", () => {
+            AudioEngine.click();
+            state.qIndex++;
+            resetQuestionUI();
+            render();
+          });
+        }
+        document.getElementById("btnW4Prev").addEventListener("click", () => {
+          if (state.qIndex > 0) {
+            AudioEngine.click();
+            state.qIndex--;
+            resetQuestionUI();
+            render();
+          }
+        });
+      }
+
+      /* ========================================================================
+         15. WORLD COMPLETION CELEBRATION SCREEN
+         ======================================================================== */
+      function renderWorldComplete(stage, finishedWorld, nextWorld) {
+        Confetti.burst(95);
+        AudioEngine.victory();
+        const wm = WORLD_META[finishedWorld - 1];
+        setBolt("cheering", nextWorld
+          ? `WOOHOO! You conquered ${wm.title}! Ready to roll straight into World ${nextWorld}?`
+          : `LEGENDARY! You cracked the MEGA-SHRINK VAULT and mastered Grade 5 Powers of 10! Celebrate in the Synth-Pad Beat Jam!`, true);
+
+        stage.innerHTML = `
+          <div class="comic-card" style="text-align:center; padding:26px 18px; background:linear-gradient(135deg,#FEF9C3 0%,#CCFBF1 100%);">
+            <div style="font-size:3.2rem;">${nextWorld ? "🎉" : "🏆"}</div>
+            <h1 style="margin:6px 0; font-size:clamp(1.6rem, 3.5vw, 2.3rem);">
+              ${nextWorld ? `${wm.title} Complete!` : "MEGA-SHRINK VAULT CRACKED!"}
+            </h1>
+            <p style="font-size:1.05rem; font-weight:800; max-width:560px; margin:8px auto 18px;">
+              ${nextWorld
+                ? "You proved that the decimal point stays bolted while every digit glides right! Keep your momentum going:"
+                : "You mastered Grade 5 — dividing decimals by 10, 100, 1,000, exponents, Ghost Zeros, logic puzzles, and real-world scale missions!"}
+            </p>
+            <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+              ${nextWorld
+                ? `<button class="btn btn-emerald btn-lg" id="btnContinueNextWorld">Continue to World ${nextWorld} →</button>`
+                : `<button class="btn btn-violet btn-lg" id="btnCelebrationJam">🎹 Celebrate in Synth-Pad Beat Jam!</button>`
+              }
+              <button class="btn btn-mango btn-lg" id="btnReplayWorld">🔄 Replay World ${finishedWorld}</button>
+            </div>
+          </div>
+        `;
+
+        const cont = document.getElementById("btnContinueNextWorld");
+        if (cont) cont.addEventListener("click", () => { AudioEngine.click(); enterWorld(nextWorld); });
+        const jam = document.getElementById("btnCelebrationJam");
+        if (jam) jam.addEventListener("click", () => { AudioEngine.click(); openModal("synthModal"); });
+        document.getElementById("btnReplayWorld").addEventListener("click", () => { AudioEngine.click(); enterWorld(finishedWorld); });
+      }
+
+      /* ========================================================================
+         16. MODALS: WORLD MAP, SYNTH-PAD BEAT JAM & PIN-GATED TEACHER LAB
+         ======================================================================== */
+      function openModal(id) {
+        if (id === "mapModal") renderWorldMap();
+        if (id === "synthModal") renderSynthPads();
+        if (id === "teacherModal") renderTeacherModal();
+        document.getElementById(id).classList.add("open");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      function renderWorldMap() {
+        const grid = document.getElementById("worldMapGrid");
+        const lists = [W1_QUESTIONS, W2_QUESTIONS, W3_QUESTIONS, W4_QUESTIONS];
+        grid.innerHTML = WORLD_META.map((w, i) => {
+          const solvedCount = lists[i].filter(q => state.solvedIds[q.id]).length;
+          const active = state.view === "world" && state.world === w.id;
+          return `
+            <div class="world-card ${active ? "active-world" : ""}" data-jumpw="${w.id}">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:1.7rem;">${w.icon}</span>
+                <span class="tier-badge" style="background:${w.color};">${solvedCount}/${w.total} ★</span>
+              </div>
+              <h3 style="margin:4px 0 0; font-size:1.05rem;">${w.title}</h3>
+              <p style="margin:0; font-size:0.83rem; font-weight:700; color:var(--ink-soft);">${w.subtitle}</p>
+            </div>`;
+        }).join("");
+
+        grid.querySelectorAll("[data-jumpw]").forEach(card => {
+          card.addEventListener("click", () => {
+            AudioEngine.click();
+            closeModal("mapModal");
+            enterWorld(parseInt(card.dataset.jumpw, 10));
+          });
+        });
+      }
+
+      function renderSynthPads() {
+        const grid = document.getElementById("synthPadsGrid");
+        const colors = ["#FDA4AF", "#FDBA74", "#FDE047", "#86EFAC", "#7DD3FC", "#A5B4FC", "#D8B4FE"];
+        grid.innerHTML = COLUMNS.map((c, idx) => `
+          <button class="synth-pad" data-pad="${idx}" style="background:${colors[idx]};">
+            <span style="font-size:0.78rem; opacity:0.8;">Key ${idx + 1}</span>
+            <span style="font-size:1.35rem;">${c.short}</span>
+            <span style="font-size:0.82rem;">${c.val}</span>
+          </button>
+        `).join("");
+
+        grid.querySelectorAll(".synth-pad").forEach(pad => {
+          const idx = parseInt(pad.dataset.pad, 10);
+          const trigger = () => {
+            const col = COLUMNS[idx];
+            AudioEngine.synthPad(col.note);
+            pad.classList.add("pad-hit");
+            setTimeout(() => pad.classList.remove("pad-hit"), 140);
+            document.getElementById("synthReadout").textContent = `${col.name} (${col.val}) — ${Math.round(col.note)} Hz`;
+          };
+          pad.addEventListener("mousedown", trigger);
+          pad.addEventListener("touchstart", e => { e.preventDefault(); trigger(); }, { passive: false });
+        });
+      }
+
+      function renderTeacherModal() {
+        document.getElementById("teacherPinGate").style.display = ui.teacherUnlocked ? "none" : "block";
+        document.getElementById("teacherUnlocked").style.display = ui.teacherUnlocked ? "block" : "none";
+        if (ui.teacherUnlocked) {
+          renderTeacherTab(ui.teacherTab);
+          renderResetControls();
+        }
+      }
+
+      function renderResetControls() {
+        const wrap = document.getElementById("resetConfirmWrap");
+        if (!wrap) return;
+        wrap.innerHTML = `<button class="btn btn-coral" id="btnAskReset">🗑️ Reset Student Progress</button>`;
+        document.getElementById("btnAskReset").addEventListener("click", () => {
+          AudioEngine.click();
+          wrap.innerHTML = `
+            <span style="font-weight:800; color:var(--coral-dark); margin-right:6px;">Reset all stars & stats?</span>
+            <button class="btn btn-coral btn-icon" id="btnConfirmResetYes">Yes, Reset</button>
+            <button class="btn btn-icon" id="btnConfirmResetNo">Cancel</button>
+          `;
+          document.getElementById("btnConfirmResetYes").addEventListener("click", () => {
+            state = defaultState();
+            saveState();
+            resetQuestionUI();
+            renderResetControls();
+            closeModal("teacherModal");
+            render();
+          });
+          document.getElementById("btnConfirmResetNo").addEventListener("click", () => {
+            AudioEngine.click();
+            renderResetControls();
+          });
+        });
+      }
+
+      function renderTeacherTab(tab) {
+        ui.teacherTab = tab;
+        const wrap = document.getElementById("teacherTabContent");
+        document.querySelectorAll("[data-ttab]").forEach(b => {
+          b.classList.toggle("btn-mango", b.dataset.ttab === tab);
+        });
+
+        if (tab === "tracker") {
+          const labels = {
+            ghost0: "Ghost / Placeholder Zeros (e.g., 4.8 ÷ 100 = 0.048)",
+            exponents: "Exponent Notation (10¹, 10², 10³)",
+            power10: "Multi-Place Shifting (÷ 100, ÷ 1000)",
+            internal0: "Preserving Internal Zeros (e.g., 40.5 ÷ 10 = 4.05)",
+            reverseShift: "Reverse-Engineering Start Numbers (??? ÷ 100 = 0.36)",
+            errorAnalysis: "Myth Busting & Direction of Shift",
+            wordProblems: "Multi-Step Scale & Measurement Word Problems"
+          };
+          const totalSolved = Object.keys(state.solvedIds).length;
+          wrap.innerHTML = `
+            <div class="comic-card" style="margin-bottom:10px; background:#F0FDFA;">
+              <strong>Overall Mastery:</strong> ${totalSolved} / 44 questions solved • ⭐ ${state.stars} stars earned.
+            </div>
+            <h3 style="margin:8px 0;">🎯 Live Misconception Flag Counts</h3>
+            ${Object.keys(labels).map(k => {
+              const count = state.mistakesByTag[k] || 0;
+              const status = count === 0 ? "✅ Clear" : (count <= 2 ? "⚠️ Watch (" + count + ")" : "🔴 Review Needed (" + count + ")");
+              return `
+                <div class="teacher-key-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <span><strong>${labels[k]}</strong></span>
+                  <span class="tier-badge ${count === 0 ? "tier-easy" : (count <= 2 ? "tier-med" : "tier-hard")}">${status}</span>
+                </div>`;
+            }).join("")}
+          `;
+        } else if (tab === "alignment") {
+          wrap.innerHTML = `
+            <div class="teacher-key-item">
+              <strong>Standard:</strong> exam <strong>5.NBT.A.2</strong> — Explain patterns in the placement of the decimal point when a decimal is multiplied or divided by a power of 10; use whole-number exponents to denote powers of 10.
+            </div>
+            <div class="teacher-key-item">
+              <strong>Curriculum Match:</strong> Grade 5, <strong>Topic 6 (Dividing Decimals — Lesson 6-1: Patterns for Dividing with Decimals)</strong> & readiness for <strong>Pre-Algebra 6</strong>.
+            </div>
+            <div class="teacher-key-item">
+              <strong>Pedagogical Core (Why "Bolted Decimal"?):</strong> Moving the decimal point is a fragile shortcut. Anchoring the decimal point and sliding digits right preserves true base-10 place value (Singapore Math CPA + Mindset Mathematics).
+            </div>
+            <div class="teacher-key-item">
+              <strong>Book Inspirations Integrated:</strong> Singapore Math (CPA disks & bar models), Mindset Mathematics Grade 5 (live pattern discovery table), Beast Academy Level 5 (1★–3★ logic puzzles & error analysis), Edward Zaccaro's Challenge Math (multi-step lab scale problems), and DK's How to Be a Math Genius (Shrink-O-Matic portals).
+            </div>
+          `;
+        } else {
+          const buildGroup = (title, items, fmt) => `
+            <h4 style="margin:12px 0 6px; color:var(--teal-dark);">${title}</h4>
+            ${items.map((q, idx) => `<div class="teacher-key-item"><strong>#${idx+1}:</strong> ${fmt(q)}</div>`).join("")}
+          `;
+          wrap.innerHTML = `
+            ${buildGroup("World 1: Bolted Decimal Sandbox (÷ 10)", W1_QUESTIONS, q => `${q.start} ÷ ${q.div} = <strong>${q.ans}</strong> <span style="color:var(--ink-soft);">(${q.shifts} seat right • Watch: ${q.misconception})</span>`)}
+            ${buildGroup("World 2: Pattern & Ghost-Zero Lab", W2_QUESTIONS, q => `${q.start} ÷ ${q.div} = <strong>${q.ans}</strong> <span style="color:var(--ink-soft);">(${q.shifts} right • Watch: ${q.misconception})</span>`)}
+            ${buildGroup("World 3: Beast Code-Cracker Arena", W3_QUESTIONS, q => `[${q.title}] Answer: <strong>${q.answer}</strong> <span style="color:var(--ink-soft);">(Watch: ${q.misconception})</span>`)}
+            ${buildGroup("World 4: Scale Mission & Boss Vault", W4_QUESTIONS, q => `[${q.title}] Answer: <strong>${q.answer} ${q.unit || ""}</strong> <span style="color:var(--ink-soft);">(Watch: ${q.misconception})</span>`)}
+          `;
+        }
+      }
+
+      /* ========================================================================
+         17. GLOBAL EVENTS, KEYBOARD SUPPORT & BOOTSTRAP
+         ======================================================================== */
+      function bindGlobalControls() {
+        document.getElementById("btnHomeMap").addEventListener("click", () => { AudioEngine.click(); openModal("mapModal"); });
+        document.getElementById("btnOpenMap").addEventListener("click", () => { AudioEngine.click(); openModal("mapModal"); });
+        document.getElementById("btnOpenSynth").addEventListener("click", () => { AudioEngine.click(); openModal("synthModal"); });
+        document.getElementById("btnMapToSynth").addEventListener("click", () => { AudioEngine.click(); closeModal("mapModal"); openModal("synthModal"); });
+
+        document.getElementById("btnReplayDiag").addEventListener("click", () => {
+          AudioEngine.click();
+          closeModal("mapModal");
+          state.view = "diagnostic";
+          state.diagIndex = 0;
+          state.diagScore = 0;
+          resetQuestionUI();
+          render();
+        });
+
+        document.getElementById("btnFocusMode").addEventListener("click", () => {
+          AudioEngine.click();
+          state.focusMode = !state.focusMode;
+          saveState();
+          updateHUD();
+        });
+
+        document.getElementById("btnSfx").addEventListener("click", () => {
+          AudioEngine.sfxOn = !AudioEngine.sfxOn;
+          if (AudioEngine.sfxOn) AudioEngine.click();
+          updateHUD();
+        });
+
+        document.getElementById("btnMusic").addEventListener("click", () => {
+          AudioEngine.toggleGroove();
+          updateHUD();
+        });
+
+        document.getElementById("btnVoice").addEventListener("click", () => {
+          AudioEngine.voiceOn = !AudioEngine.voiceOn;
+          if (AudioEngine.voiceOn) AudioEngine.speak("Voice coach activated! Let's shrink some decimals!");
+          updateHUD();
+        });
+
+        document.getElementById("btnTeacherLab").addEventListener("click", () => {
+          AudioEngine.click();
+          openModal("teacherModal");
+        });
+
+        document.getElementById("boltClickZone").addEventListener("click", () => {
+          AudioEngine.shrinkSteps(1);
+          const cheers = [
+            "Bolt says: The decimal point is bolted down—the digits do the dancing!",
+            "Pro tip: Count the zeros or the exponent to know how many seats right to glide!",
+            "Spot an empty seat between the decimal and a digit? Call in a Ghost Zero! 👻"
+          ];
+          setBolt("cheering", cheers[Math.floor(Math.random() * cheers.length)], true);
+        });
+
+        // Close buttons & backdrop click
+        document.querySelectorAll("[data-close]").forEach(btn => {
+          btn.addEventListener("click", () => { AudioEngine.click(); closeModal(btn.dataset.close); });
+        });
+        document.querySelectorAll(".modal-backdrop").forEach(bg => {
+          bg.addEventListener("click", e => { if (e.target === bg) closeModal(bg.id); });
+        });
+
+        // Synth-Pad extras
+        document.getElementById("btnSynthAutoRiff").addEventListener("click", () => {
+          [0, 1, 2, 3, 4, 5, 6].forEach((idx, step) => {
+            setTimeout(() => {
+              AudioEngine.synthPad(COLUMNS[idx].note);
+              const pad = document.querySelector(`.synth-pad[data-pad="${idx}"]`);
+              if (pad) {
+                pad.classList.add("pad-hit");
+                setTimeout(() => pad.classList.remove("pad-hit"), 160);
+              }
+            }, step * 115);
+          });
+          Confetti.burst(35);
+          document.getElementById("synthReadout").textContent = "Full 1,000 → 0.001 Shrinking Scale!";
+        });
+        document.getElementById("btnSynthGroove").addEventListener("click", () => {
+          AudioEngine.toggleGroove();
+          updateHUD();
+        });
+
+        // Teacher PIN unlock
+        const unlockTeacher = () => {
+          const val = document.getElementById("teacherPinInput").value.trim();
+          if (val === "2026") {
+            ui.teacherUnlocked = true;
+            document.getElementById("teacherPinError").textContent = "";
+            AudioEngine.victory();
+            renderTeacherModal();
+          } else {
+            AudioEngine.bonk();
+            document.getElementById("teacherPinError").textContent = "Incorrect PIN. Try 2026.";
+          }
+        };
+        document.getElementById("btnUnlockTeacher").addEventListener("click", unlockTeacher);
+        document.getElementById("teacherPinInput").addEventListener("keydown", e => { if (e.key === "Enter") unlockTeacher(); });
+        document.querySelectorAll("[data-ttab]").forEach(btn => {
+          btn.addEventListener("click", () => { AudioEngine.click(); renderTeacherTab(btn.dataset.ttab); });
+        });
+
+        renderResetControls();
+
+        // Keyboard support for Track Builder & Synth-Pad Jam
+        window.addEventListener("keydown", e => {
+          const activeTag = document.activeElement ? document.activeElement.tagName : "";
+          if (activeTag === "INPUT" || activeTag === "TEXTAREA") return;
+
+          // Synth-Pad Jam keys 1-7
+          if (document.getElementById("synthModal").classList.contains("open")) {
+            const num = parseInt(e.key, 10);
+            if (num >= 1 && num <= 7) {
+              const idx = num - 1;
+              AudioEngine.synthPad(COLUMNS[idx].note);
+              const pad = document.querySelector(`.synth-pad[data-pad="${idx}"]`);
+              if (pad) {
+                pad.classList.add("pad-hit");
+                setTimeout(() => pad.classList.remove("pad-hit"), 140);
+              }
+              document.getElementById("synthReadout").textContent = `${COLUMNS[idx].name} (${COLUMNS[idx].val})`;
+            }
+            return;
+          }
+
+          // Ignore track keyboard shortcuts while any other modal is open
+          if (document.querySelector(".modal-backdrop.open")) return;
+
+          // Place-Value Track typing (World 1 Predict/Practice & World 2 Practice)
+          const isTrackMode = state.view === "world" &&
+            ((state.world === 1 && (state.phase === "predict" || state.phase === "practice")) ||
+             (state.world === 2 && state.phase === "practice"));
+
+          if (!isTrackMode || ui.qSolvedCurrent) return;
+          const targetArr = (state.world === 1 && state.phase === "predict") ? ui.predictSlots : ui.answerSlots;
+
+          if (/^[0-9]$/.test(e.key)) {
+            targetArr[ui.selectedSeat] = e.key;
+            e.key === "0" ? AudioEngine.ghostPop() : AudioEngine.snap();
+            if (ui.selectedSeat < 6) ui.selectedSeat++;
+            render();
+          } else if (e.key === "Backspace") {
+            if (targetArr[ui.selectedSeat] !== "") {
+              targetArr[ui.selectedSeat] = "";
+            } else if (ui.selectedSeat > 0) {
+              ui.selectedSeat--;
+              targetArr[ui.selectedSeat] = "";
+            }
+            AudioEngine.click();
+            render();
+          } else if (e.key === "ArrowLeft" && ui.selectedSeat > 0) {
+            ui.selectedSeat--;
+            render();
+          } else if (e.key === "ArrowRight" && ui.selectedSeat < 6) {
+            ui.selectedSeat++;
+            render();
+          } else if (e.key === "Enter") {
+            const btn = document.getElementById("btnCheckTrack") || document.getElementById("btnTestPredict");
+            if (btn) btn.click();
+          }
+        });
+      }
+
+      // Initialize safely on window load
+      window.onload = function () {
+        loadState();
+        Confetti.init();
+        bindGlobalControls();
+        render();
+      };
+    })();
+  </script>
+</body>
+</html>

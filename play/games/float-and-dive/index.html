@@ -1,0 +1,3571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Float and Dive | LearnFun</title><meta name="description" content="Move Bloop above and below sea level to learn negative numbers."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+
+  <!-- Toon-friendly Rounded Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- GSAP for smooth Toon-like squash-and-stretch animations (graceful fallback built in) -->
+  <script src="../lib/gsap.js"></script>
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS — Toon "Up" meets "Finding Nemo" Sunlit Coastal Palette
+       ========================================================================= */
+    :root {
+      --sky-top: #7FD8FF;
+      --sky-mid: #BEEFFF;
+      --sky-horizon: #FFF4D6;
+      --sea-surface: #2AD0C9;
+      --sea-mid: #1479B8;
+      --sea-deep: #0B2D5C;
+      --sea-abyss: #071936;
+
+      --ceramic-bg: rgba(255, 253, 248, 0.94);
+      --ceramic-border: rgba(255, 255, 255, 0.85);
+      --ink-primary: #1B2A4A;
+      --ink-secondary: #4D6285;
+      --ink-muted: #7C90B0;
+
+      --coral: #FF6B57;
+      --coral-dark: #D94835;
+      --gold: #FFB830;
+      --gold-dark: #D98E00;
+      --mint: #24C38B;
+      --mint-dark: #169467;
+      --azure: #2E8BFF;
+      --azure-dark: #1864CC;
+      --violet: #7B61FF;
+      --violet-dark: #583ED9;
+      --anchor-slate: #435775;
+      --anchor-dark: #2A384F;
+
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+
+      --shadow-card: 0 14px 36px rgba(11, 45, 92, 0.18), 0 2px 6px rgba(11, 45, 92, 0.08), inset 0 2px 0 rgba(255,255,255,0.9);
+      --shadow-soft: 0 6px 18px rgba(11, 45, 92, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink-primary);
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-horizon) 45%, var(--sea-mid) 50%, var(--sea-deep) 100%);
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+      margin: 0;
+    }
+
+    /* =========================================================================
+       APP SHELL & FOCUS MODE TRANSITIONS
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Top HUD Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      z-index: 30;
+      background: rgba(255, 253, 248, 0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 4px 18px rgba(11, 45, 92, 0.08);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    body.focus-mode .top-bar {
+      transform: translateY(-110%);
+      opacity: 0;
+      pointer-events: none;
+      position: absolute;
+      top: 0; left: 0; right: 0;
+    }
+
+    .focus-exit-pill {
+      position: fixed;
+      top: 12px;
+      right: 14px;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 253, 248, 0.94);
+      border: 2px solid #fff;
+      box-shadow: var(--shadow-soft);
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+    body.focus-mode .focus-exit-pill {
+      display: inline-flex;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #FFF7E0, #FFE6B3);
+      border: 2px solid #FFD27D;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--ink-primary);
+      cursor: pointer;
+      box-shadow: 0 3px 0 #E8B14A;
+      transition: transform 0.14s ease;
+      white-space: nowrap;
+    }
+    .brand-badge:active { transform: translateY(2px); box-shadow: 0 1px 0 #E8B14A; }
+
+    .stage-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: #F0F6FF;
+      border: 1.5px solid #D5E5FF;
+      font-weight: 800;
+      font-size: 0.86rem;
+      color: var(--azure-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-center {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 12px;
+      background: #E2ECF8;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      box-shadow: inset 0 2px 4px rgba(11, 45, 92, 0.12);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #24C38B, #2AD0C9, #FFB830);
+      border-radius: var(--radius-pill);
+      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      background: #fff;
+      border: 1.5px solid #E3ECF7;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--ink-primary);
+      box-shadow: 0 2px 6px rgba(11, 45, 92, 0.06);
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 38px;
+      height: 38px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid #DCE7F5;
+      background: #fff;
+      color: var(--ink-primary);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #CFDDEF;
+      transition: transform 0.12s ease, background 0.18s ease;
+      white-space: nowrap;
+    }
+    .icon-btn:hover { background: #F5FAFF; }
+    .icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #CFDDEF; }
+    .icon-btn.active {
+      background: #E9F4FF;
+      border-color: var(--azure);
+      color: var(--azure-dark);
+    }
+    .icon-btn.repair-pulse {
+      background: #FFF2E6;
+      border-color: var(--gold);
+      color: #B36B00;
+      box-shadow: 0 3px 0 #E2A93B;
+    }
+
+    /* =========================================================================
+       MAIN WORKSPACE — Responsive Two-Pane (Desktop) / Stacked (Mobile)
+       ========================================================================= */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(350px, 0.82fr);
+      gap: 14px;
+      padding: 12px 16px 14px;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Interactive Sea-to-Sky Stage Card */
+    .stage-viewport {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      background: #84DAFF;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .stage-svg-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      touch-action: none;
+    }
+
+    #worldSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Floating Live Telemetry Strip on Canvas */
+    .canvas-hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 5;
+      gap: 8px;
+    }
+
+    .telemetry-badge {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 253, 248, 0.9);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255,255,255,0.9);
+      box-shadow: 0 6px 16px rgba(11, 45, 92, 0.14);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .telemetry-num {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--azure-dark);
+      min-width: 28px;
+      text-align: center;
+    }
+    .telemetry-num.neg { color: var(--coral-dark); }
+    .telemetry-num.pos { color: var(--mint-dark); }
+
+    /* Live Equation Banner along bottom of Canvas */
+    .equation-ribbon {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: calc(100% - 24px);
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 36, 72, 0.84);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      box-shadow: 0 8px 20px rgba(7, 25, 54, 0.32);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      z-index: 5;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .equation-ribbon.hidden {
+      opacity: 0;
+      transform: translate(-50%, 10px);
+    }
+
+    /* =========================================================================
+       RIGHT CONTROL PANEL — Ceramic Prompt, Tools, Scaffolding & Actions
+       ========================================================================= */
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+      background: var(--ceramic-bg);
+      backdrop-filter: blur(16px);
+      border-radius: var(--radius-lg);
+      border: 2.5px solid var(--ceramic-border);
+      box-shadow: var(--shadow-card);
+      padding: 20px 22px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .stage-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tier-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .tier-easy { background: #E3F9F1; color: #0F8359; }
+    .tier-med { background: #FFF4DB; color: #B86E00; }
+    .tier-hard { background: #FFE8E4; color: #C63B28; }
+    .tier-boss { background: #EFEAFF; color: #5438D4; }
+
+    .stage-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.78rem;
+      line-height: 1.18;
+      color: var(--ink-primary);
+    }
+
+    .stage-prompt {
+      font-size: 1.16rem;
+      line-height: 1.54;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+    .stage-prompt strong {
+      color: var(--ink-primary);
+      font-weight: 800;
+    }
+    .math-chip {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 10px;
+      background: #EDF4FF;
+      border: 1.5px solid #CBE0FF;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: var(--azure-dark);
+    }
+
+    /* Dynamic Interactive Deck (Tools / Keypad / Choices / Order Tiles) */
+    .interaction-deck {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 15px;
+      border-radius: var(--radius-md);
+      background: #F4F8FD;
+      border: 1.5px solid #E1ECF8;
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    /* Tactile Toon 3D Push Buttons */
+    .toon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 16px;
+      border-radius: 16px;
+      border: none;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: 1.08rem;
+      cursor: pointer;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease;
+      position: relative;
+      text-align: center;
+      min-height: 52px;
+    }
+    /* Custom Numeric Keypad */
+    .keypad-display {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: #fff;
+      border: 2px solid #CFE0F5;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      min-height: 58px;
+    }
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .key-btn {
+      height: 50px;
+      border-radius: 13px;
+      border: 1.5px solid #D6E3F4;
+      background: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.32rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      box-shadow: 0 3px 0 #C7D7EB;
+      cursor: pointer;
+    }
+    .key-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #C7D7EB; }
+    .key-btn.sign { background: #FFF2E0; border-color: #FFD18C; color: #A65E00; }
+    .key-btn.del { background: #FFEBE8; border-color: #FFC6BE; color: #C43825; }
+
+    /* Ordering Slots */
+    .order-slots {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .order-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 8px;
+      border-radius: 14px;
+      background: #fff;
+      border: 2px dashed #B9CEE8;
+      min-height: 74px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .order-slot.filled {
+      border-style: solid;
+      border-color: var(--azure);
+      background: #EDF5FF;
+    }
+    .order-slot small { font-size: 0.86rem; font-weight: 800; color: var(--ink-muted); }
+    .order-slot span { font-family: 'Fredoka', sans-serif; font-size: 1.42rem; font-weight: 700; color: var(--ink-primary); }
+
+    /* Feedback, Hint & Aha! Blueprint Cards */
+    .feedback-box {
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-size: 1.06rem;
+      line-height: 1.48;
+      display: none;
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .feedback-box.show { display: block; }
+    .feedback-box.gentle {
+      background: #FFF6E6;
+      border: 2px solid #FFD68A;
+      color: #7A4B00;
+    }
+    .feedback-box.hint {
+      background: #EDF4FF;
+      border: 2px solid #B8D6FF;
+      color: #184A8C;
+    }
+    .feedback-box.success {
+      background: #E5FAF2;
+      border: 2px solid #8BE4C4;
+      color: #0E6949;
+    }
+
+    .aha-card {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid #96E3C6;
+      font-size: 1.02rem;
+      line-height: 1.45;
+      color: var(--ink-primary);
+    }
+    .aha-card strong { color: #0F7A54; }
+
+    /* Action Row */
+    .action-row {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 6px;
+    }
+    .action-row .main-cta { flex: 1; }
+
+    /* Multi-step Check Dots */
+    .substep-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .substep-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #D6E3F4;
+      transition: all 0.25s ease;
+    }
+    .substep-dot.done { background: var(--mint); transform: scale(1.1); }
+    .substep-dot.active { background: var(--azure); width: 22px; border-radius: 99px; }
+
+    /* =========================================================================
+       MODALS & DRAWERS (Welcome Diagnostic, World Map, Teacher Lab)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 28, 60, 0.56);
+      backdrop-filter: blur(8px);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 780px;
+      max-height: 90dvh;
+      background: #FFFDF8;
+      border-radius: 28px;
+      border: 3px solid #fff;
+      box-shadow: 0 24px 60px rgba(7, 25, 54, 0.36);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid #E7EFFA;
+      background: linear-gradient(135deg, #F5FAFF 0%, #FFF8EA 100%);
+    }
+
+    .modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* World Map Buoys */
+    .world-card {
+      border-radius: 20px;
+      padding: 14px 16px;
+      border: 2px solid #E2ECF7;
+      background: #F8FBFF;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .world-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .buoy-row {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .buoy-node {
+      aspect-ratio: 1;
+      border-radius: 14px;
+      border: 2px solid #D5E3F5;
+      background: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 #CBD9EC;
+      transition: transform 0.14s ease;
+    }
+    .buoy-node:hover { transform: translateY(-2px); }
+    .buoy-node.completed {
+      background: linear-gradient(180deg, #32D49A, #1FB680);
+      border-color: #159466;
+      color: #fff;
+      box-shadow: 0 3px 0 #117852;
+    }
+    .buoy-node.current {
+      background: linear-gradient(180deg, #FFCB57, #F5A300);
+      border-color: #D48A00;
+      color: #4A2B00;
+      box-shadow: 0 3px 0 #B87600;
+    }
+    .buoy-node.boss {
+      border-color: #A28EFF;
+    }
+
+    /* Teacher Lab Table */
+    .teacher-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .teacher-row {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #F6F9FE;
+      border: 1.5px solid #E1EBF8;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .teacher-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Celebratory Confetti Overlay */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 95;
+      overflow: hidden;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes shiver {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-2.2px); }
+      75% { transform: translateX(2.2px); }
+    }
+
+    .bloop-shiver {
+      animation: shiver 0.22s linear infinite;
+    }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS (Tablet & Mobile Portrait)
+       ========================================================================= */
+    @media (max-width: 920px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(250px, 47dvh) minmax(0, 1fr);
+        padding: 8px 10px 10px;
+        gap: 10px;
+      }
+      .hud-center { display: none; }
+      .stage-pill { display: none; }
+      .control-panel { padding: 14px 16px; gap: 10px; }
+      .stage-title { font-size: 1.38rem; }
+      .stage-prompt { font-size: 1.04rem; }
+      .toon-btn { font-size: 0.98rem; min-height: 46px; padding: 10px 12px; }
+      .feedback-box { font-size: 0.98rem; }
+      .buoy-row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 520px) {
+      .top-bar { padding: 8px 10px; }
+      .brand-badge span.brand-sub { display: none; }
+      .stat-chip.xp-hide-sm { display: none; }
+      .icon-btn span.btn-lbl { display: none; }
+      .tool-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+      .toon-btn { font-size: 0.88rem; padding: 9px 10px; min-height: 42px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Focus Mode Exit Pill -->
+    <button id="exitFocusBtn" class="focus-exit-pill" aria-label="Exit Focus Mode">
+      ✨ Exit Focus
+    </button>
+
+    <!-- =======================================================================
+         TOP HUD BAR (Accessible Map, Progress, XP, Repair Dock, Audio, Focus, Teacher)
+         ======================================================================= -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <button id="openMapBtn" class="brand-badge" title="Open World Map">
+          🎈 Float &amp; Dive <span class="brand-sub" style="opacity:0.7;font-weight:600;">Map</span>
+        </button>
+        <div id="stagePill" class="stage-pill">World 1 · Stage 1/9</div>
+      </div>
+
+      <div class="hud-center">
+        <div class="progress-track" title="Course Progress">
+          <div id="globalProgressFill" class="progress-fill"></div>
+        </div>
+        <span id="globalProgressText" style="font-family:'Fredoka',sans-serif;font-weight:700;font-size:0.86rem;color:var(--ink-secondary);">0/36</span>
+      </div>
+
+      <div class="hud-right">
+        <div class="stat-chip" title="Experience Points">
+          ⭐ <span id="xpVal">0</span>
+        </div>
+        <div class="stat-chip xp-hide-sm" title="Mastery Shields">
+          🛡️ <span id="shieldVal">0</span>
+        </div>
+        <button id="repairBtn" class="icon-btn" style="display:none;" title="Mistake Repair Tune-Up Dock">
+          🔧 <span id="repairCount">0</span>
+        </button>
+        <button id="soundBtn" class="icon-btn active" title="Toggle Music & Sound Effects">
+          🔊 <span class="btn-lbl">Sound</span>
+        </button>
+        <button id="focusBtn" class="icon-btn" title="Focus Mode (Hide Chrome)">
+          🎯 <span class="btn-lbl">Focus</span>
+        </button>
+        <button id="teacherBtn" class="icon-btn" title="Teacher Lab & Solution Key">
+          🎓 <span class="btn-lbl">Teacher</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         MAIN WORKSPACE
+         ======================================================================= -->
+    <main class="workspace">
+      <!-- LEFT / TOP: Interactive Toon Sea-to-Sky Canvas -->
+      <section class="stage-viewport" aria-label="Interactive Sea-to-Sky Math Canvas">
+        <div class="canvas-hud-top">
+          <div id="primaryTelemetry" class="telemetry-badge">
+            <span>Bloop:</span>
+            <span id="telemetryVal" class="telemetry-num">0</span>
+          </div>
+          <div id="secondaryTelemetry" class="telemetry-badge" style="display:none;">
+            <span id="secondaryTelemetryText"></span>
+          </div>
+        </div>
+
+        <div id="stageSvgWrap" class="stage-svg-wrap">
+          <svg id="worldSvg" viewBox="0 0 640 520" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Sea to Sky Interactive Number Line and Coordinate Grid">
+            <defs>
+              <!-- Sunlit Sky & Deep Ocean Gradients -->
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#68CFFF" />
+                <stop offset="68%" stop-color="#BCEEFF" />
+                <stop offset="100%" stop-color="#FFF5D6" />
+              </linearGradient>
+              <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#22C3C5" />
+                <stop offset="30%" stop-color="#147AB8" />
+                <stop offset="75%" stop-color="#0B3B75" />
+                <stop offset="100%" stop-color="#071E42" />
+              </linearGradient>
+              <linearGradient id="sunBeamGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FFF7D4" stop-opacity="0.48" />
+                <stop offset="100%" stop-color="#7EE8FA" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="bloopHull" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FF9B71" />
+                <stop offset="55%" stop-color="#FF6B57" />
+                <stop offset="100%" stop-color="#D44432" />
+              </linearGradient>
+              <linearGradient id="bloopBelly" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FFF4D6" />
+                <stop offset="100%" stop-color="#FFD180" />
+              </linearGradient>
+              <linearGradient id="brassGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFE285" />
+                <stop offset="55%" stop-color="#F2AA1F" />
+                <stop offset="100%" stop-color="#A66500" />
+              </linearGradient>
+              <radialGradient id="balloonGrad" cx="35%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#FFE082" />
+                <stop offset="45%" stop-color="#FF7863" />
+                <stop offset="100%" stop-color="#D43B28" />
+              </radialGradient>
+              <linearGradient id="anchorGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#768CAD" />
+                <stop offset="55%" stop-color="#455875" />
+                <stop offset="100%" stop-color="#222E42" />
+              </linearGradient>
+              <radialGradient id="headlampGrad" cx="0%" cy="50%" r="90%">
+                <stop offset="0%" stop-color="#FFF5A8" stop-opacity="0.82" />
+                <stop offset="100%" stop-color="#FFF5A8" stop-opacity="0" />
+              </radialGradient>
+              <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#071936" flood-opacity="0.28" />
+              </filter>
+              <filter id="glowSoft" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Layer 1: Atmospheric Sea-to-Sky Backdrop -->
+            <g id="backdropLayer"></g>
+
+            <!-- Layer 2: Number Line or 4-Quadrant Radar Grid -->
+            <g id="mathGridLayer"></g>
+
+            <!-- Layer 3: Hints, Sonar Waves, Reflection Beams & Polygons -->
+            <g id="overlayLayer"></g>
+
+            <!-- Layer 4: Targets, Creatures, Chests, Buoys -->
+            <g id="propsLayer"></g>
+
+            <!-- Layer 5: Bloop Mascot + Attached Balloons & Anchors -->
+            <g id="bloopLayer"></g>
+
+            <!-- Layer 6: Sparkle & Zero-Pair Pop Particles -->
+            <g id="fxLayer"></g>
+          </svg>
+        </div>
+
+        <div id="equationRibbon" class="equation-ribbon hidden"></div>
+      </section>
+
+      <!-- RIGHT / BOTTOM: Ceramic Active-Learning Card -->
+      <aside class="control-panel" aria-label="Challenge Instructions and Controls">
+        <div class="stage-meta-row">
+          <span id="tierBadge" class="tier-badge tier-easy">World 1 · Easy</span>
+          <div id="substepDots" class="substep-dots"></div>
+        </div>
+
+        <h1 id="stageTitle" class="stage-title">Loading Lab...</h1>
+        <p id="stagePrompt" class="stage-prompt"></p>
+
+        <!-- Dynamic Interactive Controls Area -->
+        <div id="interactionDeck" class="interaction-deck"></div>
+
+        <!-- Gentle Feedback / 3-Tier Hint / Aha! Formalization Box -->
+        <div id="feedbackBox" class="feedback-box" role="status" aria-live="polite"></div>
+
+        <!-- Primary Action Row -->
+        <div class="action-row">
+          <button id="hintBtn" class="toon-btn btn-gold" title="Get a gentle visual hint (3 levels)">
+            💡 Hint
+          </button>
+          <button id="resetStageBtn" class="toon-btn btn-ceramic" title="Reset this challenge">
+            ↺
+          </button>
+          <button id="checkBtn" class="toon-btn btn-primary main-cta">
+            Check Answer
+          </button>
+          <button id="nextBtn" class="toon-btn btn-azure main-cta" style="display:none;">
+            Continue →
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Confetti Layer -->
+  <div id="confettiLayer" class="confetti-layer"></div>
+
+  <!-- =========================================================================
+       MODAL 1: WELCOME / QUICK DIAGNOSTIC CHECK-IN
+       ========================================================================= -->
+  <div id="welcomeModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:560px;">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size:1.45rem;">🎈 Welcome to Float &amp; Dive!</h2>
+          <p style="margin:2px 0 0;font-size:0.9rem;color:var(--ink-secondary);">Bloop's Sea-to-Sky Integer &amp; Coordinate Lab</p>
+        </div>
+      </div>
+      <div class="modal-body" id="welcomeBody">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: WORLD MAP DRAWER & ENDLESS SANDBOX
+       ========================================================================= -->
+  <div id="mapModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size:1.4rem;">🗺️ Sea-to-Sky World Map</h2>
+          <p style="margin:2px 0 0;font-size:0.88rem;color:var(--ink-secondary);">All 4 worlds unlocked — follow the buoys or jump anywhere!</p>
+        </div>
+        <button id="closeMapBtn" class="icon-btn">✕ Close</button>
+      </div>
+      <div class="modal-body" id="mapModalBody"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 3: TEACHER LAB (Separated Solution Key & Live Stage Switcher)
+       ========================================================================= -->
+  <div id="teacherModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size:1.38rem;">🎓 Teacher Lab &amp; Pedagogy Key</h2>
+          <p style="margin:2px 0 0;font-size:0.86rem;color:var(--ink-secondary);">36-Stage Solution Key, Misconception Notes &amp; Instant Live Demo Jump</p>
+        </div>
+        <button id="closeTeacherBtn" class="icon-btn">✕ Close</button>
+      </div>
+      <div class="modal-body" id="teacherModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. WEB AUDIO API — MATH SONIFICATION & MEDITATIVE AMBIENT ENGINE
+       Zero external audio URLs; pitch-mapped elevation + zero-pair chords
+       ========================================================================= */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.ambientInterval = null;
+        this.ambientStep = 0;
+        this.masterGain = null;
+      }
+
+      /** Safely initialize AudioContext after first user gesture */
+      unlock() {
+        if (!this.enabled) return;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            this.ctx = new AudioCtx();
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = 0.28;
+            this.masterGain.connect(this.ctx.destination);
+            this.startAmbientGroove();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (err) {
+          // Audio gracefully disabled if restricted
+        }
+      }
+
+      setEnabled(flag) {
+        this.enabled = flag;
+        if (!flag && this.masterGain && this.ctx) {
+          this.masterGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.08);
+        } else if (flag) {
+          this.unlock();
+          if (this.masterGain && this.ctx) {
+            this.masterGain.gain.setTargetAtTime(0.28, this.ctx.currentTime, 0.08);
+          }
+        }
+      }
+
+      /** Soft, low-volume meditative Rhodes + marimba pulse */
+      startAmbientGroove() {
+        if (this.ambientInterval) return;
+        const chords = [
+          [261.63, 329.63, 392.00, 493.88], // Cmaj7
+          [220.00, 261.63, 329.63, 392.00], // Am7
+          [174.61, 220.00, 261.63, 329.63], // Fmaj7
+          [196.00, 246.94, 293.66, 392.00]  // G6
+        ];
+        this.ambientInterval = setInterval(() => {
+          if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+          try {
+            const now = this.ctx.currentTime;
+            const chord = chords[Math.floor(this.ambientStep / 4) % chords.length];
+            const note = chord[this.ambientStep % chord.length];
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(note, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.045, now + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now);
+            osc.stop(now + 1.2);
+            this.ambientStep++;
+          } catch (e) {}
+        }, 720);
+      }
+
+      /** Map integer elevation (-10 to +10) to pentatonic marimba (high) or warm cello (deep) */
+      playElevation(val) {
+        if (!this.enabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          // C major pentatonic offsets around C4 (261.63 Hz)
+          const pentatonic = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+          const clamped = Math.max(-10, Math.min(10, Math.round(val)));
+          let semitones = 0;
+          if (clamped >= 0) {
+            semitones = pentatonic[clamped];
+          } else {
+            semitones = -pentatonic[Math.abs(clamped)];
+          }
+          const freq = 261.63 * Math.pow(2, semitones / 12);
+
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = clamped < 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(clamped < 0 ? 0.24 : 0.2, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.36);
+
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.38);
+        } catch (e) {}
+      }
+
+      /** Sparkling harmonic fifth chord when a +1 and -1 form a Zero Pair */
+      playZeroPair() {
+        if (!this.enabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          [523.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.045);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.045);
+            gain.gain.linearRampToValueAtTime(0.18, now + idx * 0.045 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.45);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now + idx * 0.045);
+            osc.stop(now + idx * 0.045 + 0.48);
+          });
+        } catch (e) {}
+      }
+
+      /** Crisp metallic shears snip */
+      playSnip() {
+        if (!this.enabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(920, now);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 0.08);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        } catch (e) {}
+      }
+
+      /** Warm nautical sonar ping scaled by distance */
+      playSonar(dist = 4) {
+        if (!this.enabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const baseFreq = 680 + Math.min(12, Math.abs(dist)) * 32;
+          [0, 0.22].forEach((delay, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(baseFreq, now + delay);
+            gain.gain.setValueAtTime(0.001, now + delay);
+            gain.gain.linearRampToValueAtTime(i === 0 ? 0.22 : 0.09, now + delay + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + delay + 0.52);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now + delay);
+            osc.stop(now + delay + 0.55);
+          });
+        } catch (e) {}
+      }
+
+      /** Soft marimba wobble for safe-failure exploration (never harsh!) */
+      playGentleBump() {
+        if (!this.enabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          [246.94, 220.0].forEach((f, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now + idx * 0.11);
+            gain.gain.setValueAtTime(0.16, now + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.22);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.25);
+          });
+        } catch (e) {}
+      }
+
+      /** Cheerful Toon celebration arpeggio */
+      playSuccess() {
+        if (!this.enabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.075);
+            gain.gain.setValueAtTime(0.001, now + i * 0.075);
+            gain.gain.linearRampToValueAtTime(0.22, now + i * 0.075 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.42);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now + i * 0.075);
+            osc.stop(now + i * 0.075 + 0.45);
+          });
+        } catch (e) {}
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    /* =========================================================================
+       2. CURRICULUM DATA — 4 WORLDS × 9 STAGES (36 COMPLETE CHALLENGES)
+       Each stage includes Brilliant-style hints (3 tiers), Aha! rule card,
+       and Teacher Lab pedagogy & misconception metadata.
+       ========================================================================= */
+    const WORLDS = [
+      { id: 1, name: 'World 1: Tide Line', subtitle: 'Integers, Opposites & Comparing Values', color: '#24C38B', icon: '🌊' },
+      { id: 2, name: 'World 2: Zero-Pair Engine', subtitle: 'Adding & Subtracting Integers with Balloons & Anchors', color: '#FF6B57', icon: '🎈' },
+      { id: 3, name: 'World 3: Sonar & Distance', subtitle: 'Absolute Value |x| & Distance Between Points', color: '#2E8BFF', icon: '📡' },
+      { id: 4, name: 'World 4: 4-Quadrant Reef', subtitle: 'Plotting (x, y), Reflections & Coordinate Polygons', color: '#7B61FF', icon: '🧭' }
+    ];
+
+    const STAGES = [
+      /* ==================== WORLD 1: TIDE LINE (9 STAGES) ==================== */
+      {
+        id: 'w1-1', world: 1, num: 1, tier: 'easy', mode: 'vertical-park',
+        title: 'Rise Above Sea Level',
+        prompt: 'Sea level is <span class="math-chip">0</span>. Drag Bloop or tap the glowing scale to float up to <span class="math-chip">+5</span> meters in the sunlit sky!',
+        startY: 0, targetY: 5, markerLabel: 'Sky Lantern (+5)',
+        hints: [
+          'Spotlight: Look above the shimmering water line (0) into the bright sky.',
+          'Sketch Nudge: Count 5 ticks straight UP from 0 to reach +5.',
+          'Worked Demo: Moving upward from 0 increases elevation: +1, +2, +3, +4, +5!'
+        ],
+        aha: 'Positive numbers (+5) sit above zero on a vertical number line—like altitude above sea level.',
+        teacher: { answer: '+5', concept: 'Positive integers represent elevation above 0.', misconception: 'Confusing starting tick 0 with 1 when counting.' }
+      },
+      {
+        id: 'w1-2', world: 1, num: 2, tier: 'easy', mode: 'vertical-park',
+        title: 'Dive Into the Blue',
+        prompt: 'A glowing pearl sits <span class="math-chip">4 meters below</span> sea level. Park Bloop at <span class="math-chip">-4</span>!',
+        startY: 2, targetY: -4, markerLabel: 'Pearl (-4)',
+        hints: [
+          'Spotlight: Look BELOW the water surface (0) into the cool ocean.',
+          'Sketch Nudge: Count 4 meters straight DOWN below 0 to -4.',
+          'Worked Demo: Below sea level uses negative integers: -1, -2, -3, -4.'
+        ],
+        aha: 'Negative numbers (-4) represent positions below zero—the deeper you dive, the further below 0 you go.',
+        teacher: { answer: '-4', concept: 'Negative integers represent depth below 0.', misconception: 'Stopping at +4 instead of moving below 0.' }
+      },
+      {
+        id: 'w1-3', world: 1, num: 3, tier: 'easy', mode: 'vertical-park',
+        title: 'Mirror Twin (Opposites)',
+        prompt: 'A seagull glides at <span class="math-chip">+6</span> meters. Park Bloop at its exact <strong>opposite</strong> across sea level!',
+        startY: 0, targetY: -6, showProp: { y: 6, icon: '🐦', label: 'Seagull (+6)' },
+        hints: [
+          'Spotlight: Opposites sit the exact same distance from 0, on opposite sides of the water line.',
+          'Sketch Nudge: +6 is 6 meters ABOVE 0. Go 6 meters BELOW 0!',
+          'Worked Demo: The opposite of +6 is -6.'
+        ],
+        aha: 'Every integer has an opposite the same distance from 0 on the other side: the opposite of +6 is -6.',
+        teacher: { answer: '-6', concept: 'Opposites are equidistant from 0 on opposite sides.', misconception: 'Thinking opposite means 0 or +5.' }
+      },
+      {
+        id: 'w1-4', world: 1, num: 4, tier: 'med', mode: 'vertical-choice',
+        title: 'Which Value Is Greater?',
+        prompt: 'A Sea Turtle swims at <span class="math-chip">-3</span> m and an Anglerfish lurks at <span class="math-chip">-8</span> m. Which integer is <strong>GREATER</strong> (higher up)?',
+        startY: -3, props: [{ y: -3, icon: '🐢', label: '-3' }, { y: -8, icon: '🐡', label: '-8' }],
+        choices: [{ label: '-3 (Higher)', val: -3 }, { label: '-8 (Deeper)', val: -8 }],
+        answer: -3,
+        hints: [
+          'Spotlight: On a vertical number line, GREATER always means HIGHER UP (warmer/closer to the sky).',
+          'Sketch Nudge: Compare the turtle (-3) and anglerfish (-8). Which one is higher?',
+          'Worked Demo: -3 is 5 meters higher than -8, so -3 > -8!'
+        ],
+        aha: 'Wait—8 looks bigger than 3, yet -3 > -8! With negatives, the number closer to 0 is higher and GREATER.',
+        teacher: { answer: '-3', concept: 'Comparing negative integers: -3 > -8.', misconception: 'Applying positive magnitude logic and assuming -8 > -3.' }
+      },
+      {
+        id: 'w1-5', world: 1, num: 5, tier: 'med', mode: 'vertical-order',
+        title: 'Chilly Currents',
+        prompt: 'Arrange these three ocean temperatures from <strong>COLDEST (lowest)</strong> to <strong>WARMEST (highest)</strong>!',
+        startY: 0,
+        items: [-7, 2, -2],
+        answerOrder: [-7, -2, 2],
+        slotLabels: ['Coldest', 'Middle', 'Warmest'],
+        hints: [
+          'Spotlight: Look at where -7, -2, and +2 sit on the sea-to-sky thermometer.',
+          'Sketch Nudge: The deepest negative (-7) is the coldest; the positive (+2) is the warmest.',
+          'Worked Demo: From lowest to highest: -7, then -2, then +2.'
+        ],
+        aha: 'Ordering integers from least to greatest simply follows the number line from bottom (deepest negative) to top (highest positive).',
+        teacher: { answer: '-7, -2, +2', concept: 'Ordering mixed positive and negative integers.', misconception: 'Placing -2 below -7.' }
+      },
+      {
+        id: 'w1-6', world: 1, num: 6, tier: 'med', mode: 'vertical-park',
+        title: 'Opposite of an Opposite',
+        prompt: 'Start at <span class="math-chip">+4</span>. Flip to its opposite across 0… then flip to its opposite <strong>again</strong>! Park Bloop at <span class="math-chip">-(-4)</span>.',
+        startY: 4, targetY: 4, showProp: { y: -4, icon: '🪞', label: 'First Flip (-4)' },
+        requireMoveFirst: false,
+        hints: [
+          'Spotlight: First opposite of +4 takes you down to -4. Now take the opposite of -4!',
+          'Sketch Nudge: Flipping -4 back across sea level lands right back at +4.',
+          'Worked Demo: -(-4) means "the opposite of -4", which is +4!'
+        ],
+        aha: 'Taking the opposite twice brings you right back where you started: -(-a) = a!',
+        teacher: { answer: '+4', concept: 'Double negation: -(-4) = +4.', misconception: 'Leaving the answer at -4.' }
+      },
+      {
+        id: 'w1-7', world: 1, num: 7, tier: 'hard', mode: 'vertical-park',
+        title: 'Submarine Clue Riddle',
+        prompt: 'Start at the <strong>opposite of +5</strong>, then climb <strong>3 meters upward</strong>. Where should Bloop dock?',
+        startY: 0, targetY: -2, showProp: { y: -5, icon: '🧭', label: 'Start (-5)' },
+        hints: [
+          'Spotlight: Step 1—find the opposite of +5. That is -5.',
+          'Sketch Nudge: Step 2—from -5, climb 3 meters UP toward sea level: -4, -3, -2.',
+          'Worked Demo: Opposite of +5 is -5; climbing +3 arrives at -2.'
+        ],
+        aha: 'Breaking a multi-step clue into a start point (-5) and a directed move (+3) turns riddles into easy number-line hops!',
+        teacher: { answer: '-2', concept: 'Combining opposites and upward movement (-5 + 3 = -2).', misconception: 'Moving down 3 from -5 to -8.' }
+      },
+      {
+        id: 'w1-8', world: 1, num: 8, tier: 'hard', mode: 'vertical-park',
+        title: 'Thermal Vent Jump',
+        prompt: 'A whale glides at <span class="math-chip">-4</span> m. Park Bloop <strong>3 meters higher than the whale</strong>!',
+        startY: -8, targetY: -1, showProp: { y: -4, icon: '🐋', label: 'Whale (-4)' },
+        hints: [
+          'Spotlight: Locate the whale at -4 first.',
+          'Sketch Nudge: Count 3 ticks UP from -4 toward 0.',
+          'Worked Demo: -4 + 3 = -1 meter (just 1 meter below sea level!).'
+        ],
+        aha: 'Moving 3 meters higher from -4 brings you closer to sea level at -1, not -7!',
+        teacher: { answer: '-1', concept: 'Relative elevation above a negative anchor point.', misconception: 'Adding 4 + 3 and slapping a minus sign to get -7.' }
+      },
+      {
+        id: 'w1-9', world: 1, num: 9, tier: 'boss', mode: 'unit-check',
+        title: 'Tide Line Calibration Lock',
+        prompt: 'Unlock World 2 by calibrating all 3 Tide Line gauges!',
+        steps: [
+          { type: 'choice', prompt: 'Calibration 1/3: Which depth is <strong>colder (less)</strong>?', props: [{ y: -9, icon: '❄️', label: '-9°C' }, { y: -4, icon: '🧊', label: '-4°C' }], choices: [{ label: '-9°C', val: -9 }, { label: '-4°C', val: -4 }], answer: -9 },
+          { type: 'keypad', prompt: 'Calibration 2/3: What is the exact <strong>opposite of -7</strong>?', startY: -7, answer: 7 },
+          { type: 'park', prompt: 'Calibration 3/3: Start at <span class="math-chip">-6</span> and rise <strong>4 meters</strong>. Park Bloop!', startY: -6, targetY: -2 }
+        ],
+        hints: [
+          'Spotlight: Check the sea-to-sky line for each calibration gauge.',
+          'Sketch Nudge: Lower = less, opposites mirror across 0, rising moves upward.',
+          'Worked Demo: Answers are -9, +7, and -2.'
+        ],
+        aha: 'Tide Line Mastered! You can locate, compare, and flip integers across sea level with total confidence.',
+        teacher: { answer: '1) -9, 2) +7, 3) -2', concept: 'World 1 Unit Check: comparing, opposites, vertical hops.', misconception: 'Sign flips or confusing greater vs. deeper.' }
+      },
+
+      /* ==================== WORLD 2: ZERO-PAIR ENGINE (9 STAGES) ==================== */
+      {
+        id: 'w2-1', world: 2, num: 1, tier: 'easy', mode: 'harness-build',
+        title: 'Build a Zero Pair!',
+        prompt: 'Bloop floats at <span class="math-chip">+3</span> with 3 helium balloons. Attach <strong>iron anchors (-1)</strong> until Bloop balances at <span class="math-chip">0</span>!',
+        initBalloons: 3, initAnchors: 0, targetY: 0,
+        tools: ['addAnchor', 'cancelZero'],
+        hints: [
+          'Spotlight: Each iron anchor (-1) pulls Bloop down by 1 meter.',
+          'Sketch Nudge: 3 balloons (+3) need 3 anchors (-3) to cancel out to 0.',
+          'Worked Demo: Tap "Add Anchor (-1)" three times, then watch (+1) and (-1) pop into zero pairs!'
+        ],
+        aha: 'One balloon (+1) plus one anchor (-1) make a ZERO PAIR: (+1) + (-1) = 0. So (+3) + (-3) = 0!',
+        teacher: { answer: 'Add 3 anchors → 0', concept: 'Additive inverses & Zero Pairs: (+3) + (-3) = 0.', misconception: 'Stopping after 1 anchor instead of matching all 3.' }
+      },
+      {
+        id: 'w2-2', world: 2, num: 2, tier: 'easy', mode: 'harness-build',
+        title: 'Double Down Dive',
+        prompt: 'Bloop starts at <span class="math-chip">-2</span> (2 anchors). Model <span class="math-chip">-2 + (-3)</span> by adding 3 more anchors!',
+        initBalloons: 0, initAnchors: 2, targetY: -5,
+        tools: ['addAnchor', 'addBalloon'],
+        requireAction: 'addAnchor',
+        hints: [
+          'Spotlight: Adding (-3) means clipping 3 more iron anchors onto Bloop.',
+          'Sketch Nudge: 2 anchors plus 3 anchors = 5 anchors pulling downward (-5).',
+          'Worked Demo: Tap "Add Anchor (-1)" three times to land at -5.'
+        ],
+        aha: 'Adding a negative to a negative pulls even deeper: -2 + (-3) = -5.',
+        teacher: { answer: '-5', concept: 'Adding two negative integers combines their downward pull.', misconception: 'Thinking two negatives being added turn positive (+5).' }
+      },
+      {
+        id: 'w2-3', world: 2, num: 3, tier: 'easy', mode: 'harness-build',
+        title: 'Balloon vs. Anchor Tug-of-War',
+        prompt: 'Bloop is weighted down at <span class="math-chip">-4</span>. Model <span class="math-chip">-4 + 6</span> by clipping on balloons, then cancel zero pairs!',
+        initBalloons: 0, initAnchors: 4, targetY: 2,
+        tools: ['addBalloon', 'addAnchor', 'cancelZero'],
+        hints: [
+          'Spotlight: Add 6 balloons (+1 each) to Bloop’s harness.',
+          'Sketch Nudge: 4 balloons cancel the 4 anchors (Zero Pairs!), leaving 2 extra balloons.',
+          'Worked Demo: Tap "Add Balloon (+1)" 6 times → Bloop lands at +2!'
+        ],
+        aha: 'When signs are opposite, zero pairs cancel out and the stronger team wins by the leftovers: -4 + 6 = +2!',
+        teacher: { answer: '+2', concept: 'Adding opposite-sign integers via zero-pair cancellation.', misconception: 'Adding 4 + 6 to get 10 or -10.' }
+      },
+      {
+        id: 'w2-4', world: 2, num: 4, tier: 'med', mode: 'harness-build',
+        title: 'Wait—Snipping Lifts Me Up?!',
+        prompt: 'The balloon dispenser is jammed! Bloop sits at <span class="math-chip">-3</span> with 3 anchors. Reach <span class="math-chip">-1</span> using only the <strong>Anchor Shears</strong>!',
+        initBalloons: 0, initAnchors: 3, targetY: -1,
+        tools: ['snipAnchor'],
+        hints: [
+          'Spotlight: Taking away a heavy anchor removes downward pull—so Bloop RISES!',
+          'Sketch Nudge: Snip 2 anchors off Bloop: -3 - (-2) = -1.',
+          'Worked Demo: Tap "✂️ Snip Anchor" twice to rise from -3 up to -1!'
+        ],
+        aha: 'AHA! Taking away downward weight lifts you UP! Subtracting a negative works just like adding a positive: -3 - (-2) = -3 + 2 = -1.',
+        teacher: { answer: 'Snip 2 anchors (-3 - (-2) = -1)', concept: 'Concrete discovery of subtracting a negative.', misconception: 'Expecting subtraction to always move downward.' }
+      },
+      {
+        id: 'w2-5', world: 2, num: 5, tier: 'med', mode: 'harness-build',
+        title: 'The Zero-Pair Forge!',
+        prompt: 'Bloop is at <span class="math-chip">-1</span> (1 anchor). Reach the chest at <span class="math-chip">+2</span> with NO balloon dispenser! Use the <strong>Zero-Pair Forge</strong> + <strong>Anchor Shears</strong>.',
+        initBalloons: 0, initAnchors: 1, targetY: 2,
+        tools: ['forgeZero', 'snipAnchor'],
+        hints: [
+          'Spotlight: First snip the 1 anchor to reach 0. Need more anchors to snip? Forge a Zero Pair (+1 and -1 together)!',
+          'Sketch Nudge: Forging a Zero Pair doesn’t change your height—but it gives you a fresh anchor to snip, leaving the balloon behind!',
+          'Worked Demo: Snip 1 anchor (→0), Forge Zero Pair + Snip Anchor (→+1), Forge Zero Pair + Snip Anchor (→+2)!'
+        ],
+        aha: 'Brilliant! Adding a zero pair (+1 and -1) changes NOTHING, yet lets you snip away -3 total: -1 - (-3) = -1 + 3 = +2!',
+        teacher: { answer: 'Reach +2 via -1 - (-3) = +2', concept: 'Zero-pair creation enables subtracting more negatives than currently present.', misconception: 'Feeling stuck at 0 when no anchors remain.' }
+      },
+      {
+        id: 'w2-6', world: 2, num: 6, tier: 'med', mode: 'harness-predict',
+        title: 'Predict the Snip!',
+        prompt: 'Bloop starts at <span class="math-chip">-4</span>. Predict where Bloop lands if we snip <strong>7 anchors</strong>: <span class="math-chip">-4 - (-7) = ?</span>',
+        startY: -4, delta: 7, exprText: '-4 - (-7)', answer: 3,
+        hints: [
+          'Spotlight: Remember—snipping 7 anchors lifts Bloop UP by 7 meters!',
+          'Sketch Nudge: Start at -4. Up 4 reaches 0, then up 3 more reaches +3.',
+          'Worked Demo: -4 - (-7) = -4 + 7 = +3.'
+        ],
+        aha: 'Subtracting -7 is identical to adding +7: -4 - (-7) = -4 + 7 = +3.',
+        teacher: { answer: '+3', concept: 'Mental transfer of subtracting a negative across zero.', misconception: 'Answering -11 or -3.' }
+      },
+      {
+        id: 'w2-7', world: 2, num: 7, tier: 'hard', mode: 'harness-build',
+        title: 'Balloon Pop Drop',
+        prompt: 'Bloop floats at <span class="math-chip">+2</span> (2 balloons). Model <span class="math-chip">+2 - (+5)</span> to drop down to <span class="math-chip">-3</span> using the Forge &amp; Balloon Shears!',
+        initBalloons: 2, initAnchors: 0, targetY: -3,
+        tools: ['forgeZero', 'snipBalloon'],
+        hints: [
+          'Spotlight: Taking away balloons makes Bloop sink! Snip the 2 balloons first to hit 0.',
+          'Sketch Nudge: Forge 3 Zero Pairs (+1/-1) so you have 3 more balloons to snip—leaving 3 anchors behind!',
+          'Worked Demo: Snip 5 total balloons from +2 → Bloop sinks to -3.'
+        ],
+        aha: 'Taking away +5 balloons leaves 3 anchors behind: 2 - 5 = 2 + (-5) = -3!',
+        teacher: { answer: '-3', concept: 'Subtracting a larger positive from a smaller positive via zero pairs.', misconception: 'Reversing order to compute 5 - 2 = +3.' }
+      },
+      {
+        id: 'w2-8', world: 2, num: 8, tier: 'hard', mode: 'harness-predict',
+        title: 'Two-Step Flight Plan',
+        prompt: 'Predict Bloop’s final elevation for this two-step flight: <span class="math-chip">-3 - (-6) + (-5) = ?</span>',
+        startY: -3, delta: 1, exprText: '-3 - (-6) + (-5)', stepsAnim: [-3, 3, -2], answer: -2,
+        hints: [
+          'Spotlight: Take it one hop at a time! First evaluate -3 - (-6).',
+          'Sketch Nudge: -3 - (-6) = -3 + 6 = +3. Now add 5 anchors: +3 + (-5).',
+          'Worked Demo: +3 down 5 lands at -2!'
+        ],
+        aha: 'Multi-step integer chains are effortless left-to-right: -3 + 6 = +3, then +3 - 5 = -2.',
+        teacher: { answer: '-2', concept: 'Multi-step integer addition and subtraction.', misconception: 'Dropping one of the negative signs midway.' }
+      },
+      {
+        id: 'w2-9', world: 2, num: 9, tier: 'boss', mode: 'unit-check',
+        title: 'Zero-Pair Engine Master Lock',
+        prompt: 'Power up World 3 by solving 3 mixed Zero-Pair Engine locks!',
+        steps: [
+          { type: 'keypad', prompt: 'Lock 1/3: Evaluate <span class="math-chip">-6 + 9 = ?</span>', startY: -6, answer: 3 },
+          { type: 'keypad', prompt: 'Lock 2/3: Evaluate <span class="math-chip">-2 - (-8) = ?</span>', startY: -2, answer: 6 },
+          { type: 'keypad', prompt: 'Lock 3/3: Evaluate <span class="math-chip">4 - 9 = ?</span>', startY: 4, answer: -5 }
+        ],
+        hints: [
+          'Spotlight: Picture balloons (+1) and anchors (-1) on Bloop’s harness.',
+          'Sketch Nudge: Subtracting a negative lifts UP; subtracting a positive drops DOWN.',
+          'Worked Demo: Answers are +3, +6, and -5.'
+        ],
+        aha: 'Zero-Pair Engine Mastered! You now truly understand WHY integer addition and subtraction rules work.',
+        teacher: { answer: '1) +3, 2) +6, 3) -5', concept: 'World 2 Unit Check: mixed integer operations.', misconception: 'Sign errors on -2 - (-8) or 4 - 9.' }
+      },
+
+      /* ==================== WORLD 3: SONAR & DISTANCE (9 STAGES) ==================== */
+      {
+        id: 'w3-1', world: 3, num: 1, tier: 'easy', mode: 'sonar-measure',
+        title: 'Echo from the Deep',
+        prompt: 'Bloop hovers at <span class="math-chip">-6</span> m. Tap <strong>Ping Sonar</strong> to measure Bloop’s exact distance from sea level (<span class="math-chip">|-6|</span>), then enter the distance!',
+        pointA: -6, pointB: 0, answer: 6,
+        hints: [
+          'Spotlight: Tap "📡 Ping Sonar" to watch the sound wave count the meters to 0.',
+          'Sketch Nudge: Distance is always positive (or zero)—never negative!',
+          'Worked Demo: -6 is 6 meters away from 0, so |-6| = 6.'
+        ],
+        aha: 'Absolute value |x| simply measures distance from 0 on the number line—so |-6| = 6!',
+        teacher: { answer: '6', concept: 'Definition of absolute value as distance from zero.', misconception: 'Writing -6 because the input was negative.' }
+      },
+      {
+        id: 'w3-2', world: 3, num: 2, tier: 'easy', mode: 'vertical-park',
+        title: 'Same Distance, Other Side',
+        prompt: 'A buoy floats at <span class="math-chip">+5</span>, so its distance from 0 is <span class="math-chip">5</span>. Park Bloop at the <strong>OTHER</strong> elevation where <span class="math-chip">|x| = 5</span>!',
+        startY: 0, targetY: -5, showProp: { y: 5, icon: '🏮', label: '|+5| = 5' },
+        hints: [
+          'Spotlight: Which point BELOW sea level is also 5 meters away from 0?',
+          'Sketch Nudge: Count 5 meters down from 0.',
+          'Worked Demo: Both +5 and -5 have an absolute value of 5! Park at -5.'
+        ],
+        aha: 'Two opposite numbers share the exact same absolute value: |+5| = |-5| = 5.',
+        teacher: { answer: '-5', concept: 'Two distinct integers share any positive absolute value.', misconception: 'Parking on +5 again or at 0.' }
+      },
+      {
+        id: 'w3-3', world: 3, num: 3, tier: 'easy', mode: 'vertical-choice',
+        title: 'Value vs. Magnitude',
+        prompt: 'A Submarine sits at <span class="math-chip">-8</span> and a Diver at <span class="math-chip">-3</span>. Which one has the <strong>GREATER ABSOLUTE VALUE</strong> (further from sea level)?',
+        startY: -8, props: [{ y: -8, icon: '🚤', label: '|-8| = 8' }, { y: -3, icon: '🤿', label: '|-3| = 3' }],
+        choices: [{ label: '-8  (since |-8| = 8)', val: -8 }, { label: '-3  (since |-3| = 3)', val: -3 }],
+        answer: -8,
+        hints: [
+          'Spotlight: Compare their DISTANCES from 0, not which is higher!',
+          'Sketch Nudge: -8 is 8 meters from sea level; -3 is only 3 meters from sea level.',
+          'Worked Demo: Even though -8 < -3, |-8| = 8 is greater than |-3| = 3!'
+        ],
+        aha: 'Crucial distinction: -8 < -3 (less in value), YET |-8| > |-3| (greater distance from zero)!',
+        teacher: { answer: '-8', concept: 'Distinguishing order of integers vs. magnitude (6.NS.C.7d).', misconception: 'Conflating "greater value" with "greater absolute value".' }
+      },
+      {
+        id: 'w3-4', world: 3, num: 4, tier: 'med', mode: 'sonar-measure',
+        title: 'Crossing Sea Level',
+        prompt: 'Bloop is at <span class="math-chip">-4</span> m and a Sky Balloon floats at <span class="math-chip">+3</span> m. Ping Sonar to find the total distance between them!',
+        pointA: -4, pointB: 3, answer: 7,
+        hints: [
+          'Spotlight: To travel from -4 to +3, first climb 4 meters to 0, then climb 3 more meters!',
+          'Sketch Nudge: Add both distances from sea level: |-4| + |+3|.',
+          'Worked Demo: 4 + 3 = 7 meters apart!'
+        ],
+        aha: 'When two points sit on opposite sides of 0, add their absolute values to find the span: |-4| + |3| = 7.',
+        teacher: { answer: '7', concept: 'Distance between opposite-sign integers.', misconception: 'Subtracting 4 - 3 = 1 instead of adding across 0.' }
+      },
+      {
+        id: 'w3-5', world: 3, num: 5, tier: 'med', mode: 'sonar-measure',
+        title: 'Deep Trench Span',
+        prompt: 'Bloop is at <span class="math-chip">-9</span> m and a Coral Chest rests at <span class="math-chip">-2</span> m. How many meters apart are they?',
+        pointA: -9, pointB: -2, answer: 7,
+        hints: [
+          'Spotlight: Both points are BELOW sea level (same side of 0).',
+          'Sketch Nudge: Count the steps between -9 and -2, or subtract: |-9| - |-2|.',
+          'Worked Demo: 9 - 2 = 7 meters apart!'
+        ],
+        aha: 'When two points are on the SAME side of 0, subtract their distances from zero: |-9| - |-2| = 7.',
+        teacher: { answer: '7', concept: 'Distance between same-sign integers.', misconception: 'Adding 9 + 2 = 11 or answering -7.' }
+      },
+      {
+        id: 'w3-6', world: 3, num: 6, tier: 'med', mode: 'vertical-dual-pick',
+        title: 'Dual Sonar Echo',
+        prompt: 'A beacon pulses at <span class="math-chip">-1</span> m. Tap <strong>BOTH</strong> elevations on the vertical line that are exactly <strong>4 meters away</strong> from -1!',
+        centerY: -1, dist: 4, targets: [-5, 3],
+        hints: [
+          'Spotlight: Distance 4 can go 4 meters UP from -1, OR 4 meters DOWN from -1!',
+          'Sketch Nudge: -1 + 4 = +3, and -1 - 4 = -5.',
+          'Worked Demo: Tap both +3 and -5 on the scale!'
+        ],
+        aha: 'From any center point, moving a fixed distance creates two symmetric echoes: center + d and center - d!',
+        teacher: { answer: '-5 and +3', concept: 'Symmetric points at a fixed distance from a non-zero integer.', misconception: 'Finding only one direction or centering at 0 instead of -1.' }
+      },
+      {
+        id: 'w3-7', world: 3, num: 7, tier: 'hard', mode: 'sonar-measure',
+        title: 'Arctic Temperature Swing',
+        prompt: 'At midnight the harbor was <span class="math-chip">-6°C</span>. By noon it warmed to <span class="math-chip">+8°C</span>. How many degrees did the temperature rise?',
+        pointA: -6, pointB: 8, answer: 14, unit: '°C',
+        hints: [
+          'Spotlight: From -6°C up to 0°C is 6 degrees. Then from 0°C up to +8°C is 8 more degrees!',
+          'Sketch Nudge: |-6| + |8| = total temperature swing.',
+          'Worked Demo: 6 + 8 = 14°C rise!'
+        ],
+        aha: 'Real-world swings (temperature, bank balance, elevation) use distance across zero: 8 - (-6) = 14.',
+        teacher: { answer: '14', concept: 'Applying integer distance to temperature change.', misconception: 'Computing 8 - 6 = 2.' }
+      },
+      {
+        id: 'w3-8', world: 3, num: 8, tier: 'hard', mode: 'sonar-measure',
+        title: 'Absolute Expression',
+        prompt: 'Evaluate the absolute value bars first, then combine: <span class="math-chip">|-7| - |-2| + |3| = ?</span>',
+        pointA: -7, pointB: 3, answer: 8, hideSpanHint: true,
+        hints: [
+          'Spotlight: Replace each |x| with its positive distance from 0 first!',
+          'Sketch Nudge: |-7| = 7, |-2| = 2, and |3| = 3. Now compute 7 - 2 + 3.',
+          'Worked Demo: 7 - 2 = 5, and 5 + 3 = 8!'
+        ],
+        aha: 'Absolute value bars act like grouping shields: turn each interior distance positive first, then add or subtract!',
+        teacher: { answer: '8', concept: 'Evaluating expressions containing multiple absolute values.', misconception: 'Canceling the minus sign outside |-2|.' }
+      },
+      {
+        id: 'w3-9', world: 3, num: 9, tier: 'boss', mode: 'unit-check',
+        title: 'Sonar Array Lock',
+        prompt: 'Unlock the 4-Quadrant Reef by calibrating 3 Sonar locks!',
+        steps: [
+          { type: 'keypad', prompt: 'Sonar 1/3: What is <span class="math-chip">|-11|</span>?', startY: -10, answer: 11 },
+          { type: 'keypad', prompt: 'Sonar 2/3: What is the distance between <span class="math-chip">-5</span> and <span class="math-chip">+4</span>?', startY: -5, answer: 9 },
+          { type: 'choice', prompt: 'Sonar 3/3: Which balance shows a <strong>larger debt</strong> (greater absolute value)?', props: [{ y: -9, icon: '💳', label: '-$9' }, { y: -4, icon: '🪙', label: '-$4' }], choices: [{ label: '-$9 debt', val: -9 }, { label: '-$4 debt', val: -4 }], answer: -9 }
+        ],
+        hints: [
+          'Spotlight: Absolute value is always distance from 0 (non-negative).',
+          'Sketch Nudge: Across zero: add |-5| + |4|. Larger debt = further below $0.',
+          'Worked Demo: Answers are 11, 9, and -$9.'
+        ],
+        aha: 'Sonar & Distance Mastered! Now let’s add a horizontal axis and sail into the 2D Coordinate Plane!',
+        teacher: { answer: '1) 11, 2) 9, 3) -$9', concept: 'World 3 Unit Check: absolute value, span across 0, debt context.', misconception: 'Answering -11 or 1 for distance.' }
+      },
+
+      /* ==================== WORLD 4: 4-QUADRANT REEF (9 STAGES) ==================== */
+      {
+        id: 'w4-1', world: 4, num: 1, tier: 'easy', mode: 'grid-plot',
+        title: 'Sky Island (Quadrant I)',
+        prompt: 'Welcome to the 2D Sea-to-Sky Radar! Pilot Bloop to <span class="math-chip">(3, 4)</span>: go <strong>right 3</strong> on X, then <strong>up 4</strong> on Y!',
+        startPos: [0, 0], targetPos: [3, 4],
+        hints: [
+          'Spotlight: The first number (x = 3) moves horizontally; the second (y = 4) moves vertically!',
+          'Sketch Nudge: Start at (0,0), glide right to x = 3, then float up to y = 4 in Quadrant I.',
+          'Worked Demo: Tap the glowing intersection at (3, 4) in the upper-right sky!'
+        ],
+        aha: 'Ordered pairs (x, y) always move horizontally FIRST (run), then vertically (rise or dive)!',
+        teacher: { answer: '(3, 4)', concept: 'Plotting in Quadrant I (+, +).', misconception: 'Swapping x and y to plot (4, 3).' }
+      },
+      {
+        id: 'w4-2', world: 4, num: 2, tier: 'easy', mode: 'grid-plot',
+        title: 'Sunken Arch (Quadrant III)',
+        prompt: 'A sunken treasure arch hides in Quadrant III at <span class="math-chip">(-4, -3)</span>. Tap the exact intersection to dive there!',
+        startPos: [0, 0], targetPos: [-4, -3],
+        hints: [
+          'Spotlight: Both x and y are negative—look in the bottom-left ocean (Quadrant III)!',
+          'Sketch Nudge: Move LEFT to x = -4, then DIVE DOWN to y = -3.',
+          'Worked Demo: Tap (-4, -3) in the bottom-left quadrant.'
+        ],
+        aha: 'Quadrant III is the (-, -) deep ocean: left of the Y-axis and below the X-axis!',
+        teacher: { answer: '(-4, -3)', concept: 'Plotting in Quadrant III (-, -).', misconception: 'Plotting (-3, -4) or moving right instead of left.' }
+      },
+      {
+        id: 'w4-3', world: 4, num: 3, tier: 'easy', mode: 'grid-plot',
+        title: 'Cloud Harbor (Quadrant II)',
+        prompt: 'Plot Bloop at <span class="math-chip">(-2, 5)</span> in Quadrant II (left in the sky)!',
+        startPos: [0, 0], targetPos: [-2, 5],
+        hints: [
+          'Spotlight: x = -2 means LEFT 2; y = +5 means UP 5 into the sky.',
+          'Sketch Nudge: Look in the upper-left quadrant (Quadrant II).',
+          'Worked Demo: Tap (-2, 5) — 2 units left and 5 units up!'
+        ],
+        aha: 'Quadrant II holds all (-, +) points: left of 0, yet high above sea level!',
+        teacher: { answer: '(-2, 5)', concept: 'Plotting in Quadrant II (-, +).', misconception: 'Confusing Quadrant II (-, +) with Quadrant IV (+, -).' }
+      },
+      {
+        id: 'w4-4', world: 4, num: 4, tier: 'med', mode: 'grid-reflect',
+        title: 'Water Mirror (X-Axis Reflection)',
+        prompt: 'A Seagull hovers at <span class="math-chip">(4, 3)</span>. Tap its mirror reflection across the <strong>water surface (X-axis)</strong>!',
+        sourcePos: [4, 3], axis: 'x', targetPos: [4, -3], sourceIcon: '🐦',
+        hints: [
+          'Spotlight: Imagine the X-axis water line as a mirror! Does the seagull move left/right, or flip straight down?',
+          'Sketch Nudge: Keep x = 4 the same, and flip y = +3 to its opposite y = -3!',
+          'Worked Demo: Reflecting (4, 3) across the X-axis lands at (4, -3).'
+        ],
+        aha: 'Reflecting across the X-axis keeps x identical and flips y to its opposite: (x, y) → (x, -y)!',
+        teacher: { answer: '(4, -3)', concept: 'Reflection across the X-axis (6.NS.C.6b).', misconception: 'Flipping x instead of y to (-4, 3).' }
+      },
+      {
+        id: 'w4-5', world: 4, num: 5, tier: 'med', mode: 'grid-reflect',
+        title: 'Vertical Mirror (Y-Axis Reflection)',
+        prompt: 'A glowing Jellyfish drifts at <span class="math-chip">(-3, -2)</span>. Tap its mirror reflection across the <strong>Y-axis</strong>!',
+        sourcePos: [-3, -2], axis: 'y', targetPos: [3, -2], sourceIcon: '🪼',
+        hints: [
+          'Spotlight: Flip horizontally across the tall vertical Y-axis! Stay at the exact same depth (y = -2).',
+          'Sketch Nudge: Flip x = -3 to its opposite +3, while y stays -2.',
+          'Worked Demo: Reflecting (-3, -2) across the Y-axis lands at (3, -2)!'
+        ],
+        aha: 'Reflecting across the Y-axis flips x to its opposite and keeps y identical: (x, y) → (-x, y)!',
+        teacher: { answer: '(3, -2)', concept: 'Reflection across the Y-axis.', misconception: 'Flipping both coordinates to (3, 2).' }
+      },
+      {
+        id: 'w4-6', world: 4, num: 6, tier: 'med', mode: 'grid-reflect',
+        title: 'Double Mirror Jump',
+        prompt: 'A Starfish starts at <span class="math-chip">(2, 4)</span>. Reflect it across the <strong>X-axis</strong>, AND THEN across the <strong>Y-axis</strong>! Where does it land?',
+        sourcePos: [2, 4], axis: 'both', targetPos: [-2, -4], sourceIcon: '⭐',
+        hints: [
+          'Spotlight: Two mirror flips change BOTH signs!',
+          'Sketch Nudge: First X-mirror: (2, 4) → (2, -4). Then Y-mirror: (2, -4) → (-2, -4).',
+          'Worked Demo: Tap (-2, -4) in Quadrant III!'
+        ],
+        aha: 'Reflecting across BOTH axes flips both signs: (x, y) → (-x, -y), leaping diagonally across the origin!',
+        teacher: { answer: '(-2, -4)', concept: 'Composite reflection across both axes.', misconception: 'Applying only one reflection.' }
+      },
+      {
+        id: 'w4-7', world: 4, num: 7, tier: 'hard', mode: 'grid-distance',
+        title: 'Reef Cable Length',
+        prompt: 'Two buoys float at <span class="math-chip">(-4, 2)</span> and <span class="math-chip">(3, 2)</span>. How long is the horizontal cable connecting them?',
+        pointA: [-4, 2], pointB: [3, 2], answer: 7,
+        hints: [
+          'Spotlight: Both buoys share the same height (y = 2), so measure the horizontal distance from x = -4 to x = +3!',
+          'Sketch Nudge: Crossing the Y-axis: |-4| + |3|.',
+          'Worked Demo: 4 + 3 = 7 units long!'
+        ],
+        aha: 'When two coordinates share the same y-value, find the distance using their x-values: |-4| + |3| = 7!',
+        teacher: { answer: '7', concept: 'Horizontal distance in the coordinate plane (6.NS.C.8).', misconception: 'Adding the y-coordinates or computing 4 - 3 = 1.' }
+      },
+      {
+        id: 'w4-8', world: 4, num: 8, tier: 'hard', mode: 'grid-polygon',
+        title: 'Submerged Cargo Net',
+        prompt: 'Complete the submerged rectangle! Three corners are at <span class="math-chip">(-3, 2)</span>, <span class="math-chip">(2, 2)</span>, and <span class="math-chip">(2, -2)</span>. First tap the <strong>4th corner</strong>!',
+        vertices: [[-3, 2], [2, 2], [2, -2]],
+        missingVertex: [-3, -2],
+        perimeterAnswer: 18,
+        hints: [
+          'Spotlight: Line up directly below (-3, 2) and directly left of (2, -2) to close the rectangle.',
+          'Sketch Nudge: The 4th corner is (-3, -2). Width = |-3|+|2| = 5; Height = |2|+|-2| = 4.',
+          'Worked Demo: Tap (-3, -2), then Perimeter = 5 + 4 + 5 + 4 = 18 units!'
+        ],
+        aha: 'Coordinate geometry in action: align x and y to find missing vertices, then use absolute value for side lengths and perimeter!',
+        teacher: { answer: 'Corner (-3, -2), Perimeter = 18', concept: 'Polygons in the 4-quadrant plane (6.G.A.3).', misconception: 'Calculating area (20) instead of perimeter (18).' }
+      },
+      {
+        id: 'w4-9', world: 4, num: 9, tier: 'boss', mode: 'unit-check',
+        title: 'Capstone: The Sunken Lighthouse',
+        prompt: 'Ignite the Golden Sunken Lighthouse by completing this 4-phase Sea-to-Sky Capstone!',
+        steps: [
+          { type: 'keypad', prompt: 'Phase 1/4 (Engine): Bloop starts at -5 and snips 8 anchors. Calculate <span class="math-chip">-5 - (-8)</span>!', startY: -5, answer: 3 },
+          { type: 'grid-reflect', prompt: 'Phase 2/4 (Mirror): Reflect the Lighthouse lens at <span class="math-chip">(-4, 3)</span> across the <strong>X-axis</strong>!', sourcePos: [-4, 3], axis: 'x', targetPos: [-4, -3], sourceIcon: '🏮' },
+          { type: 'grid-distance', prompt: 'Phase 3/4 (Sonar): Measure the cable distance from <span class="math-chip">(-4, -3)</span> to <span class="math-chip">(2, -3)</span>!', pointA: [-4, -3], pointB: [2, -3], answer: 6 },
+          { type: 'grid-plot', prompt: 'Phase 4/4 (Dock!): Pilot Bloop to the Lighthouse Crown at <span class="math-chip">(2, 4)</span> to shine the beacon!', startPos: [2, -3], targetPos: [2, 4] }
+        ],
+        hints: [
+          'Spotlight: Combine everything you’ve mastered: zero pairs, X-axis reflection, coordinate distance, and plotting!',
+          'Sketch Nudge: 1) -5 + 8 = 3; 2) (-4, 3) flips to (-4, -3); 3) |-4| + |2| = 6; 4) Plot (2, 4).',
+          'Worked Demo: Phase answers are +3, (-4, -3), 6, and (2, 4)!'
+        ],
+        aha: '🏆 SEA-TO-SKY MASTER! You conquered Integers, Zero Pairs, Absolute Value, and the 4-Quadrant Coordinate Plane!',
+        teacher: { answer: '1) +3, 2) (-4,-3), 3) 6, 4) (2,4)', concept: 'Full Grade 6 Integer & Coordinate Plane Capstone.', misconception: 'Mixing up axis reflection signs under multi-step load.' }
+      }
+    ];
+
+    /* =========================================================================
+       3. APPLICATION STATE & PERSISTENT PROGRESS
+       ========================================================================= */
+    const STORAGE_KEY = 'float_and_dive_save_v1';
+
+    const state = {
+      stageIdx: 0,
+      xp: 0,
+      shields: 0,
+      completed: {},          // { 'w1-1': true }
+      repairQueue: [],        // Stage IDs needing a Tune-Up review
+      inRepairMode: false,
+      inSandboxMode: false,
+      sandboxStage: null,
+      seenWelcome: false,
+
+      // Per-stage live interactive state
+      bloopY: 0,
+      bloopX: 0,
+      balloons: 0,
+      anchors: 0,
+      selectedChoice: null,
+      orderSelection: [],
+      keypadVal: '',
+      dualPicks: [],
+      sonarPinged: false,
+      gridPicked: null,
+      polyPhase: 0,           // 0 = pick vertex, 1 = compute perimeter
+      subStepIdx: 0,          // For Unit Checks
+      stageSolved: false,
+      attempts: 0,
+      hintTier: 0,            // 0 = none, 1 = spotlight, 2 = sketch, 3 = worked
+      mouseSvg: { x: 320, y: 260 }
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.xp === 'number') state.xp = parsed.xp;
+        if (typeof parsed.shields === 'number') state.shields = parsed.shields;
+        if (parsed.completed && typeof parsed.completed === 'object') state.completed = parsed.completed;
+        if (Array.isArray(parsed.repairQueue)) state.repairQueue = parsed.repairQueue;
+        if (typeof parsed.stageIdx === 'number' && parsed.stageIdx >= 0 && parsed.stageIdx < STAGES.length) {
+          state.stageIdx = parsed.stageIdx;
+        }
+        if (parsed.seenWelcome) state.seenWelcome = true;
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          xp: state.xp,
+          shields: state.shields,
+          completed: state.completed,
+          repairQueue: state.repairQueue,
+          stageIdx: state.stageIdx,
+          seenWelcome: state.seenWelcome
+        }));
+      } catch (e) {}
+    }
+
+    function getActiveStage() {
+      if (state.inSandboxMode && state.sandboxStage) return state.sandboxStage;
+      return STAGES[state.stageIdx];
+    }
+
+    function getEffectiveStep() {
+      const stage = getActiveStage();
+      if (stage.mode === 'unit-check') {
+        const sub = stage.steps[state.subStepIdx];
+        return {
+          ...stage,
+          ...sub,
+          isSubStep: true,
+          mode: sub.type === 'choice' ? 'vertical-choice'
+              : sub.type === 'keypad' ? 'harness-predict'
+              : sub.type === 'park' ? 'vertical-park'
+              : sub.type
+        };
+      }
+      return stage;
+    }
+
+    function isGridMode(mode) {
+      return mode && mode.startsWith('grid-');
+    }
+
+    /* =========================================================================
+       4. COORDINATE MAPPING HELPERS FOR SVG (640 × 520)
+       ========================================================================= */
+    const SVG_W = 640;
+    const SVG_H = 520;
+    const WATER_Y = 260;
+
+    // Vertical Number Line (-10 to +10)
+    const LINE_X = 148;
+    const STEP_Y = 21.5; // 10 * 21.5 = 215px above/below center 260 -> [45, 475]
+    function valToSvgY(val) {
+      return WATER_Y - val * STEP_Y;
+    }
+    function svgYToVal(py) {
+      return Math.max(-10, Math.min(10, Math.round((WATER_Y - py) / STEP_Y)));
+    }
+
+    // 4-Quadrant Grid (-6 to +6)
+    const GRID_CX = 320;
+    const GRID_CY = 260;
+    const GRID_STEP = 36; // 6 * 36 = 216px -> x: [104, 536], y: [44, 476]
+    function gridToSvg(gx, gy) {
+      return { x: GRID_CX + gx * GRID_STEP, y: GRID_CY - gy * GRID_STEP };
+    }
+    function svgToGrid(px, py) {
+      const gx = Math.max(-6, Math.min(6, Math.round((px - GRID_CX) / GRID_STEP)));
+      const gy = Math.max(-6, Math.min(6, Math.round((GRID_CY - py) / GRID_STEP)));
+      return [gx, gy];
+    }
+
+    function fmtSigned(n) {
+      return n > 0 ? `+${n}` : `${n}`;
+    }
+
+    /* =========================================================================
+       5. TOON SVG RENDERER (Backdrop, Scales, Bloop, Balloons, Anchors, FX)
+       ========================================================================= */
+    const svgNS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs = {}, parent = null) {
+      const node = document.createElementNS(svgNS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        node.setAttribute(k, v);
+      }
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    function renderBackdrop() {
+      const layer = document.getElementById('backdropLayer');
+      layer.innerHTML = '';
+
+      // Sunlit Sky
+      el('rect', { x: 0, y: 0, width: SVG_W, height: WATER_Y, fill: 'url(#skyGrad)' }, layer);
+
+      // Warm Toon Sun & Soft Halo
+      el('circle', { cx: 540, cy: 76, r: 54, fill: '#FFF4B8', opacity: '0.45' }, layer);
+      el('circle', { cx: 540, cy: 76, r: 30, fill: '#FFE57F' }, layer);
+
+      // Stylized Drifting Clouds
+      const clouds = [
+        { x: 95, y: 68, s: 0.9 },
+        { x: 370, y: 54, s: 1.05 },
+        { x: 475, y: 122, s: 0.72 }
+      ];
+      clouds.forEach(c => {
+        const g = el('g', { transform: `translate(${c.x},${c.y}) scale(${c.s})`, opacity: '0.86' }, layer);
+        el('ellipse', { cx: 0, cy: 0, rx: 34, ry: 14, fill: '#fff' }, g);
+        el('circle', { cx: -14, cy: -8, r: 14, fill: '#fff' }, g);
+        el('circle', { cx: 8, cy: -11, r: 17, fill: '#fff' }, g);
+      });
+
+      // Deep Ocean Body
+      el('rect', { x: 0, y: WATER_Y, width: SVG_W, height: SVG_H - WATER_Y, fill: 'url(#seaGrad)' }, layer);
+
+      // Volumetric Underwater Sunbeams
+      el('polygon', { points: '420,260 510,260 440,520 310,520', fill: 'url(#sunBeamGrad)' }, layer);
+      el('polygon', { points: '525,260 595,260 575,520 475,520', fill: 'url(#sunBeamGrad)', opacity: '0.7' }, layer);
+      el('polygon', { points: '240,260 300,260 225,520 140,520', fill: 'url(#sunBeamGrad)', opacity: '0.45' }, layer);
+
+      // Gentle Coral Silhouettes at Deep Trench Bottom
+      el('path', {
+        d: 'M0,520 L0,478 Q65,455 125,485 T275,475 T445,488 T640,468 L640,520 Z',
+        fill: '#051530', opacity: '0.72'
+      }, layer);
+
+      // Rising Decorative Ocean Bubbles
+      const bubbles = [
+        [70, 390, 5], [92, 435, 3.5], [565, 355, 6], [585, 420, 4], [485, 450, 5], [220, 465, 3]
+      ];
+      bubbles.forEach(([bx, by, br]) => {
+        el('circle', { cx: bx, cy: by, r: br, fill: 'none', stroke: 'rgba(180,245,255,0.45)', 'stroke-width': 1.5 }, layer);
+      });
+
+      // Shimmering Water Surface Wave at y = 0 (WATER_Y)
+      el('path', {
+        id: 'waterWavePath',
+        d: `M0,${WATER_Y} Q40,${WATER_Y - 6} 80,${WATER_Y} T160,${WATER_Y} T240,${WATER_Y} T320,${WATER_Y} T400,${WATER_Y} T480,${WATER_Y} T560,${WATER_Y} T640,${WATER_Y} L640,${WATER_Y + 12} L0,${WATER_Y + 12} Z`,
+        fill: 'rgba(128, 245, 240, 0.36)'
+      }, layer);
+      el('line', {
+        x1: 0, y1: WATER_Y, x2: SVG_W, y2: WATER_Y,
+        stroke: 'rgba(255,255,255,0.75)', 'stroke-width': 2.5, 'stroke-dasharray': '8 6'
+      }, layer);
+    }
+
+    /** Render either the Vertical Sea-to-Sky Scale or the 4-Quadrant Radar Grid */
+    function renderMathGrid() {
+      const layer = document.getElementById('mathGridLayer');
+      layer.innerHTML = '';
+      const step = getEffectiveStep();
+
+      if (isGridMode(step.mode)) {
+        // ---- 4-QUADRANT COORDINATE RADAR GRID ----
+        const panel = el('rect', {
+          x: GRID_CX - 6 * GRID_STEP - 14,
+          y: GRID_CY - 6 * GRID_STEP - 14,
+          width: 12 * GRID_STEP + 28,
+          height: 12 * GRID_STEP + 28,
+          rx: 20,
+          fill: 'rgba(10, 30, 62, 0.24)',
+          stroke: 'rgba(255, 255, 255, 0.45)',
+          'stroke-width': 2
+        }, layer);
+
+        // Quadrant Labels
+        const qLabels = [
+          { t: 'QI (+, +)', x: GRID_CX + 3.5 * GRID_STEP, y: GRID_CY - 5.1 * GRID_STEP, fill: '#12567A' },
+          { t: 'QII (-, +)', x: GRID_CX - 3.5 * GRID_STEP, y: GRID_CY - 5.1 * GRID_STEP, fill: '#12567A' },
+          { t: 'QIII (-, -)', x: GRID_CX - 3.5 * GRID_STEP, y: GRID_CY + 5.3 * GRID_STEP, fill: '#B6E6FF' },
+          { t: 'QIV (+, -)', x: GRID_CX + 3.5 * GRID_STEP, y: GRID_CY + 5.3 * GRID_STEP, fill: '#B6E6FF' }
+        ];
+        qLabels.forEach(q => {
+          const txt = el('text', {
+            x: q.x, y: q.y, 'text-anchor': 'middle',
+            fill: q.fill, 'font-family': 'Fredoka, sans-serif',
+            'font-size': 13, 'font-weight': 700, opacity: 0.78
+          }, layer);
+          txt.textContent = q.t;
+        });
+
+        // Grid lines
+        for (let i = -6; i <= 6; i++) {
+          const isAxis = i === 0;
+          const xPos = GRID_CX + i * GRID_STEP;
+          const yPos = GRID_CY - i * GRID_STEP;
+
+          el('line', {
+            x1: xPos, y1: GRID_CY - 6 * GRID_STEP,
+            x2: xPos, y2: GRID_CY + 6 * GRID_STEP,
+            stroke: isAxis ? '#FFFFFF' : 'rgba(255,255,255,0.28)',
+            'stroke-width': isAxis ? 3.2 : 1.1
+          }, layer);
+
+          el('line', {
+            x1: GRID_CX - 6 * GRID_STEP, y1: yPos,
+            x2: GRID_CX + 6 * GRID_STEP, y2: yPos,
+            stroke: isAxis ? '#FFFFFF' : 'rgba(255,255,255,0.28)',
+            'stroke-width': isAxis ? 3.2 : 1.1
+          }, layer);
+
+          if (i !== 0) {
+            const tx = el('text', {
+              x: xPos, y: GRID_CY + 16, 'text-anchor': 'middle',
+              fill: '#FFFFFF', 'font-family': 'Fredoka, sans-serif',
+              'font-size': 12, 'font-weight': 700,
+              style: 'paint-order:stroke;stroke:rgba(9,32,68,0.65);stroke-width:3px;'
+            }, layer);
+            tx.textContent = i;
+
+            const ty = el('text', {
+              x: GRID_CX - 14, y: yPos + 4, 'text-anchor': 'end',
+              fill: '#FFFFFF', 'font-family': 'Fredoka, sans-serif',
+              'font-size': 12, 'font-weight': 700,
+              style: 'paint-order:stroke;stroke:rgba(9,32,68,0.65);stroke-width:3px;'
+            }, layer);
+            ty.textContent = i;
+          }
+        }
+
+        // Axis Letters X and Y
+        const xl = el('text', { x: GRID_CX + 6 * GRID_STEP + 18, y: GRID_CY + 5, fill: '#FFE27A', 'font-family': 'Fredoka', 'font-size': 16, 'font-weight': 700 }, layer);
+        xl.textContent = 'X';
+        const yl = el('text', { x: GRID_CX, y: GRID_CY - 6 * GRID_STEP - 18, 'text-anchor': 'middle', fill: '#FFE27A', 'font-family': 'Fredoka', 'font-size': 16, 'font-weight': 700 }, layer);
+        yl.textContent = 'Y';
+
+        // Interactive Hover Crosshair Indicator
+        el('circle', { id: 'gridHoverDot', cx: GRID_CX, cy: GRID_CY, r: 9, fill: 'rgba(255,226,122,0.5)', stroke: '#FFE27A', 'stroke-width': 2.5, opacity: 0 }, layer);
+
+      } else {
+        // ---- VERTICAL SEA-TO-SKY NUMBER LINE (-10 to +10) ----
+        // Subtle glowing depth bands
+        el('rect', {
+          x: LINE_X - 48, y: 24, width: 96, height: 472, rx: 22,
+          fill: 'rgba(11, 35, 72, 0.24)', stroke: 'rgba(255,255,255,0.45)', 'stroke-width': 2
+        }, layer);
+
+        // Main Vertical Spine
+        el('line', {
+          x1: LINE_X, y1: valToSvgY(10) - 10,
+          x2: LINE_X, y2: valToSvgY(-10) + 10,
+          stroke: '#FFFFFF', 'stroke-width': 4, 'stroke-linecap': 'round'
+        }, layer);
+
+        // Sea Level Tag
+        const slTag = el('g', { transform: `translate(${SVG_W - 110}, ${WATER_Y - 13})` }, layer);
+        el('rect', { x: 0, y: 0, width: 96, height: 24, rx: 12, fill: 'rgba(255,255,255,0.88)' }, slTag);
+        const slTxt = el('text', { x: 48, y: 16, 'text-anchor': 'middle', fill: '#0E5D75', 'font-family': 'Fredoka', 'font-size': 11.5, 'font-weight': 700 }, slTag);
+        slTxt.textContent = 'Sea Level (0)';
+
+        // Ticks -10 to +10
+        for (let v = -10; v <= 10; v++) {
+          const y = valToSvgY(v);
+          const isZero = v === 0;
+          const isMajor = v % 5 === 0;
+
+          el('line', {
+            x1: LINE_X - (isZero ? 22 : isMajor ? 14 : 9),
+            y1: y,
+            x2: LINE_X + (isZero ? 22 : isMajor ? 14 : 9),
+            y2: y,
+            stroke: isZero ? '#FFE57F' : '#FFFFFF',
+            'stroke-width': isZero ? 3.5 : isMajor ? 2.4 : 1.6,
+            'stroke-linecap': 'round'
+          }, layer);
+
+          // Horizontal subtle guide line across stage
+          if (isMajor && !isZero) {
+            el('line', {
+              x1: LINE_X + 20, y1: y, x2: SVG_W - 24, y2: y,
+              stroke: 'rgba(255,255,255,0.16)', 'stroke-width': 1, 'stroke-dasharray': '4 6'
+            }, layer);
+          }
+
+          // Number label
+          const lbl = el('text', {
+            x: LINE_X - 24, y: y + 4.5,
+            'text-anchor': 'end',
+            fill: isZero ? '#FFE57F' : (v > 0 ? '#123A5C' : '#E2F4FF'),
+            'font-family': 'Fredoka, sans-serif',
+            'font-size': isZero ? 15 : isMajor ? 13.5 : 11.5,
+            'font-weight': 700,
+            style: v > 0 ? 'paint-order:stroke;stroke:rgba(255,255,255,0.8);stroke-width:3px;' : ''
+          }, layer);
+          lbl.textContent = v > 0 ? `+${v}` : `${v}`;
+        }
+      }
+    }
+
+    /** Render Target Props, Creatures, Chests, Reflection Sources & Sonar Beacons */
+    function renderProps() {
+      const layer = document.getElementById('propsLayer');
+      layer.innerHTML = '';
+      const step = getEffectiveStep();
+
+      // Helper to place a charming vertical badge on the right side of the line
+      const addVerticalMarker = (yVal, icon, label, xPos = 455, pulse = false) => {
+        const py = valToSvgY(yVal);
+        const g = el('g', { transform: `translate(${xPos}, ${py})` }, layer);
+        el('line', { x1: LINE_X - xPos + 14, y1: 0, x2: -28, y2: 0, stroke: 'rgba(255,255,255,0.45)', 'stroke-width': 2, 'stroke-dasharray': '5 5' }, g);
+        if (pulse) {
+          el('circle', { cx: 0, cy: 0, r: 28, fill: 'rgba(255, 224, 102, 0.28)' }, g);
+        }
+        el('circle', { cx: 0, cy: 0, r: 21, fill: 'rgba(255,253,248,0.95)', stroke: '#FFD166', 'stroke-width': 3, filter: 'url(#softShadow)' }, g);
+        const ico = el('text', { x: 0, y: 7, 'text-anchor': 'middle', 'font-size': 20 }, g);
+        ico.textContent = icon;
+        if (label) {
+          const pillW = Math.max(76, label.length * 7.5 + 18);
+          el('rect', { x: -pillW / 2, y: 24, width: pillW, height: 22, rx: 11, fill: 'rgba(15, 36, 72, 0.85)' }, g);
+          const lt = el('text', { x: 0, y: 39, 'text-anchor': 'middle', fill: '#fff', 'font-family': 'Fredoka', 'font-size': 11.5, 'font-weight': 600 }, g);
+          lt.textContent = label;
+        }
+      };
+
+      if (step.mode === 'vertical-park' || step.mode === 'harness-build') {
+        if (step.showProp) {
+          addVerticalMarker(step.showProp.y, step.showProp.icon, step.showProp.label, 485, false);
+        }
+        if (typeof step.targetY === 'number' && !step.hideTargetMarker && step.mode === 'harness-build') {
+          addVerticalMarker(step.targetY, '🎁', `Goal: ${fmtSigned(step.targetY)}`, 485, true);
+        } else if (step.mode === 'vertical-park' && step.markerLabel) {
+          addVerticalMarker(step.targetY, step.targetY >= 0 ? '🏮' : '🫧', step.markerLabel, 485, true);
+        }
+      } else if (step.mode === 'vertical-choice' && step.props) {
+        step.props.forEach((p, idx) => addVerticalMarker(p.y, p.icon, p.label, 465 + idx * 14, false));
+      } else if (step.mode === 'vertical-order' && step.items) {
+        step.items.forEach((val, idx) => {
+          addVerticalMarker(val, val >= 0 ? '☀️' : '❄️', `${fmtSigned(val)}°C`, 455 + (idx % 2) * 32, false);
+        });
+      } else if (step.mode === 'vertical-dual-pick') {
+        addVerticalMarker(step.centerY, '📡', `Center (${fmtSigned(step.centerY)})`, 475, true);
+        state.dualPicks.forEach(p => {
+          const py = valToSvgY(p);
+          el('circle', { cx: LINE_X, cy: py, r: 12, fill: '#FFE27A', stroke: '#D98E00', 'stroke-width': 3 }, layer);
+          const t = el('text', { x: LINE_X + 26, y: py + 5, fill: '#FFE27A', 'font-family': 'Fredoka', 'font-size': 14, 'font-weight': 700 }, layer);
+          t.textContent = `Picked ${fmtSigned(p)}`;
+        });
+      } else if (step.mode === 'sonar-measure' && !step.hideSpanHint) {
+        addVerticalMarker(step.pointB, step.pointB === 0 ? '⚓' : (step.pointB > 0 ? '🎈' : '🎁'), `${fmtSigned(step.pointB)}${step.unit || 'm'}`, 475, true);
+      } else if (isGridMode(step.mode)) {
+        // Grid props
+        const addGridPoint = (pt, color, icon, label) => {
+          const p = gridToSvg(pt[0], pt[1]);
+          const g = el('g', { transform: `translate(${p.x}, ${p.y})` }, layer);
+          el('circle', { cx: 0, cy: 0, r: 15, fill: color, stroke: '#fff', 'stroke-width': 2.5, filter: 'url(#softShadow)' }, g);
+          if (icon) {
+            const ic = el('text', { x: 0, y: 6, 'text-anchor': 'middle', 'font-size': 15 }, g);
+            ic.textContent = icon;
+          }
+          if (label) {
+            const lw = label.length * 7.2 + 14;
+            el('rect', { x: -lw / 2, y: -35, width: lw, height: 20, rx: 10, fill: 'rgba(12, 32, 66, 0.88)' }, g);
+            const lt = el('text', { x: 0, y: -21, 'text-anchor': 'middle', fill: '#fff', 'font-family': 'Fredoka', 'font-size': 11, 'font-weight': 600 }, g);
+            lt.textContent = label;
+          }
+        };
+
+        if (step.mode === 'grid-reflect') {
+          addGridPoint(step.sourcePos, '#FFB830', step.sourceIcon || '⭐', `(${step.sourcePos[0]}, ${step.sourcePos[1]})`);
+        } else if (step.mode === 'grid-distance') {
+          const a = gridToSvg(step.pointA[0], step.pointA[1]);
+          const b = gridToSvg(step.pointB[0], step.pointB[1]);
+          el('line', {
+            x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+            stroke: '#FFE27A', 'stroke-width': 4.5, 'stroke-dasharray': '8 6', 'stroke-linecap': 'round'
+          }, layer);
+          addGridPoint(step.pointA, '#FF6B57', '🔴', `(${step.pointA[0]}, ${step.pointA[1]})`);
+          addGridPoint(step.pointB, '#24C38B', '🟢', `(${step.pointB[0]}, ${step.pointB[1]})`);
+        } else if (step.mode === 'grid-polygon') {
+          const pts = [...step.vertices];
+          if (state.polyPhase === 1 || state.stageSolved) {
+            pts.push(step.missingVertex);
+          }
+          if (pts.length >= 2) {
+            const dStr = pts.map((v, i) => {
+              const p = gridToSvg(v[0], v[1]);
+              return `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`;
+            }).join(' ') + (pts.length === 4 ? ' Z' : '');
+            el('path', {
+              d: dStr,
+              fill: pts.length === 4 ? 'rgba(36, 195, 139, 0.25)' : 'none',
+              stroke: '#FFE27A', 'stroke-width': 3.5, 'stroke-linejoin': 'round'
+            }, layer);
+          }
+          pts.forEach(v => addGridPoint(v, '#2E8BFF', '⚓', `(${v[0]}, ${v[1]})`));
+        }
+      }
+    }
+
+    /** Render Visual Scaffolding Overlays: Sonar Beams, Reflection Mirrors, Hint Arcs */
+    function renderOverlays() {
+      const layer = document.getElementById('overlayLayer');
+      layer.innerHTML = '';
+      const step = getEffectiveStep();
+
+      // Sonar Ping Wave Beam (World 3)
+      if (step.mode === 'sonar-measure' && state.sonarPinged && !step.hideSpanHint) {
+        const y1 = valToSvgY(step.pointA);
+        const y2 = valToSvgY(step.pointB);
+        const midY = (y1 + y2) / 2;
+        el('line', {
+          x1: 315, y1: y1, x2: 315, y2: y2,
+          stroke: '#5EFCE8', 'stroke-width': 5, 'stroke-dasharray': '10 6', filter: 'url(#glowSoft)'
+        }, layer);
+        el('circle', { cx: 315, cy: y1, r: 8, fill: '#5EFCE8' }, layer);
+        el('circle', { cx: 315, cy: y2, r: 8, fill: '#5EFCE8' }, layer);
+
+        // Glowing Distance Pill
+        el('rect', { x: 332, y: midY - 15, width: 108, height: 30, rx: 15, fill: '#0A254E', stroke: '#5EFCE8', 'stroke-width': 2 }, layer);
+        const dt = el('text', { x: 386, y: midY + 5, 'text-anchor': 'middle', fill: '#5EFCE8', 'font-family': 'Fredoka', 'font-size': 14, 'font-weight': 700 }, layer);
+        dt.textContent = `Span: ${Math.abs(step.pointB - step.pointA)}`;
+      }
+
+      // Mirror Axis Glow for Reflection Stages (World 4)
+      if (step.mode === 'grid-reflect') {
+        if (step.axis === 'x' || step.axis === 'both') {
+          el('line', {
+            x1: GRID_CX - 6 * GRID_STEP, y1: GRID_CY,
+            x2: GRID_CX + 6 * GRID_STEP, y2: GRID_CY,
+            stroke: '#5EFCE8', 'stroke-width': 5.5, opacity: 0.85, filter: 'url(#glowSoft)'
+          }, layer);
+        }
+        if (step.axis === 'y' || step.axis === 'both') {
+          el('line', {
+            x1: GRID_CX, y1: GRID_CY - 6 * GRID_STEP,
+            x2: GRID_CX, y2: GRID_CY + 6 * GRID_STEP,
+            stroke: '#FFE27A', 'stroke-width': 5.5, opacity: 0.85, filter: 'url(#glowSoft)'
+          }, layer);
+        }
+      }
+
+      // Hint Tier 2+ Sketch Nudge directly on Canvas!
+      if (state.hintTier >= 2) {
+        if (!isGridMode(step.mode) && typeof step.targetY === 'number') {
+          const yStart = valToSvgY(state.bloopY);
+          const yEnd = valToSvgY(step.targetY);
+          const ctrlX = LINE_X + 74;
+          el('path', {
+            d: `M${LINE_X + 12},${yStart} Q${ctrlX},${(yStart + yEnd) / 2} ${LINE_X + 12},${yEnd}`,
+            fill: 'none', stroke: '#FFE27A', 'stroke-width': 4, 'stroke-dasharray': '7 6', filter: 'url(#glowSoft)'
+          }, layer);
+          el('circle', { cx: LINE_X, cy: yEnd, r: 13, fill: 'none', stroke: '#FFE27A', 'stroke-width': 3.5 }, layer);
+        } else if (isGridMode(step.mode) && (step.targetPos || step.missingVertex)) {
+          const t = step.targetPos || step.missingVertex;
+          const p = gridToSvg(t[0], t[1]);
+          el('circle', { cx: p.x, cy: p.y, r: 19, fill: 'none', stroke: '#FFE27A', 'stroke-width': 3.5, 'stroke-dasharray': '5 4', filter: 'url(#glowSoft)' }, layer);
+        }
+      }
+    }
+
+    /** Render Expressive Toon Mascot: BLOOP + Balloons (+1) + Anchors (-1) */
+    function renderBloop(animateMove = true) {
+      const layer = document.getElementById('bloopLayer');
+      const step = getEffectiveStep();
+      const gridActive = isGridMode(step.mode);
+
+      let targetX = gridActive ? gridToSvg(state.bloopX, state.bloopY).x : 315;
+      let targetY = gridActive ? gridToSvg(state.bloopX, state.bloopY).y : valToSvgY(state.bloopY);
+      const scale = gridActive ? 0.56 : 0.96;
+
+      let bloopGroup = document.getElementById('bloopGroup');
+      if (!bloopGroup) {
+        layer.innerHTML = '';
+        bloopGroup = el('g', { id: 'bloopGroup', transform: `translate(${targetX}, ${targetY})` }, layer);
+
+        // Horizontal Pointer Tether on Vertical Scale
+        el('line', { id: 'bloopTether', x1: -158, y1: 0, x2: -45, y2: 0, stroke: '#FFE27A', 'stroke-width': 2.5, 'stroke-dasharray': '5 5', opacity: 0.85 }, bloopGroup);
+        el('circle', { id: 'bloopTickDot', cx: -167, cy: 0, r: 7, fill: '#FFE27A', stroke: '#D98E00', 'stroke-width': 2.5 }, bloopGroup);
+
+        // Headlamp Spotlight Beam (visible when Hint 1+ active)
+        el('polygon', { id: 'bloopHeadlamp', points: '34,-8 190,-52 190,40 34,8', fill: 'url(#headlampGrad)', opacity: 0 }, bloopGroup);
+
+        // Sub-group for Balloons & Anchors Harness
+        el('g', { id: 'bloopHarness' }, bloopGroup);
+
+        // Main Character Body (Squash & Stretch Target)
+        const body = el('g', { id: 'bloopBody', filter: 'url(#softShadow)' }, bloopGroup);
+
+        // Top Brass Propeller Assembly
+        el('rect', { x: -5, y: -42, width: 10, height: 14, rx: 4, fill: 'url(#brassGrad)' }, body);
+        el('ellipse', { id: 'bloopPropeller', cx: 0, cy: -42, rx: 24, ry: 4.5, fill: '#FFD166', stroke: '#B87600', 'stroke-width': 1.5 }, body);
+
+        // Side Fins
+        el('ellipse', { cx: -40, cy: 4, rx: 12, ry: 7, fill: '#D94835', transform: 'rotate(-16 -40 4)' }, body);
+        el('ellipse', { cx: 40, cy: 4, rx: 12, ry: 7, fill: '#D94835', transform: 'rotate(16 40 4)' }, body);
+
+        // Chubby Enamel Hull
+        el('ellipse', { cx: 0, cy: 0, rx: 42, ry: 33, fill: 'url(#bloopHull)', stroke: '#FFF4E6', 'stroke-width': 2.5 }, body);
+        // Glossy Top Rim Specular Highlight (Toon feel!)
+        el('ellipse', { cx: -10, cy: -18, rx: 22, ry: 7, fill: '#FFFFFF', opacity: '0.35', transform: 'rotate(-8 -10 -18)' }, body);
+        // Warm Cream Belly
+        el('ellipse', { cx: 0, cy: 14, rx: 28, ry: 14, fill: 'url(#bloopBelly)', opacity: '0.92' }, body);
+
+        // Brass Porthole Goggles / Expressive Eyes
+        [-13, 13].forEach((ex, i) => {
+          el('circle', { cx: ex, cy: -5, r: 12, fill: '#FFFFFF', stroke: '#F2AA1F', 'stroke-width': 3 }, body);
+          el('circle', { id: `bloopPupil${i}`, cx: ex, cy: -5, r: 5.5, fill: '#182745' }, body);
+          el('circle', { id: `bloopGlint${i}`, cx: ex - 2, cy: -7.5, r: 2.2, fill: '#FFFFFF' }, body);
+        });
+
+        // Rosy Cheeks
+        el('ellipse', { cx: -25, cy: 6, rx: 5.5, ry: 3.5, fill: '#FF9E9E', opacity: '0.7' }, body);
+        el('ellipse', { cx: 25, cy: 6, rx: 5.5, ry: 3.5, fill: '#FF9E9E', opacity: '0.7' }, body);
+
+        // Expressive Mouth (changes with state)
+        el('path', { id: 'bloopMouth', d: 'M-9,10 Q0,18 9,10', fill: 'none', stroke: '#4A2018', 'stroke-width': 3, 'stroke-linecap': 'round' }, body);
+      }
+
+      // Show/Hide Vertical Tether depending on Grid vs. Vertical Mode
+      const tether = document.getElementById('bloopTether');
+      const tickDot = document.getElementById('bloopTickDot');
+      if (tether) tether.setAttribute('opacity', gridActive ? '0' : '0.85');
+      if (tickDot) tickDot.setAttribute('opacity', gridActive ? '0' : '1');
+
+      // Show Headlamp if Hint 1+ active
+      const lamp = document.getElementById('bloopHeadlamp');
+      if (lamp) lamp.setAttribute('opacity', state.hintTier >= 1 ? '0.9' : '0');
+
+      // Expressive Mood (Chilly below -6, Celebratory when solved)
+      const bodyNode = document.getElementById('bloopBody');
+      const mouth = document.getElementById('bloopMouth');
+      if (bodyNode) {
+        if (!gridActive && state.bloopY <= -6 && !state.stageSolved) {
+          bodyNode.classList.add('bloop-shiver');
+          if (mouth) mouth.setAttribute('d', 'M-7,12 Q-3.5,9 0,12 T7,12'); // chilly wavy mouth
+        } else if (state.stageSolved) {
+          bodyNode.classList.remove('bloop-shiver');
+          if (mouth) mouth.setAttribute('d', 'M-11,9 Q0,22 11,9'); // huge joyful grin
+        } else {
+          bodyNode.classList.remove('bloop-shiver');
+          if (mouth) mouth.setAttribute('d', 'M-9,10 Q0,18 9,10');
+        }
+      }
+
+      // Render Attached Balloons (+1) and Anchors (-1) for World 2 Harness Stages
+      const harness = document.getElementById('bloopHarness');
+      if (harness) {
+        harness.innerHTML = '';
+        if (step.mode === 'harness-build') {
+          // Balloons floating above Bloop
+          for (let i = 0; i < state.balloons; i++) {
+            const spread = (i - (state.balloons - 1) / 2) * 24;
+            const bx = spread;
+            const by = -78 - (i % 2) * 14;
+            el('path', { d: `M0,-32 Q${bx * 0.5},${by + 24} ${bx},${by + 16}`, fill: 'none', stroke: '#FFF4D6', 'stroke-width': 2 }, harness);
+            el('ellipse', { cx: bx, cy: by, rx: 14, ry: 17, fill: 'url(#balloonGrad)', stroke: '#FFF3E0', 'stroke-width': 1.5 }, harness);
+            el('ellipse', { cx: bx - 4, cy: by - 6, rx: 4, ry: 6, fill: '#fff', opacity: '0.45' }, harness);
+            const bt = el('text', { x: bx, y: by + 4.5, 'text-anchor': 'middle', fill: '#fff', 'font-family': 'Fredoka', 'font-size': 11, 'font-weight': 700 }, harness);
+            bt.textContent = '+1';
+          }
+          // Anchors hanging below Bloop
+          for (let i = 0; i < state.anchors; i++) {
+            const spread = (i - (state.anchors - 1) / 2) * 24;
+            const ax = spread;
+            const ay = 68 + (i % 2) * 14;
+            el('line', { x1: 0, y1: 30, x2: ax, y2: ay - 11, stroke: '#CBD9EC', 'stroke-width': 2.2, 'stroke-dasharray': '3 2' }, harness);
+            el('rect', { x: ax - 12, y: ay - 12, width: 24, height: 22, rx: 7, fill: 'url(#anchorGrad)', stroke: '#B8C9E0', 'stroke-width': 1.5 }, harness);
+            const at = el('text', { x: ax, y: ay + 3.5, 'text-anchor': 'middle', fill: '#fff', 'font-family': 'Fredoka', 'font-size': 11, 'font-weight': 700 }, harness);
+            at.textContent = '-1';
+          }
+        }
+      }
+
+      // Smooth GSAP squash-and-stretch glide to target position
+      if (animateMove && typeof gsap !== 'undefined') {
+        gsap.to(bloopGroup, {
+          duration: 0.42,
+          ease: 'back.out(1.45)',
+          attr: { transform: `translate(${targetX}, ${targetY}) scale(${scale})` }
+        });
+        gsap.fromTo(bodyNode, { scaleX: 1.08, scaleY: 0.92, transformOrigin: 'center center' }, {
+          scaleX: 1, scaleY: 1, duration: 0.38, ease: 'elastic.out(1, 0.5)'
+        });
+      } else {
+        bloopGroup.setAttribute('transform', `translate(${targetX}, ${targetY}) scale(${scale})`);
+      }
+
+      updateTelemetryAndEquation();
+    }
+
+    /** Eye-tracking: Bloop's glossy pupils follow cursor/touch gently */
+    function updateEyeTracking(svgX, svgY) {
+      const step = getEffectiveStep();
+      const bx = isGridMode(step.mode) ? gridToSvg(state.bloopX, state.bloopY).x : 315;
+      const by = isGridMode(step.mode) ? gridToSvg(state.bloopX, state.bloopY).y : valToSvgY(state.bloopY);
+      const angle = Math.atan2(svgY - by, svgX - bx);
+      const dx = Math.cos(angle) * 3.2;
+      const dy = Math.sin(angle) * 3.2;
+
+      [-13, 13].forEach((baseX, i) => {
+        const pupil = document.getElementById(`bloopPupil${i}`);
+        const glint = document.getElementById(`bloopGlint${i}`);
+        if (pupil) {
+          pupil.setAttribute('cx', baseX + dx);
+          pupil.setAttribute('cy', -5 + dy);
+        }
+        if (glint) {
+          glint.setAttribute('cx', baseX + dx - 1.8);
+          glint.setAttribute('cy', -7.2 + dy);
+        }
+      });
+    }
+
+    /** Sparkle particle burst on SVG (Zero Pairs & Celebrations) */
+    function spawnSvgSparkles(cx, cy, color = '#FFE27A', count = 10) {
+      const fx = document.getElementById('fxLayer');
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const dist = 28 + Math.random() * 34;
+        const dot = el('circle', { cx, cy, r: 4 + Math.random() * 4, fill: color }, fx);
+        if (typeof gsap !== 'undefined') {
+          gsap.to(dot, {
+            duration: 0.55,
+            ease: 'power2.out',
+            attr: { cx: cx + Math.cos(angle) * dist, cy: cy + Math.sin(angle) * dist, r: 0.5 },
+            opacity: 0,
+            onComplete: () => dot.remove()
+          });
+        } else {
+          setTimeout(() => dot.remove(), 450);
+        }
+      }
+    }
+
+    /** Celebratory DOM Confetti for Boss / Stage Wins */
+    function triggerConfetti(count = 28) {
+      const layer = document.getElementById('confettiLayer');
+      const colors = ['#FF6B57', '#FFB830', '#24C38B', '#2E8BFF', '#7B61FF', '#FFE27A'];
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement('div');
+        piece.style.cssText = `
+          position:absolute;
+          left:${15 + Math.random() * 70}%;
+          top:-16px;
+          width:${8 + Math.random() * 6}px;
+          height:${8 + Math.random() * 6}px;
+          border-radius:${Math.random() > 0.5 ? '50%' : '3px'};
+          background:${colors[i % colors.length]};
+          opacity:0.95;
+        `;
+        layer.appendChild(piece);
+        if (typeof gsap !== 'undefined') {
+          gsap.to(piece, {
+            y: window.innerHeight + 40,
+            x: (Math.random() - 0.5) * 180,
+            rotation: Math.random() * 540,
+            duration: 1.1 + Math.random() * 0.8,
+            ease: 'power1.in',
+            onComplete: () => piece.remove()
+          });
+        } else {
+          setTimeout(() => piece.remove(), 1200);
+        }
+      }
+    }
+
+    /* =========================================================================
+       6. TELEMETRY, EQUATION RIBBON & CONTROL DECK RENDERING
+       ========================================================================= */
+    function updateTelemetryAndEquation() {
+      const step = getEffectiveStep();
+      const tVal = document.getElementById('telemetryVal');
+      const secBadge = document.getElementById('secondaryTelemetry');
+      const secText = document.getElementById('secondaryTelemetryText');
+      const eqRibbon = document.getElementById('equationRibbon');
+
+      if (isGridMode(step.mode)) {
+        tVal.textContent = `(${state.bloopX}, ${state.bloopY})`;
+        tVal.className = 'telemetry-num';
+        secBadge.style.display = 'inline-flex';
+        const q = state.bloopX === 0 || state.bloopY === 0 ? 'On Axis'
+                : state.bloopX > 0 && state.bloopY > 0 ? 'Quadrant I'
+                : state.bloopX < 0 && state.bloopY > 0 ? 'Quadrant II'
+                : state.bloopX < 0 && state.bloopY < 0 ? 'Quadrant III'
+                : 'Quadrant IV';
+        secText.textContent = q;
+      } else {
+        tVal.textContent = `${fmtSigned(state.bloopY)} m`;
+        tVal.className = `telemetry-num ${state.bloopY > 0 ? 'pos' : state.bloopY < 0 ? 'neg' : ''}`;
+        if (step.mode === 'harness-build') {
+          secBadge.style.display = 'inline-flex';
+          secText.textContent = `🎈 ${state.balloons}   ⚓ ${state.anchors}`;
+        } else {
+          secBadge.style.display = 'none';
+        }
+      }
+
+      // Live Math Equation Ribbon
+      if (step.mode === 'harness-build') {
+        const net = state.balloons - state.anchors;
+        eqRibbon.textContent = `🎈(+${state.balloons})  +  ⚓(-${state.anchors})  =  ${fmtSigned(net)}`;
+        eqRibbon.classList.remove('hidden');
+      } else if (step.mode === 'harness-predict' && step.exprText) {
+        eqRibbon.textContent = `${step.exprText} = ${state.keypadVal || '?'}`;
+        eqRibbon.classList.remove('hidden');
+      } else if (step.mode === 'sonar-measure' && !step.hideSpanHint) {
+        eqRibbon.textContent = state.sonarPinged
+          ? `Distance from ${fmtSigned(step.pointA)} to ${fmtSigned(step.pointB)} = ${Math.abs(step.pointB - step.pointA)}`
+          : `Tap "Ping Sonar" to measure distance!`;
+        eqRibbon.classList.remove('hidden');
+      } else if (step.mode === 'grid-reflect') {
+        eqRibbon.textContent = `Mirror: (${step.sourcePos[0]}, ${step.sourcePos[1]}) → (${state.bloopX}, ${state.bloopY})`;
+        eqRibbon.classList.remove('hidden');
+      } else {
+        eqRibbon.classList.add('hidden');
+      }
+    }
+
+    /** Build the dynamic interactive control deck for the current stage/substep */
+    function renderControlDeck() {
+      const deck = document.getElementById('interactionDeck');
+      deck.innerHTML = '';
+      const step = getEffectiveStep();
+
+      if (step.mode === 'vertical-park') {
+        const row = document.createElement('div');
+        row.className = 'tool-grid';
+        row.innerHTML = `
+          <button class="toon-btn btn-azure" id="nudgeUpBtn">⬆️ Float Up (+1)</button>
+          <button class="toon-btn btn-slate" id="nudgeDownBtn">⬇️ Dive Down (-1)</button>
+        `;
+        deck.appendChild(row);
+        const tip = document.createElement('div');
+        tip.style.cssText = 'font-size:0.98rem;color:var(--ink-muted);text-align:center;font-weight:700;line-height:1.4;';
+        tip.textContent = 'Tip: You can also drag Bloop or tap directly on the sea-to-sky scale!';
+        deck.appendChild(tip);
+
+        document.getElementById('nudgeUpBtn').onclick = () => moveVerticalTo(state.bloopY + 1);
+        document.getElementById('nudgeDownBtn').onclick = () => moveVerticalTo(state.bloopY - 1);
+
+      } else if (step.mode === 'vertical-choice') {
+        const grid = document.createElement('div');
+        grid.className = 'tool-grid';
+        step.choices.forEach(c => {
+          const btn = document.createElement('button');
+          btn.className = `toon-btn btn-ceramic ${state.selectedChoice === c.val ? 'selected' : ''}`;
+          btn.textContent = c.label;
+          btn.onclick = () => {
+            sound.playElevation(c.val);
+            state.selectedChoice = c.val;
+            state.bloopY = c.val;
+            renderBloop(true);
+            renderControlDeck();
+          };
+          grid.appendChild(btn);
+        });
+        deck.appendChild(grid);
+
+      } else if (step.mode === 'vertical-order') {
+        // 3 target slots
+        const slots = document.createElement('div');
+        slots.className = 'order-slots';
+        step.slotLabels.forEach((lbl, idx) => {
+          const val = state.orderSelection[idx];
+          const slot = document.createElement('div');
+          slot.className = `order-slot ${val !== undefined ? 'filled' : ''}`;
+          slot.innerHTML = `<small>${lbl}</small><span>${val !== undefined ? fmtSigned(val) + '°C' : 'Tap tile'}</span>`;
+          slot.onclick = () => {
+            if (val !== undefined) {
+              state.orderSelection.splice(idx, 1);
+              renderControlDeck();
+            }
+          };
+          slots.appendChild(slot);
+        });
+        deck.appendChild(slots);
+
+        // Available tiles
+        const tileRow = document.createElement('div');
+        tileRow.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;';
+        step.items.forEach(val => {
+          const used = state.orderSelection.includes(val);
+          const btn = document.createElement('button');
+          btn.className = 'toon-btn btn-ceramic';
+          btn.disabled = used;
+          btn.textContent = `${fmtSigned(val)}°C`;
+          btn.onclick = () => {
+            sound.playElevation(val);
+            state.orderSelection.push(val);
+            state.bloopY = val;
+            renderBloop(true);
+            renderControlDeck();
+          };
+          tileRow.appendChild(btn);
+        });
+        deck.appendChild(tileRow);
+
+      } else if (step.mode === 'harness-build') {
+        const grid = document.createElement('div');
+        grid.className = 'tool-grid';
+        const tools = step.tools || [];
+
+        if (tools.includes('addBalloon')) {
+          const b = document.createElement('button');
+          b.className = 'toon-btn btn-coral';
+          b.innerHTML = '🎈 Add Balloon (+1)';
+          b.onclick = () => {
+            if (state.balloons >= 9) return;
+            state.balloons++;
+            syncHarnessElevation();
+          };
+          grid.appendChild(b);
+        }
+        if (tools.includes('addAnchor')) {
+          const b = document.createElement('button');
+          b.className = 'toon-btn btn-slate';
+          b.innerHTML = '⚓ Add Anchor (-1)';
+          b.onclick = () => {
+            if (state.anchors >= 9) return;
+            state.anchors++;
+            syncHarnessElevation();
+          };
+          grid.appendChild(b);
+        }
+        if (tools.includes('snipAnchor')) {
+          const b = document.createElement('button');
+          b.className = 'toon-btn btn-azure';
+          b.disabled = state.anchors <= 0;
+          b.innerHTML = '✂️ Snip Anchor (-(-1))';
+          b.onclick = () => {
+            if (state.anchors <= 0) return;
+            state.anchors--;
+            sound.playSnip();
+            syncHarnessElevation();
+          };
+          grid.appendChild(b);
+        }
+        if (tools.includes('snipBalloon')) {
+          const b = document.createElement('button');
+          b.className = 'toon-btn btn-violet';
+          b.disabled = state.balloons <= 0;
+          b.innerHTML = '✂️ Snip Balloon (-(+1))';
+          b.onclick = () => {
+            if (state.balloons <= 0) return;
+            state.balloons--;
+            sound.playSnip();
+            syncHarnessElevation();
+          };
+          grid.appendChild(b);
+        }
+        if (tools.includes('forgeZero')) {
+          const b = document.createElement('button');
+          b.className = 'toon-btn btn-gold';
+          b.innerHTML = '✨ Forge Zero Pair (+1/-1)';
+          b.onclick = () => {
+            if (state.balloons >= 8 || state.anchors >= 8) return;
+            state.balloons++;
+            state.anchors++;
+            sound.playZeroPair();
+            spawnSvgSparkles(315, valToSvgY(state.bloopY), '#FFE27A', 12);
+            syncHarnessElevation(false);
+          };
+          grid.appendChild(b);
+        }
+        if (tools.includes('cancelZero')) {
+          const b = document.createElement('button');
+          b.className = 'toon-btn btn-ceramic';
+          b.disabled = Math.min(state.balloons, state.anchors) === 0;
+          b.innerHTML = '⚡ Pop Zero Pairs';
+          b.onclick = () => {
+            const pairs = Math.min(state.balloons, state.anchors);
+            if (pairs <= 0) return;
+            state.balloons -= pairs;
+            state.anchors -= pairs;
+            sound.playZeroPair();
+            spawnSvgSparkles(315, valToSvgY(state.bloopY), '#5EFCE8', 16);
+            syncHarnessElevation(false);
+          };
+          grid.appendChild(b);
+        }
+
+        deck.appendChild(grid);
+
+      } else if (step.mode === 'harness-predict' || step.mode === 'sonar-measure' || step.mode === 'grid-distance' || (step.mode === 'grid-polygon' && state.polyPhase === 1)) {
+        // Optional Sonar Ping Action Button for World 3
+        if (step.mode === 'sonar-measure' && !step.hideSpanHint) {
+          const pingBtn = document.createElement('button');
+          pingBtn.className = 'toon-btn btn-azure';
+          pingBtn.innerHTML = '📡 Ping Sonar Wave';
+          pingBtn.onclick = () => {
+            state.sonarPinged = true;
+            sound.playSonar(Math.abs(step.pointB - step.pointA));
+            renderOverlays();
+            updateTelemetryAndEquation();
+          };
+          deck.appendChild(pingBtn);
+        }
+
+        if (step.mode === 'grid-polygon' && state.polyPhase === 1) {
+          const note = document.createElement('div');
+          note.style.cssText = 'font-size:1.06rem;font-weight:800;color:var(--mint-dark);line-height:1.4;';
+          note.textContent = 'Awesome corner (-3, -2)! Now enter the rectangle’s PERIMETER (total distance around all 4 sides):';
+          deck.appendChild(note);
+        }
+
+        // Clean Custom Numeric Keypad
+        const disp = document.createElement('div');
+        disp.className = 'keypad-display';
+        disp.innerHTML = `
+          <span style="font-size:1.02rem;color:var(--ink-muted);font-weight:700;">Your Prediction</span>
+          <span id="keypadReadout">${state.keypadVal === '' ? '—' : state.keypadVal}</span>
+        `;
+        deck.appendChild(disp);
+
+        const keys = ['7', '8', '9', 'DEL', '4', '5', '6', '-', '1', '2', '3', '0'];
+        const kgrid = document.createElement('div');
+        kgrid.className = 'keypad-grid';
+        keys.forEach(k => {
+          const kb = document.createElement('button');
+          kb.className = `key-btn ${k === '-' ? 'sign' : k === 'DEL' ? 'del' : ''}`;
+          kb.textContent = k === 'DEL' ? '⌫' : k;
+          kb.onclick = () => {
+            sound.unlock();
+            if (k === 'DEL') {
+              state.keypadVal = state.keypadVal.slice(0, -1);
+            } else if (k === '-') {
+              if (state.keypadVal.startsWith('-')) state.keypadVal = state.keypadVal.slice(1);
+              else state.keypadVal = '-' + state.keypadVal;
+            } else if (state.keypadVal.replace('-', '').length < 3) {
+              state.keypadVal += k;
+            }
+            const ro = document.getElementById('keypadReadout');
+            if (ro) ro.textContent = state.keypadVal === '' ? '—' : state.keypadVal;
+            updateTelemetryAndEquation();
+          };
+          kgrid.appendChild(kb);
+        });
+        deck.appendChild(kgrid);
+
+      } else if (step.mode === 'vertical-dual-pick') {
+        const info = document.createElement('div');
+        info.style.cssText = 'font-size:1.06rem;font-weight:700;color:var(--ink-secondary);text-align:center;line-height:1.45;';
+        info.innerHTML = `Tap <strong>2 positions</strong> on the vertical scale.<br/>Picked: <span style="color:var(--azure-dark);font-family:Fredoka;font-size:1.18rem;">${state.dualPicks.length ? state.dualPicks.map(fmtSigned).join(' and ') : 'None yet'}</span>`;
+        deck.appendChild(info);
+
+        if (state.dualPicks.length > 0) {
+          const clr = document.createElement('button');
+          clr.className = 'toon-btn btn-ceramic';
+          clr.textContent = 'Clear Picks';
+          clr.onclick = () => {
+            state.dualPicks = [];
+            renderProps();
+            renderControlDeck();
+          };
+          deck.appendChild(clr);
+        }
+
+      } else if (step.mode === 'grid-plot' || step.mode === 'grid-reflect' || (step.mode === 'grid-polygon' && state.polyPhase === 0)) {
+        const dpad = document.createElement('div');
+        dpad.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:6px;';
+        dpad.innerHTML = `
+          <button class="toon-btn btn-ceramic" id="gLeft">⬅️ X-1</button>
+          <button class="toon-btn btn-ceramic" id="gRight">➡️ X+1</button>
+          <button class="toon-btn btn-ceramic" id="gUp">⬆️ Y+1</button>
+          <button class="toon-btn btn-ceramic" id="gDown">⬇️ Y-1</button>
+        `;
+        deck.appendChild(dpad);
+        const hintLine = document.createElement('div');
+        hintLine.style.cssText = 'font-size:0.98rem;color:var(--ink-muted);text-align:center;font-weight:700;line-height:1.4;';
+        hintLine.textContent = 'Tap any intersection directly on the 2D radar grid or nudge Bloop with buttons!';
+        deck.appendChild(hintLine);
+
+        document.getElementById('gLeft').onclick = () => moveGridTo(state.bloopX - 1, state.bloopY);
+        document.getElementById('gRight').onclick = () => moveGridTo(state.bloopX + 1, state.bloopY);
+        document.getElementById('gUp').onclick = () => moveGridTo(state.bloopX, state.bloopY + 1);
+        document.getElementById('gDown').onclick = () => moveGridTo(state.bloopX, state.bloopY - 1);
+      }
+    }
+
+    function syncHarnessElevation(playTone = true) {
+      state.bloopY = Math.max(-10, Math.min(10, state.balloons - state.anchors));
+      if (playTone) sound.playElevation(state.bloopY);
+      renderBloop(true);
+      renderControlDeck();
+    }
+
+    function moveVerticalTo(newY) {
+      const clamped = Math.max(-10, Math.min(10, newY));
+      if (clamped !== state.bloopY) {
+        state.bloopY = clamped;
+        sound.playElevation(clamped);
+        renderBloop(true);
+      }
+    }
+
+    function moveGridTo(nx, ny) {
+      const cx = Math.max(-6, Math.min(6, nx));
+      const cy = Math.max(-6, Math.min(6, ny));
+      state.bloopX = cx;
+      state.bloopY = cy;
+      state.gridPicked = [cx, cy];
+      sound.playElevation(cy);
+      renderBloop(true);
+    }
+
+    /* =========================================================================
+       7. STAGE LOADING, EVALUATION & 3-TIER SCAFFOLDING ENGINE
+       ========================================================================= */
+    function loadStage(idx, resetSubStep = true) {
+      if (idx < 0 || idx >= STAGES.length) idx = 0;
+      state.stageIdx = idx;
+      state.inSandboxMode = false;
+      if (resetSubStep) state.subStepIdx = 0;
+      initCurrentStepState();
+      saveProgress();
+    }
+
+    function initCurrentStepState() {
+      const stage = getActiveStage();
+      const step = getEffectiveStep();
+
+      state.stageSolved = false;
+      state.attempts = 0;
+      state.hintTier = 0;
+      state.selectedChoice = null;
+      state.orderSelection = [];
+      state.keypadVal = '';
+      state.dualPicks = [];
+      state.sonarPinged = false;
+      state.gridPicked = null;
+      state.polyPhase = 0;
+
+      if (step.mode === 'harness-build') {
+        state.balloons = step.initBalloons || 0;
+        state.anchors = step.initAnchors || 0;
+        state.bloopY = state.balloons - state.anchors;
+      } else if (step.mode === 'sonar-measure') {
+        state.bloopY = step.pointA;
+      } else if (isGridMode(step.mode)) {
+        const sp = step.startPos || [0, 0];
+        state.bloopX = sp[0];
+        state.bloopY = sp[1];
+      } else {
+        state.bloopY = typeof step.startY === 'number' ? step.startY : 0;
+      }
+
+      // Header & Metadata
+      const wInfo = WORLDS.find(w => w.id === stage.world) || WORLDS[0];
+      const tierBadge = document.getElementById('tierBadge');
+      tierBadge.className = `tier-badge tier-${stage.tier}`;
+      const tierLabel = stage.tier === 'boss' ? 'Unit Check' : stage.tier.toUpperCase();
+      tierBadge.textContent = state.inSandboxMode
+        ? '🧪 Endless Sandbox'
+        : `${wInfo.icon} World ${stage.world} · ${tierLabel}`;
+
+      document.getElementById('stagePill').textContent = state.inSandboxMode
+        ? 'Endless Sandbox Mode'
+        : `World ${stage.world} · Stage ${stage.num}/9`;
+
+      document.getElementById('stageTitle').textContent = stage.title;
+      document.getElementById('stagePrompt').innerHTML = step.prompt;
+
+      // Substep dots for Unit Checks
+      const dotsEl = document.getElementById('substepDots');
+      dotsEl.innerHTML = '';
+      if (stage.mode === 'unit-check') {
+        stage.steps.forEach((_, i) => {
+          const d = document.createElement('div');
+          d.className = `substep-dot ${i < state.subStepIdx ? 'done' : i === state.subStepIdx ? 'active' : ''}`;
+          dotsEl.appendChild(d);
+        });
+      }
+
+      // Reset Feedback & Action Buttons
+      const fb = document.getElementById('feedbackBox');
+      fb.className = 'feedback-box';
+      fb.innerHTML = '';
+      document.getElementById('checkBtn').style.display = 'inline-flex';
+      document.getElementById('checkBtn').textContent =
+        step.mode === 'harness-predict' ? '🚀 Launch & Test'
+        : step.mode === 'grid-polygon' && state.polyPhase === 0 ? 'Place Corner'
+        : 'Check Answer';
+      document.getElementById('nextBtn').style.display = 'none';
+
+      // Render Canvas Layers
+      renderBackdrop();
+      renderMathGrid();
+      renderProps();
+      renderOverlays();
+      renderBloop(false);
+      renderControlDeck();
+      updateGlobalHud();
+    }
+
+    function showFeedback(type, htmlContent) {
+      const fb = document.getElementById('feedbackBox');
+      fb.className = `feedback-box show ${type}`;
+      fb.innerHTML = htmlContent;
+    }
+
+    /** Evaluate learner attempt with zero punishment and rich visual feedback */
+    function checkAnswer() {
+      sound.unlock();
+      const stage = getActiveStage();
+      const step = getEffectiveStep();
+      let isCorrect = false;
+      let gentleMsg = '';
+
+      if (step.mode === 'vertical-park') {
+        isCorrect = state.bloopY === step.targetY;
+        if (!isCorrect) {
+          const diff = step.targetY - state.bloopY;
+          gentleMsg = `Bloop is at <strong>${fmtSigned(state.bloopY)}</strong>, which is <strong>${Math.abs(diff)} m ${diff > 0 ? 'below' : 'above'}</strong> the goal. Try nudging Bloop ${diff > 0 ? 'upward' : 'downward'}!`;
+        }
+      } else if (step.mode === 'vertical-choice') {
+        if (state.selectedChoice === null) {
+          showFeedback('gentle', 'Tap one of the choice buttons first so Bloop can test it!');
+          return;
+        }
+        isCorrect = state.selectedChoice === step.answer;
+        if (!isCorrect) {
+          gentleMsg = `Look closely at the sea-to-sky line! Bloop tested <strong>${fmtSigned(state.selectedChoice)}</strong>—compare their heights and distances from 0.`;
+        }
+      } else if (step.mode === 'vertical-order') {
+        if (state.orderSelection.length < step.items.length) {
+          showFeedback('gentle', 'Place all 3 temperature tiles into the slots from coldest to warmest!');
+          return;
+        }
+        isCorrect = step.answerOrder.every((v, i) => state.orderSelection[i] === v);
+        if (!isCorrect) {
+          gentleMsg = 'Almost! Remember: deeper below 0 means colder, and above 0 is warmer. Tap any slot to swap tiles.';
+        }
+      } else if (step.mode === 'harness-build') {
+        isCorrect = state.bloopY === step.targetY;
+        if (!isCorrect) {
+          gentleMsg = `Right now Bloop is at <strong>${fmtSigned(state.bloopY)}</strong> (🎈${state.balloons}, ⚓${state.anchors}). We want Bloop to reach <strong>${fmtSigned(step.targetY)}</strong>!`;
+        }
+      } else if (step.mode === 'harness-predict' || step.mode === 'sonar-measure' || step.mode === 'grid-distance') {
+        if (state.keypadVal === '' || state.keypadVal === '-') {
+          showFeedback('gentle', 'Use the number pad to enter your prediction first!');
+          return;
+        }
+        const num = parseInt(state.keypadVal, 10);
+        isCorrect = num === step.answer;
+
+        // Animate Bloop physically testing the prediction!
+        if (step.mode === 'harness-predict') {
+          state.bloopY = Math.max(-10, Math.min(10, num));
+          renderBloop(true);
+        }
+        if (!isCorrect) {
+          gentleMsg = step.mode === 'sonar-measure' || step.mode === 'grid-distance'
+            ? `You entered <strong>${num}</strong>. Remember distance is always non-negative—try tapping <strong>Ping Sonar</strong> or counting steps across 0!`
+            : `Bloop tested <strong>${fmtSigned(num)}</strong>, which missed the landing pad! Try picturing balloons (+1) and anchors (-1), or tap 💡 Hint.`;
+        }
+      } else if (step.mode === 'vertical-dual-pick') {
+        if (state.dualPicks.length < 2) {
+          showFeedback('gentle', 'Tap 2 different spots on the vertical number line—one above and one below the beacon!');
+          return;
+        }
+        const sortedUser = [...state.dualPicks].sort((a, b) => a - b);
+        const sortedAns = [...step.targets].sort((a, b) => a - b);
+        isCorrect = sortedUser[0] === sortedAns[0] && sortedUser[1] === sortedAns[1];
+        if (!isCorrect) {
+          gentleMsg = `You picked <strong>${sortedUser.map(fmtSigned).join(' and ')}</strong>. Check that BOTH points are exactly ${step.dist} meters from ${fmtSigned(step.centerY)}!`;
+        }
+      } else if (step.mode === 'grid-plot' || step.mode === 'grid-reflect') {
+        isCorrect = state.bloopX === step.targetPos[0] && state.bloopY === step.targetPos[1];
+        if (!isCorrect) {
+          gentleMsg = `Bloop landed at <strong>(${state.bloopX}, ${state.bloopY})</strong>. Check your horizontal X-step and vertical Y-step—remember X comes first!`;
+        }
+      } else if (step.mode === 'grid-polygon') {
+        if (state.polyPhase === 0) {
+          if (state.bloopX === step.missingVertex[0] && state.bloopY === step.missingVertex[1]) {
+            sound.playZeroPair();
+            state.polyPhase = 1;
+            state.keypadVal = '';
+            renderProps();
+            renderControlDeck();
+            document.getElementById('checkBtn').textContent = 'Check Perimeter';
+            showFeedback('success', 'Corner locked at <strong>(-3, -2)</strong>! Now calculate the total perimeter around all 4 sides.');
+            return;
+          } else {
+            state.attempts++;
+            sound.playGentleBump();
+            showFeedback('gentle', `Bloop is at <strong>(${state.bloopX}, ${state.bloopY})</strong>. Line up directly under (-3, 2) and directly left of (2, -2)!`);
+            return;
+          }
+        } else {
+          const num = parseInt(state.keypadVal, 10);
+          isCorrect = num === step.perimeterAnswer;
+          if (!isCorrect) {
+            gentleMsg = `Check all 4 sides of the rectangle: Top = 5, Right = 4, Bottom = 5, Left = 4. Add all four side lengths!`;
+          }
+        }
+      }
+
+      if (isCorrect) {
+        handleStepSuccess();
+      } else {
+        state.attempts++;
+        sound.playGentleBump();
+        showFeedback('gentle', `🧭 <strong>Not quite yet!</strong> ${gentleMsg}`);
+      }
+    }
+
+    function handleStepSuccess() {
+      const stage = getActiveStage();
+      sound.playSuccess();
+      const bx = isGridMode(getEffectiveStep().mode) ? gridToSvg(state.bloopX, state.bloopY).x : 315;
+      const by = isGridMode(getEffectiveStep().mode) ? gridToSvg(state.bloopX, state.bloopY).y : valToSvgY(state.bloopY);
+      spawnSvgSparkles(bx, by, '#24C38B', 18);
+
+      // Multi-step Unit Check progression
+      if (stage.mode === 'unit-check' && state.subStepIdx < stage.steps.length - 1) {
+        state.subStepIdx++;
+        showFeedback('success', `✨ <strong>Lock ${state.subStepIdx}/${stage.steps.length} opened!</strong> Loading next calibration...`);
+        setTimeout(() => initCurrentStepState(), 850);
+        return;
+      }
+
+      // Full Stage Completed!
+      state.stageSolved = true;
+      renderBloop(false);
+      if (stage.tier === 'boss') triggerConfetti(42);
+      else triggerConfetti(18);
+
+      // Queue for Mistake Repair Dock if learner needed >= 2 wrong tries or >= 2 hints
+      if (!state.inSandboxMode && !state.inRepairMode && (state.attempts >= 2 || state.hintTier >= 2)) {
+        if (!state.repairQueue.includes(stage.id)) {
+          state.repairQueue.push(stage.id);
+        }
+      } else if (state.inRepairMode) {
+        state.repairQueue = state.repairQueue.filter(id => id !== stage.id);
+        state.shields++;
+        state.inRepairMode = false;
+      }
+
+      // Award XP & Mark Completed
+      if (!state.inSandboxMode && !state.completed[stage.id]) {
+        state.completed[stage.id] = true;
+        state.xp += stage.tier === 'boss' ? 120 : stage.tier === 'hard' ? 75 : 50;
+        if (stage.tier === 'boss') state.shields++;
+      } else if (state.inSandboxMode) {
+        state.xp += 35;
+      }
+
+      saveProgress();
+      updateGlobalHud();
+
+      // Show Brilliant-Style "Aha! Blueprint" Formalization Card AFTER concrete mastery
+      showFeedback('success', `
+        <div>🎉 <strong>Brilliant!</strong> Bloop nailed it!</div>
+        <div class="aha-card"><strong>💡 Aha! Blueprint:</strong> ${stage.aha}</div>
+      `);
+
+      document.getElementById('checkBtn').style.display = 'none';
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.style.display = 'inline-flex';
+      if (state.inSandboxMode) {
+        nextBtn.textContent = 'Next Sandbox Puzzle →';
+      } else if (state.stageIdx === STAGES.length - 1) {
+        nextBtn.textContent = '🧪 Enter Endless Sandbox →';
+      } else if (STAGES[state.stageIdx + 1].world !== stage.world) {
+        nextBtn.textContent = `Next World (World ${STAGES[state.stageIdx + 1].world}) →`;
+      } else {
+        nextBtn.textContent = 'Next Challenge →';
+      }
+    }
+
+    /** 3-Tier Progressive Hint Engine (Spotlight -> Sketch Nudge -> Worked Demo) */
+    function triggerHint() {
+      sound.unlock();
+      const stage = getActiveStage();
+      if (state.hintTier < 3) state.hintTier++;
+      const hints = stage.hints || ['Look carefully at the number line or grid!'];
+      const msg = hints[Math.min(state.hintTier - 1, hints.length - 1)];
+
+      sound.playSonar(state.hintTier * 3);
+      renderOverlays();
+      renderBloop(false);
+
+      const tierNames = ['Tier 1 · Headlamp Spotlight', 'Tier 2 · Canvas Sketch Nudge', 'Tier 3 · Worked Step-by-Step'];
+      showFeedback('hint', `<strong>💡 ${tierNames[state.hintTier - 1]}:</strong> ${msg}`);
+    }
+
+    function updateGlobalHud() {
+      const doneCount = Object.keys(state.completed).length;
+      const pct = Math.round((doneCount / STAGES.length) * 100);
+      document.getElementById('globalProgressFill').style.width = `${pct}%`;
+      document.getElementById('globalProgressText').textContent = `${doneCount}/${STAGES.length}`;
+      document.getElementById('xpVal').textContent = state.xp;
+      document.getElementById('shieldVal').textContent = state.shields;
+
+      const rBtn = document.getElementById('repairBtn');
+      if (state.repairQueue.length > 0) {
+        rBtn.style.display = 'inline-flex';
+        rBtn.classList.add('repair-pulse');
+        document.getElementById('repairCount').textContent = state.repairQueue.length;
+      } else {
+        rBtn.style.display = 'none';
+      }
+    }
+
+    /* =========================================================================
+       8. ENDLESS PROCEDURAL SANDBOX GENERATOR
+       ========================================================================= */
+    function startSandboxPuzzle() {
+      state.inSandboxMode = true;
+      state.inRepairMode = false;
+      const pick = Math.floor(Math.random() * 4);
+
+      if (pick === 0) {
+        // Random Integer Subtraction of Negative Prediction
+        const a = -Math.floor(Math.random() * 6) - 1;
+        const b = -Math.floor(Math.random() * 7) - 2;
+        const ans = a - b;
+        state.sandboxStage = {
+          id: 'sandbox', world: 2, num: 0, tier: 'med', mode: 'harness-predict',
+          title: 'Sandbox: Zero-Pair Flight',
+          prompt: `Predict Bloop’s landing spot: <span class="math-chip">${a} - (${b}) = ?</span>`,
+          startY: a, exprText: `${a} - (${b})`, answer: ans,
+          hints: [
+            `Spotlight: Subtracting ${b} lifts Bloop UP by ${Math.abs(b)} meters!`,
+            `Sketch Nudge: Rewrite as ${a} + ${Math.abs(b)}.`,
+            `Worked Demo: ${a} + ${Math.abs(b)} = ${fmtSigned(ans)}.`
+          ],
+          aha: `Subtracting a negative lifts Bloop up: ${a} - (${b}) = ${a} + ${Math.abs(b)} = ${fmtSigned(ans)}.`
+        };
+      } else if (pick === 1) {
+        // Random Distance Across Zero
+        const a = -Math.floor(Math.random() * 7) - 1;
+        const b = Math.floor(Math.random() * 7) + 1;
+        state.sandboxStage = {
+          id: 'sandbox', world: 3, num: 0, tier: 'med', mode: 'sonar-measure',
+          title: 'Sandbox: Sonar Span',
+          prompt: `Measure the exact distance between <span class="math-chip">${a}</span> m and <span class="math-chip">+${b}</span> m!`,
+          pointA: a, pointB: b, answer: Math.abs(a) + b,
+          hints: [
+            'Spotlight: Tap Ping Sonar to visualize the span crossing sea level!',
+            `Sketch Nudge: Add |${a}| + |${b}|.`,
+            `Worked Demo: ${Math.abs(a)} + ${b} = ${Math.abs(a) + b} meters.`
+          ],
+          aha: `Span across zero equals |${a}| + |${b}| = ${Math.abs(a) + b}!`
+        };
+      } else if (pick === 2) {
+        // Random 4-Quadrant Reflection
+        const x = (Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 4) + 1);
+        const y = (Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 4) + 1);
+        const axis = Math.random() > 0.5 ? 'x' : 'y';
+        const target = axis === 'x' ? [x, -y] : [-x, y];
+        state.sandboxStage = {
+          id: 'sandbox', world: 4, num: 0, tier: 'med', mode: 'grid-reflect',
+          title: `Sandbox: ${axis.toUpperCase()}-Axis Reflection`,
+          prompt: `Reflect <span class="math-chip">(${x}, ${y})</span> across the <strong>${axis.toUpperCase()}-axis</strong>!`,
+          sourcePos: [x, y], axis, targetPos: target, sourceIcon: '🌟',
+          hints: [
+            `Spotlight: Imagine folding the grid along the glowing ${axis.toUpperCase()}-axis!`,
+            `Sketch Nudge: Flip the ${axis === 'x' ? 'Y' : 'X'} sign and keep the other coordinate identical.`,
+            `Worked Demo: The reflection lands at (${target[0]}, ${target[1]}).`
+          ],
+          aha: `Reflecting across the ${axis.toUpperCase()}-axis transforms (${x}, ${y}) into (${target[0]}, ${target[1]})!`
+        };
+      } else {
+        // Random Harness Build
+        const startNeg = Math.floor(Math.random() * 4) + 1;
+        const target = Math.floor(Math.random() * 5) - 1;
+        state.sandboxStage = {
+          id: 'sandbox', world: 2, num: 0, tier: 'easy', mode: 'harness-build',
+          title: 'Sandbox: Harness Lab',
+          prompt: `Bloop starts at <span class="math-chip">-${startNeg}</span>. Use any combination of balloons, anchors, shears, or zero pairs to park at <span class="math-chip">${fmtSigned(target)}</span>!`,
+          initBalloons: 0, initAnchors: startNeg, targetY: target,
+          tools: ['addBalloon', 'addAnchor', 'snipAnchor', 'forgeZero', 'cancelZero'],
+          hints: [
+            `Spotlight: Watch the live equation ribbon as you add or snip!`,
+            `Sketch Nudge: You need to move ${target + startNeg >= 0 ? 'up' : 'down'} by ${Math.abs(target + startNeg)} meters.`,
+            `Worked Demo: Reach ${fmtSigned(target)} by balancing balloons minus anchors = ${target}.`
+          ],
+          aha: `Every net elevation equals (Balloons) - (Anchors) = ${fmtSigned(target)}!`
+        };
+      }
+
+      initCurrentStepState();
+    }
+
+    /* =========================================================================
+       9. DIRECT CANVAS POINTER / TOUCH INTERACTION (Drag & Tap)
+       ========================================================================= */
+    let isPointerDown = false;
+
+    function getSvgPoint(evt) {
+      const svg = document.getElementById('worldSvg');
+      const rect = svg.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      // Preserve aspect ratio xMidYMid slice conversion via SVG CTM
+      const pt = svg.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      const ctm = svg.getScreenCTM();
+      if (ctm) {
+        const inv = pt.matrixTransform(ctm.inverse());
+        return { x: inv.x, y: inv.y };
+      }
+      return {
+        x: ((clientX - rect.left) / rect.width) * SVG_W,
+        y: ((clientY - rect.top) / rect.height) * SVG_H
+      };
+    }
+
+    function handleCanvasInteract(evt, isClick = false) {
+      const pt = getSvgPoint(evt);
+      updateEyeTracking(pt.x, pt.y);
+      const step = getEffectiveStep();
+
+      if (isGridMode(step.mode)) {
+        const [gx, gy] = svgToGrid(pt.x, pt.y);
+        const hoverDot = document.getElementById('gridHoverDot');
+        if (hoverDot) {
+          const sp = gridToSvg(gx, gy);
+          hoverDot.setAttribute('cx', sp.x);
+          hoverDot.setAttribute('cy', sp.y);
+          hoverDot.setAttribute('opacity', '0.9');
+        }
+        if (isClick && (step.mode === 'grid-plot' || step.mode === 'grid-reflect' || (step.mode === 'grid-polygon' && state.polyPhase === 0))) {
+          moveGridTo(gx, gy);
+        }
+      } else {
+        if ((isPointerDown || isClick) && step.mode === 'vertical-park') {
+          moveVerticalTo(svgYToVal(pt.y));
+        } else if (isClick && step.mode === 'vertical-dual-pick') {
+          const v = svgYToVal(pt.y);
+          if (state.dualPicks.includes(v)) {
+            state.dualPicks = state.dualPicks.filter(x => x !== v);
+          } else {
+            if (state.dualPicks.length >= 2) state.dualPicks.shift();
+            state.dualPicks.push(v);
+          }
+          sound.playElevation(v);
+          state.bloopY = v;
+          renderProps();
+          renderBloop(true);
+          renderControlDeck();
+        }
+      }
+    }
+
+    /* =========================================================================
+       10. MODALS: WELCOME DIAGNOSTIC, WORLD MAP & TEACHER LAB
+       ========================================================================= */
+    function openWelcomeModal() {
+      const modal = document.getElementById('welcomeModal');
+      const body = document.getElementById('welcomeBody');
+      body.innerHTML = `
+        <div style="display:flex;align-items:center;gap:14px;background:#F3F9FF;padding:14px;border-radius:18px;border:1.5px solid #D6E7FA;">
+          <div style="font-size:2.6rem;">🎈</div>
+          <div style="font-size:0.95rem;line-height:1.45;color:var(--ink-secondary);">
+            Pilot <strong>Bloop</strong> from deep coral trenches to sunny sky islands! Discover <strong>Integers, Zero Pairs, Absolute Value,</strong> and the <strong>4-Quadrant Coordinate Plane</strong>—with zero timers and unlimited experiments.
+          </div>
+        </div>
+        <div style="font-weight:800;font-size:0.92rem;color:var(--ink-primary);">Quick Check-In (Optional): Pick where you'd love to start!</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="toon-btn btn-primary" id="startW1">🌊 Start World 1 (Tide Line)</button>
+          <button class="toon-btn btn-coral" id="startW2">🎈 Jump to Zero-Pair Engine</button>
+          <button class="toon-btn btn-azure" id="startW3">📡 Jump to Sonar &amp; |x|</button>
+          <button class="toon-btn btn-violet" id="startW4">🧭 Jump to 4-Quadrant Reef</button>
+        </div>
+      `;
+      modal.classList.add('open');
+
+      const launch = (idx) => {
+        sound.unlock();
+        state.seenWelcome = true;
+        saveProgress();
+        modal.classList.remove('open');
+        loadStage(idx);
+      };
+      document.getElementById('startW1').onclick = () => launch(0);
+      document.getElementById('startW2').onclick = () => launch(9);
+      document.getElementById('startW3').onclick = () => launch(18);
+      document.getElementById('startW4').onclick = () => launch(27);
+    }
+
+    function openMapModal() {
+      const modal = document.getElementById('mapModal');
+      const body = document.getElementById('mapModalBody');
+      body.innerHTML = '';
+
+      // Endless Sandbox Banner
+      const sb = document.createElement('div');
+      sb.className = 'world-card';
+      sb.style.background = 'linear-gradient(135deg, #FFF7E0, #EDF5FF)';
+      sb.innerHTML = `
+        <div class="world-card-head">
+          <div>
+            <h3 style="font-size:1.12rem;">🧪 Free Dive Endless Sandbox</h3>
+            <div style="font-size:0.84rem;color:var(--ink-secondary);">Unlimited procedural puzzles across integers, sonar &amp; reflections!</div>
+          </div>
+          <button class="toon-btn btn-gold" id="launchSandboxBtn">Launch Sandbox</button>
+        </div>
+      `;
+      body.appendChild(sb);
+      sb.querySelector('#launchSandboxBtn').onclick = () => {
+        modal.classList.remove('open');
+        startSandboxPuzzle();
+      };
+
+      // 4 Worlds with 9 Buoys Each
+      WORLDS.forEach(w => {
+        const wStages = STAGES.filter(s => s.world === w.id);
+        const doneInWorld = wStages.filter(s => state.completed[s.id]).length;
+        const card = document.createElement('div');
+        card.className = 'world-card';
+        card.innerHTML = `
+          <div class="world-card-head">
+            <div>
+              <h3 style="font-size:1.12rem;">${w.icon} ${w.name}</h3>
+              <div style="font-size:0.84rem;color:var(--ink-secondary);">${w.subtitle}</div>
+            </div>
+            <span class="stat-chip">${doneInWorld}/9 Mastered</span>
+          </div>
+          <div class="buoy-row"></div>
+        `;
+        const row = card.querySelector('.buoy-row');
+        wStages.forEach(s => {
+          const globalIdx = STAGES.findIndex(x => x.id === s.id);
+          const btn = document.createElement('button');
+          const isCur = !state.inSandboxMode && globalIdx === state.stageIdx;
+          const isDone = !!state.completed[s.id];
+          btn.className = `buoy-node ${isDone ? 'completed' : ''} ${isCur ? 'current' : ''} ${s.tier === 'boss' ? 'boss' : ''}`;
+          btn.title = s.title;
+          btn.innerHTML = `<span>${s.tier === 'boss' ? '👑' : s.num}</span>`;
+          btn.onclick = () => {
+            modal.classList.remove('open');
+            loadStage(globalIdx);
+          };
+          row.appendChild(btn);
+        });
+        body.appendChild(card);
+      });
+
+      modal.classList.add('open');
+    }
+
+    function openTeacherModal(activeWorldFilter = 1) {
+      const modal = document.getElementById('teacherModal');
+      const body = document.getElementById('teacherModalBody');
+      body.innerHTML = '';
+
+      // Filter Tabs + Progress Reset Controls
+      const topControls = document.createElement('div');
+      topControls.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;';
+      const tabs = document.createElement('div');
+      tabs.className = 'teacher-tabs';
+      WORLDS.forEach(w => {
+        const b = document.createElement('button');
+        b.className = `icon-btn ${activeWorldFilter === w.id ? 'active' : ''}`;
+        b.textContent = `${w.icon} World ${w.id}`;
+        b.onclick = () => openTeacherModal(w.id);
+        tabs.appendChild(b);
+      });
+      topControls.appendChild(tabs);
+
+      const resetWrap = document.createElement('div');
+      resetWrap.innerHTML = `<button id="teacherResetBtn" class="icon-btn" style="color:#C43825;border-color:#FFC4BC;">🗑️ Reset Progress</button>`;
+      topControls.appendChild(resetWrap);
+      body.appendChild(topControls);
+
+      // Inline safe confirmation for Reset (never uses window.confirm!)
+      let armedReset = false;
+      const rBtn = resetWrap.querySelector('#teacherResetBtn');
+      rBtn.onclick = () => {
+        if (!armedReset) {
+          armedReset = true;
+          rBtn.textContent = 'Tap Again to Confirm Reset';
+          rBtn.style.background = '#FFE8E4';
+          return;
+        }
+        state.xp = 0;
+        state.shields = 0;
+        state.completed = {};
+        state.repairQueue = [];
+        state.stageIdx = 0;
+        saveProgress();
+        modal.classList.remove('open');
+        loadStage(0);
+      };
+
+      // Stage Pedagogy & Solution Key List
+      STAGES.filter(s => s.world === activeWorldFilter).forEach(s => {
+        const globalIdx = STAGES.findIndex(x => x.id === s.id);
+        const row = document.createElement('div');
+        row.className = 'teacher-row';
+        row.innerHTML = `
+          <div class="teacher-row-head">
+            <strong style="font-family:Fredoka;font-size:1.02rem;">Stage ${s.world}.${s.num}: ${s.title}</strong>
+            <button class="toon-btn btn-azure" style="min-height:34px;padding:6px 12px;font-size:0.82rem;">Jump Live →</button>
+          </div>
+          <div style="font-size:0.88rem;"><strong>Target Answer:</strong> <span style="color:#0E7A52;font-weight:800;">${s.teacher.answer}</span></div>
+          <div style="font-size:0.84rem;color:var(--ink-secondary);"><strong>Pedagogy:</strong> ${s.teacher.concept}</div>
+          <div style="font-size:0.82rem;color:#9C4B00;"><strong>Watch For Misconception:</strong> ${s.teacher.misconception}</div>
+        `;
+        row.querySelector('button').onclick = () => {
+          modal.classList.remove('open');
+          loadStage(globalIdx);
+        };
+        body.appendChild(row);
+      });
+
+      modal.classList.add('open');
+    }
+
+    /* =========================================================================
+       11. IDLE TOON PROPELLER & WATER AMBIENT ANIMATION LOOP
+       ========================================================================= */
+    let animTime = 0;
+    function startAmbientLoop() {
+      function tick() {
+        animTime += 0.04;
+        const prop = document.getElementById('bloopPropeller');
+        if (prop) {
+          // Propeller spins faster at higher elevations!
+          const speed = 2.6 + Math.max(0, state.bloopY + 4) * 0.25;
+          const rx = 6 + Math.abs(Math.cos(animTime * speed)) * 20;
+          prop.setAttribute('rx', rx.toFixed(1));
+        }
+        const wave = document.getElementById('waterWavePath');
+        if (wave) {
+          const dy = Math.sin(animTime * 0.8) * 3.5;
+          wave.setAttribute('transform', `translate(0, ${dy.toFixed(2)})`);
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    /* =========================================================================
+       12. WIRE UP EVENTS & WINDOW.ONLOAD INITIALIZATION
+       ========================================================================= */
+    window.onload = function () {
+      loadProgress();
+
+      // Primary Challenge Controls
+      document.getElementById('checkBtn').onclick = checkAnswer;
+      document.getElementById('hintBtn').onclick = triggerHint;
+      document.getElementById('resetStageBtn').onclick = () => {
+        sound.playSnip();
+        initCurrentStepState();
+      };
+      document.getElementById('nextBtn').onclick = () => {
+        if (state.inSandboxMode) {
+          startSandboxPuzzle();
+        } else if (state.stageIdx < STAGES.length - 1) {
+          loadStage(state.stageIdx + 1);
+        } else {
+          startSandboxPuzzle();
+        }
+      };
+
+      // Top HUD Buttons
+      document.getElementById('openMapBtn').onclick = openMapModal;
+      document.getElementById('closeMapBtn').onclick = () => document.getElementById('mapModal').classList.remove('open');
+
+      document.getElementById('teacherBtn').onclick = () => openTeacherModal(getActiveStage().world || 1);
+      document.getElementById('closeTeacherBtn').onclick = () => document.getElementById('teacherModal').classList.remove('open');
+
+      document.getElementById('soundBtn').onclick = function () {
+        const next = !sound.enabled;
+        sound.setEnabled(next);
+        this.classList.toggle('active', next);
+        this.innerHTML = next ? '🔊 <span class="btn-lbl">Sound</span>' : '🔇 <span class="btn-lbl">Muted</span>';
+      };
+
+      const toggleFocus = () => document.body.classList.toggle('focus-mode');
+      document.getElementById('focusBtn').onclick = toggleFocus;
+      document.getElementById('exitFocusBtn').onclick = toggleFocus;
+
+      // Mistake Repair Dock Button
+      document.getElementById('repairBtn').onclick = () => {
+        if (state.repairQueue.length === 0) return;
+        const targetId = state.repairQueue[0];
+        const idx = STAGES.findIndex(s => s.id === targetId);
+        if (idx >= 0) {
+          state.inRepairMode = true;
+          loadStage(idx);
+          showFeedback('hint', '🔧 <strong>Tune-Up Dock:</strong> Nail this repair challenge to earn a bonus 🛡️ Mastery Shield!');
+        }
+      };
+
+      // Close modals on backdrop tap
+      ['mapModal', 'teacherModal'].forEach(id => {
+        const m = document.getElementById(id);
+        m.addEventListener('click', (e) => {
+          if (e.target === m) m.classList.remove('open');
+        });
+      });
+
+      // SVG Canvas Pointer & Touch Interactions
+      const svgWrap = document.getElementById('stageSvgWrap');
+      svgWrap.addEventListener('mousedown', (e) => { isPointerDown = true; handleCanvasInteract(e, true); });
+      window.addEventListener('mouseup', () => { isPointerDown = false; });
+      svgWrap.addEventListener('mousemove', (e) => handleCanvasInteract(e, false));
+
+      svgWrap.addEventListener('touchstart', (e) => {
+        isPointerDown = true;
+        handleCanvasInteract(e, true);
+      }, { passive: true });
+      svgWrap.addEventListener('touchmove', (e) => {
+        if (isPointerDown) handleCanvasInteract(e, false);
+      }, { passive: true });
+      window.addEventListener('touchend', () => { isPointerDown = false; });
+
+      // Keyboard Support for Accessibility & Desktop Flow
+      window.addEventListener('keydown', (e) => {
+        if (document.querySelector('.modal-backdrop.open')) return;
+        const step = getEffectiveStep();
+        if (e.key === 'Enter') {
+          if (state.stageSolved) document.getElementById('nextBtn').click();
+          else checkAnswer();
+        } else if (step.mode === 'vertical-park') {
+          if (e.key === 'ArrowUp') moveVerticalTo(state.bloopY + 1);
+          if (e.key === 'ArrowDown') moveVerticalTo(state.bloopY - 1);
+        } else if (isGridMode(step.mode)) {
+          if (e.key === 'ArrowUp') moveGridTo(state.bloopX, state.bloopY + 1);
+          if (e.key === 'ArrowDown') moveGridTo(state.bloopX, state.bloopY - 1);
+          if (e.key === 'ArrowLeft') moveGridTo(state.bloopX - 1, state.bloopY);
+          if (e.key === 'ArrowRight') moveGridTo(state.bloopX + 1, state.bloopY);
+        } else if (['harness-predict', 'sonar-measure', 'grid-distance'].includes(step.mode) || (step.mode === 'grid-polygon' && state.polyPhase === 1)) {
+          if (/^[0-9]$/.test(e.key) && state.keypadVal.replace('-', '').length < 3) {
+            state.keypadVal += e.key;
+            const ro = document.getElementById('keypadReadout');
+            if (ro) ro.textContent = state.keypadVal;
+            updateTelemetryAndEquation();
+          } else if (e.key === '-') {
+            state.keypadVal = state.keypadVal.startsWith('-') ? state.keypadVal.slice(1) : '-' + state.keypadVal;
+            const ro = document.getElementById('keypadReadout');
+            if (ro) ro.textContent = state.keypadVal || '—';
+            updateTelemetryAndEquation();
+          } else if (e.key === 'Backspace') {
+            state.keypadVal = state.keypadVal.slice(0, -1);
+            const ro = document.getElementById('keypadReadout');
+            if (ro) ro.textContent = state.keypadVal || '—';
+            updateTelemetryAndEquation();
+          }
+        }
+      });
+
+      // Initialize First Stage & Start Ambient Animation Loop
+      loadStage(state.stageIdx);
+      startAmbientLoop();
+
+      // Show Quick Welcome Picker on First Visit
+      if (!state.seenWelcome) {
+        openWelcomeModal();
+      }
+    };
+  </script>
+</body>
+</html>

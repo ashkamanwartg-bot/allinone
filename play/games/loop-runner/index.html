@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Loop Runner | LearnFun</title><meta name="description" content="Break, continue, pass or return? Choose the right word in time."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+  <style>
+    /* --- CSS RESET & THEME VARIABLES --- */
+    :root {
+      --bg-dark: #0b0d17;
+      --bg-card: #151928;
+      --border-glow: #242b45;
+      --text-main: #f0f4fc;
+      --text-muted: #8c9bb5;
+      
+      /* Keyword Palette */
+      --kw-break: #ff3366;     /* Crimson Red */
+      --kw-continue: #ffb703;  /* Neon Amber */
+      --kw-pass: #00e5ff;      /* Electric Cyan */
+      --kw-return: #00ff88;    /* Emerald Green */
+      
+      --font-code: 'Courier New', Courier, Consolas, Monaco, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-code);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      padding: 12px;
+    }
+
+    /* --- GAME CONTAINER --- */
+    #game-wrapper {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: radial-gradient(circle at 50% 20%, #171d33 0%, var(--bg-dark) 100%);
+      border: 2px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 0 40px rgba(0, 229, 255, 0.08), inset 0 0 20px rgba(0, 0, 0, 0.8);
+      position: relative;
+    }
+
+    /* --- HEADER / HUD --- */
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      background: rgba(21, 25, 40, 0.7);
+      border: 1px solid var(--border-glow);
+      border-radius: 10px;
+    }
+
+    .game-title {
+      font-size: 1.15rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #00e5ff, #00ff88);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stats-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.95rem;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-label {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .stat-val {
+      font-weight: bold;
+      color: #fff;
+    }
+
+    .lives-container {
+      display: flex;
+      gap: 4px;
+      color: var(--kw-break);
+      font-size: 1.1rem;
+    }
+
+    .streak-badge {
+      background: rgba(255, 183, 3, 0.2);
+      border: 1px solid var(--kw-continue);
+      color: var(--kw-continue);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      transition: transform 0.2s ease;
+    }
+
+    .streak-badge.bump {
+      transform: scale(1.25);
+    }
+
+    /* --- CANVAS VIEWPORT --- */
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 7;
+      min-height: 240px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-glow);
+      background: #060810;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* --- CHALLENGE CARD OVERLAY --- */
+    .challenge-panel {
+      background: rgba(14, 18, 30, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-glow);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+
+    .challenge-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .challenge-tag {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+      background: rgba(0, 229, 255, 0.15);
+      color: var(--kw-pass);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+    }
+
+    .timer-container {
+      flex: 1;
+      max-width: 220px;
+      height: 8px;
+      background: #111625;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .timer-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #00ff88, #ffb703, #ff3366);
+      transition: width 0.05s linear;
+      transform-origin: left;
+    }
+
+    .challenge-body {
+      font-size: 0.95rem;
+      line-height: 1.4;
+      color: var(--text-main);
+    }
+
+    .code-box {
+      background: #090c15;
+      border: 1px solid #1e263d;
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #79c0ff;
+      white-space: pre-wrap;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      margin-top: 4px;
+    }
+
+    .code-target {
+      color: #ff7b72;
+      font-weight: bold;
+      text-decoration: underline;
+    }
+
+    /* --- ACTION BUTTONS / KEYBOARD BAR --- */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .btn-action {
+      background: #151928;
+      border: 2px solid var(--border-glow);
+      border-radius: 12px;
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-main);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-action:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    }
+
+    .btn-action:active, .btn-action.pressed {
+      transform: translateY(2px) scale(0.97);
+    }
+
+    .key-badge {
+      font-size: 0.8rem;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .keyword-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .keyword-desc {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      text-align: center;
+    }
+
+    /* Action button color variants */
+    .btn-break {
+      border-color: rgba(255, 51, 102, 0.4);
+    }
+    .btn-break .keyword-name { color: var(--kw-break); }
+    .btn-break:hover, .btn-break.pressed {
+      border-color: var(--kw-break);
+      box-shadow: 0 0 16px rgba(255, 51, 102, 0.4);
+    }
+
+    .btn-continue {
+      border-color: rgba(255, 183, 3, 0.4);
+    }
+    .btn-continue .keyword-name { color: var(--kw-continue); }
+    .btn-continue:hover, .btn-continue.pressed {
+      border-color: var(--kw-continue);
+      box-shadow: 0 0 16px rgba(255, 183, 3, 0.4);
+    }
+
+    .btn-pass {
+      border-color: rgba(0, 229, 255, 0.4);
+    }
+    .btn-pass .keyword-name { color: var(--kw-pass); }
+    .btn-pass:hover, .btn-pass.pressed {
+      border-color: var(--kw-pass);
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.4);
+    }
+
+    .btn-return {
+      border-color: rgba(0, 255, 136, 0.4);
+    }
+    .btn-return .keyword-name { color: var(--kw-return); }
+    .btn-return:hover, .btn-return.pressed {
+      border-color: var(--kw-return);
+      box-shadow: 0 0 16px rgba(0, 255, 136, 0.4);
+    }
+
+    /* --- FOOTER & UTILITY BAR --- */
+    .bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border-glow);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.8rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-ghost:hover {
+      color: #fff;
+      border-color: #5d6c8e;
+    }
+
+    /* --- MODALS & OVERLAYS --- */
+    .modal-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(7, 9, 15, 0.88);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 16px;
+      border-radius: 14px;
+    }
+
+    .modal-card {
+      background: #131726;
+      border: 2px solid var(--border-glow);
+      border-radius: 14px;
+      max-width: 650px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+      max-height: 90vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-card h2 {
+      font-size: 1.4rem;
+      color: #fff;
+      text-align: center;
+      background: linear-gradient(90deg, #00e5ff, #00ff88);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 8px 0;
+    }
+
+    .guide-box {
+      background: #0d101c;
+      border: 1px solid var(--border-glow);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .guide-title {
+      font-size: 0.95rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .guide-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .modal-btn {
+      background: linear-gradient(90deg, #00e5ff, #00ff88);
+      border: none;
+      color: #050b14;
+      font-weight: bold;
+      font-size: 1rem;
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.2s, transform 0.1s;
+      margin-top: 8px;
+    }
+
+    .modal-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    /* Explanation alert toast */
+    .feedback-toast {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      background: rgba(255, 51, 102, 0.95);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+      animation: slideUp 0.2s ease-out;
+      z-index: 10;
+    }
+
+    .feedback-toast.correct {
+      background: rgba(0, 255, 136, 0.95);
+      color: #07150c;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* --- RESPONSIVE ADJUSTMENTS --- */
+    @media (max-width: 650px) {
+      .controls-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .guide-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-group {
+        gap: 10px;
+        font-size: 0.85rem;
+      }
+      .keyword-desc {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="game-wrapper">
+
+    <!-- Top HUD Bar -->
+    <header class="hud-bar">
+      <div class="game-title">
+        <span>⚡ LOOP RUNNER</span>
+      </div>
+
+      <div class="stats-group">
+        <div class="stat-item">
+          <span class="stat-label">LVL</span>
+          <span class="stat-val" id="hud-level">1</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">SCORE</span>
+          <span class="stat-val" id="hud-score">0</span>
+        </div>
+        <div class="stat-item">
+          <span id="hud-streak" class="streak-badge">1x</span>
+        </div>
+        <div class="lives-container" id="hud-lives">
+          <span>♥</span><span>♥</span><span>♥</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Canvas Simulation Stage -->
+    <div class="canvas-container">
+      <canvas id="gameCanvas" width="880" height="380"></canvas>
+    </div>
+
+    <!-- Active Challenge Panel -->
+    <div class="challenge-panel" id="challenge-panel">
+      <div class="challenge-header">
+        <span class="challenge-tag" id="challenge-type">CODE SNIPPET</span>
+        <div class="timer-container" title="Time remaining for this challenge">
+          <div class="timer-fill" id="timer-bar"></div>
+        </div>
+      </div>
+
+      <div class="challenge-body" id="challenge-prompt">
+        Identify the correct keyword to complete this flow-control pattern:
+      </div>
+
+      <div class="code-box" id="challenge-code">
+# Loading challenge snippet...
+      </div>
+    </div>
+
+    <!-- 4 Interactive Keyword Control Buttons -->
+    <div class="controls-grid" id="controls-grid">
+      <button class="btn-action btn-break" id="btn-break" data-key="break">
+        <span class="key-badge">[B]</span>
+        <span class="keyword-name">break</span>
+        <span class="keyword-desc">Abort & Terminate</span>
+      </button>
+
+      <button class="btn-action btn-continue" id="btn-continue" data-key="continue">
+        <span class="key-badge">[C]</span>
+        <span class="keyword-name">continue</span>
+        <span class="keyword-desc">Skip Iteration</span>
+      </button>
+
+      <button class="btn-action btn-pass" id="btn-pass" data-key="pass">
+        <span class="key-badge">[P]</span>
+        <span class="keyword-name">pass</span>
+        <span class="keyword-desc">Placeholder / No-Op</span>
+      </button>
+
+      <button class="btn-action btn-return" id="btn-return" data-key="return">
+        <span class="key-badge">[R]</span>
+        <span class="keyword-name">return</span>
+        <span class="keyword-desc">Exit Function & Yield</span>
+      </button>
+    </div>
+
+    <!-- Bottom Utility Bar -->
+    <footer class="bottom-bar">
+      <span>Tip: Press B, C, P, or R on your keyboard</span>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn-ghost" id="btn-sound-toggle">🔊 Audio: ON</button>
+        <button class="btn-ghost" id="btn-guide-toggle">📖 Keyword Guide</button>
+      </div>
+    </footer>
+
+    <!-- HOW TO PLAY / KEYWORD GUIDE MODAL -->
+    <div class="modal-overlay" id="guide-modal">
+      <div class="modal-card">
+        <h2>LOOP RUNNER: Python Keywords Guide</h2>
+        <p style="font-size: 0.85rem; color: var(--text-muted); text-align: center;">
+          The loop runner is racing down an infinite execution cycle! Read each incoming code scenario and trigger the exact keyword to preserve memory, jump hazards, or return data.
+        </p>
+
+        <div class="guide-grid">
+          <div class="guide-box" style="border-left: 4px solid var(--kw-break);">
+            <div class="guide-title" style="color: var(--kw-break);">
+              <span>[B]</span> break
+            </div>
+            <div class="guide-desc">
+              <strong>Emergency termination!</strong> Immediately aborts and terminates the current loop entirely. Execution jumps past the loop.
+            </div>
+          </div>
+
+          <div class="guide-box" style="border-left: 4px solid var(--kw-continue);">
+            <div class="guide-title" style="color: var(--kw-continue);">
+              <span>[C]</span> continue
+            </div>
+            <div class="guide-desc">
+              <strong>Skip ahead!</strong> Abandons the rest of the current iteration immediately and jumps straight to the next cycle of the loop.
+            </div>
+          </div>
+
+          <div class="guide-box" style="border-left: 4px solid var(--kw-pass);">
+            <div class="guide-title" style="color: var(--kw-pass);">
+              <span>[P]</span> pass
+            </div>
+            <div class="guide-desc">
+              <strong>Do nothing!</strong> A syntactic placeholder required where Python syntax demands an indented block, but no action is needed.
+            </div>
+          </div>
+
+          <div class="guide-box" style="border-left: 4px solid var(--kw-return);">
+            <div class="guide-title" style="color: var(--kw-return);">
+              <span>[R]</span> return
+            </div>
+            <div class="guide-desc">
+              <strong>Function delivery!</strong> Exits the enclosing function immediately and hands back a computed value to the caller.
+            </div>
+          </div>
+        </div>
+
+        <button class="modal-btn" id="btn-start-game">INITIALIZE RUNNER & START</button>
+      </div>
+    </div>
+
+    <!-- GAME OVER / RESULTS MODAL -->
+    <div class="modal-overlay" id="gameover-modal" style="display: none;">
+      <div class="modal-card">
+        <h2 id="go-title">EXECUTION TERMINATED</h2>
+        
+        <div style="display: flex; justify-content: space-around; background: #0b0e1a; padding: 14px; border-radius: 8px; border: 1px solid var(--border-glow);">
+          <div style="text-align: center;">
+            <div style="font-size: 0.75rem; color: var(--text-muted);">FINAL SCORE</div>
+            <div id="go-score" style="font-size: 1.4rem; font-weight: bold; color: #fff;">0</div>
+          </div>
+          <div style="text-align: center;">
+            <div style="font-size: 0.75rem; color: var(--text-muted);">MAX STREAK</div>
+            <div id="go-streak" style="font-size: 1.4rem; font-weight: bold; color: var(--kw-continue);">0x</div>
+          </div>
+          <div style="text-align: center;">
+            <div style="font-size: 0.75rem; color: var(--text-muted);">ACCURACY</div>
+            <div id="go-accuracy" style="font-size: 1.4rem; font-weight: bold; color: var(--kw-return);">100%</div>
+          </div>
+        </div>
+
+        <div style="font-size: 0.85rem; margin-top: 4px;">
+          <div style="color: var(--text-muted); margin-bottom: 6px; font-weight: bold;">KEYWORD MASTERY BREAKDOWN:</div>
+          <div id="go-breakdown" style="display: flex; flex-direction: column; gap: 6px;">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <div id="go-diagnostic" style="background: rgba(255, 51, 102, 0.12); border: 1px solid rgba(255, 51, 102, 0.4); padding: 10px; border-radius: 6px; font-size: 0.85rem; color: #ff99b0;">
+          Diagnostic review recommendation will appear here.
+        </div>
+
+        <button class="modal-btn" id="btn-restart-game">REBOOT & RUN AGAIN</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /* =========================================================================
+       AUDIO SYNTHESIZER (Web Audio API - Zero External Dependencies)
+       ========================================================================= */
+    class RetroAudio {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.ctx = new AudioContext();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type, duration, gainLevel = 0.1) {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          
+          gain.gain.setValueAtTime(gainLevel, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {
+          // Ignore audio failures if restricted
+        }
+      }
+
+      playCorrect(keyword) {
+        this.init();
+        if (keyword === 'break') {
+          // Power brake snap
+          this.playTone(320, 'triangle', 0.08, 0.12);
+          setTimeout(() => this.playTone(160, 'sawtooth', 0.2, 0.15), 50);
+        } else if (keyword === 'continue') {
+          // Bouncy spring jump
+          this.playTone(440, 'sine', 0.08, 0.15);
+          setTimeout(() => this.playTone(880, 'sine', 0.18, 0.12), 60);
+        } else if (keyword === 'pass') {
+          // Ethereal phase chime
+          this.playTone(523.25, 'sine', 0.15, 0.08);
+          setTimeout(() => this.playTone(659.25, 'sine', 0.2, 0.08), 80);
+        } else if (keyword === 'return') {
+          // High arcade delivery chime
+          this.playTone(587.33, 'triangle', 0.08, 0.1);
+          setTimeout(() => this.playTone(880, 'triangle', 0.08, 0.12), 70);
+          setTimeout(() => this.playTone(1174.66, 'sine', 0.25, 0.14), 140);
+        }
+      }
+
+      playMistake() {
+        this.init();
+        this.playTone(180, 'sawtooth', 0.15, 0.2);
+        setTimeout(() => this.playTone(110, 'sawtooth', 0.3, 0.25), 100);
+      }
+
+      playLevelUp() {
+        this.init();
+        const notes = [440, 554.37, 659.25, 880];
+        notes.forEach((freq, idx) => {
+          setTimeout(() => this.playTone(freq, 'sine', 0.15, 0.15), idx * 70);
+        });
+      }
+    }
+
+    const sound = new RetroAudio();
+
+    /* =========================================================================
+       SCENARIO DATABASE (Grade 10 Python Flow-Control Curricula)
+       ========================================================================= */
+    const SCENARIOS = [
+      // --- BREAK SCENARIOS ---
+      {
+        keyword: 'break',
+        type: 'CODE SNIPPET',
+        prompt: 'Search the database. As soon as the match is found, terminate the search immediately!',
+        code: `target = 42\nfor num in [12, 35, 42, 99, 105]:\n    if num == target:\n        print("Found target!")\n        <target>  # Stop looking further`,
+        explanation: "'break' exits the loop completely right after finding the target item."
+      },
+      {
+        keyword: 'break',
+        type: 'CODE SNIPPET',
+        prompt: 'Prevent the fuel tank from overflowing and exit the refuel sequence immediately.',
+        code: `while True:\n    fuel += 10\n    if fuel >= 100:\n        print("Tank fully primed!")\n        <target>  # Terminate infinite loop`,
+        explanation: "'break' forces an exit out of a 'while True' infinite loop upon reaching a threshold."
+      },
+      {
+        keyword: 'break',
+        type: 'ANALOGY CHALLENGE',
+        prompt: 'A conveyor belt detects a broken glass jar that cannot be processed.',
+        code: `for item in conveyor:\n    if item.is_hazardous:\n        emergency_stop_machine()\n        <target>  # Halt all further conveyor cycles!`,
+        explanation: "'break' halts and aborts the entire repetitive sequence before a crash occurs."
+      },
+      {
+        keyword: 'break',
+        type: 'CODE SNIPPET',
+        prompt: 'User password validation: allow maximum 3 attempts, then lock out.',
+        code: `for attempt in range(1, 4):\n    if verify_password(attempt):\n        print("Access granted.")\n        <target>  # Cease remaining attempts`,
+        explanation: "'break' cancels the remaining loops as soon as the successful password is confirmed."
+      },
+
+      // --- CONTINUE SCENARIOS ---
+      {
+        keyword: 'continue',
+        type: 'CODE SNIPPET',
+        prompt: 'Print only positive numbers. Skip any negative values without stopping the loop.',
+        code: `numbers = [4, -2, 10, -8, 15]\nfor n in numbers:\n    if n < 0:\n        <target>  # Skip to the next iteration\n    print(n)`,
+        explanation: "'continue' ignores the rest of the current iteration and jumps directly to the next number."
+      },
+      {
+        keyword: 'continue',
+        type: 'CODE SNIPPET',
+        prompt: 'Ignore blank space characters while parsing text letters.',
+        code: `for char in "Python Loops":\n    if char == " ":\n        <target>  # Bypass spaces without halting\n    process_letter(char)`,
+        explanation: "'continue' skips the space character so only valid letters get processed."
+      },
+      {
+        keyword: 'continue',
+        type: 'ANALOGY CHALLENGE',
+        prompt: 'A runner encounters a hurdle: jump over this obstacle and immediately keep running.',
+        code: `for segment in obstacle_course:\n    if segment.has_pothole():\n        jump_clear()\n        <target>  # Move immediately to next segment`,
+        explanation: "'continue' hops over an individual item without shutting down the race."
+      },
+      {
+        keyword: 'continue',
+        type: 'CODE SNIPPET',
+        prompt: 'Filter odd numbers: skip printing any even numbers in the range.',
+        code: `for i in range(1, 10):\n    if i % 2 == 0:\n        <target>  # Do not print; jump to next i\n    print("Odd number:", i)`,
+        explanation: "'continue' skips the rest of the loop block whenever an even number is tested."
+      },
+
+      // --- PASS SCENARIOS ---
+      {
+        keyword: 'pass',
+        type: 'CODE SNIPPET',
+        prompt: 'Python syntax requires an indented block under if, but no action is needed here.',
+        code: `if sensor_status == "NORMAL":\n    <target>  # Syntactic dummy slot (do nothing)\nelse:\n    trigger_alarm()`,
+        explanation: "'pass' acts as a null placeholder to satisfy Python's indentation rules without executing code."
+      },
+      {
+        keyword: 'pass',
+        type: 'CODE SNIPPET',
+        prompt: 'Define a function prototype stub scheduled to be implemented in a future update.',
+        code: `def calculate_quantum_physics():\n    # TODO: implement logic next term\n    <target>  # Prevent IndentationError`,
+        explanation: "'pass' allows empty functions or classes to compile cleanly before writing actual code."
+      },
+      {
+        keyword: 'pass',
+        type: 'ANALOGY CHALLENGE',
+        prompt: 'An empty toll booth lane marked "NO ACTION REQUIRED": just drive through cleanly.',
+        code: `for car in lane:\n    if car.has_express_pass:\n        <target>  # Pure placeholder; do not interrupt\n    log_transit(car)`,
+        explanation: "'pass' tells Python to do absolutely nothing and proceed normally."
+      },
+      {
+        keyword: 'pass',
+        type: 'CODE SNIPPET',
+        prompt: 'Ignore an expected error cleanly without crashing or jumping out of the loop.',
+        code: `try:\n    value = cache.retrieve(key)\nexcept KeyError:\n    <target>  # Silence exception without breaking`,
+        explanation: "'pass' handles empty exception blocks safely without performing any operations."
+      },
+
+      // --- RETURN SCENARIOS ---
+      {
+        keyword: 'return',
+        type: 'CODE SNIPPET',
+        prompt: 'Calculate the area and immediately deliver the final number back to the function caller.',
+        code: `def calculate_area(length, width):\n    area = length * width\n    <target> area  # Send value back to caller`,
+        explanation: "'return' terminates the function immediately and delivers the resulting value."
+      },
+      {
+        keyword: 'return',
+        type: 'CODE SNIPPET',
+        prompt: 'Check whether a student passed: deliver a Boolean result back from the function.',
+        code: `def is_passing(score):\n    if score >= 60:\n        <target> True  # Exit function and provide output\n    <target> False`,
+        explanation: "'return' immediately exits the function and yields the specified boolean value."
+      },
+      {
+        keyword: 'return',
+        type: 'ANALOGY CHALLENGE',
+        prompt: 'The delivery drone reached the base station: hand over collected package and shut off.',
+        code: `def deliver_cargo(destination, package):\n    dock_at_destination(destination)\n    <target> "SUCCESS"  # Yield delivery receipt to dispatch`,
+        explanation: "'return' completes the sub-routine and transfers output back to main control."
+      },
+      {
+        keyword: 'return',
+        type: 'CODE SNIPPET',
+        prompt: 'Compute the sum of three test scores and hand the total to the gradebook.',
+        code: `def compute_total(s1, s2, s3):\n    total = s1 + s2 + s3\n    <target> total  # Exit & transfer output`,
+        explanation: "'return' exits the function scope, passing the accumulated calculation outwards."
+      }
+    ];
+
+    /* =========================================================================
+       CANVAS GRAPHICS & ANIMATION ENGINE
+       ========================================================================= */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Runner character state
+    const runner = {
+      x: 120,
+      y: 260,
+      width: 44,
+      height: 60,
+      legAngle: 0,
+      state: 'RUNNING', // RUNNING, BRAKING, JUMPING, PHASING, RETURNING
+      stateTimer: 0,
+      jumpY: 0,
+      color: '#00e5ff'
+    };
+
+    // Conveyor belt & background tracks
+    let conveyorOffset = 0;
+    const particles = [];
+
+    function spawnParticle(x, y, color, vx, vy, life) {
+      particles.push({ x, y, color, vx, vy, life, maxLife: life });
+    }
+
+    function updateParticles() {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 1;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+        }
+      }
+    }
+
+    function drawParticles() {
+      particles.forEach(p => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, 4, 4);
+        ctx.restore();
+      });
+    }
+
+    // Active Obstacle on track
+    const obstacle = {
+      active: true,
+      x: 750,
+      y: 250,
+      width: 50,
+      height: 70,
+      targetKey: 'break'
+    };
+
+    function drawConveyorBelt(speed) {
+      const beltY = 320;
+      conveyorOffset = (conveyorOffset + speed) % 40;
+
+      // Track platform
+      ctx.fillStyle = '#101423';
+      ctx.fillRect(0, beltY, canvas.width, 60);
+
+      // Top glowing guide line
+      ctx.strokeStyle = '#2c395a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, beltY);
+      ctx.lineTo(canvas.width, beltY);
+      ctx.stroke();
+
+      // Moving chevrons
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.25)';
+      ctx.lineWidth = 4;
+      for (let x = -40; x < canvas.width + 40; x += 40) {
+        const drawX = x - conveyorOffset;
+        ctx.beginPath();
+        ctx.moveTo(drawX, beltY + 12);
+        ctx.lineTo(drawX + 15, beltY + 28);
+        ctx.lineTo(drawX, beltY + 44);
+        ctx.stroke();
+      }
+
+      // Track bottom edge
+      ctx.fillStyle = '#0a0d17';
+      ctx.fillRect(0, beltY + 54, canvas.width, 10);
+    }
+
+    function drawBackground() {
+      // Clear canvas with dark gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      bgGrad.addColorStop(0, '#060812');
+      bgGrad.addColorStop(1, '#0e1324');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Distant tech perspective grid
+      ctx.strokeStyle = 'rgba(36, 43, 69, 0.4)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 60) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x * 0.9 + 40, 320);
+        ctx.stroke();
+      }
+      for (let y = 60; y < 320; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+    }
+
+    function drawObstacle() {
+      if (!obstacle.active) return;
+
+      ctx.save();
+      const ox = obstacle.x;
+      const oy = obstacle.y;
+
+      // Color & style depend on scenario keyword
+      if (obstacle.targetKey === 'break') {
+        // Red Barrier Wall with Spikes / Emergency Lock
+        ctx.fillStyle = 'rgba(255, 51, 102, 0.2)';
+        ctx.strokeStyle = '#ff3366';
+        ctx.lineWidth = 3;
+        ctx.fillRect(ox, oy, 40, 70);
+        ctx.strokeRect(ox, oy, 40, 70);
+
+        // Warning Hazard Stripes
+        ctx.fillStyle = '#ff3366';
+        ctx.font = 'bold 16px monospace';
+        ctx.fillText('STOP', ox + 2, oy + 42);
+
+      } else if (obstacle.targetKey === 'continue') {
+        // Neon Amber Hurdle
+        ctx.strokeStyle = '#ffb703';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy + 70);
+        ctx.lineTo(ox + 10, oy + 25);
+        ctx.lineTo(ox + 35, oy + 25);
+        ctx.lineTo(ox + 45, oy + 70);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255, 183, 3, 0.3)';
+        ctx.fillRect(ox + 10, oy + 30, 25, 30);
+
+        ctx.fillStyle = '#ffb703';
+        ctx.font = 'bold 12px monospace';
+        ctx.fillText('JUMP', ox + 8, oy + 20);
+
+      } else if (obstacle.targetKey === 'pass') {
+        // Hologram Cyan Placeholder Cube
+        ctx.strokeStyle = '#00e5ff';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 2;
+        ctx.strokeRect(ox, oy + 10, 48, 60);
+
+        ctx.fillStyle = 'rgba(0, 229, 255, 0.15)';
+        ctx.fillRect(ox, oy + 10, 48, 60);
+
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#00e5ff';
+        ctx.font = 'bold 12px monospace';
+        ctx.fillText('pass', ox + 10, oy + 45);
+
+      } else if (obstacle.targetKey === 'return') {
+        // Green Function Delivery Gate
+        ctx.strokeStyle = '#00ff88';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(ox, oy - 10, 48, 80);
+
+        // Data beam inside
+        const pulse = (Math.sin(Date.now() / 150) + 1) * 0.5;
+        ctx.fillStyle = `rgba(0, 255, 136, ${0.2 + pulse * 0.3})`;
+        ctx.fillRect(ox + 4, oy - 6, 40, 72);
+
+        ctx.fillStyle = '#00ff88';
+        ctx.font = 'bold 13px monospace';
+        ctx.fillText('RETURN', ox - 2, oy - 16);
+      }
+
+      ctx.restore();
+    }
+
+    function drawRunner() {
+      ctx.save();
+
+      // State modifiers
+      let rx = runner.x;
+      let ry = runner.y - runner.jumpY;
+
+      if (runner.state === 'BRAKING') {
+        rx -= 10;
+        // Brake sparks
+        spawnParticle(rx, ry + 55, '#ff3366', -Math.random() * 4 - 2, -Math.random() * 2, 10);
+      } else if (runner.state === 'PHASING') {
+        ctx.globalAlpha = 0.45 + Math.sin(Date.now() / 60) * 0.35;
+      } else if (runner.state === 'RETURNING') {
+        // Green ascend sparkles
+        spawnParticle(rx + Math.random() * 30, ry + Math.random() * 50, '#00ff88', 0, -3, 14);
+      }
+
+      // Torso / Jetpack
+      ctx.fillStyle = '#1b223c';
+      ctx.strokeStyle = runner.color;
+      ctx.lineWidth = 2;
+      ctx.fillRect(rx + 10, ry + 15, 22, 28);
+      ctx.strokeRect(rx + 10, ry + 15, 22, 28);
+
+      // Jetpack Exhaust Trail
+      if (runner.state === 'JUMPING') {
+        ctx.fillStyle = '#ffb703';
+        ctx.fillRect(rx + 4, ry + 32, 6, 14 + Math.random() * 8);
+      }
+
+      // Visor / Helmet
+      ctx.fillStyle = runner.color;
+      ctx.beginPath();
+      ctx.roundRect(rx + 18, ry + 4, 18, 14, 4);
+      ctx.fill();
+
+      // Animated Legs
+      runner.legAngle += 0.25;
+      const leg1 = Math.sin(runner.legAngle) * 12;
+      const leg2 = -Math.sin(runner.legAngle) * 12;
+
+      ctx.strokeStyle = '#a8b6dc';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+
+      if (runner.state === 'BRAKING') {
+        // Stretched bracing legs
+        ctx.moveTo(rx + 14, ry + 43);
+        ctx.lineTo(rx + 32, ry + 58);
+        ctx.moveTo(rx + 24, ry + 43);
+        ctx.lineTo(rx + 40, ry + 58);
+      } else if (runner.state === 'JUMPING') {
+        // Tucked jumping legs
+        ctx.moveTo(rx + 15, ry + 43);
+        ctx.lineTo(rx + 10, ry + 52);
+        ctx.moveTo(rx + 25, ry + 43);
+        ctx.lineTo(rx + 28, ry + 50);
+      } else {
+        // Normal running stride
+        ctx.moveTo(rx + 16, ry + 43);
+        ctx.lineTo(rx + 16 + leg1, ry + 58);
+        ctx.moveTo(rx + 24, ry + 43);
+        ctx.lineTo(rx + 24 + leg2, ry + 58);
+      }
+      ctx.stroke();
+
+      // Forward Arm
+      ctx.strokeStyle = runner.color;
+      ctx.beginPath();
+      ctx.moveTo(rx + 20, ry + 22);
+      ctx.lineTo(rx + 32, ry + 30 + (runner.state === 'BRAKING' ? -15 : 0));
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function triggerRunnerAction(keyword) {
+      runner.stateTimer = 25; // frames of special animation
+
+      if (keyword === 'break') {
+        runner.state = 'BRAKING';
+        runner.color = 'var(--kw-break)';
+      } else if (keyword === 'continue') {
+        runner.state = 'JUMPING';
+        runner.color = 'var(--kw-continue)';
+      } else if (keyword === 'pass') {
+        runner.state = 'PHASING';
+        runner.color = 'var(--kw-pass)';
+      } else if (keyword === 'return') {
+        runner.state = 'RETURNING';
+        runner.color = 'var(--kw-return)';
+      }
+    }
+
+    function updateRunnerState() {
+      if (runner.stateTimer > 0) {
+        runner.stateTimer--;
+
+        // Jump physics for continue
+        if (runner.state === 'JUMPING') {
+          const t = (25 - runner.stateTimer) / 25;
+          runner.jumpY = Math.sin(t * Math.PI) * 75;
+        } else {
+          runner.jumpY = 0;
+        }
+
+        if (runner.stateTimer <= 0) {
+          runner.state = 'RUNNING';
+          runner.color = '#00e5ff';
+          runner.jumpY = 0;
+        }
+      }
+    }
+
+    /* =========================================================================
+       GAME STATE & FLOW CONTROL LOGIC
+       ========================================================================= */
+    const gameState = {
+      active: false,
+      score: 0,
+      lives: 3,
+      level: 1,
+      streak: 0,
+      maxStreak: 0,
+      correctCount: 0,
+      totalCount: 0,
+      
+      // Breakdown analytics
+      stats: {
+        break: { correct: 0, total: 0 },
+        continue: { correct: 0, total: 0 },
+        pass: { correct: 0, total: 0 },
+        return: { correct: 0, total: 0 }
+      },
+
+      currentScenario: null,
+      scenarioTimeMax: 7.0, // seconds
+      scenarioTimeRemaining: 7.0,
+      scenarioActive: false,
+      speed: 4
+    };
+
+    // UI Element References
+    const hudLevel = document.getElementById('hud-level');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const hudLives = document.getElementById('hud-lives');
+
+    const challengeType = document.getElementById('challenge-type');
+    const challengePrompt = document.getElementById('challenge-prompt');
+    const challengeCode = document.getElementById('challenge-code');
+    const timerBar = document.getElementById('timer-bar');
+
+    const guideModal = document.getElementById('guide-modal');
+    const gameoverModal = document.getElementById('gameover-modal');
+
+    // Button controls
+    const actionButtons = {
+      break: document.getElementById('btn-break'),
+      continue: document.getElementById('btn-continue'),
+      pass: document.getElementById('btn-pass'),
+      return: document.getElementById('btn-return')
+    };
+
+    function updateHUD() {
+      hudLevel.textContent = gameState.level;
+      hudScore.textContent = gameState.score;
+      hudStreak.textContent = `${Math.max(1, gameState.streak)}x`;
+
+      // Hearts for lives
+      let hearts = '';
+      for (let i = 0; i < 3; i++) {
+        hearts += i < gameState.lives ? '♥' : '♡';
+      }
+      hudLives.innerHTML = hearts;
+
+      // Animate streak bump
+      if (gameState.streak > 1) {
+        hudStreak.classList.add('bump');
+        setTimeout(() => hudStreak.classList.remove('bump'), 200);
+      }
+    }
+
+    function setNextScenario() {
+      // Pick random scenario
+      const idx = Math.floor(Math.random() * SCENARIOS.length);
+      gameState.currentScenario = SCENARIOS[idx];
+
+      // Reset obstacle positioning and style
+      obstacle.targetKey = gameState.currentScenario.keyword;
+      obstacle.x = canvas.width + 20;
+      obstacle.active = true;
+
+      // Difficulty speed & timer scaling based on level
+      // Decreases decision time by 0.25s every level down to 2.8s
+      gameState.scenarioTimeMax = Math.max(2.8, 6.5 - (gameState.level - 1) * 0.28);
+      gameState.scenarioTimeRemaining = gameState.scenarioTimeMax;
+      gameState.speed = 3.5 + Math.min(gameState.level * 0.4, 6.0);
+
+      // Render challenge text & snippet
+      challengeType.textContent = gameState.currentScenario.type;
+      challengePrompt.textContent = gameState.currentScenario.prompt;
+
+      // Format code with <target> replaced by highlighted placeholder
+      const formattedCode = gameState.currentScenario.code
+        .replace('<target>', '______');
+      challengeCode.textContent = formattedCode;
+
+      gameState.scenarioActive = true;
+    }
+
+    function handlePlayerChoice(chosenKeyword) {
+      if (!gameState.active || !gameState.scenarioActive) return;
+
+      const current = gameState.currentScenario;
+      const isCorrect = chosenKeyword === current.keyword;
+
+      gameState.totalCount++;
+      gameState.stats[current.keyword].total++;
+
+      // Visual button tap feedback
+      const btn = actionButtons[chosenKeyword];
+      if (btn) {
+        btn.classList.add('pressed');
+        setTimeout(() => btn.classList.remove('pressed'), 200);
+      }
+
+      if (isCorrect) {
+        // Correct Action!
+        gameState.correctCount++;
+        gameState.stats[current.keyword].correct++;
+        gameState.streak++;
+        if (gameState.streak > gameState.maxStreak) {
+          gameState.maxStreak = gameState.streak;
+        }
+
+        // Streak combo points
+        const multiplier = Math.min(gameState.streak, 5);
+        gameState.score += 100 * multiplier;
+
+        sound.playCorrect(chosenKeyword);
+        triggerRunnerAction(chosenKeyword);
+
+        // Flash green toast feedback
+        showFeedbackToast(true, `Correct! ${current.explanation}`);
+
+        // Check for Level up every 5 successful answers
+        if (gameState.correctCount % 5 === 0) {
+          gameState.level++;
+          sound.playLevelUp();
+        }
+
+      } else {
+        // Mistake / Wrong Keyword
+        gameState.lives--;
+        gameState.streak = 0;
+        sound.playMistake();
+
+        // Screen shake animation
+        document.getElementById('game-wrapper').style.transform = 'translateX(6px)';
+        setTimeout(() => document.getElementById('game-wrapper').style.transform = 'none', 100);
+
+        showFeedbackToast(false, `Incorrect: You chose '${chosenKeyword}'. ${current.explanation}`);
+      }
+
+      updateHUD();
+      gameState.scenarioActive = false;
+
+      // Check Game Over condition
+      if (gameState.lives <= 0) {
+        setTimeout(endGame, 700);
+      } else {
+        // Schedule next challenge after brief pause
+        setTimeout(() => {
+          if (gameState.active) {
+            setNextScenario();
+          }
+        }, 1100);
+      }
+    }
+
+    function handleTimeout() {
+      if (!gameState.active || !gameState.scenarioActive) return;
+
+      const current = gameState.currentScenario;
+      gameState.totalCount++;
+      gameState.stats[current.keyword].total++;
+      gameState.lives--;
+      gameState.streak = 0;
+      sound.playMistake();
+
+      updateHUD();
+      gameState.scenarioActive = false;
+
+      showFeedbackToast(false, `Time's up! The correct keyword was '${current.keyword}'. ${current.explanation}`);
+
+      if (gameState.lives <= 0) {
+        setTimeout(endGame, 700);
+      } else {
+        setTimeout(() => {
+          if (gameState.active) {
+            setNextScenario();
+          }
+        }, 1200);
+      }
+    }
+
+    function showFeedbackToast(isSuccess, text) {
+      // Remove any prior toast
+      const existing = document.querySelector('.feedback-toast');
+      if (existing) existing.remove();
+
+      const toast = document.createElement('div');
+      toast.className = `feedback-toast ${isSuccess ? 'correct' : ''}`;
+      toast.innerHTML = `<span>${isSuccess ? '✓' : '✕'} ${text}</span>`;
+
+      document.getElementById('game-wrapper').appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentNode) toast.remove();
+      }, 3500);
+    }
+
+    /* =========================================================================
+       GAME OVER & DIAGNOSTIC BREAKDOWN
+       ========================================================================= */
+    function endGame() {
+      gameState.active = false;
+      gameoverModal.style.display = 'flex';
+
+      const accuracy = gameState.totalCount > 0 
+        ? Math.round((gameState.correctCount / gameState.totalCount) * 100) 
+        : 0;
+
+      document.getElementById('go-score').textContent = gameState.score;
+      document.getElementById('go-streak').textContent = `${gameState.maxStreak}x`;
+      document.getElementById('go-accuracy').textContent = `${accuracy}%`;
+
+      // Build mastery stats list
+      const breakdownEl = document.getElementById('go-breakdown');
+      breakdownEl.innerHTML = '';
+
+      let worstKeyword = null;
+      let lowestRate = 1.1;
+
+      for (const kw of ['break', 'continue', 'pass', 'return']) {
+        const item = gameState.stats[kw];
+        const rate = item.total > 0 ? (item.correct / item.total) : 1;
+        const pct = Math.round(rate * 100);
+
+        if (item.total > 0 && rate < lowestRate) {
+          lowestRate = rate;
+          worstKeyword = kw;
+        }
+
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:#0e1222; padding:6px 10px; border-radius:6px;';
+        row.innerHTML = `
+          <span style="font-weight:bold; color:var(--kw-${kw});">${kw}</span>
+          <span style="font-size:0.8rem; color:${pct >= 75 ? 'var(--kw-return)' : '#ff5577'};">${item.correct}/${item.total} (${pct}%)</span>
+        `;
+        breakdownEl.appendChild(row);
+      }
+
+      // Diagnostic review recommendation
+      const diagEl = document.getElementById('go-diagnostic');
+      if (worstKeyword && lowestRate < 0.8) {
+        const tips = {
+          break: "You struggled most with 'break'. Remember: 'break' unconditionally destroys the entire loop as soon as it runs!",
+          continue: "You struggled most with 'continue'. Remember: 'continue' skips to the NEXT iteration without breaking out of the loop.",
+          pass: "You struggled most with 'pass'. Remember: 'pass' is a syntactic placeholder that does absolutely nothing.",
+          return: "You struggled most with 'return'. Remember: 'return' is strictly for exiting functions and delivering output to the caller."
+        };
+        diagEl.textContent = `Study Tip: ${tips[worstKeyword]}`;
+      } else {
+        diagEl.textContent = "Superb mastery! You displayed solid command over all Python control-flow keywords.";
+      }
+    }
+
+    function restartGame() {
+      gameoverModal.style.display = 'none';
+      guideModal.style.display = 'none';
+
+      gameState.active = true;
+      gameState.score = 0;
+      gameState.lives = 3;
+      gameState.level = 1;
+      gameState.streak = 0;
+      gameState.maxStreak = 0;
+      gameState.correctCount = 0;
+      gameState.totalCount = 0;
+
+      for (const kw in gameState.stats) {
+        gameState.stats[kw].correct = 0;
+        gameState.stats[kw].total = 0;
+      }
+
+      updateHUD();
+      setNextScenario();
+    }
+
+    /* =========================================================================
+       MAIN ANIMATION LOOP
+       ========================================================================= */
+    let lastFrameTime = performance.now();
+
+    function gameLoop(now) {
+      const delta = (now - lastFrameTime) / 1000;
+      lastFrameTime = now;
+
+      // Handle scenario countdown timer
+      if (gameState.active && gameState.scenarioActive) {
+        gameState.scenarioTimeRemaining -= delta;
+        const fillPercent = Math.max(0, (gameState.scenarioTimeRemaining / gameState.scenarioTimeMax) * 100);
+        timerBar.style.width = `${fillPercent}%`;
+
+        // Obstacle moves toward runner along with conveyor
+        const speedPx = gameState.speed * 60 * delta;
+        if (obstacle.x > runner.x + 80) {
+          obstacle.x -= speedPx;
+        }
+
+        if (gameState.scenarioTimeRemaining <= 0) {
+          handleTimeout();
+        }
+      }
+
+      // Drawing Phase
+      drawBackground();
+      drawConveyorBelt(gameState.active ? gameState.speed : 1.5);
+      drawObstacle();
+      updateRunnerState();
+      drawRunner();
+      updateParticles();
+      drawParticles();
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    /* =========================================================================
+       EVENT LISTENERS & BINDINGS
+       ========================================================================= */
+    // Keyboard Binding (B, C, P, R)
+    window.addEventListener('keydown', (e) => {
+      // Start audio on first interaction
+      sound.init();
+
+      if (!gameState.active) {
+        if (e.code === 'Space' || e.key === 'Enter') {
+          if (guideModal.style.display !== 'none') {
+            restartGame();
+          } else if (gameoverModal.style.display !== 'none') {
+            restartGame();
+          }
+        }
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+      if (key === 'b') {
+        e.preventDefault();
+        handlePlayerChoice('break');
+      } else if (key === 'c') {
+        e.preventDefault();
+        handlePlayerChoice('continue');
+      } else if (key === 'p') {
+        e.preventDefault();
+        handlePlayerChoice('pass');
+      } else if (key === 'r') {
+        e.preventDefault();
+        handlePlayerChoice('return');
+      }
+    });
+
+    // Touch / Click Buttons
+    Object.keys(actionButtons).forEach(key => {
+      const btn = actionButtons[key];
+      btn.addEventListener('click', () => {
+        sound.init();
+        handlePlayerChoice(key);
+      });
+    });
+
+    // Modal Action Buttons
+    document.getElementById('btn-start-game').addEventListener('click', () => {
+      sound.init();
+      restartGame();
+    });
+
+    document.getElementById('btn-restart-game').addEventListener('click', () => {
+      sound.init();
+      restartGame();
+    });
+
+    document.getElementById('btn-guide-toggle').addEventListener('click', () => {
+      guideModal.style.display = 'flex';
+      gameState.active = false;
+    });
+
+    // Audio Mute Toggle
+    const soundToggleBtn = document.getElementById('btn-sound-toggle');
+    soundToggleBtn.addEventListener('click', () => {
+      sound.init();
+      sound.enabled = !sound.enabled;
+      soundToggleBtn.textContent = sound.enabled ? '🔊 Audio: ON' : '🔇 Audio: OFF';
+    });
+
+    // Window Load Initialization
+    window.onload = function() {
+      // Scale canvas resolution to maintain crisp 16:9 pixel clarity
+      canvas.width = 880;
+      canvas.height = 380;
+      updateHUD();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>

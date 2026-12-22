@@ -57,16 +57,55 @@ const TOPICS = {
   "Multiplying and dividing": ["multiplication-division", "Multiplication and division games", "Build equal groups, split arrays, practise times tables up to 12, and work through long division one step at a time."],
   "Factors and primes": ["factors-primes", "Factors, primes, HCF and LCM games", "Arrange cells into rectangles to find factors, sweep out multiples to leave the primes, and sort prime factors to find the HCF and LCM."],
   "Fractions": ["fractions", "Fraction games", "Slice, hop, match and hang fractions on a line. Children see what the numbers mean before they learn to find equivalent fractions, simplify and add."],
+  "Decimals": ["decimals", "Decimal games", "See what a decimal is really made of. Break wholes into tenths and hundredths, slide digits along a place value chart, and turn fractions into decimals.", "Decimal Games: Free Online Practice for Grades 4 to 8"],
+  "Percentages and ratio": ["percentages-ratio", "Percentage and ratio games", "Fill grids and tanks, mix potions and build bar models. These games show what a percentage or a ratio means before asking for an answer.", "Percentage and Ratio Games: Free for Grades 5 to 8"],
   "Patterns": ["patterns", "Number pattern games", "Build a pattern, hear it play, then predict bead 100 without counting. Made for Grade 5 and 6, and useful practice for Math Kangaroo."],
   "Algebra": ["algebra", "Algebra games and practice", "Balance a scale, move terms across the equals sign and solve equations step by step, from the first unknown to inequalities and functions."],
   "Geometry": ["geometry", "Geometry games and labs", "Unfold boxes, drag angles and test circle theorems by moving the points. Covers shapes, angles, congruence, transformations and first trigonometry."],
   "Coordinates": ["coordinates", "Coordinate grid games", "Drive a taxi, sink a fleet and reflect a shape using (x, y) coordinates. Good practice before straight-line graphs."],
   "Data and statistics": ["statistics", "Data and statistics apps", "Make charts, read scatter plots and see what one outlier does to a trend."],
   "First steps in coding": ["learn-coding", "Coding for beginners", "No experience needed. Give a computer its first instructions, find out what code is, and build a first project."],
+  "Scratch": ["learn-scratch", "Learn Scratch by making games", "Drag real blocks and build seven games, step by step, from a first script to a platform game. A free Scratch course for ages 8 to 13.", "Learn Scratch Free: Build 7 Games, Step by Step"],
   "Python": ["python", "Python for kids and teens", "Type real Python in the browser: print, variables, strings, loops and functions, with practice from first class to interview level."],
   "Web development": ["html-css-javascript", "HTML, CSS and JavaScript for kids", `Learn to build websites, free. ${lessons.length} lessons go from a first heading to games, a to-do app and a portfolio. Read a lesson here, then write the code in an editor that checks it.`,
     `HTML, CSS & JavaScript for Kids: ${lessons.length} Free Lessons`],
   "Computer science and algorithms": ["computer-science", "Computer science and algorithms", "Watch algorithms run step by step: trace tables, flowcharts, sliding windows and Big-O, for GCSE and for first interviews."]
+};
+Object.assign(TOPICS, {
+  "Data and statistics": ["statistics", "Statistics and probability games", "Balance a beam to find the mean, hunt for the number that does not belong, spin crooked wheels and draw marbles from a jar.", "Statistics and Probability Games: Free for Grades 5 to 10"],
+  "Physics": ["physics", "Physics games and simulations", "Launch, drive and wire things up. Change one thing at a time and see what happens to speed, force and electric current.", "Physics Games and Simulations: Free for Grades 6 to 11"],
+  "Chemistry": ["chemistry", "Chemistry games and labs", "Build atoms in 3D, explore the periodic table and test yourself on protons, neutrons and electrons.", "Chemistry Games and Atom Labs: Free for Grades 6 to 10"]
+});
+// A short lesson under the games on some topic pages: a table, a worked example and a common mistake
+const facts = ([head, ...rows]) => `<div class="scroll"><table class="facts-table"><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const lesson = parts => parts.map(([h, body]) => `<section class="topic help"><h2>${h}</h2>${body.map(b => Array.isArray(b) ? facts(b) : `<p>${b}</p>`).join("")}</section>`).join("");
+const HELP = {
+  "Percentages and ratio": lesson([
+    ["Percentages worth knowing by heart", ["Percent means out of 100. These six cover most everyday sums.", [["Fraction", "Decimal", "Percentage"], ["1/2", "0.5", "50%"], ["1/4", "0.25", "25%"], ["3/4", "0.75", "75%"], ["1/5", "0.2", "20%"], ["1/10", "0.1", "10%"], ["1/100", "0.01", "1%"]]]],
+    ["How do I find a percentage of a number?", ["Start with 10%, which is the number divided by 10, and build from there. To find 15% of 80: 10% is 8, and 5% is half of that, 4. So 15% is 8 + 4 = <b>12</b>."]],
+    ["How do I share an amount in a ratio?", ["Add the parts, find one part, then multiply. To share 40 in the ratio 3 : 5, there are 3 + 5 = 8 parts. One part is 40 ÷ 8 = 5, so the shares are 3 × 5 = <b>15</b> and 5 × 5 = <b>25</b>. Check that 15 + 25 = 40."]],
+    ["A mistake to watch for", ["20% off and then another 10% off is not 30% off. A price of 100 drops to 80, and 10% of 80 is 8, so it ends at 72. That is 28% off."]]]),
+  "Decimals": lesson([
+    ["What does each digit mean?", ["In 3.47, each place is ten times smaller than the one to its left.", [["Digit", "Place", "Worth"], ["3", "ones", "3"], ["4", "tenths", "0.4"], ["7", "hundredths", "0.07"]]]],
+    ["Which is bigger, 0.5 or 0.45?", ["Give both the same number of digits: 0.50 and 0.45. Now it is 50 hundredths against 45 hundredths, so <b>0.5</b> is bigger. A longer decimal is not always a larger one."]],
+    ["How do I divide by 10, 100 or 1,000?", ["Every digit moves right, once for each zero. 64 ÷ 10 = 6.4, 64 ÷ 100 = 0.64 and 64 ÷ 1,000 = 0.064. To multiply, the digits move left."]],
+    ["How do I turn a fraction into a decimal?", ["Make the bottom number 100 if you can. 3/20 = 15/100 = <b>0.15</b>. If that does not work, divide the top by the bottom."]]]),
+  "Data and statistics": lesson([
+    ["Mean, median, mode and range", ["All four for the numbers 2, 3, 3, 5 and 12.", [["Name", "How to find it", "Answer"], ["Mean", "Add them all, then divide by how many: 25 ÷ 5", "5"], ["Median", "The middle number when they are in order", "3"], ["Mode", "The number that appears most", "3"], ["Range", "The largest take away the smallest: 12 − 2", "10"]]]],
+    ["Which average should I use?", ["One very large or very small number pulls the mean towards it but hardly moves the median. In the list above, 12 lifts the mean to 5, though most of the numbers are smaller. For house prices or pay, the median often gives a fairer picture."]],
+    ["How do I work out a probability?", ["Divide the number of ways you can win by the number of things that could happen, if all are equally likely. A jar has 3 red marbles out of 12, so the chance of red is 3/12, or <b>1/4</b>. The chance of not red is 9/12, or 3/4."]],
+    ["A mistake to watch for", ["A fair coin has no memory. After three heads in a row, the chance of heads next time is still 1/2."]]]),
+  "Physics": lesson([
+    ["Formulas behind these games", [[["To find", "Use", "Example"], ["Speed", "distance ÷ time", "100 m in 20 s is 5 m/s"], ["Turning force (torque)", "force × distance from the pivot", "100 N at 2 m is 200 Nm"], ["Current", "voltage ÷ resistance", "12 V across 6 Ω is 2 A"], ["Weight", "mass × gravity", "10 kg on Earth is about 98 N"]]]],
+    ["Why does a low gear pull harder?", ["A gear can trade speed for turning force. If a gear makes the wheel turn four times slower, it can turn with four times the force, apart from what is lost to friction."]],
+    ["Do heavy things fly less far?", ["Not if air resistance is ignored. Thrown at the same speed and angle, a light ball and a heavy ball land in the same place. Try it in Projectile Lab."]]]),
+  "Chemistry": lesson([
+    ["What is inside an atom?", ["The nucleus holds protons and neutrons. Electrons move around it. The number of protons decides which element it is.", [["Element", "Protons", "Neutrons (most common form)", "Electrons"], ["Hydrogen", "1", "0", "1"], ["Carbon", "6", "6", "6"], ["Oxygen", "8", "8", "8"], ["Sodium", "11", "12", "11"]]]],
+    ["What is the difference between an isotope and an ion?", ["Isotopes of an element have different numbers of <b>neutrons</b>, like carbon-12 and carbon-14. An ion has gained or lost <b>electrons</b>, so it has a charge. Sodium loses one electron to become Na⁺."]]]),
+  "Scratch": lesson([
+    ["What you build", ["Seven chapters, each one a game: they include a maze, moon basketball, a brick breaker and a platform game. Children use sequences, loops, events, conditions, variables and clones along the way."]],
+    ["What age is Scratch for?", ["Ages 8 to 13 suit this course. Children join blocks instead of typing, so they can think about the game and not about spelling. When typing feels easy, <a href=\"/python/\">Python</a> is a good next step."]],
+    ["Want a teacher?", ["Our live <a href=\"/classes/scratch-coding/\">Scratch classes</a> are for ages 7 to 11, one to one or in a small group. <a href=\"/parents/scratch-or-python/\">Scratch or Python: which first?</a>"]]])
 };
 const SUBJECT_INFO = {
   maths: ["Maths games and apps", "From first counting to algebra and trigonometry. Every app gives the student something to move, build or test, then asks questions about it."],
@@ -163,7 +202,7 @@ for (const [topic, [s, h1, intro, title]] of Object.entries(TOPICS)) {
   pages.push({
     path: `/${s}/`, crumb: topic, parent: [SUBJECTS[subject], `/${subject}/`], topic, subject, apps, tone: pages.find(p => p.path === `/${subject}/`).tone,
     h1, title: `${title || `${h1}: ${apps.length} Free Apps for ${span12(apps)}`} | LearnFun`, intro,
-    body: cards(apps) + (`/${s}/` === COURSE.path ? Object.entries(COURSE.worlds).map(([w, name]) => `<section class="topic"><h2>${esc(name)}</h2>${lessonList(lessons.filter(l => l.world === w))}</section>`).join("") : "")
+    body: cards(apps) + (HELP[topic] || "") + (`/${s}/` === COURSE.path ? Object.entries(COURSE.worlds).map(([w, name]) => `<section class="topic"><h2>${esc(name)}</h2>${lessonList(lessons.filter(l => l.world === w))}</section>`).join("") : "")
   });
 }
 
@@ -650,7 +689,8 @@ for (const dir of ["assets", "play"]) fs.cpSync(path.join(ROOT, dir), path.join(
   fs.writeFileSync(path.join(dir, "index.html"), page);
   fs.writeFileSync(path.join(dir, "sw.js"), worker.replace('const CACHE = "sky-islands";', `const CACHE = "sky-islands-${name}";`));
 }
-const PLAY = [...new Set([...APPS.filter(a => a.url.startsWith("/play/")).map(a => a.url.split("#")[0]),
+const PLAY = [...new Set([...APPS.filter(a => a.url.startsWith("/play/") && !a.url.startsWith("/play/games/"))   // those pages are noindex: their topic pages are the ones to find
+   .map(a => a.url.split("#")[0]),
   // Math Warm-Up has its own page for every grade and topic
   ...fs.readdirSync(path.join(ROOT, "play/warm-up/math-warm-up"), { recursive: true }).map(String).filter(f => f.endsWith("index.html")).map(f => "/play/warm-up/math-warm-up/" + f.replaceAll("\\", "/").replace(/index\.html$/, "")).sort()])];
 for (const [from, to] of [["site.js", "site.js"], ["apps.js", "apps.js"], ["src/cards.js", "cards.js"], ["src/app.js", "app.js"], ["src/style.css", "style.css"], ["courses.js", "courses.js"], ["src/skills.js", "skills.js"], ["src/check.js", "check.js"]]) fs.copyFileSync(path.join(ROOT, from), path.join(OUT, "assets", to));

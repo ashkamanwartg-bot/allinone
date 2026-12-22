@@ -1,0 +1,3089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Monty's Door Lab | LearnFun</title><meta name="description" content="Stick or switch? Play the famous three-door puzzle hundreds of times."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+  <!-- Tailwind CSS CDN for responsive layout and utility styling -->
+  <script src="../lib/tailwind.js"></script>
+  <!-- Google Fonts: Fredoka (Playful Display), Nunito (Clean UI), JetBrains Mono (Python Code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       DAYLIGHT TOON × COMIC POP ART DESIGN TOKENS
+       Bright studio cream background, glossy 2.5D ink borders, zero glare.
+       ========================================================================= */
+    :root {
+      --cream: #FFF9EE;
+      --cream-card: #FFFFFF;
+      --ink: #1E293B;
+      --cobalt: #2563EB;
+      --cobalt-light: #60A5FA;
+      --gold: #FACC15;
+      --gold-dark: #EAB308;
+      --mint: #10B981;
+      --coral: #FF5A5F;
+      --purple: #8B5CF6;
+      --code-bg: #0F172A;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--cream);
+      color: var(--ink);
+      font-family: 'Nunito', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Subtle comic halftone dot texture along canvas edges */
+    body {
+      background-image:
+        radial-gradient(rgba(37, 99, 235, 0.08) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(250, 204, 21, 0.14) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    .font-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Chunky 2.5D Pop-Art Cards */
+    .pop-card {
+      background: var(--cream-card);
+      border: 3px solid var(--ink);
+      border-radius: 1.25rem;
+      box-shadow: 0 6px 0 var(--ink);
+    }
+
+    .pop-card-sm {
+      background: var(--cream-card);
+      border: 2.5px solid var(--ink);
+      border-radius: 1rem;
+      box-shadow: 0 4px 0 var(--ink);
+    }
+
+    /* Tactile Glossy Toon-Comic Buttons */
+    .pop-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border: 3px solid var(--ink);
+      border-radius: 0.95rem;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      box-shadow: 0 5px 0 var(--ink), inset 0 3px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.1s ease, filter 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .pop-btn:hover:not(:disabled) {
+      filter: brightness(1.04);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 var(--ink), inset 0 3px 0 rgba(255, 255, 255, 0.42);
+    }
+
+    .pop-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .pop-btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .pop-btn-sm {
+      border-width: 2.5px;
+      border-radius: 0.75rem;
+      box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .pop-btn-sm:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    .pop-btn-sm:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    /* =========================================================================
+       3D PERSPECTIVE GAME SHOW DOORS (Studio 1 & Studio 3)
+       ========================================================================= */
+    .door-frame {
+      position: relative;
+      perspective: 950px;
+      width: 100%;
+      aspect-ratio: 3 / 4.2;
+      max-width: 195px;
+      margin: 0 auto;
+    }
+
+    .door-interior {
+      position: absolute;
+      inset: 0;
+      border: 3.5px solid var(--ink);
+      border-radius: 1.25rem 1.25rem 0.65rem 0.65rem;
+      background: radial-gradient(circle at 50% 35%, #FEF9C3 0%, #FDE68A 48%, #E2E8F0 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: inset 0 8px 18px rgba(15, 23, 42, 0.18);
+    }
+
+    .door-interior.has-car {
+      background: radial-gradient(circle at 50% 30%, #FEF08A 0%, #FACC15 52%, #F59E0B 100%);
+    }
+
+    .door-panel {
+      position: absolute;
+      inset: 0;
+      border: 3.5px solid var(--ink);
+      border-radius: 1.25rem 1.25rem 0.65rem 0.65rem;
+      background: linear-gradient(155deg, #3B82F6 0%, #2563EB 55%, #1D4ED8 100%);
+      transform-origin: left center;
+      transform: rotateY(0deg);
+      transition: transform 0.65s cubic-bezier(0.34, 1.45, 0.64, 1), box-shadow 0.2s ease, background 0.2s ease;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 0.75rem;
+      box-shadow: 0 7px 0 var(--ink), inset 0 4px 0 rgba(255, 255, 255, 0.35);
+      backface-visibility: hidden;
+      z-index: 10;
+    }
+
+    .door-panel:hover:not(.is-open) {
+      transform: rotateY(-9deg) translateY(-3px);
+      box-shadow: 0 10px 0 var(--ink), inset 0 4px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .door-panel.is-selected {
+      background: linear-gradient(155deg, #FDE047 0%, #FACC15 55%, #EAB308 100%);
+      box-shadow: 0 0 0 4px #FEF08A, 0 7px 0 var(--ink), inset 0 4px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .door-panel.is-switch-target {
+      background: linear-gradient(155deg, #34D399 0%, #10B981 55%, #059669 100%);
+      animation: pulseGlow 1.5s infinite;
+    }
+
+    .door-panel.is-open {
+      transform: rotateY(-108deg);
+      box-shadow: -4px 4px 12px rgba(15, 23, 42, 0.28);
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .door-panel-inset {
+      width: 78%;
+      height: 36%;
+      border: 2.5px solid rgba(30, 41, 59, 0.45);
+      border-radius: 0.6rem;
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.15);
+    }
+
+    .door-knob {
+      position: absolute;
+      right: 12px;
+      top: 52%;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 35%, #FEF9C3, #F59E0B);
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.4);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55), 0 7px 0 var(--ink); }
+      50% { box-shadow: 0 0 0 9px rgba(16, 185, 129, 0), 0 7px 0 var(--ink); }
+    }
+
+    /* =========================================================================
+       100-DOOR STRETCHER MINI TILES (Studio 2)
+       ========================================================================= */
+    .mini-door {
+      border: 2px solid var(--ink);
+      border-radius: 0.55rem;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.22s ease, opacity 0.22s ease;
+      box-shadow: 0 3px 0 var(--ink);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .mini-door:hover:not(.opened) {
+      transform: translateY(-2px) scale(1.04);
+    }
+
+    .mini-door.opened {
+      background-color: #E2E8F0 !important;
+      color: #64748B;
+      box-shadow: none;
+      transform: scale(0.92);
+      border-color: #94A3B8;
+      cursor: default;
+    }
+
+    .mini-door.picked {
+      background-color: #FACC15 !important;
+      color: #1E293B;
+      transform: scale(1.06);
+      z-index: 5;
+    }
+
+    .mini-door.survivor {
+      background-color: #10B981 !important;
+      color: #FFFFFF;
+      transform: scale(1.08);
+      box-shadow: 0 0 0 3px #A7F3D0, 0 4px 0 var(--ink);
+      z-index: 6;
+    }
+
+    .mini-door.winner-car {
+      background-color: #FACC15 !important;
+      color: #1E293B;
+      box-shadow: 0 0 0 4px #FDE047, 0 4px 0 var(--ink);
+    }
+
+    /* =========================================================================
+       CODE WORKBENCH HIGHLIGHTING (Studio 3)
+       ========================================================================= */
+    .code-line {
+      padding: 0.28rem 0.65rem;
+      border-radius: 0.45rem;
+      border-left: 4px solid transparent;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      display: flex;
+      gap: 0.75rem;
+      align-items: baseline;
+    }
+
+    .code-line.active-trace {
+      background-color: rgba(250, 204, 21, 0.22);
+      border-left-color: #FACC15;
+    }
+
+    .code-line.bug-clickable {
+      cursor: pointer;
+    }
+
+    .code-line.bug-clickable:hover {
+      background-color: rgba(96, 165, 250, 0.18);
+    }
+
+    /* Equalizer Bars for Background Groove */
+    .eq-bar {
+      width: 4px;
+      border-radius: 999px;
+      background: var(--mint);
+      height: 5px;
+      transition: height 0.15s ease;
+    }
+
+    .eq-playing .eq-bar:nth-child(1) { animation: eqBounce 0.55s infinite ease-in-out; }
+    .eq-playing .eq-bar:nth-child(2) { animation: eqBounce 0.42s infinite ease-in-out 0.12s; }
+    .eq-playing .eq-bar:nth-child(3) { animation: eqBounce 0.63s infinite ease-in-out 0.22s; }
+    .eq-playing .eq-bar:nth-child(4) { animation: eqBounce 0.48s infinite ease-in-out 0.08s; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 16px; }
+    }
+
+    /* Bucky Mascot Animations */
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(1.5deg); }
+    }
+
+    .bucky-bob {
+      animation: floatBob 3s ease-in-out infinite;
+    }
+
+    /* Confetti Layer */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 80;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].pop-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 14px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      border: 2.5px solid var(--ink);
+      outline: none;
+    }
+
+    input[type="range"].pop-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 3px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      cursor: pointer;
+    }
+
+    input[type="range"].pop-slider::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 3px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      cursor: pointer;
+    }
+
+    /* Focus Mode clears peripheral chrome */
+    body.focus-mode .hide-in-focus {
+      display: none !important;
+    }
+
+    /* Smooth tab panel entrance */
+    .studio-panel {
+      display: none;
+      animation: panelPop 0.25s ease-out;
+    }
+    .studio-panel.active {
+      display: block;
+    }
+
+    @keyframes panelPop {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Full-screen lightweight confetti overlay canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- =========================================================================
+       TOP STUDIO HEADER BAR
+       ========================================================================= -->
+  <header class="sticky top-0 z-40 bg-[#FFF9EE]/95 backdrop-blur border-b-[3px] border-slate-800 px-3 sm:px-5 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 border-[2.5px] border-slate-800 shadow-[0_3px_0_#1E293B] flex items-center justify-center text-yellow-300 font-display text-xl font-bold">
+          M
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold leading-tight text-slate-900">
+            Monty’s Door Lab
+          </h1>
+          <p class="text-[11px] sm:text-xs font-bold text-slate-500 leading-none hide-in-focus">
+            Math &amp; Python Simulation Studio
+          </p>
+        </div>
+      </div>
+
+      <!-- Progress Pill + Controls -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- Stars & Streak Counter -->
+        <div class="flex items-center gap-2 bg-yellow-100 border-2 border-slate-800 rounded-xl px-2.5 py-1 text-xs sm:text-sm font-extrabold">
+          <span title="Stars earned">⭐ <span id="star-count">0</span></span>
+          <span class="text-slate-400">|</span>
+          <span title="Current win streak">🔥 <span id="streak-count">0</span></span>
+        </div>
+
+        <!-- Synth Reward Button (unlocks at streak >= 4 or always playable once unlocked) -->
+        <button id="synth-reward-btn" onclick="openSynthDrawer()" class="pop-btn pop-btn-sm bg-purple-500 text-white px-2.5 py-1.5 text-xs hidden" title="Bucky's Synth-Pad Mini-Jam">
+          🎹 Jam Pad
+        </button>
+
+        <!-- SFX Toggle -->
+        <button id="sfx-toggle" onclick="toggleSfx()" class="pop-btn pop-btn-sm bg-white text-slate-800 px-2.5 py-1.5 text-xs" title="Toggle Sound Effects">
+          🔊 SFX
+        </button>
+
+        <!-- Background Groove Toggle + Mini Equalizer -->
+        <button id="music-toggle" onclick="toggleGroove()" class="pop-btn pop-btn-sm bg-white text-slate-800 px-2.5 py-1.5 text-xs" title="Toggle Background Groove">
+          <span>🎵</span>
+          <span id="eq-bars" class="inline-flex items-end gap-[2px] h-4">
+            <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+          </span>
+        </button>
+
+        <!-- Voice Read-Aloud Toggle -->
+        <button id="voice-toggle" onclick="toggleVoice()" class="pop-btn pop-btn-sm bg-white text-slate-800 px-2.5 py-1.5 text-xs" title="Read prompts aloud">
+          🗣️ Voice: Off
+        </button>
+
+        <!-- Focus Mode Toggle -->
+        <button id="focus-toggle" onclick="toggleFocusMode()" class="pop-btn pop-btn-sm bg-white text-slate-800 px-2.5 py-1.5 text-xs hidden sm:inline-flex" title="Toggle Focus Mode">
+          🎯 Focus
+        </button>
+
+        <!-- Coach Mode Drawer Button -->
+        <button onclick="openCoachDrawer()" class="pop-btn pop-btn-sm bg-slate-800 text-yellow-300 px-3 py-1.5 text-xs">
+          🎓 Coach
+        </button>
+      </div>
+    </div>
+
+    <!-- 5-Studio Navigation Path Map -->
+    <nav class="max-w-7xl mx-auto mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-1" aria-label="Studio navigation">
+      <button data-studio="1" onclick="switchStudio(1)" class="studio-tab pop-btn pop-btn-sm whitespace-nowrap px-3 py-1.5 text-xs sm:text-sm bg-blue-600 text-white">
+        1. Live Stage <span class="studio-check hidden">✓</span>
+      </button>
+      <button data-studio="2" onclick="switchStudio(2)" class="studio-tab pop-btn pop-btn-sm whitespace-nowrap px-3 py-1.5 text-xs sm:text-sm bg-white text-slate-800">
+        2. 100-Door Proof <span class="studio-check hidden">✓</span>
+      </button>
+      <button data-studio="3" onclick="switchStudio(3)" class="studio-tab pop-btn pop-btn-sm whitespace-nowrap px-3 py-1.5 text-xs sm:text-sm bg-white text-slate-800">
+        3. Python Lab <span class="studio-check hidden">✓</span>
+      </button>
+      <button data-studio="4" onclick="switchStudio(4)" class="studio-tab pop-btn pop-btn-sm whitespace-nowrap px-3 py-1.5 text-xs sm:text-sm bg-white text-slate-800">
+        4. Turbo Monte Carlo <span class="studio-check hidden">✓</span>
+      </button>
+      <button data-studio="5" onclick="switchStudio(5)" class="studio-tab pop-btn pop-btn-sm whitespace-nowrap px-3 py-1.5 text-xs sm:text-sm bg-white text-slate-800">
+        5. 16-Q Gauntlet <span class="studio-check hidden">✓</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- =========================================================================
+       BUCKY THE GAME-SHOW GOAT BANNER + VOCABULARY BAR
+       ========================================================================= -->
+  <section class="max-w-7xl w-full mx-auto px-3 sm:px-5 pt-3">
+    <div class="pop-card-sm bg-white px-3.5 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <!-- Bucky SVG Mascot + Dynamic Speech Bubble -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="bucky-avatar" class="w-14 h-14 shrink-0 rounded-2xl bg-yellow-100 border-2 border-slate-800 flex items-center justify-center bucky-bob overflow-hidden">
+          <!-- Inline SVG for Bucky the Game-Show Goat -->
+          <svg id="bucky-svg" viewBox="0 0 80 80" class="w-12 h-12" aria-label="Bucky the Goat Mascot">
+            <!-- Horns -->
+            <path d="M24 22 C18 8, 12 10, 14 20" fill="none" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/>
+            <path d="M56 22 C62 8, 68 10, 66 20" fill="none" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/>
+            <!-- Ears -->
+            <ellipse cx="16" cy="34" rx="8" ry="4.5" transform="rotate(-20 16 34)" fill="#F1F5F9" stroke="#1E293B" stroke-width="2.5"/>
+            <ellipse cx="64" cy="34" rx="8" ry="4.5" transform="rotate(20 64 34)" fill="#F1F5F9" stroke="#1E293B" stroke-width="2.5"/>
+            <!-- Head -->
+            <path d="M22 28 C22 18, 58 18, 58 28 L55 54 C54 62, 26 62, 25 54 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+            <!-- Fluffy Tuft -->
+            <path d="M34 21 Q40 13 46 21" fill="#FACC15" stroke="#1E293B" stroke-width="2.5"/>
+            <!-- Eyes (swapped dynamically via JS) -->
+            <g id="bucky-eyes">
+              <circle cx="32" cy="36" r="3.5" fill="#1E293B"/>
+              <circle cx="33" cy="35" r="1.2" fill="#FFFFFF"/>
+              <circle cx="48" cy="36" r="3.5" fill="#1E293B"/>
+              <circle cx="49" cy="35" r="1.2" fill="#FFFFFF"/>
+            </g>
+            <!-- Snout & Expression -->
+            <ellipse cx="40" cy="49" rx="10" ry="6.5" fill="#FDE68A" stroke="#1E293B" stroke-width="2"/>
+            <path id="bucky-mouth" d="M35 50 Q40 55 45 50" fill="none" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Game-Show Bowtie -->
+            <polygon points="31,63 40,67 31,71" fill="#FF5A5F" stroke="#1E293B" stroke-width="2"/>
+            <polygon points="49,63 40,67 49,71" fill="#FF5A5F" stroke="#1E293B" stroke-width="2"/>
+            <circle cx="40" cy="67" r="3" fill="#FACC15" stroke="#1E293B" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-black uppercase tracking-wider text-blue-600">Bucky the Host Goat</span>
+            <button onclick="replayBuckySpeech()" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 hover:bg-yellow-200 border border-slate-300" title="Speak this message aloud">
+              🔊 Read
+            </button>
+          </div>
+          <p id="bucky-speech" class="text-sm sm:text-base font-bold text-slate-800 leading-snug">
+            Welcome to Monty’s Door Lab! Lock in your guess below—do you think switching doors is 50/50, or is there a hidden math twist?
+          </p>
+        </div>
+      </div>
+
+      <!-- Tappable Key Vocabulary Chips (Speak definitions aloud) -->
+      <div class="flex flex-wrap items-center gap-1.5 hide-in-focus shrink-0">
+        <span class="text-[11px] font-black uppercase text-slate-400 mr-1">Vocab:</span>
+        <button onclick="showVocab('conditional')" class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-800 border-2 border-blue-200">
+          Conditional Prob.
+        </button>
+        <button onclick="showVocab('montecarlo')" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-2 border-emerald-200">
+          Monte Carlo
+        </button>
+        <button onclick="showVocab('comprehension')" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border-2 border-amber-200">
+          List Comp.
+        </button>
+        <button onclick="showVocab('accumulator')" class="text-xs font-bold px-2.5 py-1 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-800 border-2 border-purple-200">
+          Accumulator
+        </button>
+      </div>
+    </div>
+
+    <!-- Inline Vocabulary Definition Banner (non-blocking) -->
+    <div id="vocab-banner" class="hidden mt-2 pop-card-sm bg-blue-50 px-4 py-2.5 flex items-center justify-between gap-3">
+      <div class="text-sm">
+        <span id="vocab-title" class="font-display font-bold text-blue-700 mr-2"></span>
+        <span id="vocab-desc" class="font-semibold text-slate-700"></span>
+      </div>
+      <button onclick="closeVocab()" class="text-xs font-black px-2 py-1 rounded-lg bg-white border-2 border-slate-800">✕</button>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       MAIN WORKSPACE (5 CONNECTED STUDIOS)
+       ========================================================================= -->
+  <main class="max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 flex-1">
+
+    <!-- ***********************************************************************
+         STUDIO 1: THE LIVE STAGE (Concrete Hook)
+         *********************************************************************** -->
+    <section id="studio-1" class="studio-panel active">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- Left 8 cols: Prediction Lock + Animated 3-Door Game Show Stage -->
+        <div class="lg:col-span-8 flex flex-col gap-4">
+          <!-- Step 0: Tactile Prediction Slider -->
+          <div id="prediction-box" class="pop-card p-4 bg-gradient-to-r from-yellow-50 to-amber-50">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">
+                🎯 Step 1: Lock In Your Prediction!
+              </h2>
+              <span id="prediction-badge" class="text-xs font-black px-2.5 py-1 rounded-full bg-white border-2 border-slate-800">
+                Your Guess: <span id="pred-val">50</span>% chance if you SWITCH
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-slate-600 mb-3">
+              You pick 1 of 3 doors. The host knows where the sports car is and opens a <strong>different</strong> door with a goat. What are your odds of winning if you <strong>SWITCH</strong>?
+            </p>
+            <div class="flex flex-col sm:flex-row items-center gap-3">
+              <input id="pred-slider" type="range" min="10" max="90" step="1" value="50" class="pop-slider w-full flex-1" oninput="updatePredictionSlider(this.value)" />
+              <button id="lock-pred-btn" onclick="lockPrediction()" class="pop-btn bg-yellow-400 text-slate-900 px-4 py-2 text-sm whitespace-nowrap">
+                🔒 Lock Guess
+              </button>
+            </div>
+          </div>
+
+          <!-- 3-Door Interactive Stage -->
+          <div class="pop-card p-4 sm:p-6 bg-white relative overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <span class="text-xs font-black uppercase tracking-wider text-blue-600">Studio 1 • Concrete Play</span>
+                <h2 id="stage-prompt" class="text-xl sm:text-2xl font-bold text-slate-900">
+                  Pick a Door (1, 2, or 3) to start!
+                </h2>
+              </div>
+              <span id="stage-round-badge" class="text-xs font-black px-3 py-1 rounded-full bg-slate-100 border-2 border-slate-800">
+                Round #1
+              </span>
+            </div>
+
+            <!-- The 3 Glossy 2.5D Doors -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-6 my-4" id="live-doors-grid">
+              <!-- Door 1 -->
+              <div class="flex flex-col items-center gap-2">
+                <div class="door-frame">
+                  <div class="door-interior" id="door-interior-1"></div>
+                  <button class="door-panel" id="door-panel-1" onclick="handleDoorClick(1)" aria-label="Door 1">
+                    <span class="px-2.5 py-0.5 rounded-full bg-white/95 border-2 border-slate-800 font-display text-lg sm:text-xl font-bold text-slate-900">1</span>
+                    <div class="door-panel-inset"></div>
+                    <div class="door-panel-inset"></div>
+                    <span class="door-knob"></span>
+                  </button>
+                </div>
+                <span id="door-tag-1" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 min-h-[22px]">Closed</span>
+              </div>
+
+              <!-- Door 2 -->
+              <div class="flex flex-col items-center gap-2">
+                <div class="door-frame">
+                  <div class="door-interior" id="door-interior-2"></div>
+                  <button class="door-panel" id="door-panel-2" onclick="handleDoorClick(2)" aria-label="Door 2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-white/95 border-2 border-slate-800 font-display text-lg sm:text-xl font-bold text-slate-900">2</span>
+                    <div class="door-panel-inset"></div>
+                    <div class="door-panel-inset"></div>
+                    <span class="door-knob"></span>
+                  </button>
+                </div>
+                <span id="door-tag-2" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 min-h-[22px]">Closed</span>
+              </div>
+
+              <!-- Door 3 -->
+              <div class="flex flex-col items-center gap-2">
+                <div class="door-frame">
+                  <div class="door-interior" id="door-interior-3"></div>
+                  <button class="door-panel" id="door-panel-3" onclick="handleDoorClick(3)" aria-label="Door 3">
+                    <span class="px-2.5 py-0.5 rounded-full bg-white/95 border-2 border-slate-800 font-display text-lg sm:text-xl font-bold text-slate-900">3</span>
+                    <div class="door-panel-inset"></div>
+                    <div class="door-panel-inset"></div>
+                    <span class="door-knob"></span>
+                  </button>
+                </div>
+                <span id="door-tag-3" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 min-h-[22px]">Closed</span>
+              </div>
+            </div>
+
+            <!-- Action Bar: Stay / Switch / Play Again -->
+            <div id="stage-actions" class="mt-5 flex flex-wrap items-center justify-center gap-3 min-h-[54px]">
+              <button id="btn-stay" onclick="resolveRound('stay')" class="hidden pop-btn bg-yellow-400 text-slate-900 px-5 py-2.5 text-base">
+                ✋ STAY with Door <span id="stay-door-num"></span>
+              </button>
+              <button id="btn-switch" onclick="resolveRound('switch')" class="hidden pop-btn bg-emerald-500 text-white px-5 py-2.5 text-base">
+                🔀 SWITCH to Door <span id="switch-door-num"></span>
+              </button>
+              <button id="btn-next-round" onclick="resetStageRound()" class="hidden pop-btn bg-blue-600 text-white px-6 py-2.5 text-base">
+                ▶ Play Another Round
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 4 cols: Live Tally Scoreboard + Quick Mini-Experiment -->
+        <div class="lg:col-span-4 flex flex-col gap-4">
+          <div class="pop-card p-4 bg-white flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-bold text-slate-900">📊 Live Scoreboard</h3>
+                <button onclick="clearStageStats()" class="text-xs font-bold text-slate-500 hover:text-red-500 underline">Reset Tally</button>
+              </div>
+
+              <!-- STAY Meter -->
+              <div class="mb-4 p-3 rounded-xl bg-amber-50 border-2 border-slate-800">
+                <div class="flex justify-between text-sm font-black mb-1">
+                  <span>✋ STAY Strategy</span>
+                  <span id="stay-pct-label">0%</span>
+                </div>
+                <div class="w-full h-4 bg-white rounded-full border-2 border-slate-800 overflow-hidden">
+                  <div id="stay-bar" class="h-full bg-yellow-400 transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <p class="text-xs font-bold text-slate-600 mt-1">
+                  Wins: <span id="stay-wins-txt">0</span> / <span id="stay-plays-txt">0</span> rounds
+                </p>
+              </div>
+
+              <!-- SWITCH Meter -->
+              <div class="mb-4 p-3 rounded-xl bg-emerald-50 border-2 border-slate-800">
+                <div class="flex justify-between text-sm font-black mb-1">
+                  <span>🔀 SWITCH Strategy</span>
+                  <span id="switch-pct-label">0%</span>
+                </div>
+                <div class="w-full h-4 bg-white rounded-full border-2 border-slate-800 overflow-hidden">
+                  <div id="switch-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <p class="text-xs font-bold text-slate-600 mt-1">
+                  Wins: <span id="switch-wins-txt">0</span> / <span id="switch-plays-txt">0</span> rounds
+                </p>
+              </div>
+
+              <!-- Quick Batch Test Helper -->
+              <div class="p-3 rounded-xl bg-slate-50 border-2 border-dashed border-slate-300 mb-3">
+                <p class="text-xs font-extrabold text-slate-600 mb-2">⚡ Mini-Experiment (Quick Tally):</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="quickStageBatch('stay', 9)" class="pop-btn pop-btn-sm bg-yellow-300 text-slate-900 py-1.5 text-xs">
+                    +9 Stay Rounds
+                  </button>
+                  <button onclick="quickStageBatch('switch', 9)" class="pop-btn pop-btn-sm bg-emerald-400 text-slate-900 py-1.5 text-xs">
+                    +9 Switch Rounds
+                  </button>
+                </div>
+              </div>
+
+              <!-- Comparison to Locked Guess -->
+              <div id="guess-vs-reality" class="text-xs font-bold text-slate-600 bg-blue-50 border-2 border-blue-200 rounded-xl p-2.5">
+                Play a few Stay &amp; Switch rounds (or try the +9 batch!) to test your <strong id="locked-guess-readout">50%</strong> guess.
+              </div>
+            </div>
+
+            <button onclick="completeStudioAndContinue(1, 2)" class="mt-4 w-full pop-btn bg-blue-600 text-white py-2.5 text-sm">
+              Continue to 100-Door Proof →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ***********************************************************************
+         STUDIO 2: THE 100-DOOR STRETCHER & 3-BRANCH PROOF
+         *********************************************************************** -->
+    <section id="studio-2" class="studio-panel">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left 7 cols: Interactive N-Door Stretcher -->
+        <div class="lg:col-span-7 pop-card p-4 sm:p-5 bg-white">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-xs font-black uppercase tracking-wider text-emerald-600">Studio 2 • Visual Proof</span>
+              <h2 class="text-xl font-bold text-slate-900">Stretch the Puzzle: <span id="ndoor-count-title">100</span> Doors!</h2>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="setNDoorCount(3)" class="pop-btn pop-btn-sm bg-slate-100 text-slate-800 px-2.5 py-1 text-xs">3</button>
+              <button onclick="setNDoorCount(10)" class="pop-btn pop-btn-sm bg-slate-100 text-slate-800 px-2.5 py-1 text-xs">10</button>
+              <button onclick="setNDoorCount(25)" class="pop-btn pop-btn-sm bg-slate-100 text-slate-800 px-2.5 py-1 text-xs">25</button>
+              <button onclick="setNDoorCount(100)" class="pop-btn pop-btn-sm bg-yellow-300 text-slate-900 px-2.5 py-1 text-xs">100</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 mb-3">
+            <span class="text-xs font-black text-slate-600">3</span>
+            <input id="ndoor-slider" type="range" min="3" max="100" value="100" class="pop-slider flex-1" oninput="setNDoorCount(parseInt(this.value, 10))" />
+            <span class="text-xs font-black text-slate-600">100</span>
+          </div>
+
+          <p id="ndoor-status" class="text-sm font-bold text-slate-700 bg-yellow-50 border-2 border-slate-800 rounded-xl px-3 py-2 mb-3">
+            Step 1: Click ANY door (like Door #1) to lock in your first pick!
+          </p>
+
+          <!-- Dynamic Mini-Door Grid -->
+          <div id="ndoor-grid" class="grid gap-1.5 max-h-[300px] overflow-y-auto p-1"></div>
+
+          <!-- Controls -->
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-2">
+              <button id="ndoor-reveal-btn" onclick="revealNDoorGoats()" disabled class="pop-btn bg-coral text-white bg-[#FF5A5F] px-4 py-2 text-sm">
+                🐐 Host Reveals <span id="ndoor-open-cnt">98</span> Goats!
+              </button>
+              <button id="ndoor-stay-btn" onclick="finishNDoor('stay')" class="hidden pop-btn bg-yellow-400 text-slate-900 px-4 py-2 text-sm">
+                ✋ Stay (<span id="ndoor-stay-odds">1%</span>)
+              </button>
+              <button id="ndoor-switch-btn" onclick="finishNDoor('switch')" class="hidden pop-btn bg-emerald-500 text-white px-4 py-2 text-sm">
+                🔀 Switch (<span id="ndoor-switch-odds">99%</span>)
+              </button>
+              <button onclick="resetNDoorStage()" class="pop-btn pop-btn-sm bg-white text-slate-800 px-3 py-2 text-xs">
+                ↺ New Hide
+              </button>
+            </div>
+            <div class="text-xs font-black text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl border-2 border-slate-300">
+              Switch Odds: <span id="ndoor-formula" class="text-emerald-700">99 / 100 (99.0%)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5 cols: Interactive 3-Branch Outcome Sorter -->
+        <div class="lg:col-span-5 pop-card p-4 sm:p-5 bg-white flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-black uppercase tracking-wider text-purple-600">Prove It Visually</span>
+            <h3 class="text-lg font-bold text-slate-900 mb-1">The 3-Door Outcome Sorter</h3>
+            <p class="text-xs font-semibold text-slate-600 mb-3">
+              Shrink it back to 3 doors! You have 3 equally likely starting picks. Tap whether <strong>SWITCHING</strong> wins or loses in each case:
+            </p>
+
+            <div class="space-y-2.5" id="branch-sorter">
+              <!-- Branch 1 -->
+              <div class="p-3 rounded-xl border-2 border-slate-800 bg-slate-50" data-branch="0">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-xs font-black text-slate-800">Case 1 (1/3): You picked 🏎️ CAR</span>
+                  <span class="branch-badge text-xs font-black text-slate-400">Unsolved</span>
+                </div>
+                <p class="text-xs text-slate-600 mb-2">Host opens Goat A or B. The other closed door has a Goat.</p>
+                <div class="flex gap-2">
+                  <button onclick="checkBranch(0, 'win')" class="pop-btn pop-btn-sm bg-emerald-100 text-emerald-900 px-3 py-1 text-xs flex-1">Switch WINS</button>
+                  <button onclick="checkBranch(0, 'lose')" class="pop-btn pop-btn-sm bg-red-100 text-red-900 px-3 py-1 text-xs flex-1">Switch LOSES</button>
+                </div>
+              </div>
+
+              <!-- Branch 2 -->
+              <div class="p-3 rounded-xl border-2 border-slate-800 bg-slate-50" data-branch="1">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-xs font-black text-slate-800">Case 2 (1/3): You picked 🐐 GOAT A</span>
+                  <span class="branch-badge text-xs font-black text-slate-400">Unsolved</span>
+                </div>
+                <p class="text-xs text-slate-600 mb-2">Host MUST open Goat B (can't reveal Car!). Closed door = Car.</p>
+                <div class="flex gap-2">
+                  <button onclick="checkBranch(1, 'win')" class="pop-btn pop-btn-sm bg-emerald-100 text-emerald-900 px-3 py-1 text-xs flex-1">Switch WINS</button>
+                  <button onclick="checkBranch(1, 'lose')" class="pop-btn pop-btn-sm bg-red-100 text-red-900 px-3 py-1 text-xs flex-1">Switch LOSES</button>
+                </div>
+              </div>
+
+              <!-- Branch 3 -->
+              <div class="p-3 rounded-xl border-2 border-slate-800 bg-slate-50" data-branch="2">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-xs font-black text-slate-800">Case 3 (1/3): You picked 🐐 GOAT B</span>
+                  <span class="branch-badge text-xs font-black text-slate-400">Unsolved</span>
+                </div>
+                <p class="text-xs text-slate-600 mb-2">Host MUST open Goat A. The remaining closed door = Car.</p>
+                <div class="flex gap-2">
+                  <button onclick="checkBranch(2, 'win')" class="pop-btn pop-btn-sm bg-emerald-100 text-emerald-900 px-3 py-1 text-xs flex-1">Switch WINS</button>
+                  <button onclick="checkBranch(2, 'lose')" class="pop-btn pop-btn-sm bg-red-100 text-red-900 px-3 py-1 text-xs flex-1">Switch LOSES</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Unlocked Rule Card -->
+            <div id="rule-card-unlocked" class="hidden mt-3 p-3 rounded-xl bg-emerald-100 border-2 border-slate-800">
+              <p class="text-xs font-black uppercase text-emerald-800">🏆 Rule Unlocked: Information Leakage!</p>
+              <p class="text-xs font-bold text-slate-800 mt-1">
+                Switch wins in <strong>2 out of 3 cases (66.7%)</strong>! Because the host avoids the car, all the leftover probability $(N-1)/N$ pours into the survivor door.
+              </p>
+            </div>
+          </div>
+
+          <button onclick="completeStudioAndContinue(2, 3)" class="mt-4 w-full pop-btn bg-blue-600 text-white py-2.5 text-sm">
+            Continue to Python Workbench →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ***********************************************************************
+         STUDIO 3: PYTHON CODE WORKBENCH (Live Trace + 4 Code/Debug Tasks)
+         *********************************************************************** -->
+    <section id="studio-3" class="studio-panel">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- Left 7 cols: Live Python Step-Through Debugger -->
+        <div class="lg:col-span-7 pop-card p-4 sm:p-5 bg-white">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-xs font-black uppercase tracking-wider text-blue-600">Studio 3 • Live Python Trace</span>
+              <h2 class="text-xl font-bold text-slate-900">Watch Python Think Line by Line</h2>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="stepPythonTrace()" class="pop-btn pop-btn-sm bg-yellow-400 text-slate-900 px-3.5 py-1.5 text-xs">
+                ⏭ Next Line
+              </button>
+              <button onclick="resetPythonTrace()" class="pop-btn pop-btn-sm bg-white text-slate-800 px-3 py-1.5 text-xs">
+                ↺ New Run
+              </button>
+            </div>
+          </div>
+
+          <!-- Dark Syntax-Colored Python Code Panel -->
+          <div class="rounded-xl bg-slate-900 text-slate-100 border-[3px] border-slate-800 p-3 font-code text-xs sm:text-sm overflow-x-auto leading-relaxed">
+            <div class="code-line" id="trace-line-0"><span class="text-slate-500 select-none">1</span><span><span class="text-sky-300">doors</span> = [<span class="text-amber-300">1</span>, <span class="text-amber-300">2</span>, <span class="text-amber-300">3</span>]</span></div>
+            <div class="code-line" id="trace-line-1"><span class="text-slate-500 select-none">2</span><span><span class="text-sky-300">car_door</span> = random.<span class="text-emerald-300">choice</span>(doors)</span></div>
+            <div class="code-line" id="trace-line-2"><span class="text-slate-500 select-none">3</span><span><span class="text-sky-300">player_pick</span> = random.<span class="text-emerald-300">choice</span>(doors)</span></div>
+            <div class="code-line" id="trace-line-3"><span class="text-slate-500 select-none">4</span><span><span class="text-sky-300">host_choices</span> = [d <span class="text-pink-400">for</span> d <span class="text-pink-400">in</span> doors <span class="text-pink-400">if</span> d != player_pick <span class="text-pink-400">and</span> d != car_door]</span></div>
+            <div class="code-line" id="trace-line-4"><span class="text-slate-500 select-none">5</span><span><span class="text-sky-300">host_opens</span> = random.<span class="text-emerald-300">choice</span>(host_choices)</span></div>
+            <div class="code-line" id="trace-line-5"><span class="text-slate-500 select-none">6</span><span><span class="text-sky-300">switch_pick</span> = [d <span class="text-pink-400">for</span> d <span class="text-pink-400">in</span> doors <span class="text-pink-400">if</span> d != player_pick <span class="text-pink-400">and</span> d != host_opens][<span class="text-amber-300">0</span>]</span></div>
+            <div class="code-line" id="trace-line-6"><span class="text-slate-500 select-none">7</span><span><span class="text-pink-400">if</span> switch_pick == car_door: <span class="text-emerald-300">print</span>(<span class="text-yellow-200">"SWITCH WINS!"</span>)</span></div>
+          </div>
+
+          <!-- Synchronized Mini Stage + Live Variable Inspector -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+            <!-- Mini Doors Reflecting Trace State -->
+            <div class="p-3 rounded-xl bg-amber-50 border-2 border-slate-800">
+              <p class="text-xs font-black uppercase text-slate-600 mb-2">Synced Stage Preview</p>
+              <div class="grid grid-cols-3 gap-2 text-center" id="trace-mini-doors">
+                <div id="t-door-1" class="p-2 rounded-lg border-2 border-slate-800 bg-blue-500 text-white font-display font-bold">
+                  <div class="text-base">1</div>
+                  <div class="text-[11px] font-sans font-bold mt-0.5" id="t-door-sub-1">closed</div>
+                </div>
+                <div id="t-door-2" class="p-2 rounded-lg border-2 border-slate-800 bg-blue-500 text-white font-display font-bold">
+                  <div class="text-base">2</div>
+                  <div class="text-[11px] font-sans font-bold mt-0.5" id="t-door-sub-2">closed</div>
+                </div>
+                <div id="t-door-3" class="p-2 rounded-lg border-2 border-slate-800 bg-blue-500 text-white font-display font-bold">
+                  <div class="text-base">3</div>
+                  <div class="text-[11px] font-sans font-bold mt-0.5" id="t-door-sub-3">closed</div>
+                </div>
+              </div>
+              <p id="trace-explain" class="text-xs font-bold text-slate-700 mt-2.5 min-h-[32px]">
+                Click "Next Line" to execute line 1 and watch the variables update!
+              </p>
+            </div>
+
+            <!-- Live Memory / Variables Box -->
+            <div class="p-3 rounded-xl bg-slate-50 border-2 border-slate-800 font-code text-xs">
+              <p class="font-sans text-xs font-black uppercase text-slate-600 mb-1.5">Memory Inspector</p>
+              <div id="trace-vars" class="space-y-1 text-slate-800">
+                <div>doors = <span class="text-slate-400">...</span></div>
+                <div>car_door = <span class="text-slate-400">...</span></div>
+                <div>player_pick = <span class="text-slate-400">...</span></div>
+                <div>host_choices = <span class="text-slate-400">...</span></div>
+                <div>host_opens = <span class="text-slate-400">...</span></div>
+                <div>switch_pick = <span class="text-slate-400">...</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5 cols: 4 Interactive Code-Assembly & Bug-Squash Tasks -->
+        <div class="lg:col-span-5 pop-card p-4 sm:p-5 bg-white flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-black uppercase tracking-wider text-coral text-[#FF5A5F]">Code &amp; Bug-Squash</span>
+              <span id="code-task-counter" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-slate-100 border-2 border-slate-800">Task 1 / 4</span>
+            </div>
+            <h3 id="code-task-title" class="text-lg font-bold text-slate-900 mb-1"></h3>
+            <p id="code-task-desc" class="text-xs sm:text-sm font-semibold text-slate-600 mb-3"></p>
+
+            <!-- Code Snippet with Blank / Bug -->
+            <div id="code-task-snippet" class="rounded-xl bg-slate-900 text-slate-100 border-2 border-slate-800 p-3 font-code text-xs leading-relaxed mb-3 overflow-x-auto"></div>
+
+            <!-- Options -->
+            <div id="code-task-options" class="space-y-2"></div>
+
+            <!-- Inline Feedback -->
+            <div id="code-task-feedback" class="hidden mt-3 p-3 rounded-xl border-2 border-slate-800 text-xs font-bold"></div>
+          </div>
+
+          <div class="mt-4 flex items-center justify-between gap-2">
+            <div class="flex gap-1.5">
+              <button onclick="prevCodeTask()" class="pop-btn pop-btn-sm bg-white text-slate-800 px-3 py-1.5 text-xs">← Prev</button>
+              <button onclick="nextCodeTask()" class="pop-btn pop-btn-sm bg-yellow-400 text-slate-900 px-3 py-1.5 text-xs">Next Task →</button>
+            </div>
+            <button onclick="completeStudioAndContinue(3, 4)" class="pop-btn pop-btn-sm bg-blue-600 text-white px-4 py-1.5 text-xs">
+              Turbo Lab →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ***********************************************************************
+         STUDIO 4: MONTE CARLO TURBO LAB (Scale to 100,000 + Hack Host Brain)
+         *********************************************************************** -->
+    <section id="studio-4" class="studio-panel">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- Left 4 cols: Controls + Host Brain Mode Hacker -->
+        <div class="lg:col-span-4 pop-card p-4 sm:p-5 bg-white flex flex-col justify-between gap-3">
+          <div>
+            <span class="text-xs font-black uppercase tracking-wider text-purple-600">Studio 4 • Monte Carlo Engine</span>
+            <h2 class="text-xl font-bold text-slate-900 mb-3">Hack the Simulation</h2>
+
+            <!-- Host Brain Selector -->
+            <label class="block text-xs font-black uppercase text-slate-500 mb-1.5">1. Choose Host Brain Mode</label>
+            <div class="space-y-2 mb-4" id="host-mode-group">
+              <button onclick="setHostMode('classic')" data-mode="classic" class="host-mode-btn w-full text-left p-2.5 rounded-xl border-2 border-slate-800 bg-blue-50 shadow-[0_3px_0_#1E293B]">
+                <div class="font-display font-bold text-sm text-blue-900">🎩 Classic Monty</div>
+                <div class="text-[11px] font-bold text-slate-600">Knows the car; always opens a goat door.</div>
+              </button>
+              <button onclick="setHostMode('clueless')" data-mode="clueless" class="host-mode-btn w-full text-left p-2.5 rounded-xl border-2 border-slate-300 bg-white">
+                <div class="font-display font-bold text-sm text-slate-900">🤪 Clueless Host ("Monty Fall")</div>
+                <div class="text-[11px] font-bold text-slate-600">Opens a random door! If car shows up, round voids.</div>
+              </button>
+              <button onclick="setHostMode('evil')" data-mode="evil" class="host-mode-btn w-full text-left p-2.5 rounded-xl border-2 border-slate-300 bg-white">
+                <div class="font-display font-bold text-sm text-slate-900">😈 Evil Monty</div>
+                <div class="text-[11px] font-bold text-slate-600">Only offers a switch if you ALREADY picked the car!</div>
+              </button>
+            </div>
+
+            <!-- Trials Count Selector -->
+            <label class="block text-xs font-black uppercase text-slate-500 mb-1.5">2. Number of Trials</label>
+            <div class="grid grid-cols-5 gap-1.5 mb-4">
+              <button onclick="setSimTrials(10)" data-trials="10" class="trial-btn pop-btn pop-btn-sm bg-white text-slate-800 py-1.5 text-xs">10</button>
+              <button onclick="setSimTrials(100)" data-trials="100" class="trial-btn pop-btn pop-btn-sm bg-white text-slate-800 py-1.5 text-xs">100</button>
+              <button onclick="setSimTrials(1000)" data-trials="1000" class="trial-btn pop-btn pop-btn-sm bg-white text-slate-800 py-1.5 text-xs">1K</button>
+              <button onclick="setSimTrials(10000)" data-trials="10000" class="trial-btn pop-btn pop-btn-sm bg-yellow-400 text-slate-900 py-1.5 text-xs">10K</button>
+              <button onclick="setSimTrials(100000)" data-trials="100000" class="trial-btn pop-btn pop-btn-sm bg-white text-slate-800 py-1.5 text-xs">100K</button>
+            </div>
+
+            <!-- Door Count Slider -->
+            <div class="mb-4">
+              <div class="flex justify-between text-xs font-black uppercase text-slate-500 mb-1">
+                <span>3. Doors in Game</span>
+                <span id="sim-doors-label" class="text-blue-700">3 Doors</span>
+              </div>
+              <input id="sim-doors-slider" type="range" min="3" max="100" value="3" class="pop-slider w-full" oninput="setSimDoors(parseInt(this.value, 10))" />
+            </div>
+
+            <!-- Probability Sonification Toggle -->
+            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border-2 border-slate-200 cursor-pointer mb-3">
+              <span class="text-xs font-extrabold text-slate-700">🎵 Sonify Convergence (Audio Pitch)</span>
+              <input id="sonify-toggle" type="checkbox" checked class="w-4 h-4 accent-blue-600" />
+            </label>
+          </div>
+
+          <div class="space-y-2">
+            <button id="run-sim-btn" onclick="startMonteCarlo()" class="w-full pop-btn bg-emerald-500 text-white py-3 text-base">
+              🚀 Run Simulation!
+            </button>
+            <button onclick="completeStudioAndContinue(4, 5)" class="w-full pop-btn pop-btn-sm bg-blue-600 text-white py-2 text-xs">
+              Take the 16-Question Gauntlet →
+            </button>
+          </div>
+        </div>
+
+        <!-- Right 8 cols: Live Convergence Graph + Terminal ASCII Output Mirror -->
+        <div class="lg:col-span-8 flex flex-col gap-4">
+          <!-- Convergence Graph Canvas -->
+          <div class="pop-card p-4 bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">📈 Law of Large Numbers — Live Convergence</h3>
+              <div class="flex items-center gap-3 text-xs font-black">
+                <span class="text-emerald-600">● SWITCH: <span id="sim-switch-pct">--</span></span>
+                <span class="text-amber-600">● STAY: <span id="sim-stay-pct">--</span></span>
+                <span class="text-slate-500">Valid: <span id="sim-valid-cnt">0</span></span>
+              </div>
+            </div>
+            <div class="w-full h-[230px] sm:h-[260px] rounded-xl bg-slate-50 border-2 border-slate-800 relative overflow-hidden">
+              <canvas id="convergence-canvas" class="w-full h-full block"></canvas>
+            </div>
+            <p id="sim-insight" class="text-xs font-bold text-slate-600 mt-2">
+              Hit <strong>Run Simulation!</strong> Try 10 trials first to see random noise, then blast 100,000 trials to watch the curve freeze onto the true math!
+            </p>
+          </div>
+
+          <!-- Terminal ASCII Bar Mirror (Big Book of Small Python Projects Style!) -->
+          <div class="pop-card p-4 bg-slate-900 text-emerald-300 font-code text-xs sm:text-sm">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-2">
+              <span class="text-slate-400 font-bold">python3 monty_hall_sim.py</span>
+              <span id="sim-mode-tag" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-yellow-300">mode: classic_monty | doors: 3</span>
+            </div>
+            <pre id="ascii-terminal" class="whitespace-pre-wrap leading-relaxed m-0 text-emerald-300">Waiting for launch...
+Click "Run Simulation!" to generate ASCII progress bars.</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ***********************************************************************
+         STUDIO 5: 16-CHALLENGE PARADOX & PYTHON GAUNTLET + BOSS SHOWDOWN
+         *********************************************************************** -->
+    <section id="studio-5" class="studio-panel">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left 4 cols: 16-Question Progressive Map -->
+        <div class="lg:col-span-4 pop-card p-4 bg-white">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-lg font-bold text-slate-900">🏆 16-Q Gauntlet</h2>
+            <span id="gauntlet-progress-pill" class="text-xs font-black px-2.5 py-1 rounded-full bg-yellow-100 border-2 border-slate-800">0 / 16 Solved</span>
+          </div>
+          <p class="text-xs font-semibold text-slate-600 mb-3">
+            Conquer Easy, Medium, Hard, and Boss challenges! Get 4 in a row to unlock <strong>Bucky's Synth-Pad Jam</strong>.
+          </p>
+
+          <!-- Tiered Question Grid -->
+          <div class="space-y-3" id="gauntlet-map"></div>
+        </div>
+
+        <!-- Right 8 cols: Active Challenge Stage -->
+        <div class="lg:col-span-8 pop-card p-4 sm:p-6 bg-white flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span id="q-tier-badge" class="text-xs font-black uppercase px-2.5 py-1 rounded-full border-2 border-slate-800 bg-emerald-200">EASY</span>
+                <span id="q-number-label" class="text-sm font-black text-slate-500">Challenge #1 of 16</span>
+              </div>
+              <button onclick="speakCurrentQuestion()" class="pop-btn pop-btn-sm bg-slate-100 text-slate-800 px-3 py-1 text-xs">
+                🔊 Read Aloud
+              </button>
+            </div>
+
+            <h3 id="q-prompt" class="text-lg sm:text-xl font-bold text-slate-900 mb-3 leading-snug"></h3>
+
+            <!-- Optional Code / Visual Data Block -->
+            <div id="q-code-block" class="hidden rounded-xl bg-slate-900 text-slate-100 border-2 border-slate-800 p-3 font-code text-xs sm:text-sm mb-4 overflow-x-auto whitespace-pre"></div>
+
+            <!-- Interactive Answer Area (MC Options OR Numeric Slider/Input) -->
+            <div id="q-interactive-area" class="space-y-2.5"></div>
+
+            <!-- Scaffolding: Hint + Worked Solution + Feedback -->
+            <div id="q-feedback-box" class="hidden mt-4 p-3.5 rounded-xl border-2 border-slate-800 text-sm font-bold"></div>
+            <div id="q-hint-box" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border-2 border-amber-400 text-xs sm:text-sm font-bold text-amber-900"></div>
+          </div>
+
+          <div class="mt-5 pt-3 border-t-2 border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="showQuestionHint()" class="pop-btn pop-btn-sm bg-amber-100 text-amber-900 px-3 py-1.5 text-xs">
+                💡 Hint
+              </button>
+              <button onclick="showWorkedSolution()" class="pop-btn pop-btn-sm bg-slate-100 text-slate-800 px-3 py-1.5 text-xs">
+                🔎 Worked Solution
+              </button>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="prevQuestion()" class="pop-btn pop-btn-sm bg-white text-slate-800 px-3 py-1.5 text-xs">← Prev</button>
+              <button onclick="nextQuestion()" class="pop-btn bg-blue-600 text-white px-4 py-2 text-sm">Next Challenge →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Subtle Clean Footer -->
+  <footer class="max-w-7xl w-full mx-auto px-4 py-3 flex flex-wrap items-center justify-between text-xs font-bold text-slate-400 hide-in-focus">
+    <span>Monty’s Door Lab • Inspired by <em>The Big Book of Small Python Projects</em></span>
+    <span>Interactive Math &amp; Python Studio</span>
+  </footer>
+
+  <!-- =========================================================================
+       BUCKY'S SYNTH-PAD MINI-JAM REWARD DRAWER (Unlocks on 4-Win Streak)
+       ========================================================================= -->
+  <div id="synth-drawer" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="pop-card bg-white max-w-lg w-full p-5 relative">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <span class="text-xs font-black uppercase text-purple-600">🎉 4-Streak Reward Unlocked!</span>
+          <h3 class="text-xl font-bold text-slate-900">Bucky’s Synth-Pad Mini-Jam</h3>
+        </div>
+        <button onclick="closeSynthDrawer()" class="pop-btn pop-btn-sm bg-slate-100 text-slate-800 px-3 py-1 text-sm">✕</button>
+      </div>
+      <p class="text-xs font-bold text-slate-600 mb-4">
+        Tap the glossy pads (or press keys 1–8) to play Future Bass chords &amp; celebrate your probability skills!
+      </p>
+      <div class="grid grid-cols-4 gap-2.5 mb-4" id="synth-pads-grid"></div>
+      <div class="flex items-center justify-between">
+        <button onclick="playSynthCelebrationArp()" class="pop-btn pop-btn-sm bg-yellow-400 text-slate-900 px-4 py-2 text-xs">
+          ✨ Auto-Jam Riff
+        </button>
+        <button onclick="closeSynthDrawer()" class="pop-btn pop-btn-sm bg-blue-600 text-white px-4 py-2 text-xs">
+          Back to Lab →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       COACH / TEACHER DASHBOARD SLIDE-OVER DRAWER
+       ========================================================================= -->
+  <aside id="coach-drawer" class="fixed inset-0 z-50 bg-slate-900/50 hidden justify-end">
+    <div class="bg-[#FFF9EE] border-l-[3px] border-slate-800 w-full max-w-xl h-full overflow-y-auto p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b-2 border-slate-800 pb-3">
+        <div>
+          <span class="text-xs font-black uppercase text-blue-600">Educator Controls</span>
+          <h2 class="text-xl font-bold text-slate-900">🎓 Coach Dashboard</h2>
+        </div>
+        <button onclick="closeCoachDrawer()" class="pop-btn pop-btn-sm bg-white text-slate-800 px-3 py-1 text-sm">✕ Close</button>
+      </div>
+
+      <!-- Quick Studio Jump & Safe Reset -->
+      <div class="pop-card-sm p-3.5 bg-white">
+        <h3 class="font-bold text-sm mb-2">⚡ Quick Demo Jump &amp; Reset</h3>
+        <div class="flex flex-wrap gap-1.5 mb-3">
+          <button onclick="coachJump(1)" class="pop-btn pop-btn-sm bg-blue-100 text-blue-900 px-2.5 py-1 text-xs">1. Stage</button>
+          <button onclick="coachJump(2)" class="pop-btn pop-btn-sm bg-emerald-100 text-emerald-900 px-2.5 py-1 text-xs">2. 100-Door</button>
+          <button onclick="coachJump(3)" class="pop-btn pop-btn-sm bg-amber-100 text-amber-900 px-2.5 py-1 text-xs">3. Python</button>
+          <button onclick="coachJump(4)" class="pop-btn pop-btn-sm bg-purple-100 text-purple-900 px-2.5 py-1 text-xs">4. Turbo</button>
+          <button onclick="coachJump(5)" class="pop-btn pop-btn-sm bg-rose-100 text-rose-900 px-2.5 py-1 text-xs">5. Gauntlet</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="coach-reset-btn" onclick="handleCoachResetClick()" class="pop-btn pop-btn-sm bg-red-100 text-red-900 px-3 py-1.5 text-xs">
+            🗑️ Reset Student Progress
+          </button>
+          <span id="coach-reset-status" class="text-xs font-bold text-slate-500"></span>
+        </div>
+      </div>
+
+      <!-- 60-Minute Lesson Pacing Checklist -->
+      <div class="pop-card-sm p-3.5 bg-white">
+        <h3 class="font-bold text-sm mb-2">⏱️ 60-Minute Lesson Pacing Tracker</h3>
+        <div class="space-y-2 text-xs font-bold text-slate-700">
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input type="checkbox" class="mt-0.5 accent-blue-600" />
+            <span><strong>0–10m (Studio 1):</strong> Lock in 50% prediction → Play 9 Stay + 9 Switch rounds. Ask: "Why did Switch pull ahead?"</span>
+          </label>
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input type="checkbox" class="mt-0.5 accent-blue-600" />
+            <span><strong>10–18m (Studio 2):</strong> Stretch to 100 doors. Ask: "Are Door #1 and the survivor 50/50?" Complete 3-Branch Sorter.</span>
+          </label>
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input type="checkbox" class="mt-0.5 accent-blue-600" />
+            <span><strong>18–33m (Studio 3):</strong> Step through Live Trace. Focus on line 4 (`d != player_pick and d != car_door`). Finish 4 bug tasks.</span>
+          </label>
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input type="checkbox" class="mt-0.5 accent-blue-600" />
+            <span><strong>33–48m (Studio 4):</strong> Compare 10 vs 100,000 trials (Law of Large Numbers), then switch to Clueless &amp; Evil Monty!</span>
+          </label>
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input type="checkbox" class="mt-0.5 accent-blue-600" />
+            <span><strong>48–60m (Studio 5):</strong> Tackle Boss challenges &amp; let kids remix the copyable Python scripts locally.</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Copyable Python Starter & Solution Pack -->
+      <div class="pop-card-sm p-3.5 bg-white">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-bold text-sm">🐍 Copyable Python Solution Pack</h3>
+          <span id="copy-toast" class="text-xs font-black text-emerald-600 opacity-0 transition-opacity">Copied!</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5 mb-2">
+          <button onclick="selectCoachSnippet('sim')" class="pop-btn pop-btn-sm bg-yellow-300 text-slate-900 px-2.5 py-1 text-xs">100K Simulator</button>
+          <button onclick="selectCoachSnippet('ndoor')" class="pop-btn pop-btn-sm bg-slate-100 text-slate-800 px-2.5 py-1 text-xs">N-Door Remix</button>
+          <button onclick="selectCoachSnippet('clueless')" class="pop-btn pop-btn-sm bg-slate-100 text-slate-800 px-2.5 py-1 text-xs">Clueless &amp; Evil</button>
+        </div>
+        <pre id="coach-code-box" class="rounded-xl bg-slate-900 text-emerald-300 p-3 font-code text-[11px] overflow-x-auto max-h-56"></pre>
+        <button onclick="copyCoachSnippet()" class="mt-2 pop-btn pop-btn-sm bg-blue-600 text-white px-3.5 py-1.5 text-xs">
+          📋 Copy Python Code
+        </button>
+      </div>
+
+      <!-- Complete 16-Question Answer Key -->
+      <div class="pop-card-sm p-3.5 bg-white">
+        <h3 class="font-bold text-sm mb-2">🔑 16-Question Gauntlet Answer Key</h3>
+        <div id="coach-answer-key" class="space-y-2 text-xs max-h-72 overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       APPLICATION JAVASCRIPT (Audio, Speech, State, All 5 Studios, Coach Tools)
+       ========================================================================= -->
+  <script>
+    /* =========================================================================
+       1. PERSISTENT STATE & INITIALIZATION
+       ========================================================================= */
+    const STORAGE_KEY = 'montys_door_lab_v1';
+
+    const defaultState = {
+      stars: 0,
+      streak: 0,
+      synthUnlocked: false,
+      prediction: 50,
+      predictionLocked: false,
+      completedStudios: [],
+      stageStats: { stayWins: 0, stayPlays: 0, switchWins: 0, switchPlays: 0, round: 1 },
+      branchesSolved: [false, false, false],
+      codeTasksSolved: [false, false, false, false],
+      gauntletSolved: [] // array of question indices 0..15
+    };
+
+    let appState = loadState();
+    let activeStudio = 1;
+    let sfxEnabled = true;
+    let voiceEnabled = false;
+    let groovePlaying = false;
+    let lastBuckyMessage = "Welcome to Monty’s Door Lab! Lock in your guess below—do you think switching doors is 50/50, or is there a hidden math twist?";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(defaultState)),
+          ...parsed,
+          stageStats: { ...defaultState.stageStats, ...(parsed.stageStats || {}) }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        // Ignore storage quota / iframe restrictions safely
+      }
+      renderHeaderStats();
+    }
+
+    function addStar(amount = 1, incrementStreak = true) {
+      appState.stars += amount;
+      if (incrementStreak) {
+        appState.streak += 1;
+        if (appState.streak >= 4 && !appState.synthUnlocked) {
+          appState.synthUnlocked = true;
+          setBucky("cheering", "🔥 4-STREAK! You unlocked Bucky’s Synth-Pad Mini-Jam! Click '🎹 Jam Pad' in the top bar!");
+          triggerConfetti(70);
+          playWinChord();
+        }
+      }
+      saveState();
+    }
+
+    function resetStreak() {
+      appState.streak = 0;
+      saveState();
+    }
+
+    function renderHeaderStats() {
+      document.getElementById('star-count').textContent = appState.stars;
+      document.getElementById('streak-count').textContent = appState.streak;
+      const synthBtn = document.getElementById('synth-reward-btn');
+      if (appState.synthUnlocked || appState.streak >= 4) {
+        synthBtn.classList.remove('hidden');
+      } else {
+        synthBtn.classList.add('hidden');
+      }
+      // Update completed checkmarks on nav tabs
+      document.querySelectorAll('.studio-tab').forEach(btn => {
+        const id = parseInt(btn.dataset.studio, 10);
+        const chk = btn.querySelector('.studio-check');
+        if (appState.completedStudios.includes(id)) {
+          chk.classList.remove('hidden');
+        } else {
+          chk.classList.add('hidden');
+        }
+      });
+    }
+
+    /* =========================================================================
+       2. WEB AUDIO SYNTHESIS ENGINE (Zero External Audio URLs)
+       ========================================================================= */
+    let audioCtx = null;
+    let grooveInterval = null;
+    let grooveStep = 0;
+
+    function getAudioCtx() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playTone(freq, duration = 0.14, type = 'triangle', volume = 0.14, delay = 0) {
+      if (!sfxEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function playClickSfx() { playTone(520, 0.07, 'triangle', 0.11); }
+    function playDoorFlipSfx() {
+      playTone(330, 0.1, 'sine', 0.12, 0);
+      playTone(495, 0.14, 'triangle', 0.12, 0.06);
+    }
+    function playGoatSfx() {
+      // Comic descending brass wah-wah
+      playTone(311, 0.18, 'sawtooth', 0.07, 0);
+      playTone(277, 0.18, 'sawtooth', 0.07, 0.16);
+      playTone(233, 0.32, 'sawtooth', 0.07, 0.32);
+    }
+    function playWinChord() {
+      // Lush Future Bass major-9 ascending arpeggio
+      const notes = [261.63, 329.63, 392.0, 493.88, 587.33];
+      notes.forEach((f, i) => playTone(f, 0.36, 'triangle', 0.11, i * 0.055));
+    }
+    function playSonifyNote(switchPct) {
+      if (!sfxEnabled) return;
+      const clamped = Math.max(0, Math.min(100, switchPct));
+      const freq = 220 + (clamped / 100) * 440;
+      playTone(freq, 0.06, 'sine', 0.055);
+    }
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      document.getElementById('sfx-toggle').textContent = sfxEnabled ? '🔊 SFX' : '🔇 SFX';
+      if (sfxEnabled) playClickSfx();
+    }
+
+    function toggleGroove() {
+      const ctx = getAudioCtx();
+      const eq = document.getElementById('eq-bars');
+      groovePlaying = !groovePlaying;
+      if (groovePlaying && ctx) {
+        eq.classList.add('eq-playing');
+        const bassLine = [130.81, 130.81, 164.81, 196.0, 146.83, 146.83, 196.0, 174.61];
+        grooveInterval = setInterval(() => {
+          if (!groovePlaying) return;
+          const note = bassLine[grooveStep % bassLine.length];
+          try {
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(note, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.045, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.26);
+          } catch (e) {}
+          grooveStep++;
+        }, 320);
+      } else {
+        groovePlaying = false;
+        eq.classList.remove('eq-playing');
+        if (grooveInterval) clearInterval(grooveInterval);
+      }
+    }
+
+    /* =========================================================================
+       3. WEB SPEECH API (Voice-First & Vocabulary Reader)
+       ========================================================================= */
+    function speakText(text) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text.replace(/[*`_]/g, ''));
+        utter.rate = 1.02;
+        utter.pitch = 1.05;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      const btn = document.getElementById('voice-toggle');
+      btn.textContent = voiceEnabled ? '🗣️ Voice: On' : '🗣️ Voice: Off';
+      btn.classList.toggle('bg-yellow-300', voiceEnabled);
+      btn.classList.toggle('bg-white', !voiceEnabled);
+      if (voiceEnabled) speakText(lastBuckyMessage);
+      else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function replayBuckySpeech() {
+      speakText(lastBuckyMessage);
+    }
+
+    const VOCAB_BANK = {
+      conditional: {
+        title: "Conditional Probability",
+        desc: "The chance of an event happening AFTER you learn new information—like the host deliberately avoiding the car door!"
+      },
+      montecarlo: {
+        title: "Monte Carlo Simulation",
+        desc: "Using code to run thousands of random experiments so you can measure true probabilities without pen-and-paper formulas."
+      },
+      comprehension: {
+        title: "List Comprehension",
+        desc: "A clean 1-line Python superpower like [d for d in doors if d != car_door] that builds a filtered list automatically."
+      },
+      accumulator: {
+        title: "Accumulator Variable",
+        desc: "A counter like switch_wins = 0 created BEFORE a loop so it keeps adding up totals (+= 1) instead of resetting each turn."
+      }
+    };
+
+    function showVocab(key) {
+      playClickSfx();
+      const item = VOCAB_BANK[key];
+      if (!item) return;
+      document.getElementById('vocab-title').textContent = item.title + ':';
+      document.getElementById('vocab-desc').textContent = item.desc;
+      document.getElementById('vocab-banner').classList.remove('hidden');
+      speakText(`${item.title}. ${item.desc}`);
+    }
+
+    function closeVocab() {
+      document.getElementById('vocab-banner').classList.add('hidden');
+    }
+
+    /* =========================================================================
+       4. BUCKY MASCOT EXPRESSIONS, NAVIGATION & CONFETTI
+       ========================================================================= */
+    function setBucky(mood, message) {
+      lastBuckyMessage = message;
+      document.getElementById('bucky-speech').textContent = message;
+      const eyes = document.getElementById('bucky-eyes');
+      const mouth = document.getElementById('bucky-mouth');
+
+      if (mood === 'cheering') {
+        eyes.innerHTML = `<path d="M28 36 Q32 31 36 36" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/><path d="M44 36 Q48 31 52 36" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>`;
+        mouth.setAttribute('d', 'M33 49 Q40 57 47 49');
+      } else if (mood === 'shocked') {
+        eyes.innerHTML = `<circle cx="32" cy="36" r="4.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/><circle cx="32" cy="36" r="1.8" fill="#1E293B"/><circle cx="48" cy="36" r="4.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/><circle cx="48" cy="36" r="1.8" fill="#1E293B"/>`;
+        mouth.setAttribute('d', 'M37 51 A3 3 0 1 0 43 51 A3 3 0 1 0 37 51');
+      } else if (mood === 'smug') {
+        eyes.innerHTML = `<line x1="28" y1="34" x2="36" y2="35" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="37" r="2.4" fill="#1E293B"/><line x1="44" y1="35" x2="52" y2="34" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="37" r="2.4" fill="#1E293B"/>`;
+        mouth.setAttribute('d', 'M35 51 Q42 53 46 48');
+      } else if (mood === 'thinking') {
+        eyes.innerHTML = `<circle cx="32" cy="35" r="3" fill="#1E293B"/><circle cx="48" cy="35" r="3" fill="#1E293B"/><line x1="27" y1="29" x2="36" y2="31" stroke="#1E293B" stroke-width="2.5"/><line x1="44" y1="31" x2="53" y2="29" stroke="#1E293B" stroke-width="2.5"/>`;
+        mouth.setAttribute('d', 'M36 51 L44 51');
+      } else {
+        // idle
+        eyes.innerHTML = `<circle cx="32" cy="36" r="3.5" fill="#1E293B"/><circle cx="33" cy="35" r="1.2" fill="#FFFFFF"/><circle cx="48" cy="36" r="3.5" fill="#1E293B"/><circle cx="49" cy="35" r="1.2" fill="#FFFFFF"/>`;
+        mouth.setAttribute('d', 'M35 50 Q40 55 45 50');
+      }
+
+      if (voiceEnabled) speakText(message);
+    }
+
+    function switchStudio(num) {
+      playClickSfx();
+      activeStudio = num;
+      document.querySelectorAll('.studio-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`studio-${num}`).classList.add('active');
+
+      document.querySelectorAll('.studio-tab').forEach(tab => {
+        const id = parseInt(tab.dataset.studio, 10);
+        if (id === num) {
+          tab.classList.remove('bg-white', 'text-slate-800');
+          tab.classList.add('bg-blue-600', 'text-white');
+        } else {
+          tab.classList.remove('bg-blue-600', 'text-white');
+          tab.classList.add('bg-white', 'text-slate-800');
+        }
+      });
+
+      if (num === 1) {
+        setBucky('idle', 'Pick a door on the stage, watch me open a goat door, then decide: STAY or SWITCH!');
+      } else if (num === 2) {
+        setBucky('thinking', 'Stretch the game to 100 doors! Suddenly the 50/50 illusion melts away.');
+      } else if (num === 3) {
+        setBucky('smug', 'Time to peek inside my host brain with real Python! Step line by line or squash the bugs.');
+      } else if (num === 4) {
+        setBucky('cheering', 'Launch 100,000 games in seconds—and try hacking my brain into Clueless or Evil Monty!');
+        setTimeout(() => { resizeGraphCanvas(); drawConvergenceGraph(); }, 40);
+      } else if (num === 5) {
+        setBucky('idle', 'Welcome to the 16-Question Paradox & Python Gauntlet! Take your time—zero timers, infinite retries.');
+      }
+    }
+
+    function completeStudioAndContinue(current, next) {
+      if (!appState.completedStudios.includes(current)) {
+        appState.completedStudios.push(current);
+        addStar(2, false);
+      }
+      switchStudio(next);
+    }
+
+    function toggleFocusMode() {
+      document.body.classList.toggle('focus-mode');
+      const active = document.body.classList.contains('focus-mode');
+      document.getElementById('focus-toggle').textContent = active ? '🎯 Exit Focus' : '🎯 Focus';
+      playClickSfx();
+    }
+
+    /* Lightweight Canvas Confetti */
+    let confettiPieces = [];
+    let confettiAnim = null;
+
+    function triggerConfetti(count = 45) {
+      const canvas = document.getElementById('confetti-canvas');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#2563EB', '#FACC15', '#10B981', '#FF5A5F', '#8B5CF6'];
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: Math.random() * canvas.width,
+          y: -15 - Math.random() * 80,
+          w: 7 + Math.random() * 6,
+          h: 5 + Math.random() * 5,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 3 + Math.random() * 4.5,
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 0.25,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+      if (!confettiAnim) animateConfetti();
+    }
+
+    function animateConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiPieces = confettiPieces.filter(p => p.y < canvas.height + 20);
+      for (const p of confettiPieces) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+      if (confettiPieces.length > 0) {
+        confettiAnim = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnim = null;
+      }
+    }
+
+    /* =========================================================================
+       5. STUDIO 1: THE LIVE STAGE (3 Animated Doors + Prediction + Scoreboard)
+       ========================================================================= */
+    const CAR_SVG = `
+      <svg viewBox="0 0 110 80" class="w-20 sm:w-24 h-auto drop-shadow">
+        <rect x="14" y="38" width="82" height="22" rx="8" fill="#EF4444" stroke="#1E293B" stroke-width="3.5"/>
+        <path d="M28 38 L40 20 L74 20 L86 38 Z" fill="#FCA5A5" stroke="#1E293B" stroke-width="3.5"/>
+        <circle cx="32" cy="60" r="10" fill="#1E293B"/>
+        <circle cx="32" cy="60" r="4.5" fill="#FACC15"/>
+        <circle cx="78" cy="60" r="10" fill="#1E293B"/>
+        <circle cx="78" cy="60" r="4.5" fill="#FACC15"/>
+        <text x="55" y="14" text-anchor="middle" font-family="Fredoka" font-size="12" font-weight="700" fill="#1E293B">★ CAR! ★</text>
+      </svg>`;
+
+    const GOAT_SVG = `
+      <svg viewBox="0 0 100 90" class="w-16 sm:w-20 h-auto">
+        <path d="M32 24 C24 10, 18 14, 22 26" fill="none" stroke="#94A3B8" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M68 24 C76 10, 82 14, 78 26" fill="none" stroke="#94A3B8" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M28 30 C28 18, 72 18, 72 30 L67 60 C65 70, 35 70, 33 60 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+        <circle cx="40" cy="40" r="3.5" fill="#1E293B"/>
+        <circle cx="60" cy="40" r="3.5" fill="#1E293B"/>
+        <ellipse cx="50" cy="54" rx="11" ry="7" fill="#FDE68A" stroke="#1E293B" stroke-width="2.5"/>
+        <path d="M44 55 Q50 60 56 55" fill="none" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+        <text x="50" y="83" text-anchor="middle" font-family="Fredoka" font-size="13" font-weight="700" fill="#475569">GOAT!</text>
+      </svg>`;
+
+    let stageState = {
+      phase: 'pick', // 'pick' | 'decide' | 'done'
+      carDoor: 1,
+      playerPick: null,
+      hostOpens: null,
+      switchDoor: null
+    };
+
+    function updatePredictionSlider(val) {
+      appState.prediction = parseInt(val, 10);
+      document.getElementById('pred-val').textContent = val;
+      document.getElementById('locked-guess-readout').textContent = val + '%';
+    }
+
+    function lockPrediction() {
+      playClickSfx();
+      appState.predictionLocked = true;
+      saveState();
+      const btn = document.getElementById('lock-pred-btn');
+      btn.textContent = `✓ Locked at ${appState.prediction}%`;
+      btn.classList.remove('bg-yellow-400');
+      btn.classList.add('bg-emerald-400');
+      setBucky('smug', `Locked in at ${appState.prediction}%! Now play the doors below and let's see if math agrees with your gut.`);
+    }
+
+    function initStageRound() {
+      stageState.phase = 'pick';
+      stageState.carDoor = Math.floor(Math.random() * 3) + 1;
+      stageState.playerPick = null;
+      stageState.hostOpens = null;
+      stageState.switchDoor = null;
+
+      document.getElementById('stage-round-badge').textContent = `Round #${appState.stageStats.round}`;
+      document.getElementById('stage-prompt').textContent = 'Pick a Door (1, 2, or 3) to start!';
+      document.getElementById('btn-stay').classList.add('hidden');
+      document.getElementById('btn-switch').classList.add('hidden');
+      document.getElementById('btn-next-round').classList.add('hidden');
+
+      for (let d = 1; d <= 3; d++) {
+        const panel = document.getElementById(`door-panel-${d}`);
+        const interior = document.getElementById(`door-interior-${d}`);
+        const tag = document.getElementById(`door-tag-${d}`);
+        panel.className = 'door-panel';
+        interior.className = 'door-interior' + (d === stageState.carDoor ? ' has-car' : '');
+        interior.innerHTML = d === stageState.carDoor ? CAR_SVG : GOAT_SVG;
+        tag.className = 'text-xs font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 min-h-[22px]';
+        tag.textContent = 'Closed';
+      }
+    }
+
+    function handleDoorClick(doorNum) {
+      if (stageState.phase === 'pick') {
+        playDoorFlipSfx();
+        stageState.playerPick = doorNum;
+        stageState.phase = 'decide';
+
+        // Host logic: cannot open playerPick and cannot open carDoor
+        const hostChoices = [1, 2, 3].filter(d => d !== doorNum && d !== stageState.carDoor);
+        stageState.hostOpens = hostChoices[Math.floor(Math.random() * hostChoices.length)];
+        stageState.switchDoor = [1, 2, 3].find(d => d !== doorNum && d !== stageState.hostOpens);
+
+        // Visuals for Picked, Host-Opened, and Switch Target
+        document.getElementById(`door-panel-${doorNum}`).classList.add('is-selected');
+        const pickTag = document.getElementById(`door-tag-${doorNum}`);
+        pickTag.textContent = '⭐ Your Pick';
+        pickTag.className = 'text-xs font-extrabold px-2 py-0.5 rounded-full bg-yellow-300 text-slate-900 border border-slate-800';
+
+        // Slight dramatic beat before host swings open goat door
+        setTimeout(() => {
+          playGoatSfx();
+          document.getElementById(`door-panel-${stageState.hostOpens}`).classList.add('is-open');
+          const hostTag = document.getElementById(`door-tag-${stageState.hostOpens}`);
+          hostTag.textContent = '🐐 Host Opened';
+          hostTag.className = 'text-xs font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800';
+
+          document.getElementById(`door-panel-${stageState.switchDoor}`).classList.add('is-switch-target');
+          const swTag = document.getElementById(`door-tag-${stageState.switchDoor}`);
+          swTag.textContent = '🔀 Switch Here?';
+          swTag.className = 'text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+
+          document.getElementById('stay-door-num').textContent = `#${stageState.playerPick}`;
+          document.getElementById('switch-door-num').textContent = `#${stageState.switchDoor}`;
+          document.getElementById('btn-stay').classList.remove('hidden');
+          document.getElementById('btn-switch').classList.remove('hidden');
+          document.getElementById('stage-prompt').textContent = `I opened Door #${stageState.hostOpens} (Goat!). STAY or SWITCH?`;
+          setBucky('smug', `Door #${stageState.hostOpens} is a goat! Will you STAY with Door #${stageState.playerPick} or SWITCH to Door #${stageState.switchDoor}?`);
+        }, 220);
+
+      } else if (stageState.phase === 'decide') {
+        // Clicking the doors directly also triggers Stay or Switch!
+        if (doorNum === stageState.playerPick) resolveRound('stay');
+        else if (doorNum === stageState.switchDoor) resolveRound('switch');
+      }
+    }
+
+    function resolveRound(choice) {
+      if (stageState.phase !== 'decide') return;
+      stageState.phase = 'done';
+
+      const finalDoor = choice === 'stay' ? stageState.playerPick : stageState.switchDoor;
+      const won = finalDoor === stageState.carDoor;
+
+      // Open all doors to reveal truth
+      for (let d = 1; d <= 3; d++) {
+        document.getElementById(`door-panel-${d}`).classList.add('is-open');
+      }
+
+      if (choice === 'stay') {
+        appState.stageStats.stayPlays += 1;
+        if (won) appState.stageStats.stayWins += 1;
+      } else {
+        appState.stageStats.switchPlays += 1;
+        if (won) appState.stageStats.switchWins += 1;
+      }
+      appState.stageStats.round += 1;
+
+      document.getElementById('btn-stay').classList.add('hidden');
+      document.getElementById('btn-switch').classList.add('hidden');
+      document.getElementById('btn-next-round').classList.remove('hidden');
+
+      if (won) {
+        playWinChord();
+        triggerConfetti(35);
+        addStar(1, true);
+        document.getElementById('stage-prompt').textContent = `🏆 YOU WON THE CAR by ${choice.toUpperCase()}ING!`;
+        setBucky('cheering', `Boom! You ${choice === 'switch' ? 'switched' : 'stayed'} and drove away with the sports car!`);
+      } else {
+        playGoatSfx();
+        resetStreak();
+        document.getElementById('stage-prompt').textContent = `🐐 Baa! Got a Goat by ${choice.toUpperCase()}ING. Car was in #${stageState.carDoor}!`;
+        setBucky('shocked', `Baa! The car was hiding behind Door #${stageState.carDoor}. Try another round and watch the scoreboard!`);
+      }
+
+      saveState();
+      renderStageScoreboard();
+    }
+
+    function resetStageRound() {
+      playClickSfx();
+      initStageRound();
+    }
+
+    function quickStageBatch(strategy, count) {
+      playDoorFlipSfx();
+      let wins = 0;
+      for (let i = 0; i < count; i++) {
+        const car = Math.floor(Math.random() * 3) + 1;
+        const pick = Math.floor(Math.random() * 3) + 1;
+        const won = strategy === 'stay' ? (pick === car) : (pick !== car);
+        if (won) wins++;
+      }
+      if (strategy === 'stay') {
+        appState.stageStats.stayPlays += count;
+        appState.stageStats.stayWins += wins;
+      } else {
+        appState.stageStats.switchPlays += count;
+        appState.stageStats.switchWins += wins;
+      }
+      appState.stageStats.round += count;
+      saveState();
+      renderStageScoreboard();
+      setBucky('thinking', `Simulated ${count} ${strategy.toUpperCase()} rounds: won ${wins}/${count} (${Math.round(wins / count * 100)}%)! Notice any pattern yet?`);
+    }
+
+    function clearStageStats() {
+      playClickSfx();
+      appState.stageStats = { stayWins: 0, stayPlays: 0, switchWins: 0, switchPlays: 0, round: 1 };
+      saveState();
+      renderStageScoreboard();
+      initStageRound();
+    }
+
+    function renderStageScoreboard() {
+      const s = appState.stageStats;
+      const stayPct = s.stayPlays ? Math.round((s.stayWins / s.stayPlays) * 100) : 0;
+      const switchPct = s.switchPlays ? Math.round((s.switchWins / s.switchPlays) * 100) : 0;
+
+      document.getElementById('stay-wins-txt').textContent = s.stayWins;
+      document.getElementById('stay-plays-txt').textContent = s.stayPlays;
+      document.getElementById('stay-pct-label').textContent = `${stayPct}%`;
+      document.getElementById('stay-bar').style.width = `${stayPct}%`;
+
+      document.getElementById('switch-wins-txt').textContent = s.switchWins;
+      document.getElementById('switch-plays-txt').textContent = s.switchPlays;
+      document.getElementById('switch-pct-label').textContent = `${switchPct}%`;
+      document.getElementById('switch-bar').style.width = `${switchPct}%`;
+
+      const readout = document.getElementById('guess-vs-reality');
+      if (s.switchPlays >= 5 && s.stayPlays >= 5) {
+        readout.innerHTML = `Your guess: <strong>${appState.prediction}%</strong> • Real tally so far: Switch <strong>${switchPct}%</strong> vs Stay <strong>${stayPct}%</strong>. Ready to see WHY with 100 doors?`;
+      } else {
+        readout.innerHTML = `Play a few Stay &amp; Switch rounds (or try the +9 batch!) to test your <strong>${appState.prediction}%</strong> guess.`;
+      }
+    }
+
+    /* =========================================================================
+       6. STUDIO 2: 100-DOOR STRETCHER & 3-BRANCH OUTCOME SORTER
+       ========================================================================= */
+    let nDoor = {
+      count: 100,
+      car: 1,
+      pick: null,
+      survivor: null,
+      phase: 'pick' // 'pick' | 'ready-reveal' | 'decide' | 'done'
+    };
+
+    function setNDoorCount(n) {
+      nDoor.count = n;
+      document.getElementById('ndoor-slider').value = n;
+      document.getElementById('ndoor-count-title').textContent = n;
+      document.getElementById('ndoor-open-cnt').textContent = n - 2;
+      const swPct = (((n - 1) / n) * 100).toFixed(1);
+      const stPct = ((1 / n) * 100).toFixed(1);
+      document.getElementById('ndoor-formula').textContent = `${n - 1} / ${n} (${swPct}%)`;
+      document.getElementById('ndoor-stay-odds').textContent = `${stPct}%`;
+      document.getElementById('ndoor-switch-odds').textContent = `${swPct}%`;
+      resetNDoorStage();
+    }
+
+    function resetNDoorStage() {
+      nDoor.car = Math.floor(Math.random() * nDoor.count) + 1;
+      nDoor.pick = null;
+      nDoor.survivor = null;
+      nDoor.phase = 'pick';
+
+      document.getElementById('ndoor-status').textContent = `Step 1: Click ANY of the ${nDoor.count} doors (like Door #1) to lock in your pick!`;
+      document.getElementById('ndoor-reveal-btn').disabled = true;
+      document.getElementById('ndoor-reveal-btn').classList.remove('hidden');
+      document.getElementById('ndoor-stay-btn').classList.add('hidden');
+      document.getElementById('ndoor-switch-btn').classList.add('hidden');
+
+      const grid = document.getElementById('ndoor-grid');
+      // Responsive column sizing based on door count
+      const cols = nDoor.count <= 5 ? 'grid-cols-3 sm:grid-cols-5' :
+                   nDoor.count <= 12 ? 'grid-cols-5' :
+                   nDoor.count <= 30 ? 'grid-cols-5 sm:grid-cols-6' :
+                   'grid-cols-5 sm:grid-cols-10';
+      grid.className = `grid ${cols} gap-1.5 max-h-[300px] overflow-y-auto p-1`;
+
+      let html = '';
+      for (let i = 1; i <= nDoor.count; i++) {
+        html += `<button id="md-${i}" onclick="pickNDoor(${i})" class="mini-door bg-blue-500 text-white py-2 text-xs sm:text-sm">${i}</button>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function pickNDoor(num) {
+      if (nDoor.phase !== 'pick' && nDoor.phase !== 'ready-reveal') return;
+      playClickSfx();
+      if (nDoor.pick) {
+        const old = document.getElementById(`md-${nDoor.pick}`);
+        if (old) old.classList.remove('picked');
+      }
+      nDoor.pick = num;
+      nDoor.phase = 'ready-reveal';
+      document.getElementById(`md-${num}`).classList.add('picked');
+      document.getElementById('ndoor-reveal-btn').disabled = false;
+      document.getElementById('ndoor-status').textContent = `You picked Door #${num} (1/${nDoor.count} chance). Now click "Host Reveals ${nDoor.count - 2} Goats"!`;
+    }
+
+    function revealNDoorGoats() {
+      if (nDoor.phase !== 'ready-reveal') return;
+      nDoor.phase = 'decide';
+      playDoorFlipSfx();
+
+      // Determine survivor door
+      if (nDoor.pick !== nDoor.car) {
+        nDoor.survivor = nDoor.car;
+      } else {
+        const others = [];
+        for (let i = 1; i <= nDoor.count; i++) if (i !== nDoor.pick) others.push(i);
+        nDoor.survivor = others[Math.floor(Math.random() * others.length)];
+      }
+
+      // Domino cascade open animation
+      const toOpen = [];
+      for (let i = 1; i <= nDoor.count; i++) {
+        if (i !== nDoor.pick && i !== nDoor.survivor) toOpen.push(i);
+      }
+
+      const stepMs = Math.max(4, Math.floor(380 / Math.max(1, toOpen.length)));
+      toOpen.forEach((d, idx) => {
+        setTimeout(() => {
+          const el = document.getElementById(`md-${d}`);
+          if (el) {
+            el.classList.add('opened');
+            el.textContent = '🐐';
+          }
+        }, idx * stepMs);
+      });
+
+      setTimeout(() => {
+        const survEl = document.getElementById(`md-${nDoor.survivor}`);
+        if (survEl) {
+          survEl.classList.add('survivor');
+          survEl.textContent = `#${nDoor.survivor} ★`;
+        }
+        document.getElementById('ndoor-reveal-btn').classList.add('hidden');
+        document.getElementById('ndoor-stay-btn').classList.remove('hidden');
+        document.getElementById('ndoor-switch-btn').classList.remove('hidden');
+        document.getElementById('ndoor-status').textContent =
+          `Whoa! I skipped Door #${nDoor.survivor} and opened ${nDoor.count - 2} goats. Do you STAY with #${nDoor.pick} or SWITCH to #${nDoor.survivor}?`;
+        setBucky('shocked', `Out of ${nDoor.count} doors, I dodged Door #${nDoor.survivor}! Does it REALLY feel 50/50 now?`);
+      }, toOpen.length * stepMs + 80);
+    }
+
+    function finishNDoor(choice) {
+      if (nDoor.phase !== 'decide') return;
+      nDoor.phase = 'done';
+      const chosen = choice === 'stay' ? nDoor.pick : nDoor.survivor;
+      const won = chosen === nDoor.car;
+
+      const carEl = document.getElementById(`md-${nDoor.car}`);
+      if (carEl) {
+        carEl.classList.add('winner-car');
+        carEl.textContent = '🏎️';
+      }
+      const otherDoor = nDoor.car === nDoor.pick ? nDoor.survivor : nDoor.pick;
+      const otherEl = document.getElementById(`md-${otherDoor}`);
+      if (otherEl) otherEl.textContent = '🐐';
+
+      document.getElementById('ndoor-stay-btn').classList.add('hidden');
+      document.getElementById('ndoor-switch-btn').classList.add('hidden');
+
+      if (won) {
+        playWinChord();
+        triggerConfetti(40);
+        addStar(1, true);
+        document.getElementById('ndoor-status').textContent = `🏆 WINNER! The car was in Door #${nDoor.car}! Switching wins ${nDoor.count - 1} out of ${nDoor.count} times!`;
+        setBucky('cheering', `YES! With ${nDoor.count} doors, switching wins ${(((nDoor.count - 1) / nDoor.count) * 100).toFixed(1)}% of the time!`);
+      } else {
+        playGoatSfx();
+        document.getElementById('ndoor-status').textContent = `🐐 Goat! The car was in Door #${nDoor.car}. Try again—notice how often the survivor door hides the car!`;
+        setBucky('smug', `The car was hiding behind Door #${nDoor.car}! Try "New Hide" to test it again.`);
+      }
+    }
+
+    /* 3-Branch Outcome Sorter */
+    const BRANCH_ANSWERS = ['lose', 'win', 'win'];
+
+    function checkBranch(idx, answer) {
+      const card = document.querySelector(`[data-branch="${idx}"]`);
+      const badge = card.querySelector('.branch-badge');
+      if (answer === BRANCH_ANSWERS[idx]) {
+        playWinChord();
+        appState.branchesSolved[idx] = true;
+        saveState();
+        renderBranchesState();
+        setBucky('cheering', idx === 0
+          ? 'Spot on! If you already had the car (1/3 chance), switching gives it away.'
+          : 'Nailed it! Starting on a goat forces the host to reveal the other goat—so switching wins the car!');
+      } else {
+        playGoatSfx();
+        badge.textContent = 'Try again!';
+        badge.className = 'branch-badge text-xs font-black text-red-600';
+        setBucky('thinking', 'Not quite—trace what is left behind the other closed door after the host opens a goat!');
+      }
+    }
+
+    function renderBranchesState() {
+      let allSolved = true;
+      appState.branchesSolved.forEach((solved, idx) => {
+        const card = document.querySelector(`[data-branch="${idx}"]`);
+        const badge = card.querySelector('.branch-badge');
+        if (solved) {
+          card.classList.remove('bg-slate-50');
+          card.classList.add('bg-emerald-50');
+          badge.textContent = BRANCH_ANSWERS[idx] === 'win' ? '✓ Switch WINS' : '✓ Switch LOSES';
+          badge.className = 'branch-badge text-xs font-black text-emerald-700';
+        } else {
+          allSolved = false;
+        }
+      });
+      if (allSolved) {
+        document.getElementById('rule-card-unlocked').classList.remove('hidden');
+      }
+    }
+
+    /* =========================================================================
+       7. STUDIO 3: PYTHON CODE WORKBENCH (Live Trace + 4 Code/Debug Tasks)
+       ========================================================================= */
+    let traceState = {
+      step: -1,
+      doors: [1, 2, 3],
+      car_door: 2,
+      player_pick: 1,
+      host_choices: [3],
+      host_opens: 3,
+      switch_pick: 2
+    };
+
+    function resetPythonTrace() {
+      playClickSfx();
+      const car = Math.floor(Math.random() * 3) + 1;
+      const pick = Math.floor(Math.random() * 3) + 1;
+      const hc = [1, 2, 3].filter(d => d !== pick && d !== car);
+      const ho = hc[Math.floor(Math.random() * hc.length)];
+      const sw = [1, 2, 3].find(d => d !== pick && d !== ho);
+      traceState = { step: -1, doors: [1, 2, 3], car_door: car, player_pick: pick, host_choices: hc, host_opens: ho, switch_pick: sw };
+      renderPythonTrace();
+    }
+
+    function stepPythonTrace() {
+      playClickSfx();
+      if (traceState.step >= 6) {
+        resetPythonTrace();
+        traceState.step = 0;
+      } else {
+        traceState.step += 1;
+      }
+      renderPythonTrace();
+    }
+
+    function renderPythonTrace() {
+      const s = traceState.step;
+      for (let i = 0; i <= 6; i++) {
+        document.getElementById(`trace-line-${i}`).classList.toggle('active-trace', i === s);
+      }
+
+      // Reset mini doors
+      for (let d = 1; d <= 3; d++) {
+        const box = document.getElementById(`t-door-${d}`);
+        const sub = document.getElementById(`t-door-sub-${d}`);
+        box.className = 'p-2 rounded-lg border-2 border-slate-800 bg-blue-500 text-white font-display font-bold transition-all';
+        sub.textContent = 'closed';
+
+        if (s >= 1 && d === traceState.car_door) {
+          sub.textContent = '🏎️ car';
+        }
+        if (s >= 2 && d === traceState.player_pick) {
+          box.className = 'p-2 rounded-lg border-2 border-slate-800 bg-yellow-400 text-slate-900 font-display font-bold transition-all';
+          sub.textContent = d === traceState.car_door ? '⭐+🏎️' : '⭐ pick';
+        }
+        if (s === 3 && traceState.host_choices.includes(d)) {
+          box.className = 'p-2 rounded-lg border-2 border-dashed border-slate-900 bg-rose-200 text-rose-900 font-display font-bold transition-all';
+          sub.textContent = 'host opt';
+        }
+        if (s >= 4 && d === traceState.host_opens) {
+          box.className = 'p-2 rounded-lg border-2 border-slate-400 bg-slate-200 text-slate-500 font-display font-bold transition-all';
+          sub.textContent = '🐐 open';
+        }
+        if (s >= 5 && d === traceState.switch_pick) {
+          box.className = 'p-2 rounded-lg border-2 border-slate-800 bg-emerald-500 text-white font-display font-bold transition-all';
+          sub.textContent = d === traceState.car_door ? '🔀+🏎️!' : '🔀 switch';
+        }
+      }
+
+      const v = document.getElementById('trace-vars');
+      v.innerHTML = `
+        <div>doors = <span class="font-bold text-blue-700">${s >= 0 ? '[1, 2, 3]' : '...'}</span></div>
+        <div>car_door = <span class="font-bold text-amber-600">${s >= 1 ? traceState.car_door : '...'}</span></div>
+        <div>player_pick = <span class="font-bold text-purple-700">${s >= 2 ? traceState.player_pick : '...'}</span></div>
+        <div>host_choices = <span class="font-bold text-rose-600">${s >= 3 ? JSON.stringify(traceState.host_choices) : '...'}</span></div>
+        <div>host_opens = <span class="font-bold text-slate-600">${s >= 4 ? traceState.host_opens : '...'}</span></div>
+        <div>switch_pick = <span class="font-bold text-emerald-700">${s >= 5 ? traceState.switch_pick : '...'}</span></div>
+      `;
+
+      const explainTexts = [
+        'Line 1: Creates our 3-door list [1, 2, 3].',
+        `Line 2: Secretly hides the sports car behind Door #${traceState.car_door}.`,
+        `Line 3: Player randomly guesses Door #${traceState.player_pick}.`,
+        `Line 4: Filters out player_pick (#${traceState.player_pick}) AND car_door (#${traceState.car_door}) → legal host choices: ${JSON.stringify(traceState.host_choices)}!`,
+        `Line 5: Host opens Door #${traceState.host_opens}, revealing a goat.`,
+        `Line 6: Finds the 1 remaining closed door if the player switches: Door #${traceState.switch_pick}.`,
+        traceState.switch_pick === traceState.car_door
+          ? `Line 7: switch_pick (${traceState.switch_pick}) == car_door (${traceState.car_door}) → TRUE! SWITCH WINS!`
+          : `Line 7: switch_pick (${traceState.switch_pick}) != car_door (${traceState.car_door}) → FALSE! STAY would have won this rare 1/3 round!`
+      ];
+      document.getElementById('trace-explain').textContent = s >= 0 ? explainTexts[s] : 'Click "Next Line" to execute line 1 and watch Python think!';
+      if (s === 6) {
+        if (traceState.switch_pick === traceState.car_door) playWinChord();
+        else playDoorFlipSfx();
+      }
+    }
+
+    /* 4 Interactive Code-Assembly & Bug-Squash Tasks */
+    const CODE_TASKS = [
+      {
+        title: "1. Hide the Prize Randomly",
+        desc: "Which Python line picks one random door from doors = [1, 2, 3]?",
+        snippet: `import random\ndoors = [1, 2, 3]\ncar_door = ________`,
+        options: [
+          { text: "random.choice(doors)", correct: true, fb: "Exact! random.choice() grabs one random item from any list." },
+          { text: "random.shuffle(doors)", correct: false, fb: "shuffle() scrambles the list in place and returns None—not a single door!" },
+          { text: "doors[0]", correct: false, fb: "doors[0] always puts the car in Door 1! That would be way too easy to beat." }
+        ]
+      },
+      {
+        title: "2. Code the Host's Brain (No Cheating!)",
+        desc: "We must stop the host from opening the player's door OR the car door. Pick the right filter:",
+        snippet: `host_choices = [\n    d for d in doors\n    if ________________\n]`,
+        options: [
+          { text: "d != player_pick", correct: false, fb: "Uh oh! Without checking car_door, the host might accidentally open the car (Clueless Host bug)!" },
+          { text: "d != player_pick and d != car_door", correct: true, fb: "Yes! Using 'and' enforces BOTH rules so the host always reveals a goat." },
+          { text: "d != player_pick or d != car_door", correct: false, fb: "Tricky logic trap! With 'or', car_door still passes because car_door != player_pick!" }
+        ]
+      },
+      {
+        title: "3. Find the Switch Door",
+        desc: "After the host opens host_opens, which expression grabs the ONE remaining closed door?",
+        snippet: `switch_pick = [\n    d for d in doors\n    if d != player_pick and d != host_opens\n]____`,
+        options: [
+          { text: "[0]  (grab the first item out of the 1-item list)", correct: true, fb: "Spot on! The list comprehension returns a list like [2], so [0] unpacks the integer 2." },
+          { text: "[3]  (grab index 3)", correct: false, fb: "IndexError! There is only 1 door left in that filtered list, so its index is 0." },
+          { text: "No brackets needed—compare list == car_door directly", correct: false, fb: "In Python, [2] == 2 is always False! You must unpack [0] first." }
+        ]
+      },
+      {
+        title: "4. Squash the Accumulator Bug!",
+        desc: "This 10,000-trial simulator keeps printing 'Switch wins: 1' instead of ~6,667! Spot the bug:",
+        snippet: `for _ in range(10000):\n    switch_wins = 0   # <-- Line A\n    car = random.choice(doors)\n    pick = random.choice(doors)\n    if pick != car:\n        switch_wins += 1`,
+        options: [
+          { text: "Move 'switch_wins = 0' OUTSIDE and ABOVE the for loop", correct: true, fb: "Bug squashed! Putting switch_wins = 0 inside the loop wipes your score back to 0 every single round!" },
+          { text: "Change 'range(10000)' to 'range(10001)'", correct: false, fb: "Adding 1 more loop won't help if switch_wins keeps resetting to 0 each turn." },
+          { text: "Change 'switch_wins += 1' to 'switch_wins = 1'", correct: false, fb: "That would still leave switch_wins stuck at 1 instead of counting up!" }
+        ]
+      }
+    ];
+
+    let activeCodeTaskIdx = 0;
+
+    function renderCodeTask() {
+      const t = CODE_TASKS[activeCodeTaskIdx];
+      document.getElementById('code-task-counter').textContent = `Task ${activeCodeTaskIdx + 1} / ${CODE_TASKS.length}` + (appState.codeTasksSolved[activeCodeTaskIdx] ? ' ✓' : '');
+      document.getElementById('code-task-title').textContent = t.title;
+      document.getElementById('code-task-desc').textContent = t.desc;
+      document.getElementById('code-task-snippet').textContent = t.snippet;
+
+      const optWrap = document.getElementById('code-task-options');
+      optWrap.innerHTML = '';
+      t.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left pop-btn pop-btn-sm bg-slate-50 hover:bg-blue-50 text-slate-900 px-3 py-2 text-xs font-code';
+        btn.textContent = opt.text;
+        btn.onclick = () => checkCodeTask(i);
+        optWrap.appendChild(btn);
+      });
+
+      const fb = document.getElementById('code-task-feedback');
+      fb.classList.add('hidden');
+    }
+
+    function checkCodeTask(optIdx) {
+      const t = CODE_TASKS[activeCodeTaskIdx];
+      const opt = t.options[optIdx];
+      const fb = document.getElementById('code-task-feedback');
+      fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-900');
+
+      if (opt.correct) {
+        playWinChord();
+        fb.classList.add('bg-emerald-100', 'text-emerald-900');
+        fb.textContent = '✅ ' + opt.fb;
+        if (!appState.codeTasksSolved[activeCodeTaskIdx]) {
+          appState.codeTasksSolved[activeCodeTaskIdx] = true;
+          addStar(1, true);
+        }
+        setBucky('cheering', opt.fb);
+        document.getElementById('code-task-counter').textContent = `Task ${activeCodeTaskIdx + 1} / ${CODE_TASKS.length} ✓`;
+      } else {
+        playGoatSfx();
+        fb.classList.add('bg-rose-100', 'text-rose-900');
+        fb.textContent = '❌ ' + opt.fb;
+        setBucky('thinking', opt.fb);
+      }
+    }
+
+    function prevCodeTask() {
+      playClickSfx();
+      activeCodeTaskIdx = (activeCodeTaskIdx - 1 + CODE_TASKS.length) % CODE_TASKS.length;
+      renderCodeTask();
+    }
+
+    function nextCodeTask() {
+      playClickSfx();
+      activeCodeTaskIdx = (activeCodeTaskIdx + 1) % CODE_TASKS.length;
+      renderCodeTask();
+    }
+
+    /* =========================================================================
+       8. STUDIO 4: MONTE CARLO TURBO LAB (60 FPS Batched Engine + Canvas Graph)
+       ========================================================================= */
+    let simConfig = {
+      mode: 'classic', // 'classic' | 'clueless' | 'evil'
+      trials: 10000,
+      doors: 3
+    };
+
+    let simRun = {
+      running: false,
+      doneTrials: 0,
+      validTrials: 0,
+      voidTrials: 0,
+      stayWins: 0,
+      switchWins: 0,
+      historySwitch: [],
+      historyStay: [],
+      rafId: null
+    };
+
+    function setHostMode(mode) {
+      playClickSfx();
+      simConfig.mode = mode;
+      document.querySelectorAll('.host-mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === mode;
+        btn.classList.toggle('bg-blue-50', active);
+        btn.classList.toggle('border-slate-800', active);
+        btn.classList.toggle('shadow-[0_3px_0_#1E293B]', active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('border-slate-300', !active);
+      });
+      updateSimModeTag();
+    }
+
+    function setSimTrials(n) {
+      playClickSfx();
+      simConfig.trials = n;
+      document.querySelectorAll('.trial-btn').forEach(btn => {
+        const active = parseInt(btn.dataset.trials, 10) === n;
+        btn.classList.toggle('bg-yellow-400', active);
+        btn.classList.toggle('text-slate-900', active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('text-slate-800', !active);
+      });
+    }
+
+    function setSimDoors(n) {
+      simConfig.doors = n;
+      document.getElementById('sim-doors-label').textContent = `${n} Doors`;
+      updateSimModeTag();
+    }
+
+    function updateSimModeTag() {
+      document.getElementById('sim-mode-tag').textContent = `mode: ${simConfig.mode}_monty | doors: ${simConfig.doors}`;
+    }
+
+    function startMonteCarlo() {
+      if (simRun.rafId) cancelAnimationFrame(simRun.rafId);
+      playDoorFlipSfx();
+
+      simRun = {
+        running: true,
+        doneTrials: 0,
+        validTrials: 0,
+        voidTrials: 0,
+        stayWins: 0,
+        switchWins: 0,
+        historySwitch: [],
+        historyStay: [],
+        rafId: null
+      };
+
+      const btn = document.getElementById('run-sim-btn');
+      btn.textContent = '⚡ Simulating...';
+      btn.disabled = true;
+
+      const total = simConfig.trials;
+      const doors = simConfig.doors;
+      const mode = simConfig.mode;
+      // Target ~35-50 visual frames so 100K runs smoothly in ~0.8 seconds at 60 FPS
+      const batchSize = Math.max(1, Math.ceil(total / 42));
+      const sonify = document.getElementById('sonify-toggle').checked;
+      let frameTick = 0;
+
+      function stepBatch() {
+        const limit = Math.min(batchSize, total - simRun.doneTrials);
+        for (let i = 0; i < limit; i++) {
+          const car = Math.floor(Math.random() * doors);
+          const pick = Math.floor(Math.random() * doors);
+
+          if (mode === 'classic') {
+            // Host always opens (doors - 2) goats; switching wins iff pick != car
+            simRun.validTrials++;
+            if (pick === car) simRun.stayWins++;
+            else simRun.switchWins++;
+          } else if (mode === 'clueless') {
+            // Host opens (doors - 2) random doors other than player's pick WITHOUT knowing car!
+            // Surviving probability when pick != car is 1/(doors-1).
+            if (pick === car) {
+              // Car is safe behind player's door, so host opens goats & round survives
+              simRun.validTrials++;
+              simRun.stayWins++;
+            } else {
+              // Car is among the remaining (doors - 1) doors; only 1 door stays closed!
+              // Probability host avoids opening the car by pure luck is 1 / (doors - 1)
+              const survivorIsCar = Math.floor(Math.random() * (doors - 1)) === 0;
+              if (survivorIsCar) {
+                simRun.validTrials++;
+                simRun.switchWins++;
+              } else {
+                // Host accidentally revealed the car! Void round.
+                simRun.voidTrials++;
+              }
+            }
+          } else if (mode === 'evil') {
+            // Evil Monty ONLY offers a switch if player picked the car!
+            if (pick === car) {
+              simRun.validTrials++;
+              simRun.stayWins++;
+              // switching always loses!
+            } else {
+              simRun.voidTrials++;
+            }
+          }
+          simRun.doneTrials++;
+        }
+
+        const swPct = simRun.validTrials > 0 ? (simRun.switchWins / simRun.validTrials) * 100 : 0;
+        const stPct = simRun.validTrials > 0 ? (simRun.stayWins / simRun.validTrials) * 100 : 0;
+        simRun.historySwitch.push(swPct);
+        simRun.historyStay.push(stPct);
+
+        if (sonify && frameTick % 4 === 0 && simRun.validTrials > 0) {
+          playSonifyNote(swPct);
+        }
+        frameTick++;
+
+        updateSimReadout(swPct, stPct);
+        drawConvergenceGraph();
+
+        if (simRun.doneTrials < total) {
+          simRun.rafId = requestAnimationFrame(stepBatch);
+        } else {
+          simRun.running = false;
+          btn.textContent = '🚀 Run Simulation!';
+          btn.disabled = false;
+          playWinChord();
+          showSimDiscoveryMessage(swPct, stPct);
+        }
+      }
+
+      resizeGraphCanvas();
+      simRun.rafId = requestAnimationFrame(stepBatch);
+    }
+
+    function updateSimReadout(swPct, stPct) {
+      document.getElementById('sim-switch-pct').textContent = `${swPct.toFixed(2)}%`;
+      document.getElementById('sim-stay-pct').textContent = `${stPct.toFixed(2)}%`;
+      document.getElementById('sim-valid-cnt').textContent = simRun.validTrials.toLocaleString();
+
+      const swBar = '█'.repeat(Math.round(swPct / 3.3));
+      const stBar = '█'.repeat(Math.round(stPct / 3.3));
+
+      let extraLine = '';
+      if (simConfig.mode === 'clueless') {
+        extraLine = `\nVOID   (Host revealed car!): ${simRun.voidTrials.toLocaleString()} rounds`;
+      } else if (simConfig.mode === 'evil') {
+        extraLine = `\nNO OFFER (Host ended game) : ${simRun.voidTrials.toLocaleString()} rounds`;
+      }
+
+      document.getElementById('ascii-terminal').textContent =
+`--- Results after ${simRun.doneTrials.toLocaleString()} trials (${simConfig.doors} doors) ---
+STAY   wins: ${simRun.stayWins.toLocaleString().padStart(7)} (${stPct.toFixed(2).padStart(6)}%) ${stBar}
+SWITCH wins: ${simRun.switchWins.toLocaleString().padStart(7)} (${swPct.toFixed(2).padStart(6)}%) ${swBar}${extraLine}`;
+    }
+
+    function showSimDiscoveryMessage(swPct, stPct) {
+      const insight = document.getElementById('sim-insight');
+      if (simConfig.mode === 'classic') {
+        const theory = (((simConfig.doors - 1) / simConfig.doors) * 100).toFixed(2);
+        insight.innerHTML = `✅ <strong>Classic Monty (${simConfig.doors} doors):</strong> Switch converged to <strong>${swPct.toFixed(2)}%</strong> (Math theory: ${theory}%).`;
+        setBucky('cheering', `Boom! After ${simConfig.trials.toLocaleString()} games with ${simConfig.doors} doors, Switch locked in at ${swPct.toFixed(1)}%!`);
+      } else if (simConfig.mode === 'clueless') {
+        insight.innerHTML = `🤯 <strong>Clueless Host ("Monty Fall"):</strong> When the host doesn't know where the car is, surviving rounds snap straight to <strong>50/50</strong>! Host knowledge was the secret sauce!`;
+        setBucky('shocked', `Whoa! When I'm clueless and accidentally open cars, the surviving rounds really ARE 50/50!`);
+      } else {
+        insight.innerHTML = `😈 <strong>Evil Monty:</strong> Because Evil Monty ONLY offers a switch when you already picked the car, switching loses <strong>100%</strong> of offered games!`;
+        setBucky('smug', `Mwahahaha! Against Evil Monty, NEVER switch—I only offer when you already hold the car!`);
+      }
+    }
+
+    function resizeGraphCanvas() {
+      const canvas = document.getElementById('convergence-canvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+    }
+
+    function drawConvergenceGraph() {
+      const canvas = document.getElementById('convergence-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 42, padR = 16, padT = 18, padB = 26;
+      const plotW = Math.max(10, w - padL - padR);
+      const plotH = Math.max(10, h - padT - padB);
+
+      // Horizontal Gridlines (0%, 25%, 50%, 75%, 100%)
+      ctx.font = '700 11px Nunito, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      [0, 25, 50, 75, 100].forEach(pct => {
+        const y = padT + plotH * (1 - pct / 100);
+        ctx.strokeStyle = pct === 50 ? '#CBD5E1' : '#E2E8F0';
+        ctx.lineWidth = pct === 50 ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748B';
+        ctx.fillText(pct + '%', padL - 6, y);
+      });
+
+      // Theoretical Target Dashed Line for Switch
+      let targetPct = ((simConfig.doors - 1) / simConfig.doors) * 100;
+      if (simConfig.mode === 'clueless') targetPct = 50;
+      if (simConfig.mode === 'evil') targetPct = 0;
+
+      const targetY = padT + plotH * (1 - targetPct / 100);
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, targetY);
+      ctx.lineTo(w - padR, targetY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw Curves
+      const drawSeries = (arr, color) => {
+        if (arr.length < 1) return;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        arr.forEach((val, i) => {
+          const x = padL + (arr.length === 1 ? plotW : (i / (arr.length - 1)) * plotW);
+          const y = padT + plotH * (1 - val / 100);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+
+      drawSeries(simRun.historyStay, '#F59E0B');
+      drawSeries(simRun.historySwitch, '#10B981');
+
+      // Axis label
+      ctx.fillStyle = '#64748B';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Trials Progress (0 → ${simConfig.trials.toLocaleString()})`, padL + plotW / 2, h - 10);
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       9. STUDIO 5: 16-CHALLENGE PARADOX & PYTHON GAUNTLET
+       ========================================================================= */
+    const GAUNTLET_QUESTIONS = [
+      // --- EASY TIER (1-4) ---
+      {
+        tier: 'EASY', type: 'mc',
+        prompt: "In classic 3-door Monty Hall, what is your probability of winning if you ALWAYS SWITCH?",
+        options: ["33.3% (1/3)", "50.0% (1/2)", "66.7% (2/3)", "100% (3/3)"],
+        answer: 2,
+        hint: "Think about the 3-Branch Outcome Sorter! How many of the 3 starting doors are goats?",
+        solution: "You pick a goat 2 out of 3 times. Whenever you start on a goat, the host MUST reveal the other goat, so switching wins the car 2/3 (66.7%) of the time!"
+      },
+      {
+        tier: 'EASY', type: 'mc',
+        prompt: "You picked Door #1 and the Car is secretly behind Door #3. Which door MUST Classic Monty open?",
+        options: ["Door #1", "Door #2", "Door #3", "Any door at random"],
+        answer: 1,
+        hint: "Classic Monty cannot open your pick (#1) and cannot reveal the car (#3).",
+        solution: "Only Door #2 is left! That's why host_choices = [d for d in [1,2,3] if d != 1 and d != 3] gives [2]."
+      },
+      {
+        tier: 'EASY', type: 'mc',
+        prompt: "Which built-in Python module does our Monty Hall simulator import to hide the car randomly?",
+        code: `import ______\ncar_door = ______.choice([1, 2, 3])`,
+        options: ["math", "random", "turtle", "pygame"],
+        answer: 1,
+        hint: "We want to choose a random door from a list.",
+        solution: "Python's built-in 'random' module provides random.choice() with zero extra installations!"
+      },
+      {
+        tier: 'EASY', type: 'mc',
+        prompt: "If you ALWAYS STAY with your first pick in 3-door Monty Hall, what is your chance of winning?",
+        options: ["33.3% (1/3)", "50.0% (1/2)", "66.7% (2/3)", "0%"],
+        answer: 0,
+        hint: "Staying ignores everything the host does—it only depends on your very first blind guess!",
+        solution: "Your very first blind guess had a 1 in 3 (33.3%) chance of hitting the car. Opening a goat elsewhere never changes that original 1/3!"
+      },
+
+      // --- MEDIUM TIER (5-8) ---
+      {
+        tier: 'MEDIUM', type: 'slider', min: 10, max: 100, step: 1, unit: '%',
+        prompt: "10-Door Challenge: There are 10 doors (1 Car, 9 Goats). You pick Door #1, and Classic Monty opens 8 goat doors. What % of the time does SWITCHING win?",
+        answer: 90, tolerance: 0,
+        hint: "Use the N-Door formula: (N - 1) / N. What is 9 divided by 10 as a percentage?",
+        solution: "Your first pick has a 1/10 (10%) chance. All remaining 9/10 (90%) probability concentrates into the single survivor door!"
+      },
+      {
+        tier: 'MEDIUM', type: 'mc',
+        prompt: "You run the Python simulator for ONLY 10 trials and Switch wins 50% (5/10). Does this prove Switch is 50/50?",
+        options: [
+          "Yes, 10 trials is plenty for exact probability",
+          "No—small samples have random noise; run 10,000+ trials (Law of Large Numbers)",
+          "Yes, Python's random.choice is broken",
+          "No, Switch should always win 10 out of 10 times"
+        ],
+        answer: 1,
+        hint: "Remember flipping a fair coin 10 times—you don't always get exactly 5 heads!",
+        solution: "Small samples bounce around wildly due to luck. By the Law of Large Numbers, scaling to 10,000 or 100,000 trials smooths out noise to ~66.67%."
+      },
+      {
+        tier: 'MEDIUM', type: 'mc',
+        prompt: "Look at this buggy loop. Why does it print 'Switch wins: 0' or '1' after 50,000 games?",
+        code: `for _ in range(50000):\n    switch_wins = 0\n    if player_pick != car_door:\n        switch_wins += 1\nprint("Switch wins:", switch_wins)`,
+        options: [
+          "50000 is too large for Python",
+          "The variable switch_wins is reset to 0 INSIDE the loop every round",
+          "player_pick != car_door should be ==",
+          "print() must be indented inside the if statement"
+        ],
+        answer: 1,
+        hint: "Check where the accumulator variable switch_wins = 0 is initialized!",
+        solution: "Because switch_wins = 0 is indented inside the for loop, it erases the tally back to 0 on every single trial. Move it above 'for _ in range(50000):'!"
+      },
+      {
+        tier: 'MEDIUM', type: 'slider', min: 50, max: 100, step: 1, unit: '%',
+        prompt: "50-Door Stretch: There are 50 doors. You pick one, and Classic Monty opens 48 goat doors. What % of the time does SWITCHING win?",
+        answer: 98, tolerance: 0,
+        hint: "49 out of 50 doors are goats! Multiply 49/50 by 100.",
+        solution: "(50 - 1) / 50 = 49 / 50 = 98%! Only 2% of the time did your first pick hit the car."
+      },
+
+      // --- HARD TIER (9-12) ---
+      {
+        tier: 'HARD', type: 'mc',
+        prompt: "What does this Python list comprehension return when car_door = 2 and player_pick = 2?",
+        code: `doors = [1, 2, 3]\nhost_choices = [d for d in doors if d != 2 and d != 2]`,
+        options: ["[] (empty list)", "[2]", "[1, 3]", "[1, 2, 3]"],
+        answer: 2,
+        hint: "Which numbers in [1, 2, 3] are NOT equal to 2?",
+        solution: "Both 1 and 3 pass 'd != 2', so host_choices is [1, 3]. When the player picked the car, the host has TWO goat doors to choose from!"
+      },
+      {
+        tier: 'HARD', type: 'mc',
+        prompt: "In Clueless Host ('Monty Fall') mode, the host opens a random door without knowing where the car is. Among rounds where a GOAT happens to appear, what is the Switch win rate?",
+        options: ["33.3%", "50.0%", "66.7%", "0%"],
+        answer: 1,
+        hint: "Test Clueless Host in Studio 4! Does a clueless host leak any secret information?",
+        solution: "50.0%! Because a clueless host isn't steering away from the car, no hidden information is leaked—so the two surviving doors really are 50/50!"
+      },
+      {
+        tier: 'HARD', type: 'mc',
+        prompt: "What bug happens if a coder writes 'or' instead of 'and' in host_choices?",
+        code: `# BUGGY LINE:\nhost_choices = [d for d in doors if d != player_pick or d != car_door]`,
+        options: [
+          "Python crashes with a SyntaxError",
+          "The host can accidentally open the car door OR the player's door when they differ!",
+          "host_choices is always empty",
+          "Nothing—'or' and 'and' mean the exact same thing"
+        ],
+        answer: 1,
+        hint: "Test d = car_door when car_door = 3 and player_pick = 1. Is (3 != 1 or 3 != 3) True?",
+        solution: "When player_pick != car_door, d = car_door still satisfies 'd != player_pick', making the 'or' statement True—so the host can open the car!"
+      },
+      {
+        tier: 'HARD', type: 'mc',
+        prompt: "In Python, why is 'if switch_pick == car_door:' placed AFTER checking 'if player_pick == car_door:' (two separate 'if's) in a simulator comparing both strategies?",
+        options: [
+          "So we test BOTH Stay and Switch outcomes on the exact same round cleanly",
+          "Because Python doesn't allow 'else'",
+          "To make Switch win twice per round",
+          "Because 'elif' only works with strings"
+        ],
+        answer: 0,
+        hint: "Both strategies can be scored independently on the same random round (though only one will be True).",
+        solution: "Scoring Stay and Switch explicitly against car_door on every trial keeps the simulation transparent and also works even when modes like Clueless Host add void rounds."
+      },
+
+      // --- BOSS TIER (13-16): BOSS SHOWDOWN ---
+      {
+        tier: 'BOSS', type: 'mc',
+        prompt: "🔥 BOSS STAGE 1 — Mystery Chart Forensics: A 100,000-trial simulation on 3 doors shows STAY = 100% and SWITCH = 0% on offered rounds, while ~66,667 rounds ended with NO switch offer. Which Host Brain is running?",
+        options: ["Classic Monty", "Clueless Host (Monty Fall)", "Evil Monty", "100-Door Classic Monty"],
+        answer: 2,
+        hint: "Which host ONLY offers a switch when you already have the car?",
+        solution: "Evil Monty! About 2/3 of the time you pick a goat and Evil Monty ends the game immediately. In the 1/3 of rounds where you get an offer, you ALREADY have the car—so Stay wins 100%!"
+      },
+      {
+        tier: 'BOSS', type: 'mc',
+        prompt: "🔥 BOSS STAGE 2 — Patch the N-Door Code: You upgrade doors = list(range(1, n + 1)). Classic Monty must open (n - 2) goat doors. If player_pick != car_door, which single door MUST remain as switch_pick?",
+        options: [
+          "Always Door #1",
+          "car_door itself!",
+          "A random goat door",
+          "n - 2"
+        ],
+        answer: 1,
+        hint: "If the player didn't pick the car, and the host opens ALL other goat doors, what's left closed?",
+        solution: "car_door itself! Since the host opens every goat except the player's pick, the single survivor door MUST be car_door whenever player_pick != car_door."
+      },
+      {
+        tier: 'BOSS', type: 'slider', min: 1, max: 100, step: 1, unit: '%',
+        prompt: "🔥 BOSS STAGE 3 — 4-Door Twist: There are 4 doors (1 Car, 3 Goats). You pick Door #1. Classic Monty opens ONLY ONE goat door (leaving 2 other closed doors!). If you randomly switch to one of those 2 closed doors, what % do you win? (Round to nearest whole %)",
+        answer: 38, tolerance: 1,
+        hint: "Your original door has 25% (1/4). The other 75% (3/4) is split EQUALLY across the 2 remaining closed doors! What is half of 75%?",
+        solution: "37.5% (38% rounded)! Your door holds 25%, and the remaining 75% splits evenly across the 2 unopened doors (37.5% each)—still WAY better than staying at 25%!"
+      },
+      {
+        tier: 'BOSS', type: 'mc',
+        prompt: "👑 FINAL BOSS — The Ultimate Takeaway: Why does the Monty Hall Paradox fool even PhD mathematicians?",
+        options: [
+          "Because Python's random module favors Door #2",
+          "Because human brains treat '2 closed doors' as equal 50/50, ignoring that the host's KNOWLEDGE filtered out goats",
+          "Because goats always move between doors",
+          "Because 1/3 + 1/3 equals 1/2"
+        ],
+        answer: 1,
+        hint: "What is the #1 secret ingredient separating Classic Monty (66.7%) from Clueless Host (50%)?",
+        solution: "Information leakage! Seeing 2 closed doors tricks us into thinking 50/50, forgetting that the host used hidden knowledge to filter out a goat door—packing 2/3 of the odds onto the survivor door!"
+      }
+    ];
+
+    let activeQIdx = 0;
+
+    function renderGauntletMap() {
+      const wrap = document.getElementById('gauntlet-map');
+      const tiers = [
+        { name: 'EASY', color: 'bg-emerald-100 text-emerald-900', start: 0, end: 3 },
+        { name: 'MEDIUM', color: 'bg-blue-100 text-blue-900', start: 4, end: 7 },
+        { name: 'HARD', color: 'bg-amber-100 text-amber-900', start: 8, end: 11 },
+        { name: 'BOSS', color: 'bg-rose-100 text-rose-900', start: 12, end: 15 }
+      ];
+
+      let html = '';
+      tiers.forEach(t => {
+        html += `<div>
+          <div class="text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1">${t.name} TIER</div>
+          <div class="grid grid-cols-4 gap-1.5">`;
+        for (let i = t.start; i <= t.end; i++) {
+          const solved = appState.gauntletSolved.includes(i);
+          const isCurrent = i === activeQIdx;
+          const cls = solved
+            ? 'bg-emerald-500 text-white'
+            : isCurrent
+              ? 'bg-yellow-400 text-slate-900'
+              : t.color;
+          html += `<button onclick="jumpQuestion(${i})" class="pop-btn pop-btn-sm ${cls} py-1.5 text-xs ${isCurrent ? 'ring-2 ring-blue-600' : ''}">
+            ${solved ? '✓' : (i + 1)}
+          </button>`;
+        }
+        html += `</div></div>`;
+      });
+      wrap.innerHTML = html;
+      document.getElementById('gauntlet-progress-pill').textContent = `${appState.gauntletSolved.length} / 16 Solved`;
+    }
+
+    function renderActiveQuestion() {
+      const q = GAUNTLET_QUESTIONS[activeQIdx];
+      const tierBadge = document.getElementById('q-tier-badge');
+      tierBadge.textContent = q.tier;
+      tierBadge.className = 'text-xs font-black uppercase px-2.5 py-1 rounded-full border-2 border-slate-800 ' + (
+        q.tier === 'EASY' ? 'bg-emerald-200' :
+        q.tier === 'MEDIUM' ? 'bg-blue-200' :
+        q.tier === 'HARD' ? 'bg-amber-200' : 'bg-rose-300'
+      );
+      document.getElementById('q-number-label').textContent = `Challenge #${activeQIdx + 1} of 16` + (appState.gauntletSolved.includes(activeQIdx) ? ' • ✓ Solved' : '');
+      document.getElementById('q-prompt').textContent = q.prompt;
+
+      const codeBox = document.getElementById('q-code-block');
+      if (q.code) {
+        codeBox.textContent = q.code;
+        codeBox.classList.remove('hidden');
+      } else {
+        codeBox.classList.add('hidden');
+      }
+
+      const area = document.getElementById('q-interactive-area');
+      area.innerHTML = '';
+
+      if (q.type === 'mc') {
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-left pop-btn pop-btn-sm bg-slate-50 hover:bg-blue-50 text-slate-900 px-4 py-3 text-sm font-bold justify-start';
+          btn.innerHTML = `<span class="w-6 h-6 rounded-full bg-white border-2 border-slate-800 inline-flex items-center justify-center text-xs font-black shrink-0">${String.fromCharCode(65 + idx)}</span><span>${opt}</span>`;
+          btn.onclick = () => submitMCAnswer(idx);
+          area.appendChild(btn);
+        });
+      } else if (q.type === 'slider') {
+        const initVal = Math.round((q.min + q.max) / 2);
+        area.innerHTML = `
+          <div class="p-4 rounded-xl bg-blue-50 border-2 border-slate-800">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-black uppercase text-slate-600">Slide to your answer:</span>
+              <span id="q-slider-val" class="font-display text-2xl font-bold text-blue-700">${initVal}${q.unit}</span>
+            </div>
+            <input id="q-slider-input" type="range" min="${q.min}" max="${q.max}" step="${q.step}" value="${initVal}"
+              class="pop-slider w-full mb-4" oninput="document.getElementById('q-slider-val').textContent = this.value + '${q.unit}'" />
+            <button onclick="submitSliderAnswer()" class="pop-btn bg-emerald-500 text-white px-5 py-2 text-sm">
+              ✓ Check My Number
+            </button>
+          </div>`;
+      }
+
+      document.getElementById('q-feedback-box').classList.add('hidden');
+      document.getElementById('q-hint-box').classList.add('hidden');
+      renderGauntletMap();
+    }
+
+    function submitMCAnswer(idx) {
+      const q = GAUNTLET_QUESTIONS[activeQIdx];
+      evaluateQuestionResult(idx === q.answer, q);
+    }
+
+    function submitSliderAnswer() {
+      const q = GAUNTLET_QUESTIONS[activeQIdx];
+      const val = parseInt(document.getElementById('q-slider-input').value, 10);
+      const ok = Math.abs(val - q.answer) <= (q.tolerance || 0);
+      evaluateQuestionResult(ok, q, val);
+    }
+
+    function evaluateQuestionResult(isCorrect, q, userVal = null) {
+      const fb = document.getElementById('q-feedback-box');
+      fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-900');
+
+      if (isCorrect) {
+        playWinChord();
+        fb.classList.add('bg-emerald-100', 'text-emerald-900');
+        fb.innerHTML = `🎉 <strong>Spot on!</strong> ${q.solution}`;
+        if (!appState.gauntletSolved.includes(activeQIdx)) {
+          appState.gauntletSolved.push(activeQIdx);
+          addStar(q.tier === 'BOSS' ? 3 : 1, true);
+          triggerConfetti(q.tier === 'BOSS' ? 75 : 30);
+        } else {
+          saveState();
+        }
+        setBucky('cheering', `Awesome work on Challenge #${activeQIdx + 1}! ${appState.gauntletSolved.length === 16 ? 'YOU CONQUERED ALL 16 CHALLENGES!' : ''}`);
+        renderGauntletMap();
+      } else {
+        playGoatSfx();
+        resetStreak();
+        fb.classList.add('bg-rose-100', 'text-rose-900');
+        const extra = userVal !== null ? `You guessed ${userVal}%. ` : '';
+        fb.innerHTML = `🐐 <strong>Not quite yet!</strong> ${extra}No penalty—try again, tap <strong>Hint</strong>, or test it in Studio 4!`;
+        setBucky('thinking', 'Close! Tap the Hint button or run a quick simulation to double-check.');
+      }
+    }
+
+    function showQuestionHint() {
+      playClickSfx();
+      const q = GAUNTLET_QUESTIONS[activeQIdx];
+      const box = document.getElementById('q-hint-box');
+      box.textContent = '💡 Hint: ' + q.hint;
+      box.classList.remove('hidden');
+      if (voiceEnabled) speakText(q.hint);
+    }
+
+    function showWorkedSolution() {
+      playClickSfx();
+      const q = GAUNTLET_QUESTIONS[activeQIdx];
+      const box = document.getElementById('q-hint-box');
+      const ansText = q.type === 'mc' ? q.options[q.answer] : `${q.answer}${q.unit}`;
+      box.innerHTML = `🔎 <strong>Worked Solution (Answer: ${ansText}):</strong> ${q.solution}`;
+      box.classList.remove('hidden');
+    }
+
+    function speakCurrentQuestion() {
+      const q = GAUNTLET_QUESTIONS[activeQIdx];
+      speakText(q.prompt);
+    }
+
+    function jumpQuestion(idx) { playClickSfx(); activeQIdx = idx; renderActiveQuestion(); }
+    function prevQuestion() { playClickSfx(); activeQIdx = (activeQIdx - 1 + GAUNTLET_QUESTIONS.length) % GAUNTLET_QUESTIONS.length; renderActiveQuestion(); }
+    function nextQuestion() { playClickSfx(); activeQIdx = (activeQIdx + 1) % GAUNTLET_QUESTIONS.length; renderActiveQuestion(); }
+
+    /* =========================================================================
+       10. BUCKY'S SYNTH-PAD MINI-JAM REWARD DRAWER
+       ========================================================================= */
+    const SYNTH_PADS = [
+      { label: 'C4', freq: 261.63, color: 'bg-blue-500 text-white' },
+      { label: 'D4', freq: 293.66, color: 'bg-sky-400 text-slate-900' },
+      { label: 'E4', freq: 329.63, color: 'bg-emerald-400 text-slate-900' },
+      { label: 'G4', freq: 392.00, color: 'bg-yellow-400 text-slate-900' },
+      { label: 'A4', freq: 440.00, color: 'bg-amber-400 text-slate-900' },
+      { label: 'B4', freq: 493.88, color: 'bg-orange-400 text-slate-900' },
+      { label: 'C5', freq: 523.25, color: 'bg-rose-400 text-white' },
+      { label: 'E5', freq: 659.25, color: 'bg-purple-500 text-white' }
+    ];
+
+    function initSynthPads() {
+      const grid = document.getElementById('synth-pads-grid');
+      grid.innerHTML = '';
+      SYNTH_PADS.forEach((pad, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `pop-btn ${pad.color} h-16 flex-col text-base`;
+        btn.innerHTML = `<span>${pad.label}</span><span class="text-[10px] opacity-80">Key ${idx + 1}</span>`;
+        btn.onclick = () => {
+          playTone(pad.freq, 0.35, 'triangle', 0.16);
+          playTone(pad.freq * 1.5, 0.25, 'sine', 0.06);
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function openSynthDrawer() {
+      playClickSfx();
+      const d = document.getElementById('synth-drawer');
+      d.classList.remove('hidden');
+      d.classList.add('flex');
+    }
+
+    function closeSynthDrawer() {
+      const d = document.getElementById('synth-drawer');
+      d.classList.add('hidden');
+      d.classList.remove('flex');
+    }
+
+    function playSynthCelebrationArp() {
+      const seq = [0, 2, 3, 6, 7, 6, 3, 2, 6];
+      seq.forEach((padIdx, i) => {
+        setTimeout(() => {
+          playTone(SYNTH_PADS[padIdx].freq, 0.25, 'triangle', 0.15);
+        }, i * 110);
+      });
+    }
+
+    // Keyboard support for Synth Pad (keys 1-8 when open)
+    window.addEventListener('keydown', (e) => {
+      const synthOpen = !document.getElementById('synth-drawer').classList.contains('hidden');
+      if (synthOpen && e.key >= '1' && e.key <= '8') {
+        const idx = parseInt(e.key, 10) - 1;
+        playTone(SYNTH_PADS[idx].freq, 0.35, 'triangle', 0.16);
+      }
+    });
+
+    /* =========================================================================
+       11. COACH / TEACHER DASHBOARD (Answer Key, Copyable Python, Safe Reset)
+       ========================================================================= */
+    const COACH_SNIPPETS = {
+      sim: `import random
+
+def simulate_monty_hall(trials=100_000):
+    doors = [1, 2, 3]
+    stay_wins = 0
+    switch_wins = 0
+
+    for _ in range(trials):
+        car_door = random.choice(doors)
+        player_pick = random.choice(doors)
+
+        # Host avoids both player's pick and the car
+        host_choices = [d for d in doors if d != player_pick and d != car_door]
+        host_opens = random.choice(host_choices)
+        switch_pick = [d for d in doors if d != player_pick and d != host_opens][0]
+
+        if player_pick == car_door:
+            stay_wins += 1
+        if switch_pick == car_door:
+            switch_wins += 1
+
+    print(f"STAY  : {stay_wins / trials * 100:.2f}%")
+    print(f"SWITCH: {switch_wins / trials * 100:.2f}%")
+
+simulate_monty_hall(100_000)`,
+
+      ndoor: `import random
+
+def simulate_n_doors(n=100, trials=100_000):
+    stay_wins = 0
+    switch_wins = 0
+
+    for _ in range(trials):
+        car_door = random.randint(1, n)
+        player_pick = random.randint(1, n)
+
+        # Host opens (n - 2) goat doors
+        if player_pick == car_door:
+            stay_wins += 1
+        else:
+            # The single remaining closed door MUST be the car!
+            switch_wins += 1
+
+    print(f"{n} Doors -> SWITCH wins: {switch_wins / trials * 100:.2f}% (Theory: {(n-1)/n*100:.2f}%)")
+
+simulate_n_doors(10)
+simulate_n_doors(100)`,
+
+      clueless: `import random
+
+def simulate_clueless_host(trials=100_000):
+    doors = [1, 2, 3]
+    stay_wins = switch_wins = void_rounds = 0
+
+    for _ in range(trials):
+        car = random.choice(doors)
+        pick = random.choice(doors)
+
+        # CLUELESS HOST: only avoids player's door, might open the car!
+        host_opens = random.choice([d for d in doors if d != pick])
+        if host_opens == car:
+            void_rounds += 1
+            continue
+
+        switch_pick = [d for d in doors if d != pick and d != host_opens][0]
+        if pick == car: stay_wins += 1
+        if switch_pick == car: switch_wins += 1
+
+    valid = trials - void_rounds
+    print(f"Surviving rounds ({valid:,}) -> STAY: {stay_wins/valid*100:.2f}% | SWITCH: {switch_wins/valid*100:.2f}%")
+
+simulate_clueless_host()`
+    };
+
+    let currentCoachSnippet = 'sim';
+    let resetConfirmPending = false;
+
+    function openCoachDrawer() {
+      playClickSfx();
+      const drawer = document.getElementById('coach-drawer');
+      drawer.classList.remove('hidden');
+      drawer.classList.add('flex');
+      resetConfirmPending = false;
+      document.getElementById('coach-reset-btn').textContent = '🗑️ Reset Student Progress';
+      document.getElementById('coach-reset-status').textContent = '';
+    }
+
+    function closeCoachDrawer() {
+      const drawer = document.getElementById('coach-drawer');
+      drawer.classList.add('hidden');
+      drawer.classList.remove('flex');
+    }
+
+    function coachJump(studioNum) {
+      closeCoachDrawer();
+      switchStudio(studioNum);
+    }
+
+    function selectCoachSnippet(key) {
+      playClickSfx();
+      currentCoachSnippet = key;
+      document.getElementById('coach-code-box').textContent = COACH_SNIPPETS[key];
+    }
+
+    function copyCoachSnippet() {
+      // Reliable iFrame-safe copy using document.execCommand('copy')
+      const text = COACH_SNIPPETS[currentCoachSnippet];
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        playClickSfx();
+        const toast = document.getElementById('copy-toast');
+        toast.style.opacity = '1';
+        setTimeout(() => { toast.style.opacity = '0'; }, 1800);
+      } catch (e) {}
+    }
+
+    function handleCoachResetClick() {
+      // Safe 2-step inline confirmation (no window.confirm)
+      const btn = document.getElementById('coach-reset-btn');
+      const status = document.getElementById('coach-reset-status');
+      if (!resetConfirmPending) {
+        resetConfirmPending = true;
+        btn.textContent = '⚠️ Click Again to Confirm Reset';
+        status.textContent = 'Clears stars, tallies & solved Qs';
+        return;
+      }
+      appState = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      resetConfirmPending = false;
+      btn.textContent = '🗑️ Reset Student Progress';
+      status.textContent = '✓ All progress reset!';
+      initAllStudiosUI();
+    }
+
+    function buildCoachAnswerKey() {
+      const wrap = document.getElementById('coach-answer-key');
+      wrap.innerHTML = GAUNTLET_QUESTIONS.map((q, i) => {
+        const ans = q.type === 'mc' ? q.options[q.answer] : `${q.answer}${q.unit}`;
+        return `<div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+          <div class="font-black text-slate-800">Q${i + 1} [${q.tier}]: <span class="text-emerald-700">${ans}</span></div>
+          <div class="text-slate-600 mt-0.5">${q.solution}</div>
+        </div>`;
+      }).join('');
+    }
+
+    /* =========================================================================
+       12. BOOTSTRAP ON WINDOW LOAD & RESPONSIVE RESIZE
+       ========================================================================= */
+    function initAllStudiosUI() {
+      renderHeaderStats();
+      // Studio 1
+      document.getElementById('pred-slider').value = appState.prediction;
+      document.getElementById('pred-val').textContent = appState.prediction;
+      if (appState.predictionLocked) {
+        const btn = document.getElementById('lock-pred-btn');
+        btn.textContent = `✓ Locked at ${appState.prediction}%`;
+        btn.classList.remove('bg-yellow-400');
+        btn.classList.add('bg-emerald-400');
+      }
+      initStageRound();
+      renderStageScoreboard();
+
+      // Studio 2
+      setNDoorCount(100);
+      renderBranchesState();
+
+      // Studio 3
+      resetPythonTrace();
+      renderCodeTask();
+
+      // Studio 4
+      updateSimModeTag();
+      resizeGraphCanvas();
+      drawConvergenceGraph();
+
+      // Studio 5 & Coach
+      renderActiveQuestion();
+      initSynthPads();
+      selectCoachSnippet('sim');
+      buildCoachAnswerKey();
+    }
+
+    window.addEventListener('resize', () => {
+      if (activeStudio === 4) {
+        resizeGraphCanvas();
+        drawConvergenceGraph();
+      }
+    });
+
+    window.onload = function () {
+      initAllStudiosUI();
+    };
+  </script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # LearnFun Apps
 
-The LearnFun site: 168 free learning apps by grade, subject and topic, and the live classes that use them.
+The LearnFun site: 213 free learning apps by grade, subject and topic, and the live classes that use them.
 
 ## Give apps to a student
 
@@ -14,6 +14,7 @@ The LearnFun site: 168 free learning apps by grade, subject and topic, and the l
 |---|---|
 | Apps | `apps.js`. Copy a line and change it. The notes at the top explain each field |
 | Put the site live without the Hostinger tool | `node build.mjs`, then `node publish.mjs` puts the built site on the `live` branch. In hPanel > Advanced > Git, press Deploy |
+| Games chosen from the Gemini collection | List them in `games.js`, look through them with `node sync-games.mjs`, then `node sync-games.mjs --publish` and add them to `apps.js` |
 | CodeQuest Kids (HTML, CSS and JavaScript) | Change it in its own folder, then run `node sync-codequest.mjs`. The question and short answer on each lesson page are in `codequest/search.js` |
 | Apps made in your own folders (Logic Quest, Number Nights, Logic Lagoon and others) | Change them there, then run `node sync-apps.mjs` to copy them into `play/`, or `node sync-apps.mjs number-nights` for just one |
 | An app's picture | `assets/thumbs/<id>.webp`, 480 x 300. Without one, the site draws a titled tile |

@@ -1,0 +1,3258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blueprint Slicer | LearnFun</title><meta name="description" content="Slice a floor plan into friendly rooms to do long division."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+
+  <!-- Fonts: Outfit (Geometric Architectural Display), Plus Jakarta Sans (Crisp UI), JetBrains Mono (Math Equations) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="../lib/tailwind.js"></script>
+
+  <!-- Tone.js for Procedural Musical Math Sonification -->
+  <script src="../lib/tone.js"></script>
+
+  <style>
+    :root {
+      --ink: #1E293B;
+      --paper: #FFFBF2;
+      --paper-card: #FFFFFF;
+      --cobalt: #2563EB;
+      --mango: #F59E0B;
+      --emerald: #10B981;
+      --coral: #F43F5E;
+      --violet: #7C3AED;
+      --sky: #0EA5E9;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background-color: var(--paper);
+      color: var(--ink);
+      /* Subtle drafting halftone dot texture */
+      background-image: radial-gradient(rgba(30, 41, 59, 0.11) 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Outfit', sans-serif;
+      letter-spacing: -0.015em;
+    }
+    .font-mono-math {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    /* Comic-Book Pop Art 2.5D Cards & Buttons */
+    .comic-card {
+      background: var(--paper-card);
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    .comic-card-sm {
+      background: var(--paper-card);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .btn-pop {
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 0 4px 0 var(--ink);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 800;
+    }
+    .btn-pop:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 var(--ink);
+    }
+    .btn-pop:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+    .btn-pop:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      box-shadow: 0 2px 0 var(--ink);
+      transform: translateY(2px);
+    }
+
+    /* Blueprint Drafting Grid inside SVG Stage */
+    .blueprint-grid-bg {
+      background-color: #F8FAFC;
+      background-image:
+        linear-gradient(to right, rgba(37, 99, 235, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(37, 99, 235, 0.07) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Animated Room Entrance */
+    @keyframes roomPop {
+      0% { transform: scaleX(0.2); opacity: 0.3; }
+      70% { transform: scaleX(1.03); opacity: 1; }
+      100% { transform: scaleX(1); opacity: 1; }
+    }
+    .room-animate {
+      transform-origin: left center;
+      animation: roomPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { filter: drop-shadow(0 0 0 rgba(245, 158, 11, 0)); }
+      50% { filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.95)); }
+    }
+    .pulse-gold {
+      animation: pulseGold 0.9s ease-in-out 2;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .slide-up {
+      animation: slideUp 0.24s ease-out forwards;
+    }
+
+    /* Mini Header Equalizer Bars */
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 15px; }
+    }
+    .eq-bar {
+      width: 3px;
+      background: var(--cobalt);
+      border-radius: 2px;
+      height: 5px;
+    }
+    .eq-active .eq-bar:nth-child(1) { animation: eqBounce 0.6s infinite 0.0s ease-in-out; }
+    .eq-active .eq-bar:nth-child(2) { animation: eqBounce 0.6s infinite 0.15s ease-in-out; }
+    .eq-active .eq-bar:nth-child(3) { animation: eqBounce 0.6s infinite 0.3s ease-in-out; }
+    .eq-active .eq-bar:nth-child(4) { animation: eqBounce 0.6s infinite 0.45s ease-in-out; }
+
+    /* Custom Range Slider for World 1 Width Stretcher */
+    input[type="range"].comic-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 16px;
+      background: #E2E8F0;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].comic-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--mango);
+      border: 3px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      cursor: pointer;
+    }
+    input[type="range"].comic-slider::-moz-range-thumb {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--mango);
+      border: 3px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      cursor: pointer;
+    }
+
+    /* Focus Mode: strips non-essential chrome cleanly */
+    body.focus-mode .non-focus-el {
+      display: none !important;
+    }
+
+    /* Subtle custom scrollbars for drawers & panels */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(30, 41, 59, 0.25); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(30, 41, 59, 0.45); }
+
+    /* Desktop Zero-Scroll Architecture */
+    @media (min-width: 1024px) {
+      body {
+        height: 100dvh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      #mainStage {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+    }
+  </style>
+</head>
+<body class="selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- Confetti Canvas Overlay (Pointer-events none) -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="w-full px-3 sm:px-5 py-2.5 bg-[#FFFBF2]/95 border-b-[3px] border-slate-800 flex items-center justify-between gap-2 z-30 shrink-0">
+    <!-- Left: Brand + World Indicator -->
+    <div class="flex items-center gap-3 min-w-0">
+      <button id="openMapBtn" class="btn-pop bg-blue-600 text-white px-3 py-2 flex items-center gap-2 text-sm sm:text-base shrink-0" title="Open 5-World Path Map">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+        </svg>
+        <span class="hidden sm:inline font-display font-bold">Path Map</span>
+      </button>
+
+      <div class="min-w-0">
+        <div class="flex items-center gap-2.5">
+          <h1 class="font-display font-extrabold text-lg sm:text-2xl leading-none text-slate-900 truncate">Blueprint Slicer</h1>
+          <span id="worldBadge" class="text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-full border-2 border-slate-800 bg-amber-300 text-slate-900 shrink-0">
+            World 1
+          </span>
+        </div>
+        <div class="flex items-center gap-2.5 mt-1 non-focus-el">
+          <div class="w-28 sm:w-40 h-2.5 bg-slate-200 rounded-full border border-slate-800 overflow-hidden">
+            <div id="globalProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 3%"></div>
+          </div>
+          <span id="progressLabel" class="text-xs sm:text-sm font-bold text-slate-700 font-mono-math">0/34</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center/Right: Stats, Focus Mode, Audio, Teacher Drawer -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Star Counter -->
+      <div class="non-focus-el hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 border-2 border-slate-800 font-bold text-sm sm:text-base font-mono-math">
+        <span class="text-amber-500 text-lg leading-none">★</span>
+        <span id="starCountDisplay">0</span>
+      </div>
+
+      <!-- Focus Mode Toggle -->
+      <button id="focusModeBtn" class="btn-pop bg-white hover:bg-slate-50 px-3 py-2 text-sm flex items-center gap-1.5" title="Toggle Focus Mode (Hide chrome & mascot)">
+        <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+        </svg>
+        <span class="hidden md:inline">Focus</span>
+      </button>
+
+      <!-- Lo-Fi Groove Toggle with Mini Equalizer -->
+      <button id="grooveBtn" class="non-focus-el btn-pop bg-white hover:bg-slate-50 px-3 py-2 text-sm flex items-center gap-1.5" title="Toggle Study Groove Pulse">
+        <div id="eqIcon" class="flex items-end gap-0.5 h-4">
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+        </div>
+        <span class="hidden sm:inline">Groove</span>
+      </button>
+
+      <!-- SFX Mute Toggle -->
+      <button id="muteBtn" class="btn-pop bg-white hover:bg-slate-50 px-3 py-2 text-sm flex items-center" title="Toggle Sound Effects">
+        <svg id="soundOnIcon" class="w-5 h-5 text-slate-800" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+        </svg>
+        <svg id="soundOffIcon" class="w-5 h-5 text-rose-600 hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+        </svg>
+      </button>
+
+      <!-- Teacher / Tutor Drawer Toggle -->
+      <button id="openTeacherBtn" class="btn-pop bg-violet-600 text-white px-3 py-2 text-sm flex items-center gap-1.5" title="Open Teacher & Tutor Studio Drawer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span class="hidden sm:inline">Teacher</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE (TWO-COLUMN ON DESKTOP) ==================== -->
+  <main id="mainStage" class="w-full max-w-[1440px] mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- LEFT COLUMN (64% -> 7/12 or 8/12): BLUEPRINT SLICER CANVAS & EQUATION STRIP -->
+    <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3 min-h-0">
+      <div class="comic-card flex-1 flex flex-col overflow-hidden min-h-[340px] lg:min-h-0">
+        <!-- Stage Top Header Bar -->
+        <div class="px-4 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-slate-900">
+          <div class="flex items-center gap-3 min-w-0">
+            <span id="challengeNumberPill" class="px-3 py-0.5 rounded-lg bg-amber-400 text-slate-900 font-display font-extrabold text-sm sm:text-base border-2 border-slate-900 shrink-0">
+              #1 / 34
+            </span>
+            <h2 id="challengeTitle" class="font-display font-bold text-lg sm:text-2xl leading-tight truncate">
+              Stretch the Hall Wall
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <span id="modeTag" class="text-xs sm:text-sm font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-blue-500/25 text-blue-100 border border-blue-400/50">
+              Area Model
+            </span>
+            <div class="flex items-center gap-1.5">
+              <button id="prevChallengeBtn" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-sm font-bold border border-slate-500" title="Previous Challenge">◀</button>
+              <button id="nextChallengeTopBtn" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-sm font-bold border border-slate-500" title="Next Challenge">▶</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Remaining-Area Gauge Strip -->
+        <div id="remainingGaugeWrap" class="px-4 py-2.5 bg-amber-50 border-b-2 border-slate-200 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-sm sm:text-base font-bold text-slate-700 shrink-0">
+            <span class="inline-block w-3 h-3 rounded-full bg-amber-500 border border-slate-800"></span>
+            <span>Uncut Floor:</span>
+            <span id="remainingAreaText" class="font-mono-math text-xl sm:text-2xl font-extrabold text-slate-900">432</span>
+            <span class="text-slate-600 font-semibold text-xs sm:text-sm">sq tiles</span>
+          </div>
+          <div class="flex-1 max-w-xs h-4 bg-white rounded-full border-2 border-slate-800 overflow-hidden">
+            <div id="slicedProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div id="cutsCounterBadge" class="text-xs sm:text-sm font-bold px-3 py-1 rounded-lg bg-white border-2 border-slate-800 text-slate-800 shrink-0">
+            Rooms: 0
+          </div>
+        </div>
+
+        <!-- Interactive SVG Blueprint Canvas -->
+        <div id="blueprintViewport" class="relative flex-1 blueprint-grid-bg flex flex-col items-center justify-center p-3 sm:p-5 overflow-hidden min-h-[240px]">
+          <!-- SVG Canvas dynamically rendered via JS -->
+          <svg id="blueprintSvg" class="w-full h-full max-h-[360px]" viewBox="0 0 820 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interactive Area Model Blueprint"></svg>
+
+          <!-- Floating Room Inspection Pop (top-right of blueprint) -->
+          <div id="roomInspectBadge" class="hidden absolute top-3 right-3 px-4 py-2 rounded-xl bg-slate-900 text-white font-mono-math text-sm sm:text-base font-bold border-2 border-amber-400 shadow-md slide-up">
+          </div>
+
+          <!-- Chalk Nudge Floating Banner (top-left of blueprint) -->
+          <div id="chalkNudgeBanner" class="hidden absolute top-3 left-3 max-w-lg px-4 py-2.5 rounded-xl bg-slate-900/95 text-amber-100 border-2 border-amber-300 shadow-lg text-sm sm:text-base font-semibold leading-snug slide-up">
+          </div>
+        </div>
+
+        <!-- Live Distributive Equation Strip -->
+        <div class="px-4 py-3.5 bg-white border-t-[3px] border-slate-800">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-500">Live Distributive Equation</span>
+            <span id="equationHintLabel" class="text-xs sm:text-sm font-semibold text-blue-700">Tap any room to inspect its math!</span>
+          </div>
+          <div id="liveEquationBar" class="font-mono-math text-base sm:text-xl md:text-2xl font-bold text-slate-900 flex flex-wrap items-center gap-2 min-h-[38px]">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Post-Solve Rule Card & Alternative Split Comparator (Slides in smoothly, never covers blueprint) -->
+        <div id="solvedBanner" class="hidden px-4 py-3.5 bg-emerald-50 border-t-[3px] border-slate-800 slide-up">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white font-display font-bold text-xs sm:text-sm border-2 border-slate-900">BLUEPRINT SOLVED!</span>
+                <span id="solvedRuleTitle" class="font-display font-bold text-emerald-950 text-base sm:text-lg">Distributive Rule Proven</span>
+              </div>
+              <p id="solvedRuleSummary" class="text-sm sm:text-base font-semibold text-slate-800 leading-snug"></p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="compareAltBtn" class="hidden btn-pop bg-amber-300 hover:bg-amber-400 text-slate-900 px-3.5 py-2.5 text-sm sm:text-base">
+                Compare Another Split
+              </button>
+              <button id="continueNextBtn" class="btn-pop bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2.5 text-base font-display flex items-center gap-1.5">
+                <span>Next Challenge</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dual-Solution Comparator Drawer (toggles open cleanly inside banner) -->
+          <div id="altSplitPanel" class="hidden mt-3 pt-3 border-t-2 border-emerald-300/80">
+            <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-900 mb-2">
+              Same Total Width — Different Friendly Blueprint:
+            </div>
+            <div id="altSplitVisual" class="flex w-full h-14 rounded-xl overflow-hidden border-2 border-slate-800 font-mono-math text-sm font-bold"></div>
+            <p id="altSplitEquation" class="mt-2 font-mono-math text-sm sm:text-base font-bold text-slate-800"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN (36% -> 5/12 or 4/12): INTERACTIVE CONTROL CONSOLE -->
+    <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-3 min-h-0">
+      <div class="comic-card flex-1 flex flex-col overflow-y-auto p-4 sm:p-5 gap-4">
+
+        <!-- Pip the Architect Mascot + Prompt Speech Bubble -->
+        <div class="flex items-start gap-3">
+          <div id="pipMascotWrap" class="non-focus-el shrink-0 w-14 h-14 rounded-2xl bg-amber-200 border-[2.5px] border-slate-800 shadow-[3px_3px_0_#1E293B] flex items-center justify-center overflow-hidden">
+            <!-- Dynamic SVG Pip Mascot -->
+            <svg id="pipSvg" class="w-12 h-12" viewBox="0 0 64 64"></svg>
+          </div>
+          <div class="flex-1 bg-blue-50 border-2 border-slate-800 rounded-2xl px-4 py-3 relative">
+            <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-blue-700 mb-1" id="missionLabel">Mission</div>
+            <p id="promptText" class="text-[15px] sm:text-[17px] font-semibold text-slate-800 leading-relaxed">
+              Slice the floor into friendly chunks you can easily divide, then sum the widths!
+            </p>
+          </div>
+        </div>
+
+        <!-- Misconception Recovery / Feedback Box (Hidden until triggered) -->
+        <div id="feedbackBox" class="hidden rounded-2xl border-[2.5px] border-slate-800 px-4 py-3 text-sm sm:text-base font-semibold leading-relaxed slide-up">
+        </div>
+
+        <!-- ========== DYNAMIC MECHANIC PANEL (Swaps cleanly by challenge type) ========== -->
+        <div id="mechanicContainer" class="flex-1 flex flex-col gap-3.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- ========== FINAL QUOTIENT / ANSWER SUBMISSION BAR ========== -->
+        <div id="answerSubmitSection" class="pt-3 border-t-2 border-dashed border-slate-300 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <label id="answerLabel" for="finalAnswerInput" class="text-sm font-extrabold uppercase tracking-wider text-slate-700">
+              Total Width (Quotient)
+            </label>
+            <span id="widthSumHelper" class="text-xs sm:text-sm font-semibold text-slate-600 font-mono-math"></span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input
+              id="finalAnswerInput"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              placeholder="Enter width..."
+              class="flex-1 px-4 py-3 rounded-xl border-[2.5px] border-slate-800 font-mono-math text-xl sm:text-2xl font-bold bg-white focus:outline-none focus:ring-4 focus:ring-amber-300"
+            />
+            <div id="remainderInputWrap" class="hidden items-center gap-1.5">
+              <span class="font-display font-bold text-lg text-slate-700">R</span>
+              <input
+                id="finalRemainderInput"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="rem"
+                class="w-20 px-3 py-3 rounded-xl border-[2.5px] border-slate-800 font-mono-math text-xl sm:text-2xl font-bold bg-amber-50 focus:outline-none focus:ring-4 focus:ring-amber-300 text-center"
+              />
+            </div>
+            <button id="submitAnswerBtn" class="btn-pop bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-3 text-base sm:text-lg font-display tracking-wide">
+              Check!
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Action Utility Row: Undo, Reset, Sketch-a-Nudge Hint -->
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-2">
+            <button id="undoSliceBtn" class="btn-pop bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2.5 text-sm sm:text-base" title="Undo last room slice">
+              ↩ Undo
+            </button>
+            <button id="resetSliceBtn" class="btn-pop bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2.5 text-sm sm:text-base" title="Clear all rooms">
+              ↺ Clear
+            </button>
+          </div>
+
+          <button id="hintBtn" class="btn-pop bg-amber-300 hover:bg-amber-400 text-slate-900 px-4 py-2.5 text-sm sm:text-base flex items-center gap-1.5">
+            <span>💡</span>
+            <span id="hintBtnLabel">Sketch a Nudge</span>
+          </button>
+        </div>
+
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== 5-WORLD PATH MAP DRAWER ==================== -->
+  <div id="mapDrawerOverlay" class="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] z-40 hidden transition-opacity">
+    <div id="mapDrawer" class="absolute left-0 top-0 bottom-0 w-full max-w-xl bg-[#FFFBF2] border-r-[4px] border-slate-900 shadow-2xl flex flex-col">
+      <div class="px-5 py-4 bg-blue-600 text-white border-b-[3px] border-slate-900 flex items-center justify-between">
+        <div>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl leading-tight">5-World Path Map</h2>
+          <p class="text-sm font-semibold text-blue-100 mt-0.5">Grade 5 • Topic 5-3 Area Models & Distributive Property</p>
+        </div>
+        <button id="closeMapBtn" class="btn-pop bg-white text-slate-900 px-3.5 py-1.5 text-base">✕</button>
+      </div>
+
+      <!-- Tricky Slices Review Deck Banner (auto-populates when challenges needed 2+ hints) -->
+      <div id="trickyDeckWrap" class="hidden px-5 py-3.5 bg-rose-50 border-b-2 border-slate-800">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-sm font-extrabold uppercase tracking-wider text-rose-700">Tricky Slices Review Deck</div>
+            <p class="text-sm font-semibold text-slate-700">Re-practice blueprints that needed extra nudges.</p>
+          </div>
+          <span id="trickyCountBadge" class="px-2.5 py-0.5 rounded-full bg-rose-500 text-white font-bold text-sm border-2 border-slate-900">0</span>
+        </div>
+        <div id="trickyDeckButtons" class="flex flex-wrap gap-2 mt-2.5"></div>
+      </div>
+
+      <div id="mapWorldsList" class="flex-1 overflow-y-auto p-4 space-y-4">
+        <!-- Populated dynamically with all 5 worlds & 34 nodes -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TEACHER / TUTOR STUDIO DRAWER ==================== -->
+  <div id="teacherDrawerOverlay" class="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] z-40 hidden">
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-lg bg-[#FFFBF2] border-l-[4px] border-slate-900 shadow-2xl flex flex-col">
+      <div class="px-5 py-4 bg-violet-600 text-white border-b-[3px] border-slate-900 flex items-center justify-between">
+        <div>
+          <h2 class="font-display font-extrabold text-2xl leading-tight">Teacher & Tutor Studio</h2>
+          <p class="text-sm font-semibold text-violet-100 mt-0.5">Worked Solutions • Misconception Telemetry • Live Jump</p>
+        </div>
+        <button id="closeTeacherBtn" class="btn-pop bg-white text-slate-900 px-3.5 py-1.5 text-base">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <!-- Active Challenge Worked Solutions -->
+        <div class="comic-card-sm p-4 bg-white">
+          <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-violet-700 mb-1">Active Challenge Solution Guide</div>
+          <div id="teacherActiveProblem" class="font-mono-math font-extrabold text-xl text-slate-900 mb-2.5"></div>
+          <div id="teacherPrimarySplit" class="text-sm sm:text-base font-semibold text-slate-800 bg-emerald-50 border-2 border-emerald-300 rounded-xl p-3 mb-3 leading-relaxed"></div>
+          <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Valid Alternative Splits</div>
+          <ul id="teacherAltSplits" class="space-y-1.5 text-sm font-mono-math font-semibold text-slate-800"></ul>
+          <div id="teacherPedagogyNote" class="mt-3 text-sm font-semibold text-slate-700 bg-amber-50 border border-amber-300 rounded-lg p-3 leading-relaxed"></div>
+        </div>
+
+        <!-- Misconception Telemetry -->
+        <div class="comic-card-sm p-4 bg-white">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-rose-700">Live Misconception Telemetry</span>
+            <button id="clearTelemetryBtn" class="text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-800 underline">Clear Stats</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-sm">
+            <div class="p-3 rounded-xl bg-slate-50 border-2 border-slate-200">
+              <div class="font-bold text-slate-600">Unfriendly Split</div>
+              <div id="telUnfriendly" class="font-mono-math text-2xl font-extrabold text-amber-600 mt-0.5">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border-2 border-slate-200">
+              <div class="font-bold text-slate-600">Split Divisor Trap</div>
+              <div id="telDivisor" class="font-mono-math text-2xl font-extrabold text-rose-600 mt-0.5">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border-2 border-slate-200">
+              <div class="font-bold text-slate-600">Added Areas</div>
+              <div id="telAreas" class="font-mono-math text-2xl font-extrabold text-violet-600 mt-0.5">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border-2 border-slate-200">
+              <div class="font-bold text-slate-600">Stopped Early</div>
+              <div id="telEarly" class="font-mono-math text-2xl font-extrabold text-blue-600 mt-0.5">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Instant Jump Selector -->
+        <div class="comic-card-sm p-4 bg-white">
+          <label for="teacherJumpSelect" class="block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-700 mb-2">
+            Instant Live Jump (All 34 Challenges)
+          </label>
+          <select id="teacherJumpSelect" class="w-full p-3 rounded-xl border-2 border-slate-800 font-semibold text-base bg-slate-50 focus:outline-none focus:ring-2 focus:ring-violet-400"></select>
+        </div>
+
+        <!-- Reset Progress -->
+        <div class="pt-2 flex items-center justify-between gap-2">
+          <button id="reopenDiagnosticBtn" class="btn-pop bg-amber-200 hover:bg-amber-300 text-slate-900 px-3.5 py-2.5 text-sm">
+            Launch 2-Q Diagnostic
+          </button>
+          <button id="resetAllProgressBtn" class="btn-pop bg-rose-100 hover:bg-rose-200 text-rose-800 px-3.5 py-2.5 text-sm">
+            Reset All Progress
+          </button>
+        </div>
+        <div id="resetConfirmBar" class="hidden p-3 rounded-xl bg-rose-50 border-2 border-rose-500 flex items-center justify-between gap-2 text-sm font-bold">
+          <span class="text-rose-800">Erase all stars & saved progress?</span>
+          <div class="flex gap-2">
+            <button id="confirmResetYes" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold">Yes, Reset</button>
+            <button id="confirmResetNo" class="px-3 py-1.5 rounded-lg bg-white border border-slate-400 font-bold">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DIAGNOSTIC PULSE WELCOME CARD (OPTIONAL 2-Q CHECK) ==================== -->
+  <div id="diagnosticOverlay" class="fixed inset-0 bg-slate-900/55 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4">
+    <div class="comic-card max-w-xl w-full p-6 sm:p-7 bg-[#FFFBF2] slide-up">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <span class="px-3.5 py-1 rounded-full bg-amber-300 border-2 border-slate-900 font-display font-bold text-sm uppercase tracking-wider">
+          Quick Architect Check
+        </span>
+        <button id="skipDiagnosticBtn" class="text-sm font-bold text-slate-600 hover:text-slate-900 underline">
+          Skip → Start World 1
+        </button>
+      </div>
+
+      <h2 id="diagTitle" class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 mb-2.5 leading-tight">
+        Welcome to Blueprint Slicer!
+      </h2>
+      <p id="diagBody" class="text-base sm:text-lg font-medium text-slate-700 mb-5 leading-relaxed">
+        Every giant division problem is just a rectangular floorplan waiting to be sliced into friendly rooms. Take a quick 2-question warm-up so Pip can pick your best starting world!
+      </p>
+
+      <div id="diagQuestionBox" class="hidden space-y-3.5 mb-5">
+        <div id="diagQuestionPrompt" class="p-4 rounded-2xl bg-white border-2 border-slate-800 font-bold text-base sm:text-lg text-slate-900 leading-relaxed"></div>
+        <div id="diagChoices" class="grid grid-cols-1 gap-2.5"></div>
+      </div>
+
+      <div id="diagStartActions" class="flex flex-col sm:flex-row gap-3">
+        <button id="startDiagnosticBtn" class="btn-pop bg-blue-600 hover:bg-blue-700 text-white px-6 py-3.5 text-lg font-display flex-1">
+          Take 2-Question Warm-Up →
+        </button>
+        <button id="jumpWorld1Btn" class="btn-pop bg-white hover:bg-slate-50 text-slate-900 px-5 py-3.5 text-base">
+          Start at World 1
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== WORLD CELEBRATION BANNER MODAL ==================== -->
+  <div id="worldCompleteOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4">
+    <div class="comic-card max-w-md w-full p-6 sm:p-7 bg-[#FFFBF2] text-center slide-up">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-amber-300 border-[3px] border-slate-900 shadow-[4px_4px_0_#1E293B] text-3xl mb-3">
+        🏆
+      </div>
+      <h2 id="worldCompleteTitle" class="font-display font-extrabold text-3xl text-slate-900 mb-2">
+        World 1 Mastered!
+      </h2>
+      <p id="worldCompleteMsg" class="text-base font-semibold text-slate-700 mb-6 leading-relaxed"></p>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button id="worldContinueBtn" class="btn-pop bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3.5 text-lg font-display">
+          Continue to Next World →
+        </button>
+        <button id="worldStayBtn" class="btn-pop bg-white hover:bg-slate-50 text-slate-900 px-5 py-3.5 text-base">
+          Open Path Map
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. MATH HELPERS & COLOR PALETTE
+      // =========================================================================
+      const ROOM_COLORS = [
+        { fill: '#2563EB', light: '#DBEAFE', text: '#FFFFFF', badge: 'bg-blue-600 text-white' },   // Cobalt
+        { fill: '#F59E0B', light: '#FEF3C7', text: '#1E293B', badge: 'bg-amber-400 text-slate-900' }, // Mango
+        { fill: '#10B981', light: '#D1FAE5', text: '#FFFFFF', badge: 'bg-emerald-500 text-white' }, // Emerald
+        { fill: '#F43F5E', light: '#FFE4E6', text: '#FFFFFF', badge: 'bg-rose-500 text-white' },   // Coral
+        { fill: '#7C3AED', light: '#EDE9FE', text: '#FFFFFF', badge: 'bg-violet-600 text-white' }, // Violet
+        { fill: '#0EA5E9', light: '#E0F2FE', text: '#FFFFFF', badge: 'bg-sky-500 text-white' }     // Sky
+      ];
+
+      function round2(num) {
+        return Math.round((num + Number.EPSILON) * 100) / 100;
+      }
+
+      function fmtNum(n) {
+        const r = round2(n);
+        if (Number.isInteger(r)) return r.toLocaleString('en-US');
+        return r.toString();
+      }
+
+      // =========================================================================
+      // 2. AUDIO ENGINE (TONE.JS PROCEDURAL MUSICAL MATH SONIFICATION)
+      // =========================================================================
+      const AudioEngine = {
+        initialized: false,
+        muted: false,
+        grooveOn: false,
+        marimba: null,
+        clickSynth: null,
+        chimeSynth: null,
+        grooveLoop: null,
+        grooveSynth: null,
+
+        async ensureInit() {
+          if (this.initialized || typeof Tone === 'undefined') return;
+          try {
+            await Tone.start();
+            this.marimba = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.008, decay: 0.25, sustain: 0.08, release: 0.45 }
+            }).toDestination();
+            this.marimba.volume.value = -10;
+
+            this.clickSynth = new Tone.MembraneSynth({
+              pitchDecay: 0.02,
+              octaves: 2,
+              envelope: { attack: 0.002, decay: 0.08, sustain: 0, release: 0.06 }
+            }).toDestination();
+            this.clickSynth.volume.value = -16;
+
+            this.chimeSynth = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.01, decay: 0.3, sustain: 0.1, release: 0.7 }
+            }).toDestination();
+            this.chimeSynth.volume.value = -11;
+
+            // Gentle meditative lo-fi groove synth
+            this.grooveSynth = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.08, decay: 0.4, sustain: 0.2, release: 0.9 }
+            }).toDestination();
+            this.grooveSynth.volume.value = -24;
+
+            const chords = [
+              ['C4', 'E4', 'G4', 'B4'],
+              ['A3', 'C4', 'E4', 'G4'],
+              ['F3', 'A3', 'C4', 'E4'],
+              ['G3', 'B3', 'D4', 'F4']
+            ];
+            let step = 0;
+            this.grooveLoop = new Tone.Loop((time) => {
+              if (!this.muted && this.grooveOn) {
+                this.grooveSynth.triggerAttackRelease(chords[step % chords.length], '2n', time);
+              }
+              step++;
+            }, '1n');
+
+            Tone.Transport.bpm.value = 76;
+            this.initialized = true;
+          } catch (e) {
+            // Silently ignore if browser blocks audio
+          }
+        },
+
+        // Pitched marimba chord mapped to room width (wider = deeper, smaller = brighter)
+        playSlice(width, totalQuotient) {
+          if (this.muted) return;
+          this.ensureInit().then(() => {
+            if (!this.marimba) return;
+            try {
+              const ratio = Math.min(1, Math.max(0, width / Math.max(1, totalQuotient)));
+              const scale = ['C5', 'A4', 'G4', 'E4', 'D4', 'C4'];
+              const idx = Math.min(scale.length - 1, Math.floor(ratio * scale.length));
+              const root = scale[idx];
+              this.marimba.triggerAttackRelease([root, Tone.Frequency(root).transpose(7).toNote()], '8n');
+            } catch (e) {}
+          });
+        },
+
+        playClick() {
+          if (this.muted) return;
+          this.ensureInit().then(() => {
+            try { this.clickSynth && this.clickSynth.triggerAttackRelease('G2', '32n'); } catch (e) {}
+          });
+        },
+
+        playKnock() {
+          if (this.muted) return;
+          this.ensureInit().then(() => {
+            try { this.clickSynth && this.clickSynth.triggerAttackRelease('C2', '16n'); } catch (e) {}
+          });
+        },
+
+        playTileSnap(index) {
+          if (this.muted) return;
+          this.ensureInit().then(() => {
+            const notes = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6'];
+            try { this.chimeSynth && this.chimeSynth.triggerAttackRelease(notes[index % notes.length], '16n'); } catch (e) {}
+          });
+        },
+
+        playSuccess() {
+          if (this.muted) return;
+          this.ensureInit().then(() => {
+            if (!this.chimeSynth) return;
+            try {
+              const now = Tone.now();
+              this.chimeSynth.triggerAttackRelease(['C5', 'E5'], '8n', now);
+              this.chimeSynth.triggerAttackRelease(['G5', 'B5'], '8n', now + 0.11);
+              this.chimeSynth.triggerAttackRelease(['C6', 'E6', 'G6'], '4n', now + 0.22);
+            } catch (e) {}
+          });
+        },
+
+        toggleGroove() {
+          this.ensureInit().then(() => {
+            this.grooveOn = !this.grooveOn;
+            if (this.grooveOn) {
+              if (Tone.Transport.state !== 'started') Tone.Transport.start();
+              if (this.grooveLoop && this.grooveLoop.state !== 'started') this.grooveLoop.start(0);
+            } else {
+              if (this.grooveLoop) this.grooveLoop.stop();
+            }
+            updateAudioUI();
+          });
+        },
+
+        toggleMute() {
+          this.muted = !this.muted;
+          updateAudioUI();
+        }
+      };
+
+      // =========================================================================
+      // 3. CURRICULUM DATA: 5 WORLDS, 34 VERIFIED CHALLENGES
+      // =========================================================================
+      const WORLDS = [
+        {
+          id: 1,
+          name: 'World 1: The Missing Wall',
+          shortName: 'World 1',
+          color: 'bg-blue-600',
+          badgeColor: 'bg-blue-100 text-blue-900',
+          desc: 'Connect rectangle area (Height × Width) to division, then make your first 2-room slices.'
+        },
+        {
+          id: 2,
+          name: 'World 2: Friendly Slices',
+          shortName: 'World 2',
+          color: 'bg-amber-500',
+          badgeColor: 'bg-amber-100 text-amber-900',
+          desc: 'Carve multi-digit dividends into multiples of the divisor—and prove different blueprints reach the exact same width!'
+        },
+        {
+          id: 3,
+          name: 'World 3: The Forbidden Cut',
+          shortName: 'World 3',
+          color: 'bg-rose-500',
+          badgeColor: 'bg-rose-100 text-rose-900',
+          desc: 'Test horizontal vs. vertical cuts to crush the #1 trap: split the DIVIDEND, never the DIVISOR!'
+        },
+        {
+          id: 4,
+          name: 'World 4: Equation Forge',
+          shortName: 'World 4',
+          color: 'bg-violet-600',
+          badgeColor: 'bg-violet-100 text-violet-900',
+          desc: 'Forge symbolic Distributive Property equations from blueprints and debug sneaky glitches.'
+        },
+        {
+          id: 5,
+          name: 'World 5: Master Architect Arena',
+          shortName: 'World 5',
+          color: 'bg-emerald-600',
+          badgeColor: 'bg-emerald-100 text-emerald-900',
+          desc: '4-digit halls, minimum-cut efficiency puzzles, mystery blueprints, remainders, and a Topic 6 decimal bridge!'
+        }
+      ];
+
+      const CHALLENGES = [
+        // ================= WORLD 1: THE MISSING WALL (6 Challenges) =================
+        {
+          id: 1, world: 1, type: 'stretch', title: 'Stretch the Hall Wall',
+          dividend: 144, divisor: 12, quotient: 12,
+          prompt: 'This hall has Wall Height 12 and needs Area 144. Stretch the right wall until the floor area locks onto 144!',
+          recommendedSplit: [12],
+          altSplits: [[10, 2]],
+          hints: [
+            'Start near width 10: what is 12 × 10?',
+            '12 × 10 = 120. We need 24 more sq tiles!',
+            'Since 12 × 2 = 24, stretch the width to 10 + 2 = 12.'
+          ],
+          ruleTitle: 'Division Finds the Missing Width',
+          ruleText: 'Finding 144 ÷ 12 is the exact same as asking: 12 × ? = 144. The missing width is 12!',
+          pedagogyNote: 'Establishes the core inverse relationship between area multiplication and division before introducing multi-room slicing.'
+        },
+        {
+          id: 2, world: 1, type: 'stretch', title: 'Wider Gallery Room',
+          dividend: 192, divisor: 16, quotient: 12,
+          prompt: 'Wall Height is 16. Slide the width until Area hits exactly 192 sq tiles.',
+          recommendedSplit: [12],
+          altSplits: [[10, 2]],
+          hints: [
+            'Check your 10× anchor: 16 × 10 = 160.',
+            'From 160 to 192, you need 32 more sq tiles.',
+            '16 × 2 = 32, so the total width is 12!'
+          ],
+          ruleTitle: 'Use 10× as Your Anchor',
+          ruleText: '16 × 10 = 160 gets you close fast—just 2 more columns of 16 reach 192!',
+          pedagogyNote: 'Builds comfort with 10× multiples of 2-digit divisors.'
+        },
+        {
+          id: 3, world: 1, type: 'stretch', title: 'Double-Ten Leap',
+          dividend: 252, divisor: 12, quotient: 21,
+          prompt: 'Target Area is 252 with Wall Height 12. Notice how 12 × 20 gets you super close!',
+          recommendedSplit: [21],
+          altSplits: [[20, 1], [10, 10, 1]],
+          hints: [
+            'Try 12 × 20 first: 12 × 20 = 240.',
+            'How many sq tiles remain between 240 and 252?',
+            'Just 12 left—that is 1 more column, so width = 21!'
+          ],
+          ruleTitle: '20× Leaps Save Huge Time',
+          ruleText: '252 ÷ 12 = 21 because 12 × 20 = 240 plus one more 12 makes 252.',
+          pedagogyNote: 'Prepares students to pull out ×20 chunks effortlessly in World 2.'
+        },
+        {
+          id: 4, world: 1, type: 'slicer', title: 'Your First Friendly Slice',
+          dividend: 180, divisor: 15, quotient: 12,
+          pills: [10, 5, 2, 1],
+          prompt: 'Now try slicing! Tap ×10 to carve off a friendly chunk of 150, then slice what is left and sum the widths.',
+          recommendedSplit: [10, 2],
+          altSplits: [[10, 2], [6, 6], [5, 5, 2]],
+          hints: [
+            'Tap ×10 on the Magnet Bar to carve 15 × 10 = 150.',
+            '180 − 150 leaves 30 sq tiles.',
+            '15 × 2 = 30! Add the room widths: 10 + 2 = 12.'
+          ],
+          ruleTitle: 'Slice, Divide, and Sum Widths',
+          ruleText: '180 ÷ 15 = (150 ÷ 15) + (30 ÷ 15) = 10 + 2 = 12.',
+          pedagogyNote: 'First explicit transition from stretching a single rectangle to carving two friendly rooms.'
+        },
+        {
+          id: 5, world: 1, type: 'slicer', title: 'Two-Room Studio',
+          dividend: 288, divisor: 16, quotient: 18,
+          pills: [10, 5, 4, 3, 2, 1],
+          prompt: 'Carve 288 sq tiles into friendly rooms with Wall Height 16. Slice until 0 tiles remain, then enter total width.',
+          recommendedSplit: [10, 8],
+          altSplits: [[10, 5, 3], [10, 4, 4]],
+          hints: [
+            'Start with ×10: 16 × 10 = 160 sq tiles carved.',
+            '288 − 160 leaves 128 sq tiles. Try carving ×5 (80) next!',
+            '128 − 80 leaves 48 (which is 16 × 3). Total width: 10 + 5 + 3 = 18.'
+          ],
+          ruleTitle: 'Break Big Leftovers into Smaller Friendly Rooms',
+          ruleText: 'Even if you take 3 rooms (160 + 80 + 48), summing the widths gives 10 + 5 + 3 = 18!',
+          pedagogyNote: 'Demonstrates that students do not need to spot 16 × 8 immediately—smaller mental anchors like ×5 and ×3 work smoothly.'
+        },
+        {
+          id: 6, world: 1, type: 'slicer', title: 'Grand Entryway',
+          dividend: 360, divisor: 15, quotient: 24,
+          pills: [20, 10, 5, 4, 2, 1],
+          prompt: 'Slice this 360 sq tile hall (Wall Height 15). Can you carve a giant ×20 room right away?',
+          recommendedSplit: [20, 4],
+          altSplits: [[10, 10, 4], [20, 2, 2]],
+          hints: [
+            '15 × 20 = 300! Tap ×20 to clear most of the hall in one move.',
+            '360 − 300 leaves 60 sq tiles.',
+            '15 × 4 = 60, so total width = 20 + 4 = 24.'
+          ],
+          ruleTitle: 'World 1 Complete: Area = Sum of Rooms',
+          ruleText: '360 ÷ 15 = (300 ÷ 15) + (60 ÷ 15) = 20 + 4 = 24.',
+          pedagogyNote: 'Capstone for World 1 combining ×20 leaps with a clean second room.'
+        },
+
+        // ================= WORLD 2: FRIENDLY SLICES (7 Challenges) =================
+        {
+          id: 7, world: 2, type: 'slicer', title: 'Flagship Hall: 432 ÷ 16',
+          dividend: 432, divisor: 16, quotient: 27,
+          pills: [20, 10, 7, 5, 2, 1],
+          prompt: 'The flagship puzzle! Slice 432 sq tiles (Wall Height 16) your favorite way—then compare blueprints!',
+          recommendedSplit: [20, 7],
+          altSplits: [[10, 10, 5, 2], [20, 5, 2]],
+          hints: [
+            'What is 16 × 10? 160! Double that: 16 × 20 = 320.',
+            'Subtract: 432 − 320 = 112 sq tiles remaining.',
+            'Split 112 using ×5 (80) and ×2 (32), or directly ×7 (112). Width = 20 + 7 = 27!'
+          ],
+          ruleTitle: 'The Distributive Property of Division',
+          ruleText: '432 ÷ 16 = (320 ÷ 16) + (112 ÷ 16) = 20 + 7 = 27. Any valid set of friendly rooms gives width 27!',
+          pedagogyNote: 'Directly mirrors the anchor example: 432 ÷ 16 = (320 ÷ 16) + (112 ÷ 16) = 20 + 7.'
+        },
+        {
+          id: 8, world: 2, type: 'slicer', title: 'Fourteen-Foot Atrium',
+          dividend: 378, divisor: 14, quotient: 27,
+          pills: [20, 10, 7, 5, 2, 1],
+          prompt: 'Carve 378 sq tiles with Wall Height 14. Tip: Test an unfriendly custom cut if you want to see what happens!',
+          recommendedSplit: [20, 7],
+          altSplits: [[10, 10, 5, 2], [20, 5, 2]],
+          hints: [
+            'Try ×20 first: 14 × 20 = 280.',
+            '378 − 280 = 98 sq tiles remaining.',
+            '14 × 5 = 70, leaving 28 (14 × 2). Width = 20 + 5 + 2 = 27!'
+          ],
+          ruleTitle: 'Multiples of the Divisor Always Divide Cleanly',
+          ruleText: '378 ÷ 14 = (280 ÷ 14) + (98 ÷ 14) = 20 + 7 = 27.',
+          pedagogyNote: 'Reinforces picking multiples of 14 rather than splitting by place value (300 + 70 + 8).'
+        },
+        {
+          id: 9, world: 2, type: 'slicer', title: 'Twin Blueprints: 576 ÷ 18',
+          dividend: 576, divisor: 18, quotient: 32,
+          pills: [30, 20, 10, 5, 2, 1],
+          prompt: 'Slice 576 sq tiles by Wall Height 18. You can leap by ×30 or build with ×20 and ×10!',
+          recommendedSplit: [30, 2],
+          altSplits: [[20, 10, 2], [10, 10, 10, 2]],
+          hints: [
+            '18 × 10 = 180, so 18 × 20 = 360 and 18 × 30 = 540!',
+            '576 − 540 leaves just 36 sq tiles.',
+            '18 × 2 = 36, so width = 30 + 2 = 32!'
+          ],
+          ruleTitle: 'Many Paths, One Exact Quotient',
+          ruleText: '576 ÷ 18 = (540 ÷ 18) + (36 ÷ 18) = 30 + 2 = 32.',
+          pedagogyNote: 'Encourages students to compare 2-room efficiency (30+2) against 3-room comfort (20+10+2).'
+        },
+        {
+          id: 10, world: 2, type: 'slicer', title: 'Fifteen-Tile Courtyard',
+          dividend: 495, divisor: 15, quotient: 33,
+          pills: [30, 20, 10, 5, 3, 1],
+          prompt: 'Wall Height is 15, Total Area is 495. Carve clean chunks and add the top widths.',
+          recommendedSplit: [30, 3],
+          altSplits: [[20, 10, 3], [10, 10, 10, 3]],
+          hints: [
+            '15 × 30 = 450 gets almost the entire courtyard!',
+            '495 − 450 = 45 sq tiles left.',
+            '15 × 3 = 45, so width = 30 + 3 = 33.'
+          ],
+          ruleTitle: 'Spot Friendly 30× Multiples',
+          ruleText: '495 ÷ 15 = (450 ÷ 15) + (45 ÷ 15) = 30 + 3 = 33.',
+          pedagogyNote: 'Uses the accessible 15× table to build confidence with 30× leaps.'
+        },
+        {
+          id: 11, world: 2, type: 'slicer', title: 'Twenty-One Pavilion',
+          dividend: 756, divisor: 21, quotient: 36,
+          pills: [30, 20, 10, 6, 5, 1],
+          prompt: 'Carve 756 sq tiles with Wall Height 21. Watch how cleanly 21 × 30 = 630 slices!',
+          recommendedSplit: [30, 6],
+          altSplits: [[20, 10, 5, 1], [30, 5, 1]],
+          hints: [
+            'Think: 21 × 3 = 63, so 21 × 30 = 630.',
+            '756 − 630 leaves 126 sq tiles.',
+            '21 × 6 = 126 (or ×5 = 105 then ×1 = 21). Total width = 36!'
+          ],
+          ruleTitle: 'Scale Basic Facts by 10',
+          ruleText: 'Knowing 21 × 3 = 63 immediately unlocks 21 × 30 = 630. Total: 30 + 6 = 36.',
+          pedagogyNote: 'Links Topic 5-1 zero patterns directly to Topic 5-3 area slicing.'
+        },
+        {
+          id: 12, world: 2, type: 'slicer', title: 'Twenty-Four Clocktower',
+          dividend: 648, divisor: 24, quotient: 27,
+          pills: [20, 10, 7, 5, 2, 1],
+          prompt: 'Slice 648 sq tiles with Wall Height 24 into friendly rooms.',
+          recommendedSplit: [20, 7],
+          altSplits: [[20, 5, 2], [10, 10, 5, 2]],
+          hints: [
+            '24 × 20 = 480 sq tiles.',
+            '648 − 480 = 168 sq tiles left. Try ×5 (120) next!',
+            '168 − 120 = 48, which is 24 × 2. Width = 20 + 5 + 2 = 27!'
+          ],
+          ruleTitle: 'Break Tough Leftovers with ×5 and ×2',
+          ruleText: '648 ÷ 24 = (480 ÷ 24) + (120 ÷ 24) + (48 ÷ 24) = 20 + 5 + 2 = 27.',
+          pedagogyNote: 'Shows how ×5 (half of ×10) effortlessly decomposes awkward leftovers like 168.'
+        },
+        {
+          id: 13, world: 2, type: 'slicer', title: 'Grand Banquet Hall',
+          dividend: 864, divisor: 18, quotient: 48,
+          pills: [40, 20, 10, 8, 5, 3, 2, 1],
+          prompt: 'Big blueprint! Slice 864 sq tiles (Wall Height 18) and prove the total width.',
+          recommendedSplit: [40, 8],
+          altSplits: [[20, 20, 5, 3], [40, 5, 3]],
+          hints: [
+            '18 × 20 = 360. Double it: 18 × 40 = 720!',
+            '864 − 720 leaves 144 sq tiles.',
+            '18 × 5 = 90 leaves 54 (18 × 3). Total width = 40 + 5 + 3 = 48!'
+          ],
+          ruleTitle: 'World 2 Complete: Friendly Slicing Mastered!',
+          ruleText: '864 ÷ 18 = (720 ÷ 18) + (144 ÷ 18) = 40 + 8 = 48.',
+          pedagogyNote: 'Doubling ×20 to ×40 gives students a powerful mental anchor for large 3-digit dividends.'
+        },
+
+        // ================= WORLD 3: THE FORBIDDEN CUT (6 Challenges) =================
+        {
+          id: 14, world: 3, type: 'forbiddenLab', title: 'Crash Test: Split Height or Floor?',
+          dividend: 432, divisor: 16, quotient: 27,
+          badDivisorA: 10, badDivisorB: 6,
+          goodAreaA: 320, goodAreaB: 112,
+          prompt: 'A classmate asks: "Can I split 16 into 10 + 6 and do (432 ÷ 10) + (432 ÷ 6)?" Test BOTH cuts on the blueprint to see what breaks!',
+          recommendedSplit: [20, 7],
+          altSplits: [[20, 5, 2]],
+          hints: [
+            'Click "Test Horizontal Cut" first to watch what happens when you slice the 16-wall.',
+            'Look at the broken result: 43.2 + 72 = 115.2! That is WAY bigger than 27.',
+            'Now click "Use Safe Vertical Cut" to slice the floor (320 + 112) while keeping the 16-wall solid!'
+          ],
+          ruleTitle: 'The Dividend-Only Rule',
+          ruleText: 'You can ALWAYS slice the DIVIDEND (floor area), NEVER the DIVISOR (wall height)!',
+          pedagogyNote: 'Directly dismantles the most persistent Grade 5 error: distributing division over the divisor.'
+        },
+        {
+          id: 15, world: 3, type: 'forbiddenLab', title: 'Wall Collapse Test: 360 ÷ 15',
+          dividend: 360, divisor: 15, quotient: 24,
+          badDivisorA: 10, badDivisorB: 5,
+          goodAreaA: 300, goodAreaB: 60,
+          prompt: 'Someone wants to rewrite 360 ÷ 15 as (360 ÷ 10) + (360 ÷ 5). Run the structural crash test, then apply the safe cut!',
+          recommendedSplit: [20, 4],
+          altSplits: [[10, 10, 4]],
+          hints: [
+            'Test the Horizontal Cut: 360 ÷ 10 = 36 and 360 ÷ 5 = 72, totaling 108 instead of 24!',
+            'Dividing by a smaller wall makes a MUCH wider room—so adding them explodes the answer.',
+            'Select the Safe Vertical Cut: (300 ÷ 15) + (60 ÷ 15) = 20 + 4 = 24.'
+          ],
+          ruleTitle: 'Keep the Divisor Wall Solid',
+          ruleText: '360 ÷ 15 = (300 ÷ 15) + (60 ÷ 15) = 24. Slicing the 15-wall into 10 and 5 breaks the equation!',
+          pedagogyNote: 'Uses super-mental numbers (36 + 72 = 108 vs 24) so the contradiction is unmistakable.'
+        },
+        {
+          id: 16, world: 3, type: 'forbiddenLab', title: 'Half-Wall Mirage: 288 ÷ 12',
+          dividend: 288, divisor: 12, quotient: 24,
+          badDivisorA: 6, badDivisorB: 6,
+          goodAreaA: 240, goodAreaB: 48,
+          prompt: 'Even splitting 12 neatly in half (6 + 6) breaks division! Test the horizontal cut, then lock in the true vertical slice.',
+          recommendedSplit: [20, 4],
+          altSplits: [[10, 10, 4]],
+          hints: [
+            'Run the Horizontal Cut: (288 ÷ 6) + (288 ÷ 6) = 48 + 48 = 96 — four times too big!',
+            'Now lock in the Vertical Cut: (240 ÷ 12) + (48 ÷ 12) = 20 + 4 = 24.'
+          ],
+          ruleTitle: 'Even Equal Divisor Splits Fail',
+          ruleText: 'Splitting a divisor in half doubles each quotient and sums to 4× the true answer. Always slice the dividend!',
+          pedagogyNote: 'Addresses the intuition trap where students think symmetric halves (6 + 6) might work.'
+        },
+        {
+          id: 17, world: 3, type: 'inspector', title: 'Blueprint Inspector: 504 ÷ 14',
+          dividend: 504, divisor: 14, quotient: 36,
+          prompt: 'Three blueprints arrived for 504 ÷ 14. Only ONE is structurally legal! Pick the valid distributive split.',
+          choices: [
+            { label: '(504 ÷ 10) + (504 ÷ 4)', valid: false, trap: 'splitDivisor', why: 'Forbidden Cut! This splits the divisor 14 into 10 + 4.' },
+            { label: '(420 ÷ 14) + (84 ÷ 14)', valid: true, why: 'Valid! 420 + 84 = 504, both keep divisor 14 solid, giving 30 + 6 = 36.' },
+            { label: '(400 ÷ 14) + (104 ÷ 14)', valid: false, trap: 'unfriendlySplit', why: 'Unfriendly Cut! 14 does not divide evenly into 400 or 104.' }
+          ],
+          recommendedSplit: [30, 6],
+          altSplits: [[20, 10, 6]],
+          hints: [
+            'Eliminate any equation that changes the divisor 14.',
+            'Check which remaining option splits 504 into clean multiples of 14: 14 × 30 = 420!'
+          ],
+          ruleTitle: 'Two Laws of a Legal Blueprint',
+          ruleText: '1) Keep divisor 14 solid. 2) Split 504 into friendly multiples of 14: 420 + 84 = 504 → 30 + 6 = 36.',
+          pedagogyNote: 'Evaluates exam-style recognition of valid distributive decompositions.'
+        },
+        {
+          id: 18, world: 3, type: 'inspector', title: 'Blueprint Inspector: 624 ÷ 24',
+          dividend: 624, divisor: 24, quotient: 26,
+          prompt: 'Inspect these three plans for 624 ÷ 24. Which blueprint legally solves the hall?',
+          choices: [
+            { label: '(480 ÷ 24) + (120 ÷ 24)', valid: false, trap: 'stoppedEarly', why: 'Missing Floor! 480 + 120 = 600, which leaves 24 sq tiles unmeasured.' },
+            { label: '(624 ÷ 20) + (624 ÷ 4)', valid: false, trap: 'splitDivisor', why: 'Forbidden Cut! Never split the 24-wall into 20 + 4.' },
+            { label: '(480 ÷ 24) + (144 ÷ 24)', valid: true, why: 'Spot on! 480 + 144 = 624, giving 20 + 6 = 26.' }
+          ],
+          recommendedSplit: [20, 6],
+          altSplits: [[20, 5, 1]],
+          hints: [
+            'Check two things: Does the divisor stay 24? Do the room areas add up to 624?',
+            '480 + 144 = 624, and both divide evenly by 24!'
+          ],
+          ruleTitle: 'Areas Must Sum to the Whole Dividend',
+          ruleText: '624 ÷ 24 = (480 ÷ 24) + (144 ÷ 24) = 20 + 6 = 26.',
+          pedagogyNote: 'Contrasts three distinct error modes: missing area, split divisor, and valid partition.'
+        },
+        {
+          id: 19, world: 3, type: 'inspector', title: 'Blueprint Inspector: 525 ÷ 25',
+          dividend: 525, divisor: 25, quotient: 21,
+          prompt: 'Final structural test! Pick the legal blueprint for 525 ÷ 25.',
+          choices: [
+            { label: '(500 ÷ 25) + (25 ÷ 25)', valid: true, why: 'Clean and exact! 500 + 25 = 525, giving 20 + 1 = 21.' },
+            { label: '(525 ÷ 20) + (525 ÷ 5)', valid: false, trap: 'splitDivisor', why: 'Forbidden Cut! Splitting 25 into 20 + 5 collapses the wall.' },
+            { label: '(500 ÷ 25) + (25 ÷ 5)', valid: false, trap: 'splitDivisor', why: 'Mismatched Wall! The second room changed the divisor from 25 to 5.' }
+          ],
+          recommendedSplit: [20, 1],
+          altSplits: [[10, 10, 1]],
+          hints: [
+            'Every single room in the equation MUST divide by the exact same divisor: 25.',
+            '500 + 25 = 525, and both divide by 25!'
+          ],
+          ruleTitle: 'World 3 Complete: Certified Structural Inspector!',
+          ruleText: '525 ÷ 25 = (500 ÷ 25) + (25 ÷ 25) = 20 + 1 = 21.',
+          pedagogyNote: 'Locks in the consistency rule that every parenthetical term shares the identical divisor.'
+        },
+
+        // ================= WORLD 4: EQUATION FORGE (7 Challenges) =================
+        {
+          id: 20, world: 4, type: 'forge', title: 'Forge the Flagship Equation',
+          dividend: 432, divisor: 16, quotient: 27,
+          rooms: [ { w: 20, a: 320 }, { w: 7, a: 112 } ],
+          prompt: 'Look at the carved blueprint on the left. Tap the number chips in order to forge its exact Distributive Equation!',
+          slots: [
+            { answer: 320, label: 'Room 1 Area' },
+            { answer: 112, label: 'Room 2 Area' },
+            { answer: 20,  label: 'Room 1 Width' },
+            { answer: 7,   label: 'Room 2 Width' },
+            { answer: 27,  label: 'Total Width' }
+          ],
+          chips: [320, 112, 20, 7, 27, 16, 432],
+          recommendedSplit: [20, 7],
+          altSplits: [[20, 5, 2]],
+          hints: [
+            'Inside the parentheses go the two ROOM AREAS: 320 and 112.',
+            'After the equals sign go their two WIDTHS: 20 and 7.',
+            'Finally, sum the widths: 20 + 7 = 27!'
+          ],
+          ruleTitle: 'Blueprint ↔ Equation Fluency',
+          ruleText: '432 ÷ 16 = (320 ÷ 16) + (112 ÷ 16) = 20 + 7 = 27.',
+          pedagogyNote: 'Bridges visual rooms directly into formal symbolic notation.'
+        },
+        {
+          id: 21, world: 4, type: 'forge', title: 'Forge: 546 ÷ 13',
+          dividend: 546, divisor: 13, quotient: 42,
+          rooms: [ { w: 30, a: 390 }, { w: 12, a: 156 } ],
+          prompt: 'Translate this two-room blueprint (390 and 156) into its matching Distributive Equation.',
+          slots: [
+            { answer: 390, label: 'Room 1 Area' },
+            { answer: 156, label: 'Room 2 Area' },
+            { answer: 30,  label: 'Room 1 Width' },
+            { answer: 12,  label: 'Room 2 Width' },
+            { answer: 42,  label: 'Total Width' }
+          ],
+          chips: [390, 156, 30, 12, 42, 13, 546],
+          recommendedSplit: [30, 12],
+          altSplits: [[30, 10, 2], [40, 2]],
+          hints: [
+            'Put the interior room areas (390 and 156) inside the division parentheses.',
+            '390 ÷ 13 = 30 and 156 ÷ 13 = 12.',
+            'Total width: 30 + 12 = 42!'
+          ],
+          ruleTitle: 'Areas Inside, Widths Outside',
+          ruleText: '546 ÷ 13 = (390 ÷ 13) + (156 ÷ 13) = 30 + 12 = 42.',
+          pedagogyNote: 'Reinforces the distinction between interior dividends and resulting quotient widths.'
+        },
+        {
+          id: 22, world: 4, type: 'forge', title: 'Forge: 672 ÷ 21',
+          dividend: 672, divisor: 21, quotient: 32,
+          rooms: [ { w: 30, a: 630 }, { w: 2, a: 42 } ],
+          prompt: 'Snap the right chips into the equation for this 672 ÷ 21 floorplan!',
+          slots: [
+            { answer: 630, label: 'Room 1 Area' },
+            { answer: 42,  label: 'Room 2 Area' },
+            { answer: 30,  label: 'Room 1 Width' },
+            { answer: 2,   label: 'Room 2 Width' },
+            { answer: 32,  label: 'Total Width' }
+          ],
+          chips: [630, 42, 30, 2, 32, 21, 672],
+          recommendedSplit: [30, 2],
+          altSplits: [[20, 10, 2]],
+          hints: [
+            'Room 1 area is 630; Room 2 area is 42.',
+            'Their widths on top are 30 and 2, summing to 32!'
+          ],
+          ruleTitle: 'Clean Symbolic Mapping',
+          ruleText: '672 ÷ 21 = (630 ÷ 21) + (42 ÷ 21) = 30 + 2 = 32.',
+          pedagogyNote: 'Builds speed and accuracy reading area diagrams into expressions.'
+        },
+        {
+          id: 23, world: 4, type: 'glitch', title: 'Spot the Glitch: Added Areas!',
+          dividend: 384, divisor: 16, quotient: 24,
+          rooms: [ { w: 20, a: 320 }, { w: 4, a: 64 } ],
+          brokenEquation: '(320 ÷ 16) + (64 ÷ 16) = 320 + 64 = 384',
+          prompt: 'Max built a great blueprint for 384 ÷ 16, but his final answer says 384! Spot Max\'s glitch and pick the fix.',
+          choices: [
+            { label: 'Max added the room AREAS instead of the WIDTHS! Fix: 20 + 4 = 24.', valid: true, why: 'Nailed it! 320 ÷ 16 = 20 and 64 ÷ 16 = 4, so the quotient is 20 + 4 = 24.' },
+            { label: 'Max should have split 16 into 10 + 6 instead.', valid: false, trap: 'splitDivisor', why: 'Never split the divisor 16! Max\'s rooms were great—only his last step erred.' },
+            { label: '320 + 64 does not equal 384.', valid: false, trap: 'addedAreas', why: 'Check again: 320 + 64 actually DOES equal 384. The glitch is after the = sign!' }
+          ],
+          recommendedSplit: [20, 4],
+          altSplits: [[10, 10, 4]],
+          hints: [
+            'Check the rooms: 320 + 64 = 384 is correct! Look at the final addition: 320 + 64.',
+            'Each parenthesis needs to be divided by 16 first to get the widths 20 and 4!'
+          ],
+          ruleTitle: 'Always Sum the Widths, Not the Areas',
+          ruleText: '320 + 64 gives back the floor area (384). Dividing each room by 16 gives the widths: 20 + 4 = 24!',
+          pedagogyNote: 'Targets error-analysis reasoning (exam Type II/III tasks) on the #2 student error: reporting the dividend.'
+        },
+        {
+          id: 24, world: 4, type: 'glitch', title: 'Spot the Glitch: Missing Tiles!',
+          dividend: 468, divisor: 18, quotient: 26,
+          rooms: [ { w: 20, a: 360 }, { w: 5, a: 90 } ],
+          brokenEquation: '468 ÷ 18 = (360 ÷ 18) + (90 ÷ 18) = 20 + 5 = 25',
+          prompt: 'Zoe solved 468 ÷ 18 and got 25. Look closely at the uncut sliver on the blueprint! What went wrong?',
+          choices: [
+            { label: '360 + 90 is only 450! Zoe left 18 sq tiles unmeasured. Fix: add 1 more width → 26.', valid: true, why: 'Sharp eyes! 468 − 450 = 18 (which is 18 × 1), making total width 20 + 5 + 1 = 26.' },
+            { label: '360 ÷ 18 is 18, not 20.', valid: false, trap: 'unfriendlySplit', why: 'Actually 18 × 20 = 360 is correct! Look at the total area covered.' },
+            { label: 'Zoe should have divided 90 by 9 instead of 18.', valid: false, trap: 'splitDivisor', why: 'Keep divisor 18 solid! Look at what 360 + 90 adds up to.' }
+          ],
+          recommendedSplit: [20, 6],
+          altSplits: [[20, 5, 1]],
+          hints: [
+            'Add Zoe\'s two room areas: 360 + 90 = 450.',
+            'How far is 450 from 468? 18 sq tiles are still uncut!'
+          ],
+          ruleTitle: 'Verify Your Rooms Sum to 100% of the Dividend',
+          ruleText: '468 = 360 + 90 + 18, so 468 ÷ 18 = 20 + 5 + 1 = 26.',
+          pedagogyNote: 'Reinforces self-checking that partial areas exhaust the entire dividend.'
+        },
+        {
+          id: 25, world: 4, type: 'forge', title: 'Three-Room Equation Forge',
+          dividend: 816, divisor: 24, quotient: 34,
+          rooms: [ { w: 20, a: 480 }, { w: 10, a: 240 }, { w: 4, a: 96 } ],
+          prompt: 'A three-room blueprint for 816 ÷ 24! Snap the missing areas and widths to complete the equation.',
+          slots: [
+            { answer: 480, label: 'Room 1 Area' },
+            { answer: 240, label: 'Room 2 Area' },
+            { answer: 96,  label: 'Room 3 Area' },
+            { answer: 20,  label: 'Width 1' },
+            { answer: 10,  label: 'Width 2' },
+            { answer: 4,   label: 'Width 3' },
+            { answer: 34,  label: 'Total Width' }
+          ],
+          chips: [480, 240, 96, 20, 10, 4, 34, 24],
+          recommendedSplit: [20, 10, 4],
+          altSplits: [[30, 4]],
+          hints: [
+            'First 3 slots are the three room areas from left to right: 480, 240, 96.',
+            'Next 3 slots are their widths: 20, 10, 4. Last slot is their sum: 34!'
+          ],
+          ruleTitle: 'Distributive Property Scales to Any Number of Rooms',
+          ruleText: '816 ÷ 24 = (480 ÷ 24) + (240 ÷ 24) + (96 ÷ 24) = 20 + 10 + 4 = 34.',
+          pedagogyNote: 'Generalizes the 2-term distributive template to 3-chunk partitions.'
+        },
+        {
+          id: 26, world: 4, type: 'glitch', title: 'Spot the Glitch: Split Wall!',
+          dividend: 720, divisor: 15, quotient: 48,
+          rooms: [ { w: 40, a: 600 }, { w: 8, a: 120 } ],
+          brokenEquation: '720 ÷ 15 = (720 ÷ 10) + (720 ÷ 5) = 72 + 144 = 216',
+          prompt: 'Leo wrote this equation for 720 ÷ 15 and got 216! Diagnose the bug and choose the right blueprint.',
+          choices: [
+            { label: 'Leo split the divisor 15 into 10 + 5! Fix: (600 ÷ 15) + (120 ÷ 15) = 40 + 8 = 48.', valid: true, why: 'Brilliant diagnosis! Keeping 15 solid gives 40 + 8 = 48.' },
+            { label: 'Leo miscalculated 72 + 144.', valid: false, trap: 'splitDivisor', why: '72 + 144 really is 216—the error happened when Leo sliced the 15-wall!' },
+            { label: '720 cannot be divided by 15.', valid: false, trap: 'unfriendlySplit', why: 'It divides cleanly! Check the blueprint on the left: 600 + 120 = 720.' }
+          ],
+          recommendedSplit: [40, 8],
+          altSplits: [[20, 20, 8]],
+          hints: [
+            'Look at the numbers after the ÷ symbols in Leo\'s equation: 10 and 5!',
+            'Remember World 3: never split the divisor! Split 720 into 600 + 120 instead.'
+          ],
+          ruleTitle: 'World 4 Complete: Equation Master!',
+          ruleText: '720 ÷ 15 = (600 ÷ 15) + (120 ÷ 15) = 40 + 8 = 48.',
+          pedagogyNote: 'Capstone synthesis combining symbolic critique with World 3 conceptual understanding.'
+        },
+
+        // ================= WORLD 5: MASTER ARCHITECT ARENA (8 Challenges) =================
+        {
+          id: 27, world: 5, type: 'slicer', title: '4-Digit Tower: 1,488 ÷ 24',
+          dividend: 1488, divisor: 24, quotient: 62,
+          pills: [50, 20, 10, 5, 2, 1],
+          prompt: 'Welcome to 4-digit blueprints! Carve 1,488 sq tiles (Wall Height 24). Hint: 24 × 50 = 1,200!',
+          recommendedSplit: [50, 10, 2],
+          altSplits: [[60, 2], [50, 12]],
+          hints: [
+            'Tap ×50 to slice off a huge 1,200 sq tile room (24 × 50 = 1,200)!',
+            '1,488 − 1,200 = 288 left. Tap ×10 (240) next!',
+            '288 − 240 = 48 (24 × 2). Sum the widths: 50 + 10 + 2 = 62!'
+          ],
+          ruleTitle: '×50 Anchors Conquer 4-Digit Dividends',
+          ruleText: '1,488 ÷ 24 = (1,200 ÷ 24) + (240 ÷ 24) + (48 ÷ 24) = 50 + 10 + 2 = 62.',
+          pedagogyNote: 'Extends Topic 5-3 directly to Grade 5 4-digit ÷ 2-digit standard (5.NBT.B.6).'
+        },
+        {
+          id: 28, world: 5, type: 'slicer', title: '4-Digit Stadium: 1,728 ÷ 32',
+          dividend: 1728, divisor: 32, quotient: 54,
+          pills: [50, 20, 10, 5, 4, 2, 1],
+          prompt: 'Wall Height 32, Total Area 1,728. Slice cleanly down to 0 and enter the total width.',
+          recommendedSplit: [50, 4],
+          altSplits: [[20, 20, 10, 4], [50, 2, 2]],
+          hints: [
+            '32 × 50 = 1,600 (half of 3,200)!',
+            '1,728 − 1,600 leaves just 128 sq tiles.',
+            '32 × 4 = 128, so total width = 50 + 4 = 54!'
+          ],
+          ruleTitle: 'Half of ×100 Is ×50',
+          ruleText: '32 × 100 = 3,200, so 32 × 50 = 1,600! That leaves only 128 (width 4) → 54.',
+          pedagogyNote: 'Models the powerful halving strategy (×50 = half of ×100).'
+        },
+        {
+          id: 29, world: 5, type: 'slicer', title: 'Skybridge: 2,145 ÷ 33',
+          dividend: 2145, divisor: 33, quotient: 65,
+          pills: [50, 20, 10, 5, 2, 1],
+          prompt: 'Carve 2,145 sq tiles by Wall Height 33. Combine ×50, ×10, and ×5!',
+          recommendedSplit: [50, 10, 5],
+          altSplits: [[60, 5], [20, 20, 20, 5]],
+          hints: [
+            'Start with ×50: 33 × 50 = 1,650.',
+            '2,145 − 1,650 = 495 left. Carve ×10 (330) next!',
+            '495 − 330 = 165, which is 33 × 5. Width = 50 + 10 + 5 = 65!'
+          ],
+          ruleTitle: 'Stack Powers & Halves',
+          ruleText: '2,145 ÷ 33 = (1,650 ÷ 33) + (330 ÷ 33) + (165 ÷ 33) = 50 + 10 + 5 = 65.',
+          pedagogyNote: 'Shows how just three anchor facts (×50, ×10, ×5) solve intimidating 4-digit divisions.'
+        },
+        {
+          id: 30, world: 5, type: 'slicer', title: 'Efficiency Puzzle (≤ 3 Rooms!)',
+          dividend: 1368, divisor: 18, quotient: 76,
+          maxRooms: 3,
+          pills: [60, 50, 20, 10, 6, 5, 2, 1],
+          prompt: 'Architect Challenge: Solve 1,368 ÷ 18 using AT MOST 3 rooms! Plan big leaps first.',
+          recommendedSplit: [50, 20, 6],
+          altSplits: [[60, 10, 6], [70, 6]],
+          hints: [
+            'Take ×50 first (18 × 50 = 900). That leaves 468.',
+            'Take ×20 next (18 × 20 = 360). That leaves 108.',
+            'Finish with ×6 (18 × 6 = 108) — 3 rooms total, width = 50 + 20 + 6 = 76!'
+          ],
+          ruleTitle: 'Strategic Efficiency',
+          ruleText: '1,368 ÷ 18 = (900 ÷ 18) + (360 ÷ 18) + (108 ÷ 18) = 50 + 20 + 6 = 76 in just 3 rooms!',
+          pedagogyNote: 'Nudges students from repetitive ×10 chunks toward efficient multi-ten partial quotients.'
+        },
+        {
+          id: 31, world: 5, type: 'mystery', title: 'Mystery Blueprint: Hidden Wall!',
+          dividend: 960, divisor: 24, quotient: 40,
+          mysteryTarget: 'divisor',
+          rooms: [ { w: 30, a: 720 }, { w: 10, a: 240 } ],
+          prompt: 'Reverse Engineering! The total floor is 960 sq tiles, Room 1 has width 30 (area 720) and Room 2 has width 10 (area 240). What is the mystery Wall Height?',
+          answerLabel: 'Mystery Wall Height (Divisor)',
+          expectedAnswer: 24,
+          recommendedSplit: [30, 10],
+          altSplits: [[20, 20]],
+          hints: [
+            'Look at Room 2: Width = 10 and Area = 240. What times 10 equals 240?',
+            '240 ÷ 10 = 24! Check Room 1: 24 × 30 = 720. It matches!'
+          ],
+          ruleTitle: 'Area Models Work in Every Direction',
+          ruleText: 'Since 240 ÷ 10 = 24 (and 720 ÷ 30 = 24), the mystery Wall Height must be 24!',
+          pedagogyNote: 'Deepens algebraic reasoning by solving for the unknown divisor.'
+        },
+        {
+          id: 32, world: 5, type: 'mystery', title: 'Mystery Blueprint: Missing Width!',
+          dividend: 1375, divisor: 25, quotient: 55,
+          mysteryTarget: 'totalWidth',
+          rooms: [ { w: 40, a: 1000 }, { w: '?', a: 375 } ],
+          prompt: 'Wall Height is 25. Room 1 has area 1,000 (width 40). Room 2 has area 375 (mystery width!). Find the TOTAL width of the hall.',
+          answerLabel: 'Total Width (40 + ?)',
+          expectedAnswer: 55,
+          recommendedSplit: [40, 15],
+          altSplits: [[40, 10, 5]],
+          hints: [
+            'How many 25s fit inside 375? Think of quarters: 10 quarters = 250, plus 5 more = 375!',
+            'Room 2 has width 15. Now add both rooms: 40 + 15 = 55!'
+          ],
+          ruleTitle: 'Deduce Missing Parts to Find the Whole',
+          ruleText: '375 ÷ 25 = 15, so the total width is 40 + 15 = 55.',
+          pedagogyNote: 'Connects area-model structure to multi-step missing-value puzzles.'
+        },
+        {
+          id: 33, world: 5, type: 'slicer', title: 'Leftover Sliver (Remainder Bridge)',
+          dividend: 500, divisor: 16, quotient: 31, remainder: 4,
+          pills: [30, 20, 10, 5, 2, 1],
+          prompt: 'Topic 5-7 Preview! Carve 500 sq tiles by Wall Height 16 until what remains is SMALLER than 16. Enter Width AND Remainder!',
+          recommendedSplit: [30, 1],
+          altSplits: [[20, 10, 1]],
+          hints: [
+            '16 × 30 = 480 sq tiles! That leaves 20 sq tiles.',
+            'Can one more 16 fit inside 20? Yes! Tap ×1 to carve 16.',
+            'Only 4 sq tiles remain (4 < 16). That is your remainder: 31 R 4!'
+          ],
+          ruleTitle: 'Remainders Are Leftover Slivers',
+          ruleText: '500 = (16 × 30) + (16 × 1) + 4, so 500 ÷ 16 = 31 R 4. Stop when the leftover is smaller than the wall!',
+          pedagogyNote: 'Provides a concrete visual bridge from exact area models to Lesson 5-7 remainders.'
+        },
+        {
+          id: 34, world: 5, type: 'slicer', title: 'BOSS: Decimal Bridge (43.2 ÷ 16)',
+          dividend: 43.2, divisor: 16, quotient: 2.7, isDecimal: true,
+          pills: [2, 1, 0.5, 0.2, 0.1],
+          prompt: 'Topic 6 Sneak Peek! Remember 432 ÷ 16 = 27? Now slice 43.2 ÷ 16 using decimal widths (×2, ×0.5, ×0.2) and watch the magic!',
+          recommendedSplit: [2, 0.5, 0.2],
+          altSplits: [[2, 0.7], [1, 1, 0.5, 0.2]],
+          hints: [
+            'Start with ×2: 16 × 2 = 32.0! That leaves 11.2.',
+            'Tap ×0.5 (half of 16 = 8.0)! That leaves 3.2.',
+            'Tap ×0.2 (16 × 0.2 = 3.2)! Sum widths: 2 + 0.5 + 0.2 = 2.7!'
+          ],
+          ruleTitle: 'MASTER ARCHITECT! Ready for Topic 6 Decimals!',
+          ruleText: '43.2 ÷ 16 = (32.0 ÷ 16) + (8.0 ÷ 16) + (3.2 ÷ 16) = 2 + 0.5 + 0.2 = 2.7 — the exact same blueprint as 432 ÷ 16, shifted by a power of 10!',
+          pedagogyNote: 'Delivers the huge Topic 5 → Topic 6 conceptual payoff: decimal division uses the identical area-model structure.'
+        }
+      ];
+
+      // =========================================================================
+      // 4. APPLICATION STATE & PERSISTENCE (LOCALSTORAGE)
+      // =========================================================================
+      const STORAGE_KEY = 'blueprint_slicer_v1';
+
+      const state = {
+        currentIdx: 0,
+        // Current challenge runtime state
+        slices: [],          // Array of { width, area, colorIdx }
+        previewWidth: null,  // Hover preview width
+        stretchWidth: 1,     // For World 1 'stretch' mode
+        selectedRoomIdx: null,
+        hintLevel: 0,
+        solved: false,
+        showAltSplit: false,
+        // World 3 Forbidden Lab state
+        testedHorizontal: false,
+        testedVertical: false,
+        // World 4 Forge state
+        forgeFilled: [],     // Array matching slots length
+        // Persistent mastery & telemetry
+        completed: {},       // { challengeId: stars (1..3) }
+        trickyIds: [],       // Challenge IDs that took 2+ hints
+        telemetry: {
+          unfriendlySplit: 0,
+          splitDivisor: 0,
+          addedAreas: 0,
+          stoppedEarly: 0
+        },
+        diagnosticSeen: false,
+        pipMood: 'idle'      // 'idle' | 'thinking' | 'surprised' | 'celebrating'
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved.completed) state.completed = saved.completed;
+          if (Array.isArray(saved.trickyIds)) state.trickyIds = saved.trickyIds;
+          if (saved.telemetry) state.telemetry = Object.assign(state.telemetry, saved.telemetry);
+          if (typeof saved.currentIdx === 'number' && saved.currentIdx >= 0 && saved.currentIdx < CHALLENGES.length) {
+            state.currentIdx = saved.currentIdx;
+          }
+          if (saved.diagnosticSeen) state.diagnosticSeen = true;
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            completed: state.completed,
+            trickyIds: state.trickyIds,
+            telemetry: state.telemetry,
+            currentIdx: state.currentIdx,
+            diagnosticSeen: state.diagnosticSeen
+          }));
+        } catch (e) {}
+      }
+
+      // =========================================================================
+      // 5. DOM REFERENCES
+      // =========================================================================
+      const els = {
+        worldBadge: document.getElementById('worldBadge'),
+        globalProgressBar: document.getElementById('globalProgressBar'),
+        progressLabel: document.getElementById('progressLabel'),
+        starCountDisplay: document.getElementById('starCountDisplay'),
+        challengeNumberPill: document.getElementById('challengeNumberPill'),
+        challengeTitle: document.getElementById('challengeTitle'),
+        modeTag: document.getElementById('modeTag'),
+        remainingGaugeWrap: document.getElementById('remainingGaugeWrap'),
+        remainingAreaText: document.getElementById('remainingAreaText'),
+        slicedProgressBar: document.getElementById('slicedProgressBar'),
+        cutsCounterBadge: document.getElementById('cutsCounterBadge'),
+        blueprintSvg: document.getElementById('blueprintSvg'),
+        roomInspectBadge: document.getElementById('roomInspectBadge'),
+        chalkNudgeBanner: document.getElementById('chalkNudgeBanner'),
+        liveEquationBar: document.getElementById('liveEquationBar'),
+        equationHintLabel: document.getElementById('equationHintLabel'),
+        solvedBanner: document.getElementById('solvedBanner'),
+        solvedRuleTitle: document.getElementById('solvedRuleTitle'),
+        solvedRuleSummary: document.getElementById('solvedRuleSummary'),
+        compareAltBtn: document.getElementById('compareAltBtn'),
+        continueNextBtn: document.getElementById('continueNextBtn'),
+        altSplitPanel: document.getElementById('altSplitPanel'),
+        altSplitVisual: document.getElementById('altSplitVisual'),
+        altSplitEquation: document.getElementById('altSplitEquation'),
+        pipSvg: document.getElementById('pipSvg'),
+        missionLabel: document.getElementById('missionLabel'),
+        promptText: document.getElementById('promptText'),
+        feedbackBox: document.getElementById('feedbackBox'),
+        mechanicContainer: document.getElementById('mechanicContainer'),
+        answerSubmitSection: document.getElementById('answerSubmitSection'),
+        answerLabel: document.getElementById('answerLabel'),
+        widthSumHelper: document.getElementById('widthSumHelper'),
+        finalAnswerInput: document.getElementById('finalAnswerInput'),
+        remainderInputWrap: document.getElementById('remainderInputWrap'),
+        finalRemainderInput: document.getElementById('finalRemainderInput'),
+        submitAnswerBtn: document.getElementById('submitAnswerBtn'),
+        undoSliceBtn: document.getElementById('undoSliceBtn'),
+        resetSliceBtn: document.getElementById('resetSliceBtn'),
+        hintBtn: document.getElementById('hintBtn'),
+        hintBtnLabel: document.getElementById('hintBtnLabel'),
+        // Drawers & overlays
+        mapDrawerOverlay: document.getElementById('mapDrawerOverlay'),
+        mapWorldsList: document.getElementById('mapWorldsList'),
+        trickyDeckWrap: document.getElementById('trickyDeckWrap'),
+        trickyCountBadge: document.getElementById('trickyCountBadge'),
+        trickyDeckButtons: document.getElementById('trickyDeckButtons'),
+        teacherDrawerOverlay: document.getElementById('teacherDrawerOverlay'),
+        teacherActiveProblem: document.getElementById('teacherActiveProblem'),
+        teacherPrimarySplit: document.getElementById('teacherPrimarySplit'),
+        teacherAltSplits: document.getElementById('teacherAltSplits'),
+        teacherPedagogyNote: document.getElementById('teacherPedagogyNote'),
+        teacherJumpSelect: document.getElementById('teacherJumpSelect'),
+        telUnfriendly: document.getElementById('telUnfriendly'),
+        telDivisor: document.getElementById('telDivisor'),
+        telAreas: document.getElementById('telAreas'),
+        telEarly: document.getElementById('telEarly'),
+        diagnosticOverlay: document.getElementById('diagnosticOverlay'),
+        worldCompleteOverlay: document.getElementById('worldCompleteOverlay'),
+        worldCompleteTitle: document.getElementById('worldCompleteTitle'),
+        worldCompleteMsg: document.getElementById('worldCompleteMsg'),
+        worldContinueBtn: document.getElementById('worldContinueBtn'),
+        worldStayBtn: document.getElementById('worldStayBtn'),
+        eqIcon: document.getElementById('eqIcon'),
+        grooveBtn: document.getElementById('grooveBtn'),
+        soundOnIcon: document.getElementById('soundOnIcon'),
+        soundOffIcon: document.getElementById('soundOffIcon')
+      };
+
+      function getCurrentChallenge() {
+        return CHALLENGES[state.currentIdx];
+      }
+
+      function getRemainingArea() {
+        const ch = getCurrentChallenge();
+        const sliced = state.slices.reduce((acc, r) => round2(acc + r.area), 0);
+        return round2(ch.dividend - sliced);
+      }
+
+      function getSlicedWidth() {
+        return round2(state.slices.reduce((acc, r) => round2(acc + r.width), 0));
+      }
+
+      // =========================================================================
+      // 6. PIP THE ARCHITECT SVG MASCOT (DYNAMIC MOODS)
+      // =========================================================================
+      function renderPip(mood) {
+        state.pipMood = mood || 'idle';
+        let eyes = `<circle cx="24" cy="34" r="3" fill="#1E293B"/><circle cx="40" cy="34" r="3" fill="#1E293B"/>`;
+        let mouth = `<path d="M26 44 Q32 49 38 44" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>`;
+        let brow = '';
+
+        if (mood === 'thinking') {
+          eyes = `<circle cx="24" cy="33" r="3" fill="#1E293B"/><circle cx="40" cy="33" r="3" fill="#1E293B"/>`;
+          brow = `<path d="M19 27 L28 29 M36 28 L45 26" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>`;
+          mouth = `<line x1="27" y1="45" x2="37" y2="43" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>`;
+        } else if (mood === 'surprised') {
+          eyes = `<circle cx="24" cy="34" r="3.6" fill="#1E293B"/><circle cx="40" cy="34" r="3.6" fill="#1E293B"/>`;
+          brow = `<path d="M19 26 Q24 23 28 26 M36 26 Q40 23 45 26" fill="none" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>`;
+          mouth = `<circle cx="32" cy="45" r="4" fill="#F43F5E" stroke="#1E293B" stroke-width="2.5"/>`;
+        } else if (mood === 'celebrating') {
+          eyes = `<path d="M20 35 Q24 30 28 35 M36 35 Q40 30 44 35" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>`;
+          mouth = `<path d="M24 42 Q32 52 40 42 Z" fill="#F43F5E" stroke="#1E293B" stroke-width="2.5"/>`;
+        }
+
+        els.pipSvg.innerHTML = `
+          <!-- Face -->
+          <circle cx="32" cy="37" r="19" fill="#FFEDD5" stroke="#1E293B" stroke-width="3"/>
+          <!-- Hardhat -->
+          <path d="M12 26 C12 13, 52 13, 52 26 Z" fill="#F59E0B" stroke="#1E293B" stroke-width="3"/>
+          <rect x="8" y="23" width="48" height="5" rx="2.5" fill="#FBBF24" stroke="#1E293B" stroke-width="2.5"/>
+          <rect x="28" y="13" width="8" height="10" rx="2" fill="#2563EB" stroke="#1E293B" stroke-width="2"/>
+          <!-- Cheeks -->
+          <circle cx="19" cy="40" r="3" fill="#FDA4AF" opacity="0.7"/>
+          <circle cx="45" cy="40" r="3" fill="#FDA4AF" opacity="0.7"/>
+          ${brow}
+          ${eyes}
+          ${mouth}
+        `;
+      }
+
+      // =========================================================================
+      // 7. FEEDBACK & MISCONCEPTION RECOVERY ENGINE
+      // =========================================================================
+      function showFeedback(text, tone = 'info') {
+        const styles = {
+          info: 'bg-blue-50 text-blue-950 border-blue-500',
+          warn: 'bg-amber-100 text-amber-950 border-amber-600',
+          success: 'bg-emerald-100 text-emerald-950 border-emerald-600',
+          nudge: 'bg-violet-50 text-violet-950 border-violet-500'
+        };
+        els.feedbackBox.className = `rounded-2xl border-[2.5px] px-4 py-3 text-sm sm:text-base font-semibold leading-relaxed slide-up ${styles[tone] || styles.info}`;
+        els.feedbackBox.innerHTML = text;
+        els.feedbackBox.classList.remove('hidden');
+      }
+
+      function clearFeedback() {
+        els.feedbackBox.classList.add('hidden');
+        els.feedbackBox.innerHTML = '';
+      }
+
+      function recordMisconception(type) {
+        if (type && Object.prototype.hasOwnProperty.call(state.telemetry, type)) {
+          state.telemetry[type]++;
+          saveState();
+          updateTeacherDrawer();
+        }
+      }
+
+      // =========================================================================
+      // 8. SVG BLUEPRINT SLICER RENDERER
+      // =========================================================================
+      function renderBlueprint() {
+        const ch = getCurrentChallenge();
+        const svg = els.blueprintSvg;
+        const W = 820, H = 320;
+        const padLeft = 114, padRight = 34, padTop = 76, padBottom = 60;
+        const rectW = W - padLeft - padRight;
+        const rectH = H - padTop - padBottom;
+
+        let html = `
+          <defs>
+            <pattern id="uncutHatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="12" height="12" fill="#FFFDF7"/>
+              <line x1="0" y1="0" x2="0" y2="12" stroke="#CBD5E1" stroke-width="3"/>
+            </pattern>
+            <pattern id="goldHatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+              <rect width="10" height="10" fill="#FEF3C7"/>
+              <line x1="0" y1="0" x2="0" y2="10" stroke="#F59E0B" stroke-width="2.5"/>
+            </pattern>
+          </defs>
+        `;
+
+        // Left Wall Height Label (Divisor)
+        const divisorLabel = (ch.type === 'mystery' && ch.mysteryTarget === 'divisor' && !state.solved)
+          ? '?'
+          : fmtNum(ch.divisor);
+
+        // Draw Wall Height bracket
+        html += `
+          <g>
+            <line x1="${padLeft - 20}" y1="${padTop}" x2="${padLeft - 20}" y2="${padTop + rectH}" stroke="#1E293B" stroke-width="3"/>
+            <line x1="${padLeft - 28}" y1="${padTop}" x2="${padLeft - 12}" y2="${padTop}" stroke="#1E293B" stroke-width="3"/>
+            <line x1="${padLeft - 28}" y1="${padTop + rectH}" x2="${padLeft - 12}" y2="${padTop + rectH}" stroke="#1E293B" stroke-width="3"/>
+            <rect x="${padLeft - 98}" y="${padTop + rectH / 2 - 26}" width="68" height="52" rx="14" fill="${divisorLabel === '?' ? '#F59E0B' : '#1E293B'}" stroke="#1E293B" stroke-width="2.5"/>
+            <text x="${padLeft - 64}" y="${padTop + rectH / 2 + 9}" text-anchor="middle" fill="${divisorLabel === '?' ? '#1E293B' : '#FFFFFF'}" font-family="JetBrains Mono, monospace" font-weight="800" font-size="26">${divisorLabel}</text>
+            <text x="${padLeft - 64}" y="${padTop + rectH / 2 - 34}" text-anchor="middle" fill="#334155" font-family="Outfit, sans-serif" font-weight="800" font-size="13" letter-spacing="0.06em">WALL</text>
+          </g>
+        `;
+
+        // -------- SPECIAL RENDER: WORLD 1 STRETCH MODE --------
+        if (ch.type === 'stretch') {
+          const maxW = Math.max(ch.quotient + 6, 25);
+          const currentArea = ch.divisor * state.stretchWidth;
+          const targetPx = (ch.quotient / maxW) * rectW;
+          const currentPx = Math.min(rectW, Math.max(36, (state.stretchWidth / maxW) * rectW));
+          const isMatch = currentArea === ch.dividend;
+          const fillCol = isMatch ? '#10B981' : (currentArea > ch.dividend ? '#F43F5E' : '#2563EB');
+
+          // Target outline ghost
+          html += `
+            <rect x="${padLeft}" y="${padTop}" width="${targetPx}" height="${rectH}" rx="8" fill="url(#uncutHatch)" stroke="#1E293B" stroke-width="3" stroke-dasharray="9 6"/>
+            <text x="${padLeft + targetPx / 2}" y="${padTop + rectH + 34}" text-anchor="middle" fill="#334155" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="17">
+              Target Floor Area: ${fmtNum(ch.dividend)} sq tiles
+            </text>
+          `;
+
+          // Stretched Room
+          html += `
+            <rect x="${padLeft}" y="${padTop}" width="${currentPx}" height="${rectH}" rx="8" fill="${fillCol}" fill-opacity="0.9" stroke="#1E293B" stroke-width="3.5"/>
+            <!-- Top Width Pill -->
+            <rect x="${padLeft + currentPx / 2 - 38}" y="${padTop - 50}" width="76" height="38" rx="11" fill="#FBBF24" stroke="#1E293B" stroke-width="2.5"/>
+            <text x="${padLeft + currentPx / 2}" y="${padTop - 24}" text-anchor="middle" fill="#1E293B" font-family="JetBrains Mono, monospace" font-weight="800" font-size="22">${state.stretchWidth}</text>
+            <!-- Interior Area -->
+            <text x="${padLeft + currentPx / 2}" y="${padTop + rectH / 2 - 2}" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-weight="800" font-size="36">${fmtNum(currentArea)}</text>
+            <text x="${padLeft + currentPx / 2}" y="${padTop + rectH / 2 + 28}" text-anchor="middle" fill="#FFFFFF" opacity="0.95" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="17">${ch.divisor} × ${state.stretchWidth}</text>
+          `;
+
+          svg.innerHTML = html;
+          return;
+        }
+
+        // -------- SPECIAL RENDER: WORLD 3 FORBIDDEN CUT LAB (HORIZONTAL COLLAPSE ANIMATION) --------
+        if (ch.type === 'forbiddenLab' && state.testedHorizontal && !state.testedVertical) {
+          const splitRatio = ch.badDivisorA / ch.divisor;
+          const topH = rectH * splitRatio;
+          const botH = rectH - topH;
+          const badQ1 = round2(ch.dividend / ch.badDivisorA);
+          const badQ2 = round2(ch.dividend / ch.badDivisorB);
+          const badSum = round2(badQ1 + badQ2);
+
+          html += `
+            <g class="slide-up">
+              <!-- Top collapsed wall -->
+              <rect x="${padLeft}" y="${padTop}" width="${rectW}" height="${topH - 4}" rx="8" fill="#FFE4E6" stroke="#F43F5E" stroke-width="3.5" stroke-dasharray="8 5"/>
+              <text x="${padLeft + rectW / 2}" y="${padTop + topH / 2 + 7}" text-anchor="middle" fill="#9F1239" font-family="JetBrains Mono, monospace" font-weight="800" font-size="22">
+                Wall ${ch.badDivisorA}: ${ch.dividend} ÷ ${ch.badDivisorA} = ${badQ1}
+              </text>
+              <!-- Bottom collapsed wall -->
+              <rect x="${padLeft}" y="${padTop + topH + 6}" width="${rectW}" height="${botH - 6}" rx="8" fill="#FEE2E2" stroke="#F43F5E" stroke-width="3.5" stroke-dasharray="8 5"/>
+              <text x="${padLeft + rectW / 2}" y="${padTop + topH + botH / 2 + 10}" text-anchor="middle" fill="#9F1239" font-family="JetBrains Mono, monospace" font-weight="800" font-size="22">
+                Wall ${ch.badDivisorB}: ${ch.dividend} ÷ ${ch.badDivisorB} = ${badQ2}
+              </text>
+              <!-- Red horizontal saw line -->
+              <line x1="${padLeft - 24}" y1="${padTop + topH + 1}" x2="${padLeft + rectW + 16}" y2="${padTop + topH + 1}" stroke="#E11D48" stroke-width="4" stroke-dasharray="10 6"/>
+              <!-- Collapse Warning Ribbon -->
+              <rect x="${padLeft + rectW / 2 - 255}" y="${padTop - 54}" width="510" height="42" rx="12" fill="#F43F5E" stroke="#1E293B" stroke-width="2.5"/>
+              <text x="${padLeft + rectW / 2}" y="${padTop - 27}" text-anchor="middle" fill="#FFFFFF" font-family="Outfit, sans-serif" font-weight="800" font-size="18">
+                ⚠ WALL COLLAPSE! ${badQ1} + ${badQ2} = ${badSum} (Way off from ${ch.quotient}!)
+              </text>
+              <text x="${padLeft + rectW / 2}" y="${padTop + rectH + 34}" text-anchor="middle" fill="#9F1239" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="16">
+                Slicing the height horizontally duplicates the entire ${fmtNum(ch.dividend)}-tile floor!
+              </text>
+            </g>
+          `;
+          svg.innerHTML = html;
+          return;
+        }
+
+        // -------- STANDARD MULTI-ROOM BLUEPRINT RENDERER (Slicer, Inspector, Forge, Glitch, Mystery) --------
+        // Determine rooms to display
+        let roomsToDraw = state.slices;
+        if (ch.type === 'forge' || ch.type === 'glitch' || ch.type === 'mystery') {
+          roomsToDraw = ch.rooms.map((r, i) => ({
+            width: r.w,
+            area: r.a,
+            colorIdx: i
+          }));
+        } else if (ch.type === 'forbiddenLab' && state.testedVertical) {
+          roomsToDraw = [
+            { width: ch.goodAreaA / ch.divisor, area: ch.goodAreaA, colorIdx: 0 },
+            { width: ch.goodAreaB / ch.divisor, area: ch.goodAreaB, colorIdx: 1 }
+          ];
+        } else if (ch.type === 'inspector' && state.solved) {
+          roomsToDraw = ch.recommendedSplit.map((w, i) => ({
+            width: w,
+            area: round2(w * ch.divisor),
+            colorIdx: i
+          }));
+        }
+
+        // Base Uncut Rectangle
+        html += `
+          <rect x="${padLeft}" y="${padTop}" width="${rectW}" height="${rectH}" rx="10" fill="url(#uncutHatch)" stroke="#1E293B" stroke-width="3.5"/>
+        `;
+
+        // Draw each carved room proportionally by area / dividend
+        let curX = padLeft;
+        let totalDrawnArea = 0;
+
+        roomsToDraw.forEach((room, idx) => {
+          const frac = room.area / ch.dividend;
+          const wPx = Math.max(54, frac * rectW);
+          const clampedW = Math.min(wPx, padLeft + rectW - curX);
+          const col = ROOM_COLORS[room.colorIdx % ROOM_COLORS.length];
+          const isSelected = state.selectedRoomIdx === idx;
+          const roomCenter = curX + clampedW / 2;
+
+          // Width label on top
+          const wLabel = room.width === '?' ? '?' : fmtNum(room.width);
+
+          html += `
+            <g class="room-group cursor-pointer ${idx === roomsToDraw.length - 1 && ch.type === 'slicer' ? 'room-animate' : ''}" data-room-idx="${idx}">
+              <!-- Top Width Pill -->
+              <rect x="${roomCenter - 32}" y="${padTop - 48}" width="64" height="36" rx="10" fill="${wLabel === '?' ? '#F59E0B' : (isSelected ? '#FBBF24' : '#FFFFFF')}" stroke="#1E293B" stroke-width="2.5"/>
+              <text x="${roomCenter}" y="${padTop - 23}" text-anchor="middle" fill="#1E293B" font-family="JetBrains Mono, monospace" font-weight="800" font-size="20">${wLabel}</text>
+              <!-- Vertical tick down -->
+              <line x1="${roomCenter}" y1="${padTop - 12}" x2="${roomCenter}" y2="${padTop}" stroke="#1E293B" stroke-width="2.5"/>
+
+              <!-- Room Body -->
+              <rect x="${curX}" y="${padTop}" width="${clampedW}" height="${rectH}" rx="${idx === 0 ? 8 : 0}" fill="${col.fill}" stroke="#1E293B" stroke-width="${isSelected ? 5 : 3}"/>
+              <!-- Glossy Top Highlight -->
+              <rect x="${curX + 4}" y="${padTop + 4}" width="${Math.max(0, clampedW - 8)}" height="12" rx="4" fill="#FFFFFF" opacity="0.22"/>
+
+              <!-- Interior Area Label -->
+              <text x="${roomCenter}" y="${padTop + rectH / 2 + 2}" text-anchor="middle" fill="${col.text}" font-family="JetBrains Mono, monospace" font-weight="800" font-size="${clampedW < 85 ? 21 : 32}">${fmtNum(room.area)}</text>
+              ${clampedW >= 90 && room.width !== '?' && divisorLabel !== '?' ? `
+                <text x="${roomCenter}" y="${padTop + rectH / 2 + 30}" text-anchor="middle" fill="${col.text}" opacity="0.92" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="16">${fmtNum(ch.divisor)} × ${fmtNum(room.width)}</text>
+              ` : ''}
+            </g>
+          `;
+
+          // Plus sign between width pills
+          if (idx > 0) {
+            html += `<text x="${curX}" y="${padTop - 23}" text-anchor="middle" fill="#334155" font-family="JetBrains Mono, monospace" font-weight="800" font-size="20">+</text>`;
+          }
+
+          curX += clampedW;
+          totalDrawnArea = round2(totalDrawnArea + room.area);
+        });
+
+        // Remaining Area (Uncut Zone or Remainder Sliver)
+        const remArea = round2(ch.dividend - totalDrawnArea);
+        const remPx = Math.max(0, padLeft + rectW - curX);
+
+        // Hover Preview Ghost Slice (for Slicer mode)
+        if (ch.type === 'slicer' && state.previewWidth && remArea > 0) {
+          const previewArea = round2(state.previewWidth * ch.divisor);
+          if (previewArea <= remArea + 0.001) {
+            const pFrac = previewArea / ch.dividend;
+            const pPx = Math.min(remPx, Math.max(44, pFrac * rectW));
+            html += `
+              <g pointer-events="none">
+                <rect x="${curX}" y="${padTop}" width="${pPx}" height="${rectH}" fill="#2563EB" fill-opacity="0.22" stroke="#2563EB" stroke-width="3" stroke-dasharray="8 5"/>
+                <text x="${curX + pPx / 2}" y="${padTop - 18}" text-anchor="middle" fill="#1D4ED8" font-family="JetBrains Mono, monospace" font-weight="800" font-size="19">+${fmtNum(state.previewWidth)}</text>
+                <text x="${curX + pPx / 2}" y="${padTop + rectH / 2 + 8}" text-anchor="middle" fill="#1D4ED8" font-family="JetBrains Mono, monospace" font-weight="800" font-size="24">${fmtNum(previewArea)}</text>
+              </g>
+            `;
+          }
+        }
+
+        // Uncut Remaining Area Label or Golden Remainder Sliver
+        if (remArea > 0.001 && remPx > 14) {
+          const isRemainderSliver = ch.remainder && remArea < ch.divisor;
+          if (isRemainderSliver) {
+            html += `
+              <rect x="${curX}" y="${padTop}" width="${remPx}" height="${rectH}" rx="4" fill="url(#goldHatch)" stroke="#D97706" stroke-width="3.5"/>
+              <text x="${curX + remPx / 2}" y="${padTop - 20}" text-anchor="middle" fill="#B45309" font-family="Outfit, sans-serif" font-weight="800" font-size="18">R ${fmtNum(remArea)}</text>
+            `;
+          }
+          if (remPx >= 60 && !state.previewWidth) {
+            html += `
+              <text x="${curX + remPx / 2}" y="${padTop + rectH / 2 - 2}" text-anchor="middle" fill="${isRemainderSliver ? '#B45309' : '#475569'}" font-family="JetBrains Mono, monospace" font-weight="800" font-size="${remPx < 105 ? 22 : 30}">${fmtNum(remArea)}</text>
+              <text x="${curX + remPx / 2}" y="${padTop + rectH / 2 + 24}" text-anchor="middle" fill="${isRemainderSliver ? '#B45309' : '#64748B'}" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="15">${isRemainderSliver ? 'Leftover!' : 'left to slice'}</text>
+            `;
+          }
+        }
+
+        // Bottom Total Area Dimension Line
+        html += `
+          <g>
+            <line x1="${padLeft}" y1="${padTop + rectH + 22}" x2="${padLeft + rectW}" y2="${padTop + rectH + 22}" stroke="#1E293B" stroke-width="2.5"/>
+            <line x1="${padLeft}" y1="${padTop + rectH + 15}" x2="${padLeft}" y2="${padTop + rectH + 29}" stroke="#1E293B" stroke-width="2.5"/>
+            <line x1="${padLeft + rectW}" y1="${padTop + rectH + 15}" x2="${padLeft + rectW}" y2="${padTop + rectH + 29}" stroke="#1E293B" stroke-width="2.5"/>
+            <rect x="${padLeft + rectW / 2 - 145}" y="${padTop + rectH + 6}" width="290" height="32" rx="10" fill="#FFFBF2" stroke="#1E293B" stroke-width="2.5"/>
+            <text x="${padLeft + rectW / 2}" y="${padTop + rectH + 27}" text-anchor="middle" fill="#1E293B" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="16">
+              Total Floor Area = ${fmtNum(ch.dividend)} sq tiles
+            </text>
+          </g>
+        `;
+
+        // Outer crisp ink frame
+        html += `<rect x="${padLeft}" y="${padTop}" width="${rectW}" height="${rectH}" rx="10" fill="none" stroke="#1E293B" stroke-width="3.5" pointer-events="none"/>`;
+
+        svg.innerHTML = html;
+
+        // Attach room click listeners for interactive multiplication check
+        svg.querySelectorAll('.room-group').forEach((g) => {
+          g.addEventListener('click', () => {
+            const idx = parseInt(g.getAttribute('data-room-idx'), 10);
+            state.selectedRoomIdx = (state.selectedRoomIdx === idx) ? null : idx;
+            AudioEngine.playClick();
+            const room = roomsToDraw[idx];
+            if (state.selectedRoomIdx !== null && room && room.width !== '?') {
+              els.roomInspectBadge.textContent = `Room ${idx + 1}: ${fmtNum(ch.divisor)} × ${fmtNum(room.width)} = ${fmtNum(room.area)}  (${fmtNum(room.area)} ÷ ${fmtNum(ch.divisor)} = ${fmtNum(room.width)})`;
+              els.roomInspectBadge.classList.remove('hidden');
+            } else {
+              els.roomInspectBadge.classList.add('hidden');
+            }
+            renderBlueprint();
+            renderLiveEquation();
+          });
+        });
+      }
+
+      // =========================================================================
+      // 9. LIVE DISTRIBUTIVE EQUATION BAR RENDERER
+      // =========================================================================
+      function renderLiveEquation() {
+        const ch = getCurrentChallenge();
+        const bar = els.liveEquationBar;
+
+        // Stretch mode equation
+        if (ch.type === 'stretch') {
+          const curA = ch.divisor * state.stretchWidth;
+          bar.innerHTML = `
+            <span class="px-2 py-0.5 rounded-lg bg-slate-100 border border-slate-300">${fmtNum(ch.dividend)} ÷ ${fmtNum(ch.divisor)} = ?</span>
+            <span class="text-slate-400">↔</span>
+            <span class="px-2 py-0.5 rounded-lg ${curA === ch.dividend ? 'bg-emerald-100 border-emerald-500 text-emerald-900' : 'bg-blue-50 border-blue-300 text-blue-900'} border">
+              ${fmtNum(ch.divisor)} × ${state.stretchWidth} = ${fmtNum(curA)}
+            </span>
+          `;
+          return;
+        }
+
+        // Glitch mode shows the broken student equation
+        if (ch.type === 'glitch') {
+          bar.innerHTML = `
+            <span class="text-sm font-extrabold uppercase px-2.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300 mr-1">Buggy Work:</span>
+            <span class="text-rose-700 line-through decoration-2">${ch.brokenEquation}</span>
+          `;
+          return;
+        }
+
+        // Forge mode shows live fill-in-the-blank equation
+        if (ch.type === 'forge') {
+          const f = state.forgeFilled;
+          const slotHtml = (idx) => {
+            const val = f[idx];
+            const isNext = idx === f.findIndex(v => v === null);
+            return `<button data-slot-idx="${idx}" class="forge-slot inline-flex items-center justify-center min-w-[54px] px-2.5 py-1 rounded-lg border-2 font-mono-math text-base sm:text-xl font-extrabold transition ${
+              val !== null
+                ? 'bg-emerald-100 border-emerald-600 text-emerald-900'
+                : (isNext ? 'bg-amber-200 border-slate-900 text-slate-900 animate-pulse' : 'bg-slate-100 border-slate-400 text-slate-400')
+            }">${val !== null ? val : '?'}</button>`;
+          };
+
+          if (ch.rooms.length === 2) {
+            bar.innerHTML = `
+              <span>${ch.dividend} ÷ ${ch.divisor} =</span>
+              <span>(${slotHtml(0)} ÷ ${ch.divisor}) + (${slotHtml(1)} ÷ ${ch.divisor})</span>
+              <span>=</span>
+              <span>${slotHtml(2)} + ${slotHtml(3)} = ${slotHtml(4)}</span>
+            `;
+          } else {
+            bar.innerHTML = `
+              <span>${ch.dividend} ÷ ${ch.divisor} =</span>
+              <span>(${slotHtml(0)} ÷ ${ch.divisor}) + (${slotHtml(1)} ÷ ${ch.divisor}) + (${slotHtml(2)} ÷ ${ch.divisor})</span>
+              <span>=</span>
+              <span>${slotHtml(3)} + ${slotHtml(4)} + ${slotHtml(5)} = ${slotHtml(6)}</span>
+            `;
+          }
+
+          bar.querySelectorAll('.forge-slot').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const sIdx = parseInt(btn.getAttribute('data-slot-idx'), 10);
+              if (state.forgeFilled[sIdx] !== null && !state.solved) {
+                state.forgeFilled[sIdx] = null;
+                AudioEngine.playClick();
+                renderLiveEquation();
+                renderMechanicPanel();
+              }
+            });
+          });
+          return;
+        }
+
+        // Mystery blueprint
+        if (ch.type === 'mystery') {
+          if (ch.mysteryTarget === 'divisor') {
+            const dStr = state.solved ? ch.divisor : '?';
+            bar.innerHTML = `
+              <span>960 ÷ <span class="px-1.5 py-0.5 rounded bg-amber-200 border border-slate-800">${dStr}</span> = (720 ÷ ${dStr}) + (240 ÷ ${dStr}) = 30 + 10 = 40</span>
+            `;
+          } else {
+            const w2 = state.solved ? 15 : '?';
+            const tot = state.solved ? 55 : '?';
+            bar.innerHTML = `
+              <span>1,375 ÷ 25 = (1,000 ÷ 25) + (375 ÷ 25) = 40 + <span class="px-1.5 py-0.5 rounded bg-amber-200 border border-slate-800">${w2}</span> = ${tot}</span>
+            `;
+          }
+          return;
+        }
+
+        // Forbidden Lab
+        if (ch.type === 'forbiddenLab') {
+          if (state.testedVertical) {
+            bar.innerHTML = `
+              <span class="text-emerald-800">${ch.dividend} ÷ ${ch.divisor} = (${ch.goodAreaA} ÷ ${ch.divisor}) + (${ch.goodAreaB} ÷ ${ch.divisor}) = ${ch.goodAreaA / ch.divisor} + ${ch.goodAreaB / ch.divisor} = ${ch.quotient}</span>
+            `;
+          } else if (state.testedHorizontal) {
+            bar.innerHTML = `
+              <span class="text-rose-700">${ch.dividend} ÷ ${ch.divisor} ≠ (${ch.dividend} ÷ ${ch.badDivisorA}) + (${ch.dividend} ÷ ${ch.badDivisorB})</span>
+            `;
+          } else {
+            bar.innerHTML = `<span>${ch.dividend} ÷ ${ch.divisor} = ? <span class="text-slate-400 text-xs ml-1">(Run a cut test on the right!)</span></span>`;
+          }
+          return;
+        }
+
+        // Inspector mode
+        if (ch.type === 'inspector') {
+          bar.innerHTML = state.solved
+            ? `<span class="text-emerald-800">${ch.dividend} ÷ ${ch.divisor} = ${ch.recommendedSplit.map(w => `(${w * ch.divisor} ÷ ${ch.divisor})`).join(' + ')} = ${ch.recommendedSplit.join(' + ')} = ${ch.quotient}</span>`
+            : `<span>${ch.dividend} ÷ ${ch.divisor} = <span class="text-slate-400 text-sm">Select the legal blueprint →</span></span>`;
+          return;
+        }
+
+        // Standard Slicer Mode
+        const rem = getRemainingArea();
+        let html = `<span class="text-slate-900">${fmtNum(ch.dividend)} ÷ ${fmtNum(ch.divisor)} =</span>`;
+
+        if (state.slices.length === 0) {
+          html += `<span class="text-slate-500 text-base sm:text-lg font-sans font-medium italic">Tap a Friendly Multiple pill to carve your first room...</span>`;
+        } else {
+          const terms = state.slices.map((r, i) => {
+            const col = ROOM_COLORS[r.colorIdx % ROOM_COLORS.length];
+            const highlight = state.selectedRoomIdx === i ? 'ring-2 ring-amber-400 scale-105' : '';
+            return `<button data-term-idx="${i}" class="eq-term px-2.5 py-1 rounded-lg border-2 border-slate-800 text-sm sm:text-lg font-bold transition ${col.badge} ${highlight}">(${fmtNum(r.area)} ÷ ${fmtNum(ch.divisor)})</button>`;
+          }).join('<span class="text-slate-500">+</span>');
+
+          html += terms;
+
+          if (rem > 0.001) {
+            const isRemSliver = ch.remainder && rem < ch.divisor;
+            html += `<span class="text-slate-500">+</span><span class="px-2.5 py-1 rounded-lg border-2 border-dashed ${isRemSliver ? 'border-amber-600 bg-amber-100 text-amber-900' : 'border-slate-400 bg-slate-100 text-slate-600'} text-sm sm:text-lg">${isRemSliver ? `R ${fmtNum(rem)}` : `(${fmtNum(rem)} left)`}</span>`;
+          } else {
+            const widthsStr = state.slices.map(r => fmtNum(r.width)).join(' + ');
+            html += `<span class="text-slate-500">=</span><span class="px-2.5 py-1 rounded-lg bg-amber-100 border-2 border-slate-800 text-slate-900 text-sm sm:text-lg">${widthsStr} = ${state.solved ? fmtNum(ch.quotient) : '?'}</span>`;
+          }
+        }
+
+        bar.innerHTML = html;
+
+        // Clicking an equation term highlights its room on the blueprint
+        bar.querySelectorAll('.eq-term').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.getAttribute('data-term-idx'), 10);
+            state.selectedRoomIdx = (state.selectedRoomIdx === idx) ? null : idx;
+            AudioEngine.playClick();
+            renderBlueprint();
+            renderLiveEquation();
+          });
+        });
+      }
+
+      // =========================================================================
+      // 10. RIGHT-PANEL MECHANIC RENDERER
+      // =========================================================================
+      function renderMechanicPanel() {
+        const ch = getCurrentChallenge();
+        const wrap = els.mechanicContainer;
+        wrap.innerHTML = '';
+
+        // Configure bottom answer input visibility
+        const needsInput = (ch.type === 'slicer' || ch.type === 'mystery');
+        els.answerSubmitSection.classList.toggle('hidden', !needsInput);
+        els.undoSliceBtn.classList.toggle('hidden', ch.type !== 'slicer');
+        els.resetSliceBtn.classList.toggle('hidden', ch.type !== 'slicer' && ch.type !== 'forge');
+        els.remainingGaugeWrap.classList.toggle('hidden', ch.type !== 'slicer');
+
+        if (ch.remainder) {
+          els.remainderInputWrap.classList.remove('hidden');
+          els.remainderInputWrap.classList.add('flex');
+        } else {
+          els.remainderInputWrap.classList.add('hidden');
+          els.remainderInputWrap.classList.remove('flex');
+        }
+
+        // Update label for Mystery vs Slicer
+        els.answerLabel.textContent = ch.answerLabel || (ch.remainder ? 'Quotient & Remainder' : 'Total Width (Quotient)');
+
+        // ---------- MODE 1: WORLD 1 WIDTH STRETCHER ----------
+        if (ch.type === 'stretch') {
+          const maxW = Math.max(ch.quotient + 6, 25);
+          const curA = ch.divisor * state.stretchWidth;
+          const diff = ch.dividend - curA;
+
+          wrap.innerHTML = `
+            <div class="p-4 rounded-2xl bg-amber-50 border-2 border-slate-800 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-extrabold uppercase tracking-wider text-slate-700">Width Stretcher</span>
+                <span class="font-mono-math text-xl sm:text-2xl font-extrabold text-blue-700">Width = ${state.stretchWidth}</span>
+              </div>
+
+              <input id="stretchSlider" type="range" min="1" max="${maxW}" value="${state.stretchWidth}" class="comic-slider" />
+
+              <div class="flex items-center justify-between gap-2">
+                <button id="stretchMinus" class="btn-pop bg-white px-4 py-2.5 text-lg flex-1">− 1</button>
+                <button id="stretchPlus" class="btn-pop bg-white px-4 py-2.5 text-lg flex-1">+ 1</button>
+                <button id="stretchPlus10" class="btn-pop bg-amber-300 px-3.5 py-2.5 text-base">+ 10</button>
+              </div>
+
+              <div class="text-center text-sm sm:text-base font-bold ${diff === 0 ? 'text-emerald-700' : 'text-slate-700'}">
+                ${diff === 0 ? '🎯 Exact match! Lock it in!' : (diff > 0 ? `Need ${fmtNum(diff)} more sq tiles` : `Overshot by ${fmtNum(Math.abs(diff))} sq tiles`)}
+              </div>
+
+              <button id="lockStretchBtn" class="btn-pop w-full py-3.5 text-lg font-display ${diff === 0 ? 'bg-emerald-500 text-white' : 'bg-blue-600 text-white'}">
+                Lock In Width = ${state.stretchWidth}
+              </button>
+            </div>
+          `;
+
+          const updateStretch = (val) => {
+            const clamped = Math.max(1, Math.min(maxW, val));
+            state.stretchWidth = clamped;
+            AudioEngine.playClick();
+            renderBlueprint();
+            renderLiveEquation();
+            renderMechanicPanel();
+          };
+
+          wrap.querySelector('#stretchSlider').addEventListener('input', (e) => {
+            state.stretchWidth = parseInt(e.target.value, 10);
+            renderBlueprint();
+            renderLiveEquation();
+            // Update readout without recreating slider mid-drag
+            const cur = ch.divisor * state.stretchWidth;
+            const d = ch.dividend - cur;
+            const lockBtn = wrap.querySelector('#lockStretchBtn');
+            if (lockBtn) {
+              lockBtn.textContent = `Lock In Width = ${state.stretchWidth}`;
+              lockBtn.className = `btn-pop w-full py-3 text-base font-display ${d === 0 ? 'bg-emerald-500 text-white' : 'bg-blue-600 text-white'}`;
+            }
+            const label = wrap.querySelector('.text-blue-700');
+            if (label) label.textContent = `Width = ${state.stretchWidth}`;
+          });
+          wrap.querySelector('#stretchSlider').addEventListener('change', () => renderMechanicPanel());
+          wrap.querySelector('#stretchMinus').addEventListener('click', () => updateStretch(state.stretchWidth - 1));
+          wrap.querySelector('#stretchPlus').addEventListener('click', () => updateStretch(state.stretchWidth + 1));
+          wrap.querySelector('#stretchPlus10').addEventListener('click', () => updateStretch(state.stretchWidth + 10));
+
+          wrap.querySelector('#lockStretchBtn').addEventListener('click', () => {
+            const area = ch.divisor * state.stretchWidth;
+            if (area === ch.dividend) {
+              markSolved();
+            } else if (area < ch.dividend) {
+              AudioEngine.playKnock();
+              renderPip('thinking');
+              showFeedback(`Almost! ${ch.divisor} × ${state.stretchWidth} = ${area}, which is still ${ch.dividend - area} sq tiles short of ${ch.dividend}. Stretch wider!`, 'warn');
+            } else {
+              AudioEngine.playKnock();
+              renderPip('surprised');
+              showFeedback(`Too wide! ${ch.divisor} × ${state.stretchWidth} = ${area} goes past ${ch.dividend}. Slide back left!`, 'warn');
+            }
+          });
+          return;
+        }
+
+        // ---------- MODE 2: BLUEPRINT SLICER MAGNET BAR ----------
+        if (ch.type === 'slicer') {
+          const rem = getRemainingArea();
+          const pills = ch.pills || [20, 10, 5, 2, 1];
+          const maxRoomsWarning = ch.maxRooms ? `<span class="text-xs sm:text-sm font-extrabold px-2.5 py-0.5 rounded-full ${state.slices.length > ch.maxRooms ? 'bg-rose-200 text-rose-900' : 'bg-emerald-100 text-emerald-900'} border border-slate-800">Goal: ≤ ${ch.maxRooms} rooms</span>` : '';
+
+          const pillsHtml = pills.map((w) => {
+            const area = round2(w * ch.divisor);
+            const fits = area <= rem + 0.001;
+            return `
+              <button
+                data-slice-w="${w}"
+                class="magnet-pill btn-pop px-3 py-2.5 flex flex-col items-center justify-center ${fits ? 'bg-white hover:bg-amber-100 text-slate-900' : 'bg-slate-100 text-slate-400'}"
+                ${!fits || state.solved ? 'disabled' : ''}
+              >
+                <span class="font-display font-extrabold text-xl sm:text-2xl leading-none text-blue-700">×${fmtNum(w)}</span>
+                <span class="font-mono-math text-sm sm:text-base font-bold text-slate-700 mt-1">${fmtNum(area)}</span>
+              </button>
+            `;
+          }).join('');
+
+          wrap.innerHTML = `
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-700">Friendly Multiple Magnet Bar</span>
+                ${maxRoomsWarning}
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5">
+                ${pillsHtml}
+              </div>
+
+              <!-- Optional Custom Area Cut Experiment (Allows Productive Failure!) -->
+              ${!ch.isDecimal ? `
+                <details class="rounded-xl bg-slate-50 border-2 border-slate-300 px-3.5 py-2.5 text-sm">
+                  <summary class="font-bold text-slate-700 cursor-pointer select-none">
+                    🧪 Try Custom Area Cut (Test any number!)
+                  </summary>
+                  <div class="flex items-center gap-2 mt-2.5">
+                    <input id="customAreaInput" type="number" min="1" placeholder="e.g. 300" class="flex-1 px-3 py-2 rounded-lg border-2 border-slate-800 font-mono-math text-base font-bold bg-white" />
+                    <button id="tryCustomAreaBtn" class="btn-pop bg-amber-300 px-4 py-2 text-sm">Slice</button>
+                  </div>
+                </details>
+              ` : ''}
+            </div>
+          `;
+
+          // Wire Magnet Bar Hover Previews & Clicks
+          wrap.querySelectorAll('.magnet-pill').forEach((btn) => {
+            const w = parseFloat(btn.getAttribute('data-slice-w'));
+            btn.addEventListener('mouseenter', () => {
+              if (btn.disabled) return;
+              state.previewWidth = w;
+              renderBlueprint();
+            });
+            btn.addEventListener('mouseleave', () => {
+              state.previewWidth = null;
+              renderBlueprint();
+            });
+            btn.addEventListener('click', () => {
+              if (btn.disabled) return;
+              state.previewWidth = null;
+              carveRoom(w);
+            });
+          });
+
+          // Wire Custom Area Experiment
+          const customBtn = wrap.querySelector('#tryCustomAreaBtn');
+          if (customBtn) {
+            customBtn.addEventListener('click', () => {
+              const inp = wrap.querySelector('#customAreaInput');
+              const val = parseFloat(inp.value);
+              if (!val || val <= 0) return;
+              const remNow = getRemainingArea();
+              if (val > remNow) {
+                AudioEngine.playKnock();
+                renderPip('surprised');
+                showFeedback(`Whoa! ${val} is larger than the ${remNow} sq tiles remaining.`, 'warn');
+                return;
+              }
+              if (val % ch.divisor !== 0) {
+                AudioEngine.playKnock();
+                renderPip('surprised');
+                recordMisconception('unfriendlySplit');
+                const nearestDown = Math.floor(val / ch.divisor) * ch.divisor;
+                const remJagged = val % ch.divisor;
+                showFeedback(`<strong>Unfriendly Cut!</strong> ${ch.divisor} doesn't fit evenly into ${val} (${ch.divisor} × ${Math.floor(val / ch.divisor)} = ${nearestDown}, leaving ${remJagged} jagged tiles!). Pick a clean multiple of ${ch.divisor} from the Magnet Bar!`, 'warn');
+                return;
+              }
+              carveRoom(val / ch.divisor);
+            });
+          }
+
+          // Update width sum helper
+          const sumW = getSlicedWidth();
+          els.widthSumHelper.textContent = state.slices.length > 0
+            ? `Current widths: ${state.slices.map(s => fmtNum(s.width)).join(' + ')}`
+            : 'Slice floor down to 0 first';
+          return;
+        }
+
+        // ---------- MODE 3: WORLD 3 FORBIDDEN CUT LAB ----------
+        if (ch.type === 'forbiddenLab') {
+          wrap.innerHTML = `
+            <div class="space-y-3.5">
+              <div class="p-4 rounded-2xl bg-rose-50 border-2 border-slate-800 space-y-2.5">
+                <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-rose-700">Experiment A: Slice the Wall (Divisor)</div>
+                <div class="font-mono-math text-sm sm:text-base font-bold text-slate-800">
+                  Split ${ch.divisor} → ${ch.badDivisorA} + ${ch.badDivisorB}: (${ch.dividend} ÷ ${ch.badDivisorA}) + (${ch.dividend} ÷ ${ch.badDivisorB})
+                </div>
+                <button id="testHorizBtn" class="btn-pop w-full py-3 text-base ${state.testedHorizontal ? 'bg-rose-200 text-rose-900' : 'bg-rose-500 text-white'}">
+                  ${state.testedHorizontal ? '⚠ Wall Collapse Tested!' : '🪚 Test Horizontal Cut (Split Divisor)'}
+                </button>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-slate-800 space-y-2.5">
+                <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-700">Experiment B: Slice the Floor (Dividend)</div>
+                <div class="font-mono-math text-sm sm:text-base font-bold text-slate-800">
+                  Keep ${ch.divisor} solid! (${ch.goodAreaA} ÷ ${ch.divisor}) + (${ch.goodAreaB} ÷ ${ch.divisor})
+                </div>
+                <button id="testVertBtn" class="btn-pop w-full py-3 text-base bg-emerald-500 hover:bg-emerald-600 text-white">
+                  ✂️ Lock In Safe Vertical Cut (Split Dividend)
+                </button>
+              </div>
+            </div>
+          `;
+
+          wrap.querySelector('#testHorizBtn').addEventListener('click', () => {
+            state.testedHorizontal = true;
+            state.testedVertical = false;
+            AudioEngine.playKnock();
+            renderPip('surprised');
+            recordMisconception('splitDivisor');
+            showFeedback(`<strong>Structural Failure!</strong> Splitting the ${ch.divisor}-wall horizontally makes each room's height smaller, blowing up the quotient! Never split the divisor.`, 'warn');
+            renderBlueprint();
+            renderLiveEquation();
+            renderMechanicPanel();
+          });
+
+          wrap.querySelector('#testVertBtn').addEventListener('click', () => {
+            state.testedVertical = true;
+            renderBlueprint();
+            renderLiveEquation();
+            markSolved();
+          });
+          return;
+        }
+
+        // ---------- MODE 4: INSPECTOR & SPOT THE GLITCH (MULTIPLE CHOICE REASONING) ----------
+        if (ch.type === 'inspector' || ch.type === 'glitch') {
+          const cardsHtml = ch.choices.map((c, i) => `
+            <button data-choice-idx="${i}" class="choice-card btn-pop w-full text-left px-4 py-3.5 bg-white hover:bg-amber-50 text-slate-900 text-sm sm:text-base leading-relaxed flex items-start gap-2.5 ${ch.type === 'inspector' ? 'font-mono-math font-bold' : 'font-semibold'}">
+              <span class="inline-flex items-center justify-center shrink-0 w-7 h-7 rounded-full bg-slate-900 text-white font-display font-bold text-sm mt-0.5">${String.fromCharCode(65 + i)}</span>
+              <span>${c.label}</span>
+            </button>
+          `).join('');
+
+          wrap.innerHTML = `
+            <div class="space-y-3">
+              <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-700">
+                ${ch.type === 'inspector' ? 'Choose the Legal Blueprint' : 'Diagnose & Fix the Glitch'}
+              </div>
+              ${cardsHtml}
+            </div>
+          `;
+
+          wrap.querySelectorAll('.choice-card').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              if (state.solved) return;
+              const idx = parseInt(btn.getAttribute('data-choice-idx'), 10);
+              const choice = ch.choices[idx];
+              if (choice.valid) {
+                btn.classList.remove('bg-white', 'hover:bg-amber-50');
+                btn.classList.add('bg-emerald-100', 'border-emerald-700');
+                showFeedback(`<strong>Correct!</strong> ${choice.why}`, 'success');
+                markSolved();
+              } else {
+                AudioEngine.playKnock();
+                renderPip('surprised');
+                if (choice.trap) recordMisconception(choice.trap);
+                btn.classList.add('bg-rose-50', 'opacity-70');
+                showFeedback(`<strong>Not quite!</strong> ${choice.why}`, 'warn');
+              }
+            });
+          });
+          return;
+        }
+
+        // ---------- MODE 5: WORLD 4 SNAP-TILE EQUATION FORGE ----------
+        if (ch.type === 'forge') {
+          const nextIdx = state.forgeFilled.findIndex(v => v === null);
+          const nextLabel = nextIdx >= 0 ? ch.slots[nextIdx].label : 'All slots filled! Click Forge Equation!';
+
+          // Track which chip values are currently placed
+          const usedCounts = {};
+          state.forgeFilled.forEach(v => { if (v !== null) usedCounts[v] = (usedCounts[v] || 0) + 1; });
+
+          const chipsHtml = ch.chips.map((val, idx) => {
+            const alreadyUsed = (usedCounts[val] || 0) > 0;
+            if (alreadyUsed) usedCounts[val]--;
+            return `
+              <button data-chip-val="${val}" class="forge-chip btn-pop px-3 py-3 font-mono-math text-lg sm:text-xl font-bold ${alreadyUsed ? 'bg-slate-200 text-slate-400' : 'bg-amber-200 hover:bg-amber-300 text-slate-900'}" ${alreadyUsed || state.solved ? 'disabled' : ''}>
+                ${val}
+              </button>
+            `;
+          }).join('');
+
+          wrap.innerHTML = `
+            <div class="space-y-3.5">
+              <div class="px-3.5 py-2.5 rounded-xl bg-violet-100 border-2 border-slate-800 flex items-center justify-between gap-2">
+                <span class="text-sm font-extrabold text-violet-950">Next Slot: ${nextLabel}</span>
+                <span class="text-xs sm:text-sm font-semibold text-violet-800">Tap chip to snap</span>
+              </div>
+
+              <div class="grid grid-cols-4 gap-2.5">
+                ${chipsHtml}
+              </div>
+
+              <button id="checkForgeBtn" class="btn-pop w-full py-3 text-lg font-display ${nextIdx === -1 ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500'}" ${nextIdx !== -1 || state.solved ? 'disabled' : ''}>
+                ⚡ Verify Forged Equation
+              </button>
+            </div>
+          `;
+
+          wrap.querySelectorAll('.forge-chip').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const val = parseFloat(btn.getAttribute('data-chip-val'));
+              const slotIdx = state.forgeFilled.findIndex(v => v === null);
+              if (slotIdx === -1) return;
+              state.forgeFilled[slotIdx] = val;
+              AudioEngine.playTileSnap(slotIdx);
+              renderLiveEquation();
+              renderMechanicPanel();
+            });
+          });
+
+          const checkBtn = wrap.querySelector('#checkForgeBtn');
+          if (checkBtn) {
+            checkBtn.addEventListener('click', () => {
+              // Validate (allowing swapped room order for 2-room forge!)
+              const f = state.forgeFilled;
+              let exactMatch = ch.slots.every((s, i) => f[i] === s.answer);
+
+              // Also accept reversed room order in 2-room forge
+              if (!exactMatch && ch.rooms.length === 2) {
+                const swapped =
+                  f[0] === ch.slots[1].answer &&
+                  f[1] === ch.slots[0].answer &&
+                  f[2] === ch.slots[3].answer &&
+                  f[3] === ch.slots[2].answer &&
+                  f[4] === ch.slots[4].answer;
+                if (swapped) exactMatch = true;
+              }
+
+              if (exactMatch) {
+                markSolved();
+              } else {
+                AudioEngine.playKnock();
+                renderPip('thinking');
+                // Helpful targeted feedback
+                const lastVal = f[f.length - 1];
+                if (lastVal === ch.dividend) {
+                  recordMisconception('addedAreas');
+                  showFeedback(`Check the final answer! ${ch.dividend} is the total floor AREA—the final slot should be the summed WIDTHS! Tap any slot in the equation bar to remove it.`, 'warn');
+                } else {
+                  showFeedback(`One or more chips are in the wrong slot! Remember: <strong>Areas</strong> go inside the parentheses, and <strong>Widths</strong> go after the equals sign. Tap any filled slot in the equation bar to pop it out.`, 'warn');
+                }
+              }
+            });
+          }
+          return;
+        }
+
+        // ---------- MODE 6: WORLD 5 MYSTERY BLUEPRINT ----------
+        if (ch.type === 'mystery') {
+          wrap.innerHTML = `
+            <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-slate-800 space-y-2.5 text-sm sm:text-base font-semibold text-slate-800 leading-relaxed">
+              <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-800">Architect Clues</div>
+              <ul class="list-disc pl-5 space-y-1.5">
+                <li>Total Floor Area = <strong class="font-mono-math font-extrabold">${fmtNum(ch.dividend)}</strong> sq tiles</li>
+                <li>Tap either room on the blueprint to examine its known numbers.</li>
+                <li>Enter the missing value below and click <strong>Check!</strong></li>
+              </ul>
+            </div>
+          `;
+          els.widthSumHelper.textContent = 'Deduce from the rooms!';
+        }
+      }
+
+      // =========================================================================
+      // 11. SLICING & SUBMISSION LOGIC
+      // =========================================================================
+      function carveRoom(width) {
+        const ch = getCurrentChallenge();
+        const area = round2(width * ch.divisor);
+        const rem = getRemainingArea();
+        if (area > rem + 0.001) {
+          AudioEngine.playKnock();
+          return;
+        }
+        state.slices.push({
+          width: round2(width),
+          area,
+          colorIdx: state.slices.length
+        });
+        state.selectedRoomIdx = null;
+        els.roomInspectBadge.classList.add('hidden');
+        AudioEngine.playSlice(width, ch.quotient);
+        renderPip('thinking');
+        clearFeedback();
+
+        const newRem = getRemainingArea();
+        if (newRem <= 0.001) {
+          showFeedback(`<strong>Entire floor carved!</strong> Now add your top room widths (${state.slices.map(s => fmtNum(s.width)).join(' + ')}) and enter the total width below.`, 'info');
+          els.finalAnswerInput.focus();
+        } else if (ch.remainder && newRem < ch.divisor) {
+          showFeedback(`<strong>Leftover sliver spotted!</strong> Only ${fmtNum(newRem)} sq tiles left—smaller than Wall Height ${ch.divisor}. Enter your Quotient AND Remainder (${fmtNum(newRem)}) below!`, 'info');
+          els.finalAnswerInput.focus();
+        }
+
+        updateRemainingGauge();
+        renderBlueprint();
+        renderLiveEquation();
+        renderMechanicPanel();
+      }
+
+      function updateRemainingGauge() {
+        const ch = getCurrentChallenge();
+        if (ch.type !== 'slicer') return;
+        const rem = getRemainingArea();
+        const pct = Math.min(100, Math.max(0, ((ch.dividend - rem) / ch.dividend) * 100));
+        els.remainingAreaText.textContent = fmtNum(rem);
+        els.slicedProgressBar.style.width = `${pct}%`;
+        els.cutsCounterBadge.textContent = ch.maxRooms
+          ? `Rooms: ${state.slices.length} / ${ch.maxRooms}`
+          : `Rooms: ${state.slices.length}`;
+      }
+
+      function handleSubmitAnswer() {
+        const ch = getCurrentChallenge();
+        if (state.solved) return;
+
+        const rawAns = els.finalAnswerInput.value.trim().replace(/,/g, '');
+        const userAns = parseFloat(rawAns);
+
+        if (isNaN(userAns)) {
+          AudioEngine.playKnock();
+          showFeedback('Type a number in the answer box first!', 'warn');
+          els.finalAnswerInput.focus();
+          return;
+        }
+
+        // MYSTERY BLUEPRINT CHECK
+        if (ch.type === 'mystery') {
+          if (Math.abs(userAns - ch.expectedAnswer) < 0.001) {
+            markSolved();
+          } else {
+            AudioEngine.playKnock();
+            renderPip('thinking');
+            showFeedback(`Not quite ${fmtNum(userAns)}! Check one room at a time using <strong>Area ÷ known side = missing side</strong>.`, 'warn');
+          }
+          return;
+        }
+
+        // SLICER CHECKS
+        const rem = getRemainingArea();
+        const minRemAllowed = ch.remainder ? ch.divisor : 0.01;
+
+        // 1. Misconception Check: Added Areas Instead of Widths!
+        if (Math.abs(userAns - ch.dividend) < 0.01 && ch.dividend !== ch.quotient) {
+          AudioEngine.playKnock();
+          renderPip('surprised');
+          recordMisconception('addedAreas');
+          showFeedback(`<strong>Aha—classic trap!</strong> ${fmtNum(ch.dividend)} is the total <em>floor area</em>. Look along the TOP edge of your blueprint and add the <strong>widths</strong> instead!`, 'warn');
+          els.blueprintSvg.classList.add('pulse-gold');
+          setTimeout(() => els.blueprintSvg.classList.remove('pulse-gold'), 1800);
+          return;
+        }
+
+        // 2. Misconception Check: Stopped Early (uncut area >= divisor)
+        if (rem >= minRemAllowed) {
+          AudioEngine.playKnock();
+          renderPip('surprised');
+          recordMisconception('stoppedEarly');
+          showFeedback(`<strong>Keep slicing!</strong> You still have <strong>${fmtNum(rem)} sq tiles</strong> unmeasured on the floorplan. Carve it down before submitting!`, 'warn');
+          return;
+        }
+
+        // 3. Efficiency Challenge Check (maxRooms)
+        if (ch.maxRooms && state.slices.length > ch.maxRooms && Math.abs(userAns - ch.quotient) < 0.01) {
+          AudioEngine.playKnock();
+          renderPip('thinking');
+          showFeedback(`Your math (${fmtNum(userAns)}) is right, but you used <strong>${state.slices.length} rooms</strong>! Click <strong>Clear</strong> and try solving it in <strong>≤ ${ch.maxRooms} rooms</strong> using ×50 and ×20 leaps!`, 'nudge');
+          return;
+        }
+
+        // 4. Remainder Check (Challenge 33)
+        if (ch.remainder) {
+          const userRem = parseInt(els.finalRemainderInput.value.trim(), 10);
+          if (Math.abs(userAns - ch.quotient) < 0.01 && userRem === ch.remainder) {
+            markSolved();
+          } else if (Math.abs(userAns - ch.quotient) < 0.01) {
+            AudioEngine.playKnock();
+            renderPip('thinking');
+            showFeedback(`Your quotient ${ch.quotient} is spot on! Now enter the golden leftover sliver (${ch.remainder}) in the <strong>R</strong> box!`, 'warn');
+            els.finalRemainderInput.focus();
+          } else {
+            AudioEngine.playKnock();
+            renderPip('thinking');
+            showFeedback(`Add up your top room widths carefully: ${state.slices.map(s => fmtNum(s.width)).join(' + ')}!`, 'warn');
+          }
+          return;
+        }
+
+        // 5. Final Quotient Match
+        if (Math.abs(userAns - ch.quotient) < 0.001) {
+          markSolved();
+        } else {
+          AudioEngine.playKnock();
+          renderPip('thinking');
+          showFeedback(`Almost! Double-check the sum of your top widths: <strong>${state.slices.map(s => fmtNum(s.width)).join(' + ')}</strong>.`, 'warn');
+        }
+      }
+
+      // =========================================================================
+      // 12. COMPLETION, STARS, DUAL-SOLUTION COMPARATOR & CONFETTI
+      // =========================================================================
+      function markSolved() {
+        const ch = getCurrentChallenge();
+        state.solved = true;
+        AudioEngine.playSuccess();
+        renderPip('celebrating');
+        clearFeedback();
+        els.chalkNudgeBanner.classList.add('hidden');
+
+        // Calculate Stars (3 stars = 0 hints, 2 stars = 1 hint, 1 star = 2+ hints)
+        const earnedStars = state.hintLevel === 0 ? 3 : (state.hintLevel === 1 ? 2 : 1);
+        const prevStars = state.completed[ch.id] || 0;
+        state.completed[ch.id] = Math.max(prevStars, earnedStars);
+
+        // Track Tricky Slices Review Deck
+        if (state.hintLevel >= 2 && !state.trickyIds.includes(ch.id)) {
+          state.trickyIds.push(ch.id);
+        } else if (state.hintLevel === 0) {
+          state.trickyIds = state.trickyIds.filter(id => id !== ch.id);
+        }
+        saveState();
+
+        // Update UI & Show Post-Solve Rule Card
+        els.solvedRuleTitle.textContent = ch.ruleTitle;
+        els.solvedRuleSummary.textContent = ch.ruleText;
+        els.solvedBanner.classList.remove('hidden');
+
+        // Configure Next Button label
+        const isLastInWorld = state.currentIdx === CHALLENGES.length - 1 || CHALLENGES[state.currentIdx + 1].world !== ch.world;
+        const nextBtnSpan = els.continueNextBtn.querySelector('span');
+        if (state.currentIdx === CHALLENGES.length - 1) {
+          nextBtnSpan.textContent = 'Studio Complete!';
+        } else if (isLastInWorld) {
+          nextBtnSpan.textContent = `Complete ${WORLDS[ch.world - 1].shortName}`;
+        } else {
+          nextBtnSpan.textContent = 'Next Challenge';
+        }
+
+        // Configure Dual-Solution Comparator (when alt splits exist)
+        if (ch.altSplits && ch.altSplits.length > 0 && (ch.type === 'slicer' || ch.type === 'forge')) {
+          els.compareAltBtn.classList.remove('hidden');
+          buildAltSplitVisual(ch);
+        } else {
+          els.compareAltBtn.classList.add('hidden');
+          els.altSplitPanel.classList.add('hidden');
+        }
+
+        updateHeaderStats();
+        renderBlueprint();
+        renderLiveEquation();
+        renderMechanicPanel();
+        launchConfetti();
+      }
+
+      function buildAltSplitVisual(ch) {
+        // Pick an alternative split that differs from what the student sliced (if possible)
+        const studentKey = state.slices.map(s => s.width).join(',');
+        let chosenAlt = ch.altSplits[0];
+        for (const alt of ch.altSplits) {
+          if (alt.join(',') !== studentKey) {
+            chosenAlt = alt;
+            break;
+          }
+        }
+        if (chosenAlt.join(',') === studentKey && ch.recommendedSplit.join(',') !== studentKey) {
+          chosenAlt = ch.recommendedSplit;
+        }
+
+        const totalW = chosenAlt.reduce((a, b) => round2(a + b), 0);
+        els.altSplitVisual.innerHTML = chosenAlt.map((w, i) => {
+          const pct = (w / totalW) * 100;
+          const col = ROOM_COLORS[(i + 2) % ROOM_COLORS.length];
+          const area = round2(w * ch.divisor);
+          return `<div style="width:${pct}%; background:${col.fill}; color:${col.text}" class="flex flex-col items-center justify-center border-r-2 border-slate-800 last:border-r-0 px-1.5 truncate">
+            <span class="text-sm font-extrabold leading-tight">w=${fmtNum(w)}</span>
+            <span class="text-xs font-semibold opacity-95">${fmtNum(area)}</span>
+          </div>`;
+        }).join('');
+
+        const terms = chosenAlt.map(w => `(${fmtNum(round2(w * ch.divisor))} ÷ ${fmtNum(ch.divisor)})`).join(' + ');
+        const sums = chosenAlt.map(w => fmtNum(w)).join(' + ');
+        els.altSplitEquation.textContent = `${fmtNum(ch.dividend)} ÷ ${fmtNum(ch.divisor)} = ${terms} = ${sums} = ${fmtNum(ch.quotient)}`;
+      }
+
+      // =========================================================================
+      // 13. SKETCH-A-NUDGE PROGRESSIVE HINTS
+      // =========================================================================
+      function handleHint() {
+        const ch = getCurrentChallenge();
+        if (state.solved) return;
+        AudioEngine.playClick();
+        renderPip('thinking');
+
+        const hints = ch.hints || ['Slice off a friendly ×10 or ×20 multiple of the divisor!'];
+        const msg = hints[Math.min(state.hintLevel, hints.length - 1)];
+        state.hintLevel++;
+
+        els.chalkNudgeBanner.innerHTML = `✏️ <strong>Nudge ${state.hintLevel}:</strong> ${msg}`;
+        els.chalkNudgeBanner.classList.remove('hidden');
+
+        // After 2 hints in Slicer mode, offer an optional "Auto-Slice Worked Solution" helper
+        if (state.hintLevel >= 2 && ch.type === 'slicer' && !state.solved) {
+          els.chalkNudgeBanner.innerHTML += `
+            <button id="inspectWorkedBtn" class="ml-2 px-2 py-0.5 rounded-lg bg-amber-300 text-slate-900 font-extrabold text-xs border border-slate-900 hover:bg-amber-400">
+              Show Worked Split
+            </button>
+          `;
+          const btn = document.getElementById('inspectWorkedBtn');
+          if (btn) {
+            btn.addEventListener('click', () => {
+              state.slices = ch.recommendedSplit.map((w, i) => ({
+                width: w,
+                area: round2(w * ch.divisor),
+                colorIdx: i
+              }));
+              AudioEngine.playTileSnap(2);
+              updateRemainingGauge();
+              renderBlueprint();
+              renderLiveEquation();
+              renderMechanicPanel();
+              showFeedback(`Worked blueprint loaded! Now add the top widths (${ch.recommendedSplit.map(fmtNum).join(' + ')}) and enter the quotient below!`, 'nudge');
+              els.finalAnswerInput.focus();
+            });
+          }
+        }
+      }
+
+      // =========================================================================
+      // 14. LOAD CHALLENGE & UPDATE CHROME
+      // =========================================================================
+      function loadChallenge(idx) {
+        state.currentIdx = Math.max(0, Math.min(CHALLENGES.length - 1, idx));
+        const ch = getCurrentChallenge();
+
+        state.slices = [];
+        state.previewWidth = null;
+        state.stretchWidth = Math.max(2, Math.floor(ch.quotient / 2));
+        state.selectedRoomIdx = null;
+        state.hintLevel = 0;
+        state.solved = false;
+        state.showAltSplit = false;
+        state.testedHorizontal = false;
+        state.testedVertical = false;
+        state.forgeFilled = ch.slots ? ch.slots.map(() => null) : [];
+
+        // Reset UI boxes
+        els.finalAnswerInput.value = '';
+        els.finalRemainderInput.value = '';
+        els.solvedBanner.classList.add('hidden');
+        els.altSplitPanel.classList.add('hidden');
+        els.chalkNudgeBanner.classList.add('hidden');
+        els.roomInspectBadge.classList.add('hidden');
+        clearFeedback();
+
+        // Populate text headers
+        const worldObj = WORLDS[ch.world - 1];
+        els.worldBadge.textContent = worldObj.shortName;
+        els.challengeNumberPill.textContent = `#${ch.id} / ${CHALLENGES.length}`;
+        els.challengeTitle.textContent = ch.title;
+        els.promptText.textContent = ch.prompt;
+
+        const modeLabels = {
+          stretch: 'Width Stretcher',
+          slicer: ch.isDecimal ? 'Decimal Bridge' : (ch.remainder ? 'Remainder Bridge' : 'Blueprint Slicer'),
+          forbiddenLab: 'Structural Lab',
+          inspector: 'Blueprint Inspector',
+          forge: 'Equation Forge',
+          glitch: 'Spot the Glitch',
+          mystery: 'Mystery Blueprint'
+        };
+        els.modeTag.textContent = modeLabels[ch.type] || 'Area Model';
+        els.missionLabel.textContent = `${worldObj.name}`;
+
+        renderPip('idle');
+        updateHeaderStats();
+        updateRemainingGauge();
+        renderBlueprint();
+        renderLiveEquation();
+        renderMechanicPanel();
+        updateTeacherDrawer();
+        saveState();
+      }
+
+      function updateHeaderStats() {
+        const doneCount = Object.keys(state.completed).length;
+        const totalStars = Object.values(state.completed).reduce((a, b) => a + b, 0);
+        const pct = Math.round((doneCount / CHALLENGES.length) * 100);
+        els.globalProgressBar.style.width = `${Math.max(3, pct)}%`;
+        els.progressLabel.textContent = `${doneCount}/${CHALLENGES.length}`;
+        els.starCountDisplay.textContent = totalStars;
+      }
+
+      function updateAudioUI() {
+        els.soundOnIcon.classList.toggle('hidden', AudioEngine.muted);
+        els.soundOffIcon.classList.toggle('hidden', !AudioEngine.muted);
+        els.eqIcon.classList.toggle('eq-active', AudioEngine.grooveOn && !AudioEngine.muted);
+        els.grooveBtn.classList.toggle('bg-blue-100', AudioEngine.grooveOn);
+      }
+
+      // =========================================================================
+      // 15. PATH MAP DRAWER & TEACHER DRAWER
+      // =========================================================================
+      function renderPathMap() {
+        // Tricky Slices Review Deck
+        if (state.trickyIds.length > 0) {
+          els.trickyDeckWrap.classList.remove('hidden');
+          els.trickyCountBadge.textContent = state.trickyIds.length;
+          els.trickyDeckButtons.innerHTML = state.trickyIds.map((id) => {
+            const c = CHALLENGES.find(x => x.id === id);
+            return `<button data-jump-id="${id}" class="map-jump-btn px-3 py-1.5 rounded-lg bg-white border-2 border-rose-500 font-mono-math text-sm font-bold text-rose-800 hover:bg-rose-100">#${id}: ${fmtNum(c.dividend)}÷${fmtNum(c.divisor)}</button>`;
+          }).join('');
+        } else {
+          els.trickyDeckWrap.classList.add('hidden');
+        }
+
+        // All 5 Worlds & 34 Nodes
+        els.mapWorldsList.innerHTML = WORLDS.map((w) => {
+          const wChallenges = CHALLENGES.filter(c => c.world === w.id);
+          const doneInWorld = wChallenges.filter(c => state.completed[c.id]).length;
+
+          const nodesHtml = wChallenges.map((c) => {
+            const stars = state.completed[c.id] || 0;
+            const isCurrent = CHALLENGES[state.currentIdx].id === c.id;
+            const starsStr = stars > 0 ? '★'.repeat(stars) : '';
+            return `
+              <button data-jump-id="${c.id}" class="map-jump-btn p-2.5 rounded-xl border-2 text-left transition flex flex-col justify-between ${
+                isCurrent
+                  ? 'bg-amber-200 border-slate-900 shadow-[2px_2px_0_#1E293B]'
+                  : (stars > 0 ? 'bg-emerald-50 border-emerald-600 hover:bg-emerald-100' : 'bg-white border-slate-300 hover:border-slate-800')
+              }">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-display font-bold text-sm text-slate-600">#${c.id}</span>
+                  <span class="text-sm text-amber-500 font-bold leading-none">${starsStr}</span>
+                </div>
+                <div class="font-mono-math font-extrabold text-sm sm:text-base text-slate-900 mt-1 truncate">${fmtNum(c.dividend)}÷${fmtNum(c.divisor)}</div>
+                <div class="text-xs font-semibold text-slate-600 truncate mt-0.5">${c.title}</div>
+              </button>
+            `;
+          }).join('');
+
+          return `
+            <div class="comic-card-sm p-4 bg-white">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="font-display font-extrabold text-lg sm:text-xl text-slate-900">${w.name}</span>
+                <span class="text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-full border border-slate-800 ${w.badgeColor}">${doneInWorld}/${wChallenges.length}</span>
+              </div>
+              <p class="text-sm font-medium text-slate-600 mb-3 leading-snug">${w.desc}</p>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                ${nodesHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Wire jump clicks
+        els.mapDrawerOverlay.querySelectorAll('.map-jump-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = parseInt(btn.getAttribute('data-jump-id'), 10);
+            const idx = CHALLENGES.findIndex(c => c.id === id);
+            if (idx >= 0) {
+              AudioEngine.playClick();
+              loadChallenge(idx);
+              els.mapDrawerOverlay.classList.add('hidden');
+            }
+          });
+        });
+      }
+
+      function updateTeacherDrawer() {
+        const ch = getCurrentChallenge();
+        els.teacherActiveProblem.textContent = `#${ch.id} — ${fmtNum(ch.dividend)} ÷ ${fmtNum(ch.divisor)} = ${fmtNum(ch.quotient)}${ch.remainder ? ' R' + ch.remainder : ''}`;
+
+        const recTerms = ch.recommendedSplit.map(w => `(${fmtNum(round2(w * ch.divisor))} ÷ ${fmtNum(ch.divisor)})`).join(' + ');
+        const recWidths = ch.recommendedSplit.map(w => fmtNum(w)).join(' + ');
+        els.teacherPrimarySplit.innerHTML = `<strong>Primary Split:</strong><br/><span class="font-mono-math">${recTerms} = ${recWidths} = ${fmtNum(ch.quotient)}${ch.remainder ? ' R' + ch.remainder : ''}</span>`;
+
+        els.teacherAltSplits.innerHTML = (ch.altSplits || []).map((alt) => {
+          const t = alt.map(w => `${fmtNum(round2(w * ch.divisor))}`).join(' + ');
+          const wStr = alt.map(w => fmtNum(w)).join(' + ');
+          return `<li class="px-2 py-1 rounded bg-slate-50 border border-slate-200">Areas: [${t}] → Widths: ${wStr}</li>`;
+        }).join('');
+
+        els.teacherPedagogyNote.innerHTML = `<strong>Pedagogy Note:</strong> ${ch.pedagogyNote}`;
+
+        // Telemetry counts
+        els.telUnfriendly.textContent = state.telemetry.unfriendlySplit;
+        els.telDivisor.textContent = state.telemetry.splitDivisor;
+        els.telAreas.textContent = state.telemetry.addedAreas;
+        els.telEarly.textContent = state.telemetry.stoppedEarly;
+
+        // Populate instant jump dropdown once or keep synced
+        if (els.teacherJumpSelect.options.length === 0) {
+          CHALLENGES.forEach((c, i) => {
+            const opt = document.createElement('option');
+            opt.value = i;
+            opt.textContent = `W${c.world} • #${c.id}: ${fmtNum(c.dividend)} ÷ ${fmtNum(c.divisor)} (${c.title})`;
+            els.teacherJumpSelect.appendChild(opt);
+          });
+        }
+        els.teacherJumpSelect.value = state.currentIdx;
+      }
+
+      // =========================================================================
+      // 16. 2-QUESTION DIAGNOSTIC PULSE
+      // =========================================================================
+      const DIAG_QUESTIONS = [
+        {
+          prompt: 'Q1 of 2: A rectangle has Wall Height 15 and Total Area 180. Which friendly split makes 180 ÷ 15 super easy?',
+          choices: [
+            { text: '(150 ÷ 15) + (30 ÷ 15) = 10 + 2 = 12', correct: true },
+            { text: '(180 ÷ 10) + (180 ÷ 5) = 18 + 36 = 54', correct: false },
+            { text: '(100 ÷ 15) + (80 ÷ 15)', correct: false }
+          ]
+        },
+        {
+          prompt: 'Q2 of 2: Look at 432 ÷ 16 = (320 ÷ 16) + (112 ÷ 16). What is the final quotient?',
+          choices: [
+            { text: '27 (from 20 + 7)', correct: true },
+            { text: '432 (from 320 + 112)', correct: false },
+            { text: '16', correct: false }
+          ]
+        }
+      ];
+
+      let diagStep = 0;
+      let diagScore = 0;
+
+      function openDiagnostic() {
+        diagStep = 0;
+        diagScore = 0;
+        document.getElementById('diagQuestionBox').classList.add('hidden');
+        document.getElementById('diagStartActions').classList.remove('hidden');
+        document.getElementById('diagTitle').textContent = 'Welcome to Blueprint Slicer!';
+        document.getElementById('diagBody').textContent = 'Every giant division problem is just a rectangular floorplan waiting to be sliced into friendly rooms. Take a quick 2-question warm-up so Pip can pick your best starting world!';
+        els.diagnosticOverlay.classList.remove('hidden');
+        els.diagnosticOverlay.classList.add('flex');
+      }
+
+      function renderDiagQuestion() {
+        const q = DIAG_QUESTIONS[diagStep];
+        document.getElementById('diagStartActions').classList.add('hidden');
+        document.getElementById('diagQuestionBox').classList.remove('hidden');
+        document.getElementById('diagTitle').textContent = 'Quick Diagnostic Pulse';
+        document.getElementById('diagBody').textContent = 'No timers, no pressure—just pick the best blueprint!';
+        document.getElementById('diagQuestionPrompt').textContent = q.prompt;
+
+        const choicesEl = document.getElementById('diagChoices');
+        choicesEl.innerHTML = q.choices.map((c, idx) => `
+          <button data-d-idx="${idx}" class="btn-pop w-full text-left px-4 py-3.5 bg-white hover:bg-amber-100 font-mono-math text-sm sm:text-base font-bold">${c.text}</button>
+        `).join('');
+
+        choicesEl.querySelectorAll('button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.getAttribute('data-d-idx'), 10);
+            if (q.choices[idx].correct) diagScore++;
+            AudioEngine.playTileSnap(diagStep);
+            diagStep++;
+            if (diagStep < DIAG_QUESTIONS.length) {
+              renderDiagQuestion();
+            } else {
+              state.diagnosticSeen = true;
+              saveState();
+              els.diagnosticOverlay.classList.add('hidden');
+              els.diagnosticOverlay.classList.remove('flex');
+              // Score 2/2 unlocks straight into World 2 (#7: 432 ÷ 16); otherwise starts World 1 (#1)
+              if (diagScore === 2) {
+                loadChallenge(6);
+                showFeedback('<strong>Awesome warm-up (2/2)!</strong> Pip fast-tracked you straight into <strong>World 2: Friendly Slices</strong> (and World 1 is always open in your Path Map)!', 'success');
+              } else {
+                loadChallenge(0);
+                showFeedback('<strong>Great start!</strong> Let\'s warm up with <strong>World 1: The Missing Wall</strong> to build super-solid slicing intuition.', 'info');
+              }
+            }
+          });
+        });
+      }
+
+      // =========================================================================
+      // 17. LIGHTWEIGHT CONFETTI CELEBRATION ENGINE
+      // =========================================================================
+      function launchConfetti() {
+        const canvas = document.getElementById('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const colors = ['#2563EB', '#F59E0B', '#10B981', '#F43F5E', '#7C3AED'];
+        const particles = Array.from({ length: 65 }, () => ({
+          x: canvas.width * (0.25 + Math.random() * 0.5),
+          y: canvas.height * 0.4,
+          vx: (Math.random() - 0.5) * 11,
+          vy: -4 - Math.random() * 9,
+          size: 6 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        }));
+
+        let frame = 0;
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          particles.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.34;
+            p.rot += p.vrot;
+            p.life -= 0.015;
+            if (p.life > 0 && p.y < canvas.height + 20) {
+              alive = true;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, p.life);
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+              ctx.restore();
+            }
+          });
+          frame++;
+          if (alive && frame < 110) {
+            requestAnimationFrame(tick);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // =========================================================================
+      // 18. WIRE GLOBAL EVENT LISTENERS
+      // =========================================================================
+      function bindEvents() {
+        // Submit answer
+        els.submitAnswerBtn.addEventListener('click', handleSubmitAnswer);
+        els.finalAnswerInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') handleSubmitAnswer();
+        });
+        els.finalRemainderInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') handleSubmitAnswer();
+        });
+
+        // Undo & Clear
+        els.undoSliceBtn.addEventListener('click', () => {
+          if (state.slices.length === 0 || state.solved) return;
+          state.slices.pop();
+          state.selectedRoomIdx = null;
+          els.roomInspectBadge.classList.add('hidden');
+          AudioEngine.playClick();
+          clearFeedback();
+          updateRemainingGauge();
+          renderBlueprint();
+          renderLiveEquation();
+          renderMechanicPanel();
+        });
+
+        els.resetSliceBtn.addEventListener('click', () => {
+          const ch = getCurrentChallenge();
+          if (state.solved) return;
+          AudioEngine.playClick();
+          if (ch.type === 'forge') {
+            state.forgeFilled = ch.slots.map(() => null);
+          } else {
+            state.slices = [];
+          }
+          state.selectedRoomIdx = null;
+          els.roomInspectBadge.classList.add('hidden');
+          clearFeedback();
+          updateRemainingGauge();
+          renderBlueprint();
+          renderLiveEquation();
+          renderMechanicPanel();
+        });
+
+        // Hint
+        els.hintBtn.addEventListener('click', handleHint);
+
+        // Compare Alternative Split toggle
+        els.compareAltBtn.addEventListener('click', () => {
+          AudioEngine.playClick();
+          state.showAltSplit = !state.showAltSplit;
+          els.altSplitPanel.classList.toggle('hidden', !state.showAltSplit);
+        });
+
+        // Continue to Next Challenge / World Celebration
+        els.continueNextBtn.addEventListener('click', () => {
+          AudioEngine.playClick();
+          const ch = getCurrentChallenge();
+          if (state.currentIdx === CHALLENGES.length - 1) {
+            els.worldCompleteTitle.textContent = 'Master Architect Certified!';
+            els.worldCompleteMsg.textContent = 'You conquered all 5 Worlds—from basic area walls to 4-digit blueprints, remainders, and the Topic 6 decimal bridge!';
+            els.worldContinueBtn.textContent = 'Replay Flagship 432 ÷ 16';
+            els.worldCompleteOverlay.classList.remove('hidden');
+            els.worldCompleteOverlay.classList.add('flex');
+            return;
+          }
+          const nextCh = CHALLENGES[state.currentIdx + 1];
+          if (nextCh.world !== ch.world) {
+            const curW = WORLDS[ch.world - 1];
+            const nextW = WORLDS[nextCh.world - 1];
+            els.worldCompleteTitle.textContent = `${curW.shortName} Complete!`;
+            els.worldCompleteMsg.textContent = `Awesome work! Ready to unlock ${nextW.name}?`;
+            els.worldContinueBtn.textContent = `Continue to ${nextW.shortName} →`;
+            els.worldCompleteOverlay.classList.remove('hidden');
+            els.worldCompleteOverlay.classList.add('flex');
+          } else {
+            loadChallenge(state.currentIdx + 1);
+          }
+        });
+
+        els.worldContinueBtn.addEventListener('click', () => {
+          AudioEngine.playClick();
+          els.worldCompleteOverlay.classList.add('hidden');
+          els.worldCompleteOverlay.classList.remove('flex');
+          if (state.currentIdx === CHALLENGES.length - 1) {
+            loadChallenge(6); // Flagship 432 ÷ 16
+          } else {
+            loadChallenge(state.currentIdx + 1);
+          }
+        });
+
+        els.worldStayBtn.addEventListener('click', () => {
+          els.worldCompleteOverlay.classList.add('hidden');
+          els.worldCompleteOverlay.classList.remove('flex');
+          renderPathMap();
+          els.mapDrawerOverlay.classList.remove('hidden');
+        });
+
+        // Prev / Next Header Nav
+        document.getElementById('prevChallengeBtn').addEventListener('click', () => {
+          if (state.currentIdx > 0) {
+            AudioEngine.playClick();
+            loadChallenge(state.currentIdx - 1);
+          }
+        });
+        document.getElementById('nextChallengeTopBtn').addEventListener('click', () => {
+          if (state.currentIdx < CHALLENGES.length - 1) {
+            AudioEngine.playClick();
+            loadChallenge(state.currentIdx + 1);
+          }
+        });
+
+        // Focus Mode Toggle
+        document.getElementById('focusModeBtn').addEventListener('click', () => {
+          AudioEngine.playClick();
+          document.body.classList.toggle('focus-mode');
+          document.getElementById('focusModeBtn').classList.toggle('bg-amber-200', document.body.classList.contains('focus-mode'));
+        });
+
+        // Audio Controls
+        els.grooveBtn.addEventListener('click', () => AudioEngine.toggleGroove());
+        document.getElementById('muteBtn').addEventListener('click', () => AudioEngine.toggleMute());
+
+        // Path Map Drawer
+        document.getElementById('openMapBtn').addEventListener('click', () => {
+          AudioEngine.playClick();
+          renderPathMap();
+          els.mapDrawerOverlay.classList.remove('hidden');
+        });
+        document.getElementById('closeMapBtn').addEventListener('click', () => {
+          els.mapDrawerOverlay.classList.add('hidden');
+        });
+        els.mapDrawerOverlay.addEventListener('click', (e) => {
+          if (e.target === els.mapDrawerOverlay) els.mapDrawerOverlay.classList.add('hidden');
+        });
+
+        // Teacher Drawer
+        document.getElementById('openTeacherBtn').addEventListener('click', () => {
+          AudioEngine.playClick();
+          updateTeacherDrawer();
+          els.teacherDrawerOverlay.classList.remove('hidden');
+        });
+        document.getElementById('closeTeacherBtn').addEventListener('click', () => {
+          els.teacherDrawerOverlay.classList.add('hidden');
+        });
+        els.teacherDrawerOverlay.addEventListener('click', (e) => {
+          if (e.target === els.teacherDrawerOverlay) els.teacherDrawerOverlay.classList.add('hidden');
+        });
+
+        els.teacherJumpSelect.addEventListener('change', (e) => {
+          loadChallenge(parseInt(e.target.value, 10));
+          els.teacherDrawerOverlay.classList.add('hidden');
+        });
+
+        document.getElementById('clearTelemetryBtn').addEventListener('click', () => {
+          state.telemetry = { unfriendlySplit: 0, splitDivisor: 0, addedAreas: 0, stoppedEarly: 0 };
+          saveState();
+          updateTeacherDrawer();
+        });
+
+        document.getElementById('reopenDiagnosticBtn').addEventListener('click', () => {
+          els.teacherDrawerOverlay.classList.add('hidden');
+          openDiagnostic();
+        });
+
+        // Safe non-confirm() Reset Progress
+        const resetConfirmBar = document.getElementById('resetConfirmBar');
+        document.getElementById('resetAllProgressBtn').addEventListener('click', () => {
+          resetConfirmBar.classList.remove('hidden');
+        });
+        document.getElementById('confirmResetNo').addEventListener('click', () => {
+          resetConfirmBar.classList.add('hidden');
+        });
+        document.getElementById('confirmResetYes').addEventListener('click', () => {
+          localStorage.removeItem(STORAGE_KEY);
+          state.completed = {};
+          state.trickyIds = [];
+          state.telemetry = { unfriendlySplit: 0, splitDivisor: 0, addedAreas: 0, stoppedEarly: 0 };
+          state.diagnosticSeen = false;
+          resetConfirmBar.classList.add('hidden');
+          els.teacherDrawerOverlay.classList.add('hidden');
+          loadChallenge(0);
+        });
+
+        // Diagnostic buttons
+        document.getElementById('startDiagnosticBtn').addEventListener('click', () => {
+          AudioEngine.playClick();
+          renderDiagQuestion();
+        });
+        const closeDiagToW1 = () => {
+          state.diagnosticSeen = true;
+          saveState();
+          els.diagnosticOverlay.classList.add('hidden');
+          els.diagnosticOverlay.classList.remove('flex');
+          loadChallenge(0);
+        };
+        document.getElementById('skipDiagnosticBtn').addEventListener('click', closeDiagToW1);
+        document.getElementById('jumpWorld1Btn').addEventListener('click', closeDiagToW1);
+      }
+
+      // =========================================================================
+      // 19. BOOTSTRAP ON WINDOW LOAD
+      // =========================================================================
+      window.addEventListener('load', () => {
+        loadState();
+        bindEvents();
+        loadChallenge(state.currentIdx);
+        updateAudioUI();
+
+        // Show optional 2-Question Diagnostic Pulse on first visit
+        if (!state.diagnosticSeen && Object.keys(state.completed).length === 0) {
+          openDiagnostic();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

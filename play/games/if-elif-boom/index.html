@@ -1,0 +1,3034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>If, Elif, Boom! | LearnFun</title><meta name="description" content="Predict which branch of the code runs in ten silly movie scenes."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+    
+    
+    
+    <!-- Tailwind CSS for responsive layout and utility styling -->
+    <script src="../lib/tailwind.js"></script>
+    <!-- Tone.js for synthesized comical & cinematic sound effects -->
+    <script src="../lib/tone.js"></script>
+    <!-- Big expressive comic, playful UI, and bold monospace fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fira+Code:wght@600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           CUSTOM CINEMATIC & COMIC GAME THEME STYLES
+           ========================================================= */
+        :root {
+            --cinema-dark: #0d091a;
+            --cinema-card: #191330;
+            --cinema-border: #33275e;
+            --gold: #fbbf24;
+            --magenta: #ec4899;
+            --cyan: #22d3ee;
+            --lime: #4ade80;
+            --danger: #f43f5e;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: var(--cinema-dark);
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(236, 72, 153, 0.16), transparent 40%),
+                radial-gradient(circle at 85% 20%, rgba(34, 211, 238, 0.14), transparent 40%),
+                radial-gradient(circle at 50% 90%, rgba(251, 191, 36, 0.12), transparent 45%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Big Comic / Movie Poster Font */
+        .font-comic {
+            font-family: 'Bangers', cursive;
+            letter-spacing: 0.06em;
+        }
+
+        /* Big Bold Python Code Font */
+        .font-code {
+            font-family: 'Fira Code', monospace;
+        }
+
+        /* Dramatic comic text shadow */
+        .comic-shadow {
+            text-shadow: 3px 3px 0px #000000, -1px -1px 0px #000000, 1px -1px 0px #000000, -1px 1px 0px #000000;
+        }
+
+        .comic-shadow-lg {
+            text-shadow: 5px 5px 0px #000000, -2px -2px 0px #000000, 2px -2px 0px #000000, -2px 2px 0px #000000;
+        }
+
+        /* Chunky 3D Arcade Buttons */
+        .btn-arcade {
+            position: relative;
+            border: 3px solid #000000;
+            box-shadow: 0 6px 0 #000000, 0 10px 20px rgba(0, 0, 0, 0.45);
+            transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+            cursor: pointer;
+        }
+        .btn-arcade:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #000000, 0 14px 24px rgba(0, 0, 0, 0.55);
+            filter: brightness(1.07);
+        }
+        .btn-arcade:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #000000, 0 4px 8px rgba(0, 0, 0, 0.4);
+        }
+        .btn-arcade:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            filter: grayscale(0.3);
+        }
+
+        /* Comic Panel Card */
+        .comic-panel {
+            background: linear-gradient(180deg, #1f173d 0%, #140f29 100%);
+            border: 3px solid #000000;
+            box-shadow: 0 8px 0 #000000, inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        /* Red Velvet Theater Curtains */
+        .curtain-left, .curtain-right {
+            background: repeating-linear-gradient(
+                90deg,
+                #880e28 0px,
+                #b91c3a 14px,
+                #6b0a1f 28px
+            );
+            box-shadow: inset -8px 0 18px rgba(0, 0, 0, 0.6);
+        }
+        .curtain-right {
+            box-shadow: inset 8px 0 18px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Sweeping Cinema Spotlight Animation */
+        @keyframes spotlightSweep {
+            0% { transform: rotate(-18deg); opacity: 0.22; }
+            50% { transform: rotate(18deg); opacity: 0.35; }
+            100% { transform: rotate(-18deg); opacity: 0.22; }
+        }
+        .spotlight-beam {
+            transform-origin: top center;
+            animation: spotlightSweep 7s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .spotlight-beam-2 {
+            transform-origin: top center;
+            animation: spotlightSweep 9s ease-in-out infinite reverse;
+            pointer-events: none;
+        }
+
+        /* Floating Tokens on Title Screen */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(-3deg); }
+            50% { transform: translateY(-14px) rotate(3deg); }
+        }
+        .animate-float {
+            animation: floatSlow 3.6s ease-in-out infinite;
+        }
+
+        /* Character & Stage Slapstick Animations */
+        @keyframes idleBob {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-7px) scale(1.02); }
+        }
+        .anim-idle { animation: idleBob 2.2s ease-in-out infinite; }
+
+        @keyframes happyDance {
+            0%, 100% { transform: translateY(0) rotate(-6deg) scale(1.05); }
+            25% { transform: translateY(-22px) rotate(6deg) scale(1.12); }
+            50% { transform: translateY(0) rotate(6deg) scale(1.05); }
+            75% { transform: translateY(-22px) rotate(-6deg) scale(1.12); }
+        }
+        .anim-dance { animation: happyDance 0.65s ease-in-out infinite; }
+
+        @keyframes panicShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(-8px, -4px) rotate(-5deg); }
+            40% { transform: translate(8px, 4px) rotate(5deg); }
+            60% { transform: translate(-8px, 3px) rotate(-4deg); }
+            80% { transform: translate(8px, -3px) rotate(4deg); }
+        }
+        .anim-panic { animation: panicShake 0.28s linear infinite; }
+
+        @keyframes rocketBlast {
+            0% { transform: translateY(0) scale(1); }
+            20% { transform: translateY(8px) scale(1.05, 0.92); }
+            100% { transform: translateY(-260px) scale(0.85) rotate(-4deg); opacity: 0.2; }
+        }
+        .anim-blastoff { animation: rocketBlast 1.3s cubic-bezier(0.55, 0.05, 0.85, 0.2) forwards; }
+
+        @keyframes catapultFly {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            40% { transform: translate(80px, -140px) rotate(220deg); }
+            100% { transform: translate(260px, -60px) rotate(680deg) scale(0.3); opacity: 0; }
+        }
+        .anim-catapult { animation: catapultFly 1.25s ease-in forwards; }
+
+        @keyframes tornadoSpin {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.18) translateY(-15px); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        .anim-tornado { animation: tornadoSpin 0.55s linear infinite; }
+
+        @keyframes dropTrapdoor {
+            0% { transform: translateY(0) scale(1); }
+            25% { transform: translateY(-18px) scale(1.08); }
+            100% { transform: translateY(230px) rotate(35deg) scale(0.7); opacity: 0; }
+        }
+        .anim-drop { animation: dropTrapdoor 0.95s ease-in forwards; }
+
+        @keyframes stageShake {
+            0%, 100% { transform: translate(0, 0); }
+            15% { transform: translate(-8px, 5px); }
+            30% { transform: translate(8px, -5px); }
+            45% { transform: translate(-6px, -4px); }
+            60% { transform: translate(6px, 4px); }
+            75% { transform: translate(-3px, 2px); }
+        }
+        .stage-shake { animation: stageShake 0.45s ease-out; }
+
+        /* Comic Impact Stamp Pop */
+        @keyframes stampPop {
+            0% { transform: scale(2.8) rotate(-18deg); opacity: 0; }
+            60% { transform: scale(0.92) rotate(-8deg); opacity: 1; }
+            80% { transform: scale(1.08) rotate(-10deg); opacity: 1; }
+            100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+        }
+        .animate-stamp {
+            animation: stampPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Speech Bubble Pop */
+        @keyframes bubblePop {
+            0% { transform: scale(0.4) translateY(15px); opacity: 0; }
+            70% { transform: scale(1.06) translateY(-3px); opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .animate-bubble {
+            animation: bubblePop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Clapperboard Flash */
+        @keyframes clapperFlash {
+            0% { opacity: 0; transform: scale(1.25); }
+            18% { opacity: 1; transform: scale(1); }
+            75% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.92); }
+        }
+        .animate-clapper {
+            animation: clapperFlash 0.68s ease-out forwards;
+        }
+
+        /* Python Code Line States */
+        .code-line {
+            transition: background-color 0.22s ease, transform 0.22s ease, opacity 0.25s ease;
+            border-left: 4px solid transparent;
+        }
+        .code-line-active {
+            background-color: rgba(251, 191, 36, 0.22);
+            border-left-color: #fbbf24;
+            transform: translateX(4px);
+        }
+        .code-line-true {
+            background-color: rgba(74, 222, 128, 0.2);
+            border-left-color: #4ade80;
+        }
+        .code-line-false {
+            background-color: rgba(244, 63, 94, 0.16);
+            border-left-color: #f43f5e;
+        }
+        .code-line-exec {
+            background-color: rgba(34, 211, 238, 0.24);
+            border-left-color: #22d3ee;
+            box-shadow: 0 0 18px rgba(34, 211, 238, 0.25);
+        }
+        .code-line-skipped {
+            opacity: 0.42;
+            text-decoration: line-through;
+            text-decoration-color: rgba(255, 255, 255, 0.45);
+        }
+
+        /* Interactive Slot Pill inside Python Code */
+        .code-slot-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 12px;
+            margin: 0 3px;
+            border-radius: 10px;
+            border: 2.5px solid #000;
+            background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+            color: #111827;
+            font-weight: 800;
+            box-shadow: 0 3px 0 #000;
+            cursor: pointer;
+            transition: transform 0.1s ease, background 0.15s ease;
+            vertical-align: middle;
+        }
+        .code-slot-btn:hover {
+            transform: scale(1.06);
+            background: linear-gradient(180deg, #fef08a 0%, #fbbf24 100%);
+        }
+        .code-slot-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #000;
+        }
+
+        /* Python Syntax Highlighting Colors */
+        .py-kw { color: #f472b6; font-weight: 700; }     /* if, elif, else, and, or, not */
+        .py-var { color: #f8fafc; }                      /* variable names */
+        .py-num { color: #fbbf24; font-weight: 700; }    /* numbers */
+        .py-bool { color: #22d3ee; font-weight: 700; }   /* True, False */
+        .py-str { color: #4ade80; font-weight: 700; }    /* strings */
+        .py-op { color: #c084fc; font-weight: 700; }     /* ==, >=, <, etc. */
+        .py-cm { color: #94a3b8; font-style: italic; }   /* comments */
+
+        /* Custom Slider for Chaos Sandbox */
+        input[type="range"].comic-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 14px;
+            border-radius: 999px;
+            background: #0f0a21;
+            border: 2px solid #000;
+            outline: none;
+        }
+        input[type="range"].comic-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #fbbf24;
+            border: 3px solid #000;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #000;
+        }
+
+        /* Particle Canvas Overlay */
+        #fx-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 60;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-pink-500 selection:text-white">
+
+    <!-- Fullscreen Canvas for Confetti, Sparks, & Comical Emoji Explosions -->
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- =========================================================
+         CINEMATIC TITLE SCREEN OVERLAY
+         ========================================================= -->
+    <div id="title-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto bg-[#0d091a]">
+        <!-- Sweeping Cinema Spotlights -->
+        <div class="absolute inset-0 overflow-hidden pointer-events-none">
+            <div class="spotlight-beam absolute -top-20 left-1/4 w-48 sm:w-80 h-[130vh] bg-gradient-to-b from-amber-300/30 via-amber-300/5 to-transparent"></div>
+            <div class="spotlight-beam-2 absolute -top-20 right-1/4 w-48 sm:w-80 h-[130vh] bg-gradient-to-b from-cyan-400/25 via-pink-500/5 to-transparent"></div>
+            <!-- Floating Python Logic Badges -->
+            <span class="hidden md:block animate-float absolute top-14 left-12 font-code text-2xl px-4 py-2 rounded-2xl bg-pink-500/20 border-2 border-pink-400 text-pink-300 rotate-[-8deg]">if chaos:</span>
+            <span class="hidden md:block animate-float absolute top-24 right-16 font-code text-2xl px-4 py-2 rounded-2xl bg-cyan-500/20 border-2 border-cyan-400 text-cyan-300 rotate-[7deg]" style="animation-delay:0.8s">elif drama >= 90:</span>
+            <span class="hidden md:block animate-float absolute bottom-20 left-20 font-code text-2xl px-4 py-2 rounded-2xl bg-amber-500/20 border-2 border-amber-400 text-amber-300 rotate-[5deg]" style="animation-delay:1.4s">else: boom()</span>
+            <span class="hidden md:block animate-float absolute bottom-24 right-20 font-code text-2xl px-4 py-2 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 text-emerald-300 rotate-[-6deg]" style="animation-delay:0.4s">True == Fun</span>
+        </div>
+
+        <div class="relative z-10 max-w-3xl w-full text-center flex flex-col items-center">
+            <!-- Mascot: Director Py the Dramatic Python -->
+            <div class="w-32 h-32 sm:w-40 sm:h-40 mb-2 animate-float">
+                <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-[0_10px_12px_rgba(0,0,0,0.7)]">
+                    <!-- Snake coiled body -->
+                    <ellipse cx="100" cy="158" rx="68" ry="26" fill="#22c55e" stroke="#000" stroke-width="5"/>
+                    <ellipse cx="100" cy="142" rx="54" ry="22" fill="#4ade80" stroke="#000" stroke-width="5"/>
+                    <!-- Yellow belly stripes -->
+                    <path d="M62 148 Q100 162 138 148" fill="none" stroke="#fde047" stroke-width="7" stroke-linecap="round"/>
+                    <!-- Head -->
+                    <circle cx="100" cy="88" r="42" fill="#4ade80" stroke="#000" stroke-width="5"/>
+                    <!-- Red Director Beret -->
+                    <path d="M58 64 Q100 24 146 60 Q105 74 58 64 Z" fill="#f43f5e" stroke="#000" stroke-width="5"/>
+                    <circle cx="102" cy="38" r="7" fill="#fbbf24" stroke="#000" stroke-width="4"/>
+                    <!-- Big goofy eyes -->
+                    <circle cx="84" cy="84" r="13" fill="#fff" stroke="#000" stroke-width="4"/>
+                    <circle cx="116" cy="84" r="13" fill="#fff" stroke="#000" stroke-width="4"/>
+                    <circle cx="87" cy="84" r="5" fill="#000"/>
+                    <circle cx="119" cy="84" r="5" fill="#000"/>
+                    <!-- Confident grin & forked tongue -->
+                    <path d="M78 106 Q100 124 122 106" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M100 116 L100 132 L92 140 M100 132 L108 140" fill="none" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/>
+                    <!-- Director Megaphone -->
+                    <g transform="translate(132, 92) rotate(-14)">
+                        <polygon points="0,12 42,-4 42,32 0,18" fill="#fbbf24" stroke="#000" stroke-width="4" stroke-linejoin="round"/>
+                        <rect x="4" y="18" width="9" height="18" rx="3" fill="#334155" stroke="#000" stroke-width="3"/>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Studio Tag -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400 text-black font-bold text-sm sm:text-base border-2 border-black shadow-[0_4px_0_#000] mb-3 uppercase tracking-wider">
+                🎬 Python Comedy Studio Presents
+            </div>
+
+            <!-- GIANT Title -->
+            <h1 class="font-comic text-6xl sm:text-8xl md:text-9xl leading-none tracking-wider comic-shadow-lg mb-3">
+                <span class="text-pink-400">IF</span>
+                <span class="text-white mx-1">·</span>
+                <span class="text-cyan-400">ELIF</span>
+                <span class="text-white mx-1">·</span>
+                <span class="text-amber-400">BOOM!</span>
+            </h1>
+
+            <p class="text-lg sm:text-2xl text-indigo-100 max-w-2xl font-medium mb-8 px-2">
+                Direct hilarious cartoon chaos using real <span class="font-code text-amber-300 font-bold">Python</span> logic!
+                Predict the punchline, fix broken scripts, and master <span class="font-code text-pink-400">if</span>, <span class="font-code text-cyan-400">elif</span> &amp; <span class="font-code text-emerald-400">else</span>.
+            </p>
+
+            <!-- Mode Launch Buttons -->
+            <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4 w-full max-w-2xl">
+                <button id="btn-start-campaign" class="btn-arcade w-full sm:w-auto flex-1 min-w-[230px] px-7 py-4 rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 text-black font-comic text-3xl sm:text-4xl tracking-wider">
+                    🎬 PLAY 10 SCENES
+                </button>
+                <button id="btn-start-endless" class="btn-arcade w-full sm:w-auto flex-1 min-w-[210px] px-6 py-4 rounded-2xl bg-gradient-to-b from-pink-400 to-pink-600 text-white font-comic text-3xl sm:text-4xl tracking-wider comic-shadow">
+                    ♾️ ENDLESS CHAOS
+                </button>
+                <button id="btn-start-sandbox" class="btn-arcade w-full sm:w-auto px-6 py-4 rounded-2xl bg-gradient-to-b from-cyan-400 to-blue-600 text-white font-comic text-2xl sm:text-3xl tracking-wider comic-shadow">
+                    🎛️ LIVE SANDBOX
+                </button>
+            </div>
+
+            <p class="mt-6 text-sm text-indigo-300/80">
+                🔊 Turn up sound for cartoon SFX! • Works on Desktop, Tablet &amp; Mobile
+            </p>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MAIN GAME STUDIO INTERFACE
+         ========================================================= -->
+    <div id="game-shell" class="hidden min-h-screen flex flex-col max-w-7xl mx-auto px-3 sm:px-5 py-3 sm:py-4 gap-3 sm:gap-4">
+
+        <!-- TOP HUD BAR -->
+        <header class="comic-panel rounded-2xl px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+            <!-- Left: Menu & Mode Badge -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="btn-home" title="Back to Title Menu" class="btn-arcade px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm sm:text-base">
+                    🏠 Menu
+                </button>
+                <div class="flex flex-col">
+                    <span id="hud-mode-label" class="font-comic text-xl sm:text-2xl text-amber-400 leading-none comic-shadow">CAMPAIGN MODE</span>
+                    <span id="hud-scene-counter" class="text-xs sm:text-sm text-indigo-200 font-semibold">Scene 1 of 10</span>
+                </div>
+            </div>
+
+            <!-- Center: Score, Streak & Mode Switcher Pills -->
+            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/50 border-2 border-amber-400/60">
+                    <span class="text-lg sm:text-xl">🏆</span>
+                    <span id="hud-score" class="font-comic text-2xl sm:text-3xl text-amber-300 leading-none">0</span>
+                </div>
+                <div id="hud-streak-box" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/50 border-2 border-pink-400/60">
+                    <span class="text-lg sm:text-xl">🔥</span>
+                    <span id="hud-streak" class="font-comic text-2xl sm:text-3xl text-pink-400 leading-none">0</span>
+                </div>
+            </div>
+
+            <!-- Right: Cheat Sheet & Audio Toggle -->
+            <div class="flex items-center gap-2">
+                <button id="btn-cheat-sheet" class="btn-arcade px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-b from-cyan-400 to-cyan-600 text-black font-bold text-sm sm:text-base">
+                    📖 Python Guide
+                </button>
+                <button id="btn-sfx-toggle" class="btn-arcade px-3 py-2 rounded-xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-black font-bold text-sm sm:text-base">
+                    🔊 SFX
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN 2-COLUMN CINEMA + SCRIPT GRID -->
+        <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <!-- =================================================
+                 LEFT COLUMN: ANIMATED CINEMA STAGE (6 cols on lg)
+                 ================================================= -->
+            <section class="lg:col-span-6 flex flex-col gap-3">
+                <!-- Scene Title & Challenge Banner -->
+                <div class="comic-panel rounded-2xl p-3 sm:p-4 flex flex-col gap-2">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span id="scene-badge" class="px-3 py-1 rounded-full bg-pink-500 text-white text-xs sm:text-sm font-bold border-2 border-black uppercase tracking-wider">
+                            🎬 PREDICT THE CHAOS
+                        </span>
+                        <span id="scene-topic" class="font-code text-xs sm:text-sm px-3 py-1 rounded-full bg-indigo-950 border border-indigo-500/60 text-cyan-300 font-bold">
+                            Topic: if / else
+                        </span>
+                    </div>
+                    <h2 id="scene-title" class="font-comic text-3xl sm:text-4xl text-white comic-shadow leading-tight">
+                        Scene 1: The Sleepy Dragon
+                    </h2>
+                    <p id="scene-prompt" class="text-base sm:text-lg text-amber-200 font-semibold leading-snug">
+                        Read the Python code and predict what happens when we yell ACTION!
+                    </p>
+                </div>
+
+                <!-- THE THEATER STAGE BOX -->
+                <div id="stage-wrapper" class="relative comic-panel rounded-3xl overflow-hidden bg-black">
+                    <!-- Top Movie Marquee / Live Variables Prop Bar -->
+                    <div class="bg-gradient-to-r from-indigo-950 via-purple-950 to-indigo-950 border-b-3 border-black px-3 py-2.5 flex flex-wrap items-center justify-center gap-2 z-20 relative">
+                        <span class="font-comic text-lg sm:text-xl text-amber-400 tracking-wider mr-1">PROPS:</span>
+                        <div id="stage-vars-bar" class="flex flex-wrap items-center justify-center gap-2">
+                            <!-- Populated dynamically with bold variable pills -->
+                        </div>
+                    </div>
+
+                    <!-- Stage Viewport (16:10 aspect ratio) -->
+                    <div class="relative w-full aspect-[16/10] overflow-hidden bg-slate-900">
+                        <!-- Red Velvet Theater Side Curtains -->
+                        <div class="curtain-left absolute top-0 bottom-0 left-0 w-5 sm:w-8 z-20 border-r-2 border-black"></div>
+                        <div class="curtain-right absolute top-0 bottom-0 right-0 w-5 sm:w-8 z-20 border-l-2 border-black"></div>
+                        <!-- Top Scalloped Curtain Valance -->
+                        <div class="absolute top-0 left-0 right-0 h-4 bg-gradient-to-b from-red-900 to-red-700 border-b-2 border-black z-20"></div>
+
+                        <!-- Dynamic Inline SVG Scene Container -->
+                        <div id="svg-stage" class="w-full h-full">
+                            <!-- Rendered dynamically per scene & outcome -->
+                        </div>
+
+                        <!-- Animated Speech Bubble Overlay -->
+                        <div id="stage-speech" class="hidden absolute top-6 left-1/2 -translate-x-1/2 z-30 max-w-[82%] bg-white text-black px-4 sm:px-5 py-2.5 rounded-2xl border-3 border-black shadow-[0_5px_0_#000] text-center">
+                            <p id="stage-speech-text" class="font-bold text-base sm:text-xl leading-tight"></p>
+                            <div class="absolute -bottom-3 left-1/2 -translate-x-1/2 w-5 h-5 bg-white border-r-3 border-b-3 border-black rotate-45"></div>
+                        </div>
+
+                        <!-- Giant Comic Impact Stamp ("TRUE!", "PLOT TWIST!", "SYNTAX BOOM!") -->
+                        <div id="stage-stamp" class="hidden absolute bottom-4 right-8 sm:right-12 z-30 pointer-events-none">
+                            <div id="stage-stamp-inner" class="font-comic text-4xl sm:text-6xl px-4 py-1 rounded-2xl border-4 border-black shadow-[0_6px_0_#000] comic-shadow">
+                                ACTION!
+                            </div>
+                        </div>
+
+                        <!-- Clapperboard Flash Overlay -->
+                        <div id="clapper-overlay" class="hidden absolute inset-0 z-40 flex items-center justify-center bg-black/55 pointer-events-none">
+                            <div class="bg-slate-950 border-4 border-white rounded-2xl p-4 sm:p-6 shadow-2xl text-center">
+                                <div class="h-6 w-48 sm:w-64 mb-3 rounded-t-lg" style="background: repeating-linear-gradient(-45deg, #fff 0 16px, #000 16px 32px);"></div>
+                                <div class="font-comic text-5xl sm:text-7xl text-amber-400 comic-shadow">🎬 ACTION!</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DIRECTOR'S FEEDBACK & NEXT SCENE BANNER (Shown after execution) -->
+                <div id="feedback-card" class="hidden comic-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+                    <div class="flex items-start gap-3">
+                        <div id="feedback-emoji" class="text-4xl sm:text-5xl leading-none">🌟</div>
+                        <div class="flex-1">
+                            <h3 id="feedback-heading" class="font-comic text-3xl sm:text-4xl leading-none comic-shadow">OSCAR WORTHY!</h3>
+                            <p id="feedback-explanation" class="text-base sm:text-lg text-indigo-100 mt-1.5 font-medium leading-snug"></p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                        <button id="btn-next-scene" class="btn-arcade flex-1 min-w-[180px] py-3 px-6 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-black font-comic text-3xl tracking-wider">
+                            NEXT SCENE ➔
+                        </button>
+                        <button id="btn-retry-scene" class="hidden btn-arcade py-3 px-5 rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 text-black font-comic text-2xl tracking-wider">
+                            🔄 TRY AGAIN
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =================================================
+                 RIGHT COLUMN: PYTHON SCRIPT & INTERACTIVE CONTROLS
+                 ================================================= -->
+            <section class="lg:col-span-6 flex flex-col gap-3">
+
+                <!-- PYTHON CODE SCRIPT PANEL -->
+                <div class="comic-panel rounded-2xl overflow-hidden">
+                    <!-- Code Editor Window Header -->
+                    <div class="bg-[#0e0a1f] border-b-3 border-black px-4 py-2.5 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3.5 h-3.5 rounded-full bg-rose-500 border border-black inline-block"></span>
+                            <span class="w-3.5 h-3.5 rounded-full bg-amber-400 border border-black inline-block"></span>
+                            <span class="w-3.5 h-3.5 rounded-full bg-emerald-400 border border-black inline-block"></span>
+                            <span id="script-filename" class="font-code text-sm sm:text-base text-indigo-200 ml-2 font-bold">scene_01.py</span>
+                        </div>
+                        <span id="execution-status" class="font-code text-xs sm:text-sm px-2.5 py-1 rounded-lg bg-indigo-900/80 text-amber-300 font-bold">
+                            READY TO ROLL
+                        </span>
+                    </div>
+
+                    <!-- Big-Font Syntax-Highlighted Python Code Lines -->
+                    <div id="code-container" class="p-3 sm:p-5 font-code text-base sm:text-xl md:text-[1.32rem] leading-relaxed sm:leading-loose overflow-x-auto bg-[#130e26]">
+                        <!-- Lines rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- INTERACTIVE CONTROLS: PREDICT MODE (Big Comic Outcome Choices) -->
+                <div id="predict-controls" class="hidden comic-panel rounded-2xl p-4 flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-comic text-2xl sm:text-3xl text-cyan-300 comic-shadow">
+                            🤔 WHICH BRANCH WILL RUN?
+                        </h3>
+                        <span class="text-xs sm:text-sm text-indigo-300 font-semibold">Pick 1 answer!</span>
+                    </div>
+                    <div id="predict-choices" class="grid grid-cols-1 gap-3">
+                        <!-- Choice buttons generated dynamically -->
+                    </div>
+                </div>
+
+                <!-- INTERACTIVE CONTROLS: BUILD / FIX THE SCRIPT MODE -->
+                <div id="build-controls" class="hidden comic-panel rounded-2xl p-4 flex flex-col gap-3">
+                    <div class="flex items-center gap-2 text-amber-300 font-bold text-base sm:text-lg">
+                        <span>🔧</span>
+                        <span>Tap the <span class="px-2 py-0.5 rounded bg-amber-400 text-black font-code text-sm">YELLOW SLOTS</span> in the code above to change them, then hit ACTION!</span>
+                    </div>
+                    <button id="btn-run-build" class="btn-arcade w-full py-4 px-6 rounded-2xl bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 text-black font-comic text-4xl tracking-wider">
+                        🎬 ACTION! RUN PYTHON
+                    </button>
+                </div>
+
+                <!-- INTERACTIVE CONTROLS: CHAOS SANDBOX MODE -->
+                <div id="sandbox-controls" class="hidden comic-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <h3 class="font-comic text-3xl text-amber-300 comic-shadow">🎛️ TWEAK THE VARIABLES!</h3>
+                        <span class="text-xs sm:text-sm text-cyan-300 font-bold">Watch which branch lights up!</span>
+                    </div>
+
+                    <!-- Energy Slider -->
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex justify-between items-center font-code text-base sm:text-lg">
+                            <span class="text-white font-bold">energy = <span id="sb-energy-val" class="text-amber-400">65</span></span>
+                            <span class="text-xs text-indigo-300">0 to 100</span>
+                        </div>
+                        <input id="sb-energy" type="range" min="0" max="100" value="65" class="comic-slider w-full">
+                    </div>
+
+                    <!-- Cheese Level Slider -->
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex justify-between items-center font-code text-base sm:text-lg">
+                            <span class="text-white font-bold">cheese = <span id="sb-cheese-val" class="text-amber-400">3</span></span>
+                            <span class="text-xs text-indigo-300">0 to 10</span>
+                        </div>
+                        <input id="sb-cheese" type="range" min="0" max="10" value="3" class="comic-slider w-full">
+                    </div>
+
+                    <!-- Boolean Toggle Buttons -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <button id="sb-jetpack-btn" class="btn-arcade py-3 px-3 rounded-xl bg-emerald-500 text-black font-code font-bold text-sm sm:text-base">
+                            has_jetpack = True
+                        </button>
+                        <button id="sb-disco-btn" class="btn-arcade py-3 px-3 rounded-xl bg-rose-500 text-white font-code font-bold text-sm sm:text-base">
+                            disco_mode = False
+                        </button>
+                    </div>
+
+                    <button id="btn-run-sandbox" class="btn-arcade w-full py-3.5 px-6 rounded-2xl bg-gradient-to-b from-cyan-300 to-blue-500 text-black font-comic text-3xl sm:text-4xl tracking-wider">
+                        🚀 RUN SANDBOX SCRIPT!
+                    </button>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- =========================================================
+         PYTHON QUICK CHEAT SHEET MODAL (No alert() used!)
+         ========================================================= -->
+    <div id="cheat-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="comic-panel rounded-3xl max-w-2xl w-full p-5 sm:p-7 max-h-[90vh] overflow-y-auto relative">
+            <button id="btn-close-cheat" class="btn-arcade absolute top-4 right-4 px-3 py-1.5 rounded-xl bg-rose-500 text-white font-bold">✕</button>
+            <h2 class="font-comic text-4xl sm:text-5xl text-amber-400 comic-shadow mb-4">📖 DIRECTOR'S PYTHON CHEAT SHEET</h2>
+
+            <div class="space-y-4 text-base sm:text-lg">
+                <div class="p-4 rounded-2xl bg-black/40 border-2 border-pink-400/50">
+                    <h3 class="font-comic text-2xl text-pink-400 mb-1">1. THE GOLDEN CHAIN: if → elif → else</h3>
+                    <p class="text-indigo-100 mb-2">Python checks from <strong>top to bottom</strong> and runs ONLY the <strong>FIRST</strong> branch that is <span class="font-code text-cyan-300">True</span>. The rest are <strong>SKIPPED!</strong></p>
+                    <pre class="font-code text-sm sm:text-base bg-[#0e0a1f] p-3 rounded-xl border border-indigo-800 overflow-x-auto"><span class="py-kw">if</span> score >= <span class="py-num">90</span>:      <span class="py-cm"># Checked 1st!</span>
+    grade = <span class="py-str">"A+"</span>
+<span class="py-kw">elif</span> score >= <span class="py-num">70</span>:    <span class="py-cm"># Checked ONLY if above was False!</span>
+    grade = <span class="py-str">"B"</span>
+<span class="py-kw">else</span>:                <span class="py-cm"># Fallback! Never has a condition!</span>
+    grade = <span class="py-str">"Try Again"</span></pre>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-4 rounded-2xl bg-black/40 border-2 border-cyan-400/50">
+                        <h3 class="font-comic text-2xl text-cyan-400 mb-1">2. COMPARISONS</h3>
+                        <ul class="font-code text-sm sm:text-base space-y-1 text-indigo-100">
+                            <li><span class="py-op">==</span> equals (double equals!)</li>
+                            <li><span class="py-op">!=</span> not equal to</li>
+                            <li><span class="py-op">&gt;</span> / <span class="py-op">&lt;</span> greater / less than</li>
+                            <li><span class="py-op">&gt;=</span> / <span class="py-op">&lt;=</span> greater/less or equal</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-black/40 border-2 border-emerald-400/50">
+                        <h3 class="font-comic text-2xl text-emerald-400 mb-1">3. LOGIC OPERATORS</h3>
+                        <ul class="font-code text-sm sm:text-base space-y-1 text-indigo-100">
+                            <li><span class="py-kw">and</span> → BOTH sides must be True</li>
+                            <li><span class="py-kw">or</span> → AT LEAST ONE side True</li>
+                            <li><span class="py-kw">not</span> → Flips True ↔ False</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-amber-400/15 border-2 border-amber-400/60 text-amber-100">
+                    <strong>⚠️ Watch out for Two <span class="font-code text-pink-300">if</span>s!</strong>
+                    Two separate <span class="font-code">if</span> blocks BOTH get checked independently. Use <span class="font-code">elif</span> when you only want ONE branch to win!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         OSCARS FINALE VICTORY MODAL
+         ========================================================= -->
+    <div id="victory-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+        <div class="comic-panel rounded-3xl max-w-xl w-full p-6 sm:p-8 text-center flex flex-col items-center gap-4">
+            <div class="text-7xl animate-float">🏆🐍🎬</div>
+            <h2 class="font-comic text-5xl sm:text-6xl text-amber-400 comic-shadow-lg leading-none">THAT'S A WRAP!</h2>
+            <p id="victory-rank" class="font-comic text-3xl text-cyan-300 comic-shadow">RANK: BLOCKBUSTER PYTHON LEGEND</p>
+            <p id="victory-summary" class="text-lg sm:text-xl text-indigo-100"></p>
+
+            <div class="grid grid-cols-2 gap-3 w-full my-1">
+                <div class="p-3 rounded-2xl bg-black/50 border-2 border-amber-400">
+                    <div class="text-xs uppercase text-amber-300 font-bold">Total Score</div>
+                    <div id="victory-score" class="font-comic text-4xl text-white">0</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-black/50 border-2 border-pink-400">
+                    <div class="text-xs uppercase text-pink-300 font-bold">Best Streak</div>
+                    <div id="victory-streak" class="font-comic text-4xl text-white">0</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 w-full mt-2">
+                <button id="btn-victory-endless" class="btn-arcade flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-b from-pink-400 to-pink-600 text-white font-comic text-3xl comic-shadow">
+                    ♾️ ENDLESS MODE
+                </button>
+                <button id="btn-victory-replay" class="btn-arcade flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 text-black font-comic text-3xl">
+                    🔄 REPLAY ALL
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         GAME ENGINE & CINEMATIC ANIMATION SCRIPT
+         ========================================================= -->
+    <script>
+    (function() {
+        'use strict';
+
+        /* =========================================================
+           1. TONE.JS COMICAL & CINEMATIC SOUND ENGINE
+           ========================================================= */
+        const SoundFX = {
+            enabled: true,
+            initialized: false,
+            synth: null,
+            bass: null,
+            noise: null,
+
+            init() {
+                if (this.initialized) return;
+                try {
+                    if (typeof Tone !== 'undefined') {
+                        Tone.start();
+                        this.synth = new Tone.PolySynth(Tone.Synth, {
+                            oscillator: { type: 'triangle' },
+                            envelope: { attack: 0.01, decay: 0.16, sustain: 0.1, release: 0.25 }
+                        }).toDestination();
+                        this.synth.volume.value = -8;
+
+                        this.bass = new Tone.MonoSynth({
+                            oscillator: { type: 'sawtooth' },
+                            envelope: { attack: 0.02, decay: 0.25, sustain: 0.2, release: 0.3 }
+                        }).toDestination();
+                        this.bass.volume.value = -12;
+
+                        this.noise = new Tone.NoiseSynth({
+                            noise: { type: 'white' },
+                            envelope: { attack: 0.002, decay: 0.06, sustain: 0 }
+                        }).toDestination();
+                        this.noise.volume.value = -10;
+
+                        this.initialized = true;
+                    }
+                } catch (err) {
+                    console.warn('Audio init skipped:', err);
+                }
+            },
+
+            play(type) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.initialized) return;
+                try {
+                    const now = Tone.now();
+                    switch (type) {
+                        case 'click':
+                            this.synth.triggerAttackRelease('G5', '32n', now);
+                            break;
+                        case 'slot':
+                            this.synth.triggerAttackRelease('C6', '32n', now);
+                            break;
+                        case 'clapper':
+                            // Crisp movie clapperboard snap!
+                            this.noise.triggerAttackRelease('16n', now);
+                            this.bass.triggerAttackRelease('C2', '32n', now);
+                            break;
+                        case 'step':
+                            this.synth.triggerAttackRelease('E5', '32n', now);
+                            break;
+                        case 'true':
+                            // Bright happy chime
+                            this.synth.triggerAttackRelease(['C5', 'E5', 'G5'], '16n', now);
+                            break;
+                        case 'false':
+                            // Comical rubber boing down
+                            this.bass.triggerAttackRelease('G3', '16n', now);
+                            this.bass.triggerAttackRelease('D3', '16n', now + 0.09);
+                            break;
+                        case 'exec':
+                            // Spotlight execute sparkle
+                            this.synth.triggerAttackRelease(['G5', 'C6'], '8n', now);
+                            break;
+                        case 'win':
+                            // Cinematic fanfare!
+                            this.synth.triggerAttackRelease('C5', '16n', now);
+                            this.synth.triggerAttackRelease('E5', '16n', now + 0.1);
+                            this.synth.triggerAttackRelease('G5', '16n', now + 0.2);
+                            this.synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '4n', now + 0.32);
+                            break;
+                        case 'fail':
+                            // Classic cartoon sad trombone wah-wah-waaah
+                            this.bass.triggerAttackRelease('D4', '8n', now);
+                            this.bass.triggerAttackRelease('Db4', '8n', now + 0.22);
+                            this.bass.triggerAttackRelease('C4', '8n', now + 0.44);
+                            this.bass.triggerAttackRelease('B3', '2n', now + 0.66);
+                            break;
+                    }
+                } catch (e) {
+                    // Fail silently if audio context blocked
+                }
+            }
+        };
+
+        /* =========================================================
+           2. PARTICLE & CONFETTI CANVAS ENGINE
+           ========================================================= */
+        const ParticleFX = {
+            canvas: null,
+            ctx: null,
+            particles: [],
+            animating: false,
+
+            init() {
+                this.canvas = document.getElementById('fx-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+            },
+
+            resize() {
+                if (!this.canvas) return;
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            },
+
+            burst(emojiList = ['⭐', '🎉', '✨'], count = 34) {
+                const cx = window.innerWidth * 0.32;
+                const cy = window.innerHeight * 0.42;
+                const colors = ['#fbbf24', '#ec4899', '#22d3ee', '#4ade80', '#ffffff'];
+
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 4 + Math.random() * 11;
+                    const isEmoji = i % 3 === 0;
+                    this.particles.push({
+                        x: cx + (Math.random() - 0.5) * 80,
+                        y: cy + (Math.random() - 0.5) * 60,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 4,
+                        size: isEmoji ? (22 + Math.random() * 14) : (7 + Math.random() * 8),
+                        color: colors[i % colors.length],
+                        emoji: isEmoji ? emojiList[i % emojiList.length] : null,
+                        rot: Math.random() * Math.PI * 2,
+                        vrot: (Math.random() - 0.5) * 0.25,
+                        life: 1.0,
+                        decay: 0.012 + Math.random() * 0.012
+                    });
+                }
+
+                if (!this.animating) {
+                    this.animating = true;
+                    this.loop();
+                }
+            },
+
+            loop() {
+                const ctx = this.ctx;
+                ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const p = this.particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.28; // gravity
+                    p.rot += p.vrot;
+                    p.life -= p.decay;
+
+                    if (p.life <= 0) {
+                        this.particles.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, p.life);
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+
+                    if (p.emoji) {
+                        ctx.font = `${p.size}px sans-serif`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(p.emoji, 0, 0);
+                    } else {
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                    }
+                    ctx.restore();
+                }
+
+                if (this.particles.length > 0) {
+                    requestAnimationFrame(() => this.loop());
+                } else {
+                    this.animating = false;
+                }
+            }
+        };
+
+        /* =========================================================
+           3. INLINE SVG CINEMA BACKDROPS & EXPRESSIVE CHARACTERS
+           ========================================================= */
+        function renderBackdropSVG(theme) {
+            switch (theme) {
+                case 'cave':
+                    return `
+                        <defs>
+                            <linearGradient id="bgCave" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#451a03"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="640" height="380" fill="url(#bgCave)"/>
+                        <polygon points="40,0 85,95 130,0" fill="#312e81"/>
+                        <polygon points="490,0 535,110 590,0" fill="#312e81"/>
+                        <ellipse cx="320" cy="365" rx="340" ry="65" fill="#78350f" stroke="#000" stroke-width="4"/>
+                        <!-- Pile of gold coins -->
+                        <ellipse cx="480" cy="318" rx="90" ry="38" fill="#fbbf24" stroke="#000" stroke-width="4"/>
+                        <circle cx="450" cy="300" r="10" fill="#fef08a" stroke="#000" stroke-width="2"/>
+                        <circle cx="505" cy="296" r="12" fill="#fde047" stroke="#000" stroke-width="2"/>
+                    `;
+                case 'kitchen':
+                    return `
+                        <rect width="640" height="380" fill="#fef3c7"/>
+                        <!-- Checkered kitchen tiles -->
+                        <rect y="280" width="640" height="100" fill="#78350f"/>
+                        <rect x="60" y="60" width="520" height="220" rx="16" fill="#fffbeb" stroke="#000" stroke-width="4"/>
+                        <!-- Giant Chili Pot -->
+                        <rect x="405" y="215" width="130" height="90" rx="18" fill="#334155" stroke="#000" stroke-width="5"/>
+                        <ellipse cx="470" cy="215" rx="65" ry="18" fill="#ef4444" stroke="#000" stroke-width="4"/>
+                        <text x="470" y="275" text-anchor="middle" font-size="36">🌶️</text>
+                    `;
+                case 'space':
+                    return `
+                        <rect width="640" height="380" fill="#090d24"/>
+                        <circle cx="110" cy="80" r="4" fill="#fff"/><circle cx="240" cy="50" r="3" fill="#fde047"/>
+                        <circle cx="510" cy="70" r="5" fill="#fff"/><circle cx="410" cy="120" r="3" fill="#22d3ee"/>
+                        <circle cx="170" cy="145" r="3" fill="#f472b6"/><circle cx="560" cy="160" r="4" fill="#fff"/>
+                        <!-- Ringed Planet -->
+                        <circle cx="510" cy="110" r="38" fill="#a855f7" stroke="#000" stroke-width="4"/>
+                        <ellipse cx="510" cy="115" rx="64" ry="14" fill="none" stroke="#fbbf24" stroke-width="6" transform="rotate(-18 510 115)"/>
+                        <!-- Moon Launchpad -->
+                        <ellipse cx="320" cy="365" rx="340" ry="65" fill="#475569" stroke="#000" stroke-width="4"/>
+                        <rect x="235" y="310" width="170" height="22" rx="6" fill="#94a3b8" stroke="#000" stroke-width="4"/>
+                    `;
+                case 'disco':
+                    return `
+                        <rect width="640" height="380" fill="#1e0b36"/>
+                        <!-- Laser beams -->
+                        <polygon points="320,65 80,380 180,380" fill="#ec4899" opacity="0.22"/>
+                        <polygon points="320,65 460,380 560,380" fill="#22d3ee" opacity="0.22"/>
+                        <polygon points="320,65 250,380 390,380" fill="#fbbf24" opacity="0.2"/>
+                        <!-- Disco Ball -->
+                        <line x1="320" y1="0" x2="320" y2="55" stroke="#cbd5e1" stroke-width="4"/>
+                        <circle cx="320" cy="72" r="28" fill="#e2e8f0" stroke="#000" stroke-width="4"/>
+                        <path d="M294 72 H346 M320 46 V98" stroke="#64748b" stroke-width="2"/>
+                        <!-- Neon Dance Floor -->
+                        <rect x="0" y="295" width="640" height="85" fill="#0f172a" stroke="#000" stroke-width="4"/>
+                        <rect x="60" y="310" width="110" height="45" fill="#ec4899" opacity="0.8" stroke="#000" stroke-width="3"/>
+                        <rect x="190" y="310" width="110" height="45" fill="#22d3ee" opacity="0.8" stroke="#000" stroke-width="3"/>
+                        <rect x="320" y="310" width="110" height="45" fill="#fbbf24" opacity="0.8" stroke="#000" stroke-width="3"/>
+                        <rect x="450" y="310" width="110" height="45" fill="#4ade80" opacity="0.8" stroke="#000" stroke-width="3"/>
+                    `;
+                case 'jungle':
+                    return `
+                        <rect width="640" height="380" fill="#0ea5e9"/>
+                        <circle cx="530" cy="80" r="42" fill="#fde047" stroke="#000" stroke-width="4"/>
+                        <!-- Hills -->
+                        <ellipse cx="140" cy="340" rx="220" ry="95" fill="#16a34a" stroke="#000" stroke-width="4"/>
+                        <ellipse cx="500" cy="350" rx="240" ry="105" fill="#22c55e" stroke="#000" stroke-width="4"/>
+                        <!-- Palm Tree -->
+                        <rect x="82" y="130" width="24" height="190" rx="10" fill="#92400e" stroke="#000" stroke-width="4"/>
+                        <ellipse cx="94" cy="128" rx="68" ry="22" fill="#15803d" stroke="#000" stroke-width="4"/>
+                    `;
+                case 'castle':
+                    return `
+                        <rect width="640" height="380" fill="#38bdf8"/>
+                        <!-- Castle Towers -->
+                        <rect x="455" y="100" width="110" height="200" fill="#94a3b8" stroke="#000" stroke-width="4"/>
+                        <polygon points="445,100 510,35 575,100" fill="#e11d48" stroke="#000" stroke-width="4"/>
+                        <!-- Bubbling Moat -->
+                        <rect y="305" width="640" height="75" fill="#0284c7" stroke="#000" stroke-width="4"/>
+                        <!-- Drawbridge -->
+                        <rect x="130" y="282" width="350" height="28" rx="6" fill="#b45309" stroke="#000" stroke-width="4"/>
+                    `;
+                case 'arctic':
+                    return `
+                        <rect width="640" height="380" fill="#1e3a8a"/>
+                        <!-- Aurora -->
+                        <path d="M0 90 Q180 20 350 95 T640 70 L640 130 Q420 175 260 120 T0 140 Z" fill="#4ade80" opacity="0.28"/>
+                        <!-- Ocean & Iceberg -->
+                        <rect y="290" width="640" height="90" fill="#0369a1" stroke="#000" stroke-width="4"/>
+                        <polygon points="110,320 180,255 470,255 540,320" fill="#e0f2fe" stroke="#000" stroke-width="4"/>
+                    `;
+                case 'vault':
+                    return `
+                        <rect width="640" height="380" fill="#0f172a"/>
+                        <!-- Vault Steel Door -->
+                        <circle cx="500" cy="210" r="95" fill="#475569" stroke="#000" stroke-width="5"/>
+                        <circle cx="500" cy="210" r="65" fill="#64748b" stroke="#000" stroke-width="4"/>
+                        <circle cx="500" cy="210" r="20" fill="#fbbf24" stroke="#000" stroke-width="4"/>
+                        <!-- Red Laser Beams -->
+                        <line x1="60" y1="90" x2="410" y2="310" stroke="#f43f5e" stroke-width="4" opacity="0.85"/>
+                        <line x1="60" y1="260" x2="420" y2="95" stroke="#f43f5e" stroke-width="4" opacity="0.85"/>
+                        <rect y="310" width="640" height="70" fill="#1e293b" stroke="#000" stroke-width="4"/>
+                    `;
+                case 'oscars':
+                default:
+                    return `
+                        <rect width="640" height="380" fill="#180a29"/>
+                        <!-- Gold Spotlights -->
+                        <polygon points="140,0 40,380 260,380" fill="#fbbf24" opacity="0.18"/>
+                        <polygon points="500,0 380,380 600,380" fill="#ec4899" opacity="0.18"/>
+                        <!-- Stars -->
+                        <text x="110" y="95" font-size="34">✨</text>
+                        <text x="500" y="95" font-size="34">✨</text>
+                        <!-- Red Carpet -->
+                        <polygon points="200,270 440,270 590,380 50,380" fill="#dc2626" stroke="#000" stroke-width="4"/>
+                        <polygon points="225,270 415,270 545,380 95,380" fill="#ef4444"/>
+                    `;
+            }
+        }
+
+        function renderActorSVG(actor, animClass = 'anim-idle', extraProps = '') {
+            // Each actor is centered nicely around (320, 225)
+            let body = '';
+            switch (actor) {
+                case 'dragon':
+                    body = `
+                        <!-- Chubby Cartoon Dragon -->
+                        <ellipse cx="320" cy="255" rx="75" ry="56" fill="#16a34a" stroke="#000" stroke-width="5"/>
+                        <ellipse cx="320" cy="265" rx="46" ry="38" fill="#fde047" stroke="#000" stroke-width="3"/>
+                        <!-- Wings -->
+                        <path d="M250 230 Q180 155 235 190 Q215 225 250 245 Z" fill="#f97316" stroke="#000" stroke-width="4"/>
+                        <path d="M390 230 Q460 155 405 190 Q425 225 390 245 Z" fill="#f97316" stroke="#000" stroke-width="4"/>
+                        <!-- Head -->
+                        <circle cx="320" cy="182" r="46" fill="#22c55e" stroke="#000" stroke-width="5"/>
+                        <polygon points="285,148 272,115 304,138" fill="#fbbf24" stroke="#000" stroke-width="4"/>
+                        <polygon points="355,148 368,115 336,138" fill="#fbbf24" stroke="#000" stroke-width="4"/>
+                        <!-- Eyes -->
+                        <circle cx="303" cy="176" r="10" fill="#fff" stroke="#000" stroke-width="3"/>
+                        <circle cx="337" cy="176" r="10" fill="#fff" stroke="#000" stroke-width="3"/>
+                        <circle cx="305" cy="176" r="4" fill="#000"/>
+                        <circle cx="339" cy="176" r="4" fill="#000"/>
+                        <path d="M300 202 Q320 215 340 202" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+                    `;
+                    break;
+                case 'chef':
+                    body = `
+                        <!-- Chef Noodle -->
+                        <rect x="275" y="218" width="90" height="88" rx="22" fill="#ffffff" stroke="#000" stroke-width="5"/>
+                        <circle cx="320" cy="245" r="5" fill="#000"/><circle cx="320" cy="270" r="5" fill="#000"/>
+                        <!-- Red Necktie -->
+                        <polygon points="300,218 340,218 320,236" fill="#ef4444" stroke="#000" stroke-width="3"/>
+                        <!-- Face -->
+                        <circle cx="320" cy="178" r="42" fill="#fed7aa" stroke="#000" stroke-width="5"/>
+                        <!-- Tall Puffy Chef Hat -->
+                        <path d="M278 148 C260 110 295 85 320 98 C345 85 380 110 362 148 Z" fill="#fff" stroke="#000" stroke-width="5"/>
+                        <!-- Eyes & Big Twirly Mustache -->
+                        <circle cx="305" cy="172" r="6" fill="#000"/><circle cx="335" cy="172" r="6" fill="#000"/>
+                        <path d="M282 195 Q302 182 320 194 Q338 182 358 195 Q338 208 320 198 Q302 208 282 195 Z" fill="#451a03" stroke="#000" stroke-width="3"/>
+                    `;
+                    break;
+                case 'cat':
+                    body = `
+                        <!-- Captain Whiskers in Rocket -->
+                        <path d="M320 95 C265 155 268 260 282 295 L358 295 C372 260 375 155 320 95 Z" fill="#e2e8f0" stroke="#000" stroke-width="5"/>
+                        <!-- Rocket Fins -->
+                        <polygon points="274,245 232,300 282,292" fill="#ef4444" stroke="#000" stroke-width="4"/>
+                        <polygon points="366,245 408,300 358,292" fill="#ef4444" stroke="#000" stroke-width="4"/>
+                        <!-- Porthole with Space Cat -->
+                        <circle cx="320" cy="195" r="38" fill="#38bdf8" stroke="#000" stroke-width="5"/>
+                        <polygon points="295,180 302,158 314,174" fill="#fb923c" stroke="#000" stroke-width="3"/>
+                        <polygon points="345,180 338,158 326,174" fill="#fb923c" stroke="#000" stroke-width="3"/>
+                        <circle cx="320" cy="198" r="24" fill="#fb923c" stroke="#000" stroke-width="3"/>
+                        <circle cx="312" cy="194" r="4" fill="#000"/><circle cx="328" cy="194" r="4" fill="#000"/>
+                        <polygon points="316,202 324,202 320,207" fill="#ec4899"/>
+                    `;
+                    break;
+                case 'llama':
+                    body = `
+                        <!-- Barnaby the Drama Llama -->
+                        <rect x="292" y="185" width="56" height="115" rx="24" fill="#f5d0fe" stroke="#000" stroke-width="5"/>
+                        <!-- Gold VIP Chain -->
+                        <path d="M294 235 Q320 265 346 235" fill="none" stroke="#fbbf24" stroke-width="7" stroke-linecap="round"/>
+                        <circle cx="320" cy="256" r="10" fill="#fde047" stroke="#000" stroke-width="3"/>
+                        <!-- Ears -->
+                        <ellipse cx="298" cy="120" rx="11" ry="30" fill="#f5d0fe" stroke="#000" stroke-width="4" transform="rotate(-12 298 120)"/>
+                        <ellipse cx="342" cy="120" rx="11" ry="30" fill="#f5d0fe" stroke="#000" stroke-width="4" transform="rotate(12 342 120)"/>
+                        <!-- Head -->
+                        <ellipse cx="320" cy="166" rx="42" ry="36" fill="#fae8ff" stroke="#000" stroke-width="5"/>
+                        <!-- Cool Shades -->
+                        <rect x="284" y="152" width="32" height="18" rx="4" fill="#000"/>
+                        <rect x="324" y="152" width="32" height="18" rx="4" fill="#000"/>
+                        <line x1="316" y1="160" x2="324" y2="160" stroke="#fbbf24" stroke-width="4"/>
+                        <path d="M306 184 Q320 194 334 184" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+                    `;
+                    break;
+                case 'monkey':
+                    body = `
+                        <!-- Professor Bananas -->
+                        <ellipse cx="320" cy="252" rx="52" ry="54" fill="#92400e" stroke="#000" stroke-width="5"/>
+                        <ellipse cx="320" cy="258" rx="32" ry="36" fill="#fde68a"/>
+                        <!-- Big Ears -->
+                        <circle cx="268" cy="176" r="20" fill="#92400e" stroke="#000" stroke-width="4"/>
+                        <circle cx="372" cy="176" r="20" fill="#92400e" stroke="#000" stroke-width="4"/>
+                        <!-- Head -->
+                        <circle cx="320" cy="176" r="44" fill="#92400e" stroke="#000" stroke-width="5"/>
+                        <ellipse cx="320" cy="186" rx="34" ry="26" fill="#fde68a"/>
+                        <circle cx="305" cy="172" r="7" fill="#000"/><circle cx="335" cy="172" r="7" fill="#000"/>
+                        <path d="M300 194 Q320 212 340 194" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+                    `;
+                    break;
+                case 'knight':
+                    body = `
+                        <!-- Sir Reginald -->
+                        <rect x="278" y="216" width="84" height="86" rx="16" fill="#cbd5e1" stroke="#000" stroke-width="5"/>
+                        <path d="M298 232 L342 232 L320 282 Z" fill="#ef4444" stroke="#000" stroke-width="3"/>
+                        <!-- Plume -->
+                        <path d="M320 128 Q350 85 380 120 Q345 125 332 140 Z" fill="#ec4899" stroke="#000" stroke-width="4"/>
+                        <!-- Helmet -->
+                        <rect x="282" y="136" width="76" height="80" rx="28" fill="#e2e8f0" stroke="#000" stroke-width="5"/>
+                        <!-- Visor slit with peeking eyes -->
+                        <rect x="292" y="166" width="56" height="18" rx="6" fill="#0f172a"/>
+                        <circle cx="308" cy="175" r="5" fill="#fff"/><circle cx="332" cy="175" r="5" fill="#fff"/>
+                        <!-- Rubber duck prop -->
+                        <text x="235" y="252" font-size="46">🦆</text>
+                    `;
+                    break;
+                case 'penguin':
+                    body = `
+                        <!-- Professor Penguin -->
+                        <ellipse cx="320" cy="230" rx="60" ry="78" fill="#0f172a" stroke="#000" stroke-width="5"/>
+                        <ellipse cx="320" cy="242" rx="40" ry="56" fill="#ffffff"/>
+                        <!-- Lab Coat lapels -->
+                        <path d="M272 220 L294 295 L260 295 Z" fill="#e0f2fe" stroke="#000" stroke-width="3"/>
+                        <path d="M368 220 L346 295 L380 295 Z" fill="#e0f2fe" stroke="#000" stroke-width="3"/>
+                        <!-- Goggles -->
+                        <circle cx="302" cy="184" r="15" fill="#22d3ee" stroke="#000" stroke-width="4"/>
+                        <circle cx="338" cy="184" r="15" fill="#22d3ee" stroke="#000" stroke-width="4"/>
+                        <circle cx="302" cy="184" r="5" fill="#000"/><circle cx="338" cy="184" r="5" fill="#000"/>
+                        <!-- Beak -->
+                        <polygon points="306,200 334,200 320,220" fill="#fb923c" stroke="#000" stroke-width="4"/>
+                    `;
+                    break;
+                case 'spy':
+                    body = `
+                        <!-- Agent Sneaky -->
+                        <polygon points="274,305 292,205 348,205 366,305" fill="#334155" stroke="#000" stroke-width="5"/>
+                        <circle cx="320" cy="172" r="38" fill="#fde68a" stroke="#000" stroke-width="5"/>
+                        <!-- Fedora Hat -->
+                        <ellipse cx="320" cy="144" rx="58" ry="12" fill="#1e293b" stroke="#000" stroke-width="4"/>
+                        <rect x="288" y="114" width="64" height="30" rx="8" fill="#1e293b" stroke="#000" stroke-width="4"/>
+                        <rect x="288" y="134" width="64" height="8" fill="#ec4899"/>
+                        <!-- Eyes -->
+                        <circle cx="306" cy="172" r="5" fill="#000"/><circle cx="334" cy="172" r="5" fill="#000"/>
+                    `;
+                    break;
+                case 'python':
+                default:
+                    body = `
+                        <!-- Director Py Superstar -->
+                        <ellipse cx="320" cy="278" rx="82" ry="30" fill="#16a34a" stroke="#000" stroke-width="5"/>
+                        <ellipse cx="320" cy="254" rx="64" ry="26" fill="#4ade80" stroke="#000" stroke-width="5"/>
+                        <circle cx="320" cy="186" r="48" fill="#4ade80" stroke="#000" stroke-width="5"/>
+                        <!-- Red Beret -->
+                        <path d="M270 156 Q320 112 372 152 Q325 168 270 156 Z" fill="#f43f5e" stroke="#000" stroke-width="5"/>
+                        <circle cx="322" cy="126" r="8" fill="#fbbf24" stroke="#000" stroke-width="4"/>
+                        <!-- Star Eyes -->
+                        <circle cx="302" cy="182" r="13" fill="#fff" stroke="#000" stroke-width="4"/>
+                        <circle cx="338" cy="182" r="13" fill="#fff" stroke="#000" stroke-width="4"/>
+                        <circle cx="305" cy="182" r="5" fill="#000"/><circle cx="341" cy="182" r="5" fill="#000"/>
+                        <path d="M296 206 Q320 226 344 206" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/>
+                    `;
+                    break;
+            }
+
+            return `
+                <g class="${animClass}" style="transform-origin: 320px 235px;">
+                    ${body}
+                    ${extraProps}
+                </g>
+            `;
+        }
+
+        function renderStage(backdrop, actor, animClass = 'anim-idle', extraSVG = '') {
+            const container = document.getElementById('svg-stage');
+            container.innerHTML = `
+                <svg viewBox="0 0 640 380" class="w-full h-full block">
+                    ${renderBackdropSVG(backdrop)}
+                    ${renderActorSVG(actor, animClass, extraSVG)}
+                </svg>
+            `;
+        }
+
+        /* =========================================================
+           4. SYNTAX HIGHLIGHTING HELPER FOR PYTHON LINES
+           ========================================================= */
+        function highlightPython(line) {
+            // Safe tokenizer that highlights strings, keywords, booleans, numbers, operators, comments
+            const escaped = line
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+
+            // Split off comment if present
+            const hashIdx = escaped.indexOf('#');
+            let codePart = hashIdx >= 0 ? escaped.slice(0, hashIdx) : escaped;
+            const commentPart = hashIdx >= 0 ? `<span class="py-cm">${escaped.slice(hashIdx)}</span>` : '';
+
+            // Protect strings first
+            const strings = [];
+            codePart = codePart.replace(/"[^"]*"|'[^']*'/g, (m) => {
+                strings.push(`<span class="py-str">${m}</span>`);
+                return `__STR_${strings.length - 1}__`;
+            });
+
+            // Highlight operators
+            codePart = codePart.replace(/(&gt;=|&lt;=|==|!=|&gt;|&lt;)/g, '<span class="py-op">$1</span>');
+            // Highlight numbers
+            codePart = codePart.replace(/\b(\d+)\b/g, '<span class="py-num">$1</span>');
+            // Highlight booleans
+            codePart = codePart.replace(/\b(True|False)\b/g, '<span class="py-bool">$1</span>');
+            // Highlight keywords
+            codePart = codePart.replace(/\b(if|elif|else|and|or|not)\b/g, '<span class="py-kw">$1</span>');
+
+            // Restore strings
+            codePart = codePart.replace(/__STR_(\d+)__/g, (_, i) => strings[Number(i)]);
+
+            return codePart + commentPart;
+        }
+
+        /* =========================================================
+           5. 10 HANDCRAFTED COMICAL CAMPAIGN SCENES
+           ========================================================= */
+        const CAMPAIGN_SCENES = [
+            // --- SCENE 1: Basic if / else (PREDICT) ---
+            {
+                id: 1,
+                mode: 'PREDICT',
+                filename: 'scene_01_dragon.py',
+                title: 'Scene 1: The Sleepy Dragon',
+                topic: 'if / else basics',
+                prompt: 'Look at dragon_awake! Predict what happens when we roll the cameras!',
+                backdrop: 'cave',
+                actor: 'dragon',
+                vars: { dragon_awake: false },
+                lines: [
+                    'if dragon_awake:',
+                    '    action = "ROAST MARSHMALLOWS!"',
+                    'else:',
+                    '    action = "TIPTOE PAST SNORING!"'
+                ],
+                choices: [
+                    { id: 'roast', label: '🔥 "ROAST MARSHMALLOWS!"', desc: 'The if branch runs' },
+                    { id: 'tiptoe', label: '🤫 "TIPTOE PAST SNORING!"', desc: 'The else branch runs' }
+                ],
+                evaluate() {
+                    return {
+                        steps: [
+                            { line: 0, type: 'check', result: false, badge: 'False ❌' },
+                            { line: 1, type: 'skip' },
+                            { line: 2, type: 'check', result: true, badge: 'Fallback ✅' },
+                            { line: 3, type: 'exec', badge: 'RUNS! 🎬' }
+                        ],
+                        outcomeId: 'tiptoe'
+                    };
+                },
+                outcomes: {
+                    roast: {
+                        anim: 'anim-panic',
+                        speech: '🔥 WHOOSH! Crispy marshmallows everywhere!',
+                        stamp: 'FIRE BREATH!',
+                        stampBg: 'bg-orange-500 text-white',
+                        extra: '<text x="365" y="195" font-size="64">🔥🔥</text>',
+                        particles: ['🔥', '🍡', '💥']
+                    },
+                    tiptoe: {
+                        anim: 'anim-idle',
+                        speech: '💤 Zzz... snort... *tiptoes away with gold!*',
+                        stamp: 'SNEAKY 100!',
+                        stampBg: 'bg-emerald-400 text-black',
+                        extra: '<text x="368" y="138" font-size="48">💤</text>',
+                        particles: ['💤', '💰', '✨']
+                    }
+                },
+                tip: 'Since dragon_awake is False, Python skips the if block and runs the else block instead!'
+            },
+
+            // --- SCENE 2: if / elif / else ranges (PREDICT) ---
+            {
+                id: 2,
+                mode: 'PREDICT',
+                filename: 'scene_02_chili.py',
+                title: 'Scene 2: Chef Noodle\'s Chili',
+                topic: 'if / elif / else',
+                prompt: 'spiciness is 85! Which flavor disaster will Chef Noodle suffer?',
+                backdrop: 'kitchen',
+                actor: 'chef',
+                vars: { spiciness: 85 },
+                lines: [
+                    'if spiciness >= 100:',
+                    '    result = "BREATHE FIRE!"',
+                    'elif spiciness >= 70:',
+                    '    result = "STEAM OUT OF EARS!"',
+                    'else:',
+                    '    result = "BORING SOUP..."'
+                ],
+                choices: [
+                    { id: 'fire', label: '🌋 "BREATHE FIRE!"' },
+                    { id: 'steam', label: '😤 "STEAM OUT OF EARS!"' },
+                    { id: 'boring', label: '🥣 "BORING SOUP..."' }
+                ],
+                evaluate() {
+                    return {
+                        steps: [
+                            { line: 0, type: 'check', result: false, badge: '85 >= 100 → False ❌' },
+                            { line: 1, type: 'skip' },
+                            { line: 2, type: 'check', result: true, badge: '85 >= 70 → True ✅' },
+                            { line: 3, type: 'exec', badge: 'RUNS! 🎬' },
+                            { line: 4, type: 'skip', badge: 'SKIPPED 💨' },
+                            { line: 5, type: 'skip' }
+                        ],
+                        outcomeId: 'steam'
+                    };
+                },
+                outcomes: {
+                    fire: {
+                        anim: 'anim-panic',
+                        speech: '🌋 MY MUSTACHE IS ON FIRE!!',
+                        stamp: 'TOO SPICY!',
+                        stampBg: 'bg-rose-500 text-white',
+                        extra: '<text x="355" y="195" font-size="60">🔥</text>',
+                        particles: ['🌶️', '🔥', '💥']
+                    },
+                    steam: {
+                        anim: 'anim-panic',
+                        speech: '😤 CHOO-CHOO! STEAM COMING OUT MY EARS!',
+                        stamp: 'SPICY STEAM!',
+                        stampBg: 'bg-amber-400 text-black',
+                        extra: '<text x="220" y="185" font-size="52">💨</text><text x="372" y="185" font-size="52">💨</text>',
+                        particles: ['💨', '🌶️', '⭐']
+                    },
+                    boring: {
+                        anim: 'anim-idle',
+                        speech: '🥣 Needs more garlic... *yawn*',
+                        stamp: 'MEH...',
+                        stampBg: 'bg-slate-400 text-black',
+                        extra: '<text x="370" y="170" font-size="44">🥱</text>',
+                        particles: ['🥣', '💤']
+                    }
+                },
+                tip: '85 >= 100 is False, so Python checks the elif: 85 >= 70 is True! Once elif runs, else is completely skipped.'
+            },
+
+            // --- SCENE 3: BUILD THE SCRIPT — Captain Whiskers Launch ---
+            {
+                id: 3,
+                mode: 'BUILD',
+                filename: 'scene_03_rocket.py',
+                title: 'Scene 3: Captain Whiskers\' Launch',
+                topic: 'Operators & "and"',
+                prompt: 'DIRECTOR GOAL: Make Captain Whiskers BLAST OFF! Fix the two yellow slots in the elif line!',
+                backdrop: 'space',
+                actor: 'cat',
+                vars: { fuel: 50, countdown: 0 },
+                targetOutcomeId: 'blast',
+                slots: {
+                    s1: { options: ['<', '>=', '!='], value: '<' },
+                    s2: { options: ['>', '!=', '=='], value: '>' }
+                },
+                lines: [
+                    'if fuel < 20:',
+                    '    status = "OUT OF GAS!"',
+                    'elif fuel {{s1}} 50 and countdown {{s2}} 0:',
+                    '    status = "BLAST OFF!"',
+                    'else:',
+                    '    status = "CAT NAP MODE"'
+                ],
+                evaluate(slots) {
+                    const fuel = 50, countdown = 0;
+                    const cond1 = (slots.s1 === '<' ? fuel < 50 : slots.s1 === '>=' ? fuel >= 50 : fuel !== 50);
+                    const cond2 = (slots.s2 === '>' ? countdown > 0 : slots.s2 === '!=' ? countdown !== 0 : countdown === 0);
+                    const elifOk = cond1 && cond2;
+
+                    if (elifOk) {
+                        return {
+                            steps: [
+                                { line: 0, type: 'check', result: false, badge: '50 < 20 → False ❌' },
+                                { line: 1, type: 'skip' },
+                                { line: 2, type: 'check', result: true, badge: 'True and True → True ✅' },
+                                { line: 3, type: 'exec', badge: 'BLAST OFF! 🚀' },
+                                { line: 4, type: 'skip', badge: 'SKIPPED 💨' },
+                                { line: 5, type: 'skip' }
+                            ],
+                            outcomeId: 'blast'
+                        };
+                    }
+                    return {
+                        steps: [
+                            { line: 0, type: 'check', result: false, badge: '50 < 20 → False ❌' },
+                            { line: 1, type: 'skip' },
+                            { line: 2, type: 'check', result: false, badge: `${cond1 ? 'True' : 'False'} and ${cond2 ? 'True' : 'False'} → False ❌` },
+                            { line: 3, type: 'skip' },
+                            { line: 4, type: 'check', result: true, badge: 'Fallback ✅' },
+                            { line: 5, type: 'exec', badge: 'RUNS! 😴' }
+                        ],
+                        outcomeId: 'nap'
+                    };
+                },
+                outcomes: {
+                    blast: {
+                        anim: 'anim-blastoff',
+                        speech: '🚀 MEOW-STOFF! TO THE CHEESE MOON!',
+                        stamp: 'LIFTOFF!!',
+                        stampBg: 'bg-cyan-400 text-black',
+                        extra: '<text x="292" y="340" font-size="62">🔥</text>',
+                        particles: ['🚀', '⭐', '🐱', '✨']
+                    },
+                    nap: {
+                        anim: 'anim-idle',
+                        speech: '😴 Rocket didn\'t launch... purr-fect nap time!',
+                        stamp: 'CAT NAP...',
+                        stampBg: 'bg-rose-500 text-white',
+                        extra: '<text x="368" y="150" font-size="48">💤</text>',
+                        particles: ['💤', '🐾']
+                    }
+                },
+                tip: 'With "and", BOTH conditions must be True! 50 >= 50 is True AND 0 == 0 is True!'
+            },
+
+            // --- SCENE 4: THE CLASSIC ELIF ORDER TRAP (PREDICT) ---
+            {
+                id: 4,
+                mode: 'PREDICT',
+                filename: 'scene_04_bouncer.py',
+                title: 'Scene 4: The Disco Bouncer Trap!',
+                topic: 'elif order matters!',
+                prompt: 'Barnaby has bling_score = 95! Watch closely—where does this buggy bouncer send him?!',
+                backdrop: 'disco',
+                actor: 'llama',
+                vars: { bling_score: 95 },
+                lines: [
+                    'if bling_score >= 50:',
+                    '    vip = "NORMAL DANCE FLOOR"',
+                    'elif bling_score >= 90:',
+                    '    vip = "GOLDEN VIP THRONE"',
+                    'else:',
+                    '    vip = "KICKED OUT!"'
+                ],
+                choices: [
+                    { id: 'normal', label: '🕺 "NORMAL DANCE FLOOR" (Wait—really?!)' },
+                    { id: 'vip', label: '👑 "GOLDEN VIP THRONE"' },
+                    { id: 'kicked', label: '🚪 "KICKED OUT!"' }
+                ],
+                evaluate() {
+                    return {
+                        steps: [
+                            { line: 0, type: 'check', result: true, badge: '95 >= 50 → True FIRST! ✅' },
+                            { line: 1, type: 'exec', badge: 'RUNS! 🕺' },
+                            { line: 2, type: 'skip', badge: 'SKIPPED! 😱' },
+                            { line: 3, type: 'skip' },
+                            { line: 4, type: 'skip', badge: 'SKIPPED 💨' },
+                            { line: 5, type: 'skip' }
+                        ],
+                        outcomeId: 'normal'
+                    };
+                },
+                outcomes: {
+                    normal: {
+                        anim: 'anim-dance',
+                        speech: '🦙 WAIT! I have 95 bling! Why am I on the normal floor?!',
+                        stamp: 'ORDER TRAP!',
+                        stampBg: 'bg-amber-400 text-black',
+                        extra: '<text x="200" y="175" font-size="45">😱</text>',
+                        particles: ['🕺', '🪩', '❗']
+                    },
+                    vip: {
+                        anim: 'anim-dance',
+                        speech: '👑 BOW BEFORE THE DISCO LLAMA!',
+                        stamp: 'VIP ROYALTY!',
+                        stampBg: 'bg-amber-400 text-black',
+                        extra: '<text x="295" y="105" font-size="56">👑</text>',
+                        particles: ['👑', '✨', '🪩']
+                    },
+                    kicked: {
+                        anim: 'anim-catapult',
+                        speech: '🚪 NOOO MY SHADES!!',
+                        stamp: 'BOUNCED!',
+                        stampBg: 'bg-rose-500 text-white',
+                        extra: '',
+                        particles: ['🚪', '💥']
+                    }
+                },
+                tip: 'PLOT TWIST! 95 >= 50 is checked FIRST and is True—so Python NEVER even looks at elif bling_score >= 90!'
+            },
+
+            // --- SCENE 5: FIX THE ORDER BUG (BUILD) ---
+            {
+                id: 5,
+                mode: 'BUILD',
+                filename: 'scene_05_vip_fix.py',
+                title: 'Scene 5: Fix the VIP Bouncer!',
+                topic: 'Ordering Conditions',
+                prompt: 'DIRECTOR GOAL: Get Barnaby (bling_score = 95) onto the GOLDEN VIP THRONE! Fix the threshold numbers!',
+                backdrop: 'disco',
+                actor: 'llama',
+                vars: { bling_score: 95 },
+                targetOutcomeId: 'vip',
+                slots: {
+                    s1: { options: ['50', '90', '120'], value: '120' },
+                    s2: { options: ['90', '50', '10'], value: '90' }
+                },
+                lines: [
+                    'if bling_score >= {{s1}}:',
+                    '    vip = "GOLDEN VIP THRONE"',
+                    'elif bling_score >= {{s2}}:',
+                    '    vip = "NORMAL DANCE FLOOR"',
+                    'else:',
+                    '    vip = "KICKED OUT!"'
+                ],
+                evaluate(slots) {
+                    const b = 95;
+                    const t1 = Number(slots.s1);
+                    const t2 = Number(slots.s2);
+                    if (b >= t1) {
+                        // Also check that t1 is actually 90 (strictest VIP threshold, not 50 letting everyone in!)
+                        // Wait: if they pick 50 for VIP, 95 >= 50 DOES give VIP, let's check both accurately!
+                        return {
+                            steps: [
+                                { line: 0, type: 'check', result: true, badge: `95 >= ${t1} → True ✅` },
+                                { line: 1, type: 'exec', badge: 'VIP THRONE! 👑' },
+                                { line: 2, type: 'skip', badge: 'SKIPPED 💨' },
+                                { line: 3, type: 'skip' },
+                                { line: 4, type: 'skip', badge: 'SKIPPED 💨' },
+                                { line: 5, type: 'skip' }
+                            ],
+                            outcomeId: 'vip'
+                        };
+                    } else if (b >= t2) {
+                        return {
+                            steps: [
+                                { line: 0, type: 'check', result: false, badge: `95 >= ${t1} → False ❌` },
+                                { line: 1, type: 'skip' },
+                                { line: 2, type: 'check', result: true, badge: `95 >= ${t2} → True ✅` },
+                                { line: 3, type: 'exec', badge: 'NORMAL FLOOR 🕺' },
+                                { line: 4, type: 'skip', badge: 'SKIPPED 💨' },
+                                { line: 5, type: 'skip' }
+                            ],
+                            outcomeId: 'normal'
+                        };
+                    }
+                    return {
+                        steps: [
+                            { line: 0, type: 'check', result: false, badge: `95 >= ${t1} → False ❌` },
+                            { line: 1, type: 'skip' },
+                            { line: 2, type: 'check', result: false, badge: `95 >= ${t2} → False ❌` },
+                            { line: 3, type: 'skip' },
+                            { line: 4, type: 'check', result: true, badge: 'Fallback ✅' },
+                            { line: 5, type: 'exec', badge: 'KICKED OUT! 🚪' }
+                        ],
+                        outcomeId: 'kicked'
+                    };
+                },
+                outcomes: {
+                    vip: {
+                        anim: 'anim-dance',
+                        speech: '👑 FINALLY! DISCO LLAMA CLAIMS THE GOLDEN THRONE!',
+                        stamp: 'VIP KING!!',
+                        stampBg: 'bg-amber-400 text-black',
+                        extra: '<text x="292" y="102" font-size="60">👑</text>',
+                        particles: ['👑', '🪩', '✨', '🦙']
+                    },
+                    normal: {
+                        anim: 'anim-panic',
+                        speech: '😤 Still stuck on the normal floor! Lower the 1st threshold!',
+                        stamp: 'NOT VIP YET!',
+                        stampBg: 'bg-rose-500 text-white',
+                        extra: '',
+                        particles: ['🕺', '❌']
+                    },
+                    kicked: {
+                        anim: 'anim-catapult',
+                        speech: '🚪 HEY! WHO SET THE BAR SO HIGH?!',
+                        stamp: 'KICKED OUT!',
+                        stampBg: 'bg-rose-600 text-white',
+                        extra: '',
+                        particles: ['🚪', '💥']
+                    }
+                },
+                tip: 'Always put your highest / strictest condition (like >= 90) FIRST in an if / elif / else chain!'
+            },
+
+            // --- SCENE 6: TWO IFs vs IF/ELIF (PREDICT) ---
+            {
+                id: 6,
+                mode: 'PREDICT',
+                filename: 'scene_06_bananas.py',
+                title: 'Scene 6: Double "if" Banana Chaos!',
+                topic: 'if + if  vs  if + elif',
+                prompt: 'LOOK CAREFULLY! There is NO elif here—just TWO separate if blocks! What is mood at the end?',
+                backdrop: 'jungle',
+                actor: 'monkey',
+                vars: { bananas: 12 },
+                lines: [
+                    'mood = "CALM"',
+                    'if bananas > 5:',
+                    '    mood = "HAPPY"',
+                    'if bananas > 10:',
+                    '    mood = "BANANA TORNADO!"'
+                ],
+                choices: [
+                    { id: 'calm', label: '😌 "CALM"' },
+                    { id: 'happy', label: '😊 "HAPPY" (stops after first if)' },
+                    { id: 'tornado', label: '🌪️ "BANANA TORNADO!" (BOTH ifs run!)' }
+                ],
+                evaluate() {
+                    return {
+                        steps: [
+                            { line: 0, type: 'exec', badge: 'mood = "CALM"' },
+                            { line: 1, type: 'check', result: true, badge: '12 > 5 → True ✅' },
+                            { line: 2, type: 'exec', badge: 'mood = "HAPPY"' },
+                            { line: 3, type: 'check', result: true, badge: 'New if! 12 > 10 → True ✅' },
+                            { line: 4, type: 'exec', badge: 'OVERWRITTEN! 🌪️' }
+                        ],
+                        outcomeId: 'tornado'
+                    };
+                },
+                outcomes: {
+                    calm: {
+                        anim: 'anim-idle',
+                        speech: '😌 Just vibing in the jungle.',
+                        stamp: 'CHILL',
+                        stampBg: 'bg-emerald-400 text-black',
+                        extra: '',
+                        particles: ['🍌']
+                    },
+                    happy: {
+                        anim: 'anim-dance',
+                        speech: '😊 Yay, a few bananas!',
+                        stamp: 'HAPPY',
+                        stampBg: 'bg-cyan-400 text-black',
+                        extra: '<text x="365" y="185" font-size="48">🍌</text>',
+                        particles: ['🍌', '😊']
+                    },
+                    tornado: {
+                        anim: 'anim-tornado',
+                        speech: '🌪️ WHEEEEEE!! TOO MANY BANANAS!!',
+                        stamp: 'DOUBLE IF!!',
+                        stampBg: 'bg-amber-400 text-black',
+                        extra: '<text x="215" y="175" font-size="48">🍌</text><text x="385" y="195" font-size="48">🍌</text><text x="295" y="115" font-size="48">🌪️</text>',
+                        particles: ['🍌', '🌪️', '🐒', '💥']
+                    }
+                },
+                tip: 'Two separate "if" statements BOTH get checked! The second "if" overwrote mood from "HAPPY" to "BANANA TORNADO!"'
+            },
+
+            // --- SCENE 7: OR & NOT LOGIC (PREDICT) ---
+            {
+                id: 7,
+                mode: 'PREDICT',
+                filename: 'scene_07_bridge.py',
+                title: 'Scene 7: Sir Reginald\'s Rubber Duck',
+                topic: '"or" & "not" logic',
+                prompt: 'Sir Reginald forgot his pass, BUT he brought a squeaky rubber duck! What is his fate?',
+                backdrop: 'castle',
+                actor: 'knight',
+                vars: { has_pass: false, has_duck: true },
+                lines: [
+                    'if has_pass or has_duck:',
+                    '    fate = "ROYAL RED CARPET!"',
+                    'elif not has_pass:',
+                    '    fate = "CATAPULTED!"',
+                    'else:',
+                    '    fate = "STUCK FOREVER"'
+                ],
+                choices: [
+                    { id: 'carpet', label: '👑 "ROYAL RED CARPET!"' },
+                    { id: 'catapult', label: '💥 "CATAPULTED!"' },
+                    { id: 'stuck', label: '🗿 "STUCK FOREVER"' }
+                ],
+                evaluate() {
+                    return {
+                        steps: [
+                            { line: 0, type: 'check', result: true, badge: 'False or True → True ✅' },
+                            { line: 1, type: 'exec', badge: 'RUNS! 🦆👑' },
+                            { line: 2, type: 'skip', badge: 'SKIPPED 💨' },
+                            { line: 3, type: 'skip' },
+                            { line: 4, type: 'skip', badge: 'SKIPPED 💨' },
+                            { line: 5, type: 'skip' }
+                        ],
+                        outcomeId: 'carpet'
+                    };
+                },
+                outcomes: {
+                    carpet: {
+                        anim: 'anim-dance',
+                        speech: '🦆 ALL HAIL SIR REGINALD AND HIS MIGHTY DUCK!',
+                        stamp: 'DUCK VIP!',
+                        stampBg: 'bg-amber-400 text-black',
+                        extra: '<text x="365" y="155" font-size="52">👑</text>',
+                        particles: ['🦆', '👑', '✨']
+                    },
+                    catapult: {
+                        anim: 'anim-catapult',
+                        speech: '💥 AAAAAAH! I CAN SEE MY CASTLE FROM HERE!',
+                        stamp: 'YEETED!',
+                        stampBg: 'bg-rose-500 text-white',
+                        extra: '',
+                        particles: ['💥', '🦆']
+                    },
+                    stuck: {
+                        anim: 'anim-idle',
+                        speech: '🗿 Guess I live on this bridge now...',
+                        stamp: 'STUCK',
+                        stampBg: 'bg-slate-400 text-black',
+                        extra: '',
+                        particles: ['🗿']
+                    }
+                },
+                tip: 'With "or", only ONE side needs to be True! Since has_duck is True, the first if wins and the catapult elif is skipped!'
+            },
+
+            // --- SCENE 8: SYNTAX & KEYWORDS BUILDER (BUILD) ---
+            {
+                id: 8,
+                mode: 'BUILD',
+                filename: 'scene_08_weather.py',
+                title: 'Scene 8: Penguin\'s Weather Machine',
+                topic: 'elif vs else Syntax',
+                prompt: 'DIRECTOR GOAL: With temp = 0, make it RAIN RUBBER DUCKS! Watch your elif vs else syntax!',
+                backdrop: 'arctic',
+                actor: 'penguin',
+                vars: { temp: 0 },
+                targetOutcomeId: 'ducks',
+                slots: {
+                    s1: { options: ['else', 'elif', 'if'], value: 'else' },
+                    s2: { options: ['>', '<', '=='], value: '>' },
+                    s3: { options: ['elif', 'else'], value: 'elif' }
+                },
+                lines: [
+                    'if temp > 30:',
+                    '    weather = "MELTING ICEBERG"',
+                    '{{s1}} temp {{s2}} 0:',
+                    '    weather = "RAINING RUBBER DUCKS!"',
+                    '{{s3}}:',
+                    '    weather = "MILD BREEZE"'
+                ],
+                evaluate(slots) {
+                    // Check for real Python syntax errors!
+                    if (slots.s1 === 'else') {
+                        return {
+                            syntaxError: 'SYNTAX ERROR! "else" NEVER takes a condition like "temp == 0". Use "elif" instead!',
+                            steps: [
+                                { line: 2, type: 'check', result: false, badge: 'SyntaxError! 💥' }
+                            ],
+                            outcomeId: 'syntax'
+                        };
+                    }
+                    if (slots.s3 === 'elif') {
+                        return {
+                            syntaxError: 'SYNTAX ERROR! "elif:" MUST have a condition! A plain fallback with no condition must be "else:"!',
+                            steps: [
+                                { line: 4, type: 'check', result: false, badge: 'SyntaxError! 💥' }
+                            ],
+                            outcomeId: 'syntax'
+                        };
+                    }
+
+                    const temp = 0;
+                    const cond2 = (slots.s2 === '>' ? temp > 0 : slots.s2 === '<' ? temp < 0 : temp === 0);
+                    if (cond2) {
+                        return {
+                            steps: [
+                                { line: 0, type: 'check', result: false, badge: '0 > 30 → False ❌' },
+                                { line: 1, type: 'skip' },
+                                { line: 2, type: 'check', result: true, badge: '0 == 0 → True ✅' },
+                                { line: 3, type: 'exec', badge: 'DUCK STORM! 🦆' },
+                                { line: 4, type: 'skip', badge: 'SKIPPED 💨' },
+                                { line: 5, type: 'skip' }
+                            ],
+                            outcomeId: 'ducks'
+                        };
+                    }
+                    return {
+                        steps: [
+                            { line: 0, type: 'check', result: false, badge: '0 > 30 → False ❌' },
+                            { line: 1, type: 'skip' },
+                            { line: 2, type: 'check', result: false, badge: `0 ${slots.s2} 0 → False ❌` },
+                            { line: 3, type: 'skip' },
+                            { line: 4, type: 'check', result: true, badge: 'Fallback ✅' },
+                            { line: 5, type: 'exec', badge: 'MILD BREEZE 🌬️' }
+                        ],
+                        outcomeId: 'breeze'
+                    };
+                },
+                outcomes: {
+                    ducks: {
+                        anim: 'anim-dance',
+                        speech: '🦆 QUACKTASTIC! IT\'S RAINING RUBBER DUCKS!!',
+                        stamp: 'DUCK STORM!',
+                        stampBg: 'bg-amber-400 text-black',
+                        extra: '<text x="190" y="135" font-size="44">🦆</text><text x="380" y="120" font-size="44">🦆</text><text x="440" y="195" font-size="44">🦆</text>',
+                        particles: ['🦆', '❄️', '✨', '🐧']
+                    },
+                    breeze: {
+                        anim: 'anim-idle',
+                        speech: '🌬️ Just a boring mild breeze... Check your comparison operator!',
+                        stamp: 'NO DUCKS...',
+                        stampBg: 'bg-cyan-500 text-black',
+                        extra: '<text x="370" y="165" font-size="46">🌬️</text>',
+                        particles: ['🌬️', '❄️']
+                    },
+                    syntax: {
+                        anim: 'anim-panic',
+                        speech: '💥 CUT!! THE PYTHON PROJECTOR EXPLODED!!',
+                        stamp: 'SYNTAX BOOM!',
+                        stampBg: 'bg-rose-600 text-white',
+                        extra: '<text x="290" y="155" font-size="72">💥</text>',
+                        particles: ['💥', '⚡', '🐛']
+                    }
+                },
+                tip: 'Remember: "elif" ALWAYS needs a condition (elif temp == 0:), and "else:" NEVER takes a condition!'
+            },
+
+            // --- SCENE 9: NESTED IF / ELSE (PREDICT) ---
+            {
+                id: 9,
+                mode: 'PREDICT',
+                filename: 'scene_09_vault.py',
+                title: 'Scene 9: Nested Spy Laser Vault',
+                topic: 'Nested if / else',
+                prompt: 'Agent Sneaky knows the password, but FORGOT his fake mustache! Follow the indentation!',
+                backdrop: 'vault',
+                actor: 'spy',
+                vars: { knows_code: true, has_mustache: false },
+                lines: [
+                    'if knows_code:',
+                    '    if has_mustache:',
+                    '        vault = "DIAMOND HEIST!"',
+                    '    else:',
+                    '        vault = "SECURITY ALARM!"',
+                    'else:',
+                    '    vault = "TRAPDOOR DROP!"'
+                ],
+                choices: [
+                    { id: 'diamond', label: '💎 "DIAMOND HEIST!"' },
+                    { id: 'alarm', label: '🚨 "SECURITY ALARM!"' },
+                    { id: 'trapdoor', label: '🕳️ "TRAPDOOR DROP!"' }
+                ],
+                evaluate() {
+                    return {
+                        steps: [
+                            { line: 0, type: 'check', result: true, badge: 'True → Enter block ✅' },
+                            { line: 1, type: 'check', result: false, badge: 'False ❌' },
+                            { line: 2, type: 'skip' },
+                            { line: 3, type: 'check', result: true, badge: 'Inner else ✅' },
+                            { line: 4, type: 'exec', badge: 'WEE-WOO! 🚨' },
+                            { line: 5, type: 'skip', badge: 'Outer else skipped' },
+                            { line: 6, type: 'skip' }
+                        ],
+                        outcomeId: 'alarm'
+                    };
+                },
+                outcomes: {
+                    diamond: {
+                        anim: 'anim-dance',
+                        speech: '💎 Smooth operator! Stolen with mustache style!',
+                        stamp: 'HEIST WIN!',
+                        stampBg: 'bg-cyan-400 text-black',
+                        extra: '<text x="365" y="185" font-size="54">💎</text>',
+                        particles: ['💎', '✨']
+                    },
+                    alarm: {
+                        anim: 'anim-panic',
+                        speech: '🚨 WEE-WOO! FACE SCAN FAILED: NO MUSTACHE DETECTED!',
+                        stamp: 'BUSTED!!',
+                        stampBg: 'bg-rose-600 text-white',
+                        extra: '<text x="200" y="135" font-size="58">🚨</text><text x="385" y="135" font-size="58">🚨</text>',
+                        particles: ['🚨', '💥', '🕵️']
+                    },
+                    trapdoor: {
+                        anim: 'anim-drop',
+                        speech: '🕳️ WHOAAAAA—WRONG PASSWORD!',
+                        stamp: 'DROPPED!',
+                        stampBg: 'bg-amber-400 text-black',
+                        extra: '',
+                        particles: ['🕳️', '💨']
+                    }
+                },
+                tip: 'Indentation shows ownership! Since knows_code was True, we went INSIDE and hit the inner else (SECURITY ALARM), skipping the outer else!'
+            },
+
+            // --- SCENE 10: GRAND FINALE BOSS SCRIPT (BUILD) ---
+            {
+                id: 10,
+                mode: 'BUILD',
+                filename: 'scene_10_finale.py',
+                title: 'Scene 10: THE GRAND OSCAR FINALE!',
+                topic: 'Master Boss Challenge',
+                prompt: 'FINAL BOSS! With hype = 100, bugs = 0, popcorn = True, fix ALL 3 slots to trigger the MEGA OSCAR FINALE!',
+                backdrop: 'oscars',
+                actor: 'python',
+                vars: { hype: 100, bugs: 0, popcorn: true },
+                targetOutcomeId: 'oscar',
+                slots: {
+                    s1: { options: ['==', '>', '<='], value: '==' },
+                    s2: { options: ['or', 'and'], value: 'or' },
+                    s3: { options: ['elif', 'else'], value: 'elif' }
+                },
+                lines: [
+                    'if bugs {{s1}} 0:',
+                    '    ending = "CRASH & BURN!"',
+                    'elif hype >= 90 {{s2}} popcorn:',
+                    '    ending = "MEGA OSCAR FINALE!"',
+                    '{{s3}}:',
+                    '    ending = "CRICKETS CHIRPING..."'
+                ],
+                evaluate(slots) {
+                    if (slots.s3 === 'elif') {
+                        return {
+                            syntaxError: 'SYNTAX ERROR! Line 5 has no condition, so it must be "else:" instead of "elif:"!',
+                            steps: [{ line: 4, type: 'check', result: false, badge: 'SyntaxError! 💥' }],
+                            outcomeId: 'syntax'
+                        };
+                    }
+                    const bugs = 0, hype = 100, popcorn = true;
+                    const cond1 = (slots.s1 === '==' ? bugs === 0 : slots.s1 === '>' ? bugs > 0 : bugs <= 0);
+                    if (cond1) {
+                        return {
+                            steps: [
+                                { line: 0, type: 'check', result: true, badge: `0 ${slots.s1} 0 → True! 😱` },
+                                { line: 1, type: 'exec', badge: 'CRASHED! 💥' },
+                                { line: 2, type: 'skip', badge: 'SKIPPED 💨' },
+                                { line: 3, type: 'skip' },
+                                { line: 4, type: 'skip' },
+                                { line: 5, type: 'skip' }
+                            ],
+                            outcomeId: 'crash'
+                        };
+                    }
+
+                    // For good craftsmanship, let's accept both "and" and "or" since both evaluate True here,
+                    // though "and" is the logical best fit—wait, let's check both accurately!
+                    const cond2 = (slots.s2 === 'and') ? (hype >= 90 && popcorn) : (hype >= 90 || popcorn);
+                    if (cond2) {
+                        return {
+                            steps: [
+                                { line: 0, type: 'check', result: false, badge: '0 > 0 → False ✅' },
+                                { line: 1, type: 'skip' },
+                                { line: 2, type: 'check', result: true, badge: `True ${slots.s2} True → True ✅` },
+                                { line: 3, type: 'exec', badge: 'OSCAR WIN!! 🏆' },
+                                { line: 4, type: 'skip', badge: 'SKIPPED 💨' },
+                                { line: 5, type: 'skip' }
+                            ],
+                            outcomeId: 'oscar'
+                        };
+                    }
+                    return {
+                        steps: [
+                            { line: 0, type: 'check', result: false, badge: 'False' },
+                            { line: 2, type: 'check', result: false, badge: 'False' },
+                            { line: 4, type: 'check', result: true, badge: 'Fallback' },
+                            { line: 5, type: 'exec', badge: 'CRICKETS...' }
+                        ],
+                        outcomeId: 'crickets'
+                    };
+                },
+                outcomes: {
+                    oscar: {
+                        anim: 'anim-dance',
+                        speech: '🏆 THANK YOU TO THE PYTHON ACADEMY!! WE DID IT!!',
+                        stamp: 'BLOCKBUSTER!',
+                        stampBg: 'bg-amber-400 text-black',
+                        extra: '<text x="215" y="195" font-size="56">🏆</text><text x="380" y="195" font-size="56">🍿</text>',
+                        particles: ['🏆', '🍿', '🎉', '⭐', '🐍']
+                    },
+                    crash: {
+                        anim: 'anim-panic',
+                        speech: '💥 OH NO! bugs was 0, but your "if" condition triggered CRASH anyway!',
+                        stamp: 'CRASHED!!',
+                        stampBg: 'bg-rose-600 text-white',
+                        extra: '<text x="290" y="160" font-size="68">💥</text>',
+                        particles: ['💥', '🔥', '🐛']
+                    },
+                    syntax: {
+                        anim: 'anim-panic',
+                        speech: '💥 CUT! Check line 5—remember else: has NO condition!',
+                        stamp: 'SYNTAX BOOM!',
+                        stampBg: 'bg-rose-600 text-white',
+                        extra: '<text x="290" y="160" font-size="68">💥</text>',
+                        particles: ['💥', '⚡']
+                    },
+                    crickets: {
+                        anim: 'anim-idle',
+                        speech: '🦗 *chirp chirp* Tough crowd...',
+                        stamp: 'SILENCE...',
+                        stampBg: 'bg-slate-400 text-black',
+                        extra: '',
+                        particles: ['🦗']
+                    }
+                },
+                tip: 'BRAVO! Setting "if bugs > 0:" skips the crash when bugs is 0, letting the "elif" launch the MEGA OSCAR FINALE!'
+            }
+        ];
+
+        /* =========================================================
+           6. ENDLESS MODE DYNAMIC PUZZLE GENERATOR
+           ========================================================= */
+        function generateEndlessScene(roundNum) {
+            const casts = [
+                { backdrop: 'space', actor: 'cat', varName: 'catnip', title: 'Space Cat Audit', unit: '' },
+                { backdrop: 'kitchen', actor: 'chef', varName: 'garlic', title: 'Garlic Emergency', unit: '' },
+                { backdrop: 'disco', actor: 'llama', varName: 'groove', title: 'Llama Dance-Off', unit: '' },
+                { backdrop: 'cave', actor: 'dragon', varName: 'gold', title: 'Dragon Tax Season', unit: '' },
+                { backdrop: 'jungle', actor: 'monkey', varName: 'bananas', title: 'Jungle Rocket Fuel', unit: '' },
+                { backdrop: 'arctic', actor: 'penguin', varName: 'fish', title: 'Penguin Buffet', unit: '' },
+                { backdrop: 'castle', actor: 'knight', varName: 'bravery', title: 'Knight Audition', unit: '' }
+            ];
+            const cast = casts[Math.floor(Math.random() * casts.length)];
+            const pattern = Math.floor(Math.random() * 4); // 4 distinct logic archetypes
+
+            const val = Math.floor(Math.random() * 100) + 1;
+            const flag = Math.random() > 0.5;
+
+            if (pattern === 0) {
+                // Classic 3-tier if / elif / else with randomized thresholds
+                const hi = 65 + Math.floor(Math.random() * 20);
+                const mid = 25 + Math.floor(Math.random() * 25);
+                const winner = val >= hi ? 'mega' : val >= mid ? 'cool' : 'oof';
+                return {
+                    id: `endless-${roundNum}`,
+                    mode: 'PREDICT',
+                    filename: `audition_${roundNum}.py`,
+                    title: `Take #${roundNum}: ${cast.title}`,
+                    topic: 'if / elif / else',
+                    prompt: `Trace ${cast.varName} = ${val}! Which chaotic outcome runs?`,
+                    backdrop: cast.backdrop,
+                    actor: cast.actor,
+                    vars: { [cast.varName]: val },
+                    lines: [
+                        `if ${cast.varName} >= ${hi}:`,
+                        `    result = "MEGA SUPERSTAR!"`,
+                        `elif ${cast.varName} >= ${mid}:`,
+                        `    result = "FUNNY SIDEKICK!"`,
+                        `else:`,
+                        `    result = "PIE IN THE FACE!"`
+                    ],
+                    choices: [
+                        { id: 'mega', label: '🌟 "MEGA SUPERSTAR!"' },
+                        { id: 'cool', label: '😎 "FUNNY SIDEKICK!"' },
+                        { id: 'oof', label: '🥧 "PIE IN THE FACE!"' }
+                    ],
+                    evaluate() {
+                        const c1 = val >= hi;
+                        const c2 = val >= mid;
+                        if (c1) {
+                            return {
+                                steps: [
+                                    { line: 0, type: 'check', result: true, badge: `${val} >= ${hi} → True ✅` },
+                                    { line: 1, type: 'exec', badge: 'RUNS! 🌟' },
+                                    { line: 2, type: 'skip', badge: 'SKIPPED 💨' },
+                                    { line: 4, type: 'skip', badge: 'SKIPPED 💨' }
+                                ],
+                                outcomeId: 'mega'
+                            };
+                        } else if (c2) {
+                            return {
+                                steps: [
+                                    { line: 0, type: 'check', result: false, badge: `${val} >= ${hi} → False ❌` },
+                                    { line: 1, type: 'skip' },
+                                    { line: 2, type: 'check', result: true, badge: `${val} >= ${mid} → True ✅` },
+                                    { line: 3, type: 'exec', badge: 'RUNS! 😎' },
+                                    { line: 4, type: 'skip', badge: 'SKIPPED 💨' }
+                                ],
+                                outcomeId: 'cool'
+                            };
+                        }
+                        return {
+                            steps: [
+                                { line: 0, type: 'check', result: false, badge: `${val} >= ${hi} → False ❌` },
+                                { line: 1, type: 'skip' },
+                                { line: 2, type: 'check', result: false, badge: `${val} >= ${mid} → False ❌` },
+                                { line: 3, type: 'skip' },
+                                { line: 4, type: 'check', result: true, badge: 'Fallback ✅' },
+                                { line: 5, type: 'exec', badge: 'SPLAT! 🥧' }
+                            ],
+                            outcomeId: 'oof'
+                        };
+                    },
+                    outcomes: {
+                        mega: { anim: 'anim-dance', speech: '🌟 INSTANT HOLLYWOOD LEGEND!', stamp: 'SUPERSTAR!', stampBg: 'bg-amber-400 text-black', extra: '<text x="365" y="150" font-size="54">🌟</text>', particles: ['🌟', '🎉', '✨'] },
+                        cool: { anim: 'anim-idle', speech: '😎 Best comedic relief in the movie!', stamp: 'SIDEKICK!', stampBg: 'bg-cyan-400 text-black', extra: '<text x="365" y="160" font-size="50">😎</text>', particles: ['😎', '🎬'] },
+                        oof: { anim: 'anim-panic', speech: '🥧 SPLAT!! Whipped cream everywhere!', stamp: 'PIE SPLAT!', stampBg: 'bg-pink-500 text-white', extra: '<text x="305" y="185" font-size="58">🥧</text>', particles: ['🥧', '💥'] }
+                    },
+                    tip: `Top-to-bottom check: ${val} >= ${hi} is ${val >= hi ? 'True' : 'False'}, and ${val} >= ${mid} is ${val >= mid ? 'True' : 'False'}!`
+                };
+            } else if (pattern === 1) {
+                // Compound "and" / "or" puzzle
+                const useAnd = Math.random() > 0.5;
+                const op = useAnd ? 'and' : 'or';
+                const thresh = 50;
+                const left = val > thresh;
+                const combined = useAnd ? (left && flag) : (left || flag);
+                return {
+                    id: `endless-${roundNum}`,
+                    mode: 'PREDICT',
+                    filename: `audition_${roundNum}.py`,
+                    title: `Take #${roundNum}: ${cast.title}`,
+                    topic: `"${op}" operator`,
+                    prompt: `Watch the "${op}" keyword! Predict which line runs!`,
+                    backdrop: cast.backdrop,
+                    actor: cast.actor,
+                    vars: { [cast.varName]: val, vip_pass: flag },
+                    lines: [
+                        `if ${cast.varName} > ${thresh} ${op} vip_pass:`,
+                        `    scene = "JETPACK PARTY!"`,
+                        `else:`,
+                        `    scene = "TRAPDOOR FALL!"`
+                    ],
+                    choices: [
+                        { id: 'party', label: '🚀 "JETPACK PARTY!"' },
+                        { id: 'drop', label: '🕳️ "TRAPDOOR FALL!"' }
+                    ],
+                    evaluate() {
+                        if (combined) {
+                            return {
+                                steps: [
+                                    { line: 0, type: 'check', result: true, badge: `${left ? 'True' : 'False'} ${op} ${flag ? 'True' : 'False'} → True ✅` },
+                                    { line: 1, type: 'exec', badge: 'PARTY! 🚀' },
+                                    { line: 2, type: 'skip', badge: 'SKIPPED 💨' }
+                                ],
+                                outcomeId: 'party'
+                            };
+                        }
+                        return {
+                            steps: [
+                                { line: 0, type: 'check', result: false, badge: `${left ? 'True' : 'False'} ${op} ${flag ? 'True' : 'False'} → False ❌` },
+                                { line: 1, type: 'skip' },
+                                { line: 2, type: 'check', result: true, badge: 'Fallback ✅' },
+                                { line: 3, type: 'exec', badge: 'DROP! 🕳️' }
+                            ],
+                            outcomeId: 'drop'
+                        };
+                    },
+                    outcomes: {
+                        party: { anim: 'anim-blastoff', speech: '🚀 JETPACK CONFETTI PARTY!!', stamp: 'BLAST OFF!', stampBg: 'bg-emerald-400 text-black', extra: '<text x="365" y="185" font-size="54">🚀</text>', particles: ['🚀', '🎉', '✨'] },
+                        drop: { anim: 'anim-drop', speech: '🕳️ WHOA—FORGOT MY PARACHUTE!!', stamp: 'TRAPDOOR!', stampBg: 'bg-rose-500 text-white', extra: '', particles: ['🕳️', '💨'] }
+                    },
+                    tip: `${val} > ${thresh} is ${left ? 'True' : 'False'}, and vip_pass is ${flag ? 'True' : 'False'}. With "${op}", that becomes ${combined ? 'True' : 'False'}!`
+                };
+            } else if (pattern === 2) {
+                // Tricky "not" + exact boundary == puzzle
+                const exactVal = Math.random() > 0.45 ? 50 : val;
+                const isExact = exactVal === 50;
+                const notFlag = !flag;
+                return {
+                    id: `endless-${roundNum}`,
+                    mode: 'PREDICT',
+                    filename: `audition_${roundNum}.py`,
+                    title: `Take #${roundNum}: ${cast.title}`,
+                    topic: '== and "not"',
+                    prompt: `Check == and "not" carefully! What happens next?`,
+                    backdrop: cast.backdrop,
+                    actor: cast.actor,
+                    vars: { [cast.varName]: exactVal, sleepy: flag },
+                    lines: [
+                        `if ${cast.varName} == 50:`,
+                        `    mood = "PERFECT BULLSEYE!"`,
+                        `elif not sleepy:`,
+                        `    mood = "DISCO TORNADO!"`,
+                        `else:`,
+                        `    mood = "SNORING LOUDLY!"`
+                    ],
+                    choices: [
+                        { id: 'bull', label: '🎯 "PERFECT BULLSEYE!"' },
+                        { id: 'disco', label: '🌪️ "DISCO TORNADO!"' },
+                        { id: 'snore', label: '💤 "SNORING LOUDLY!"' }
+                    ],
+                    evaluate() {
+                        if (isExact) {
+                            return {
+                                steps: [
+                                    { line: 0, type: 'check', result: true, badge: '50 == 50 → True ✅' },
+                                    { line: 1, type: 'exec', badge: 'BULLSEYE! 🎯' },
+                                    { line: 2, type: 'skip', badge: 'SKIPPED 💨' },
+                                    { line: 4, type: 'skip', badge: 'SKIPPED 💨' }
+                                ],
+                                outcomeId: 'bull'
+                            };
+                        } else if (notFlag) {
+                            return {
+                                steps: [
+                                    { line: 0, type: 'check', result: false, badge: `${exactVal} == 50 → False ❌` },
+                                    { line: 1, type: 'skip' },
+                                    { line: 2, type: 'check', result: true, badge: 'not False → True ✅' },
+                                    { line: 3, type: 'exec', badge: 'TORNADO! 🌪️' },
+                                    { line: 4, type: 'skip', badge: 'SKIPPED 💨' }
+                                ],
+                                outcomeId: 'disco'
+                            };
+                        }
+                        return {
+                            steps: [
+                                { line: 0, type: 'check', result: false, badge: `${exactVal} == 50 → False ❌` },
+                                { line: 1, type: 'skip' },
+                                { line: 2, type: 'check', result: false, badge: 'not True → False ❌' },
+                                { line: 3, type: 'skip' },
+                                { line: 4, type: 'check', result: true, badge: 'Fallback ✅' },
+                                { line: 5, type: 'exec', badge: 'ZZZ... 💤' }
+                            ],
+                            outcomeId: 'snore'
+                        };
+                    },
+                    outcomes: {
+                        bull: { anim: 'anim-dance', speech: '🎯 EXACTLY 50!! BULLSEYE!', stamp: 'BULLSEYE!', stampBg: 'bg-amber-400 text-black', extra: '<text x="365" y="160" font-size="54">🎯</text>', particles: ['🎯', '✨', '🏆'] },
+                        disco: { anim: 'anim-tornado', speech: '🌪️ NOT SLEEPY = MAXIMUM SPIN!!', stamp: 'SPIN CITY!', stampBg: 'bg-pink-500 text-white', extra: '<text x="365" y="155" font-size="52">🌪️</text>', particles: ['🌪️', '🪩', '✨'] },
+                        snore: { anim: 'anim-idle', speech: '💤 Zzzzzz... *loud cartoon snore*', stamp: 'NAP TIME', stampBg: 'bg-indigo-400 text-black', extra: '<text x="365" y="150" font-size="52">💤</text>', particles: ['💤'] }
+                    },
+                    tip: `"not" flips booleans! "not False" is True, and "not True" is False.`
+                };
+            } else {
+                // Sneaky elif order trap OR double-if check!
+                const num = 75 + Math.floor(Math.random() * 25); // 75..99
+                const isDoubleIf = Math.random() > 0.5;
+                if (isDoubleIf) {
+                    return {
+                        id: `endless-${roundNum}`,
+                        mode: 'PREDICT',
+                        filename: `audition_${roundNum}.py`,
+                        title: `Take #${roundNum}: Double-IF Check!`,
+                        topic: 'Two separate ifs!',
+                        prompt: `Careful! Are those two "if"s or "if / elif"? What is final_act?`,
+                        backdrop: cast.backdrop,
+                        actor: cast.actor,
+                        vars: { [cast.varName]: num },
+                        lines: [
+                            `final_act = "NOTHING"`,
+                            `if ${cast.varName} >= 40:`,
+                            `    final_act = "JUGGLING"`,
+                            `if ${cast.varName} >= 70:`,
+                            `    final_act = "FIREWORKS SHOW!"`
+                        ],
+                        choices: [
+                            { id: 'juggle', label: '🤹 "JUGGLING"' },
+                            { id: 'fireworks', label: '🎆 "FIREWORKS SHOW!"' }
+                        ],
+                        evaluate() {
+                            return {
+                                steps: [
+                                    { line: 0, type: 'exec', badge: 'Initialized' },
+                                    { line: 1, type: 'check', result: true, badge: `${num} >= 40 → True ✅` },
+                                    { line: 2, type: 'exec', badge: 'JUGGLING' },
+                                    { line: 3, type: 'check', result: true, badge: `2nd if! ${num} >= 70 → True ✅` },
+                                    { line: 4, type: 'exec', badge: 'OVERWRITTEN! 🎆' }
+                                ],
+                                outcomeId: 'fireworks'
+                            };
+                        },
+                        outcomes: {
+                            juggle: { anim: 'anim-dance', speech: '🤹 Look ma, no hands!', stamp: 'JUGGLE!', stampBg: 'bg-cyan-400 text-black', extra: '', particles: ['🤹'] },
+                            fireworks: { anim: 'anim-dance', speech: '🎆 BOOM! BOTH IF STATEMENTS RAN!!', stamp: 'DOUBLE IF!', stampBg: 'bg-amber-400 text-black', extra: '<text x="200" y="130" font-size="52">🎆</text><text x="385" y="130" font-size="52">🎆</text>', particles: ['🎆', '✨', '💥'] }
+                        },
+                        tip: 'Because line 4 is a NEW "if" (not "elif"), Python checks it too and overwrites final_act!'
+                    };
+                } else {
+                    return {
+                        id: `endless-${roundNum}`,
+                        mode: 'PREDICT',
+                        filename: `audition_${roundNum}.py`,
+                        title: `Take #${roundNum}: The ELIF Trap!`,
+                        topic: 'Short-circuit elif',
+                        prompt: `Look at the order of conditions! Which branch ACTUALLY wins?`,
+                        backdrop: cast.backdrop,
+                        actor: cast.actor,
+                        vars: { [cast.varName]: num },
+                        lines: [
+                            `if ${cast.varName} >= 40:`,
+                            `    prize = "PLASTIC SPOON"`,
+                            `elif ${cast.varName} >= 70:`,
+                            `    prize = "GOLDEN TROPHY!"`,
+                            `else:`,
+                            `    prize = "EMPTY BOX"`
+                        ],
+                        choices: [
+                            { id: 'spoon', label: '🥄 "PLASTIC SPOON"' },
+                            { id: 'trophy', label: '🏆 "GOLDEN TROPHY!"' },
+                            { id: 'box', label: '📦 "EMPTY BOX"' }
+                        ],
+                        evaluate() {
+                            return {
+                                steps: [
+                                    { line: 0, type: 'check', result: true, badge: `${num} >= 40 → True FIRST! ✅` },
+                                    { line: 1, type: 'exec', badge: 'SPOON WINS! 🥄' },
+                                    { line: 2, type: 'skip', badge: 'SKIPPED! 😱' },
+                                    { line: 4, type: 'skip', badge: 'SKIPPED 💨' }
+                                ],
+                                outcomeId: 'spoon'
+                            };
+                        },
+                        outcomes: {
+                            spoon: { anim: 'anim-panic', speech: '🥄 WAIT... A PLASTIC SPOON?! THE ELIF WAS SKIPPED!', stamp: 'TRAPPED!!', stampBg: 'bg-amber-400 text-black', extra: '<text x="370" y="175" font-size="54">🥄</text>', particles: ['🥄', '😱'] },
+                            trophy: { anim: 'anim-dance', speech: '🏆 Shiny gold!', stamp: 'TROPHY!', stampBg: 'bg-amber-400 text-black', extra: '<text x="370" y="175" font-size="54">🏆</text>', particles: ['🏆', '✨'] },
+                            box: { anim: 'anim-idle', speech: '📦 Empty...', stamp: 'EMPTY', stampBg: 'bg-slate-400 text-black', extra: '', particles: ['📦'] }
+                        },
+                        tip: `${num} >= 40 was True FIRST, so Python took the PLASTIC SPOON and completely skipped the elif >= 70!`
+                    };
+                }
+            }
+        }
+
+        /* =========================================================
+           7. LIVE CHAOS SANDBOX CONFIGURATION
+           ========================================================= */
+        const SANDBOX_STATE = {
+            energy: 65,
+            cheese: 3,
+            has_jetpack: true,
+            disco_mode: false
+        };
+
+        const SANDBOX_LINES = [
+            'if energy >= 80 and has_jetpack:',
+            '    show = "SUPER ROCKET LAUNCH!"',
+            'elif disco_mode or cheese >= 8:',
+            '    show = "CHEESE DISCO TORNADO!"',
+            'elif energy >= 40:',
+            '    show = "HAPPY VICTORY DANCE!"',
+            'else:',
+            '    show = "GIANT NAP TIME!"'
+        ];
+
+        const SANDBOX_OUTCOMES = {
+            rocket: { backdrop: 'space', actor: 'python', anim: 'anim-blastoff', speech: '🚀 100% PURE PYTHON JETPACK POWER!!', stamp: 'ROCKET PY!', stampBg: 'bg-cyan-400 text-black', extra: '<text x="295" y="335" font-size="56">🔥</text>', particles: ['🚀', '🔥', '⭐'] },
+            disco: { backdrop: 'disco', actor: 'llama', anim: 'anim-tornado', speech: '🧀🪩 CHEESE DISCO TORNADO ENGAGED!!', stamp: 'DISCO CHEESE!', stampBg: 'bg-pink-500 text-white', extra: '<text x="210" y="170" font-size="52">🧀</text><text x="385" y="170" font-size="52">🪩</text>', particles: ['🧀', '🪩', '🌪️'] },
+            dance: { backdrop: 'oscars', actor: 'python', anim: 'anim-dance', speech: '🕺 Smooth middle elif victory dance!', stamp: 'ELIF GROOVE!', stampBg: 'bg-emerald-400 text-black', extra: '<text x="375" y="165" font-size="48">✨</text>', particles: ['🕺', '✨', '🎉'] },
+            nap: { backdrop: 'cave', actor: 'dragon', anim: 'anim-idle', speech: '💤 Low energy & no disco... else fallback nap!', stamp: 'ELSE NAP', stampBg: 'bg-amber-400 text-black', extra: '<text x="375" y="145" font-size="52">💤</text>', particles: ['💤', '🌙'] }
+        };
+
+        /* =========================================================
+           8. MAIN GAME STATE & CONTROLLER
+           ========================================================= */
+        const Game = {
+            mode: 'CAMPAIGN', // 'CAMPAIGN' | 'ENDLESS' | 'SANDBOX'
+            sceneIndex: 0,
+            endlessRound: 1,
+            currentScene: null,
+            currentSlots: {},
+            score: 0,
+            streak: 0,
+            bestStreak: 0,
+            correctCount: 0,
+            isRunning: false,
+
+            init() {
+                ParticleFX.init();
+                this.bindEvents();
+            },
+
+            bindEvents() {
+                // Title Screen Launchers
+                document.getElementById('btn-start-campaign').addEventListener('click', () => {
+                    SoundFX.play('click');
+                    this.startMode('CAMPAIGN');
+                });
+                document.getElementById('btn-start-endless').addEventListener('click', () => {
+                    SoundFX.play('click');
+                    this.startMode('ENDLESS');
+                });
+                document.getElementById('btn-start-sandbox').addEventListener('click', () => {
+                    SoundFX.play('click');
+                    this.startMode('SANDBOX');
+                });
+
+                // Top HUD Buttons
+                document.getElementById('btn-home').addEventListener('click', () => {
+                    SoundFX.play('click');
+                    document.getElementById('game-shell').classList.add('hidden');
+                    document.getElementById('title-screen').classList.remove('hidden');
+                });
+
+                document.getElementById('btn-sfx-toggle').addEventListener('click', (e) => {
+                    SoundFX.enabled = !SoundFX.enabled;
+                    e.currentTarget.textContent = SoundFX.enabled ? '🔊 SFX' : '🔇 Muted';
+                    e.currentTarget.className = SoundFX.enabled
+                        ? 'btn-arcade px-3 py-2 rounded-xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-black font-bold text-sm sm:text-base'
+                        : 'btn-arcade px-3 py-2 rounded-xl bg-slate-700 text-slate-300 font-bold text-sm sm:text-base';
+                    if (SoundFX.enabled) SoundFX.play('click');
+                });
+
+                // Cheat Sheet Modal
+                const cheatModal = document.getElementById('cheat-modal');
+                document.getElementById('btn-cheat-sheet').addEventListener('click', () => {
+                    SoundFX.play('click');
+                    cheatModal.classList.remove('hidden');
+                });
+                document.getElementById('btn-close-cheat').addEventListener('click', () => {
+                    SoundFX.play('click');
+                    cheatModal.classList.add('hidden');
+                });
+                cheatModal.addEventListener('click', (e) => {
+                    if (e.target === cheatModal) cheatModal.classList.add('hidden');
+                });
+
+                // Build Mode Run Button
+                document.getElementById('btn-run-build').addEventListener('click', () => {
+                    if (this.isRunning) return;
+                    this.executeCurrentScene(null);
+                });
+
+                // Feedback Next & Retry Buttons
+                document.getElementById('btn-next-scene').addEventListener('click', () => {
+                    SoundFX.play('click');
+                    this.advanceScene();
+                });
+                document.getElementById('btn-retry-scene').addEventListener('click', () => {
+                    SoundFX.play('click');
+                    this.resetSceneVisuals();
+                });
+
+                // Victory Modal Buttons
+                document.getElementById('btn-victory-endless').addEventListener('click', () => {
+                    SoundFX.play('click');
+                    document.getElementById('victory-modal').classList.add('hidden');
+                    this.startMode('ENDLESS');
+                });
+                document.getElementById('btn-victory-replay').addEventListener('click', () => {
+                    SoundFX.play('click');
+                    document.getElementById('victory-modal').classList.add('hidden');
+                    this.startMode('CAMPAIGN');
+                });
+
+                // Sandbox Controls
+                const energySlider = document.getElementById('sb-energy');
+                const cheeseSlider = document.getElementById('sb-cheese');
+                const jetpackBtn = document.getElementById('sb-jetpack-btn');
+                const discoBtn = document.getElementById('sb-disco-btn');
+
+                energySlider.addEventListener('input', () => {
+                    SANDBOX_STATE.energy = Number(energySlider.value);
+                    document.getElementById('sb-energy-val').textContent = SANDBOX_STATE.energy;
+                    this.renderPropsBar(SANDBOX_STATE);
+                });
+                cheeseSlider.addEventListener('input', () => {
+                    SANDBOX_STATE.cheese = Number(cheeseSlider.value);
+                    document.getElementById('sb-cheese-val').textContent = SANDBOX_STATE.cheese;
+                    this.renderPropsBar(SANDBOX_STATE);
+                });
+                jetpackBtn.addEventListener('click', () => {
+                    SoundFX.play('slot');
+                    SANDBOX_STATE.has_jetpack = !SANDBOX_STATE.has_jetpack;
+                    jetpackBtn.textContent = `has_jetpack = ${SANDBOX_STATE.has_jetpack ? 'True' : 'False'}`;
+                    jetpackBtn.className = SANDBOX_STATE.has_jetpack
+                        ? 'btn-arcade py-3 px-3 rounded-xl bg-emerald-500 text-black font-code font-bold text-sm sm:text-base'
+                        : 'btn-arcade py-3 px-3 rounded-xl bg-rose-500 text-white font-code font-bold text-sm sm:text-base';
+                    this.renderPropsBar(SANDBOX_STATE);
+                });
+                discoBtn.addEventListener('click', () => {
+                    SoundFX.play('slot');
+                    SANDBOX_STATE.disco_mode = !SANDBOX_STATE.disco_mode;
+                    discoBtn.textContent = `disco_mode = ${SANDBOX_STATE.disco_mode ? 'True' : 'False'}`;
+                    discoBtn.className = SANDBOX_STATE.disco_mode
+                        ? 'btn-arcade py-3 px-3 rounded-xl bg-emerald-500 text-black font-code font-bold text-sm sm:text-base'
+                        : 'btn-arcade py-3 px-3 rounded-xl bg-rose-500 text-white font-code font-bold text-sm sm:text-base';
+                    this.renderPropsBar(SANDBOX_STATE);
+                });
+                document.getElementById('btn-run-sandbox').addEventListener('click', () => {
+                    if (this.isRunning) return;
+                    this.runSandbox();
+                });
+            },
+
+            startMode(mode) {
+                this.mode = mode;
+                this.sceneIndex = 0;
+                this.endlessRound = 1;
+                this.score = 0;
+                this.streak = 0;
+                this.bestStreak = 0;
+                this.correctCount = 0;
+                this.isRunning = false;
+
+                document.getElementById('title-screen').classList.add('hidden');
+                document.getElementById('game-shell').classList.remove('hidden');
+                this.updateHUD();
+
+                if (mode === 'CAMPAIGN') {
+                    this.loadScene(CAMPAIGN_SCENES[0]);
+                } else if (mode === 'ENDLESS') {
+                    this.loadScene(generateEndlessScene(this.endlessRound));
+                } else {
+                    this.loadSandbox();
+                }
+            },
+
+            updateHUD() {
+                document.getElementById('hud-score').textContent = this.score;
+                document.getElementById('hud-streak').textContent = this.streak;
+
+                const modeLabel = document.getElementById('hud-mode-label');
+                const counter = document.getElementById('hud-scene-counter');
+                if (this.mode === 'CAMPAIGN') {
+                    modeLabel.textContent = '🎬 CAMPAIGN MODE';
+                    counter.textContent = `Scene ${this.sceneIndex + 1} of ${CAMPAIGN_SCENES.length}`;
+                } else if (this.mode === 'ENDLESS') {
+                    modeLabel.textContent = '♾️ ENDLESS CHAOS';
+                    counter.textContent = `Audition Take #${this.endlessRound}`;
+                } else {
+                    modeLabel.textContent = '🎛️ CHAOS SANDBOX';
+                    counter.textContent = 'Free Experiment Lab';
+                }
+            },
+
+            renderPropsBar(varsObj) {
+                const bar = document.getElementById('stage-vars-bar');
+                bar.innerHTML = '';
+                Object.entries(varsObj).forEach(([k, v]) => {
+                    const valStr = typeof v === 'boolean' ? (v ? 'True' : 'False') : v;
+                    const valClass = typeof v === 'boolean' ? 'text-cyan-300' : 'text-amber-300';
+                    const pill = document.createElement('div');
+                    pill.className = 'font-code text-sm sm:text-base px-3 py-1 rounded-xl bg-black/70 border-2 border-indigo-400/70 shadow-sm';
+                    pill.innerHTML = `<span class="text-white">${k}</span> <span class="text-purple-400">=</span> <span class="${valClass} font-bold">${valStr}</span>`;
+                    bar.appendChild(pill);
+                });
+            },
+
+            loadScene(scene) {
+                this.currentScene = scene;
+                this.isRunning = false;
+                this.currentSlots = {};
+
+                if (scene.slots) {
+                    Object.entries(scene.slots).forEach(([k, cfg]) => {
+                        this.currentSlots[k] = cfg.value;
+                    });
+                }
+
+                // Update Header & Scene Prompt
+                const badge = document.getElementById('scene-badge');
+                if (scene.mode === 'PREDICT') {
+                    badge.textContent = '🎬 PREDICT THE CHAOS';
+                    badge.className = 'px-3 py-1 rounded-full bg-pink-500 text-white text-xs sm:text-sm font-bold border-2 border-black uppercase tracking-wider';
+                } else {
+                    badge.textContent = '🔧 FIX THE PYTHON SCRIPT';
+                    badge.className = 'px-3 py-1 rounded-full bg-amber-400 text-black text-xs sm:text-sm font-bold border-2 border-black uppercase tracking-wider';
+                }
+
+                document.getElementById('scene-topic').textContent = `Topic: ${scene.topic}`;
+                document.getElementById('scene-title').textContent = scene.title;
+                document.getElementById('scene-prompt').textContent = scene.prompt;
+                document.getElementById('script-filename').textContent = scene.filename;
+                document.getElementById('execution-status').textContent = 'READY TO ROLL';
+
+                this.renderPropsBar(scene.vars);
+                this.renderCodeLines(scene.lines, scene.slots);
+                renderStage(scene.backdrop, scene.actor, 'anim-idle');
+
+                // Hide overlays & feedback
+                document.getElementById('stage-speech').classList.add('hidden');
+                document.getElementById('stage-stamp').classList.add('hidden');
+                document.getElementById('feedback-card').classList.add('hidden');
+
+                // Show appropriate right-hand controls
+                document.getElementById('sandbox-controls').classList.add('hidden');
+                if (scene.mode === 'PREDICT') {
+                    document.getElementById('build-controls').classList.add('hidden');
+                    document.getElementById('predict-controls').classList.remove('hidden');
+                    this.renderPredictChoices(scene.choices);
+                } else {
+                    document.getElementById('predict-controls').classList.add('hidden');
+                    document.getElementById('build-controls').classList.remove('hidden');
+                    document.getElementById('btn-run-build').disabled = false;
+                }
+
+                this.updateHUD();
+            },
+
+            renderCodeLines(lines, slotsConfig = null) {
+                const container = document.getElementById('code-container');
+                container.innerHTML = '';
+
+                lines.forEach((rawLine, idx) => {
+                    const row = document.createElement('div');
+                    row.id = `code-line-${idx}`;
+                    row.className = 'code-line flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl mb-1';
+
+                    const left = document.createElement('div');
+                    left.className = 'flex items-center gap-2 sm:gap-3 whitespace-pre flex-wrap';
+
+                    // Execution Arrow & Line Number
+                    const gutter = document.createElement('span');
+                    gutter.className = 'inline-flex items-center gap-1 text-slate-500 text-sm select-none w-9 shrink-0';
+                    gutter.innerHTML = `<span id="arrow-${idx}" class="text-amber-400 opacity-0 font-bold">▶</span><span>${idx + 1}</span>`;
+                    left.appendChild(gutter);
+
+                    // Code text (with interactive slot buttons if present)
+                    const codeSpan = document.createElement('span');
+                    codeSpan.className = 'whitespace-pre-wrap break-words';
+
+                    if (slotsConfig && rawLine.includes('{{')) {
+                        const parts = rawLine.split(/(\{\{[^}]+\}\})/g);
+                        parts.forEach(part => {
+                            const match = part.match(/^\{\{([^}]+)\}\}$/);
+                            if (match) {
+                                const slotKey = match[1];
+                                const btn = document.createElement('button');
+                                btn.type = 'button';
+                                btn.className = 'code-slot-btn font-code text-base sm:text-xl';
+                                btn.dataset.slot = slotKey;
+                                btn.innerHTML = `<span>${this.currentSlots[slotKey]}</span><span class="text-xs opacity-75">▼</span>`;
+                                btn.addEventListener('click', () => {
+                                    if (this.isRunning) return;
+                                    SoundFX.play('slot');
+                                    const opts = slotsConfig[slotKey].options;
+                                    const nextIdx = (opts.indexOf(this.currentSlots[slotKey]) + 1) % opts.length;
+                                    this.currentSlots[slotKey] = opts[nextIdx];
+                                    btn.innerHTML = `<span>${this.currentSlots[slotKey]}</span><span class="text-xs opacity-75">▼</span>`;
+                                });
+                                codeSpan.appendChild(btn);
+                            } else {
+                                const textSpan = document.createElement('span');
+                                textSpan.innerHTML = highlightPython(part);
+                                codeSpan.appendChild(textSpan);
+                            }
+                        });
+                    } else {
+                        codeSpan.innerHTML = highlightPython(rawLine);
+                    }
+                    left.appendChild(codeSpan);
+
+                    // Right-side Evaluation Badge (populated during animated trace)
+                    const badge = document.createElement('span');
+                    badge.id = `eval-badge-${idx}`;
+                    badge.className = 'hidden text-xs sm:text-sm font-sans font-bold px-2.5 py-0.5 rounded-full border-2 border-black shrink-0';
+
+                    row.appendChild(left);
+                    row.appendChild(badge);
+                    container.appendChild(row);
+                });
+            },
+
+            renderPredictChoices(choices) {
+                const wrap = document.getElementById('predict-choices');
+                wrap.innerHTML = '';
+                const gradients = [
+                    'from-indigo-500 to-purple-700',
+                    'from-pink-500 to-rose-700',
+                    'from-cyan-500 to-blue-700'
+                ];
+
+                choices.forEach((choice, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = `btn-arcade w-full text-left px-5 py-4 rounded-2xl bg-gradient-to-b ${gradients[idx % gradients.length]} text-white font-bold text-lg sm:text-2xl flex items-center justify-between gap-3`;
+                    btn.innerHTML = `
+                        <span class="comic-shadow">${choice.label}</span>
+                        <span class="text-xs sm:text-sm uppercase px-2.5 py-1 rounded-lg bg-black/40 border border-white/25 shrink-0">PICK</span>
+                    `;
+                    btn.addEventListener('click', () => {
+                        if (this.isRunning) return;
+                        this.executeCurrentScene(choice.id);
+                    });
+                    wrap.appendChild(btn);
+                });
+            },
+
+            resetSceneVisuals() {
+                // Re-enable editing/picking on the current scene
+                const scene = this.currentScene;
+                this.isRunning = false;
+                document.getElementById('stage-speech').classList.add('hidden');
+                document.getElementById('stage-stamp').classList.add('hidden');
+                document.getElementById('feedback-card').classList.add('hidden');
+                document.getElementById('execution-status').textContent = 'READY TO ROLL';
+                renderStage(scene.backdrop, scene.actor, 'anim-idle');
+                this.renderCodeLines(scene.lines, scene.slots);
+                if (scene.mode === 'PREDICT') {
+                    this.renderPredictChoices(scene.choices);
+                } else {
+                    document.getElementById('btn-run-build').disabled = false;
+                }
+            },
+
+            async flashClapperboard() {
+                const clapper = document.getElementById('clapper-overlay');
+                clapper.classList.remove('hidden');
+                clapper.classList.remove('animate-clapper');
+                void clapper.offsetWidth; // trigger reflow
+                clapper.classList.add('animate-clapper');
+                SoundFX.play('clapper');
+                await this.wait(560);
+                clapper.classList.add('hidden');
+            },
+
+            async animateCodeTrace(steps, totalLines) {
+                // Reset all lines cleanly
+                for (let i = 0; i < totalLines; i++) {
+                    const row = document.getElementById(`code-line-${i}`);
+                    const arrow = document.getElementById(`arrow-${i}`);
+                    const badge = document.getElementById(`eval-badge-${i}`);
+                    if (!row) continue;
+                    row.className = 'code-line flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl mb-1';
+                    arrow.classList.add('opacity-0');
+                    badge.classList.add('hidden');
+                }
+
+                document.getElementById('execution-status').textContent = '▶ RUNNING PYTHON...';
+
+                for (const step of steps) {
+                    const row = document.getElementById(`code-line-${step.line}`);
+                    const arrow = document.getElementById(`arrow-${step.line}`);
+                    const badge = document.getElementById(`eval-badge-${step.line}`);
+                    if (!row) continue;
+
+                    // Clear previous arrows
+                    for (let i = 0; i < totalLines; i++) {
+                        const a = document.getElementById(`arrow-${i}`);
+                        if (a) a.classList.add('opacity-0');
+                    }
+
+                    if (step.type === 'skip') {
+                        row.classList.add('code-line-skipped');
+                        if (step.badge) {
+                            badge.textContent = step.badge;
+                            badge.className = 'text-xs sm:text-sm font-sans font-bold px-2.5 py-0.5 rounded-full border-2 border-black bg-slate-600 text-slate-200 shrink-0';
+                            badge.classList.remove('hidden');
+                        }
+                        await this.wait(160);
+                        continue;
+                    }
+
+                    arrow.classList.remove('opacity-0');
+                    row.classList.add('code-line-active');
+                    SoundFX.play('step');
+                    await this.wait(360);
+
+                    row.classList.remove('code-line-active');
+                    if (step.type === 'check') {
+                        if (step.result) {
+                            row.classList.add('code-line-true');
+                            SoundFX.play('true');
+                            badge.className = 'text-xs sm:text-sm font-sans font-bold px-2.5 py-0.5 rounded-full border-2 border-black bg-emerald-400 text-black shrink-0';
+                        } else {
+                            row.classList.add('code-line-false');
+                            SoundFX.play('false');
+                            badge.className = 'text-xs sm:text-sm font-sans font-bold px-2.5 py-0.5 rounded-full border-2 border-black bg-rose-500 text-white shrink-0';
+                        }
+                        if (step.badge) {
+                            badge.textContent = step.badge;
+                            badge.classList.remove('hidden');
+                        }
+                        await this.wait(420);
+                    } else if (step.type === 'exec') {
+                        row.classList.add('code-line-exec');
+                        SoundFX.play('exec');
+                        if (step.badge) {
+                            badge.textContent = step.badge;
+                            badge.className = 'text-xs sm:text-sm font-sans font-bold px-2.5 py-0.5 rounded-full border-2 border-black bg-cyan-400 text-black shrink-0';
+                            badge.classList.remove('hidden');
+                        }
+                        await this.wait(440);
+                    }
+                }
+
+                document.getElementById('execution-status').textContent = '✅ FINISHED!';
+            },
+
+            showStageOutcome(backdrop, actor, outcome) {
+                renderStage(backdrop, actor, outcome.anim, outcome.extra || '');
+
+                // Screen shake for dramatic punch!
+                const wrapper = document.getElementById('stage-wrapper');
+                wrapper.classList.remove('stage-shake');
+                void wrapper.offsetWidth;
+                wrapper.classList.add('stage-shake');
+
+                // Speech bubble
+                const speechBox = document.getElementById('stage-speech');
+                document.getElementById('stage-speech-text').textContent = outcome.speech;
+                speechBox.classList.remove('hidden', 'animate-bubble');
+                void speechBox.offsetWidth;
+                speechBox.classList.add('animate-bubble');
+
+                // Giant comic stamp
+                const stampWrap = document.getElementById('stage-stamp');
+                const stampInner = document.getElementById('stage-stamp-inner');
+                stampInner.textContent = outcome.stamp;
+                stampInner.className = `font-comic text-4xl sm:text-6xl px-4 py-1 rounded-2xl border-4 border-black shadow-[0_6px_0_#000] comic-shadow ${outcome.stampBg}`;
+                stampWrap.classList.remove('hidden', 'animate-stamp');
+                void stampWrap.offsetWidth;
+                stampWrap.classList.add('animate-stamp');
+
+                // Particle burst
+                ParticleFX.burst(outcome.particles || ['⭐', '🎉'], 36);
+            },
+
+            async executeCurrentScene(pickedChoiceId) {
+                this.isRunning = true;
+                const scene = this.currentScene;
+
+                // Disable buttons while running
+                document.querySelectorAll('#predict-choices button').forEach(b => b.disabled = true);
+                document.getElementById('btn-run-build').disabled = true;
+
+                await this.flashClapperboard();
+
+                const result = scene.evaluate(this.currentSlots);
+                await this.animateCodeTrace(result.steps, scene.lines.length);
+
+                // Play slapstick outcome on cinema stage!
+                const outcome = scene.outcomes[result.outcomeId];
+                this.showStageOutcome(scene.backdrop, scene.actor, outcome);
+
+                // Determine correctness
+                const isCorrect = scene.mode === 'PREDICT'
+                    ? (pickedChoiceId === result.outcomeId)
+                    : (!result.syntaxError && result.outcomeId === scene.targetOutcomeId);
+
+                await this.wait(320);
+
+                // Update Score, Streak & Show Feedback Card
+                const fbCard = document.getElementById('feedback-card');
+                const fbEmoji = document.getElementById('feedback-emoji');
+                const fbHeading = document.getElementById('feedback-heading');
+                const fbExp = document.getElementById('feedback-explanation');
+                const btnNext = document.getElementById('btn-next-scene');
+                const btnRetry = document.getElementById('btn-retry-scene');
+
+                if (isCorrect) {
+                    this.streak++;
+                    this.bestStreak = Math.max(this.bestStreak, this.streak);
+                    this.correctCount++;
+                    const pts = 100 + (this.streak - 1) * 25;
+                    this.score += pts;
+                    SoundFX.play('win');
+
+                    fbEmoji.textContent = '🏆';
+                    fbHeading.textContent = `NAILED IT! +${pts} PTS!`;
+                    fbHeading.className = 'font-comic text-3xl sm:text-4xl leading-none comic-shadow text-emerald-400';
+                    fbExp.textContent = scene.tip;
+                    btnRetry.classList.add('hidden');
+                    btnNext.classList.remove('hidden');
+                    btnNext.textContent = (this.mode === 'CAMPAIGN' && this.sceneIndex === CAMPAIGN_SCENES.length - 1)
+                        ? '🏆 CLAIM OSCAR TROPHY!'
+                        : 'NEXT SCENE ➔';
+                } else {
+                    this.streak = 0;
+                    SoundFX.play('fail');
+
+                    fbEmoji.textContent = result.syntaxError ? '💥' : '🤣';
+                    fbHeading.textContent = result.syntaxError ? 'CUT! SYNTAX ERROR!' : 'PLOT TWIST! TRY AGAIN!';
+                    fbHeading.className = 'font-comic text-3xl sm:text-4xl leading-none comic-shadow text-rose-400';
+                    fbExp.textContent = result.syntaxError ? result.syntaxError : scene.tip;
+
+                    btnRetry.classList.remove('hidden');
+                    if (scene.mode === 'BUILD') {
+                        // Encourage fixing the script first, or allow skipping
+                        btnNext.classList.remove('hidden');
+                        btnNext.textContent = 'SKIP SCENE ➔';
+                    } else {
+                        btnNext.classList.remove('hidden');
+                        btnNext.textContent = (this.mode === 'CAMPAIGN' && this.sceneIndex === CAMPAIGN_SCENES.length - 1)
+                            ? '🏆 FINISH SHOW!'
+                            : 'NEXT SCENE ➔';
+                    }
+                }
+
+                this.updateHUD();
+                fbCard.classList.remove('hidden');
+                this.isRunning = false;
+            },
+
+            advanceScene() {
+                if (this.mode === 'CAMPAIGN') {
+                    this.sceneIndex++;
+                    if (this.sceneIndex >= CAMPAIGN_SCENES.length) {
+                        this.showVictoryModal();
+                    } else {
+                        this.loadScene(CAMPAIGN_SCENES[this.sceneIndex]);
+                    }
+                } else if (this.mode === 'ENDLESS') {
+                    this.endlessRound++;
+                    this.loadScene(generateEndlessScene(this.endlessRound));
+                }
+            },
+
+            showVictoryModal() {
+                SoundFX.play('win');
+                ParticleFX.burst(['🏆', '🎉', '🍿', '🐍', '⭐'], 65);
+
+                const modal = document.getElementById('victory-modal');
+                document.getElementById('victory-score').textContent = this.score;
+                document.getElementById('victory-streak').textContent = this.bestStreak;
+
+                let rank = '🎬 INTERN BOOM MIC';
+                if (this.score >= 1200) rank = '🏆 BLOCKBUSTER PYTHON LEGEND';
+                else if (this.score >= 800) rank = '🌟 CHAOS MASTER DIRECTOR';
+                else if (this.score >= 450) rank = '🎥 RISING LOGIC PRODUCER';
+
+                document.getElementById('victory-rank').textContent = rank;
+                document.getElementById('victory-summary').textContent =
+                    `You directed all ${CAMPAIGN_SCENES.length} Python comedy scenes and mastered if, elif, else, comparisons, and boolean logic!`;
+
+                modal.classList.remove('hidden');
+            },
+
+            /* =================================================
+               CHAOS SANDBOX MODE LOGIC
+               ================================================= */
+            loadSandbox() {
+                this.isRunning = false;
+                document.getElementById('scene-badge').textContent = '🎛️ LIVE EXPERIMENT LAB';
+                document.getElementById('scene-badge').className = 'px-3 py-1 rounded-full bg-cyan-400 text-black text-xs sm:text-sm font-bold border-2 border-black uppercase tracking-wider';
+                document.getElementById('scene-topic').textContent = 'Live if / elif / else';
+                document.getElementById('scene-title').textContent = 'The Python Chaos Sandbox!';
+                document.getElementById('scene-prompt').textContent = 'Slide the numbers & flip True/False toggles, then hit RUN to watch Python pick a branch live!';
+                document.getElementById('script-filename').textContent = 'chaos_sandbox.py';
+                document.getElementById('execution-status').textContent = 'READY TO EXPERIMENT';
+
+                document.getElementById('predict-controls').classList.add('hidden');
+                document.getElementById('build-controls').classList.add('hidden');
+                document.getElementById('feedback-card').classList.add('hidden');
+                document.getElementById('sandbox-controls').classList.remove('hidden');
+
+                document.getElementById('stage-speech').classList.add('hidden');
+                document.getElementById('stage-stamp').classList.add('hidden');
+
+                this.renderPropsBar(SANDBOX_STATE);
+                this.renderCodeLines(SANDBOX_LINES);
+                renderStage('oscars', 'python', 'anim-idle');
+                this.updateHUD();
+            },
+
+            async runSandbox() {
+                this.isRunning = true;
+                document.getElementById('btn-run-sandbox').disabled = true;
+
+                const { energy, cheese, has_jetpack, disco_mode } = SANDBOX_STATE;
+                await this.flashClapperboard();
+
+                const c1 = energy >= 80 && has_jetpack;
+                const c2 = disco_mode || cheese >= 8;
+                const c3 = energy >= 40;
+
+                let steps = [];
+                let outcomeKey = 'nap';
+
+                if (c1) {
+                    outcomeKey = 'rocket';
+                    steps = [
+                        { line: 0, type: 'check', result: true, badge: 'True and True → True ✅' },
+                        { line: 1, type: 'exec', badge: 'ROCKET! 🚀' },
+                        { line: 2, type: 'skip', badge: 'SKIPPED 💨' },
+                        { line: 4, type: 'skip', badge: 'SKIPPED 💨' },
+                        { line: 6, type: 'skip', badge: 'SKIPPED 💨' }
+                    ];
+                } else if (c2) {
+                    outcomeKey = 'disco';
+                    steps = [
+                        { line: 0, type: 'check', result: false, badge: `${energy >= 80 ? 'True' : 'False'} and ${has_jetpack ? 'True' : 'False'} → False ❌` },
+                        { line: 1, type: 'skip' },
+                        { line: 2, type: 'check', result: true, badge: `${disco_mode ? 'True' : 'False'} or ${cheese >= 8 ? 'True' : 'False'} → True ✅` },
+                        { line: 3, type: 'exec', badge: 'DISCO! 🧀' },
+                        { line: 4, type: 'skip', badge: 'SKIPPED 💨' },
+                        { line: 6, type: 'skip', badge: 'SKIPPED 💨' }
+                    ];
+                } else if (c3) {
+                    outcomeKey = 'dance';
+                    steps = [
+                        { line: 0, type: 'check', result: false, badge: 'False ❌' },
+                        { line: 1, type: 'skip' },
+                        { line: 2, type: 'check', result: false, badge: 'False ❌' },
+                        { line: 3, type: 'skip' },
+                        { line: 4, type: 'check', result: true, badge: `${energy} >= 40 → True ✅` },
+                        { line: 5, type: 'exec', badge: 'DANCE! 🕺' },
+                        { line: 6, type: 'skip', badge: 'SKIPPED 💨' }
+                    ];
+                } else {
+                    outcomeKey = 'nap';
+                    steps = [
+                        { line: 0, type: 'check', result: false, badge: 'False ❌' },
+                        { line: 1, type: 'skip' },
+                        { line: 2, type: 'check', result: false, badge: 'False ❌' },
+                        { line: 3, type: 'skip' },
+                        { line: 4, type: 'check', result: false, badge: `${energy} >= 40 → False ❌` },
+                        { line: 5, type: 'skip' },
+                        { line: 6, type: 'check', result: true, badge: 'Fallback ✅' },
+                        { line: 7, type: 'exec', badge: 'NAP TIME 💤' }
+                    ];
+                }
+
+                await this.animateCodeTrace(steps, SANDBOX_LINES.length);
+                const out = SANDBOX_OUTCOMES[outcomeKey];
+                this.showStageOutcome(out.backdrop, out.actor, out);
+                SoundFX.play('win');
+
+                document.getElementById('btn-run-sandbox').disabled = false;
+                this.isRunning = false;
+            },
+
+            wait(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+        };
+
+        // Start game cleanly on window load
+        window.onload = function() {
+            try {
+                Game.init();
+            } catch (err) {
+                console.error('Game initialization error:', err);
+            }
+        };
+    })();
+    </script>
+</body>
+</html>

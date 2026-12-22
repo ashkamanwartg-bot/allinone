@@ -110,7 +110,7 @@ window.COURSES = [
     ],
     aims: ["Solve simple equations and check them","Use the laws of exponents and standard form","Work out percentage, profit, loss, discount and interest","Use angle sums and test triangles for congruence","Find mean, median, mode and simple probability"],
     stuck: [["Doing the same to both sides","We solve on a balance scale first."], ["Percentage of what?","We name the whole amount before we calculate."], ["SSS, SAS, ASA and RHS look alike","We build the triangles and see which ones fit."]],
-    apps: ["balance","fraceq","angledet","charts","negpowers","inequality"]
+    apps: ["balance","fraceq","angledet","statlab","negpowers","inequality"]
   },
   {
     id: "c8", slug: "class-8-maths", group: "maths", tile: "8", name: "Class 8 maths",

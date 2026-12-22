@@ -3,7 +3,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), "dist"), port = Number(process.env.PORT || 5188);
+const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), process.argv[2] || "dist"), port = Number(process.argv[3] || process.env.PORT || 5188);
 const TYPES = { html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml", webp: "image/webp", jpg: "image/jpeg", png: "image/png", woff2: "font/woff2", xml: "application/xml", txt: "text/plain", webmanifest: "application/manifest+json" };
 http.createServer((req, res) => {
   const file = path.join(DIST, decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/\/$/, "/index.html"));

@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mochi's Sky-Post Express | LearnFun</title><meta name="description" content="Sort parcels with AND, OR and NOT, then balance the clouds."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+  <!-- Tailwind CSS for responsive layout utilities -->
+  <script src="../lib/tailwind.js"></script>
+  <!-- Tone.js for musical logic sonification & gentle ambient flow -->
+  <script src="../lib/tone.js"></script>
+  <!-- Storybook Toon-feel Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       TOON 2.5D STORYBOOK DESIGN SYSTEM & ANIMATIONS
+       ========================================================================= */
+    :root {
+      --sky-top: #3898EC;
+      --sky-mid: #74C7F8;
+      --sky-glow: #FFE3B3;
+      --cloud-cream: #FFFDF8;
+      --warm-panel: #FFF8EC;
+      --brass-light: #FFD166;
+      --brass-mid: #E09F3E;
+      --brass-dark: #9E5E1A;
+      --coral: #FF5E6C;
+      --coral-dark: #C83244;
+      --sky-teal: #22C3B8;
+      --sky-teal-dark: #10847C;
+      --royal: #6B63FF;
+      --royal-dark: #453CC4;
+      --mint: #38D39F;
+      --mint-dark: #1B926A;
+      --ink: #2B2D42;
+      --ink-soft: #5A607D;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Nunito', sans-serif;
+      color: var(--ink);
+      overflow-x: hidden;
+      background: linear-gradient(180deg, #2D8CE0 0%, #6CC4F6 46%, #BBE8FF 78%, #FFE5BE 100%);
+      background-attachment: fixed;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    /* Animated Fullscreen Toon Sky Canvas & Celebration Canvas */
+    #sky-canvas, #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #sky-canvas { z-index: 0; }
+    #fx-canvas { z-index: 90; }
+
+    /* Chunky Claymorphic / Toon Toy-Box Card */
+    .clay-card {
+      background: linear-gradient(165deg, #FFFFFF 0%, #FFF7E9 100%);
+      border: 3px solid rgba(255, 255, 255, 0.92);
+      border-radius: 28px;
+      box-shadow:
+        0 16px 36px rgba(34, 68, 128, 0.16),
+        0 6px 0 rgba(212, 184, 146, 0.65),
+        inset 0 4px 10px rgba(255, 255, 255, 0.95),
+        inset 0 -4px 10px rgba(236, 206, 168, 0.35);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+
+    .glass-cloud {
+      background: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(255,248,236,0.85) 100%);
+      backdrop-filter: blur(12px);
+      border: 2.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 10px 24px rgba(31, 78, 140, 0.14),
+        inset 0 2px 6px rgba(255,255,255,0.95);
+    }
+
+    /* Tactile 3D Toy Buttons */
+    .btn-toy {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 48px;
+      min-width: 48px;
+      padding: 0.65rem 1.25rem;
+      border-radius: 18px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      border: 2.5px solid rgba(255,255,255,0.65);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, filter 0.18s ease;
+      outline: none;
+    }
+    .btn-toy::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 10%;
+      right: 10%;
+      height: 36%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.52) 0%, rgba(255,255,255,0.02) 100%);
+      pointer-events: none;
+    }
+    .btn-toy:hover {
+      transform: translateY(-2px) scale(1.02);
+      filter: brightness(1.04);
+    }
+    .btn-toy:active {
+      transform: translateY(3px) scale(0.97);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #FFD666 0%, #F4A329 100%);
+      color: #4A2800;
+      box-shadow: 0 5px 0 #B86E0E, 0 10px 20px rgba(184, 110, 14, 0.28);
+    }
+    .btn-gold:active { box-shadow: 0 2px 0 #B86E0E, 0 4px 10px rgba(184, 110, 14, 0.24); }
+
+    .btn-coral {
+      background: linear-gradient(180deg, #FF7E8A 0%, #F4475B 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #B82338, 0 10px 20px rgba(244, 71, 91, 0.28);
+    }
+    .btn-coral:active { box-shadow: 0 2px 0 #B82338; }
+
+    .btn-teal {
+      background: linear-gradient(180deg, #43E0D4 0%, #19B2A8 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #0D7A73, 0 10px 20px rgba(25, 178, 168, 0.28);
+    }
+    .btn-teal:active { box-shadow: 0 2px 0 #0D7A73; }
+
+    .btn-royal {
+      background: linear-gradient(180deg, #8A84FF 0%, #5B52F2 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #3931B3, 0 10px 20px rgba(91, 82, 242, 0.28);
+    }
+    .btn-royal:active { box-shadow: 0 2px 0 #3931B3; }
+
+    .btn-cloud {
+      background: linear-gradient(180deg, #FFFFFF 0%, #EEF4FC 100%);
+      color: var(--ink);
+      box-shadow: 0 4px 0 #C4D2E6, 0 8px 16px rgba(45, 76, 128, 0.12);
+    }
+    .btn-cloud:active { box-shadow: 0 1px 0 #C4D2E6; }
+
+    /* Focus Mode Decluttering */
+    body.focus-mode .hide-in-focus {
+      display: none !important;
+    }
+
+    /* Keyframe Animations */
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(1.2deg); }
+    }
+    @keyframes mochiBounce {
+      0%, 100% { transform: translateY(0) scaleX(1) scaleY(1); }
+      45% { transform: translateY(-8px) scaleX(0.96) scaleY(1.05); }
+      70% { transform: translateY(1px) scaleX(1.04) scaleY(0.95); }
+    }
+    @keyframes mochiCelebrate {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      25% { transform: translateY(-16px) rotate(-8deg) scale(1.08); }
+      50% { transform: translateY(-4px) rotate(8deg) scale(1.04); }
+      75% { transform: translateY(-14px) rotate(-5deg) scale(1.08); }
+    }
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-2deg); }
+      40% { transform: translateX(8px) rotate(2deg); }
+      60% { transform: translateX(-5px) rotate(-1deg); }
+      80% { transform: translateX(5px) rotate(1deg); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 184, 48, 0.65); }
+      50% { box-shadow: 0 0 0 14px rgba(255, 184, 48, 0); }
+    }
+    @keyframes conveyorMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 48px 0; }
+    }
+    @keyframes propellerSpin {
+      0% { transform: scaleY(1); }
+      50% { transform: scaleY(0.25); }
+      100% { transform: scaleY(1); }
+    }
+
+    .anim-float { animation: floatBob 4.2s ease-in-out infinite; }
+    .anim-mochi { animation: mochiBounce 2.8s ease-in-out infinite; }
+    .anim-celebrate { animation: mochiCelebrate 0.9s ease-in-out infinite; }
+    .anim-shake { animation: gentleShake 0.45s ease-in-out; }
+    .anim-pop { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .anim-spotlight { animation: pulseGlow 1.6s infinite; }
+
+    /* World 1: Pneumatic Chutes & Conveyor */
+    .brass-chute {
+      position: relative;
+      background: linear-gradient(180deg, #FFFDF9 0%, #F3E8D4 100%);
+      border: 4px solid #E5A942;
+      border-radius: 26px;
+      box-shadow:
+        0 12px 24px rgba(105, 65, 16, 0.16),
+        inset 0 8px 18px rgba(255, 255, 255, 0.9),
+        inset 0 -8px 16px rgba(209, 152, 62, 0.25);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.22s, box-shadow 0.22s;
+    }
+    .brass-chute.drag-over {
+      transform: scale(1.04) translateY(-4px);
+      border-color: #22C3B8;
+      box-shadow: 0 0 0 6px rgba(34, 195, 184, 0.32), 0 16px 32px rgba(16, 132, 124, 0.24);
+    }
+    .brass-chute.chute-error {
+      border-color: #FF5E6C;
+      box-shadow: 0 0 0 6px rgba(255, 94, 108, 0.35);
+    }
+    .brass-chute.chute-success {
+      border-color: #38D39F;
+      box-shadow: 0 0 0 6px rgba(56, 211, 159, 0.38);
+    }
+
+    .conveyor-belt {
+      background: repeating-linear-gradient(
+        -55deg,
+        #54617A,
+        #54617A 16px,
+        #445066 16px,
+        #445066 32px
+      );
+      background-size: 48px 48px;
+      animation: conveyorMove 2.5s linear infinite;
+      border: 4px solid #353F52;
+      box-shadow: inset 0 5px 10px rgba(0,0,0,0.3), 0 6px 0 #2B3242;
+    }
+
+    .parcel-card {
+      cursor: grab;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+    }
+    .parcel-card:hover {
+      transform: translateY(-6px) scale(1.05);
+    }
+    .parcel-card.selected {
+      transform: translateY(-8px) scale(1.08);
+      box-shadow: 0 0 0 5px #FFD166, 0 14px 24px rgba(224, 159, 62, 0.42);
+    }
+
+    /* World 2: Animated Brass Balance Scale */
+    .scale-beam-wrapper {
+      transition: transform 0.72s cubic-bezier(0.34, 1.48, 0.64, 1);
+      transform-origin: center center;
+    }
+    .scale-pan-hanger {
+      transition: transform 0.72s cubic-bezier(0.34, 1.48, 0.64, 1);
+      transform-origin: top center;
+    }
+
+    /* World 3: Switchyard Grid */
+    .sky-tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      background: linear-gradient(155deg, #FFFFFF 0%, #E8F5FF 100%);
+      border: 2.5px solid rgba(130, 184, 232, 0.55);
+      box-shadow: 0 5px 0 rgba(121, 168, 212, 0.45), inset 0 2px 5px rgba(255,255,255,0.9);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      cursor: pointer;
+    }
+    .sky-tile:hover {
+      transform: translateY(-2px);
+      border-color: #3898EC;
+    }
+    .sky-tile.storm-tile {
+      background: linear-gradient(155deg, #7484A6 0%, #4E5B78 100%);
+      border-color: #3D4761;
+      box-shadow: 0 5px 0 #2F374D, inset 0 3px 8px rgba(255,255,255,0.22);
+      cursor: not-allowed;
+    }
+    .sky-tile.crash-tile {
+      animation: gentleShake 0.45s ease-in-out;
+      border-color: #FF5E6C !important;
+      box-shadow: 0 0 0 5px rgba(255, 94, 108, 0.5) !important;
+    }
+
+    .airship-sprite {
+      position: absolute;
+      z-index: 30;
+      pointer-events: none;
+      transition: left 0.42s cubic-bezier(0.45, 0.05, 0.55, 0.95), top 0.42s cubic-bezier(0.45, 0.05, 0.55, 0.95), transform 0.3s ease;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(255,255,255,0.3); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb { background: rgba(114, 152, 201, 0.55); border-radius: 99px; }
+  </style>
+</head>
+<body>
+  <!-- Animated Toon Sunlit Cloud Sky Canvas -->
+  <canvas id="sky-canvas"></canvas>
+  <!-- Celebration Confetti & Sparkle Particle Canvas -->
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- Main Application Shell -->
+  <div id="app" class="relative z-10 min-h-screen flex flex-col max-w-6xl mx-auto px-3 sm:px-5 py-3 sm:py-4">
+
+    <!-- =====================================================================
+         TOP STORYBOOK NAVIGATION BAR
+         ===================================================================== -->
+    <header class="glass-cloud rounded-3xl px-3 sm:px-5 py-2.5 mb-3 sm:mb-4 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand + Home Button -->
+      <button id="btn-home" class="flex items-center gap-2.5 text-left group focus:outline-none min-h-[48px]" aria-label="Return to Sky-Map">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 flex items-center justify-center shadow-md border-2 border-white group-hover:scale-105 transition-transform">
+          <!-- Mini Brass Goggles Emblem -->
+          <svg viewBox="0 0 48 48" class="w-8 h-8">
+            <circle cx="16" cy="24" r="10" fill="#7BE3FF" stroke="#8F5111" stroke-width="4"/>
+            <circle cx="32" cy="24" r="10" fill="#7BE3FF" stroke="#8F5111" stroke-width="4"/>
+            <path d="M22 24h4" stroke="#8F5111" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="13" cy="20" rx="3" ry="1.8" fill="#FFFFFF" opacity="0.85" transform="rotate(-25 13 20)"/>
+            <ellipse cx="29" cy="20" rx="3" ry="1.8" fill="#FFFFFF" opacity="0.85" transform="rotate(-25 29 20)"/>
+          </svg>
+        </div>
+        <div>
+          <div class="font-display text-lg sm:text-xl font-bold leading-tight text-slate-800">Mochi's Sky-Post</div>
+          <div class="text-xs font-extrabold text-sky-700 tracking-wide uppercase hide-in-focus">Cloud Courier Logic Depot</div>
+        </div>
+      </button>
+
+      <!-- Star Progress Pill -->
+      <div class="flex items-center gap-2 bg-amber-50/90 border-2 border-amber-300 rounded-2xl px-3.5 py-1.5 shadow-sm hide-in-focus">
+        <span class="text-xl leading-none">⭐</span>
+        <span id="total-stars" class="font-display font-bold text-amber-900 text-base sm:text-lg">0 / 16</span>
+      </div>
+
+      <!-- Utility Controls: Sky-Map, Audio, Focus Mode, Parent/Teacher Lock -->
+      <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
+        <button id="btn-map" class="btn-toy btn-cloud !px-3 !py-1.5 text-sm" title="Open Sky-Map">
+          <span>🗺️</span><span class="hidden sm:inline">Sky-Map</span>
+        </button>
+        <button id="btn-music" class="btn-toy btn-cloud !px-3 !py-1.5 text-sm" title="Toggle Ambient Music">
+          <span id="music-icon">🎵</span><span class="hidden md:inline">Music</span>
+        </button>
+        <button id="btn-mute" class="btn-toy btn-cloud !px-3 !py-1.5 text-sm" title="Mute All Sound">
+          <span id="mute-icon">🔊</span>
+        </button>
+        <button id="btn-focus" class="btn-toy btn-cloud !px-3 !py-1.5 text-sm" title="Toggle Focus Mode">
+          <span>🧘</span><span class="hidden sm:inline">Focus</span>
+        </button>
+        <button id="btn-teacher" class="btn-toy btn-cloud !px-3 !py-1.5 text-sm hide-in-focus" title="Parent & Teacher Guide">
+          <span>🔒</span><span class="hidden lg:inline">Guide</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         MAIN VIEWPORT CONTAINER (Dynamically renders Sky-Map, Worlds, Sandbox)
+         ===================================================================== -->
+    <main id="main-stage" class="flex-1 flex flex-col gap-3 sm:gap-4"></main>
+
+    <!-- =====================================================================
+         STORYBOOK TOAST NOTIFICATION (Zero alert/confirm!)
+         ===================================================================== -->
+    <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[92%] max-w-md flex flex-col items-center gap-2"></div>
+  </div>
+
+  <!-- =======================================================================
+       MODALS: LEVEL VICTORY, TEACHER GATE & GUIDE
+       ======================================================================= -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div id="modal-box" class="clay-card w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 sm:p-7 anim-pop relative"></div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. TOON-STYLE ANIMATED SUNLIT CLOUD SKY & CONFETTI PARTICLE ENGINE
+       ========================================================================= */
+    const SkyEngine = (() => {
+      let skyCanvas, skyCtx, fxCanvas, fxCtx;
+      let width = 0, height = 0;
+      let clouds = [];
+      let balloons = [];
+      let sparkles = [];
+      let particles = [];
+      let time = 0;
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        if (skyCanvas) {
+          skyCanvas.width = width;
+          skyCanvas.height = height;
+        }
+        if (fxCanvas) {
+          fxCanvas.width = width;
+          fxCanvas.height = height;
+        }
+      }
+
+      function initScene() {
+        clouds = [];
+        for (let i = 0; i < 11; i++) {
+          clouds.push({
+            x: Math.random() * (width + 300) - 150,
+            y: 45 + Math.random() * (height * 0.72),
+            scale: 0.55 + Math.random() * 1.05,
+            speed: 0.14 + Math.random() * 0.28,
+            puffs: 4 + Math.floor(Math.random() * 3),
+            warmth: Math.random() > 0.55 ? 1 : 0
+          });
+        }
+        balloons = [
+          { x: width * 0.12, y: height * 0.25, speed: 0.18, color: '#FF6B78', stripe: '#FFD166', phase: 0, scale: 0.75 },
+          { x: width * 0.82, y: height * 0.18, speed: -0.14, color: '#3AD1C5', stripe: '#FFF4D2', phase: 2.1, scale: 0.62 },
+          { x: width * 0.55, y: height * 0.12, speed: 0.1, color: '#887BFF', stripe: '#FFB830', phase: 4.0, scale: 0.5 }
+        ];
+        sparkles = [];
+        for (let i = 0; i < 24; i++) {
+          sparkles.push({
+            x: Math.random() * width,
+            y: Math.random() * height * 0.65,
+            r: 1.5 + Math.random() * 2.5,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.02 + Math.random() * 0.03
+          });
+        }
+      }
+
+      function drawToonCloud(ctx, c) {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.scale(c.scale, c.scale);
+
+        // Soft subsurface sky-peach bottom glow
+        const baseGrad = ctx.createLinearGradient(0, -45, 0, 35);
+        baseGrad.addColorStop(0, '#FFFFFF');
+        baseGrad.addColorStop(0.65, c.warmth ? '#FFF8EE' : '#F4FAFF');
+        baseGrad.addColorStop(1, c.warmth ? '#FFDAB9' : '#CBE5FA');
+
+        ctx.fillStyle = baseGrad;
+        ctx.shadowColor = 'rgba(46, 108, 178, 0.12)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 8;
+
+        ctx.beginPath();
+        ctx.arc(-48, 8, 28, 0, Math.PI * 2);
+        ctx.arc(-18, -12, 38, 0, Math.PI * 2);
+        ctx.arc(24, -6, 34, 0, Math.PI * 2);
+        ctx.arc(54, 10, 24, 0, Math.PI * 2);
+        ctx.roundRect(-52, 2, 108, 30, 16);
+        ctx.fill();
+
+        // Warm golden top specular rim highlight
+        ctx.shadowColor = 'transparent';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.beginPath();
+        ctx.arc(-20, -20, 22, Math.PI * 1.1, Math.PI * 1.9);
+        ctx.arc(22, -14, 18, Math.PI * 1.1, Math.PI * 1.9);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawDistantBalloon(ctx, b) {
+        const bobY = b.y + Math.sin(time * 0.02 + b.phase) * 8;
+        ctx.save();
+        ctx.translate(b.x, bobY);
+        ctx.scale(b.scale, b.scale);
+        ctx.globalAlpha = 0.72;
+
+        // Basket ropes
+        ctx.strokeStyle = '#8A5B36';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-6, 18); ctx.lineTo(-4, 30);
+        ctx.moveTo(6, 18); ctx.lineTo(4, 30);
+        ctx.stroke();
+
+        // Basket
+        ctx.fillStyle = '#C9894B';
+        ctx.beginPath();
+        ctx.roundRect(-7, 29, 14, 10, 3);
+        ctx.fill();
+
+        // Balloon Envelope with Toon 3D gradient
+        const grad = ctx.createRadialGradient(-7, -10, 4, 0, 0, 24);
+        grad.addColorStop(0, '#FFFFFF');
+        grad.addColorStop(0.25, b.color);
+        grad.addColorStop(1, '#3B2B5C');
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, -2, 20, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Stripe
+        ctx.fillStyle = b.stripe;
+        ctx.globalAlpha = 0.55;
+        ctx.beginPath();
+        ctx.ellipse(0, -2, 7, 19.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function burst(x, y, type = 'celebrate') {
+        const colors = type === 'puff'
+          ? ['#FFFFFF', '#E6F4FF', '#FFF3D6']
+          : ['#FFD166', '#FF5E6C', '#22C3B8', '#6B63FF', '#38D39F', '#FFFFFF'];
+        const count = type === 'puff' ? 14 : 42;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = (type === 'puff' ? 1.5 : 3.2) + Math.random() * (type === 'puff' ? 3 : 6.5);
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (type === 'puff' ? 1.2 : 3.5),
+            size: (type === 'puff' ? 7 : 5) + Math.random() * 7,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1,
+            decay: type === 'puff' ? 0.032 : 0.016,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.2,
+            shape: type === 'puff' ? 'circle' : (Math.random() > 0.45 ? 'star' : 'rect')
+          });
+        }
+      }
+
+      function drawStar(ctx, r) {
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a1 = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+          const a2 = ((i * 4 + 2) * Math.PI) / 5 - Math.PI / 2;
+          ctx.lineTo(Math.cos(a1) * r, Math.sin(a1) * r);
+          ctx.lineTo(Math.cos(a2) * (r * 0.45), Math.sin(a2) * (r * 0.45));
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function tick() {
+        time++;
+        if (skyCtx) {
+          skyCtx.clearRect(0, 0, width, height);
+
+          // Warm Toon Sunburst Glow in Top-Right
+          const sunX = width * 0.86;
+          const sunY = height * 0.13;
+          const sunGrad = skyCtx.createRadialGradient(sunX, sunY, 10, sunX, sunY, Math.max(width, height) * 0.48);
+          sunGrad.addColorStop(0, 'rgba(255, 250, 215, 0.85)');
+          sunGrad.addColorStop(0.2, 'rgba(255, 224, 150, 0.32)');
+          sunGrad.addColorStop(1, 'rgba(255, 224, 150, 0)');
+          skyCtx.fillStyle = sunGrad;
+          skyCtx.fillRect(0, 0, width, height);
+
+          // Gentle Twinkling Sky Motes
+          sparkles.forEach(s => {
+            const a = 0.25 + 0.55 * Math.abs(Math.sin(time * s.speed + s.phase));
+            skyCtx.fillStyle = `rgba(255, 255, 255, ${a})`;
+            skyCtx.beginPath();
+            skyCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            skyCtx.fill();
+          });
+
+          // Distant Airships / Balloons
+          balloons.forEach(b => {
+            b.x += b.speed;
+            if (b.x > width + 60) b.x = -60;
+            if (b.x < -60) b.x = width + 60;
+            drawDistantBalloon(skyCtx, b);
+          });
+
+          // Drifting Volumetric Clouds
+          clouds.forEach(c => {
+            c.x += c.speed;
+            if (c.x > width + 180) {
+              c.x = -180;
+              c.y = 45 + Math.random() * (height * 0.72);
+            }
+            drawToonCloud(skyCtx, c);
+          });
+        }
+
+        // Foreground FX Particles
+        if (fxCtx) {
+          fxCtx.clearRect(0, 0, width, height);
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += p.shape === 'circle' ? -0.04 : 0.14;
+            p.rot += p.vrot;
+            p.alpha -= p.decay;
+            if (p.alpha <= 0) {
+              particles.splice(i, 1);
+              continue;
+            }
+            fxCtx.save();
+            fxCtx.globalAlpha = p.alpha;
+            fxCtx.translate(p.x, p.y);
+            fxCtx.rotate(p.rot);
+            fxCtx.fillStyle = p.color;
+            if (p.shape === 'circle') {
+              fxCtx.beginPath();
+              fxCtx.arc(0, 0, p.size, 0, Math.PI * 2);
+              fxCtx.fill();
+            } else if (p.shape === 'star') {
+              drawStar(fxCtx, p.size);
+            } else {
+              fxCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+            }
+            fxCtx.restore();
+          }
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      function start() {
+        skyCanvas = document.getElementById('sky-canvas');
+        fxCanvas = document.getElementById('fx-canvas');
+        skyCtx = skyCanvas.getContext('2d');
+        fxCtx = fxCanvas.getContext('2d');
+        resize();
+        initScene();
+        window.addEventListener('resize', resize);
+        tick();
+      }
+
+      return { start, burst };
+    })();
+
+    /* =========================================================================
+       2. TONE.JS MUSICAL LOGIC SONIFICATION ENGINE
+       ========================================================================= */
+    const SoundEngine = (() => {
+      let ready = false;
+      let muted = false;
+      let musicOn = false;
+      let marimba, kalimba, rhodes, bonkSynth, ambientLoop;
+      let streak = 0;
+      const pentatonic = ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5', 'G5'];
+
+      async function unlock() {
+        if (ready) return;
+        try {
+          if (typeof Tone !== 'undefined') {
+            await Tone.start();
+            marimba = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.01, decay: 0.28, sustain: 0.08, release: 0.45 }
+            }).toDestination();
+            marimba.volume.value = -8;
+
+            kalimba = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.005, decay: 0.35, sustain: 0.02, release: 0.6 }
+            }).toDestination();
+            kalimba.volume.value = -10;
+
+            rhodes = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.08, decay: 0.6, sustain: 0.35, release: 1.4 }
+            }).toDestination();
+            rhodes.volume.value = -16;
+
+            bonkSynth = new Tone.MembraneSynth({
+              pitchDecay: 0.07,
+              octaves: 2.5,
+              envelope: { attack: 0.005, decay: 0.18, sustain: 0.01, release: 0.1 }
+            }).toDestination();
+            bonkSynth.volume.value = -11;
+
+            const chords = [
+              ['C4', 'E4', 'G4', 'B4'],
+              ['A3', 'C4', 'E4', 'G4'],
+              ['F3', 'A3', 'C4', 'E4'],
+              ['G3', 'B3', 'D4', 'F4']
+            ];
+            let step = 0;
+            ambientLoop = new Tone.Loop((t) => {
+              if (!muted && musicOn && rhodes) {
+                rhodes.triggerAttackRelease(chords[step % chords.length], '2n', t);
+                step++;
+              }
+            }, '1m');
+
+            Tone.Transport.bpm.value = 74;
+            ready = true;
+          }
+        } catch (e) {
+          // Gracefully degrade if audio is restricted
+        }
+      }
+
+      function playStepGood() {
+        if (muted) return;
+        unlock().then(() => {
+          try {
+            const note = pentatonic[streak % pentatonic.length];
+            streak++;
+            marimba && marimba.triggerAttackRelease(note, '8n');
+          } catch (e) {}
+        });
+      }
+
+      function playBonk() {
+        streak = 0;
+        if (muted) return;
+        unlock().then(() => {
+          try {
+            bonkSynth && bonkSynth.triggerAttackRelease('G2', '16n');
+          } catch (e) {}
+        });
+      }
+
+      function playWeight(weightValue) {
+        if (muted) return;
+        unlock().then(() => {
+          try {
+            if (weightValue >= 4) marimba && marimba.triggerAttackRelease('C3', '8n');
+            else if (weightValue === 3) marimba && marimba.triggerAttackRelease('E3', '8n');
+            else if (weightValue === 2) marimba && marimba.triggerAttackRelease('G3', '8n');
+            else kalimba && kalimba.triggerAttackRelease('E5', '16n');
+          } catch (e) {}
+        });
+      }
+
+      function playClick() {
+        if (muted) return;
+        unlock().then(() => {
+          try {
+            kalimba && kalimba.triggerAttackRelease('G4', '32n');
+          } catch (e) {}
+        });
+      }
+
+      function playVictory() {
+        streak = 0;
+        if (muted) return;
+        unlock().then(() => {
+          try {
+            const now = Tone.now();
+            ['C4', 'E4', 'G4', 'B4', 'D5', 'G5'].forEach((n, idx) => {
+              kalimba && kalimba.triggerAttackRelease(n, '4n', now + idx * 0.08);
+            });
+            rhodes && rhodes.triggerAttackRelease(['C4', 'E4', 'G4', 'D5'], '1n', now + 0.15);
+          } catch (e) {}
+        });
+      }
+
+      function toggleMute() {
+        muted = !muted;
+        if (muted && typeof Tone !== 'undefined' && Tone.Transport.state === 'started') {
+          Tone.Transport.pause();
+        } else if (!muted && musicOn && ready) {
+          Tone.Transport.start();
+        }
+        return muted;
+      }
+
+      function toggleMusic() {
+        musicOn = !musicOn;
+        unlock().then(() => {
+          try {
+            if (musicOn && !muted) {
+              ambientLoop && ambientLoop.start(0);
+              Tone.Transport.start();
+            } else {
+              Tone.Transport.pause();
+            }
+          } catch (e) {}
+        });
+        return musicOn;
+      }
+
+      return { playStepGood, playBonk, playWeight, playClick, playVictory, toggleMute, toggleMusic, isMuted: () => muted, isMusicOn: () => musicOn };
+    })();
+
+    /* =========================================================================
+       3. MOCHI TOON-STYLE 2.5D ILLUSTRATED SVG CHARACTER & ITEM ARTWORK
+       ========================================================================= */
+    function renderMochiSVG(mood = 'happy', size = 86) {
+      const animClass = mood === 'celebrate' ? 'anim-celebrate' : 'anim-mochi';
+      const mouth = {
+        happy: '<path d="M48 68 Q56 75 64 68" fill="none" stroke="#4D2E20" stroke-width="3.5" stroke-linecap="round"/>',
+        thinking: '<ellipse cx="56" cy="70" rx="4.5" ry="3.5" fill="#4D2E20"/>',
+        oops: '<path d="M50 72 Q56 66 62 72" fill="none" stroke="#4D2E20" stroke-width="3.5" stroke-linecap="round"/>',
+        celebrate: '<path d="M46 66 Q56 80 66 66 Z" fill="#FF6B78" stroke="#4D2E20" stroke-width="2.5" stroke-linejoin="round"/>'
+      }[mood] || '';
+
+      const eyes = mood === 'celebrate'
+        ? '<path d="M38 56 Q44 50 50 56" fill="none" stroke="#2B2D42" stroke-width="3.5" stroke-linecap="round"/><path d="M62 56 Q68 50 74 56" fill="none" stroke="#2B2D42" stroke-width="3.5" stroke-linecap="round"/>'
+        : `<circle cx="44" cy="56" r="5.5" fill="#2B2D42"/>
+           <circle cx="68" cy="56" r="5.5" fill="#2B2D42"/>
+           <circle cx="42" cy="53.5" r="2.2" fill="#FFFFFF"/>
+           <circle cx="66" cy="53.5" r="2.2" fill="#FFFFFF"/>`;
+
+      return `
+        <svg viewBox="0 0 112 112" width="${size}" height="${size}" class="${animClass} shrink-0 drop-shadow-md">
+          <defs>
+            <radialGradient id="mochiBody" cx="38%" cy="30%" r="72%">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="68%" stop-color="#F6FAFF"/>
+              <stop offset="100%" stop-color="#C8E4FF"/>
+            </radialGradient>
+            <linearGradient id="brassRim" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFE082"/>
+              <stop offset="50%" stop-color="#E59B2C"/>
+              <stop offset="100%" stop-color="#9A5910"/>
+            </linearGradient>
+            <linearGradient id="scarfGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF7E8A"/>
+              <stop offset="100%" stop-color="#E6394F"/>
+            </linearGradient>
+          </defs>
+          <!-- Fluffy Cloud Body -->
+          <circle cx="30" cy="64" r="18" fill="url(#mochiBody)"/>
+          <circle cx="82" cy="64" r="18" fill="url(#mochiBody)"/>
+          <circle cx="56" cy="58" r="34" fill="url(#mochiBody)"/>
+          <!-- Little Puff Ears -->
+          <circle cx="32" cy="36" r="13" fill="url(#mochiBody)"/>
+          <circle cx="80" cy="36" r="13" fill="url(#mochiBody)"/>
+          <!-- Courier Scarf -->
+          <path d="M30 78 Q56 91 82 78 Q86 88 78 93 Q56 102 34 93 Q26 88 30 78Z" fill="url(#scarfGrad)"/>
+          <path d="M74 84 L94 94 L87 103 L70 92 Z" fill="#F04A5E"/>
+          <!-- Rosy Subsurface Cheeks -->
+          <ellipse cx="35" cy="64" rx="6" ry="3.8" fill="#FF9AA8" opacity="0.65"/>
+          <ellipse cx="77" cy="64" rx="6" ry="3.8" fill="#FF9AA8" opacity="0.65"/>
+          <!-- Eyes & Mouth -->
+          ${eyes}
+          ${mouth}
+          <!-- Oversized Brass Pilot Goggles on Forehead -->
+          <path d="M24 38 Q56 26 88 38" fill="none" stroke="#8C4E14" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="42" cy="36" r="13.5" fill="#7CE4FF" stroke="url(#brassRim)" stroke-width="4.5"/>
+          <circle cx="70" cy="36" r="13.5" fill="#7CE4FF" stroke="url(#brassRim)" stroke-width="4.5"/>
+          <path d="M53 36 h6" stroke="url(#brassRim)" stroke-width="5" stroke-linecap="round"/>
+          <!-- Glossy Lens Highlights -->
+          <ellipse cx="38" cy="31" rx="4.5" ry="2.5" fill="#FFFFFF" opacity="0.88" transform="rotate(-25 38 31)"/>
+          <ellipse cx="66" cy="31" rx="4.5" ry="2.5" fill="#FFFFFF" opacity="0.88" transform="rotate(-25 66 31)"/>
+        </svg>
+      `;
+    }
+
+    // Parcel 2.5D Illustrated Artwork for World 1
+    const COLOR_MAP = {
+      coral: { name: 'Coral Red', bg: '#FF5E6C', light: '#FF9DA6', dark: '#C2293C', chip: 'bg-rose-500 text-white' },
+      sky:   { name: 'Sky Blue',  bg: '#3898EC', light: '#87CCFF', dark: '#1B62AD', chip: 'bg-sky-500 text-white' },
+      gold:  { name: 'Sunny Gold',bg: '#FFB830', light: '#FFE18C', dark: '#C47B0A', chip: 'bg-amber-400 text-amber-950' },
+      mint:  { name: 'Mint Green',bg: '#32C997', light: '#89F0CB', dark: '#178560', chip: 'bg-emerald-500 text-white' }
+    };
+
+    const TAG_MAP = {
+      crown:   { name: 'Crown',   icon: '👑' },
+      feather: { name: 'Feather', icon: '🪶' },
+      anchor:  { name: 'Anchor',  icon: '⚓' }
+    };
+
+    const SHAPE_MAP = {
+      box:      { name: 'Cube Box',  icon: '📦' },
+      star:     { name: 'Star Case', icon: '⭐' },
+      cylinder: { name: 'Mail Tube', icon: '🛢️' }
+    };
+
+    function renderParcelSVG(parcel, size = 76) {
+      const c = COLOR_MAP[parcel.color];
+      const tagIcon = TAG_MAP[parcel.tag].icon;
+      let shapeSvg = '';
+      if (parcel.shape === 'box') {
+        shapeSvg = `
+          <rect x="14" y="18" width="52" height="50" rx="12" fill="${c.bg}" stroke="${c.dark}" stroke-width="3.5"/>
+          <rect x="18" y="21" width="44" height="14" rx="7" fill="${c.light}" opacity="0.65"/>
+          <rect x="35" y="18" width="10" height="50" fill="#FFF7E2" opacity="0.85"/>
+          <rect x="14" y="38" width="52" height="9" fill="#FFF7E2" opacity="0.85"/>
+        `;
+      } else if (parcel.shape === 'star') {
+        shapeSvg = `
+          <path d="M40 8 L49 28 L71 31 L55 46 L59 68 L40 57 L21 68 L25 46 L9 31 L31 28 Z"
+            fill="${c.bg}" stroke="${c.dark}" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M40 14 L46 28 L58 31 L42 36 L34 28 Z" fill="${c.light}" opacity="0.55"/>
+        `;
+      } else {
+        shapeSvg = `
+          <rect x="20" y="14" width="40" height="54" rx="18" fill="${c.bg}" stroke="${c.dark}" stroke-width="3.5"/>
+          <ellipse cx="40" cy="22" rx="18" ry="7" fill="${c.light}" stroke="${c.dark}" stroke-width="2.5"/>
+          <rect x="20" y="38" width="40" height="10" fill="#FFF7E2" opacity="0.82"/>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 80 80" width="${size}" height="${size}" class="drop-shadow-md">
+          ${shapeSvg}
+          <!-- Wax Stamp Medallion -->
+          <circle cx="58" cy="58" r="14" fill="#FFFDF8" stroke="${c.dark}" stroke-width="2.5"/>
+          <text x="58" y="63.5" text-anchor="middle" font-size="16">${tagIcon}</text>
+        </svg>
+      `;
+    }
+
+    // Weight Item Art for World 2
+    const WEIGHT_ART = {
+      star:  { label: 'Star',       emoji: '⭐', bg: 'from-amber-200 to-amber-400', border: 'border-amber-600' },
+      orb:   { label: 'Sun-Orb',    emoji: '🔮', bg: 'from-sky-200 to-sky-400',     border: 'border-sky-600' },
+      cloud: { label: 'Cloud-Box',  emoji: '☁️', bg: 'from-indigo-100 to-indigo-300', border: 'border-indigo-500' },
+      moon:  { label: 'Moon-Crate', emoji: '🌙', bg: 'from-purple-200 to-purple-400', border: 'border-purple-700' },
+      chest: { label: 'Sun-Chest',  emoji: '🧰', bg: 'from-rose-200 to-rose-400',   border: 'border-rose-700' },
+      trunk: { label: 'Royal Trunk',emoji: '👑', bg: 'from-emerald-200 to-emerald-400', border: 'border-emerald-700' }
+    };
+
+    function renderAirshipSVG(color = 'coral', dir = 'R', size = 48) {
+      const palette = color === 'sky'
+        ? { main: '#3898EC', top: '#8DD0FF', dark: '#185CA8', fin: '#FFD166' }
+        : { main: '#FF5E6C', top: '#FFA4AC', dark: '#B82338', fin: '#FFD166' };
+      const rot = { R: 0, D: 90, L: 180, U: -90 }[dir] || 0;
+      return `
+        <svg viewBox="0 0 64 64" width="${size}" height="${size}" style="transform: rotate(${rot}deg); transition: transform 0.25s ease;" class="drop-shadow-lg">
+          <!-- Tail Fin -->
+          <path d="M6 22 L20 28 L6 42 Z" fill="${palette.fin}" stroke="#8F5111" stroke-width="2.5" stroke-linejoin="round"/>
+          <!-- Blimp Hull -->
+          <ellipse cx="36" cy="32" rx="22" ry="15" fill="${palette.main}" stroke="${palette.dark}" stroke-width="3"/>
+          <ellipse cx="38" cy="26" rx="14" ry="5" fill="${palette.top}" opacity="0.65"/>
+          <!-- Gondola -->
+          <rect x="27" y="45" width="16" height="8" rx="3.5" fill="#E09F3E" stroke="#7A440C" stroke-width="2"/>
+          <!-- Nose Window -->
+          <circle cx="48" cy="32" r="5" fill="#A6F0FF" stroke="${palette.dark}" stroke-width="2"/>
+          <!-- Propeller -->
+          <rect x="57" y="25" width="4" height="14" rx="2" fill="#FFE082" stroke="#8F5111" stroke-width="1.5"/>
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       4. COMPLETE CURRICULUM & PUZZLE DATA (4 WORLDS × 4 PROGRESSIVE LEVELS)
+       ========================================================================= */
+    const WORLDS = [
+      {
+        id: 'chutes',
+        num: 1,
+        title: 'The Sorting Chutes',
+        skill: 'Classification & Boolean Logic (AND, OR, NOT)',
+        icon: '📮',
+        gradient: 'from-rose-400 via-pink-500 to-orange-400',
+        badgeColor: 'bg-rose-100 text-rose-800',
+        intro: 'Drag or tap parcels into the right pneumatic sky-chute by reading the scanner rules!',
+        levels: [
+          {
+            id: 'c1', diff: 'Easy', title: 'Warm-Up: Color Express',
+            mochiLine: 'Let’s start cozy! Coral Red parcels go LEFT, and Sky Blue parcels go RIGHT.',
+            hint: 'Look at the color of each parcel box — ignore the stamps for now!',
+            chutes: [
+              { id: 'A', title: 'Coral Chute', badges: [{ type: 'color', val: 'coral', text: 'Coral Red' }], test: p => p.color === 'coral' },
+              { id: 'B', title: 'Sky Chute',   badges: [{ type: 'color', val: 'sky',   text: 'Sky Blue' }],  test: p => p.color === 'sky' }
+            ],
+            parcels: [
+              { id: 'p1', color: 'coral', shape: 'box',      tag: 'crown' },
+              { id: 'p2', color: 'sky',   shape: 'star',     tag: 'feather' },
+              { id: 'p3', color: 'coral', shape: 'cylinder', tag: 'anchor' },
+              { id: 'p4', color: 'sky',   shape: 'box',      tag: 'crown' }
+            ],
+            solutionText: 'Coral Red parcels (p1, p3) → Left Chute. Sky Blue parcels (p2, p4) → Right Chute.'
+          },
+          {
+            id: 'c2', diff: 'Easy', title: 'Double Check (AND)',
+            mochiLine: 'The Royal Chute is picky! It ONLY opens if a parcel is Sunny Gold AND has a Crown stamp.',
+            hint: 'With AND, BOTH clues must be true! If even one is missing, send it to Regular Mail.',
+            chutes: [
+              { id: 'A', title: 'Royal Express', badges: [{ type: 'color', val: 'gold', text: 'Sunny Gold' }, { type: 'op', text: 'AND' }, { type: 'tag', val: 'crown', text: '👑 Crown' }], test: p => p.color === 'gold' && p.tag === 'crown' },
+              { id: 'B', title: 'Regular Mail',  badges: [{ type: 'other', text: 'Everything Else' }], test: p => !(p.color === 'gold' && p.tag === 'crown') }
+            ],
+            parcels: [
+              { id: 'p1', color: 'gold',  shape: 'box',      tag: 'crown' },
+              { id: 'p2', color: 'gold',  shape: 'star',     tag: 'feather' },
+              { id: 'p3', color: 'sky',   shape: 'cylinder', tag: 'crown' },
+              { id: 'p4', color: 'gold',  shape: 'star',     tag: 'crown' },
+              { id: 'p5', color: 'coral', shape: 'box',      tag: 'anchor' }
+            ],
+            solutionText: 'Only Gold+Crown parcels go Left (2 parcels). Gold+Feather, Sky+Crown, and Coral+Anchor go Right.'
+          },
+          {
+            id: 'c3', diff: 'Medium', title: 'Either Works! (OR)',
+            mochiLine: 'The Breezy Chute loves Star Cases OR Feather stamps! Having just ONE is enough!',
+            hint: 'With OR, if it is a Star Case, OR has a Feather, OR BOTH — it goes Left!',
+            chutes: [
+              { id: 'A', title: 'Breezy Chute', badges: [{ type: 'shape', val: 'star', text: '⭐ Star Case' }, { type: 'op', text: 'OR' }, { type: 'tag', val: 'feather', text: '🪶 Feather' }], test: p => p.shape === 'star' || p.tag === 'feather' },
+              { id: 'B', title: 'Heavy Cargo',  badges: [{ type: 'other', text: 'Neither Star nor Feather' }], test: p => p.shape !== 'star' && p.tag !== 'feather' }
+            ],
+            parcels: [
+              { id: 'p1', color: 'mint',  shape: 'star',     tag: 'anchor' },
+              { id: 'p2', color: 'coral', shape: 'box',      tag: 'feather' },
+              { id: 'p3', color: 'gold',  shape: 'star',     tag: 'feather' },
+              { id: 'p4', color: 'sky',   shape: 'box',      tag: 'crown' },
+              { id: 'p5', color: 'mint',  shape: 'cylinder', tag: 'anchor' }
+            ],
+            solutionText: 'Mint Star, Coral Feather, and Gold Star+Feather go Left. Sky Box Crown and Mint Tube Anchor go Right.'
+          },
+          {
+            id: 'c4', diff: 'Hard', title: 'The Wind’s Twist (NOT + AND)',
+            mochiLine: 'Tricky gust! Harbor Chute takes Anchor mail that is NOT Coral Red!',
+            hint: 'First check: does it have an ⚓ Anchor? Next check: make sure it is NOT Coral Red!',
+            chutes: [
+              { id: 'A', title: 'Harbor Chute',   badges: [{ type: 'not', text: 'NOT Coral' }, { type: 'op', text: 'AND' }, { type: 'tag', val: 'anchor', text: '⚓ Anchor' }], test: p => p.color !== 'coral' && p.tag === 'anchor' },
+              { id: 'B', title: 'Inland Chute',   badges: [{ type: 'other', text: 'Coral OR No Anchor' }], test: p => p.color === 'coral' || p.tag !== 'anchor' }
+            ],
+            parcels: [
+              { id: 'p1', color: 'sky',   shape: 'box',      tag: 'anchor' },
+              { id: 'p2', color: 'coral', shape: 'cylinder', tag: 'anchor' },
+              { id: 'p3', color: 'mint',  shape: 'star',     tag: 'anchor' },
+              { id: 'p4', color: 'gold',  shape: 'box',      tag: 'crown' },
+              { id: 'p5', color: 'coral', shape: 'star',     tag: 'feather' },
+              { id: 'p6', color: 'gold',  shape: 'cylinder', tag: 'anchor' }
+            ],
+            solutionText: 'Sky Anchor, Mint Anchor, and Gold Anchor go Left. Coral Anchor (fails NOT Coral!), Gold Crown, and Coral Feather go Right.'
+          }
+        ]
+      },
+      {
+        id: 'scales',
+        num: 2,
+        title: 'The Cloud-Scale Pier',
+        skill: 'Visual Equivalence & Transitive Deduction',
+        icon: '⚖️',
+        gradient: 'from-amber-400 via-orange-400 to-yellow-500',
+        badgeColor: 'bg-amber-100 text-amber-900',
+        intro: 'Use the balanced clue scales to figure out mystery weights and level the brass cargo scale!',
+        levels: [
+          {
+            id: 's1', diff: 'Easy', title: 'First Cloud Balance',
+            mochiLine: 'Tap weights from the dock to make both sides weigh the exact same!',
+            hint: '1 Sun-Orb weighs 2 Stars. The left side has 1 Sun-Orb + 1 Star = 3 Stars total!',
+            weights: { star: 1, orb: 2 },
+            clues: [
+              { left: ['orb'], right: ['star', 'star'], note: '1 Sun-Orb = 2 Stars' }
+            ],
+            leftPan: ['orb', 'star'],
+            dock: ['orb', 'star'],
+            solutionText: 'Left pan = 3. Balance with 1 Sun-Orb + 1 Star, or 3 Stars.'
+          },
+          {
+            id: 's2', diff: 'Easy', title: 'Mystery Cloud-Boxes',
+            mochiLine: 'Aha! Look at the clue scale above to discover how heavy a Cloud-Box is!',
+            hint: 'If 1 Cloud-Box equals 2 Stars, how many Stars equal TWO Cloud-Boxes?',
+            weights: { star: 1, cloud: 2 },
+            clues: [
+              { left: ['cloud'], right: ['star', 'star'], note: '1 Cloud-Box = 2 Stars' }
+            ],
+            leftPan: ['cloud', 'cloud'],
+            dock: ['star'],
+            solutionText: 'Each Cloud-Box = 2 Stars, so 2 Cloud-Boxes = 4 Stars.'
+          },
+          {
+            id: 's3', diff: 'Medium', title: 'Chain of Clues',
+            mochiLine: 'Follow the chain! Connect Clue 1 to Clue 2 to crack the Sun-Chest’s weight!',
+            hint: '1 Moon = 2 Stars. So 1 Sun-Chest (= 2 Moons) must equal 4 Stars! Add the extra Star on the left!',
+            weights: { star: 1, moon: 2, chest: 4 },
+            clues: [
+              { left: ['chest'], right: ['moon', 'moon'], note: '1 Sun-Chest = 2 Moons' },
+              { left: ['moon'],  right: ['star', 'star'], note: '1 Moon = 2 Stars' }
+            ],
+            leftPan: ['chest', 'star'],
+            dock: ['moon', 'star'],
+            solutionText: 'Sun-Chest = 4, Star = 1 → Total 5. Balance with 2 Moons + 1 Star (or 5 Stars).'
+          },
+          {
+            id: 's4', diff: 'Hard', title: 'The Royal Trunk Mystery',
+            mochiLine: 'Master Weigher test! Notice Clue 2 has a Star sitting next to the Royal Trunk!',
+            hint: '2 Moons = 6 Stars. Since Royal Trunk + 1 Star = 6 Stars, the Royal Trunk alone weighs 5 Stars! Left pan = 5 + 3 = 8!',
+            weights: { star: 1, orb: 2, moon: 3, trunk: 5 },
+            clues: [
+              { left: ['moon'], right: ['star', 'star', 'star'], note: '1 Moon = 3 Stars' },
+              { left: ['trunk', 'star'], right: ['moon', 'moon'], note: 'Trunk + 1 Star = 2 Moons' },
+              { left: ['orb'], right: ['star', 'star'], note: '1 Sun-Orb = 2 Stars' }
+            ],
+            leftPan: ['trunk', 'moon'],
+            dock: ['moon', 'orb', 'star'],
+            solutionText: 'Moon = 3, Trunk + 1 = 6 → Trunk = 5. Left pan = 5 + 3 = 8 (e.g., 2 Moons + 1 Sun-Orb).'
+          }
+        ]
+      },
+      {
+        id: 'switchyard',
+        num: 3,
+        title: 'The Airship Switchyard',
+        skill: 'Sequencing, Debugging & IF/ELSE Branching',
+        icon: '🧭',
+        gradient: 'from-teal-400 via-cyan-500 to-sky-500',
+        badgeColor: 'bg-teal-100 text-teal-900',
+        intro: 'Snap wind-arrow tiles and color switches onto the sky-grid, then launch Mochi’s airships!',
+        levels: [
+          {
+            id: 'w1', diff: 'Easy', title: 'Clear Skies Delivery',
+            mochiLine: 'Pick a Wind-Arrow below and tap the sky tiles to steer around the storm clouds and grab the Golden Mailbag!',
+            hint: 'Place a ↓ arrow right after the start (Row 1, Col 2), then a → arrow on Row 3, Col 2 to fly through the Mailbag!',
+            rows: 4, cols: 5,
+            ships: [{ color: 'coral', r: 0, c: 0, dir: 'R' }],
+            storms: [[0,3], [1,3], [2,0]],
+            mails: [[2,2]],
+            goals: [{ r: 2, c: 4, color: 'any' }],
+            preset: {},
+            palette: ['R', 'D', 'L', 'U'],
+            solutionText: 'Place ↓ at (Row 1, Col 2) and → at (Row 3, Col 2).'
+          },
+          {
+            id: 'w2', diff: 'Easy', title: 'Two-Bag Island Hop',
+            mochiLine: 'Collect BOTH Golden Mailbags before landing at the Lighthouse Dock!',
+            hint: 'Head ↑ at (Row 4, Col 2), turn → at the top corner (Row 1, Col 2), and dive ↓ at the far right corner (Row 1, Col 5)!',
+            rows: 4, cols: 5,
+            ships: [{ color: 'coral', r: 3, c: 0, dir: 'R' }],
+            storms: [[3,2], [2,2], [1,0], [2,3]],
+            mails: [[1,1], [0,3]],
+            goals: [{ r: 3, c: 4, color: 'any' }],
+            preset: {},
+            palette: ['R', 'D', 'L', 'U'],
+            solutionText: 'Place ↑ at (Row 4, Col 2), → at (Row 1, Col 2), and ↓ at (Row 1, Col 5).'
+          },
+          {
+            id: 'w3', diff: 'Medium', title: 'Debug the Gust!',
+            mochiLine: 'Uh-oh! A sneaky gust twisted 2 wind-arrows the wrong way! Press Launch to spot the bugs, then tap tiles to fix them!',
+            hint: 'Look at Row 1, Col 3 (change ← to ↓) and Row 4, Col 3 (change ↑ to →)!',
+            rows: 4, cols: 5,
+            ships: [{ color: 'sky', r: 0, c: 0, dir: 'R' }],
+            storms: [[0,3], [1,1], [2,3], [3,1]],
+            mails: [[1,2], [3,3]],
+            goals: [{ r: 3, c: 4, color: 'any' }],
+            preset: { '0,2': 'L', '3,2': 'U' },
+            palette: ['R', 'D', 'L', 'U'],
+            solutionText: 'Fix (Row 1, Col 3) from ← to ↓, and fix (Row 4, Col 3) from ↑ to →.'
+          },
+          {
+            id: 'w4', diff: 'Hard', title: 'The IF / ELSE Color Gate',
+            mochiLine: 'TWO airships launch one after another! Use the Color Switch tile so Coral flies UP and Sky flies DOWN!',
+            hint: 'Place the Color Switch (🔴↑ / 🔵↓) at Row 2, Col 3! Then put → at Row 1, Col 3 and → at Row 4, Col 3!',
+            rows: 4, cols: 5,
+            ships: [
+              { color: 'coral', r: 1, c: 0, dir: 'R' },
+              { color: 'sky',   r: 1, c: 0, dir: 'R' }
+            ],
+            storms: [[1,3], [2,3], [0,1], [3,1]],
+            mails: [[0,3], [3,3]],
+            goals: [
+              { r: 0, c: 4, color: 'coral' },
+              { r: 3, c: 4, color: 'sky' }
+            ],
+            preset: {},
+            palette: ['R', 'D', 'L', 'U', 'SWITCH'],
+            solutionText: 'Place Color Switch (Coral↑ / Sky↓) at (Row 2, Col 3), → at (Row 1, Col 3), and → at (Row 4, Col 3).'
+          }
+        ]
+      },
+      {
+        id: 'cipher',
+        num: 4,
+        title: 'The Lighthouse Cipher',
+        skill: 'Multi-Clue Logic Grid Deduction',
+        icon: '🗼',
+        gradient: 'from-indigo-400 via-violet-500 to-purple-500',
+        badgeColor: 'bg-indigo-100 text-indigo-900',
+        intro: 'Read the Lighthouse clue cards carefully to match every Island Captain with their right cargo!',
+        levels: [
+          {
+            id: 'l1', diff: 'Easy', title: 'Three Captains, Three Boxes',
+            mochiLine: 'Tap a Captain’s cargo slot to assign each box! Tap Check Delivery whenever you want to test your clues.',
+            hint: 'Start with Barnaby (Honey Jar) and Tilly (Music Box). Only one box is left for Pip!',
+            dualMode: false,
+            captains: [
+              { id: 'pip',     name: 'Capt. Pip',     avatar: '🦊', seat: 1 },
+              { id: 'barnaby', name: 'Capt. Barnaby', avatar: '🦉', seat: 2 },
+              { id: 'tilly',   name: 'Capt. Tilly',   avatar: '🦦', seat: 3 }
+            ],
+            cargos: [
+              { id: 'honey', label: 'Honey Jar', icon: '🍯' },
+              { id: 'map',   label: 'Star Map',  icon: '🗺️' },
+              { id: 'music', label: 'Music Box', icon: '🎵' }
+            ],
+            clues: [
+              { text: 'Capt. Barnaby 🦉 always packs the Honey Jar 🍯.', check: a => a.barnaby.cargo === 'honey' },
+              { text: 'Capt. Tilly 🦦 is carrying the Music Box 🎵.', check: a => a.tilly.cargo === 'music' },
+              { text: 'Every captain carries a DIFFERENT cargo.', check: a => allUnique(Object.values(a).map(x => x.cargo)) }
+            ],
+            solutionText: 'Pip = Star Map, Barnaby = Honey Jar, Tilly = Music Box.'
+          },
+          {
+            id: 'l2', diff: 'Medium', title: 'Not That Cargo!',
+            mochiLine: 'These clues tell us what captains do NOT carry! Eliminate the impossible to find the truth!',
+            hint: 'Pip doesn’t have the Compass OR the Telescope — so Pip MUST have the Lantern!',
+            dualMode: false,
+            captains: [
+              { id: 'pip',     name: 'Capt. Pip',     avatar: '🦊', seat: 1 },
+              { id: 'barnaby', name: 'Capt. Barnaby', avatar: '🦉', seat: 2 },
+              { id: 'tilly',   name: 'Capt. Tilly',   avatar: '🦦', seat: 3 }
+            ],
+            cargos: [
+              { id: 'compass',   label: 'Compass',   icon: '🧭' },
+              { id: 'telescope', label: 'Telescope', icon: '🔭' },
+              { id: 'lantern',   label: 'Lantern',   icon: '🏮' }
+            ],
+            clues: [
+              { text: 'Capt. Pip 🦊 does NOT carry the Compass 🧭 or the Telescope 🔭.', check: a => a.pip.cargo && a.pip.cargo !== 'compass' && a.pip.cargo !== 'telescope' },
+              { text: 'Capt. Tilly 🦦 does NOT carry the Compass 🧭.', check: a => a.tilly.cargo && a.tilly.cargo !== 'compass' },
+              { text: 'Every captain carries a DIFFERENT cargo.', check: a => allUnique(Object.values(a).map(x => x.cargo)) }
+            ],
+            solutionText: 'Pip = Lantern, Barnaby = Compass, Tilly = Telescope.'
+          },
+          {
+            id: 'l3', diff: 'Medium', title: 'Airships & Cargo Match',
+            mochiLine: 'Double deduction! Match each Captain with BOTH their Airship AND their Cargo!',
+            hint: 'Tilly flies the Coral Blimp. Pip does NOT fly the Gold Dirigible, so Barnaby must fly Gold — and carry the Star Map!',
+            dualMode: true,
+            captains: [
+              { id: 'pip',     name: 'Capt. Pip',     avatar: '🦊', seat: 1 },
+              { id: 'barnaby', name: 'Capt. Barnaby', avatar: '🦉', seat: 2 },
+              { id: 'tilly',   name: 'Capt. Tilly',   avatar: '🦦', seat: 3 }
+            ],
+            ships: [
+              { id: 'coral', label: 'Coral Blimp',    icon: '🔴' },
+              { id: 'sky',   label: 'Sky Clipper',    icon: '🔵' },
+              { id: 'gold',  label: 'Gold Dirigible', icon: '🟡' }
+            ],
+            cargos: [
+              { id: 'map',     label: 'Star Map',  icon: '🗺️' },
+              { id: 'compass', label: 'Compass',   icon: '🧭' },
+              { id: 'honey',   label: 'Honey Jar', icon: '🍯' }
+            ],
+            clues: [
+              { text: 'The Coral Blimp 🔴 belongs to Capt. Tilly 🦦.', check: a => a.tilly.ship === 'coral' },
+              { text: 'Whoever flies the Gold Dirigible 🟡 carries the Star Map 🗺️.', check: a => Object.values(a).some(x => x.ship === 'gold' && x.cargo === 'map') },
+              { text: 'Capt. Pip 🦊 does NOT fly the Gold Dirigible 🟡.', check: a => a.pip.ship && a.pip.ship !== 'gold' },
+              { text: 'Capt. Tilly 🦦 brings the Honey Jar 🍯.', check: a => a.tilly.cargo === 'honey' },
+              { text: 'Every captain has a unique Ship & unique Cargo.', check: a => allUnique(Object.values(a).map(x => x.ship)) && allUnique(Object.values(a).map(x => x.cargo)) }
+            ],
+            solutionText: 'Pip = Sky Clipper + Compass; Barnaby = Gold Dirigible + Star Map; Tilly = Coral Blimp + Honey Jar.'
+          },
+          {
+            id: 'l4', diff: 'Hard', title: 'Grand 4-Captain Finale',
+            mochiLine: 'The Grand Sky-Post Finale! Four Captains sit in Seats 1 to 4. Crack all 4 clues to light the Harbor!',
+            hint: 'Seat 2 (Barnaby) is right next to Pip (Seat 1), so Barnaby has the Telescope! Now check what is left for Pip!',
+            dualMode: false,
+            captains: [
+              { id: 'pip',     name: 'Capt. Pip',     avatar: '🦊', seat: 1 },
+              { id: 'barnaby', name: 'Capt. Barnaby', avatar: '🦉', seat: 2 },
+              { id: 'tilly',   name: 'Capt. Tilly',   avatar: '🦦', seat: 3 },
+              { id: 'cosmo',   name: 'Capt. Cosmo',   avatar: '🐻', seat: 4 }
+            ],
+            cargos: [
+              { id: 'crown',     label: 'Crown',     icon: '👑' },
+              { id: 'telescope', label: 'Telescope', icon: '🔭' },
+              { id: 'music',     label: 'Music Box', icon: '🎵' },
+              { id: 'lantern',   label: 'Lantern',   icon: '🏮' }
+            ],
+            clues: [
+              { text: 'The Telescope 🔭 sits right next to Capt. Pip 🦊 (Seat 1).', check: a => a.barnaby.cargo === 'telescope' },
+              { text: 'Capt. Pip 🦊 does NOT carry the Lantern 🏮 or the Crown 👑.', check: a => a.pip.cargo && a.pip.cargo !== 'lantern' && a.pip.cargo !== 'crown' },
+              { text: 'Capt. Tilly 🦦 does NOT carry the Lantern 🏮.', check: a => a.tilly.cargo && a.tilly.cargo !== 'lantern' },
+              { text: 'Capt. Cosmo 🐻 does NOT carry the Crown 👑 or Music Box 🎵.', check: a => a.cosmo.cargo && a.cosmo.cargo !== 'crown' && a.cosmo.cargo !== 'music' },
+              { text: 'All 4 captains carry DIFFERENT cargos.', check: a => allUnique(Object.values(a).map(x => x.cargo)) }
+            ],
+            solutionText: 'Pip = Music Box, Barnaby = Telescope, Tilly = Crown, Cosmo = Lantern.'
+          }
+        ]
+      }
+    ];
+
+    function allUnique(arr) {
+      return arr.every(Boolean) && new Set(arr).size === arr.length;
+    }
+
+    /* =========================================================================
+       5. APPLICATION STATE & PERSISTENCE
+       ========================================================================= */
+    const State = {
+      view: 'map', // 'map' | 'world' | 'sandbox'
+      worldIdx: 0,
+      levelIdx: 0,
+      completed: new Set(),
+      mochiMood: 'happy',
+      mochiSpeech: 'Welcome aboard! Pick a floating island below to help sort the Sky-Post!',
+      focusMode: false
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem('mochi_skypost_v1') || '[]');
+      if (Array.isArray(saved)) saved.forEach(id => State.completed.add(id));
+    } catch (e) {}
+
+    function saveProgress() {
+      try {
+        localStorage.setItem('mochi_skypost_v1', JSON.stringify([...State.completed]));
+      } catch (e) {}
+      document.getElementById('total-stars').textContent = `${State.completed.size} / 16`;
+    }
+
+    function showToast(msg, tone = 'info') {
+      const box = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-white text-slate-800 border-sky-300',
+        good: 'bg-emerald-50 text-emerald-900 border-emerald-400',
+        warn: 'bg-amber-50 text-amber-950 border-amber-400'
+      }[tone] || 'bg-white text-slate-800 border-sky-300';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl border-2 shadow-xl font-bold text-sm sm:text-base text-center anim-pop ${colors}`;
+      el.textContent = msg;
+      box.innerHTML = '';
+      box.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 3200);
+    }
+
+    function openModal(html) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const box = document.getElementById('modal-box');
+      box.innerHTML = html;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-backdrop') closeModal();
+    });
+
+    /* =========================================================================
+       6. SHARED MOCHI BANNER & LEVEL HEADER COMPONENT
+       ========================================================================= */
+    function renderMochiCompanion(mood, text, hintText, extraActionHtml = '') {
+      return `
+        <div class="clay-card px-4 py-3 flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
+          <div class="flex items-center gap-3 w-full sm:w-auto flex-1">
+            ${renderMochiSVG(mood, 74)}
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="font-display font-bold text-amber-700 text-sm uppercase tracking-wider">Mochi Says</span>
+              </div>
+              <p id="mochi-speech-text" class="text-base sm:text-lg font-extrabold text-slate-800 leading-snug">${text}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
+            ${extraActionHtml}
+            ${hintText ? `
+              <button id="btn-visual-hint" class="btn-toy btn-gold !py-2 !px-3.5 text-sm">
+                <span>💡</span><span>Hint</span>
+              </button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWorldHeader(world, level) {
+      const diffColors = {
+        Easy: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        Medium: 'bg-amber-100 text-amber-900 border-amber-300',
+        Hard: 'bg-rose-100 text-rose-800 border-rose-300'
+      }[level.diff];
+
+      const dots = world.levels.map((lv, idx) => {
+        const done = State.completed.has(lv.id);
+        const active = idx === State.levelIdx;
+        return `
+          <button data-jump-level="${idx}" class="w-10 h-10 rounded-xl font-display font-bold text-sm border-2 transition-transform hover:scale-105 ${
+            active ? 'bg-sky-500 text-white border-white shadow-md scale-110'
+            : done ? 'bg-amber-300 text-amber-950 border-amber-500'
+            : 'bg-white/85 text-slate-600 border-slate-200'
+          }" title="Level ${idx + 1}: ${lv.title}">
+            ${done ? '⭐' : idx + 1}
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2.5 hide-in-focus">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl sm:text-3xl">${world.icon}</span>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-white drop-shadow-sm">World ${world.num}: ${world.title}</h2>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${diffColors}">${level.diff}</span>
+              </div>
+              <div class="text-xs sm:text-sm font-bold text-sky-950/80">${level.title} • ${world.skill}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">${dots}</div>
+        </div>
+      `;
+    }
+
+    function handleLevelComplete(world, level) {
+      State.completed.add(level.id);
+      saveProgress();
+      SoundEngine.playVictory();
+      SkyEngine.burst(window.innerWidth * 0.5, window.innerHeight * 0.42, 'celebrate');
+      setTimeout(() => SkyEngine.burst(window.innerWidth * 0.3, window.innerHeight * 0.35, 'celebrate'), 220);
+      setTimeout(() => SkyEngine.burst(window.innerWidth * 0.7, window.innerHeight * 0.35, 'celebrate'), 420);
+
+      const hasNextLevel = State.levelIdx < world.levels.length - 1;
+      const hasNextWorld = State.worldIdx < WORLDS.length - 1;
+
+      const primaryBtn = hasNextLevel
+        ? `<button id="modal-next-level" class="btn-toy btn-teal text-base px-6">Next Puzzle ➡️</button>`
+        : hasNextWorld
+          ? `<button id="modal-next-world" class="btn-toy btn-gold text-base px-6">🚀 Next World: ${WORLDS[State.worldIdx + 1].title}!</button>`
+          : `<button id="modal-sandbox" class="btn-toy btn-royal text-base px-6">🎨 Open Parcel Maker Studio!</button>`;
+
+      openModal(`
+        <div class="text-center flex flex-col items-center gap-4">
+          ${renderMochiSVG('celebrate', 112)}
+          <div>
+            <div class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 font-extrabold text-xs uppercase tracking-wider mb-1">Delivery Complete!</div>
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">Stellar Reasoning! ⭐</h3>
+            <p class="text-slate-600 font-bold text-base mt-1">You cracked <strong>${level.title}</strong> in ${world.title}!</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3 mt-1 w-full">
+            ${primaryBtn}
+            <button id="modal-replay" class="btn-toy btn-cloud text-base">Play Again 🔄</button>
+            <button id="modal-map" class="btn-toy btn-cloud text-base">Sky-Map 🗺️</button>
+          </div>
+        </div>
+      `);
+
+      const nextLvl = document.getElementById('modal-next-level');
+      if (nextLvl) nextLvl.onclick = () => { closeModal(); State.levelIdx++; renderCurrentView(); };
+      const nextWld = document.getElementById('modal-next-world');
+      if (nextWld) nextWld.onclick = () => { closeModal(); State.worldIdx++; State.levelIdx = 0; renderCurrentView(); };
+      const sbx = document.getElementById('modal-sandbox');
+      if (sbx) sbx.onclick = () => { closeModal(); State.view = 'sandbox'; renderCurrentView(); };
+      document.getElementById('modal-replay').onclick = () => { closeModal(); renderCurrentView(); };
+      document.getElementById('modal-map').onclick = () => { closeModal(); State.view = 'map'; renderCurrentView(); };
+    }
+
+    /* =========================================================================
+       7. SKY-MAP HUB VIEW
+       ========================================================================= */
+    function renderSkyMap() {
+      const stage = document.getElementById('main-stage');
+      const cards = WORLDS.map((w, idx) => {
+        const doneCount = w.levels.filter(l => State.completed.has(l.id)).length;
+        const pct = Math.round((doneCount / w.levels.length) * 100);
+        return `
+          <div data-open-world="${idx}" class="clay-card p-5 flex flex-col justify-between gap-4 cursor-pointer hover:-translate-y-1.5 group">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${w.gradient} flex items-center justify-center text-3xl shadow-md border-2 border-white group-hover:scale-110 transition-transform">
+                  ${w.icon}
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold ${w.badgeColor}">World ${w.num}</span>
+              </div>
+              <h3 class="font-display text-xl font-bold text-slate-800">${w.title}</h3>
+              <p class="text-xs font-extrabold uppercase tracking-wide text-sky-700 mt-0.5">${w.skill}</p>
+              <p class="text-sm font-bold text-slate-600 mt-2 leading-snug">${w.intro}</p>
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-xs font-extrabold text-slate-600 mb-1.5">
+                <span>${doneCount} / ${w.levels.length} Stars</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="h-3 rounded-full bg-slate-200/80 overflow-hidden border border-white">
+                <div class="h-full rounded-full bg-gradient-to-r ${w.gradient} transition-all duration-500" style="width:${pct}%"></div>
+              </div>
+              <button class="btn-toy btn-gold w-full mt-3.5 text-base">
+                ${doneCount === 0 ? 'Start World' : doneCount === w.levels.length ? 'Replay Island' : 'Continue'} 🚀
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      stage.innerHTML = `
+        <!-- Hero Welcome Card -->
+        <section class="clay-card p-5 sm:p-6 flex flex-col md:flex-row items-center gap-5">
+          <div class="shrink-0">${renderMochiSVG('happy', 112)}</div>
+          <div class="flex-1 text-center md:text-left">
+            <div class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-800 font-extrabold text-xs uppercase tracking-wider mb-1.5">
+              Zero Timers • Pure Logic Play
+            </div>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 leading-tight">
+              A mischievous gust scrambled the Cloud Depot!
+            </h1>
+            <p class="text-base font-bold text-slate-600 mt-1.5 max-w-2xl">
+              Team up with Mochi to sort Boolean mail chutes, balance brass cloud-scales, program airship switches, and crack Lighthouse ciphers!
+            </p>
+          </div>
+          <div class="flex flex-col gap-2.5 shrink-0 w-full md:w-auto">
+            <button id="btn-quick-play" class="btn-toy btn-coral text-base px-6">Play Next Puzzle ▶️</button>
+            <button id="btn-open-sandbox" class="btn-toy btn-royal text-base px-6">🎨 Parcel Maker Studio</button>
+          </div>
+        </section>
+
+        <!-- 4 Floating Puzzle Islands Grid -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          ${cards}
+        </section>
+      `;
+
+      stage.querySelectorAll('[data-open-world]').forEach(el => {
+        el.addEventListener('click', () => {
+          SoundEngine.playClick();
+          const idx = Number(el.dataset.openWorld);
+          State.worldIdx = idx;
+          // Jump to first incomplete level in this world, or 0
+          const firstUnfinished = WORLDS[idx].levels.findIndex(l => !State.completed.has(l.id));
+          State.levelIdx = firstUnfinished >= 0 ? firstUnfinished : 0;
+          State.view = 'world';
+          renderCurrentView();
+        });
+      });
+
+      document.getElementById('btn-quick-play').onclick = () => {
+        SoundEngine.playClick();
+        for (let w = 0; w < WORLDS.length; w++) {
+          for (let l = 0; l < WORLDS[w].levels.length; l++) {
+            if (!State.completed.has(WORLDS[w].levels[l].id)) {
+              State.worldIdx = w; State.levelIdx = l; State.view = 'world';
+              renderCurrentView(); return;
+            }
+          }
+        }
+        State.worldIdx = 0; State.levelIdx = 0; State.view = 'world'; renderCurrentView();
+      };
+
+      document.getElementById('btn-open-sandbox').onclick = () => {
+        SoundEngine.playClick();
+        State.view = 'sandbox';
+        renderCurrentView();
+      };
+    }
+
+    /* =========================================================================
+       8. WORLD 1: THE SORTING CHUTES (Boolean Logic: Single, AND, OR, NOT)
+       ========================================================================= */
+    function renderWorldChutes(world, level) {
+      const stage = document.getElementById('main-stage');
+      let remaining = level.parcels.map(p => ({ ...p }));
+      let sortedCounts = { A: 0, B: 0 };
+      let selectedId = null;
+
+      function renderRuleBadges(badges) {
+        return badges.map(b => {
+          if (b.type === 'color') {
+            return `<span class="px-3 py-1 rounded-xl font-display font-bold text-sm shadow-sm ${COLOR_MAP[b.val].chip}">${b.text}</span>`;
+          }
+          if (b.type === 'op') {
+            return `<span class="px-2.5 py-1 rounded-xl bg-slate-800 text-amber-300 font-display font-bold text-sm">${b.text}</span>`;
+          }
+          if (b.type === 'not') {
+            return `<span class="px-3 py-1 rounded-xl bg-rose-100 text-rose-800 border-2 border-rose-400 font-display font-bold text-sm">🚫 ${b.text}</span>`;
+          }
+          if (b.type === 'other') {
+            return `<span class="px-3 py-1 rounded-xl bg-slate-100 text-slate-700 border-2 border-slate-300 font-display font-bold text-sm">${b.text}</span>`;
+          }
+          return `<span class="px-3 py-1 rounded-xl bg-amber-100 text-amber-950 border-2 border-amber-300 font-display font-bold text-sm">${b.text}</span>`;
+        }).join('');
+      }
+
+      function paint(mood = 'happy', speech = level.mochiLine) {
+        const demoBtn = level.id === 'c1'
+          ? `<button id="btn-demo-chute" class="btn-toy btn-teal !py-2 !px-3.5 text-sm"><span>✨</span><span>Demo</span></button>`
+          : '';
+
+        stage.innerHTML = `
+          ${renderWorldHeader(world, level)}
+          ${renderMochiCompanion(mood, speech, level.hint, demoBtn)}
+
+          <!-- Two Pneumatic Brass Sorting Chutes -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${level.chutes.map(ch => `
+              <div id="chute-${ch.id}" data-chute="${ch.id}" class="brass-chute p-5 flex flex-col items-center justify-between gap-3 cursor-pointer min-h-[185px]">
+                <div class="flex items-center justify-between w-full">
+                  <span class="font-display text-lg sm:text-xl font-bold text-amber-950">${ch.title}</span>
+                  <span class="px-2.5 py-1 rounded-full bg-amber-200/80 text-amber-950 font-extrabold text-xs">Sorted: ${sortedCounts[ch.id]}</span>
+                </div>
+                <!-- Glowing Scanner Rule Sign -->
+                <div class="flex flex-wrap items-center justify-center gap-2 bg-white/90 px-4 py-3 rounded-2xl border-2 border-amber-300 shadow-inner w-full">
+                  ${renderRuleBadges(ch.badges)}
+                </div>
+                <!-- Pneumatic Chute Mouth -->
+                <div class="w-full h-14 rounded-2xl bg-gradient-to-b from-slate-700 to-slate-900 border-4 border-amber-400 flex items-center justify-center text-sky-200 font-bold text-sm shadow-inner">
+                  ${selectedId ? '👆 Tap Here to Drop Parcel!' : '⬇️ Drag or Tap Parcel Here'}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Animated Parcel Conveyor Belt -->
+          <div class="clay-card p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-display text-lg font-bold text-slate-800">Conveyor Belt (${remaining.length} left)</span>
+              <span class="text-xs sm:text-sm font-bold text-slate-500">Tip: Drag a parcel OR tap to pick up & tap a chute!</span>
+            </div>
+            <div class="conveyor-belt rounded-2xl p-4 flex flex-wrap items-center justify-center gap-4 min-h-[136px]">
+              ${remaining.length === 0
+                ? `<div class="text-white font-display text-xl font-bold">All parcels sorted! 🎉</div>`
+                : remaining.map(p => `
+                  <div draggable="true" data-parcel="${p.id}"
+                    class="parcel-card bg-white/95 rounded-2xl p-2.5 border-3 border-white shadow-lg flex flex-col items-center gap-1 min-w-[104px] ${selectedId === p.id ? 'selected' : ''}">
+                    ${renderParcelSVG(p, 74)}
+                    <div class="text-xs font-extrabold text-slate-700 text-center leading-tight">
+                      ${COLOR_MAP[p.color].name.split(' ')[0]} • ${TAG_MAP[p.tag].name}
+                    </div>
+                  </div>
+                `).join('')
+              }
+            </div>
+          </div>
+        `;
+
+        bindCommonHeader(world, level);
+
+        const demoEl = document.getElementById('btn-demo-chute');
+        if (demoEl && remaining.length > 0) {
+          demoEl.onclick = () => {
+            const sample = remaining[0];
+            const rightChute = level.chutes.find(c => c.test(sample));
+            SoundEngine.playClick();
+            selectedId = sample.id;
+            paint('thinking', `Watch Mochi! This ${COLOR_MAP[sample.color].name} parcel matches the ${rightChute.title}!`);
+            const chuteEl = document.getElementById(`chute-${rightChute.id}`);
+            if (chuteEl) chuteEl.classList.add('anim-spotlight');
+            setTimeout(() => trySort(sample.id, rightChute.id), 1250);
+          };
+        }
+
+        // Bind Drag & Tap on Parcels
+        stage.querySelectorAll('[data-parcel]').forEach(el => {
+          const pid = el.dataset.parcel;
+          el.addEventListener('click', () => {
+            SoundEngine.playClick();
+            selectedId = selectedId === pid ? null : pid;
+            paint('thinking', selectedId ? 'Great! Now tap the chute that matches this parcel!' : level.mochiLine);
+          });
+          el.addEventListener('dragstart', (e) => {
+            selectedId = pid;
+            e.dataTransfer.setData('text/plain', pid);
+          });
+        });
+
+        // Bind Drop & Tap on Chutes
+        stage.querySelectorAll('[data-chute]').forEach(chEl => {
+          const cid = chEl.dataset.chute;
+          chEl.addEventListener('dragover', (e) => { e.preventDefault(); chEl.classList.add('drag-over'); });
+          chEl.addEventListener('dragleave', () => chEl.classList.remove('drag-over'));
+          chEl.addEventListener('drop', (e) => {
+            e.preventDefault();
+            chEl.classList.remove('drag-over');
+            const pid = e.dataTransfer.getData('text/plain') || selectedId;
+            if (pid) trySort(pid, cid);
+          });
+          chEl.addEventListener('click', () => {
+            if (selectedId) trySort(selectedId, cid);
+            else showToast('Tap a parcel on the conveyor belt first!', 'info');
+          });
+        });
+      }
+
+      function trySort(parcelId, chuteId) {
+        const parcel = remaining.find(p => p.id === parcelId);
+        const chute = level.chutes.find(c => c.id === chuteId);
+        if (!parcel || !chute) return;
+
+        const chEl = document.getElementById(`chute-${chuteId}`);
+        const rect = chEl ? chEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+
+        if (chute.test(parcel)) {
+          SoundEngine.playStepGood();
+          SkyEngine.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 'celebrate');
+          remaining = remaining.filter(p => p.id !== parcelId);
+          sortedCounts[chuteId]++;
+          selectedId = null;
+          if (remaining.length === 0) {
+            paint('celebrate', 'Whoosh! Every single parcel zipped to the right sky-island!');
+            setTimeout(() => handleLevelComplete(world, level), 650);
+          } else {
+            paint('happy', `Whoosh! Perfect match for ${chute.title}! Keep going!`);
+          }
+        } else {
+          SoundEngine.playBonk();
+          SkyEngine.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 'puff');
+          if (chEl) {
+            chEl.classList.add('chute-error', 'anim-shake');
+            setTimeout(() => chEl.classList.remove('chute-error', 'anim-shake'), 550);
+          }
+          const desc = `${COLOR_MAP[parcel.color].name} ${SHAPE_MAP[parcel.shape].name} with ${TAG_MAP[parcel.tag].icon} ${TAG_MAP[parcel.tag].name}`;
+          paint('oops', `Boing! That’s a ${desc} — it doesn’t fit ${chute.title}. Try the other chute!`);
+        }
+      }
+
+      paint();
+    }
+
+    /* =========================================================================
+       9. WORLD 2: THE CLOUD-SCALE PIER (Visual Balance & Transitive Deduction)
+       ========================================================================= */
+    function renderWorldScales(world, level) {
+      const stage = document.getElementById('main-stage');
+      let rightPan = [];
+      let solved = false;
+
+      const leftTotal = level.leftPan.reduce((sum, k) => sum + level.weights[k], 0);
+
+      function renderChip(key, removable = false, idx = 0) {
+        const art = WEIGHT_ART[key];
+        return `
+          <button ${removable ? `data-remove-pan="${idx}"` : 'disabled'}
+            class="inline-flex flex-col items-center justify-center px-2.5 py-1.5 rounded-2xl bg-gradient-to-b ${art.bg} border-2 ${art.border} shadow-md ${removable ? 'hover:scale-110 cursor-pointer anim-pop' : ''}"
+            title="${removable ? 'Tap to remove from scale' : art.label}">
+            <span class="text-2xl leading-none">${art.emoji}</span>
+            <span class="text-[11px] font-extrabold text-slate-800 leading-tight mt-0.5">${art.label}</span>
+          </button>
+        `;
+      }
+
+      function paint(mood = 'happy', speech = level.mochiLine) {
+        const rightTotal = rightPan.reduce((sum, k) => sum + level.weights[k], 0);
+        const diff = rightTotal - leftTotal;
+        const tilt = Math.max(-15, Math.min(15, diff * 3.8));
+        const balanced = rightPan.length > 0 && diff === 0;
+
+        stage.innerHTML = `
+          ${renderWorldHeader(world, level)}
+          ${renderMochiCompanion(mood, speech, level.hint)}
+
+          <!-- Clue Scales Banner -->
+          <div class="clay-card p-3.5 sm:p-4">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mb-2">🔍 Balanced Clue Scales</div>
+            <div class="flex flex-wrap gap-3">
+              ${level.clues.map(cl => `
+                <div class="flex items-center gap-2 bg-amber-50/90 border-2 border-amber-300 rounded-2xl px-3.5 py-2 shadow-sm">
+                  <div class="flex items-center gap-1">${cl.left.map(k => `<span class="text-xl" title="${WEIGHT_ART[k].label}">${WEIGHT_ART[k].emoji}</span>`).join('')}</div>
+                  <span class="font-display font-bold text-amber-700 text-lg px-1">=</span>
+                  <div class="flex items-center gap-1">${cl.right.map(k => `<span class="text-xl" title="${WEIGHT_ART[k].label}">${WEIGHT_ART[k].emoji}</span>`).join('')}</div>
+                  <span class="text-xs font-extrabold text-slate-600 ml-1 hidden sm:inline">(${cl.note})</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Animated Brass Main Balance Scale -->
+          <div class="clay-card p-5 sm:p-6 flex flex-col items-center relative overflow-hidden">
+            <!-- Status Indicator Pill -->
+            <div class="mb-4 px-4 py-1.5 rounded-full font-display font-bold text-sm border-2 ${
+              balanced ? 'bg-emerald-100 text-emerald-800 border-emerald-400'
+              : diff < 0 ? 'bg-amber-100 text-amber-900 border-amber-300'
+              : 'bg-rose-100 text-rose-800 border-rose-300'
+            }">
+              ${balanced ? '✨ Perfectly Balanced! ✨' : diff < 0 ? '⚖️ Right pan is too light — add more weight!' : '⚖️ Right pan is too heavy — tap an item to remove it!'}
+            </div>
+
+            <!-- Interactive Scale Visual -->
+            <div class="relative w-full max-w-xl h-56 sm:h-60 flex flex-col items-center justify-start pt-4">
+              <!-- Brass Pivot Pillar -->
+              <div class="absolute bottom-2 w-7 h-36 rounded-t-full bg-gradient-to-r from-amber-600 via-amber-300 to-amber-700 border-2 border-amber-800 shadow-md"></div>
+              <div class="absolute bottom-0 w-36 h-7 rounded-full bg-gradient-to-b from-amber-400 to-amber-700 border-2 border-amber-900 shadow-lg"></div>
+
+              <!-- Tilting Beam -->
+              <div class="scale-beam-wrapper relative w-[88%] max-w-md h-4 rounded-full bg-gradient-to-b from-yellow-300 via-amber-500 to-amber-700 border-2 border-amber-900 shadow-md flex items-center justify-between mt-4"
+                   style="transform: rotate(${tilt}deg);">
+                <!-- Center Brass Pivot Gem -->
+                <div class="absolute left-1/2 -translate-x-1/2 w-8 h-8 rounded-full ${balanced ? 'bg-emerald-400' : 'bg-sky-300'} border-4 border-amber-800 shadow-md"></div>
+
+                <!-- Left Pan Hanger (Mystery Cargo) -->
+                <div class="scale-pan-hanger relative -ml-4 top-2 flex flex-col items-center" style="transform: rotate(${-tilt}deg);">
+                  <div class="w-0.5 h-16 bg-amber-800"></div>
+                  <div class="min-w-[126px] sm:min-w-[154px] min-h-[76px] p-2 rounded-b-3xl rounded-t-xl bg-gradient-to-b from-amber-100 to-amber-300 border-3 border-amber-700 shadow-lg flex flex-wrap items-center justify-center gap-1.5">
+                    ${level.leftPan.map(k => renderChip(k, false)).join('')}
+                  </div>
+                  <span class="text-xs font-extrabold text-amber-900 mt-1">Cargo Side</span>
+                </div>
+
+                <!-- Right Pan Hanger (Player Weights) -->
+                <div class="scale-pan-hanger relative -mr-4 top-2 flex flex-col items-center" style="transform: rotate(${-tilt}deg);">
+                  <div class="w-0.5 h-16 bg-amber-800"></div>
+                  <div class="min-w-[126px] sm:min-w-[154px] min-h-[76px] p-2 rounded-b-3xl rounded-t-xl bg-gradient-to-b ${balanced ? 'from-emerald-100 to-emerald-300 border-emerald-600' : 'from-sky-50 to-sky-200 border-sky-600'} border-3 shadow-lg flex flex-wrap items-center justify-center gap-1.5">
+                    ${rightPan.length === 0
+                      ? '<span class="text-xs font-extrabold text-slate-500 px-2">Your Pan</span>'
+                      : rightPan.map((k, i) => renderChip(k, true, i)).join('')}
+                  </div>
+                  <span class="text-xs font-extrabold text-sky-900 mt-1">Your Weights (tap to remove)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weight Cargo Dock -->
+          <div class="clay-card p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="font-display font-bold text-slate-700 text-base">Tap to Add:</span>
+              ${level.dock.map(k => {
+                const art = WEIGHT_ART[k];
+                return `
+                  <button data-add-weight="${k}" class="btn-toy btn-cloud !px-4 !py-2">
+                    <span class="text-2xl">${art.emoji}</span>
+                    <span>${art.label}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <button id="btn-clear-pan" class="btn-toy btn-coral !py-2 text-sm">Clear Pan 🧹</button>
+          </div>
+        `;
+
+        bindCommonHeader(world, level);
+
+        stage.querySelectorAll('[data-add-weight]').forEach(btn => {
+          btn.onclick = () => {
+            if (solved) return;
+            if (rightPan.length >= 8) {
+              SoundEngine.playBonk();
+              showToast('Pan is full! Try bigger weights or remove one first.', 'warn');
+              return;
+            }
+            const k = btn.dataset.addWeight;
+            rightPan.push(k);
+            SoundEngine.playWeight(level.weights[k]);
+            checkBalance();
+          };
+        });
+
+        stage.querySelectorAll('[data-remove-pan]').forEach(btn => {
+          btn.onclick = () => {
+            if (solved) return;
+            const idx = Number(btn.dataset.removePan);
+            rightPan.splice(idx, 1);
+            SoundEngine.playClick();
+            checkBalance();
+          };
+        });
+
+        document.getElementById('btn-clear-pan').onclick = () => {
+          if (solved) return;
+          rightPan = [];
+          SoundEngine.playClick();
+          paint('happy', 'Fresh start! Let’s try balancing again.');
+        };
+      }
+
+      function checkBalance() {
+        const rightTotal = rightPan.reduce((sum, k) => sum + level.weights[k], 0);
+        if (rightTotal === leftTotal) {
+          solved = true;
+          paint('celebrate', 'DING-DONG! Perfectly balanced down to the last cloud-crumb!');
+          setTimeout(() => handleLevelComplete(world, level), 850);
+        } else if (rightTotal > leftTotal) {
+          paint('thinking', 'Whoa, tipped too far right! Tap a weight on your pan to take it off.');
+        } else {
+          paint('happy', 'Getting closer! The cargo side is still heavier — add another weight!');
+        }
+      }
+
+      paint();
+    }
+
+    /* =========================================================================
+       10. WORLD 3: THE AIRSHIP SWITCHYARD (Sequencing, Debugging & IF/ELSE)
+       ========================================================================= */
+    function renderWorldSwitchyard(world, level) {
+      const stage = document.getElementById('main-stage');
+      let placed = { ...level.preset };
+      let activeTool = level.palette[0];
+      let running = false;
+      let crashKey = null;
+
+      const TOOL_META = {
+        R: { icon: '➡️', label: 'East' },
+        D: { icon: '⬇️', label: 'South' },
+        L: { icon: '⬅️', label: 'West' },
+        U: { icon: '⬆️', label: 'North' },
+        SWITCH: { icon: '🔀', label: 'Color Gate' },
+        ERASE: { icon: '🧹', label: 'Erase' }
+      };
+
+      function isStorm(r, c) { return level.storms.some(([sr, sc]) => sr === r && sc === c); }
+      function isStart(r, c) { return level.ships.some(s => s.r === r && s.c === c); }
+      function getGoal(r, c) { return level.goals.find(g => g.r === r && g.c === c); }
+      function hasMail(r, c, collectedSet) {
+        return level.mails.some(([mr, mc]) => mr === r && mc === c) && !collectedSet.has(`${r},${c}`);
+      }
+
+      function paint(mood = 'happy', speech = level.mochiLine, shipRender = null, collectedSet = new Set()) {
+        const tools = [...level.palette, 'ERASE'];
+        stage.innerHTML = `
+          ${renderWorldHeader(world, level)}
+          ${renderMochiCompanion(mood, speech, level.hint)}
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <!-- Cloud Grid Arena -->
+            <div class="lg:col-span-8 clay-card p-4 sm:p-5">
+              <div id="switchyard-grid" class="relative grid gap-2 sm:gap-2.5 mx-auto max-w-lg" style="grid-template-columns: repeat(${level.cols}, minmax(0, 1fr));">
+                ${Array.from({ length: level.rows * level.cols }).map((_, idx) => {
+                  const r = Math.floor(idx / level.cols);
+                  const c = idx % level.cols;
+                  const key = `${r},${c}`;
+                  const storm = isStorm(r, c);
+                  const start = isStart(r, c);
+                  const goal = getGoal(r, c);
+                  const mail = hasMail(r, c, collectedSet);
+                  const tileVal = placed[key];
+
+                  let inner = '';
+                  if (storm) {
+                    inner = `<div class="text-2xl sm:text-3xl">⛈️</div>`;
+                  } else if (goal) {
+                    const ring = goal.color === 'coral' ? 'ring-4 ring-rose-400 bg-rose-50'
+                      : goal.color === 'sky' ? 'ring-4 ring-sky-400 bg-sky-50'
+                      : 'ring-4 ring-amber-400 bg-amber-50';
+                    inner = `<div class="w-full h-full rounded-2xl ${ring} flex flex-col items-center justify-center">
+                      <span class="text-2xl sm:text-3xl">🗼</span>
+                      <span class="text-[10px] font-extrabold uppercase text-slate-700">${goal.color === 'any' ? 'Goal' : goal.color}</span>
+                    </div>`;
+                  } else if (start) {
+                    inner = `<div class="flex flex-col items-center justify-center">
+                      ${!shipRender ? renderAirshipSVG(level.ships[0].color, level.ships[0].dir, 40) : '<span class="text-xl opacity-40">🛫</span>'}
+                      <span class="text-[10px] font-extrabold text-sky-800 uppercase">Launch</span>
+                    </div>`;
+                  } else if (tileVal === 'SWITCH') {
+                    inner = `<div class="flex flex-col items-center justify-center bg-violet-100 w-full h-full rounded-2xl border-2 border-violet-400">
+                      <span class="text-xs font-extrabold text-rose-600 leading-none">🔴 ⬆️</span>
+                      <span class="text-xs font-extrabold text-sky-600 leading-none mt-1">🔵 ⬇️</span>
+                    </div>`;
+                  } else if (tileVal) {
+                    inner = `<div class="text-2xl sm:text-3xl anim-pop">${TOOL_META[tileVal].icon}</div>`;
+                  } else if (mail) {
+                    inner = `<div class="text-2xl sm:text-3xl anim-float">💌</div>`;
+                  }
+
+                  return `
+                    <div data-cell="${key}" class="sky-tile flex items-center justify-center ${storm ? 'storm-tile' : ''} ${crashKey === key ? 'crash-tile' : ''}">
+                      ${inner}
+                    </div>
+                  `;
+                }).join('')}
+
+                <!-- Live Gliding Airship Overlay -->
+                ${shipRender ? `
+                  <div id="live-airship" class="airship-sprite flex items-center justify-center"
+                    style="width: calc(100% / ${level.cols}); height: calc(100% / ${level.rows}); left: calc(${shipRender.c} * 100% / ${level.cols}); top: calc(${shipRender.r} * 100% / ${level.rows});">
+                    ${renderAirshipSVG(shipRender.color, shipRender.dir, 50)}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Tile Palette & Launch Controls -->
+            <div class="lg:col-span-4 clay-card p-4 sm:p-5 flex flex-col gap-4">
+              <div>
+                <h3 class="font-display text-lg font-bold text-slate-800 mb-2">Wind-Tile Box</h3>
+                <div class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-2 gap-2">
+                  ${tools.map(t => `
+                    <button data-tool="${t}" class="btn-toy ${activeTool === t ? 'btn-gold ring-4 ring-amber-300' : 'btn-cloud'} !px-2.5 !py-2 text-sm flex-col gap-0.5">
+                      <span class="text-xl leading-none">${TOOL_META[t].icon}</span>
+                      <span class="text-xs">${TOOL_META[t].label}</span>
+                    </button>
+                  `).join('')}
+                </div>
+                ${level.palette.includes('SWITCH') ? `
+                  <div class="mt-3 p-2.5 rounded-2xl bg-violet-50 border-2 border-violet-200 text-xs font-bold text-violet-900">
+                    <strong>IF / ELSE Color Gate:</strong><br/>
+                    IF Coral Ship 🔴 → go UP ⬆️<br/>
+                    ELSE Sky Ship 🔵 → go DOWN ⬇️
+                  </div>` : ''}
+              </div>
+
+              <div class="flex flex-col gap-2.5 pt-2 border-t-2 border-amber-100">
+                <button id="btn-launch-ship" class="btn-toy btn-teal w-full text-lg" ${running ? 'disabled' : ''}>
+                  ${running ? 'Flying... ✈️' : '🚀 Launch Airship!'}
+                </button>
+                <button id="btn-reset-grid" class="btn-toy btn-cloud w-full text-sm">Reset Board 🔄</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        bindCommonHeader(world, level);
+
+        stage.querySelectorAll('[data-tool]').forEach(btn => {
+          btn.onclick = () => {
+            if (running) return;
+            SoundEngine.playClick();
+            activeTool = btn.dataset.tool;
+            paint(mood, speech);
+          };
+        });
+
+        stage.querySelectorAll('[data-cell]').forEach(cell => {
+          cell.onclick = () => {
+            if (running) return;
+            const [r, c] = cell.dataset.cell.split(',').map(Number);
+            if (isStorm(r, c) || isStart(r, c) || getGoal(r, c)) {
+              SoundEngine.playBonk();
+              return;
+            }
+            if (level.mails.some(([mr, mc]) => mr === r && mc === c)) {
+              showToast('Keep mailbag tiles clear — turn before or after them!', 'info');
+              return;
+            }
+            crashKey = null;
+            const key = `${r},${c}`;
+            if (activeTool === 'ERASE' || placed[key] === activeTool) {
+              delete placed[key];
+            } else {
+              placed[key] = activeTool;
+            }
+            SoundEngine.playStepGood();
+            paint('happy', 'Nice placement! Press Launch whenever you want to test your route!');
+          };
+        });
+
+        document.getElementById('btn-reset-grid').onclick = () => {
+          if (running) return;
+          placed = { ...level.preset };
+          crashKey = null;
+          SoundEngine.playClick();
+          paint('happy', level.mochiLine);
+        };
+
+        document.getElementById('btn-launch-ship').onclick = () => {
+          if (!running) simulateLaunch();
+        };
+      }
+
+      async function simulateLaunch() {
+        running = true;
+        crashKey = null;
+        const collected = new Set();
+        const sleep = ms => new Promise(res => setTimeout(res, ms));
+        const delta = { R: [0, 1], D: [1, 0], L: [0, -1], U: [-1, 0] };
+
+        for (let sIdx = 0; sIdx < level.ships.length; sIdx++) {
+          const ship = { ...level.ships[sIdx] };
+          const shipName = ship.color === 'coral' ? 'Coral Express 🔴' : 'Sky Express 🔵';
+          paint('happy', `Launching ${shipName}!`, ship, collected);
+          SoundEngine.playClick();
+          await sleep(460);
+
+          let reachedGoal = false;
+          for (let step = 0; step < 26; step++) {
+            const [dr, dc] = delta[ship.dir];
+            const nr = ship.r + dr;
+            const nc = ship.c + dc;
+
+            // Boundary or Storm collision
+            if (nr < 0 || nr >= level.rows || nc < 0 || nc >= level.cols || isStorm(nr, nc)) {
+              SoundEngine.playBonk();
+              crashKey = isStorm(nr, nc) ? `${nr},${nc}` : `${ship.r},${ship.c}`;
+              running = false;
+              paint('oops', `Bzzzt! ${shipName} bumped into ${isStorm(nr, nc) ? 'a storm cloud' : 'the sky edge'}! Add or adjust a Wind-Arrow and try again!`, ship, collected);
+              return;
+            }
+
+            ship.r = nr;
+            ship.c = nc;
+            const key = `${nr},${nc}`;
+
+            // Collect Mailbag
+            if (level.mails.some(([mr, mc]) => mr === nr && mc === nc) && !collected.has(key)) {
+              collected.add(key);
+              SoundEngine.playStepGood();
+              SkyEngine.burst(window.innerWidth * 0.45, window.innerHeight * 0.45, 'celebrate');
+            }
+
+            // Apply Tile Direction or IF/ELSE Switch
+            const tile = placed[key];
+            if (tile === 'SWITCH') {
+              ship.dir = ship.color === 'coral' ? 'U' : 'D';
+              SoundEngine.playStepGood();
+            } else if (tile && delta[tile]) {
+              ship.dir = tile;
+              SoundEngine.playClick();
+            }
+
+            paint('happy', `${shipName} is gliding smoothly...`, ship, collected);
+            await sleep(430);
+
+            // Check Goal Dock
+            const goal = getGoal(nr, nc);
+            if (goal) {
+              if (goal.color !== 'any' && goal.color !== ship.color) {
+                SoundEngine.playBonk();
+                running = false;
+                paint('oops', `Oops! ${shipName} landed at the wrong color dock! Check your Color Switch!`, ship, collected);
+                return;
+              }
+              reachedGoal = true;
+              SoundEngine.playStepGood();
+              break;
+            }
+          }
+
+          if (!reachedGoal) {
+            SoundEngine.playBonk();
+            running = false;
+            paint('oops', `${shipName} flew in circles! Check your arrows to guide it to the Lighthouse!`, ship, collected);
+            return;
+          }
+        }
+
+        // Check all mailbags collected
+        if (collected.size < level.mails.length) {
+          SoundEngine.playBonk();
+          running = false;
+          paint('thinking', `We reached the dock, but missed ${level.mails.length - collected.size} Golden Mailbag(s)! Reroute to scoop them up!`, null, collected);
+          return;
+        }
+
+        running = false;
+        paint('celebrate', 'Touchdown! Every airship delivered its mail safely!', null, collected);
+        setTimeout(() => handleLevelComplete(world, level), 600);
+      }
+
+      paint();
+    }
+
+    /* =========================================================================
+       11. WORLD 4: THE LIGHTHOUSE CIPHER (Multi-Clue Logic Grid Deduction)
+       ========================================================================= */
+    function renderWorldCipher(world, level) {
+      const stage = document.getElementById('main-stage');
+      const assignments = {};
+      level.captains.forEach(c => { assignments[c.id] = { ship: null, cargo: null }; });
+      let checkedClues = null;
+
+      function paint(mood = 'happy', speech = level.mochiLine) {
+        stage.innerHTML = `
+          ${renderWorldHeader(world, level)}
+          ${renderMochiCompanion(mood, speech, level.hint)}
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <!-- Clue Cards Panel -->
+            <div class="lg:col-span-5 clay-card p-4 sm:p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg font-bold text-slate-800">📜 Lighthouse Clues</h3>
+                <span class="text-xs font-extrabold text-indigo-700">${level.clues.length} Rules</span>
+              </div>
+              <div class="flex flex-col gap-2.5">
+                ${level.clues.map((cl, idx) => {
+                  const status = checkedClues ? (checkedClues[idx] ? 'pass' : 'fail') : 'idle';
+                  const style = status === 'pass'
+                    ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
+                    : status === 'fail'
+                      ? 'bg-amber-50 border-amber-400 text-amber-950 anim-shake'
+                      : 'bg-white border-indigo-200 text-slate-800';
+                  const badge = status === 'pass' ? '✅' : status === 'fail' ? '🔍' : `${idx + 1}.`;
+                  return `
+                    <div class="p-3 rounded-2xl border-2 font-bold text-sm sm:text-base flex items-start gap-2.5 shadow-sm ${style}">
+                      <span class="font-display font-bold shrink-0">${badge}</span>
+                      <span>${cl.text}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <button id="btn-check-cipher" class="btn-toy btn-royal w-full text-base mt-2">
+                🔦 Check Delivery!
+              </button>
+            </div>
+
+            <!-- Captains Assignment Board -->
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              ${level.captains.map(cap => {
+                const cur = assignments[cap.id];
+                return `
+                  <div class="clay-card p-4 flex flex-col gap-3">
+                    <div class="flex items-center gap-3">
+                      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-100 to-sky-200 border-2 border-white shadow-inner flex items-center justify-center text-3xl">
+                        ${cap.avatar}
+                      </div>
+                      <div>
+                        <div class="text-xs font-extrabold text-indigo-600 uppercase">Seat ${cap.seat}</div>
+                        <div class="font-display text-lg font-bold text-slate-800">${cap.name}</div>
+                      </div>
+                    </div>
+
+                    ${level.dualMode ? `
+                      <div>
+                        <div class="text-xs font-extrabold text-slate-500 uppercase mb-1.5">Airship</div>
+                        <div class="flex flex-wrap gap-1.5">
+                          ${level.ships.map(sh => `
+                            <button data-assign-ship="${cap.id}:${sh.id}"
+                              class="btn-toy ${cur.ship === sh.id ? 'btn-gold !border-amber-600' : 'btn-cloud'} !min-h-[42px] !px-2.5 !py-1.5 text-xs">
+                              <span>${sh.icon}</span><span>${sh.label.split(' ')[0]}</span>
+                            </button>
+                          `).join('')}
+                        </div>
+                      </div>` : ''}
+
+                    <div>
+                      <div class="text-xs font-extrabold text-slate-500 uppercase mb-1.5">Cargo Box</div>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${level.cargos.map(cg => `
+                          <button data-assign-cargo="${cap.id}:${cg.id}"
+                            class="btn-toy ${cur.cargo === cg.id ? 'btn-teal' : 'btn-cloud'} !min-h-[42px] !px-2.5 !py-1.5 text-xs">
+                            <span>${cg.icon}</span><span>${cg.label}</span>
+                          </button>
+                        `).join('')}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+
+        bindCommonHeader(world, level);
+
+        stage.querySelectorAll('[data-assign-cargo]').forEach(btn => {
+          btn.onclick = () => {
+            const [capId, cargoId] = btn.dataset.assignCargo.split(':');
+            assignments[capId].cargo = assignments[capId].cargo === cargoId ? null : cargoId;
+            checkedClues = null;
+            SoundEngine.playClick();
+            paint('thinking', 'Ooh, clever choice! Keep matching the rest of the crew.');
+          };
+        });
+
+        stage.querySelectorAll('[data-assign-ship]').forEach(btn => {
+          btn.onclick = () => {
+            const [capId, shipId] = btn.dataset.assignShip.split(':');
+            assignments[capId].ship = assignments[capId].ship === shipId ? null : shipId;
+            checkedClues = null;
+            SoundEngine.playClick();
+            paint('thinking', 'Airship assigned! Check the clues to verify.');
+          };
+        });
+
+        document.getElementById('btn-check-cipher').onclick = () => {
+          const incomplete = level.captains.some(c => !assignments[c.id].cargo || (level.dualMode && !assignments[c.id].ship));
+          if (incomplete) {
+            SoundEngine.playBonk();
+            showToast('Give every captain a selection before checking!', 'warn');
+            return;
+          }
+          checkedClues = level.clues.map(cl => cl.check(assignments));
+          if (checkedClues.every(Boolean)) {
+            paint('celebrate', 'Every single clue glows green! The Lighthouse beam is shining!');
+            setTimeout(() => handleLevelComplete(world, level), 750);
+          } else {
+            SoundEngine.playBonk();
+            const failedCount = checkedClues.filter(x => !x).length;
+            paint('oops', `Almost there! Look at the ${failedCount} amber clue card${failedCount > 1 ? 's' : ''} with 🔍 to spot the mix-up!`);
+          }
+        };
+      }
+
+      paint();
+    }
+
+    /* =========================================================================
+       12. PARCEL MAKER STUDIO (CREATIVE SANDBOX MODE)
+       ========================================================================= */
+    function renderSandbox() {
+      const stage = document.getElementById('main-stage');
+      let leftPan = ['moon'];
+      let rightPan = ['star', 'star', 'star'];
+      const weights = { star: 1, orb: 2, moon: 3, chest: 4, trunk: 5 };
+
+      function paint() {
+        const lSum = leftPan.reduce((s, k) => s + weights[k], 0);
+        const rSum = rightPan.reduce((s, k) => s + weights[k], 0);
+        const tilt = Math.max(-16, Math.min(16, (rSum - lSum) * 3.5));
+        const balanced = lSum > 0 && lSum === rSum;
+
+        stage.innerHTML = `
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h2 class="font-display text-2xl font-bold text-white drop-shadow-sm">🎨 Parcel Maker Studio</h2>
+              <p class="text-sm font-bold text-sky-950/80">Invent your own Cloud-Scale puzzles and let Mochi live-test them!</p>
+            </div>
+            <button id="btn-back-map" class="btn-toy btn-cloud text-sm">⬅️ Back to Sky-Map</button>
+          </div>
+
+          ${renderMochiCompanion(balanced ? 'celebrate' : 'happy',
+            balanced ? `Woohoo! Your custom puzzle balances at ${lSum} Star-Units! Challenge a friend to rebuild the right side!`
+            : `Build any combo on BOTH sides of the scale! Left = ${lSum} stars, Right = ${rSum} stars.`
+          )}
+
+          <div class="clay-card p-5 flex flex-col items-center gap-4">
+            <div class="relative w-full max-w-xl h-56 flex flex-col items-center justify-start pt-4">
+              <div class="absolute bottom-2 w-7 h-36 rounded-t-full bg-gradient-to-r from-amber-600 via-amber-300 to-amber-700 border-2 border-amber-800"></div>
+              <div class="absolute bottom-0 w-36 h-7 rounded-full bg-gradient-to-b from-amber-400 to-amber-700 border-2 border-amber-900"></div>
+              <div class="scale-beam-wrapper relative w-[88%] max-w-md h-4 rounded-full bg-gradient-to-b from-yellow-300 via-amber-500 to-amber-700 border-2 border-amber-900 flex items-center justify-between mt-4"
+                   style="transform: rotate(${tilt}deg);">
+                <div class="absolute left-1/2 -translate-x-1/2 w-8 h-8 rounded-full ${balanced ? 'bg-emerald-400' : 'bg-sky-300'} border-4 border-amber-800"></div>
+                <div class="scale-pan-hanger relative -ml-4 top-2 flex flex-col items-center" style="transform: rotate(${-tilt}deg);">
+                  <div class="w-0.5 h-16 bg-amber-800"></div>
+                  <div class="min-w-[130px] min-h-[70px] p-2 rounded-b-3xl rounded-t-xl bg-amber-100 border-3 border-amber-700 flex flex-wrap gap-1 justify-center">
+                    ${leftPan.map((k, i) => `<button data-rm-l="${i}" class="text-2xl hover:scale-125 transition-transform">${WEIGHT_ART[k].emoji}</button>`).join('') || '<span class="text-xs font-bold text-slate-400">Empty</span>'}
+                  </div>
+                  <span class="text-xs font-extrabold text-amber-900 mt-1">Left (${lSum})</span>
+                </div>
+                <div class="scale-pan-hanger relative -mr-4 top-2 flex flex-col items-center" style="transform: rotate(${-tilt}deg);">
+                  <div class="w-0.5 h-16 bg-amber-800"></div>
+                  <div class="min-w-[130px] min-h-[70px] p-2 rounded-b-3xl rounded-t-xl bg-sky-100 border-3 border-sky-600 flex flex-wrap gap-1 justify-center">
+                    ${rightPan.map((k, i) => `<button data-rm-r="${i}" class="text-2xl hover:scale-125 transition-transform">${WEIGHT_ART[k].emoji}</button>`).join('') || '<span class="text-xs font-bold text-slate-400">Empty</span>'}
+                  </div>
+                  <span class="text-xs font-extrabold text-sky-900 mt-1">Right (${rSum})</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full pt-2 border-t-2 border-amber-100">
+              <div class="bg-amber-50/80 p-3 rounded-2xl border-2 border-amber-200">
+                <div class="font-display font-bold text-amber-900 text-sm mb-2">Add to Left Pan:</div>
+                <div class="flex flex-wrap gap-2">
+                  ${Object.keys(weights).map(k => `<button data-add-l="${k}" class="btn-toy btn-cloud !px-3 !py-1.5 text-sm">${WEIGHT_ART[k].emoji} ${weights[k]}</button>`).join('')}
+                </div>
+              </div>
+              <div class="bg-sky-50/80 p-3 rounded-2xl border-2 border-sky-200">
+                <div class="font-display font-bold text-sky-900 text-sm mb-2">Add to Right Pan:</div>
+                <div class="flex flex-wrap gap-2">
+                  ${Object.keys(weights).map(k => `<button data-add-r="${k}" class="btn-toy btn-cloud !px-3 !py-1.5 text-sm">${WEIGHT_ART[k].emoji} ${weights[k]}</button>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+              <button id="btn-sbx-hide" class="btn-toy btn-teal text-sm">🎯 Clear Right & Challenge Friend!</button>
+              <button id="btn-sbx-clear" class="btn-toy btn-cloud text-sm">Reset Both 🧹</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('btn-back-map').onclick = () => { SoundEngine.playClick(); State.view = 'map'; renderCurrentView(); };
+        stage.querySelectorAll('[data-add-l]').forEach(b => b.onclick = () => {
+          if (leftPan.length < 7) { leftPan.push(b.dataset.addL); SoundEngine.playWeight(weights[b.dataset.addL]); paint(); }
+        });
+        stage.querySelectorAll('[data-add-r]').forEach(b => b.onclick = () => {
+          if (rightPan.length < 7) { rightPan.push(b.dataset.addR); SoundEngine.playWeight(weights[b.dataset.addR]); paint(); }
+        });
+        stage.querySelectorAll('[data-rm-l]').forEach(b => b.onclick = () => { leftPan.splice(Number(b.dataset.rmL), 1); SoundEngine.playClick(); paint(); });
+        stage.querySelectorAll('[data-rm-r]').forEach(b => b.onclick = () => { rightPan.splice(Number(b.dataset.rmR), 1); SoundEngine.playClick(); paint(); });
+        document.getElementById('btn-sbx-hide').onclick = () => { rightPan = []; SoundEngine.playStepGood(); showToast('Hand the device to a friend to balance your Left Pan!', 'good'); paint(); };
+        document.getElementById('btn-sbx-clear').onclick = () => { leftPan = []; rightPan = []; SoundEngine.playClick(); paint(); };
+      }
+
+      paint();
+    }
+
+    /* =========================================================================
+       13. GATED PARENT & TEACHER GUIDE DRAWER
+       ========================================================================= */
+    function openTeacherGate() {
+      const a = 6, b = 4;
+      openModal(`
+        <div class="flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-2xl font-bold text-slate-800">🔒 Grown-Up Check</h3>
+            <button onclick="closeModal()" class="btn-toy btn-cloud !min-h-[40px] !min-w-[40px] !p-2">✕</button>
+          </div>
+          <p class="font-bold text-slate-600">Quick check to keep answer keys tucked away from curious kids: What is <strong>${a} × ${b}</strong>?</p>
+          <div class="flex gap-2.5 flex-wrap">
+            ${[18, 24, 28, 32].map(ans => `
+              <button data-gate-ans="${ans}" class="btn-toy btn-cloud text-lg flex-1">${ans}</button>
+            `).join('')}
+          </div>
+        </div>
+      `);
+      document.querySelectorAll('[data-gate-ans]').forEach(btn => {
+        btn.onclick = () => {
+          if (Number(btn.dataset.gateAns) === a * b) {
+            SoundEngine.playStepGood();
+            openTeacherGuide();
+          } else {
+            SoundEngine.playBonk();
+            showToast('Not quite — try again!', 'warn');
+          }
+        };
+      });
+    }
+
+    function openTeacherGuide() {
+      openModal(`
+        <div class="flex flex-col gap-4">
+          <div class="flex items-center justify-between border-b-2 border-amber-100 pb-3">
+            <div>
+              <h3 class="font-display text-2xl font-bold text-slate-800">📘 Parent & Teacher Guide</h3>
+              <p class="text-xs font-extrabold text-sky-700 uppercase">Computational Thinking Map & All 16 Solutions</p>
+            </div>
+            <button onclick="closeModal()" class="btn-toy btn-cloud !min-h-[40px] !min-w-[40px] !p-2">✕</button>
+          </div>
+
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5 text-sm font-bold text-slate-700">
+            <strong>Ask-Aloud Coaching Prompts:</strong>
+            <ul class="list-disc pl-5 mt-1 space-y-1">
+              <li><em>"Which clue eliminates the most choices first?"</em></li>
+              <li><em>"What happened when Mochi bounced back? Which rule didn’t match?"</em></li>
+              <li><em>"Can you prove your answer using two clues together?"</em></li>
+            </ul>
+          </div>
+
+          <div class="space-y-3">
+            ${WORLDS.map(w => `
+              <div class="bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-3.5">
+                <div class="font-display font-bold text-base text-amber-950">${w.icon} World ${w.num}: ${w.title}</div>
+                <div class="text-xs font-extrabold text-amber-700 mb-2">${w.skill}</div>
+                <ul class="space-y-1.5 text-xs sm:text-sm font-bold text-slate-700">
+                  ${w.levels.map((l, i) => `<li><span class="text-slate-900">L${i + 1} (${l.diff}):</span> ${l.solutionText}</li>`).join('')}
+                </ul>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex justify-between items-center pt-2">
+            <button id="btn-reset-progress" class="btn-toy btn-coral !py-2 text-xs">Reset All Progress</button>
+            <button onclick="closeModal()" class="btn-toy btn-teal !py-2 text-sm">Done ✓</button>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('btn-reset-progress').onclick = () => {
+        State.completed.clear();
+        saveProgress();
+        closeModal();
+        showToast('All stars reset for a fresh adventure!', 'info');
+        renderCurrentView();
+      };
+    }
+
+    /* =========================================================================
+       14. ROUTER & COMMON EVENT BINDINGS
+       ========================================================================= */
+    function bindCommonHeader(world, level) {
+      document.querySelectorAll('[data-jump-level]').forEach(btn => {
+        btn.onclick = () => {
+          SoundEngine.playClick();
+          State.levelIdx = Number(btn.dataset.jumpLevel);
+          renderCurrentView();
+        };
+      });
+
+      const hintBtn = document.getElementById('btn-visual-hint');
+      if (hintBtn) {
+        hintBtn.onclick = () => {
+          SoundEngine.playStepGood();
+          const speechEl = document.getElementById('mochi-speech-text');
+          if (speechEl) speechEl.textContent = `💡 Hint: ${level.hint}`;
+          showToast(level.hint, 'warn');
+        };
+      }
+    }
+
+    function renderCurrentView() {
+      if (State.view === 'map') {
+        renderSkyMap();
+      } else if (State.view === 'sandbox') {
+        renderSandbox();
+      } else {
+        const world = WORLDS[State.worldIdx];
+        const level = world.levels[State.levelIdx];
+        if (world.id === 'chutes') renderWorldChutes(world, level);
+        else if (world.id === 'scales') renderWorldScales(world, level);
+        else if (world.id === 'switchyard') renderWorldSwitchyard(world, level);
+        else if (world.id === 'cipher') renderWorldCipher(world, level);
+      }
+    }
+
+    /* =========================================================================
+       15. BOOTSTRAP ON WINDOW LOAD
+       ========================================================================= */
+    window.onload = function () {
+      SkyEngine.start();
+      saveProgress();
+
+      document.getElementById('btn-home').onclick = () => {
+        SoundEngine.playClick();
+        State.view = 'map';
+        renderCurrentView();
+      };
+
+      document.getElementById('btn-map').onclick = () => {
+        SoundEngine.playClick();
+        State.view = 'map';
+        renderCurrentView();
+      };
+
+      document.getElementById('btn-music').onclick = () => {
+        const on = SoundEngine.toggleMusic();
+        document.getElementById('music-icon').textContent = on ? '🎶' : '🎵';
+        showToast(on ? 'Soft ambient sky-groove ON' : 'Ambient music paused', 'info');
+      };
+
+      document.getElementById('btn-mute').onclick = () => {
+        const muted = SoundEngine.toggleMute();
+        document.getElementById('mute-icon').textContent = muted ? '🔇' : '🔊';
+        showToast(muted ? 'Sound muted' : 'Sound enabled', 'info');
+      };
+
+      document.getElementById('btn-focus').onclick = () => {
+        SoundEngine.playClick();
+        State.focusMode = !State.focusMode;
+        document.body.classList.toggle('focus-mode', State.focusMode);
+        showToast(State.focusMode ? 'Focus Mode ON — clutter hidden!' : 'Focus Mode OFF', 'info');
+      };
+
+      document.getElementById('btn-teacher').onclick = () => {
+        SoundEngine.playClick();
+        openTeacherGate();
+      };
+
+      renderCurrentView();
+    };
+  </script>
+</body>
+</html>

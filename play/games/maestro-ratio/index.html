@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maestro Ratio | LearnFun</title><meta name="description" content="Mix, scale and share musical orbs to learn ratios and unit rates."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+
+  <!-- Tailwind CSS for responsive layout and utility styling -->
+  <script src="../lib/tailwind.js"></script>
+
+  <!-- Tone.js for procedural musical synthesis (no external audio URLs needed) -->
+  <script src="../lib/tone.js"></script>
+
+  <!-- Google Fonts: Fredoka (Big playful comic/RPG display) & Nunito (Crisp high-contrast body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --ink: #0f172a;
+      --sky-top: #7dd3fc;
+      --sky-mid: #bae6fd;
+      --sky-bot: #fef3c7;
+      --gold: #f59e0b;
+      --cyan: #06b6d4;
+      --rose: #f43f5e;
+      --emerald: #10b981;
+      --violet: #8b5cf6;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 45%, #fef9c3 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Comic / Anime-RPG Hard Shadows & Crisp Ink Borders */
+    .comic-card {
+      background: #ffffff;
+      border: 4px solid var(--ink);
+      border-radius: 28px;
+      box-shadow: 0 8px 0 var(--ink);
+    }
+
+    .comic-card-sm {
+      background: #ffffff;
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 0 5px 0 var(--ink);
+    }
+
+    .comic-btn {
+      font-family: 'Fredoka', sans-serif;
+      border: 3.5px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 0 6px 0 var(--ink);
+      transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.1s ease, background-color 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .comic-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 var(--ink);
+    }
+
+    .comic-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .comic-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Animated Parallax Clouds */
+    @keyframes floatCloudSlow {
+      0% { transform: translateX(-15%); }
+      100% { transform: translateX(115%); }
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes orbPop {
+      0% { transform: scale(0.2) translateY(-30px); opacity: 0; }
+      65% { transform: scale(1.15) translateY(4px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    @keyframes accordionStretch {
+      0% { transform: scaleX(0.3); opacity: 0; }
+      70% { transform: scaleX(1.04); opacity: 1; }
+      100% { transform: scaleX(1); opacity: 1; }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65), 0 6px 0 var(--ink); }
+      50% { box-shadow: 0 0 28px 8px rgba(245, 158, 11, 0.85), 0 6px 0 var(--ink); }
+    }
+
+    @keyframes wiggleOops {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-2deg); }
+      40% { transform: translateX(8px) rotate(2deg); }
+      60% { transform: translateX(-5px) rotate(-1deg); }
+      80% { transform: translateX(5px) rotate(1deg); }
+    }
+
+    @keyframes wipeIn {
+      0% { clip-path: polygon(0 0, 0 0, -20% 100%, 0 100%); opacity: 0.4; }
+      100% { clip-path: polygon(0 0, 120% 0, 100% 100%, 0 100%); opacity: 1; }
+    }
+
+    @keyframes noteFloat {
+      0% { transform: translateY(0) scale(0.8) rotate(-8deg); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(-90px) scale(1.3) rotate(14deg); opacity: 0; }
+    }
+
+    @keyframes radialWave {
+      0% { transform: scale(0.4); opacity: 0.9; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+
+    .cloud-layer-1 {
+      animation: floatCloudSlow 55s linear infinite;
+    }
+    .cloud-layer-2 {
+      animation: floatCloudSlow 38s linear infinite;
+      animation-delay: -18s;
+    }
+    .float-ship {
+      animation: floatGentle 3.6s ease-in-out infinite;
+    }
+    .orb-pop {
+      animation: orbPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .accordion-pop {
+      animation: accordionStretch 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      transform-origin: left center;
+    }
+    .harmony-glow {
+      animation: pulseGlow 1.5s infinite;
+    }
+    .wiggle-oops {
+      animation: wiggleOops 0.45s ease-in-out;
+    }
+    .scene-wipe {
+      animation: wipeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .floating-note {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      animation: noteFloat 1.1s ease-out forwards;
+      font-size: 2rem;
+    }
+
+    /* Cinematic Letterbox Bars for Act Intros */
+    .letterbox-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 0;
+      background: #0f172a;
+      z-index: 50;
+      transition: height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+    }
+    .letterbox-active .letterbox-top,
+    .letterbox-active .letterbox-bottom {
+      height: 36px;
+    }
+
+    /* Halftone comic background texture overlay */
+    .halftone-bg {
+      background-image: radial-gradient(rgba(15, 23, 42, 0.06) 1.5px, transparent 1.5px);
+      background-size: 16px 16px;
+    }
+
+    /* Crystal Tube Glass Effect */
+    .crystal-tube {
+      background: linear-gradient(90deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.18) 35%, rgba(255,255,255,0.45) 100%);
+      border: 4px solid var(--ink);
+      border-radius: 26px;
+      box-shadow: inset 0 6px 14px rgba(15,23,42,0.12), 0 6px 0 var(--ink);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 10px; }
+    ::-webkit-scrollbar-track { background: #e0f2fe; }
+    ::-webkit-scrollbar-thumb { background: #0f172a; border-radius: 99px; }
+  </style>
+</head>
+<body class="relative min-h-screen flex flex-col">
+
+  <!-- Cinematic Letterbox Bars (briefly animate during Act transitions) -->
+  <div class="letterbox-bar letterbox-top top-0"></div>
+  <div class="letterbox-bar letterbox-bottom bottom-0"></div>
+
+  <!-- Animated Sunlit Sky Parallax Background -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+    <!-- Radiant Sun -->
+    <div class="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-amber-200/70 blur-2xl"></div>
+    <div class="absolute top-6 right-8 w-24 h-24 rounded-full bg-amber-300 border-4 border-amber-500/40 shadow-[0_0_50px_rgba(251,191,36,0.8)]"></div>
+
+    <!-- Cloud Layer 1 -->
+    <svg class="cloud-layer-1 absolute top-14 left-0 w-72 opacity-85" viewBox="0 0 220 90" fill="none">
+      <path d="M35 75 H185 C200 75 210 65 210 52 C210 40 200 30 187 30 C184 14 169 4 150 4 C135 4 122 12 115 24 C108 16 97 12 85 12 C64 12 48 27 46 47 C32 48 22 57 22 66 C22 72 28 75 35 75 Z" fill="white" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+    </svg>
+
+    <!-- Cloud Layer 2 -->
+    <svg class="cloud-layer-2 absolute top-44 left-0 w-56 opacity-75" viewBox="0 0 220 90" fill="none">
+      <path d="M35 75 H185 C200 75 210 65 210 52 C210 40 200 30 187 30 C184 14 169 4 150 4 C135 4 122 12 115 24 C108 16 97 12 85 12 C64 12 48 27 46 47 C32 48 22 57 22 66 C22 72 28 75 35 75 Z" fill="#fffbeb" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
+
+    <!-- Distant Floating Musical Islands Silhouette -->
+    <svg class="absolute bottom-0 left-0 w-full h-32 opacity-30" viewBox="0 0 1200 140" preserveAspectRatio="none">
+      <path d="M0 140 L0 95 Q150 40 320 90 T680 85 T1050 70 L1200 100 L1200 140 Z" fill="#0284c7"/>
+    </svg>
+  </div>
+
+  <!-- Top Navigation & IB Progress HUD (Hidden on Title Screen) -->
+  <header id="topHud" class="hidden relative z-20 w-full max-w-6xl mx-auto px-3 sm:px-5 pt-4 pb-2">
+    <div class="comic-card-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3 bg-white/95 backdrop-blur">
+      <!-- Brand + Current Act -->
+      <div class="flex items-center gap-3">
+        <button id="homeBtn" class="w-11 h-11 rounded-2xl bg-amber-400 border-3 border-slate-900 flex items-center justify-center text-2xl shadow-[0_3px_0_#0f172a] hover:bg-amber-300 active:translate-y-0.5 transition" title="Back to Title">
+          🎼
+        </button>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-bold text-lg sm:text-xl leading-none text-slate-900">Maestro Ratio</span>
+            <span id="ibBadge" class="hidden sm:inline-block text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-900 border-2 border-slate-900">
+              Ratios
+            </span>
+          </div>
+          <p id="hudSubtitle" class="text-xs sm:text-sm font-bold text-slate-600">Act 1: The Sound Mixer</p>
+        </div>
+      </div>
+
+      <!-- Act Selector Pills (Tap to jump & explore any Act freely!) -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-1" aria-label="Acts">
+        <button onclick="jumpToAct(1)" data-act-pill="1" class="act-pill px-3 py-1.5 rounded-xl border-2 border-slate-900 font-display font-bold text-sm transition">1. Mixer</button>
+        <button onclick="jumpToAct(2)" data-act-pill="2" class="act-pill px-3 py-1.5 rounded-xl border-2 border-slate-900 font-display font-bold text-sm transition">2. Echo</button>
+        <button onclick="jumpToAct(3)" data-act-pill="3" class="act-pill px-3 py-1.5 rounded-xl border-2 border-slate-900 font-display font-bold text-sm transition">3. Rail</button>
+        <button onclick="jumpToAct(4)" data-act-pill="4" class="act-pill px-3 py-1.5 rounded-xl border-2 border-slate-900 font-display font-bold text-sm transition">4. Pods</button>
+        <button onclick="jumpToAct(5)" data-act-pill="5" class="act-pill px-3 py-1.5 rounded-xl border-2 border-slate-900 font-display font-bold text-sm transition">5. Concert</button>
+      </nav>
+
+      <!-- Harmony Stars & Audio Controls -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 border-2 border-slate-900 font-display font-bold text-base text-slate-900" title="Harmony Stars Earned">
+          <span>⭐</span>
+          <span id="starCount">0</span><span class="text-slate-500 text-sm">/11</span>
+        </div>
+        <button id="ambientToggleBtn" onclick="toggleAmbientMusic()" class="px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border-2 border-slate-900 font-display font-bold text-sm flex items-center gap-1.5 transition" title="Toggle Ambient Chimes">
+          <span id="musicIcon">🎵</span>
+          <span class="hidden md:inline" id="musicLabel">Chimes On</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Stage Container -->
+  <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-3 sm:px-5 py-4 flex flex-col justify-center">
+
+    <!-- ==================== TITLE SCREEN ==================== -->
+    <section id="titleScreen" class="w-full max-w-4xl mx-auto text-center py-4 sm:py-8">
+      <div class="comic-card halftone-bg p-6 sm:p-10 bg-white/95 relative overflow-hidden">
+        <!-- IB Curriculum Ribbon -->
+        <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-violet-100 border-3 border-slate-900 font-extrabold text-xs sm:text-sm uppercase tracking-wide text-violet-950 mb-5">
+          <span>✨ Mathematics</span>
+          <span>•</span>
+          <span>Relationships & Equivalence</span>
+          <span>•</span>
+          <span>Untimed & Visual</span>
+        </div>
+
+        <!-- Animated Airship + Characters Hero SVG -->
+        <div class="float-ship w-full max-w-md mx-auto my-2">
+          <svg viewBox="0 0 420 210" class="w-full h-auto drop-shadow-[0_10px_0_rgba(15,23,42,0.15)]">
+            <!-- Airship Balloon -->
+            <ellipse cx="210" cy="76" rx="140" ry="58" fill="#fbbf24" stroke="#0f172a" stroke-width="5"/>
+            <!-- Decorative Stripes -->
+            <path d="M125 32 Q210 10 295 32" fill="none" stroke="#f43f5e" stroke-width="10" stroke-linecap="round"/>
+            <path d="M90 76 Q210 105 330 76" fill="none" stroke="#06b6d4" stroke-width="12" stroke-linecap="round"/>
+            <!-- Musical Note Emblem on Balloon -->
+            <circle cx="210" cy="72" r="26" fill="#ffffff" stroke="#0f172a" stroke-width="4"/>
+            <text x="210" y="83" text-anchor="middle" font-size="30" font-family="Fredoka, sans-serif" font-weight="700" fill="#0f172a">♫</text>
+            <!-- Tail Fins -->
+            <polygon points="75,60 32,35 45,78 32,112 75,92" fill="#f43f5e" stroke="#0f172a" stroke-width="4.5" stroke-linejoin="round"/>
+            <!-- Propeller -->
+            <ellipse cx="356" cy="76" rx="8" ry="26" fill="#38bdf8" stroke="#0f172a" stroke-width="4"/>
+            <!-- Ropes -->
+            <line x1="150" y1="128" x2="165" y2="152" stroke="#0f172a" stroke-width="4"/>
+            <line x1="270" y1="128" x2="255" y2="152" stroke="#0f172a" stroke-width="4"/>
+            <!-- Gondola / Harmony Stage -->
+            <path d="M140 150 H280 L265 190 H155 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="4.5" stroke-linejoin="round"/>
+            <!-- Mini Aria & Beat-Bot waving from Gondola -->
+            <circle cx="188" cy="140" r="16" fill="#fed7aa" stroke="#0f172a" stroke-width="3.5"/>
+            <path d="M172 135 Q188 112 204 135" fill="#7c3aed" stroke="#0f172a" stroke-width="3"/>
+            <rect x="218" y="126" width="26" height="24" rx="8" fill="#a7f3d0" stroke="#0f172a" stroke-width="3.5"/>
+            <circle cx="226" cy="136" r="3" fill="#0f172a"/>
+            <circle cx="236" cy="136" r="3" fill="#0f172a"/>
+            <!-- Floating Musical Sparkles -->
+            <text x="52" y="34" font-size="22" fill="#f59e0b">✦</text>
+            <text x="355" y="42" font-size="24" fill="#f43f5e">♪</text>
+            <text x="372" y="138" font-size="22" fill="#06b6d4">♫</text>
+          </svg>
+        </div>
+
+        <h1 class="font-display text-4xl sm:text-6xl font-bold text-slate-900 tracking-tight leading-tight mt-2">
+          Maestro Ratio <span class="text-amber-500">&amp;</span><br/>The Harmony Engine
+        </h1>
+
+        <p class="text-lg sm:text-2xl font-bold text-slate-700 max-w-2xl mx-auto mt-4 leading-relaxed">
+          Tune glowing crystal tubes, stretch musical echo waves, glide down sky-rails, and master <span class="text-sky-600 underline decoration-4 decoration-amber-400">Ratios, Proportions &amp; Unit Rates</span> by sight and sound!
+        </p>
+
+        <!-- Feature Pills -->
+        <div class="flex flex-wrap justify-center gap-3 mt-6 mb-8">
+          <span class="px-4 py-2 rounded-2xl bg-amber-100 border-2 border-slate-900 font-bold text-base">🎹 Live Pentatonic Music</span>
+          <span class="px-4 py-2 rounded-2xl bg-cyan-100 border-2 border-slate-900 font-bold text-base">👀 Visual Math Models</span>
+          <span class="px-4 py-2 rounded-2xl bg-emerald-100 border-2 border-slate-900 font-bold text-base">🕊️ Self-Paced &amp; Untimed</span>
+        </div>
+
+        <button onclick="startGame()" class="comic-btn bg-amber-400 hover:bg-amber-300 text-slate-900 text-2xl sm:text-3xl font-bold px-10 py-5 inline-flex items-center gap-3">
+          <span>🚀 Launch the Harmony Engine</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== ACTIVE GAMEPLAY STAGE ==================== -->
+    <section id="gameStage" class="hidden w-full flex flex-col gap-4">
+
+      <!-- Character Story & Inline Feedback Strip (Zero Blocking Modals!) -->
+      <div id="dialogueCard" class="comic-card-sm bg-white p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4 transition-colors duration-300">
+        <!-- Dynamic SVG Character Avatar (Aria or Beat-Bot) -->
+        <div id="avatarBox" class="shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-sky-100 border-3 border-slate-900 flex items-center justify-center overflow-hidden shadow-[0_4px_0_#0f172a]">
+          <!-- Rendered dynamically by JS based on speaker & emotion -->
+        </div>
+
+        <!-- Speech Bubble Content -->
+        <div class="flex-1 text-center sm:text-left">
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
+            <span id="speakerName" class="font-display font-bold text-base sm:text-lg px-3 py-0.5 rounded-full bg-amber-300 border-2 border-slate-900 text-slate-900">
+              Maestro Aria
+            </span>
+            <span id="stepPill" class="font-extrabold text-xs sm:text-sm uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-100 border-2 border-slate-900 text-slate-700">
+              Challenge 1 of 2
+            </span>
+          </div>
+          <p id="dialogueText" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">
+            Welcome aboard! Let's tune the Harmony Engine!
+          </p>
+        </div>
+
+        <!-- Inline Next / Continue Button (Appears smoothly right inside the strip on solve!) -->
+        <div id="nextActionWrap" class="hidden shrink-0">
+          <button id="nextChallengeBtn" onclick="advanceChallenge()" class="comic-btn bg-emerald-400 hover:bg-emerald-300 text-slate-900 text-xl sm:text-2xl font-bold px-6 py-4 flex items-center gap-2 harmony-glow">
+            <span>Next</span> <span>➔</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Visual Math Workspace (Dynamically Rendered per Act) -->
+      <div id="actWorkspace" class="comic-card halftone-bg bg-white/95 p-5 sm:p-8 min-h-[430px] flex flex-col justify-between scene-wipe">
+        <!-- Act-specific visual manipulatives inject here -->
+      </div>
+
+    </section>
+
+    <!-- ==================== GRAND FINALE CELEBRATION ==================== -->
+    <section id="finaleScreen" class="hidden w-full max-w-4xl mx-auto text-center">
+      <div class="comic-card halftone-bg bg-white p-6 sm:p-10">
+        <div class="inline-block px-4 py-1.5 rounded-full bg-emerald-200 border-3 border-slate-900 font-display font-bold text-lg mb-3">
+          🎉 Mastery Unlocked!
+        </div>
+        <h2 class="font-display text-4xl sm:text-6xl font-bold text-slate-900">
+          The Harmony Engine Sings!
+        </h2>
+        <p class="text-xl sm:text-2xl font-bold text-slate-700 mt-3 max-w-2xl mx-auto">
+          You mastered Part-to-Part Ratios, Equivalent Scaling, Double Number Lines, Unit Rates, and Applied Concert Math!
+        </p>
+
+        <!-- Interactive Musical Celebration Pad -->
+        <div class="my-7 p-5 rounded-3xl bg-sky-50 border-3 border-slate-900">
+          <p class="font-display text-xl font-bold text-slate-800 mb-4">🎹 Play the Victory Harmony Synth!</p>
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-3 max-w-2xl mx-auto">
+            <button onclick="playFinaleKey(0, 'C4')" class="comic-btn bg-amber-300 hover:bg-amber-200 py-5 text-2xl font-bold">C<br><span class="text-sm font-sans">1:1</span></button>
+            <button onclick="playFinaleKey(1, 'D4')" class="comic-btn bg-orange-300 hover:bg-orange-200 py-5 text-2xl font-bold">D<br><span class="text-sm font-sans">9:8</span></button>
+            <button onclick="playFinaleKey(2, 'E4')" class="comic-btn bg-rose-300 hover:bg-rose-200 py-5 text-2xl font-bold">E<br><span class="text-sm font-sans">5:4</span></button>
+            <button onclick="playFinaleKey(3, 'G4')" class="comic-btn bg-cyan-300 hover:bg-cyan-200 py-5 text-2xl font-bold">G<br><span class="text-sm font-sans">3:2</span></button>
+            <button onclick="playFinaleKey(4, 'A4')" class="comic-btn bg-violet-300 hover:bg-violet-200 py-5 text-2xl font-bold">A<br><span class="text-sm font-sans">5:3</span></button>
+            <button onclick="playFinaleKey(5, 'C5')" class="comic-btn bg-emerald-300 hover:bg-emerald-200 py-5 text-2xl font-bold">C5<br><span class="text-sm font-sans">2:1</span></button>
+          </div>
+          <p class="text-sm font-bold text-slate-500 mt-3">Fun IB Fact: Musical intervals are built from pure whole-number ratios!</p>
+        </div>
+
+        <!-- IB Criterion Summary Cards -->
+        <div class="grid sm:grid-cols-2 gap-4 text-left mb-7">
+          <div class="comic-card-sm p-4 bg-amber-50">
+            <h3 class="font-display text-xl font-bold text-slate-900">📘 IB Criterion A: Knowing &amp; Understanding</h3>
+            <p class="text-base font-bold text-slate-700 mt-1">Applied ratio notation, equivalent scaling, double number lines, and unit-rate division across 11 visual challenges.</p>
+          </div>
+          <div class="comic-card-sm p-4 bg-violet-50">
+            <h3 class="font-display text-xl font-bold text-slate-900">💬 IB Criterion C: Communicating</h3>
+            <p class="text-base font-bold text-slate-700 mt-1">Connected multiple representations: crystal models, tape diagrams, $a:b$ ratios, fractions $\frac{a}{a+b}$, and real-world rates.</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-4">
+          <button onclick="restartAdventure()" class="comic-btn bg-amber-400 hover:bg-amber-300 text-2xl font-bold px-8 py-4">
+            🔄 Play Again from Act 1
+          </button>
+          <button onclick="jumpToAct(1)" class="comic-btn bg-white hover:bg-slate-100 text-xl font-bold px-6 py-4">
+            🎛️ Free Explore Acts
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== JAVASCRIPT: AUDIO, STATE, VISUALS & IB ENGINE ==================== -->
+  <script>
+    /* =========================================================================
+       1. MUSICAL AUDIO ENGINE (Tone.js — Bright, Calm Pentatonic & Tactile)
+       ========================================================================= */
+    const PENTATONIC = ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5', 'G5'];
+    let audioReady = false;
+    let ambientOn = true;
+    let chimeSynth = null;
+    let padSynth = null;
+    let boingSynth = null;
+    let ambientLoop = null;
+
+    async function initAudio() {
+      if (audioReady) return;
+      try {
+        await Tone.start();
+
+        // Warm marimba/bell-like polyphonic synth for math taps & chords
+        chimeSynth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'triangle' },
+          envelope: { attack: 0.015, decay: 0.35, sustain: 0.12, release: 0.9 }
+        }).toDestination();
+        chimeSynth.volume.value = -8;
+
+        // Airy windchime ambient synth
+        padSynth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.4, decay: 0.6, sustain: 0.2, release: 1.8 }
+        }).toDestination();
+        padSynth.volume.value = -20;
+
+        // Gentle comical pluck/boing for mismatched ratios
+        boingSynth = new Tone.Synth({
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.01, decay: 0.18, sustain: 0, release: 0.12 }
+        }).toDestination();
+        boingSynth.volume.value = -10;
+
+        // Calm, uplifting ambient pentatonic chime pattern
+        const ambientNotes = ['C5', 'E5', 'G5', 'A4', 'D5', 'G4', 'E5', 'C5'];
+        let idx = 0;
+        ambientLoop = new Tone.Loop((time) => {
+          if (ambientOn && padSynth) {
+            const note = ambientNotes[idx % ambientNotes.length];
+            padSynth.triggerAttackRelease(note, '2n', time);
+            idx++;
+          }
+        }, '2n');
+
+        Tone.Transport.bpm.value = 74;
+        ambientLoop.start(0);
+        Tone.Transport.start();
+        audioReady = true;
+      } catch (err) {
+        console.warn('Audio init skipped:', err);
+      }
+    }
+
+    function playStepNote(stepIndex = 0) {
+      if (!audioReady || !chimeSynth) return;
+      try {
+        const note = PENTATONIC[Math.abs(stepIndex) % PENTATONIC.length];
+        chimeSynth.triggerAttackRelease(note, '8n');
+      } catch (e) {}
+    }
+
+    function playHarmonyChord() {
+      if (!audioReady || !chimeSynth) return;
+      try {
+        const now = Tone.now();
+        chimeSynth.triggerAttackRelease('C4', '2n', now);
+        chimeSynth.triggerAttackRelease('E4', '2n', now + 0.07);
+        chimeSynth.triggerAttackRelease('G4', '2n', now + 0.14);
+        chimeSynth.triggerAttackRelease('B4', '2n', now + 0.21);
+        chimeSynth.triggerAttackRelease('C5', '1n', now + 0.28);
+      } catch (e) {}
+    }
+
+    function playFanfare() {
+      if (!audioReady || !chimeSynth) return;
+      try {
+        const now = Tone.now();
+        const melody = [
+          { n: 'C4', t: 0 }, { n: 'E4', t: 0.12 }, { n: 'G4', t: 0.24 },
+          { n: 'C5', t: 0.38 }, { n: 'E5', t: 0.52 }, { n: 'G5', t: 0.66 }
+        ];
+        melody.forEach(m => chimeSynth.triggerAttackRelease(m.n, '4n', now + m.t));
+      } catch (e) {}
+    }
+
+    function playGentleBoing() {
+      if (!audioReady || !boingSynth) return;
+      try {
+        const now = Tone.now();
+        boingSynth.triggerAttack('E3', now);
+        boingSynth.frequency.exponentialRampToValueAtTime('B2', now + 0.18);
+        boingSynth.triggerRelease(now + 0.2);
+      } catch (e) {}
+    }
+
+    function toggleAmbientMusic() {
+      ambientOn = !ambientOn;
+      document.getElementById('musicIcon').textContent = ambientOn ? '🎵' : '🔇';
+      document.getElementById('musicLabel').textContent = ambientOn ? 'Chimes On' : 'Chimes Off';
+      if (ambientOn && !audioReady) initAudio();
+    }
+
+    function spawnFloatingNote(symbol = '♪', color = '#f59e0b') {
+      const el = document.createElement('div');
+      el.className = 'floating-note font-display font-bold';
+      el.textContent = symbol;
+      el.style.color = color;
+      el.style.left = (25 + Math.random() * 50) + 'vw';
+      el.style.top = (35 + Math.random() * 25) + 'vh';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1150);
+    }
+
+    function triggerLetterboxTransition() {
+      document.body.classList.add('letterbox-active');
+      setTimeout(() => document.body.classList.remove('letterbox-active'), 550);
+    }
+
+    /* =========================================================================
+       2. EXPRESSIVE SVG CHARACTERS (Maestro Aria & Beat-Bot)
+       ========================================================================= */
+    function renderAvatar(speaker = 'aria', mood = 'happy') {
+      const box = document.getElementById('avatarBox');
+      if (speaker === 'beatbot') {
+        box.className = 'shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-emerald-100 border-3 border-slate-900 flex items-center justify-center overflow-hidden shadow-[0_4px_0_#0f172a]';
+        const eyePath = mood === 'excited'
+          ? '<path d="M26 44 Q32 36 38 44" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><path d="M52 44 Q58 36 64 44" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>'
+          : mood === 'oops'
+          ? '<circle cx="32" cy="43" r="5" fill="#0f172a"/><circle cx="58" cy="43" r="3.5" fill="#0f172a"/>'
+          : '<circle cx="32" cy="43" r="4.5" fill="#0f172a"/><circle cx="58" cy="43" r="4.5" fill="#0f172a"/>';
+        const mouthPath = mood === 'excited'
+          ? '<path d="M33 56 Q45 68 57 56 Z" fill="#f43f5e" stroke="#0f172a" stroke-width="3"/>'
+          : mood === 'oops'
+          ? '<path d="M36 60 Q45 54 54 60" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>'
+          : '<path d="M35 56 Q45 64 55 56" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>';
+        box.innerHTML = `
+          <svg viewBox="0 0 90 90" class="w-full h-full">
+            <line x1="45" y1="12" x2="45" y2="24" stroke="#0f172a" stroke-width="4"/>
+            <circle cx="45" cy="10" r="6" fill="#fbbf24" stroke="#0f172a" stroke-width="3"/>
+            <rect x="16" y="24" width="58" height="50" rx="16" fill="#34d399" stroke="#0f172a" stroke-width="4"/>
+            <rect x="23" y="31" width="44" height="36" rx="10" fill="#ecfdf5" stroke="#0f172a" stroke-width="3"/>
+            ${eyePath}
+            ${mouthPath}
+          </svg>`;
+      } else {
+        box.className = 'shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-amber-100 border-3 border-slate-900 flex items-center justify-center overflow-hidden shadow-[0_4px_0_#0f172a]';
+        const eyes = mood === 'excited'
+          ? '<path d="M30 46 Q35 40 40 46" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/><path d="M50 46 Q55 40 60 46" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>'
+          : '<circle cx="35" cy="46" r="4" fill="#0f172a"/><circle cx="55" cy="46" r="4" fill="#0f172a"/>';
+        const mouth = mood === 'excited'
+          ? '<path d="M36 57 Q45 68 54 57 Z" fill="#f43f5e" stroke="#0f172a" stroke-width="2.5"/>'
+          : mood === 'oops'
+          ? '<circle cx="45" cy="60" r="4.5" fill="#f43f5e" stroke="#0f172a" stroke-width="2.5"/>'
+          : '<path d="M37 58 Q45 65 53 58" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>';
+        box.innerHTML = `
+          <svg viewBox="0 0 90 90" class="w-full h-full">
+            <!-- Hair Back -->
+            <circle cx="45" cy="46" r="30" fill="#7c3aed" stroke="#0f172a" stroke-width="4"/>
+            <!-- Face -->
+            <circle cx="45" cy="50" r="22" fill="#fed7aa" stroke="#0f172a" stroke-width="3.5"/>
+            <!-- Bangs & Musical Hairpin -->
+            <path d="M23 44 Q35 22 67 42 Q55 30 45 34 Q34 30 23 44 Z" fill="#7c3aed" stroke="#0f172a" stroke-width="3"/>
+            <circle cx="62" cy="30" r="7" fill="#fbbf24" stroke="#0f172a" stroke-width="2.5"/>
+            <text x="62" y="34" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f172a">♪</text>
+            <!-- Cheeks -->
+            <circle cx="29" cy="54" r="3.5" fill="#fda4af" opacity="0.8"/>
+            <circle cx="61" cy="54" r="3.5" fill="#fda4af" opacity="0.8"/>
+            ${eyes}
+            ${mouth}
+          </svg>`;
+      }
+    }
+
+    function setDialogue(speaker, mood, text, showNext = false) {
+      renderAvatar(speaker, mood);
+      const nameEl = document.getElementById('speakerName');
+      nameEl.textContent = speaker === 'beatbot' ? 'Beat-Bot 🤖' : 'Maestro Aria 🎼';
+      nameEl.className = speaker === 'beatbot'
+        ? 'font-display font-bold text-base sm:text-lg px-3 py-0.5 rounded-full bg-emerald-300 border-2 border-slate-900 text-slate-900'
+        : 'font-display font-bold text-base sm:text-lg px-3 py-0.5 rounded-full bg-amber-300 border-2 border-slate-900 text-slate-900';
+
+      document.getElementById('dialogueText').innerHTML = text;
+      const card = document.getElementById('dialogueCard');
+      if (mood === 'excited') {
+        card.classList.remove('bg-white', 'bg-rose-50');
+        card.classList.add('bg-emerald-50');
+      } else if (mood === 'oops') {
+        card.classList.remove('bg-white', 'bg-emerald-50');
+        card.classList.add('bg-rose-50');
+        card.classList.remove('wiggle-oops');
+        void card.offsetWidth;
+        card.classList.add('wiggle-oops');
+      } else {
+        card.classList.remove('bg-emerald-50', 'bg-rose-50');
+        card.classList.add('bg-white');
+      }
+
+      const nextWrap = document.getElementById('nextActionWrap');
+      if (showNext) {
+        nextWrap.classList.remove('hidden');
+      } else {
+        nextWrap.classList.add('hidden');
+      }
+    }
+
+    /* =========================================================================
+       3. JSON-DRIVEN IB CURRICULUM LEVEL SCHEMA (5 Acts, 11 Challenges)
+       ========================================================================= */
+    const ACTS = [
+      {
+        id: 1,
+        title: 'Act 1: The Sound Mixer',
+        ibBadge: 'Part-to-Part & Whole',
+        challenges: [
+          {
+            id: '1-1',
+            type: 'mixer',
+            speaker: 'aria',
+            prompt: 'Tap the glowing tubes to mix a <span class="text-amber-600">Melody</span> to <span class="text-cyan-600">Rhythm</span> ratio of <span class="px-2 py-0.5 bg-amber-200 rounded-lg border-2 border-slate-900">2 : 3</span>!',
+            targetA: 2,
+            targetB: 3,
+            askWholeFraction: false,
+            successText: 'Pure harmony! <b>2 Melody Orbs</b> to <b>3 Rhythm Orbs</b> locks in the ratio <b>2 : 3</b> (5 orbs total).'
+          },
+          {
+            id: '1-2',
+            type: 'mixer',
+            speaker: 'beatbot',
+            prompt: 'Now build a <span class="px-2 py-0.5 bg-amber-200 rounded-lg border-2 border-slate-900">3 : 4</span> mix—then tap the <b>Part-to-Whole</b> fraction for Melody Orbs!',
+            targetA: 3,
+            targetB: 4,
+            askWholeFraction: true,
+            fractionChoices: ['3/4', '3/7', '4/7'],
+            correctFraction: '3/7',
+            successText: 'Brilliant IB thinking! 3 Melody Orbs out of <b>7 total orbs</b> is the part-to-whole fraction <b>3/7</b>!'
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: 'Act 2: The Echo Amplifier',
+        ibBadge: 'Equivalent Ratios',
+        challenges: [
+          {
+            id: 2,
+            idStr: '2-1',
+            type: 'echo',
+            speaker: 'aria',
+            mode: 'scaleUp',
+            baseA: 2,
+            baseB: 3,
+            targetMultiplier: 3,
+            prompt: 'Our base melody is <b>2 : 3</b>. Turn the <b>Scaling Dial</b> so both parts stretch equally to reach <span class="px-2 py-0.5 bg-violet-200 rounded-lg border-2 border-slate-900">6 : 9</span>!',
+            successText: 'Echo locked! Multiplying BOTH terms by <b>×3</b> proves <b>2 : 3</b> and <b>6 : 9</b> are equivalent ratios!'
+          },
+          {
+            idStr: '2-2',
+            type: 'echo',
+            speaker: 'beatbot',
+            mode: 'scaleUp',
+            baseA: 3,
+            baseB: 4,
+            targetMultiplier: 4,
+            prompt: 'Boost the brass section! Scale the <b>3 : 4</b> blueprint up to <span class="px-2 py-0.5 bg-violet-200 rounded-lg border-2 border-slate-900">12 : 16</span> using the dial!',
+            successText: 'Boom! <b>3 × 4 = 12</b> and <b>4 × 4 = 16</b>. Four identical tape blocks in perfect harmony!'
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: 'Act 3: The Sky-Rail',
+        ibBadge: 'Double Number Lines',
+        challenges: [
+          {
+            idStr: '3-1',
+            type: 'skyrail',
+            speaker: 'aria',
+            topLabel: '🎵 Beats',
+            botLabel: '☁️ Sky-Miles',
+            topStep: 3,
+            botStep: 12,
+            stops: 4,
+            mysteryStop: 3, // stop index 3 -> 9 beats, 36 miles
+            missingRow: 'bottom',
+            choices: [28, 36, 42, 48],
+            prompt: 'Every <b>3 Beats</b> carries our airship <b>12 Sky-Miles</b>. Tap the glowing station to find how far <b>9 Beats</b> will fly!',
+            successText: 'Smooth flying! 3 jumps of +3 Beats = 9 Beats, so 3 jumps of +12 Miles = <b>36 Sky-Miles</b>!'
+          },
+          {
+            idStr: '3-2',
+            type: 'skyrail',
+            speaker: 'beatbot',
+            topLabel: '⚡ Sparks',
+            botLabel: '🎺 Chords',
+            topStep: 5,
+            botStep: 8,
+            stops: 4,
+            mysteryStop: 4, // 20 sparks, 32 chords
+            missingRow: 'top',
+            choices: [15, 18, 20, 25],
+            prompt: 'The engine needs <b>5 Sparks</b> for every <b>8 Chords</b>. How many Sparks power <b>32 Chords</b>?',
+            successText: 'Direct hit! 4 jumps of +8 Chords = 32 Chords, so 4 jumps of +5 Sparks = <b>20 Sparks</b>!'
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: 'Act 4: The Solo Pod',
+        ibBadge: 'Unit Rates',
+        challenges: [
+          {
+            idStr: '4-1',
+            type: 'unitpod',
+            speaker: 'aria',
+            mode: 'compress',
+            totalItems: 24,
+            groups: 4,
+            itemName: 'Sparks',
+            groupName: 'Engines',
+            choices: [4, 6, 8],
+            prompt: 'We have <b>24 Sparks</b> bundled for <b>4 Engines</b>. Pull the <b>Compressor Lever</b> to see the <b>Unit Rate</b> (Sparks per 1 Engine)!',
+            successText: 'Crystal clear! <b>24 ÷ 4 = 6 Sparks per 1 Engine</b>. Splitting into single pods reveals the unit rate!'
+          },
+          {
+            idStr: '4-2',
+            type: 'unitpod',
+            speaker: 'beatbot',
+            mode: 'compare',
+            dealA: { name: 'Sun-Fuel Pack A', coins: 18, cans: 3, unit: 6 },
+            dealB: { name: 'Cloud-Fuel Pack B', coins: 20, cans: 4, unit: 5 },
+            correctDeal: 'B',
+            prompt: 'Compare two airship fuel offers! Pull the <b>Compress Both</b> lever to compare cost <b>per 1 Can</b>, then pick the better deal!',
+            successText: 'Smart IB shopper! Pack A is <b>6 coins/can</b>, while Pack B is only <b>5 coins/can</b>—Pack B saves you coins!'
+          }
+        ]
+      },
+      {
+        id: 5,
+        title: 'Act 5: The Grand Concert',
+        ibBadge: 'Applied Practice',
+        challenges: [
+          {
+            idStr: '5-1',
+            type: 'concert',
+            speaker: 'aria',
+            stageSection: 1,
+            tag: 'Stage Lighting',
+            prompt: 'The concert hall uses <b>2 Gold Spotlights</b> for every <b>5 Blue Spotlights</b>. If we turn on <b>6 Gold Spotlights</b>, how many Blue Spotlights keep the exact same ratio?',
+            hintType: 'tape',
+            hintData: { a: 2, b: 5, mult: 3, labelA: 'Gold', labelB: 'Blue' },
+            choices: [10, 12, 15, 18],
+            correct: 15,
+            successText: 'Stage Left is glowing! Since 2 × 3 = 6 Gold lights, we need 5 × 3 = <b>15 Blue Spotlights</b>!'
+          },
+          {
+            idStr: '5-2',
+            type: 'concert',
+            speaker: 'beatbot',
+            stageSection: 2,
+            tag: 'Chorus Tempo',
+            prompt: 'Our floating chorus sings <b>36 Beats</b> in <b>4 Measures</b>. What is the <b>Unit Rate</b> in Beats per 1 Measure?',
+            hintType: 'unit',
+            hintData: { total: 36, groups: 4, unitLabel: 'Beats per 1 Measure' },
+            choices: [8, 9, 10, 12],
+            correct: 9,
+            successText: 'Center Stage is alive! <b>36 ÷ 4 = 9 Beats per 1 Measure</b>!'
+          },
+          {
+            idStr: '5-3',
+            type: 'concert',
+            speaker: 'aria',
+            stageSection: 3,
+            tag: 'Grand Finale Ratio',
+            prompt: 'In the finale orchestra, the ratio of <b>Violins to Flutes</b> is <b>3 : 2</b>. If there are <b>25 musicians total</b>, how many play the <b>Violin</b>?',
+            hintType: 'whole',
+            hintData: { a: 3, b: 2, total: 25, labelA: 'Violins', labelB: 'Flutes' },
+            choices: [10, 12, 15, 18],
+            correct: 15,
+            successText: 'STANDING OVATION! 3 + 2 = 5 parts total. 25 ÷ 5 = 5 per part, so 3 × 5 = <b>15 Violins</b>!'
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       4. GLOBAL GAME STATE
+       ========================================================================= */
+    const state = {
+      actIndex: 0,
+      challengeIndex: 0,
+      solvedIds: new Set(),
+      // Act 1 interactive state
+      mixerA: 0,
+      mixerB: 0,
+      mixerRatioLocked: false,
+      // Act 2 interactive state
+      echoMult: 1,
+      // Act 3 interactive state
+      railPos: 1,
+      // Act 4 interactive state
+      podCompressed: false,
+      // Act 5 interactive state
+      showHint: false,
+      concertLights: [false, false, false]
+    };
+
+    /* =========================================================================
+       5. NAVIGATION & LIFECYCLE
+       ========================================================================= */
+    function startGame() {
+      initAudio();
+      playFanfare();
+      document.getElementById('titleScreen').classList.add('hidden');
+      document.getElementById('finaleScreen').classList.add('hidden');
+      document.getElementById('topHud').classList.remove('hidden');
+      document.getElementById('gameStage').classList.remove('hidden');
+      triggerLetterboxTransition();
+      loadChallenge(0, 0);
+    }
+
+    document.getElementById('homeBtn').addEventListener('click', () => {
+      playStepNote(0);
+      document.getElementById('topHud').classList.add('hidden');
+      document.getElementById('gameStage').classList.add('hidden');
+      document.getElementById('finaleScreen').classList.add('hidden');
+      document.getElementById('titleScreen').classList.remove('hidden');
+    });
+
+    function jumpToAct(actNum) {
+      initAudio();
+      playStepNote(actNum);
+      document.getElementById('titleScreen').classList.add('hidden');
+      document.getElementById('finaleScreen').classList.add('hidden');
+      document.getElementById('topHud').classList.remove('hidden');
+      document.getElementById('gameStage').classList.remove('hidden');
+      triggerLetterboxTransition();
+      loadChallenge(actNum - 1, 0);
+    }
+
+    function restartAdventure() {
+      state.solvedIds.clear();
+      state.concertLights = [false, false, false];
+      updateStarCounter();
+      jumpToAct(1);
+    }
+
+    function updateHud() {
+      const act = ACTS[state.actIndex];
+      document.getElementById('hudSubtitle').textContent = act.title;
+      document.getElementById('ibBadge').textContent = act.ibBadge;
+      document.getElementById('stepPill').textContent = `Challenge ${state.challengeIndex + 1} of ${act.challenges.length}`;
+
+      document.querySelectorAll('.act-pill').forEach(btn => {
+        const num = Number(btn.getAttribute('data-act-pill'));
+        if (num === act.id) {
+          btn.className = 'act-pill px-3 py-1.5 rounded-xl border-2 border-slate-900 font-display font-bold text-sm bg-amber-400 text-slate-900 shadow-[0_3px_0_#0f172a]';
+        } else {
+          btn.className = 'act-pill px-3 py-1.5 rounded-xl border-2 border-slate-900 font-display font-bold text-sm bg-slate-100 hover:bg-sky-100 text-slate-700 transition';
+        }
+      });
+    }
+
+    function updateStarCounter() {
+      document.getElementById('starCount').textContent = state.solvedIds.size;
+    }
+
+    function markSolved(challengeKey, speaker, successText) {
+      state.solvedIds.add(challengeKey);
+      updateStarCounter();
+      playHarmonyChord();
+      spawnFloatingNote('♫', '#f59e0b');
+      spawnFloatingNote('⭐', '#10b981');
+      spawnFloatingNote('♪', '#06b6d4');
+      setDialogue(speaker, 'excited', successText, true);
+    }
+
+    function loadChallenge(actIdx, challIdx) {
+      state.actIndex = actIdx;
+      state.challengeIndex = challIdx;
+      // Reset per-challenge interactive states
+      state.mixerA = 1;
+      state.mixerB = 1;
+      state.mixerRatioLocked = false;
+      state.echoMult = 1;
+      state.railPos = 1;
+      state.podCompressed = false;
+      state.showHint = false;
+
+      updateHud();
+      const act = ACTS[actIdx];
+      const chall = act.challenges[challIdx];
+      setDialogue(chall.speaker, 'happy', chall.prompt, false);
+
+      const ws = document.getElementById('actWorkspace');
+      ws.classList.remove('scene-wipe');
+      void ws.offsetWidth;
+      ws.classList.add('scene-wipe');
+
+      if (chall.type === 'mixer') renderMixerAct(chall);
+      else if (chall.type === 'echo') renderEchoAct(chall);
+      else if (chall.type === 'skyrail') renderSkyRailAct(chall);
+      else if (chall.type === 'unitpod') renderUnitPodAct(chall);
+      else if (chall.type === 'concert') renderConcertAct(chall);
+    }
+
+    function advanceChallenge() {
+      playStepNote(5);
+      const act = ACTS[state.actIndex];
+      if (state.challengeIndex + 1 < act.challenges.length) {
+        loadChallenge(state.actIndex, state.challengeIndex + 1);
+      } else if (state.actIndex + 1 < ACTS.length) {
+        triggerLetterboxTransition();
+        loadChallenge(state.actIndex + 1, 0);
+      } else {
+        // Grand Finale!
+        playFanfare();
+        document.getElementById('gameStage').classList.add('hidden');
+        document.getElementById('finaleScreen').classList.remove('hidden');
+      }
+    }
+
+    /* =========================================================================
+       6. ACT 1: THE SOUND MIXER (Part-to-Part & Part-to-Whole Ratios)
+       ========================================================================= */
+    function renderMixerAct(chall) {
+      const ws = document.getElementById('actWorkspace');
+      const total = state.mixerA + state.mixerB;
+      const isMatch = (state.mixerA === chall.targetA && state.mixerB === chall.targetB);
+
+      const orbsA = Array.from({ length: state.mixerA }, (_, i) => `
+        <div class="orb-pop w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 border-3 border-slate-900 flex items-center justify-center text-xl sm:text-2xl shadow-[inset_0_3px_4px_rgba(255,255,255,0.7)]">
+          ♪
+        </div>`).join('');
+
+      const orbsB = Array.from({ length: state.mixerB }, (_, i) => `
+        <div class="orb-pop w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-cyan-300 to-sky-500 border-3 border-slate-900 flex items-center justify-center text-xl sm:text-2xl shadow-[inset_0_3px_4px_rgba(255,255,255,0.7)]">
+          🥁
+        </div>`).join('');
+
+      const tapeA = Array.from({ length: state.mixerA }, () =>
+        `<div class="h-10 sm:h-12 flex-1 min-w-[32px] bg-amber-400 border-2 border-slate-900 rounded-lg flex items-center justify-center font-display font-bold text-lg">1</div>`
+      ).join('');
+      const tapeB = Array.from({ length: state.mixerB }, () =>
+        `<div class="h-10 sm:h-12 flex-1 min-w-[32px] bg-cyan-400 border-2 border-slate-900 rounded-lg flex items-center justify-center font-display font-bold text-lg">1</div>`
+      ).join('');
+
+      const fractionPanel = (chall.askWholeFraction && state.mixerRatioLocked) ? `
+        <div class="mt-5 p-4 rounded-2xl bg-violet-100 border-3 border-slate-900 text-center">
+          <p class="font-display text-xl sm:text-2xl font-bold text-slate-900 mb-3">
+            Ratio 3 : 4 locked! Now, what <u>Part-to-Whole</u> fraction of all orbs are Melody Orbs?
+          </p>
+          <div class="flex flex-wrap justify-center gap-4">
+            ${chall.fractionChoices.map(frac => `
+              <button onclick="checkMixerFraction('${frac}')" class="comic-btn bg-white hover:bg-amber-200 px-8 py-3 text-3xl font-bold">
+                ${frac}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      ws.innerHTML = `
+        <div class="grid md:grid-cols-3 gap-6 items-center">
+          <!-- Melody Crystal Tube -->
+          <div class="flex flex-col items-center">
+            <span class="font-display text-xl font-bold text-amber-700 mb-2">🌟 Melody Orbs</span>
+            <div class="crystal-tube w-full max-w-[200px] min-h-[190px] p-3 flex flex-wrap-reverse content-start justify-center gap-2 ${isMatch ? 'ring-4 ring-amber-400' : ''}">
+              ${orbsA || '<span class="text-slate-400 font-bold self-center">Empty</span>'}
+            </div>
+            <div class="flex items-center gap-3 mt-4">
+              <button onclick="adjustMixer('A', -1)" class="comic-btn bg-slate-100 hover:bg-slate-200 w-14 h-14 text-3xl font-bold flex items-center justify-center">−</button>
+              <span class="font-display text-4xl font-bold w-12 text-center">${state.mixerA}</span>
+              <button onclick="adjustMixer('A', 1)" class="comic-btn bg-amber-400 hover:bg-amber-300 w-14 h-14 text-3xl font-bold flex items-center justify-center">+</button>
+            </div>
+          </div>
+
+          <!-- Center Live Ratio Readout & Lock Button -->
+          <div class="flex flex-col items-center justify-center text-center">
+            <div class="text-sm font-extrabold uppercase tracking-wider text-slate-500 mb-1">Live Ratio Readout</div>
+            <div class="comic-card-sm px-6 py-4 bg-slate-900 text-white flex items-center gap-3">
+              <span class="font-display text-5xl sm:text-6xl font-bold text-amber-400">${state.mixerA}</span>
+              <span class="font-display text-5xl sm:text-6xl font-bold text-white">:</span>
+              <span class="font-display text-5xl sm:text-6xl font-bold text-cyan-400">${state.mixerB}</span>
+            </div>
+            <div class="mt-3 px-4 py-1.5 rounded-full bg-slate-100 border-2 border-slate-900 font-bold text-base">
+              Total Orbs (Whole): <span class="text-violet-700 font-extrabold text-xl">${total}</span>
+            </div>
+
+            <button onclick="checkMixerRatio()" class="comic-btn mt-5 bg-emerald-400 hover:bg-emerald-300 text-slate-900 text-2xl font-bold px-8 py-4 w-full max-w-[240px]">
+              🎵 Test Harmony
+            </button>
+          </div>
+
+          <!-- Rhythm Crystal Tube -->
+          <div class="flex flex-col items-center">
+            <span class="font-display text-xl font-bold text-cyan-700 mb-2">🥁 Rhythm Orbs</span>
+            <div class="crystal-tube w-full max-w-[200px] min-h-[190px] p-3 flex flex-wrap-reverse content-start justify-center gap-2 ${isMatch ? 'ring-4 ring-cyan-400' : ''}">
+              ${orbsB || '<span class="text-slate-400 font-bold self-center">Empty</span>'}
+            </div>
+            <div class="flex items-center gap-3 mt-4">
+              <button onclick="adjustMixer('B', -1)" class="comic-btn bg-slate-100 hover:bg-slate-200 w-14 h-14 text-3xl font-bold flex items-center justify-center">−</button>
+              <span class="font-display text-4xl font-bold w-12 text-center">${state.mixerB}</span>
+              <button onclick="adjustMixer('B', 1)" class="comic-btn bg-cyan-400 hover:bg-cyan-300 w-14 h-14 text-3xl font-bold flex items-center justify-center">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Synchronized Tape Diagram -->
+        <div class="mt-6 pt-5 border-t-3 border-dashed border-slate-300">
+          <div class="text-sm font-extrabold uppercase tracking-wider text-slate-500 mb-2">Live Tape Diagram (Visualizing the Whole)</div>
+          <div class="flex items-center gap-1.5 p-2 rounded-2xl bg-slate-100 border-2 border-slate-900">
+            ${tapeA}${tapeB}
+          </div>
+        </div>
+
+        ${fractionPanel}
+      `;
+    }
+
+    function adjustMixer(tube, delta) {
+      const chall = ACTS[state.actIndex].challenges[state.challengeIndex];
+      if (tube === 'A') {
+        state.mixerA = Math.max(0, Math.min(8, state.mixerA + delta));
+        playStepNote(state.mixerA);
+      } else {
+        state.mixerB = Math.max(0, Math.min(8, state.mixerB + delta));
+        playStepNote(state.mixerB + 2);
+      }
+      renderMixerAct(chall);
+    }
+
+    function checkMixerRatio() {
+      const chall = ACTS[state.actIndex].challenges[state.challengeIndex];
+      if (state.mixerA === chall.targetA && state.mixerB === chall.targetB) {
+        if (chall.askWholeFraction) {
+          state.mixerRatioLocked = true;
+          playHarmonyChord();
+          setDialogue(chall.speaker, 'happy', 'Awesome! <b>3 : 4</b> is locked in! Now look at the tape diagram: out of <b>7 total orbs</b>, what fraction are Melody Orbs?', false);
+          renderMixerAct(chall);
+        } else {
+          markSolved(chall.id, chall.speaker, chall.successText);
+        }
+      } else {
+        playGentleBoing();
+        setDialogue(chall.speaker, 'oops', `Almost! Right now the tubes show <b>${state.mixerA} : ${state.mixerB}</b>. Try tuning them to <b>${chall.targetA} : ${chall.targetB}</b>!`, false);
+      }
+    }
+
+    function checkMixerFraction(choice) {
+      const chall = ACTS[state.actIndex].challenges[state.challengeIndex];
+      if (choice === chall.correctFraction) {
+        markSolved(chall.id, chall.speaker, chall.successText);
+      } else {
+        playGentleBoing();
+        setDialogue(chall.speaker, 'oops', `Careful! Count <b>ALL</b> blocks in the tape diagram (${chall.targetA} + ${chall.targetB} = ${chall.targetA + chall.targetB}) for the bottom number!`, false);
+      }
+    }
+
+    /* =========================================================================
+       7. ACT 2: THE ECHO AMPLIFIER (Equivalent Ratios & Scaling)
+       ========================================================================= */
+    function renderEchoAct(chall) {
+      const ws = document.getElementById('actWorkspace');
+      const scaledA = chall.baseA * state.echoMult;
+      const scaledB = chall.baseB * state.echoMult;
+      const targetA = chall.baseA * chall.targetMultiplier;
+      const targetB = chall.baseB * chall.targetMultiplier;
+
+      // Render cloned tape blocks side-by-side to visualize multiplication
+      const renderTapeRow = (baseVal, colorClass, label) => {
+        const groups = Array.from({ length: state.echoMult }, (_, g) => `
+          <div class="accordion-pop flex items-center gap-1 p-1.5 rounded-xl bg-white border-2 border-slate-900 shadow-sm">
+            ${Array.from({ length: baseVal }, () =>
+              `<div class="w-6 h-8 sm:w-8 sm:h-10 rounded-md ${colorClass} border-2 border-slate-900"></div>`
+            ).join('')}
+            <span class="font-display font-bold text-sm px-1 text-slate-700">${baseVal}</span>
+          </div>
+        `).join('<span class="font-display font-bold text-slate-400 text-lg">+</span>');
+
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+            <span class="font-display font-bold text-lg w-28 shrink-0">${label}:</span>
+            <div class="flex flex-wrap items-center gap-2 flex-1">${groups}</div>
+            <span class="font-display font-bold text-3xl text-slate-900 px-3 py-1 rounded-xl bg-slate-100 border-2 border-slate-900">= ${baseVal * state.echoMult}</span>
+          </div>
+        `;
+      };
+
+      const instruments = ['🎹 Piano', '🎸 Strings', '🎺 Brass', '🔔 Bells'];
+
+      ws.innerHTML = `
+        <div class="flex flex-col gap-6">
+          <!-- Top Target vs Live Banner -->
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="comic-card-sm p-4 bg-violet-50 text-center">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-violet-700">Target Equivalent Ratio</div>
+              <div class="font-display text-5xl font-bold text-slate-900 mt-1">${targetA} : ${targetB}</div>
+            </div>
+            <div class="comic-card-sm p-4 bg-slate-900 text-white text-center">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Current Amplified Ratio</div>
+              <div class="font-display text-5xl font-bold mt-1">
+                <span class="text-amber-400">${scaledA}</span> : <span class="text-cyan-400">${scaledB}</span>
+              </div>
+              <div class="text-sm font-bold text-slate-300 mt-1">
+                (${chall.baseA} × ${state.echoMult}) : (${chall.baseB} × ${state.echoMult})
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual Scaling Dial -->
+          <div class="text-center">
+            <div class="text-sm font-extrabold uppercase tracking-wider text-slate-500 mb-3">Tap the Echo Scaling Dial to Clone Both Parts Equally</div>
+            <div class="flex flex-wrap justify-center gap-3">
+              ${[1, 2, 3, 4].map(m => `
+                <button onclick="setEchoMultiplier(${m})" class="comic-btn px-6 py-4 text-2xl sm:text-3xl font-bold flex flex-col items-center min-w-[96px] ${state.echoMult === m ? 'bg-violet-400 text-white' : 'bg-white hover:bg-violet-100 text-slate-900'}">
+                  <span>×${m}</span>
+                  <span class="text-xs font-sans font-extrabold mt-1 opacity-90">${instruments[m-1]}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Accordion Stacked Tape Diagrams -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-sky-50 border-3 border-slate-900 flex flex-col gap-4">
+            ${renderTapeRow(chall.baseA, 'bg-amber-400', 'Melody')}
+            ${renderTapeRow(chall.baseB, 'bg-cyan-400', 'Rhythm')}
+          </div>
+
+          <!-- Lock In Button -->
+          <div class="text-center">
+            <button onclick="checkEchoScale()" class="comic-btn bg-emerald-400 hover:bg-emerald-300 text-slate-900 text-2xl font-bold px-10 py-4">
+              ⚡ Lock Equivalent Ratio
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function setEchoMultiplier(m) {
+      state.echoMult = m;
+      playStepNote(m + 1);
+      spawnFloatingNote('♫', '#8b5cf6');
+      renderEchoAct(ACTS[state.actIndex].challenges[state.challengeIndex]);
+    }
+
+    function checkEchoScale() {
+      const chall = ACTS[state.actIndex].challenges[state.challengeIndex];
+      if (state.echoMult === chall.targetMultiplier) {
+        markSolved(chall.idStr, chall.speaker, chall.successText);
+      } else {
+        playGentleBoing();
+        const scaledA = chall.baseA * state.echoMult;
+        const scaledB = chall.baseB * state.echoMult;
+        const targetA = chall.baseA * chall.targetMultiplier;
+        const targetB = chall.baseB * chall.targetMultiplier;
+        setDialogue(chall.speaker, 'oops', `×${state.echoMult} gives <b>${scaledA} : ${scaledB}</b>. Keep dialing until the tape reaches <b>${targetA} : ${targetB}</b>!`, false);
+      }
+    }
+
+    /* =========================================================================
+       8. ACT 3: THE SKY-RAIL (Double Number Lines)
+       ========================================================================= */
+    function renderSkyRailAct(chall) {
+      const ws = document.getElementById('actWorkspace');
+      const totalStops = chall.stops;
+      const shipPercent = (state.railPos / totalStops) * 100;
+
+      // Build station columns from 0 to totalStops
+      const stationsHtml = Array.from({ length: totalStops + 1 }, (_, i) => {
+        const topVal = i * chall.topStep;
+        const botVal = i * chall.botStep;
+        const isMystery = (i === chall.mysteryStop);
+        const isActive = (i === state.railPos);
+
+        const topDisplay = (isMystery && chall.missingRow === 'top') ? '?' : topVal;
+        const botDisplay = (isMystery && chall.missingRow === 'bottom') ? '?' : botVal;
+
+        return `
+          <div onclick="glideShipTo(${i})" class="cursor-pointer flex flex-col items-center relative z-10 group">
+            <!-- Top Track Node -->
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-3 border-slate-900 flex items-center justify-center font-display text-2xl sm:text-3xl font-bold transition
+              ${isMystery && chall.missingRow === 'top' ? 'bg-amber-300 harmony-glow text-slate-900' : isActive ? 'bg-sky-400 text-white scale-110' : 'bg-white group-hover:bg-sky-100'}">
+              ${topDisplay}
+            </div>
+
+            <!-- Vertical Connector -->
+            <div class="w-1.5 h-10 bg-slate-900/30 my-1"></div>
+
+            <!-- Bottom Track Node -->
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-3 border-slate-900 flex items-center justify-center font-display text-2xl sm:text-3xl font-bold transition
+              ${isMystery && chall.missingRow === 'bottom' ? 'bg-amber-300 harmony-glow text-slate-900' : isActive ? 'bg-cyan-400 text-slate-900 scale-110' : 'bg-white group-hover:bg-cyan-100'}">
+              ${botDisplay}
+            </div>
+
+            <span class="text-xs font-extrabold text-slate-500 mt-2">Jump ${i}</span>
+          </div>
+        `;
+      }).join('');
+
+      ws.innerHTML = `
+        <div class="flex flex-col gap-6">
+          <!-- Track Legend & Jump Rule -->
+          <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-sky-50 border-3 border-slate-900">
+            <div class="font-display text-lg sm:text-xl font-bold text-slate-900">
+              Top Rail: <span class="text-sky-600">${chall.topLabel} (+${chall.topStep} per jump)</span>
+            </div>
+            <div class="font-display text-lg sm:text-xl font-bold text-slate-900">
+              Bottom Rail: <span class="text-cyan-700">${chall.botLabel} (+${chall.botStep} per jump)</span>
+            </div>
+          </div>
+
+          <!-- Animated Airship Gliding Over Double Number Line -->
+          <div class="relative pt-14 pb-4 px-2 sm:px-6">
+            <!-- Gliding Mini Airship -->
+            <div class="absolute top-0 transition-all duration-500 ease-out -translate-x-1/2" style="left: calc(${shipPercent}% * 0.84 + 8%);">
+              <div class="text-4xl sm:text-5xl drop-shadow">🎈</div>
+            </div>
+
+            <!-- Horizontal Track Lines -->
+            <div class="absolute left-6 right-6 top-[84px] h-2 bg-slate-900 rounded-full z-0"></div>
+            <div class="absolute left-6 right-6 top-[186px] h-2 bg-slate-900 rounded-full z-0"></div>
+
+            <!-- Tappable Station Nodes -->
+            <div class="flex items-center justify-between">
+              ${stationsHtml}
+            </div>
+          </div>
+
+          <!-- Choice Tiles for the Glowing Mystery Station -->
+          <div class="p-5 rounded-2xl bg-amber-50 border-3 border-slate-900 text-center">
+            <p class="font-display text-xl sm:text-2xl font-bold text-slate-900 mb-4">
+              Tap the missing number for the glowing <span class="px-2 py-0.5 bg-amber-300 rounded-lg border-2 border-slate-900">?</span> station:
+            </p>
+            <div class="flex flex-wrap justify-center gap-4">
+              ${chall.choices.map(val => `
+                <button onclick="checkSkyRailChoice(${val})" class="comic-btn bg-white hover:bg-emerald-200 px-8 py-4 text-3xl font-bold min-w-[100px]">
+                  ${val}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function glideShipTo(stopIdx) {
+      state.railPos = stopIdx;
+      playStepNote(stopIdx);
+      renderSkyRailAct(ACTS[state.actIndex].challenges[state.challengeIndex]);
+    }
+
+    function checkSkyRailChoice(val) {
+      const chall = ACTS[state.actIndex].challenges[state.challengeIndex];
+      const expected = chall.missingRow === 'top'
+        ? chall.mysteryStop * chall.topStep
+        : chall.mysteryStop * chall.botStep;
+
+      state.railPos = chall.mysteryStop;
+      renderSkyRailAct(chall);
+
+      if (val === expected) {
+        markSolved(chall.idStr, chall.speaker, chall.successText);
+      } else {
+        playGentleBoing();
+        const step = chall.missingRow === 'top' ? chall.topStep : chall.botStep;
+        setDialogue(chall.speaker, 'oops', `Not quite ${val}! Count <b>${chall.mysteryStop} equal jumps</b> of <b>+${step}</b> along that rail!`, false);
+      }
+    }
+
+    /* =========================================================================
+       9. ACT 4: THE SOLO POD (Unit Rates)
+       ========================================================================= */
+    function renderUnitPodAct(chall) {
+      const ws = document.getElementById('actWorkspace');
+
+      if (chall.mode === 'compress') {
+        const perPod = chall.totalItems / chall.groups;
+
+        const visualArea = !state.podCompressed ? `
+          <div class="p-6 rounded-3xl bg-amber-50 border-3 border-slate-900 text-center">
+            <div class="font-display text-2xl font-bold text-slate-900 mb-3">
+              Grouped Bundle: ${chall.totalItems} ${chall.itemName} for ${chall.groups} ${chall.groupName}
+            </div>
+            <div class="flex flex-wrap justify-center gap-2 max-w-md mx-auto">
+              ${Array.from({ length: chall.totalItems }, () =>
+                `<span class="w-8 h-8 rounded-full bg-amber-400 border-2 border-slate-900 flex items-center justify-center text-sm font-bold">⚡</span>`
+              ).join('')}
+            </div>
+          </div>
+        ` : `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            ${Array.from({ length: chall.groups }, (_, g) => `
+              <div class="orb-pop comic-card-sm p-3 bg-emerald-50 text-center">
+                <div class="font-display font-bold text-base text-emerald-800 mb-2">Engine Pod #${g + 1}</div>
+                <div class="flex flex-wrap justify-center gap-1.5">
+                  ${Array.from({ length: perPod }, () =>
+                    `<span class="w-7 h-7 rounded-full bg-amber-400 border-2 border-slate-900 flex items-center justify-center text-xs">⚡</span>`
+                  ).join('')}
+                </div>
+                <div class="font-display text-2xl font-bold text-slate-900 mt-2">${perPod} / 1</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        ws.innerHTML = `
+          <div class="flex flex-col gap-6">
+            ${visualArea}
+
+            <div class="text-center">
+              <button onclick="togglePodCompress()" class="comic-btn ${state.podCompressed ? 'bg-sky-300' : 'bg-violet-400 text-white'} text-2xl font-bold px-8 py-4">
+                ${state.podCompressed ? '🔄 Re-Bundle Sparks' : '⚙️ Pull Compressor Lever (Split into 1-Engine Pods!)'}
+              </button>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-100 border-3 border-slate-900 text-center">
+              <p class="font-display text-xl sm:text-2xl font-bold text-slate-900 mb-4">
+                What is the Unit Rate (Sparks per <b>1 Engine</b>)?
+              </p>
+              <div class="flex flex-wrap justify-center gap-4">
+                ${chall.choices.map(c => `
+                  <button onclick="checkUnitCompress(${c})" class="comic-btn bg-white hover:bg-emerald-200 px-8 py-4 text-3xl font-bold">
+                    ${c} per engine
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        // Compare Two Fuel Deals using Unit Rates
+        const renderDealCard = (deal, key, bgClass) => `
+          <div class="comic-card-sm p-5 ${bgClass} flex flex-col justify-between gap-3">
+            <div>
+              <span class="font-display text-2xl font-bold text-slate-900">${deal.name}</span>
+              <div class="font-display text-4xl font-bold text-slate-900 mt-2">
+                ${deal.coins} Coins <span class="text-xl text-slate-600">for ${deal.cans} Cans</span>
+              </div>
+            </div>
+
+            ${state.podCompressed ? `
+              <div class="orb-pop p-3 rounded-2xl bg-white border-3 border-slate-900 text-center">
+                <div class="text-xs font-extrabold uppercase text-slate-500">Unit Rate (${deal.coins} ÷ ${deal.cans})</div>
+                <div class="font-display text-3xl font-bold text-emerald-700">${deal.unit} Coins per 1 Can</div>
+              </div>
+            ` : `
+              <div class="p-3 rounded-2xl bg-white/60 border-2 border-dashed border-slate-400 text-center font-bold text-slate-500">
+                Pull lever below to split into 1-Can unit rate!
+              </div>
+            `}
+
+            <button onclick="checkUnitCompare('${key}')" class="comic-btn bg-white hover:bg-amber-200 py-3 text-xl font-bold">
+              ✅ Pick ${deal.name}
+            </button>
+          </div>
+        `;
+
+        ws.innerHTML = `
+          <div class="flex flex-col gap-6">
+            <div class="grid sm:grid-cols-2 gap-5">
+              ${renderDealCard(chall.dealA, 'A', 'bg-amber-50')}
+              ${renderDealCard(chall.dealB, 'B', 'bg-cyan-50')}
+            </div>
+            <div class="text-center">
+              <button onclick="togglePodCompress()" class="comic-btn bg-violet-400 hover:bg-violet-300 text-white text-2xl font-bold px-8 py-4">
+                ${state.podCompressed ? '✅ Unit Rates Revealed!' : '⚙️ Compress Both Offers (Find Cost per 1 Can)'}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function togglePodCompress() {
+      state.podCompressed = !state.podCompressed;
+      playStepNote(state.podCompressed ? 5 : 2);
+      renderUnitPodAct(ACTS[state.actIndex].challenges[state.challengeIndex]);
+    }
+
+    function checkUnitCompress(val) {
+      const chall = ACTS[state.actIndex].challenges[state.challengeIndex];
+      const expected = chall.totalItems / chall.groups;
+      if (val === expected) {
+        state.podCompressed = true;
+        renderUnitPodAct(chall);
+        markSolved(chall.idStr, chall.speaker, chall.successText);
+      } else {
+        playGentleBoing();
+        setDialogue(chall.speaker, 'oops', `Try pulling the <b>Compressor Lever</b> to count how many sparks land inside <b>1 single engine pod</b>!`, false);
+      }
+    }
+
+    function checkUnitCompare(choiceKey) {
+      const chall = ACTS[state.actIndex].challenges[state.challengeIndex];
+      if (choiceKey === chall.correctDeal) {
+        state.podCompressed = true;
+        renderUnitPodAct(chall);
+        markSolved(chall.idStr, chall.speaker, chall.successText);
+      } else {
+        playGentleBoing();
+        setDialogue(chall.speaker, 'oops', `Pack A costs <b>6 coins per can</b>, which is more expensive! Pull the Compressor Lever to compare both unit rates!`, false);
+      }
+    }
+
+    /* =========================================================================
+       10. ACT 5: THE GRAND CONCERT (Applied IB Practice + Stage Lights)
+       ========================================================================= */
+    function renderConcertAct(chall) {
+      const ws = document.getElementById('actWorkspace');
+
+      // Visual Hint Generator (IB Criterion C multi-representation scaffold)
+      let hintHtml = '';
+      if (state.showHint) {
+        if (chall.hintType === 'tape') {
+          const h = chall.hintData;
+          hintHtml = `
+            <div class="orb-pop p-4 rounded-2xl bg-violet-50 border-3 border-slate-900">
+              <div class="font-display font-bold text-lg text-violet-900 mb-2">💡 Visual Hint: Scale Both Parts Equally (×${h.mult})</div>
+              <div class="flex flex-col gap-2 font-bold text-lg">
+                <div>${h.labelA}: <span class="px-2 py-0.5 bg-amber-300 rounded border-2 border-slate-900">${h.a}</span> × <b>${h.mult}</b> = <b>${h.a * h.mult}</b></div>
+                <div>${h.labelB}: <span class="px-2 py-0.5 bg-cyan-300 rounded border-2 border-slate-900">${h.b}</span> × <b>${h.mult}</b> = <b>?</b></div>
+              </div>
+            </div>`;
+        } else if (chall.hintType === 'unit') {
+          const h = chall.hintData;
+          hintHtml = `
+            <div class="orb-pop p-4 rounded-2xl bg-violet-50 border-3 border-slate-900">
+              <div class="font-display font-bold text-lg text-violet-900 mb-1">💡 Visual Hint: Split into 1-Measure Pods</div>
+              <div class="text-xl font-extrabold text-slate-800">${h.total} Beats ÷ ${h.groups} Measures = <b>?</b> ${h.unitLabel}</div>
+            </div>`;
+        } else {
+          const h = chall.hintData;
+          hintHtml = `
+            <div class="orb-pop p-4 rounded-2xl bg-violet-50 border-3 border-slate-900">
+              <div class="font-display font-bold text-lg text-violet-900 mb-2">💡 Visual Hint: Part-to-Whole Tape Diagram</div>
+              <div class="flex items-center gap-1.5 mb-2">
+                <div class="flex-1 h-10 bg-amber-400 border-2 border-slate-900 rounded-lg flex items-center justify-center font-bold">5</div>
+                <div class="flex-1 h-10 bg-amber-400 border-2 border-slate-900 rounded-lg flex items-center justify-center font-bold">5</div>
+                <div class="flex-1 h-10 bg-amber-400 border-2 border-slate-900 rounded-lg flex items-center justify-center font-bold">5</div>
+                <div class="flex-1 h-10 bg-cyan-300 border-2 border-slate-900 rounded-lg flex items-center justify-center font-bold">5</div>
+                <div class="flex-1 h-10 bg-cyan-300 border-2 border-slate-900 rounded-lg flex items-center justify-center font-bold">5</div>
+              </div>
+              <div class="text-base font-bold text-slate-700">3 + 2 = 5 equal boxes. 25 ÷ 5 = <b>5 musicians per box</b>. Count the 3 Gold Violin boxes!</div>
+            </div>`;
+        }
+      }
+
+      ws.innerHTML = `
+        <div class="flex flex-col gap-5">
+          <!-- Floating Concert Hall Stage Lights SVG -->
+          <div class="p-4 rounded-2xl bg-slate-900 border-3 border-slate-900 text-center">
+            <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300 mb-2">Grand Floating Concert Hall — Light All 3 Sections!</div>
+            <div class="grid grid-cols-3 gap-3 max-w-xl mx-auto">
+              ${[0, 1, 2].map(idx => `
+                <div class="py-3 px-2 rounded-xl border-2 border-slate-700 font-display font-bold text-base sm:text-lg transition-all duration-500
+                  ${state.concertLights[idx] ? 'bg-amber-400 text-slate-900 shadow-[0_0_24px_rgba(251,191,36,0.9)] scale-105' : 'bg-slate-800 text-slate-500'}">
+                  ${state.concertLights[idx] ? '✨ LIT UP! ✨' : `Section ${idx + 1}`}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Problem Card -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span class="px-4 py-1 rounded-full bg-rose-100 border-2 border-slate-900 font-display font-bold text-base text-rose-900">
+              🎭 ${chall.tag}
+            </span>
+            <button onclick="toggleConcertHint()" class="comic-btn bg-violet-100 hover:bg-violet-200 px-4 py-2 text-base font-bold">
+              ${state.showHint ? '🙈 Hide Visual Hint' : '💡 Reveal Visual Hint'}
+            </button>
+          </div>
+
+          ${hintHtml}
+
+          <!-- Big Tactile Answer Buttons -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-1">
+            ${chall.choices.map(c => `
+              <button onclick="checkConcertAnswer(${c})" class="comic-btn bg-white hover:bg-amber-200 py-5 text-3xl sm:text-4xl font-bold">
+                ${c}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleConcertHint() {
+      state.showHint = !state.showHint;
+      playStepNote(4);
+      renderConcertAct(ACTS[state.actIndex].challenges[state.challengeIndex]);
+    }
+
+    function checkConcertAnswer(val) {
+      const chall = ACTS[state.actIndex].challenges[state.challengeIndex];
+      if (val === chall.correct) {
+        state.concertLights[chall.stageSection - 1] = true;
+        renderConcertAct(chall);
+        markSolved(chall.idStr, chall.speaker, chall.successText);
+      } else {
+        playGentleBoing();
+        setDialogue(chall.speaker, 'oops', `Not quite <b>${val}</b>! Tap <b>Reveal Visual Hint</b> if you'd like to see the visual math model!`, false);
+      }
+    }
+
+    /* =========================================================================
+       11. FINALE INTERACTIVE SYNTH
+       ========================================================================= */
+    function playFinaleKey(idx, note) {
+      initAudio();
+      if (chimeSynth) chimeSynth.triggerAttackRelease(note, '4n');
+      const colors = ['#f59e0b', '#fb923c', '#f43f5e', '#06b6d4', '#8b5cf6', '#10b981'];
+      spawnFloatingNote('♫', colors[idx % colors.length]);
+    }
+  </script>
+</body>
+</html>

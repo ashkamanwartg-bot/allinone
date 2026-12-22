@@ -1,0 +1,2711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Exponent Dimension | LearnFun</title><meta name="description" content="Stack and slice 3D blocks to see the rules for powers, down to negative ones."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+
+  <!-- Three.js r128 -->
+  <script src="../lib/threeold.js"></script>
+
+  <!-- Daylight Comic & Crisp Math Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=JetBrains+Mono:wght@500;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS: Daylight 2.5D Studio + Crisp Comic Ink Borders
+       ========================================================================= */
+    :root {
+      --bg-sky: #EFF6FF;
+      --surface: #FFFFFF;
+      --surface-tint: #F8FAFC;
+      --ink: #1E293B;
+      --ink-muted: #475569;
+      --ink-soft: #64748B;
+
+      --blue: #2563EB;
+      --blue-light: #DBEAFE;
+      --orange: #F97316;
+      --orange-light: #FFEDD5;
+      --emerald: #10B981;
+      --emerald-light: #D1FAE5;
+      --crimson: #EF4444;
+      --crimson-light: #FEE2E2;
+      --amber: #F59E0B;
+      --amber-light: #FEF3C7;
+      --violet: #7C3AED;
+      --violet-light: #EDE9FE;
+
+      --border-w: 3px;
+      --shadow-hard: 4px 4px 0px #1E293B;
+      --shadow-sm: 2.5px 2.5px 0px #1E293B;
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --radius-sm: 9px;
+
+      --font-comic: 'Bangers', cursive;
+      --font-ui: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-math: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      font-family: var(--font-ui);
+      color: var(--ink);
+      background-color: var(--bg-sky);
+      background-image:
+        radial-gradient(rgba(37, 99, 235, 0.1) 1.5px, transparent 1.5px),
+        linear-gradient(155deg, #EFF6FF 0%, #F8FAFC 55%, #FFF7ED 100%);
+      background-size: 20px 20px, 100% 100%;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (min-width: 980px) {
+      body {
+        height: 100dvh;
+        overflow: hidden;
+      }
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-height: 100dvh;
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 980px) {
+      .app-shell {
+        height: 100dvh;
+      }
+    }
+
+    /* =========================================================================
+       TOP COMMAND STRIP
+       ========================================================================= */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 16px;
+      background: var(--surface);
+      border-bottom: var(--border-w) solid var(--ink);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      z-index: 20;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      border: 2.5px solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      color: #FFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-comic);
+      font-size: 1.52rem;
+      letter-spacing: 1.4px;
+      line-height: 1;
+      text-shadow: 1.5px 1.5px 0 #DBEAFE;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .world-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .world-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      font-family: var(--font-ui);
+      font-size: 0.77rem;
+      font-weight: 800;
+      color: var(--ink);
+      background: var(--surface-tint);
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .world-pill:hover { transform: translateY(-1px); background: var(--blue-light); }
+    .world-pill:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+    .world-pill.active { background: var(--amber); }
+    .world-pill.completed { background: var(--emerald-light); }
+    .world-pill.sandbox-pill.active { background: var(--violet); color: #FFF; }
+
+    .pill-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #FFF;
+      font-size: 0.67rem;
+      font-weight: 900;
+    }
+    .world-pill.completed .pill-dot { background: var(--emerald); }
+
+    .utility-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      background: var(--amber-light);
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 10px;
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: var(--surface);
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      border-radius: var(--radius-sm);
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover { background: var(--bg-sky); transform: translateY(-1px); }
+    .icon-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+    .icon-btn.active-toggle { background: var(--violet-light); color: var(--violet); }
+    .icon-btn.vault-btn { background: var(--ink); color: #FFF; }
+    .icon-btn.vault-btn:hover { background: #334155; }
+
+    body.focus-mode .focus-hide { display: none !important; }
+
+    /* =========================================================================
+       MAIN TWO-COLUMN WORKSPACE
+       ========================================================================= */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      padding: 12px 16px;
+      min-height: 0;
+    }
+
+    @media (min-width: 980px) {
+      .workspace {
+        grid-template-columns: 1.12fr 0.88fr;
+        gap: 16px;
+        padding: 12px 18px;
+      }
+    }
+
+    .comic-card {
+      background: var(--surface);
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-hard);
+      position: relative;
+    }
+
+    /* =========================================================================
+       LEFT STAGE: INTERACTIVE THREE.JS 3D VIEWPORT + LIVE MATH READOUT
+       ========================================================================= */
+    .left-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-height: 0;
+    }
+
+    .viewport-card {
+      flex: 1;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 62%, #EFF6FF 100%);
+    }
+
+    @media (min-width: 980px) {
+      .viewport-card {
+        min-height: 0;
+      }
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 290px;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .canvas-wrap:active {
+      cursor: grabbing;
+    }
+
+    #threeCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Overlay HUD pills on 3D canvas */
+    .hud-top-left {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .hud-badge {
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 2px 2px 0 var(--ink);
+      font-family: var(--font-comic);
+      font-size: 1rem;
+      letter-spacing: 0.9px;
+      color: var(--ink);
+    }
+
+    .hud-badge.badge-dim { background: var(--amber); }
+    .hud-badge.badge-neg { background: var(--violet); color: #FFF; }
+    .hud-badge.badge-zero { background: var(--emerald); color: #FFF; }
+
+    .hud-top-right {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      gap: 5px;
+      z-index: 6;
+    }
+
+    .cam-btn {
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      background: rgba(255, 255, 255, 0.92);
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: pointer;
+    }
+    .cam-btn:hover { background: var(--blue-light); }
+    .cam-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+
+    .hud-bottom-bar {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      flex-wrap: wrap;
+      z-index: 5;
+    }
+
+    .hud-hint {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.82);
+      color: #F8FAFC;
+      font-size: 0.72rem;
+      font-weight: 800;
+      backdrop-filter: blur(4px);
+    }
+
+    .hud-caption {
+      padding: 5px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--ink);
+      background: rgba(255, 255, 255, 0.95);
+      font-size: 0.79rem;
+      font-weight: 800;
+      color: var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    /* Live Equation & Expanded Factor Strip below 3D Canvas */
+    .math-strip {
+      padding: 11px 14px;
+      flex-shrink: 0;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .math-strip-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .big-expr {
+      font-family: var(--font-math);
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .big-expr sup {
+      font-size: 0.72em;
+      color: var(--orange);
+      font-weight: 800;
+    }
+
+    .value-pill {
+      padding: 4px 12px;
+      border-radius: 10px;
+      border: 2.5px solid var(--ink);
+      background: var(--blue-light);
+      font-family: var(--font-math);
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #1E3A8A;
+    }
+
+    .factor-chain {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 2px dashed #94A3B8;
+      background: #F8FAFC;
+      font-family: var(--font-math);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .factor-chain strong { color: var(--ink); }
+
+    /* =========================================================================
+       RIGHT DECK: GUIDED PEDAGOGY / SANDBOX CONTROLS
+       ========================================================================= */
+    .right-deck {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .action-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 16px;
+      gap: 10px;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    .challenge-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .world-kicker {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--blue-light);
+      font-size: 0.75rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .dot-track {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ch-dot {
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: #E2E8F0;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .ch-dot:hover { transform: scaleY(1.2); }
+    .ch-dot.active { background: var(--amber); }
+    .ch-dot.solved { background: var(--emerald); }
+
+    .prompt-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2.5px solid var(--ink);
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .prompt-title {
+      font-family: var(--font-comic);
+      font-size: 1.38rem;
+      letter-spacing: 0.8px;
+      color: var(--ink);
+      margin-bottom: 4px;
+      line-height: 1.1;
+    }
+
+    .prompt-body {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      line-height: 1.44;
+    }
+
+    .prompt-body code {
+      font-family: var(--font-math);
+      font-weight: 800;
+      background: #EFF6FF;
+      color: var(--ink);
+      padding: 1px 6px;
+      border-radius: 6px;
+      border: 1.5px solid #BFDBFE;
+      font-size: 0.9em;
+    }
+
+    .controls-zone {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* Interactive 3D Control Sliders & Stepper Bars */
+    .slider-card {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 2.5px solid var(--ink);
+      background: #FFF7ED;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .slider-card.blue-card { background: #EFF6FF; }
+    .slider-card.violet-card { background: #F5F3FF; }
+
+    .slider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .slider-label {
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .slider-val-badge {
+      font-family: var(--font-math);
+      font-size: 0.94rem;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      background: #FFFFFF;
+      color: #C2410C;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 2.5px solid var(--ink);
+      background: #FFFFFF;
+      font-family: var(--font-math);
+      font-size: 1.1rem;
+      font-weight: 900;
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .step-btn:hover { background: var(--amber-light); }
+    .step-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+
+    input[type="range"].comic-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      cursor: pointer;
+    }
+
+    input[type="range"].comic-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--orange);
+      border: 3px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: grab;
+    }
+
+    input[type="range"].comic-range::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--orange);
+      border: 3px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: grab;
+    }
+
+    /* Power Ladder Mini-Strip (Shows b^3 -> b^2 -> b^1 -> b^0 -> b^-1 -> b^-2) */
+    .ladder-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .ladder-cell {
+      padding: 5px 2px;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      background: #FFFFFF;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .ladder-cell:hover { transform: translateY(-1px); background: var(--blue-light); }
+    .ladder-cell.active { background: var(--amber); box-shadow: 2px 2px 0 var(--ink); }
+    .ladder-exp { font-family: var(--font-math); font-size: 0.72rem; font-weight: 800; }
+    .ladder-val { font-family: var(--font-math); font-size: 0.65rem; font-weight: 700; color: var(--ink-muted); }
+
+    /* Option Rows & Mode Tabs */
+    .option-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 2.5px solid var(--ink);
+      background: #FFFFFF;
+      box-shadow: 3px 3px 0 var(--ink);
+      cursor: pointer;
+      font-family: var(--font-ui);
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--ink);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .option-row:hover { background: var(--bg-sky); transform: translateY(-1px); }
+    .option-row.selected { background: var(--amber-light); }
+    .option-row.correct-state { background: var(--emerald-light); }
+
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2.5px solid var(--ink);
+      background: #FFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .option-row.selected .check-box { background: var(--ink); color: #FFF; }
+    .option-row.correct-state .check-box { background: var(--emerald); color: #FFF; }
+
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mode-chip {
+      flex: 1;
+      min-width: 90px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 2.5px solid var(--ink);
+      background: #FFFFFF;
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      font-weight: 900;
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: pointer;
+      text-align: center;
+    }
+    .mode-chip:hover { background: var(--blue-light); }
+    .mode-chip.active { background: var(--blue); color: #FFF; }
+
+    /* Feedback & Action Bar */
+    .feedback-banner {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 2.5px solid var(--ink);
+      font-size: 0.85rem;
+      font-weight: 800;
+      line-height: 1.4;
+      display: none;
+    }
+    .feedback-banner.visible { display: block; }
+    .feedback-banner.fb-success { background: var(--emerald-light); color: #064E3B; }
+    .feedback-banner.fb-nudge { background: #FFF7ED; color: #9A3412; }
+    .feedback-banner.fb-hint { background: var(--violet-light); color: #4C1D95; }
+
+    .fb-heading {
+      font-family: var(--font-comic);
+      font-size: 1.08rem;
+      letter-spacing: 0.7px;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .action-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .btn-comic {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: 3px solid var(--ink);
+      font-family: var(--font-comic);
+      font-size: 1.15rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 3.5px 3.5px 0 var(--ink);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-comic:hover { transform: translateY(-1.5px); }
+    .btn-comic:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn-primary { background: var(--blue); color: #FFF; flex: 1; }
+    .btn-success { background: var(--emerald); color: #FFF; flex: 1; }
+    .btn-violet { background: var(--violet); color: #FFF; width: 100%; }
+    .btn-amber { background: var(--amber); color: var(--ink); flex: 1; }
+    .btn-hint {
+      background: #FFF;
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      font-weight: 900;
+      letter-spacing: 0;
+      padding: 10px 13px;
+    }
+
+    /* Footer */
+    .footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 18px;
+      background: var(--surface);
+      border-top: 2.5px solid var(--ink);
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .footer-bar a { color: var(--blue); text-decoration: none; font-weight: 900; }
+    .footer-bar a:hover { text-decoration: underline; }
+
+    /* Teacher Vault Drawer (PIN: 1234) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .vault-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(420px, 94vw);
+      height: 100dvh;
+      background: #FFF;
+      border-left: 4px solid var(--ink);
+      z-index: 70;
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    .vault-drawer.open { transform: translateX(0); }
+
+    .vault-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: var(--ink);
+      color: #FFF;
+    }
+    .vault-header h2 { font-family: var(--font-comic); font-size: 1.45rem; letter-spacing: 1px; }
+    .vault-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 13px; }
+    .vault-section { padding: 12px; border-radius: 12px; border: 2.5px solid var(--ink); background: #F8FAFC; }
+    .vault-section h3 { font-family: var(--font-comic); font-size: 1.1rem; letter-spacing: 0.7px; color: var(--blue); margin-bottom: 6px; }
+    .pin-dots { display: flex; justify-content: center; gap: 12px; margin: 10px 0; }
+    .pin-dot { width: 17px; height: 17px; border-radius: 50%; border: 3px solid var(--ink); background: #E2E8F0; }
+    .pin-dot.filled { background: var(--blue); }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 230px; margin: 0 auto; }
+    .pin-key { padding: 11px; border-radius: 11px; border: 2.5px solid var(--ink); background: #F8FAFC; font-family: var(--font-math); font-size: 1.1rem; font-weight: 800; box-shadow: 2px 2px 0 var(--ink); cursor: pointer; }
+    .pin-key:hover { background: var(--blue-light); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== TOP COMMAND STRIP ==================== -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true">
+          <!-- Custom Inline SVG 3D Cube Icon -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">EXPONENT DIMENSION LAB</div>
+          <div class="brand-sub focus-hide">3D Visual Algebra Studio • Algebra 1  &amp; exam</div>
+        </div>
+      </div>
+
+      <!-- 4 Guided Worlds + Free 3D Sandbox -->
+      <nav class="world-nav focus-hide" id="worldNav" aria-label="Exponent Worlds"></nav>
+
+      <!-- Utility Controls -->
+      <div class="utility-group">
+        <div class="stat-chip focus-hide" title="Mastery XP">
+          <span>⚡</span> <span id="xpVal">0</span> XP
+        </div>
+        <button class="icon-btn" id="muteBtn" title="Toggle Sound Effects" aria-pressed="false">🔊</button>
+        <button class="icon-btn" id="focusBtn" title="Toggle Focus Mode" aria-pressed="false">🎯 <span class="focus-hide">Focus</span></button>
+        <button class="icon-btn vault-btn" id="vaultOpenBtn" title="PIN-Protected Teacher Vault">🔐 Vault</button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN TWO-COLUMN WORKSPACE ==================== -->
+    <main class="workspace">
+      <!-- LEFT STAGE: LIVE THREE.JS 3D STUDIO + EQUATION BREAKDOWN -->
+      <section class="left-stage" aria-label="3D Exponent Visualization Stage">
+        <div class="comic-card viewport-card">
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas id="threeCanvas"></canvas>
+
+            <!-- Top-Left Pedagogical Dimension Badge -->
+            <div class="hud-top-left">
+              <span class="hud-badge badge-dim" id="hudDimBadge">3D CUBE</span>
+              <span class="hud-badge" id="hudRuleBadge">GROWTH MODE</span>
+            </div>
+
+            <!-- Top-Right Camera Angle Presets -->
+            <div class="hud-top-right">
+              <button type="button" class="cam-btn" id="camIsoBtn" title="3D Isometric View">3D Iso</button>
+              <button type="button" class="cam-btn" id="camTopBtn" title="Top-Down View">Top</button>
+              <button type="button" class="cam-btn" id="camFrontBtn" title="Front View">Front</button>
+            </div>
+
+            <!-- Bottom Stage Caption & Drag Instruction -->
+            <div class="hud-bottom-bar">
+              <span class="hud-caption" id="hudCaption">Drag to rotate 3D model • Scroll to zoom</span>
+              <span class="hud-hint">🖱️ Drag / Touch to Orbit</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Math Expression & Expanded Factor Inspector -->
+        <div class="comic-card math-strip">
+          <div class="math-strip-top">
+            <div class="big-expr" id="bigExpr">2<sup>3</sup></div>
+            <div class="value-pill" id="valuePill">= 8 Unit Cubes</div>
+          </div>
+          <div class="factor-chain" id="factorChain">
+            <span><strong>Meaning:</strong> 2 × 2 × 2</span>
+            <span><strong>Step Rule:</strong> Multiply by 2 per level ↑</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT DECK: GUIDED DISCOVERY CHALLENGES OR FREE SANDBOX -->
+      <section class="right-deck" aria-label="Interactive Lesson Controls">
+        <div class="comic-card action-card">
+          <div class="challenge-meta">
+            <span class="world-kicker" id="worldKicker">World 1 • Challenge 1 of 3</span>
+            <span class="world-kicker" style="background: var(--amber-light);" id="pedagogyTag">1. Build → 2. Notice → 3. Prove</span>
+          </div>
+
+          <div class="dot-track" id="dotTrack"></div>
+
+          <div class="prompt-box">
+            <div class="prompt-title" id="promptTitle">Loading 3D Studio...</div>
+            <div class="prompt-body" id="promptBody"></div>
+          </div>
+
+          <div class="controls-zone" id="controlsZone"></div>
+
+          <div class="feedback-banner" id="feedbackBanner" role="status" aria-live="polite"></div>
+
+          <div class="action-bar" id="actionBar"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="footer-bar focus-hide">
+      <span>📐 Algebra 1 Ch. 8 (8.1–8.3) • Zero, Negative, Product, Power &amp; Quotient Rules</span>
+      <span>
+        Powered by <a href="https://learnfun.in" target="_blank" rel="noopener noreferrer">LearnFun (learnfun.in)</a>
+        • Tutoring WhatsApp: <a href="https://wa.me/918002416363" target="_blank" rel="noopener noreferrer">+91 80024 16363</a>
+      </span>
+    </footer>
+  </div>
+
+  <!-- ==================== TEACHER VAULT DRAWER (PIN: 1234) ==================== -->
+  <div class="drawer-backdrop" id="vaultBackdrop"></div>
+  <aside class="vault-drawer" id="vaultDrawer" aria-label="Teacher Vault">
+    <div class="vault-header">
+      <h2>🔐 TEACHER VAULT</h2>
+      <button class="icon-btn" id="vaultCloseBtn" style="background:#FFF;color:var(--ink);">✕ Close</button>
+    </div>
+    <div class="vault-body" id="vaultBody"></div>
+  </aside>
+
+  <script>
+    /* =========================================================================
+       EXPONENT DIMENSION LAB — 3D THREE.JS ENGINE + PEDAGOGICAL CURRICULUM
+       ========================================================================= */
+    (() => {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+         1. PROCEDURAL WEB AUDIO API SOUND ENGINE
+         ----------------------------------------------------------------------- */
+      class SoundFX {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+          this.scale = [220, 261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
+        }
+        ensure() {
+          if (this.muted) return null;
+          try {
+            if (!this.ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) this.ctx = new AC();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            return this.ctx;
+          } catch (e) { return null; }
+        }
+        tone(freq, dur = 0.16, type = 'triangle', vol = 0.1, delay = 0) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          try {
+            const t = ctx.currentTime + delay;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + dur + 0.02);
+          } catch (e) {}
+        }
+        tick(idx) {
+          const i = ((Math.round(idx) % this.scale.length) + this.scale.length) % this.scale.length;
+          this.tone(this.scale[i], 0.12, 'sine', 0.1);
+        }
+        slice() {
+          this.tone(587.33, 0.12, 'sine', 0.08, 0);
+          this.tone(392.0, 0.16, 'triangle', 0.08, 0.05);
+        }
+        zap() {
+          this.tone(440, 0.1, 'triangle', 0.1, 0);
+          this.tone(659.25, 0.14, 'sine', 0.1, 0.05);
+          this.tone(880, 0.18, 'sine', 0.08, 0.1);
+        }
+        success() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.25, 'triangle', 0.1, i * 0.07));
+        }
+        nudge() {
+          this.tone(196, 0.15, 'sine', 0.09, 0);
+          this.tone(174.61, 0.17, 'sine', 0.08, 0.07);
+        }
+      }
+      const sfx = new SoundFX();
+
+      /* -----------------------------------------------------------------------
+         2. THREE.JS 3D STUDIO ENGINE (Modular Scenes + Orbit + Smooth Animation)
+         ----------------------------------------------------------------------- */
+      const canvasWrap = document.getElementById('canvasWrap');
+      const canvasEl = document.getElementById('threeCanvas');
+
+      let scene, camera, renderer, rootGroup, pedestalGroup;
+      let animItems = [];      // Objects that animate smoothly (scale pop, float, cancel beams)
+      let pulseRing = null;
+
+      // Spherical Orbit Camera State (smoothly damped)
+      const camState = {
+        theta: Math.PI * 0.24,
+        phi: Math.PI * 0.34,
+        radius: 10.5,
+        targetTheta: Math.PI * 0.24,
+        targetPhi: Math.PI * 0.34,
+        targetRadius: 10.5,
+        lookY: 1.0,
+        targetLookY: 1.0,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        autoSpin: false
+      };
+
+      // Shared tactile materials (no external texture URLs!)
+      const MAT = {};
+
+      function initThree() {
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xEFF6FF);
+
+        camera = new THREE.PerspectiveCamera(42, 1, 0.1, 120);
+
+        renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, alpha: false });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        // Bright Daylight Toon Studio Lighting
+        const hemi = new THREE.HemisphereLight(0xFFFFFF, 0xCBD5E1, 0.85);
+        hemi.position.set(0, 20, 0);
+        scene.add(hemi);
+
+        const dir = new THREE.DirectionalLight(0xFFFBEB, 0.95);
+        dir.position.set(8, 14, 10);
+        dir.castShadow = true;
+        dir.shadow.mapSize.width = 1024;
+        dir.shadow.mapSize.height = 1024;
+        dir.shadow.camera.near = 1;
+        dir.shadow.camera.far = 40;
+        const d = 10;
+        dir.shadow.camera.left = -d;
+        dir.shadow.camera.right = d;
+        dir.shadow.camera.top = d;
+        dir.shadow.camera.bottom = -d;
+        scene.add(dir);
+
+        const rim = new THREE.DirectionalLight(0x93C5FD, 0.45);
+        rim.position.set(-10, 6, -8);
+        scene.add(rim);
+
+        // Build Reusable Studio Pedestal & Subtle Grid
+        pedestalGroup = new THREE.Group();
+        const discGeo = new THREE.CylinderGeometry(6.8, 7.1, 0.28, 48);
+        const discMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.55, metalness: 0.05 });
+        const disc = new THREE.Mesh(discGeo, discMat);
+        disc.position.y = -0.15;
+        disc.receiveShadow = true;
+        pedestalGroup.add(disc);
+
+        const grid = new THREE.GridHelper(11, 11, 0x94A3B8, 0xCBD5E1);
+        grid.position.y = 0.005;
+        pedestalGroup.add(grid);
+        scene.add(pedestalGroup);
+
+        // Dynamic Model Root Group
+        rootGroup = new THREE.Group();
+        scene.add(rootGroup);
+
+        // Reusable Materials Palette
+        MAT.blue = new THREE.MeshStandardMaterial({ color: 0x2563EB, roughness: 0.28, metalness: 0.08 });
+        MAT.blueSoft = new THREE.MeshStandardMaterial({ color: 0x60A5FA, roughness: 0.3, metalness: 0.05 });
+        MAT.orange = new THREE.MeshStandardMaterial({ color: 0xF97316, roughness: 0.28, metalness: 0.08 });
+        MAT.emerald = new THREE.MeshStandardMaterial({ color: 0x10B981, roughness: 0.26, metalness: 0.1 });
+        MAT.violet = new THREE.MeshStandardMaterial({ color: 0x7C3AED, roughness: 0.26, metalness: 0.12 });
+        MAT.amber = new THREE.MeshStandardMaterial({ color: 0xF59E0B, roughness: 0.26, metalness: 0.14 });
+        MAT.crimson = new THREE.MeshStandardMaterial({ color: 0xEF4444, roughness: 0.28, metalness: 0.1 });
+        MAT.ghost = new THREE.MeshStandardMaterial({
+          color: 0xCBD5E1, roughness: 0.5, transparent: true, opacity: 0.17, depthWrite: false
+        });
+        MAT.edgeDark = new THREE.LineBasicMaterial({ color: 0x1E293B });
+        MAT.edgeGhost = new THREE.LineBasicMaterial({ color: 0x64748B, transparent: true, opacity: 0.45 });
+
+        setupOrbitControls();
+        resizeThree();
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(resizeThree).observe(canvasWrap);
+        }
+        window.addEventListener('resize', resizeThree);
+      }
+
+      function resizeThree() {
+        if (!renderer || !camera) return;
+        const w = Math.max(240, canvasWrap.clientWidth);
+        const h = Math.max(240, canvasWrap.clientHeight);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+
+      function setupOrbitControls() {
+        const onStart = (x, y) => {
+          camState.dragging = true;
+          camState.lastX = x;
+          camState.lastY = y;
+        };
+        const onMove = (x, y) => {
+          if (!camState.dragging) return;
+          const dx = x - camState.lastX;
+          const dy = y - camState.lastY;
+          camState.lastX = x;
+          camState.lastY = y;
+          camState.targetTheta -= dx * 0.0085;
+          camState.targetPhi = Math.max(0.18, Math.min(Math.PI * 0.48, camState.targetPhi - dy * 0.007));
+        };
+        const onEnd = () => { camState.dragging = false; };
+
+        canvasEl.addEventListener('mousedown', (e) => onStart(e.clientX, e.clientY));
+        window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', onEnd);
+
+        canvasEl.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        canvasEl.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 1) {
+            e.preventDefault();
+            onMove(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: false });
+        window.addEventListener('touchend', onEnd);
+
+        canvasEl.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          camState.targetRadius = Math.max(5.5, Math.min(18, camState.targetRadius + e.deltaY * 0.007));
+        }, { passive: false });
+      }
+
+      function setCameraPreset(mode) {
+        if (mode === 'iso') {
+          camState.targetTheta = Math.PI * 0.24;
+          camState.targetPhi = Math.PI * 0.34;
+        } else if (mode === 'top') {
+          camState.targetTheta = 0.01;
+          camState.targetPhi = 0.18;
+        } else if (mode === 'front') {
+          camState.targetTheta = 0;
+          camState.targetPhi = Math.PI * 0.46;
+        }
+      }
+
+      // Safely clear rootGroup and dispose dynamic geometries
+      function clearModel() {
+        animItems = [];
+        pulseRing = null;
+        while (rootGroup.children.length > 0) {
+          const obj = rootGroup.children[0];
+          rootGroup.remove(obj);
+          obj.traverse((child) => {
+            if (child.geometry) child.geometry.dispose();
+            if (child.material && child.material._disposable) child.material.dispose();
+          });
+        }
+      }
+
+      // Create a crisp outlined 3D block with pop-in animation metadata
+      function makeBlock(w, h, d, material, x, y, z, delay = 0, edgeMat = MAT.edgeDark) {
+        const g = new THREE.Group();
+        const geo = new THREE.BoxGeometry(w, h, d);
+        const mesh = new THREE.Mesh(geo, material);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        g.add(mesh);
+
+        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeMat);
+        g.add(edges);
+
+        g.position.set(x, y, z);
+        g.scale.set(0.01, 0.01, 0.01);
+        rootGroup.add(g);
+
+        animItems.push({ obj: g, type: 'pop', delay, t: 0, baseY: y });
+        return g;
+      }
+
+      // Create a procedural Canvas Texture sprite for crisp 3D floating math labels (no external URLs!)
+      function makeLabelSprite(text, bgColor = '#1E293B', textColor = '#FFFFFF', scale = 1.6) {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 160;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+
+        // Rounded pill background
+        ctx.fillStyle = bgColor;
+        ctx.strokeStyle = '#1E293B';
+        ctx.lineWidth = 10;
+        const r = 34;
+        ctx.beginPath();
+        ctx.moveTo(20 + r, 20);
+        ctx.lineTo(492 - r, 20);
+        ctx.quadraticCurveTo(492, 20, 492, 20 + r);
+        ctx.lineTo(492, 140 - r);
+        ctx.quadraticCurveTo(492, 140, 492 - r, 140);
+        ctx.lineTo(20 + r, 140);
+        ctx.quadraticCurveTo(20, 140, 20, 140 - r);
+        ctx.lineTo(20, 20 + r);
+        ctx.quadraticCurveTo(20, 20, 20 + r, 20);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = textColor;
+        ctx.font = '800 56px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 256, 82);
+
+        const tex = new THREE.CanvasTexture(c);
+        const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+        mat._disposable = true;
+        const sp = new THREE.Sprite(mat);
+        sp.scale.set(scale * 2.2, scale * 0.68, 1);
+        rootGroup.add(sp);
+        return sp;
+      }
+
+      /* -----------------------------------------------------------------------
+         3D VISUALIZATION BUILDERS FOR EACH PEDAGOGICAL CONCEPT
+         ----------------------------------------------------------------------- */
+
+      // SCENE A: Power Elevator — Dimensional Cube Growth & Sub-Zero Fractional Slicer
+      function buildPowerDimensionScene(base, exp) {
+        clearModel();
+        const u = 0.85; // Unit cube size
+        const gap = 0.08;
+        const step = u + gap;
+
+        if (exp === 0) {
+          // b^0 = 1: Single glowing Unit Seed Cube (0D Seed)
+          const unit = makeBlock(2.4, 2.4, 2.4, MAT.emerald, 0, 1.25, 0, 0);
+          animItems.push({ obj: unit, type: 'float', baseY: 1.25, amp: 0.08, speed: 2.0 });
+
+          // Golden ring around the Unit Seed
+          const ringGeo = new THREE.TorusGeometry(1.9, 0.06, 12, 48);
+          pulseRing = new THREE.Mesh(ringGeo, MAT.amber);
+          pulseRing.rotation.x = Math.PI / 2;
+          pulseRing.position.y = 0.12;
+          rootGroup.add(pulseRing);
+
+          const lbl = makeLabelSprite(`${base}^0 = 1  (Unit Seed)`, '#10B981', '#FFFFFF', 1.35);
+          lbl.position.set(0, 3.25, 0);
+          camState.targetRadius = 9.0;
+          camState.targetLookY = 1.4;
+          return;
+        }
+
+        if (exp > 0) {
+          // Positive powers: 1D Rod -> 2D Square -> 3D Cube -> 4D Hyper-Row of Cubes!
+          const nx = base;
+          const nz = exp >= 2 ? base : 1;
+          const ny = exp >= 3 ? base : 1;
+          const hyperCopies = exp === 4 ? base : 1;
+
+          const clusterW = (nx - 1) * step;
+          const clusterD = (nz - 1) * step;
+          const clusterGap = 1.15;
+          const totalHyperW = (hyperCopies - 1) * (nx * step + clusterGap);
+
+          const palette = [MAT.blue, MAT.orange, MAT.emerald, MAT.violet];
+          let idx = 0;
+
+          for (let h = 0; h < hyperCopies; h++) {
+            const hOffsetX = h * (nx * step + clusterGap) - totalHyperW / 2;
+            const mat = hyperCopies > 1 ? palette[h % palette.length] : (exp === 1 ? MAT.blue : exp === 2 ? MAT.orange : MAT.blue);
+            for (let y = 0; y < ny; y++) {
+              for (let z = 0; z < nz; z++) {
+                for (let x = 0; x < nx; x++) {
+                  const px = hOffsetX + x * step - clusterW / 2;
+                  const py = y * step + u / 2 + 0.04;
+                  const pz = z * step - clusterD / 2;
+                  makeBlock(u, u, u, mat, px, py, pz, Math.min(0.45, idx * 0.012));
+                  idx++;
+                }
+              }
+            }
+          }
+
+          const dimNames = ['', `1D Rod (${base})`, `2D Square (${base}×${base})`, `3D Cube (${base}×${base}×${base})`, `4D Row (${base} Cubes!)`];
+          const lbl = makeLabelSprite(`${base}^${exp} = ${Math.pow(base, exp)} • ${dimNames[exp]}`, '#2563EB', '#FFFFFF', 1.45);
+          lbl.position.set(0, ny * step + 1.1, 0);
+
+          camState.targetRadius = exp === 4 ? (base === 2 ? 11.5 : 15.0) : (base >= 4 && exp === 3 ? 11.5 : 9.5);
+          camState.targetLookY = (ny * step) / 2 + 0.3;
+          return;
+        }
+
+        // NEGATIVE EXPONENTS (exp = -1, -2, -3): SUB-ZERO FRACTIONAL SLICER!
+        // Start with a 3.0 x 3.0 x 3.0 Unit Cube representing 1 = b^0,
+        // and slice it by 1/b along X (-1), then Z (-2), then Y (-3)!
+        const S = 3.0;
+        const absE = Math.abs(exp);
+
+        // Outer translucent ghost frame of the original 1 Unit Cube
+        const ghostGeo = new THREE.BoxGeometry(S, S, S);
+        const ghostMesh = new THREE.Mesh(ghostGeo, MAT.ghost);
+        ghostMesh.position.set(0, S / 2 + 0.05, 0);
+        rootGroup.add(ghostMesh);
+
+        const ghostEdges = new THREE.LineSegments(new THREE.EdgesGeometry(ghostGeo), MAT.edgeGhost);
+        ghostEdges.position.copy(ghostMesh.position);
+        rootGroup.add(ghostEdges);
+
+        // Draw internal slice dividers so students clearly count ALL b^|exp| equal parts!
+        const divMat = new THREE.LineBasicMaterial({ color: 0x7C3AED, transparent: true, opacity: 0.45 });
+        const sx = base;
+        const sz = absE >= 2 ? base : 1;
+        const sy = absE >= 3 ? base : 1;
+
+        const sliceW = S / sx;
+        const sliceD = S / sz;
+        const sliceH = S / sy;
+
+        // Draw subtle ghost sub-cells for visual fraction counting
+        for (let ix = 0; ix < sx; ix++) {
+          for (let iz = 0; iz < sz; iz++) {
+            for (let iy = 0; iy < sy; iy++) {
+              const isHighlighted = ix === 0 && iz === 0 && iy === 0;
+              const px = -S / 2 + sliceW * (ix + 0.5);
+              const py = 0.05 + sliceH * (iy + 0.5);
+              const pz = -S / 2 + sliceD * (iz + 0.5);
+
+              if (isHighlighted) {
+                // The ONE glowing positive fractional piece = 1 / b^|exp|
+                makeBlock(sliceW - 0.04, sliceH - 0.04, sliceD - 0.04, MAT.violet, px, py, pz, 0.05);
+              } else {
+                const subGeo = new THREE.BoxGeometry(sliceW, sliceH, sliceD);
+                const wire = new THREE.LineSegments(new THREE.EdgesGeometry(subGeo), divMat);
+                wire.position.set(px, py, pz);
+                rootGroup.add(wire);
+              }
+            }
+          }
+        }
+
+        const denom = Math.pow(base, absE);
+        const lbl = makeLabelSprite(`${base}^(${exp}) = 1/${denom}  (1 of ${denom} slices)`, '#7C3AED', '#FFFFFF', 1.48);
+        lbl.position.set(0, S + 1.0, 0);
+        camState.targetRadius = 9.5;
+        camState.targetLookY = 1.6;
+      }
+
+      // SCENE B: Product Rule (b^m * b^n) vs. Power-of-a-Power ((b^m)^n) 3D Factor Matrix
+      function buildProductVsPowerScene(mode, baseLabel, m, n, coeff = 1) {
+        clearModel();
+        const blockSize = 0.9;
+        const gap = 0.22;
+
+        if (mode === 'product') {
+          // Two glowing chains of factor blocks joining side-by-side: m blue + n orange
+          const total = m + n;
+          const totalW = (total - 1) * (blockSize + gap) + 0.45;
+          let idx = 0;
+
+          for (let i = 0; i < m; i++) {
+            const px = i * (blockSize + gap) - totalW / 2;
+            makeBlock(blockSize, blockSize, blockSize, MAT.blue, px, 0.95, 0, i * 0.05);
+            idx++;
+          }
+          // Glowing "+" fusion sphere between groups
+          const orbGeo = new THREE.SphereGeometry(0.24, 20, 20);
+          const orb = new THREE.Mesh(orbGeo, MAT.amber);
+          const midX = (m - 0.5) * (blockSize + gap) - totalW / 2 + 0.22;
+          orb.position.set(midX, 0.95, 0);
+          rootGroup.add(orb);
+
+          for (let j = 0; j < n; j++) {
+            const px = (m + j) * (blockSize + gap) - totalW / 2 + 0.45;
+            makeBlock(blockSize, blockSize, blockSize, MAT.orange, px, 0.95, 0, (m + j) * 0.05);
+          }
+
+          const lbl = makeLabelSprite(`${baseLabel}^${m} · ${baseLabel}^${n} = ${baseLabel}^(${m}+${n}) = ${baseLabel}^${m + n}`, '#2563EB', '#FFFFFF', 1.5);
+          lbl.position.set(0, 2.65, 0);
+          camState.targetRadius = Math.max(9.0, total * 1.35 + 3.5);
+          camState.targetLookY = 1.15;
+          return;
+        }
+
+        // POWER-OF-A-POWER (and Power-of-a-Product with coefficient!)
+        // Show n stacked 3D Pods, each tray holding m factor blocks (plus coeff orb if coeff > 1)!
+        const podGapY = 1.25;
+        const podCols = coeff > 1 ? m + 1 : m;
+        const trayW = podCols * (blockSize + gap) + 0.5;
+
+        for (let row = 0; row < n; row++) {
+          const py = row * podGapY + 0.7;
+          // Pod base plate
+          const tray = makeBlock(trayW, 0.16, 1.35, MAT.amber, 0, py - 0.52, 0, row * 0.08);
+
+          let colIdx = 0;
+          if (coeff > 1) {
+            const cx = colIdx * (blockSize + gap) - (podCols - 1) * (blockSize + gap) / 2;
+            makeBlock(blockSize * 0.92, blockSize * 0.92, blockSize * 0.92, MAT.crimson, cx, py, 0, row * 0.08 + 0.04);
+            colIdx++;
+          }
+          for (let col = 0; col < m; col++) {
+            const cx = colIdx * (blockSize + gap) - (podCols - 1) * (blockSize + gap) / 2;
+            makeBlock(blockSize * 0.88, blockSize * 0.88, blockSize * 0.88, MAT.blue, cx, py, 0, row * 0.08 + col * 0.03);
+            colIdx++;
+          }
+        }
+
+        const topY = n * podGapY + 1.0;
+        const title = coeff > 1
+          ? `(${coeff}${baseLabel}^${m})^${n} = ${Math.pow(coeff, n)}${baseLabel}^${m * n}`
+          : `(${baseLabel}^${m})^${n} = ${n} pods × ${m} = ${baseLabel}^${m * n}`;
+        const lbl = makeLabelSprite(title, '#7C3AED', '#FFFFFF', 1.5);
+        lbl.position.set(0, topY, 0);
+
+        camState.targetRadius = Math.max(9.5, Math.max(podCols, n) * 1.9 + 4.5);
+        camState.targetLookY = (n * podGapY) / 2 + 0.3;
+      }
+
+      // SCENE C: The Cancellation Beam (Quotient Rule: b^m / b^n = b^(m-n))
+      function buildQuotientScene(baseLabel, m, n, cancelled) {
+        clearModel();
+        const bSize = 0.82;
+        const gap = 0.24;
+        const maxCount = Math.max(m, n, 1);
+        const barW = Math.max(4.4, maxCount * (bSize + gap) + 1.0);
+
+        // Glowing Fraction Bar in the middle (y = 2.0)
+        makeBlock(barW, 0.16, 0.9, MAT.amber, 0, 2.0, 0, 0);
+
+        const pairs = Math.min(m, n);
+
+        // Numerator blocks (Upstairs, y = 3.0)
+        for (let i = 0; i < m; i++) {
+          const px = i * (bSize + gap) - (m - 1) * (bSize + gap) / 2;
+          const isPaired = i < pairs;
+          const g = makeBlock(bSize, bSize, bSize, isPaired && cancelled ? MAT.ghost : MAT.blue, px, 3.05, 0, i * 0.04, isPaired && cancelled ? MAT.edgeGhost : MAT.edgeDark);
+          if (isPaired && cancelled) {
+            animItems.push({ obj: g, type: 'cancelUp', targetY: 2.35 });
+          }
+        }
+
+        // Denominator blocks (Downstairs, y = 0.95)
+        for (let j = 0; j < n; j++) {
+          const px = j * (bSize + gap) - (n - 1) * (bSize + gap) / 2;
+          const isPaired = j < pairs;
+          const g = makeBlock(bSize, bSize, bSize, isPaired && cancelled ? MAT.ghost : MAT.orange, px, 0.95, 0, j * 0.04, isPaired && cancelled ? MAT.edgeGhost : MAT.edgeDark);
+          if (isPaired && cancelled) {
+            animItems.push({ obj: g, type: 'cancelDown', targetY: 1.65 });
+          }
+        }
+
+        // When cancelled, show golden "1" rings on the fraction bar for each cancelled pair!
+        if (cancelled) {
+          for (let p = 0; p < pairs; p++) {
+            const px = p * (bSize + gap) - (pairs - 1) * (bSize + gap) / 2;
+            const ringGeo = new THREE.TorusGeometry(0.32, 0.06, 10, 24);
+            const ring = new THREE.Mesh(ringGeo, MAT.emerald);
+            ring.position.set(px, 2.0, 0.55);
+            rootGroup.add(ring);
+          }
+          // If m === n, highlight the surviving 1/1 = 1!
+          if (m === n) {
+            const seed = makeBlock(1.05, 1.05, 1.05, MAT.emerald, 0, 2.0, 0, 0.1);
+            animItems.push({ obj: seed, type: 'float', baseY: 2.0, amp: 0.08, speed: 2.2 });
+          }
+        }
+
+        const diff = m - n;
+        let resText = `${baseLabel}^${m} ÷ ${baseLabel}^${n}`;
+        if (cancelled) {
+          if (diff > 0) resText = `Survivors Upstairs: ${baseLabel}^${diff}`;
+          else if (diff === 0) resText = `All Cancel → 1/1 = 1 (${baseLabel}^0)`;
+          else resText = `Survivors Downstairs: 1 / ${baseLabel}^${-diff}`;
+        }
+        const lbl = makeLabelSprite(resText, cancelled ? '#10B981' : '#2563EB', '#FFFFFF', 1.48);
+        lbl.position.set(0, 4.35, 0);
+
+        camState.targetRadius = Math.max(9.8, maxCount * 1.25 + 4.5);
+        camState.targetLookY = 2.0;
+      }
+
+      // SCENE D: Algebra 1 Trap Visualizer (Scope Bubbles & Sign Shields!)
+      function buildTrapScene(trapType, variant = 'A') {
+        clearModel();
+
+        if (trapType === 'scopeZero') {
+          // Compare 5x^0 (5 * 1 = 5) vs (5x)^0 (1)
+          if (variant === 'A') {
+            // 5 * x^0 : 5 blue unit blocks + 1 emerald shield around x^0 = 1
+            for (let i = 0; i < 5; i++) {
+              makeBlock(0.85, 0.85, 0.85, MAT.blue, (i - 2) * 1.05, 0.85, 0, i * 0.05);
+            }
+            const lbl = makeLabelSprite('5 · (x^0) = 5 · 1 = 5', '#2563EB', '#FFFFFF', 1.45);
+            lbl.position.set(0, 2.6, 0);
+          } else {
+            // (5x)^0 : One glowing giant Emerald Unit Cube (everything inside parentheses becomes 1!)
+            const seed = makeBlock(2.2, 2.2, 2.2, MAT.emerald, 0, 1.2, 0, 0);
+            animItems.push({ obj: seed, type: 'float', baseY: 1.2, amp: 0.08, speed: 2.2 });
+            const lbl = makeLabelSprite('(5x)^0 = 1  (Whole Group!)', '#10B981', '#FFFFFF', 1.45);
+            lbl.position.set(0, 3.1, 0);
+          }
+          camState.targetRadius = 9.5;
+          camState.targetLookY = 1.2;
+          return;
+        }
+
+        if (trapType === 'coeffNeg') {
+          // 3x^(-2) = 3 / x^2 : 3 stays UPSTAIRS (positive exponent 1), x^2 rides elevator DOWNSTAIRS!
+          makeBlock(4.8, 0.16, 1.0, MAT.amber, 0, 2.0, 0, 0);
+          // Coefficient 3 stays upstairs in bright blue
+          for (let i = 0; i < 3; i++) {
+            makeBlock(0.75, 0.75, 0.75, MAT.blue, (i - 1) * 0.95, 2.95, 0, i * 0.06);
+          }
+          if (variant === 'A') {
+            // Before moving: x^-2 glowing crimson upstairs next to 3
+            makeBlock(0.95, 0.95, 0.95, MAT.crimson, 2.3, 2.95, 0, 0.18);
+            const lbl = makeLabelSprite('3 · x^(-2) : Only x has (-2)!', '#EF4444', '#FFFFFF', 1.48);
+            lbl.position.set(0, 4.2, 0);
+          } else {
+            // After elevator drop: x^2 calmly sitting downstairs in violet!
+            makeBlock(0.82, 0.82, 0.82, MAT.violet, -0.55, 0.95, 0, 0.06);
+            makeBlock(0.82, 0.82, 0.82, MAT.violet, 0.55, 0.95, 0, 0.12);
+            const lbl = makeLabelSprite('3 / x^2  (3 stays upstairs!)', '#10B981', '#FFFFFF', 1.48);
+            lbl.position.set(0, 4.2, 0);
+          }
+          camState.targetRadius = 9.8;
+          camState.targetLookY = 2.0;
+          return;
+        }
+
+        if (trapType === 'negSign') {
+          // -3^2 = -9 vs (-3)^2 = +9 : 3x3 grid of 9 blocks (Crimson = negative zone, Emerald = positive!)
+          const isProtected = variant === 'B';
+          const mat = isProtected ? MAT.emerald : MAT.crimson;
+          let idx = 0;
+          for (let z = -1; z <= 1; z++) {
+            for (let x = -1; x <= 1; x++) {
+              makeBlock(0.82, 0.82, 0.82, mat, x * 0.95, isProtected ? 0.9 : 0.45, z * 0.95, idx * 0.03);
+              idx++;
+            }
+          }
+          const lbl = makeLabelSprite(
+            isProtected ? '(-3)^2 = (-3)(-3) = +9' : '-3^2 = -(3·3) = -9',
+            isProtected ? '#10B981' : '#EF4444',
+            '#FFFFFF',
+            1.48
+          );
+          lbl.position.set(0, 2.75, 0);
+          camState.targetRadius = 9.0;
+          camState.targetLookY = 1.1;
+          return;
+        }
+
+        // Boss Multi-Rule: (2x^3)^2 * x^(-2) / x^6 = 4 / x^2
+        makeBlock(5.6, 0.16, 1.0, MAT.amber, 0, 2.0, 0, 0);
+        if (variant === 'A') {
+          // Expanded numerator (4 blue coeff + 6 violet x's - 2) over 6 orange x's
+          for (let i = 0; i < 4; i++) makeBlock(0.65, 0.65, 0.65, MAT.blue, -2.1 + i * 0.78, 3.05, -0.5, i * 0.03);
+          for (let i = 0; i < 4; i++) makeBlock(0.65, 0.65, 0.65, MAT.violet, -1.2 + i * 0.78, 3.05, 0.5, i * 0.04);
+          for (let j = 0; j < 6; j++) makeBlock(0.65, 0.65, 0.65, MAT.orange, -2.0 + j * 0.8, 0.95, 0, j * 0.04);
+          const lbl = makeLabelSprite('4x^4 / x^6  (Ready to Cancel!)', '#7C3AED', '#FFFFFF', 1.48);
+          lbl.position.set(0, 4.3, 0);
+        } else {
+          // Simplified final answer: 4 upstairs, x^2 downstairs!
+          for (let i = 0; i < 4; i++) makeBlock(0.75, 0.75, 0.75, MAT.blue, (i - 1.5) * 0.92, 3.0, 0, i * 0.05);
+          makeBlock(0.82, 0.82, 0.82, MAT.emerald, -0.55, 0.95, 0, 0.08);
+          makeBlock(0.82, 0.82, 0.82, MAT.emerald, 0.55, 0.95, 0, 0.14);
+          const lbl = makeLabelSprite('Final Answer: 4 / x^2', '#10B981', '#FFFFFF', 1.48);
+          lbl.position.set(0, 4.3, 0);
+        }
+        camState.targetRadius = 10.5;
+        camState.targetLookY = 2.0;
+      }
+
+      // Main 60fps Three.js Render & Animation Loop
+      let clockTime = 0;
+      function animateThree() {
+        requestAnimationFrame(animateThree);
+        clockTime += 0.016;
+
+        // Smooth camera damping
+        camState.theta += (camState.targetTheta - camState.theta) * 0.1;
+        camState.phi += (camState.targetPhi - camState.phi) * 0.1;
+        camState.radius += (camState.targetRadius - camState.radius) * 0.1;
+        camState.lookY += (camState.targetLookY - camState.lookY) * 0.1;
+
+        const sinPhi = Math.sin(camState.phi);
+        camera.position.set(
+          camState.radius * sinPhi * Math.sin(camState.theta),
+          camState.radius * Math.cos(camState.phi) + camState.lookY,
+          camState.radius * sinPhi * Math.cos(camState.theta)
+        );
+        camera.lookAt(0, camState.lookY, 0);
+
+        // Animate blocks smoothly
+        for (const item of animItems) {
+          if (item.type === 'pop') {
+            item.t += 0.016;
+            if (item.t > item.delay) {
+              const p = Math.min(1, (item.t - item.delay) / 0.24);
+              // Gentle ease-out overshoot
+              const s = p < 1 ? 1 - Math.pow(1 - p, 3) : 1;
+              item.obj.scale.set(s, s, s);
+            }
+          } else if (item.type === 'float') {
+            item.obj.position.y = item.baseY + Math.sin(clockTime * item.speed) * item.amp;
+          } else if (item.type === 'cancelUp' || item.type === 'cancelDown') {
+            item.obj.position.y += (item.targetY - item.obj.position.y) * 0.12;
+          }
+        }
+
+        if (pulseRing) {
+          pulseRing.rotation.z = clockTime * 0.7;
+          const sc = 1 + Math.sin(clockTime * 3) * 0.04;
+          pulseRing.scale.set(sc, sc, 1);
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      /* -----------------------------------------------------------------------
+         3. CURRICULUM DATA: 4 GUIDED WORLDS (12 RICH CHALLENGES) + SANDBOX
+         ----------------------------------------------------------------------- */
+      const WORLDS = [
+        { id: 1, shortName: 'W1: 0 & Neg', title: 'World 1: The Power Elevator (0 & Negative)' },
+        { id: 2, shortName: 'W2: Prod vs Pow', title: 'World 2: Product vs. Power Matrix' },
+        { id: 3, shortName: 'W3: Cancel Beam', title: 'World 3: The Cancellation Beam (Quotient)' },
+        { id: 4, shortName: 'W4: Trap Boss', title: 'World 4: Algebra 1 Ch. 8 Trap Buster' }
+      ];
+
+      const CHALLENGES = [
+        /* ==================== WORLD 1: POWER ELEVATOR ==================== */
+        {
+          id: 'E1-1', world: 1, num: 1,
+          sceneType: 'dimension',
+          title: 'Ride the Elevator Down to b⁰',
+          prompt: 'Watch the 3D blocks for base <code>2</code>! Step the exponent DOWN from <code>2³</code> → <code>2²</code> → <code>2¹</code> → <code>2⁰</code>. Notice you <strong>divide by 2</strong> each floor. Why does <code>2⁰ = 1</code> (and NOT 0)?',
+          initParams: { base: 2, exp: 3 },
+          allowBaseChange: false,
+          expRange: [0, 3],
+          options: [
+            { text: 'Each step down divides by 2, so going from 2¹ (= 2) down one floor gives 2 ÷ 2 = 1.', correct: true },
+            { text: 'Zero exponent means multiplying 2 by 0, which gives 0.', correct: false },
+            { text: '2⁰ equals 2 because nothing changed.', correct: false }
+          ],
+          hint: 'Click the Power Ladder down to 2⁰! Look at the pattern: 8 → (÷2) → 4 → (÷2) → 2 → (÷2) → 1.',
+          vault: {
+            answer: '2⁰ = 1 because stepping down divides by the base: 2 ÷ 2 = 1.',
+            reference: 'Algebra 1  (Zero and Negative Exponents).',
+            trap: 'Students reflexively think b⁰ = 0. The 3D Unit Seed Cube gives them a permanent geometric anchor for 1.'
+          }
+        },
+        {
+          id: 'E1-2', world: 1, num: 2,
+          sceneType: 'dimension',
+          title: 'Enter the Sub-Zero Slicer! (2⁻³)',
+          prompt: 'Now ride BELOW zero! Slide the exponent from <code>2⁰</code> down to <code>2⁻¹</code>, <code>2⁻²</code>, and <code>2⁻³</code>. Watch the 3D Unit Cube get sliced into tiny positive pieces. What does <code>2⁻³</code> equal?',
+          initParams: { base: 2, exp: 0 },
+          allowBaseChange: false,
+          expRange: [-3, 1],
+          options: [
+            { text: '−6  (multiply 2 by −3)', correct: false },
+            { text: '−8  (negative cube of 2)', correct: false },
+            { text: '1/8  (one positive slice out of 8 equal parts of the Unit Cube)', correct: true }
+          ],
+          hint: 'Slide the exponent all the way to −3 and orbit the 3D cube! Count how many equal slices fill the 1 Unit Cube.',
+          vault: {
+            answer: '2⁻³ = 1 / 2³ = 1/8.',
+            reference: 'Section 8.3: a⁻ⁿ = 1 / aⁿ (for a ≠ 0).',
+            trap: '#1 Algebra 1 misconception: thinking a negative exponent makes the number negative (−8 or −6). The 3D slicer visually proves it stays POSITIVE and shrinks!'
+          }
+        },
+        {
+          id: 'E1-3', world: 1, num: 3,
+          sceneType: 'dimension',
+          title: 'Base 3 Sub-Zero Challenge (3⁻²)',
+          prompt: 'Switch the slicer to <strong>Base 3</strong> and step down to <code>3⁻²</code>. Look at the 3D Unit Cube sliced into a 3×3 grid of vertical pillars. Which statement is TRUE?',
+          initParams: { base: 3, exp: 1 },
+          allowBaseChange: false,
+          expRange: [-3, 2],
+          options: [
+            { text: '3⁻² = 1/9, which is positive and smaller than 1.', correct: true },
+            { text: '3⁻² = −9, which is below zero on the number line.', correct: false },
+            { text: '3⁻² = 1/6, because 3 × 2 = 6.', correct: false }
+          ],
+          hint: 'Set the exponent slider to −2 and look from the Top camera preset! Count the 3×3 pillars.',
+          vault: {
+            answer: '3⁻² = 1 / 3² = 1/9.',
+            reference: 'Section 8.3 & exam Exponential Decay preview (F.LE.A).',
+            trap: 'Notice 3⁻² = 1/9 (NOT 1/6). Viewing from the Top camera makes the 3×3 = 9 grid unmistakable.'
+          }
+        },
+
+        /* ==================== WORLD 2: PRODUCT VS POWER MATRIX ==================== */
+        {
+          id: 'E2-1', world: 2, num: 1,
+          sceneType: 'prodPow',
+          modeFixed: 'product',
+          title: 'Product Fusion: Joining Factor Chains',
+          prompt: 'Use the sliders to set <code>x³ · x²</code> (m = 3 blue blocks, n = 2 orange blocks). Watch the two factor chains fuse in 3D! Why do we <strong>ADD</strong> the exponents when multiplying matching bases?',
+          initParams: { baseLabel: 'x', m: 2, n: 2, coeff: 1 },
+          targetHint: 'Set m = 3 and n = 2 to see x³ · x²!',
+          options: [
+            { text: 'You are joining 3 copies of x and 2 more copies of x into one chain of 5 copies: x⁵.', correct: true },
+            { text: 'You multiply 3 × 2 to get x⁶.', correct: false },
+            { text: 'You multiply the bases x · x = 2x and keep the larger exponent.', correct: false }
+          ],
+          hint: 'Count the total number of x-blocks in the 3D row when m = 3 and n = 2: (x·x·x) · (x·x).',
+          vault: {
+            answer: 'x³ · x² = x³⁺² = x⁵ (add exponents when multiplying same base).',
+            reference: 'Section 8.1: Product of Powers Property (aᵐ · aⁿ = aᵐ⁺ⁿ).',
+            trap: 'Students confuse Product Rule (add) with Power Rule (multiply). Seeing a single fused chain builds clear visual contrast.'
+          }
+        },
+        {
+          id: 'E2-2', world: 2, num: 2,
+          sceneType: 'prodPow',
+          modeFixed: 'power',
+          title: 'Power-of-a-Power: The 3D Pod Stack!',
+          prompt: 'Now compare! Set <code>m = 3</code> blocks per pod and stack <code>n = 2</code> pods to build <code>(x³)²</code>. Notice we are cloning the ENTIRE pod! What is <code>(x³)⁴</code>?',
+          initParams: { baseLabel: 'x', m: 3, n: 2, coeff: 1 },
+          options: [
+            { text: 'x⁷  (add 3 + 4)', correct: false },
+            { text: 'x¹²  (4 stacked pods of 3 blocks each = 4 × 3 = 12 blocks)', correct: true },
+            { text: 'x⁸¹  (3⁴ = 81)', correct: false }
+          ],
+          hint: 'Slide n up to 4! Count the 4 trays stacked vertically, each holding 3 blue x-blocks.',
+          vault: {
+            answer: '(x³)⁴ = x³·⁴ = x¹².',
+            reference: 'Section 8.1: Power of a Power Property ((aᵐ)ⁿ = aᵐⁿ).',
+            trap: 'Watch out for BOTH classic traps: adding (3+4=7) OR raising the exponent to a power (3⁴=81)!'
+          }
+        },
+        {
+          id: 'E2-3', world: 2, num: 3,
+          sceneType: 'prodPow',
+          modeFixed: 'power',
+          title: 'Power of a Product: Don\'t Forget the Coefficient!',
+          prompt: 'Look at the <strong>RED coefficient block (2)</strong> sitting inside EVERY pod of <code>(2x³)²</code>! When you stack <code>n = 3</code> pods to make <code>(2x²)³</code>, what happens to the coefficient <code>2</code>?',
+          initParams: { baseLabel: 'x', m: 2, n: 3, coeff: 2 },
+          options: [
+            { text: '2x⁶  (only the x² gets cubed)', correct: false },
+            { text: '6x⁶  (multiply 2 × 3 = 6)', correct: false },
+            { text: '8x⁶  (there are THREE red 2-blocks multiplied: 2³ = 8, and 3 pods of x² = x⁶)', correct: true }
+          ],
+          hint: 'Count the red blocks stacked up in 3D: 2 × 2 × 2 = 8 (NOT 2 × 3 = 6!).',
+          vault: {
+            answer: '(2x²)³ = 2³ · (x²)³ = 8x⁶.',
+            reference: 'Section 8.1: Power of a Product Property ((ab)ᵐ = aᵐbᵐ).',
+            trap: 'Huge school quiz error: writing 6x⁶ instead of 8x⁶. Having a physical red 2-block in each of the 3 pods prevents 2×3 mistakes!'
+          }
+        },
+
+        /* ==================== WORLD 3: CANCELLATION BEAM ==================== */
+        {
+          id: 'E3-1', world: 3, num: 1,
+          sceneType: 'quotient',
+          title: 'Fire the Cancellation Beam! (x⁵ / x²)',
+          prompt: 'There are <code>5</code> blue x-blocks upstairs and <code>2</code> orange x-blocks downstairs. Click <strong>⚡ Fire Cancellation Beam</strong> to pair matching factors into <code>1</code>s! What survives?',
+          initParams: { baseLabel: 'x', m: 5, n: 2, cancelled: false },
+          options: [
+            { text: 'x³ upstairs (5 − 2 = 3 surviving factors)', correct: true },
+            { text: 'x⁷ upstairs (add 5 + 2)', correct: false },
+            { text: '1 / x³ downstairs', correct: false }
+          ],
+          hint: 'Click the purple Fire Cancellation Beam button and count the solid blue blocks still standing upstairs!',
+          vault: {
+            answer: 'x⁵ / x² = x⁵⁻² = x³.',
+            reference: 'Section 8.2: Quotient of Powers Property (aᵐ / aⁿ = aᵐ⁻ⁿ).',
+            trap: 'Remind students that cancelling produces 1 (multiplication identity), NOT 0.'
+          }
+        },
+        {
+          id: 'E3-2', world: 3, num: 2,
+          sceneType: 'quotient',
+          title: 'Total Cancellation: The Proof of x⁰ = 1!',
+          prompt: 'Now set <code>m = 3</code> upstairs and <code>n = 3</code> downstairs for <code>x³ / x³</code>, then fire the Cancellation Beam! Every pair becomes <code>1</code>, proving BOTH rules at once:',
+          initParams: { baseLabel: 'x', m: 3, n: 3, cancelled: false },
+          options: [
+            { text: 'x³ / x³ = x³⁻³ = x⁰ = 1  (matching numerator & denominator always equals 1)', correct: true },
+            { text: 'x³ / x³ = x⁰ = 0  (everything disappears to zero)', correct: false },
+            { text: 'x³ / x³ = x  (one x is always left over)', correct: false }
+          ],
+          hint: 'Fire the beam on x³/x³! Watch the emerald Unit Seed Cube (= 1) emerge right on the fraction bar.',
+          vault: {
+            answer: 'x³ / x³ = x⁰ = 1 (assuming x ≠ 0).',
+            reference: 'Connects Section 8.2 (Quotient Rule) directly to Section 8.3 (Zero Exponent).',
+            trap: 'This second independent proof of x⁰ = 1 (alongside the World 1 Elevator) locks in deep conceptual mastery.'
+          }
+        },
+        {
+          id: 'E3-3', world: 3, num: 3,
+          sceneType: 'quotient',
+          title: 'Downstairs Survivors! (x² / x⁵)',
+          prompt: 'More factors downstairs than upstairs! Fire the Cancellation Beam on <code>x² / x⁵</code>. Using the Quotient Rule gives <code>x²⁻⁵ = x⁻³</code>. What does the 3D beam show it equals?',
+          initParams: { baseLabel: 'x', m: 2, n: 5, cancelled: false },
+          options: [
+            { text: 'x³ upstairs', correct: false },
+            { text: '−x³', correct: false },
+            { text: '1 / x³  (3 orange x-blocks survive downstairs in the denominator!)', correct: true }
+          ],
+          hint: 'Count where the 3 surviving solid orange blocks are located after firing the beam: ABOVE or BELOW the fraction bar?',
+          vault: {
+            answer: 'x² / x⁵ = x⁻³ = 1 / x³.',
+            reference: 'Sections 8.2 & 8.3 combined: simplifying expressions with only positive exponents.',
+            trap: 'Greatest mental shortcut for Algebra 1 tests: "Where are there more factors, and by how many?"'
+          }
+        },
+
+        /* ==================== WORLD 4: ALGEBRA 1 CH. 8 TRAP BUSTER ==================== */
+        {
+          id: 'E4-1', world: 4, num: 1,
+          sceneType: 'trap',
+          trapType: 'scopeZero',
+          title: '🚨 Trap 1: 5x⁰ vs. (5x)⁰',
+          prompt: 'Toggle between <strong>Model A (5x⁰)</strong> and <strong>Model B ((5x)⁰)</strong> in 3D! Notice how parentheses act like a shield. What is the value of <code>5x⁰ + (5x)⁰</code>?',
+          toggleLabels: ['Show 5x⁰', 'Show (5x)⁰'],
+          options: [
+            { text: '2  (both equal 1, so 1 + 1 = 2)', correct: false },
+            { text: '6  (5x⁰ = 5·1 = 5, while (5x)⁰ = 1, so 5 + 1 = 6)', correct: true },
+            { text: '0  (zero exponents cancel everything)', correct: false }
+          ],
+          hint: 'In 5x⁰, the exponent 0 ONLY touches x (not the 5!). So 5x⁰ = 5 · 1 = 5, while (5x)⁰ = 1.',
+          vault: {
+            answer: '5x⁰ + (5x)⁰ = 5 + 1 = 6.',
+            reference: 'Classic Algebra 1  & exam trap testing order of operations (PEMDAS).',
+            trap: 'Exponents ONLY apply to the base immediately to their left unless parentheses group more terms.'
+          }
+        },
+        {
+          id: 'E4-2', world: 4, num: 2,
+          sceneType: 'trap',
+          trapType: 'coeffNeg',
+          title: '🚨 Trap 2: Only the Negative Base Takes the Elevator!',
+          prompt: 'Inspect <code>3x⁻²</code> in 3D! Click the toggle to send the negative exponent down the elevator. Notice the blue <strong>3</strong> has an invisible exponent of <code>+1</code>. Simplify <code>3x⁻²</code>:',
+          toggleLabels: ['Before Move: 3x⁻²', 'After Elevator: 3 / x²'],
+          options: [
+            { text: '1 / (3x²)  (both 3 and x² move downstairs)', correct: false },
+            { text: '3 / x²  (3 stays upstairs; only x⁻² moves downstairs as x²)', correct: true },
+            { text: '−3x²  (move the minus sign in front)', correct: false }
+          ],
+          hint: 'Look at the 3D fraction bar after the elevator drops: where did the 3 blue blocks stay?',
+          vault: {
+            answer: '3x⁻² = 3 / x².',
+            reference: 'Section 8.3 #1 quiz mistake on school Chapter 8 tests!',
+            trap: 'Compare 3x⁻² = 3/x² with (3x)⁻² = 1/(9x²).'
+          }
+        },
+        {
+          id: 'E4-3', world: 4, num: 3,
+          sceneType: 'trap',
+          trapType: 'negSign',
+          title: '🚨 Trap 3: −3² vs. (−3)² (The Parenthesis Shield)',
+          prompt: 'Toggle the 3D 3×3 square between <strong>−3²</strong> and <strong>(−3)²</strong>! Without parentheses, PEMDAS squares the <code>3</code> FIRST, then attaches the negative sign. Evaluate <code>−3² + (−3)²</code>:',
+          toggleLabels: ['Show −3²', 'Show (−3)²'],
+          options: [
+            { text: '18  (9 + 9)', correct: false },
+            { text: '−18  (−9 + −9)', correct: false },
+            { text: '0  (−3² = −9 and (−3)² = +9, so −9 + 9 = 0!)', correct: true }
+          ],
+          hint: 'Read −3² as "the opposite of 3 squared" = −(3·3) = −9. Read (−3)² as (−3)·(−3) = +9.',
+          vault: {
+            answer: '−3² + (−3)² = −9 + 9 = 0.',
+            reference: 'Tested repeatedly in Algebra 1  and quadratic evaluation in Ch. 10!',
+            trap: 'Remind students that even graphing calculators return −9 when you type -3^2 without parentheses.'
+          }
+        },
+        {
+          id: 'E4-4', world: 4, num: 4,
+          sceneType: 'trap',
+          trapType: 'bossCombo',
+          title: '🏆 GRAND BOSS: Multi-Rule exam Expression',
+          prompt: 'Combine EVERY rule you mastered to simplify <code>((2x³)² · x⁻²) / x⁶</code> using only positive exponents! Toggle the 3D model to compare Step 1 vs. Final Cancellation.',
+          toggleLabels: ['Step 1: Simplify Top', 'Step 2: Cancel & Finish'],
+          options: [
+            { text: '4 / x²', correct: true },
+            { text: '2 / x²', correct: false },
+            { text: '4x²', correct: false },
+            { text: '1 / (4x²)', correct: false }
+          ],
+          hint: 'Step 1: (2x³)² = 4x⁶. Step 2: 4x⁶ · x⁻² = 4x⁴. Step 3: 4x⁴ / x⁶ leaves 4 upstairs and x² downstairs!',
+          vault: {
+            answer: '4 / x².',
+            reference: 'Capstone synthesis of Sections 8.1, 8.2, and 8.3.',
+            trap: 'Check all 3 traps inside one problem: squaring the 2 → 4, adding 6 + (−2) = 4, and leaving the 4 upstairs when x⁴/x⁶ simplifies to 1/x².'
+          }
+        }
+      ];
+
+      /* -----------------------------------------------------------------------
+         4. APPLICATION STATE & DOM REFERENCES
+         ----------------------------------------------------------------------- */
+      const STORAGE_KEY = 'exponent_3d_lab_v1';
+
+      const state = {
+        mode: 'guided', // 'guided' or 'sandbox'
+        currentIdx: 0,
+        solvedIds: new Set(),
+        xp: 0,
+        params: { base: 2, exp: 3, baseLabel: 'x', m: 3, n: 2, coeff: 1, cancelled: false, variant: 'A' },
+        sandboxTab: 'dimension', // 'dimension' | 'product' | 'power' | 'quotient'
+        selectedOpt: null,
+        hintShown: false,
+        solvedNow: false,
+        vaultUnlocked: false,
+        pinBuffer: ''
+      };
+
+      const dom = {
+        worldNav: document.getElementById('worldNav'),
+        xpVal: document.getElementById('xpVal'),
+        muteBtn: document.getElementById('muteBtn'),
+        focusBtn: document.getElementById('focusBtn'),
+        vaultOpenBtn: document.getElementById('vaultOpenBtn'),
+        vaultCloseBtn: document.getElementById('vaultCloseBtn'),
+        vaultBackdrop: document.getElementById('vaultBackdrop'),
+        vaultDrawer: document.getElementById('vaultDrawer'),
+        vaultBody: document.getElementById('vaultBody'),
+
+        hudDimBadge: document.getElementById('hudDimBadge'),
+        hudRuleBadge: document.getElementById('hudRuleBadge'),
+        hudCaption: document.getElementById('hudCaption'),
+        bigExpr: document.getElementById('bigExpr'),
+        valuePill: document.getElementById('valuePill'),
+        factorChain: document.getElementById('factorChain'),
+
+        worldKicker: document.getElementById('worldKicker'),
+        pedagogyTag: document.getElementById('pedagogyTag'),
+        dotTrack: document.getElementById('dotTrack'),
+        promptTitle: document.getElementById('promptTitle'),
+        promptBody: document.getElementById('promptBody'),
+        controlsZone: document.getElementById('controlsZone'),
+        feedbackBanner: document.getElementById('feedbackBanner'),
+        actionBar: document.getElementById('actionBar')
+      };
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            solvedIds: Array.from(state.solvedIds),
+            xp: state.xp,
+            currentIdx: state.currentIdx
+          }));
+        } catch (e) {}
+      }
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.solvedIds)) state.solvedIds = new Set(parsed.solvedIds);
+          if (typeof parsed.xp === 'number') state.xp = parsed.xp;
+          if (typeof parsed.currentIdx === 'number' && parsed.currentIdx >= 0 && parsed.currentIdx < CHALLENGES.length) {
+            state.currentIdx = parsed.currentIdx;
+          }
+        } catch (e) {}
+      }
+
+      /* -----------------------------------------------------------------------
+         5. SCENE & MATH HUD SYNCHRONIZATION
+         ----------------------------------------------------------------------- */
+      function updateVisualAndReadout() {
+        if (state.mode === 'sandbox') {
+          const { base, exp, m, n, coeff, cancelled } = state.params;
+          if (state.sandboxTab === 'dimension') {
+            buildPowerDimensionScene(base, exp);
+            updateDimensionReadout(base, exp);
+          } else if (state.sandboxTab === 'product') {
+            buildProductVsPowerScene('product', 'x', m, n, 1);
+            dom.hudDimBadge.className = 'hud-badge badge-dim';
+            dom.hudDimBadge.textContent = 'PRODUCT FUSION';
+            dom.hudRuleBadge.textContent = 'ADD EXPONENTS';
+            dom.hudCaption.textContent = `Joining ${m} blue factors and ${n} orange factors = ${m + n} total factors`;
+            dom.bigExpr.innerHTML = `x<sup>${m}</sup> · x<sup>${n}</sup> = x<sup>${m + n}</sup>`;
+            dom.valuePill.textContent = `${m} + ${n} = ${m + n} factors`;
+            dom.factorChain.innerHTML = `<span><strong>Expanded:</strong> (${Array(m).fill('x').join('·')}) · (${Array(n).fill('x').join('·')})</span><span><strong>Rule:</strong> aᵐ · aⁿ = aᵐ⁺ⁿ</span>`;
+          } else if (state.sandboxTab === 'power') {
+            buildProductVsPowerScene('power', 'x', m, n, coeff);
+            dom.hudDimBadge.className = 'hud-badge badge-neg';
+            dom.hudDimBadge.textContent = '3D POD MATRIX';
+            dom.hudRuleBadge.textContent = 'MULTIPLY EXPONENTS';
+            dom.hudCaption.textContent = `${n} stacked pods × ${m} x-blocks each = ${m * n} x-blocks`;
+            const cVal = Math.pow(coeff, n);
+            dom.bigExpr.innerHTML = coeff > 1
+              ? `(${coeff}x<sup>${m}</sup>)<sup>${n}</sup> = ${cVal}x<sup>${m * n}</sup>`
+              : `(x<sup>${m}</sup>)<sup>${n}</sup> = x<sup>${m * n}</sup>`;
+            dom.valuePill.textContent = coeff > 1 ? `Coeff: ${coeff}^${n} = ${cVal}` : `${n} × ${m} = ${m * n} factors`;
+            dom.factorChain.innerHTML = `<span><strong>Pods:</strong> ${n} stacked copies of ${coeff > 1 ? coeff : ''}x^${m}</span><span><strong>Rule:</strong> (aᵐ)ⁿ = aᵐ·ⁿ</span>`;
+          } else {
+            buildQuotientScene('x', m, n, cancelled);
+            updateQuotientReadout('x', m, n, cancelled);
+          }
+          return;
+        }
+
+        // Guided Challenge Mode
+        const ch = CHALLENGES[state.currentIdx];
+        if (ch.sceneType === 'dimension') {
+          buildPowerDimensionScene(state.params.base, state.params.exp);
+          updateDimensionReadout(state.params.base, state.params.exp);
+        } else if (ch.sceneType === 'prodPow') {
+          const { baseLabel, m, n, coeff } = state.params;
+          buildProductVsPowerScene(ch.modeFixed, baseLabel, m, n, coeff);
+          if (ch.modeFixed === 'product') {
+            dom.hudDimBadge.className = 'hud-badge badge-dim';
+            dom.hudDimBadge.textContent = 'PRODUCT CHAIN';
+            dom.hudRuleBadge.textContent = 'ADD EXPONENTS';
+            dom.hudCaption.textContent = `${m} blue factors fused with ${n} orange factors = ${m + n} factors`;
+            dom.bigExpr.innerHTML = `${baseLabel}<sup>${m}</sup> · ${baseLabel}<sup>${n}</sup> = ${baseLabel}<sup>${m + n}</sup>`;
+            dom.valuePill.textContent = `Total: ${m + n} copies`;
+            dom.factorChain.innerHTML = `<span><strong>Expanded:</strong> (${Array(m).fill(baseLabel).join('·')}) · (${Array(n).fill(baseLabel).join('·')})</span><span><strong>Pattern:</strong> m + n</span>`;
+          } else {
+            dom.hudDimBadge.className = 'hud-badge badge-neg';
+            dom.hudDimBadge.textContent = 'POWER POD STACK';
+            dom.hudRuleBadge.textContent = 'MULTIPLY EXPONENTS';
+            dom.hudCaption.textContent = `${n} pods stacked vertically, each holding ${coeff > 1 ? `coeff ${coeff} & ` : ''}${m} factors`;
+            const cVal = Math.pow(coeff, n);
+            dom.bigExpr.innerHTML = coeff > 1
+              ? `(${coeff}${baseLabel}<sup>${m}</sup>)<sup>${n}</sup>`
+              : `(${baseLabel}<sup>${m}</sup>)<sup>${n}</sup>`;
+            dom.valuePill.textContent = coeff > 1 ? `${n} red ${coeff}-blocks & ${m * n} x-blocks` : `${n} × ${m} = ${m * n} blocks`;
+            dom.factorChain.innerHTML = `<span><strong>Visual:</strong> ${n} identical trays of ${coeff > 1 ? coeff : ''}${baseLabel}^${m}</span><span><strong>Rule:</strong> Multiply exponents!</span>`;
+          }
+        } else if (ch.sceneType === 'quotient') {
+          const { baseLabel, m, n, cancelled } = state.params;
+          buildQuotientScene(baseLabel, m, n, cancelled);
+          updateQuotientReadout(baseLabel, m, n, cancelled);
+        } else if (ch.sceneType === 'trap') {
+          buildTrapScene(ch.trapType, state.params.variant);
+          dom.hudDimBadge.className = 'hud-badge badge-neg';
+          dom.hudDimBadge.textContent = 'TRAP SCANNER 3D';
+          dom.hudRuleBadge.textContent = state.params.variant === 'A' ? 'VIEW A' : 'VIEW B';
+          if (ch.trapType === 'scopeZero') {
+            dom.hudCaption.textContent = state.params.variant === 'A' ? '5x⁰: Only x gets the 0 exponent!' : '(5x)⁰: Parentheses shield the whole term → 1!';
+            dom.bigExpr.innerHTML = state.params.variant === 'A' ? '5 · x<sup>0</sup>' : '(5x)<sup>0</sup>';
+            dom.valuePill.textContent = state.params.variant === 'A' ? '= 5 · 1 = 5' : '= 1';
+            dom.factorChain.innerHTML = `<span><strong>Scope Rule:</strong> Exponents apply ONLY to what they touch!</span>`;
+          } else if (ch.trapType === 'coeffNeg') {
+            dom.hudCaption.textContent = '3 has exponent +1 (stays upstairs); x⁻² rides the elevator downstairs!';
+            dom.bigExpr.innerHTML = state.params.variant === 'A' ? '3x<sup>−2</sup>' : '3 / x<sup>2</sup>';
+            dom.valuePill.textContent = '3 stays in numerator!';
+            dom.factorChain.innerHTML = `<span><strong>Rewrite:</strong> 3¹ · x⁻² = 3 · (1/x²) = 3/x²</span>`;
+          } else if (ch.trapType === 'negSign') {
+            dom.hudCaption.textContent = state.params.variant === 'A' ? '−3² means −(3 × 3) = −9 (Crimson Negative!)' : '(−3)² means (−3) × (−3) = +9 (Emerald Positive!)';
+            dom.bigExpr.innerHTML = state.params.variant === 'A' ? '−3<sup>2</sup> = −9' : '(−3)<sup>2</sup> = +9';
+            dom.valuePill.textContent = state.params.variant === 'A' ? 'Negative (−9)' : 'Positive (+9)';
+            dom.factorChain.innerHTML = `<span><strong>PEMDAS:</strong> Exponents beat subtraction unless shielded by ( )!</span>`;
+          } else {
+            dom.hudCaption.textContent = state.params.variant === 'A' ? 'Top simplifies to 4x⁶ · x⁻² = 4x⁴ over x⁶' : '4 pairs of x cancel → 4 upstairs, x² downstairs!';
+            dom.bigExpr.innerHTML = state.params.variant === 'A' ? '4x<sup>4</sup> / x<sup>6</sup>' : '4 / x<sup>2</sup>';
+            dom.valuePill.textContent = state.params.variant === 'A' ? 'Ready to cancel' : 'Simplified!';
+            dom.factorChain.innerHTML = `<span><strong>Steps:</strong> (2x³)² = 4x⁶ → 4x⁶·x⁻² = 4x⁴ → 4x⁴/x⁶ = 4/x²</span>`;
+          }
+        }
+      }
+
+      function updateDimensionReadout(base, exp) {
+        if (exp === 0) {
+          dom.hudDimBadge.className = 'hud-badge badge-zero';
+          dom.hudDimBadge.textContent = '0D UNIT SEED';
+          dom.hudRuleBadge.textContent = `${base}⁰ = 1`;
+          dom.hudCaption.textContent = `Dividing ${base}¹ (= ${base}) by ${base} leaves 1 whole Unit Cube!`;
+          dom.bigExpr.innerHTML = `${base}<sup>0</sup>`;
+          dom.valuePill.textContent = '= 1 (Always 1 for b ≠ 0)';
+          dom.factorChain.innerHTML = `<span><strong>Pattern:</strong> ${base}¹ ÷ ${base} = ${base} ÷ ${base} = <strong>1</strong></span><span><strong>Not 0!</strong></span>`;
+        } else if (exp > 0) {
+          const val = Math.pow(base, exp);
+          const labels = ['', '1D ROD', '2D SQUARE', '3D CUBE', '4D HYPER-ROW'];
+          dom.hudDimBadge.className = 'hud-badge badge-dim';
+          dom.hudDimBadge.textContent = labels[exp] || 'GROWTH';
+          dom.hudRuleBadge.textContent = `×${base} PER LEVEL`;
+          dom.hudCaption.textContent = `Volume = ${val} unit cubes (${Array(exp).fill(base).join(' × ')})`;
+          dom.bigExpr.innerHTML = `${base}<sup>${exp}</sup>`;
+          dom.valuePill.textContent = `= ${val} Unit Cubes`;
+          dom.factorChain.innerHTML = `<span><strong>Expanded:</strong> ${Array(exp).fill(base).join(' × ')}</span><span><strong>Step Up:</strong> Multiply by ${base}</span>`;
+        } else {
+          const absE = Math.abs(exp);
+          const denom = Math.pow(base, absE);
+          dom.hudDimBadge.className = 'hud-badge badge-neg';
+          dom.hudDimBadge.textContent = 'SUB-ZERO SLICER';
+          dom.hudRuleBadge.textContent = `÷${base} PER LEVEL`;
+          dom.hudCaption.textContent = `1 Unit Cube sliced into ${denom} equal parts — STILL POSITIVE (1/${denom})!`;
+          dom.bigExpr.innerHTML = `${base}<sup>${exp}</sup> = 1 / ${base}<sup>${absE}</sup>`;
+          dom.valuePill.textContent = `= 1/${denom} ≈ ${(1 / denom).toFixed(4).replace(/0+$/, '')}`;
+          dom.factorChain.innerHTML = `<span><strong>Meaning:</strong> 1 ÷ (${Array(absE).fill(base).join(' × ')})</span><span><strong>Positive Fraction!</strong></span>`;
+        }
+      }
+
+      function updateQuotientReadout(baseLabel, m, n, cancelled) {
+        const diff = m - n;
+        dom.hudDimBadge.className = cancelled ? 'hud-badge badge-zero' : 'hud-badge badge-dim';
+        dom.hudDimBadge.textContent = cancelled ? 'BEAM FIRED!' : 'QUOTIENT TOWER';
+        dom.hudRuleBadge.textContent = 'SUBTRACT EXPONENTS';
+        dom.hudCaption.textContent = cancelled
+          ? `${Math.min(m, n)} matching pairs cancelled into 1s!`
+          : `${m} factors upstairs, ${n} factors downstairs — fire the beam to cancel pairs!`;
+        let ansHtml = `${baseLabel}<sup>${m}</sup> / ${baseLabel}<sup>${n}</sup>`;
+        if (cancelled) {
+          if (diff > 0) ansHtml += ` = ${baseLabel}<sup>${diff}</sup>`;
+          else if (diff === 0) ansHtml += ` = ${baseLabel}<sup>0</sup> = 1`;
+          else ansHtml += ` = ${baseLabel}<sup>${diff}</sup> = 1 / ${baseLabel}<sup>${-diff}</sup>`;
+        }
+        dom.bigExpr.innerHTML = ansHtml;
+        dom.valuePill.textContent = cancelled ? `m − n = ${diff}` : `${Math.min(m, n)} pairs ready`;
+        dom.factorChain.innerHTML = `<span><strong>Rule:</strong> aᵐ / aⁿ = aᵐ⁻ⁿ</span><span><strong>Shortcut:</strong> Where are more factors?</span>`;
+      }
+
+      /* -----------------------------------------------------------------------
+         6. UI RENDERERS (TOP NAV, GUIDED CHALLENGES, SANDBOX, VAULT)
+         ----------------------------------------------------------------------- */
+      function renderWorldNav() {
+        dom.worldNav.innerHTML = '';
+        const ch = CHALLENGES[state.currentIdx];
+
+        WORLDS.forEach(w => {
+          const items = CHALLENGES.filter(c => c.world === w.id);
+          const solved = items.filter(c => state.solvedIds.has(c.id)).length;
+          const done = solved === items.length;
+          const active = state.mode === 'guided' && ch.world === w.id;
+
+          const btn = document.createElement('button');
+          btn.className = `world-pill ${active ? 'active' : ''} ${done ? 'completed' : ''}`;
+          btn.innerHTML = `<span class="pill-dot">${done ? '✓' : w.id}</span><span>${w.shortName}</span>`;
+          btn.addEventListener('click', () => {
+            state.mode = 'guided';
+            sfx.tick(w.id);
+            loadChallenge(CHALLENGES.findIndex(c => c.world === w.id));
+          });
+          dom.worldNav.appendChild(btn);
+        });
+
+        // Free 3D Sandbox Pill
+        const sb = document.createElement('button');
+        sb.className = `world-pill sandbox-pill ${state.mode === 'sandbox' ? 'active' : ''}`;
+        sb.innerHTML = `<span>🧪 3D Sandbox</span>`;
+        sb.addEventListener('click', () => {
+          state.mode = 'sandbox';
+          sfx.tick(6);
+          renderAll();
+        });
+        dom.worldNav.appendChild(sb);
+
+        dom.xpVal.textContent = state.xp;
+      }
+
+      function loadChallenge(idx) {
+        state.currentIdx = Math.max(0, Math.min(CHALLENGES.length - 1, idx));
+        const ch = CHALLENGES[state.currentIdx];
+        state.selectedOpt = null;
+        state.hintShown = false;
+        state.solvedNow = state.solvedIds.has(ch.id);
+
+        if (ch.initParams) {
+          state.params = { ...state.params, ...ch.initParams };
+        }
+        state.params.variant = 'A';
+        saveProgress();
+        renderAll();
+      }
+
+      function showFeedback(type, heading, msg) {
+        dom.feedbackBanner.className = `feedback-banner visible fb-${type}`;
+        dom.feedbackBanner.innerHTML = `<span class="fb-heading">${heading}</span>${msg}`;
+      }
+
+      function hideFeedback() {
+        dom.feedbackBanner.className = 'feedback-banner';
+        dom.feedbackBanner.innerHTML = '';
+      }
+
+      function addSliderControl(parent, label, min, max, val, cardClass, onChange) {
+        const card = document.createElement('div');
+        card.className = `slider-card ${cardClass}`;
+        card.innerHTML = `
+          <div class="slider-head">
+            <span class="slider-label">${label}</span>
+            <span class="slider-val-badge">${val}</span>
+          </div>
+          <div class="slider-row">
+            <button type="button" class="step-btn" data-d="-1">−</button>
+            <input type="range" class="comic-range" min="${min}" max="${max}" step="1" value="${val}" />
+            <button type="button" class="step-btn" data-d="1">+</button>
+          </div>
+        `;
+        const range = card.querySelector('input');
+        const badge = card.querySelector('.slider-val-badge');
+        const apply = (nv) => {
+          const clamped = Math.max(min, Math.min(max, nv));
+          range.value = clamped;
+          badge.textContent = clamped;
+          onChange(clamped);
+        };
+        range.addEventListener('input', (e) => apply(Number(e.target.value)));
+        card.querySelectorAll('.step-btn').forEach(b => {
+          b.addEventListener('click', () => apply(Number(range.value) + Number(b.dataset.d)));
+        });
+        parent.appendChild(card);
+      }
+
+      function renderPowerLadder(parent, base, minE, maxE) {
+        const grid = document.createElement('div');
+        grid.className = 'ladder-grid';
+        const exps = [];
+        for (let e = maxE; e >= minE; e--) exps.push(e);
+        grid.style.gridTemplateColumns = `repeat(${exps.length}, 1fr)`;
+
+        exps.forEach(e => {
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = `ladder-cell ${state.params.exp === e ? 'active' : ''}`;
+          const valTxt = e >= 0 ? `${Math.pow(base, e)}` : `1/${Math.pow(base, -e)}`;
+          cell.innerHTML = `<div class="ladder-exp">${base}<sup>${e}</sup></div><div class="ladder-val">${valTxt}</div>`;
+          cell.addEventListener('click', () => {
+            const goingNeg = e < state.params.exp && e < 0;
+            state.params.exp = e;
+            goingNeg ? sfx.slice() : sfx.tick(e + 4);
+            renderAll();
+          });
+          grid.appendChild(cell);
+        });
+        parent.appendChild(grid);
+      }
+
+      function renderSandboxUI() {
+        dom.worldKicker.textContent = '🧪 Free 3D Exponent Sandbox';
+        dom.pedagogyTag.textContent = 'Live Teaching & Exploration';
+        dom.dotTrack.innerHTML = '';
+        dom.promptTitle.textContent = 'Explore Any Exponent Concept in 3D!';
+        dom.promptBody.innerHTML = 'Switch tabs below to demonstrate <strong>0 &amp; Negative Slicing</strong>, <strong>Product Fusion</strong>, <strong>Power-of-a-Power Pod Stacks</strong>, or the <strong>Cancellation Beam</strong> live during class.';
+
+        dom.controlsZone.innerHTML = '';
+        hideFeedback();
+
+        // Sandbox Mode Tabs
+        const tabs = document.createElement('div');
+        tabs.className = 'pill-row';
+        const tabDefs = [
+          { id: 'dimension', label: '🧊 bⁿ & Slicer' },
+          { id: 'product', label: '➕ bᵐ·bⁿ' },
+          { id: 'power', label: '✖️ (cbᵐ)ⁿ' },
+          { id: 'quotient', label: '⚡ bᵐ / bⁿ' }
+        ];
+        tabDefs.forEach(t => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `mode-chip ${state.sandboxTab === t.id ? 'active' : ''}`;
+          b.textContent = t.label;
+          b.addEventListener('click', () => {
+            state.sandboxTab = t.id;
+            state.params.cancelled = false;
+            sfx.tick(3);
+            renderAll();
+          });
+          tabs.appendChild(b);
+        });
+        dom.controlsZone.appendChild(tabs);
+
+        if (state.sandboxTab === 'dimension') {
+          addSliderControl(dom.controlsZone, 'Base (b)', 2, 4, state.params.base, 'blue-card', (v) => {
+            state.params.base = v;
+            sfx.tick(v);
+            renderAll();
+          });
+          const maxE = state.params.base === 4 ? 3 : 4;
+          if (state.params.exp > maxE) state.params.exp = maxE;
+          addSliderControl(dom.controlsZone, 'Exponent (n) — Slide below 0 to slice!', -3, maxE, state.params.exp, '', (v) => {
+            const goingNeg = v < state.params.exp && v < 0;
+            state.params.exp = v;
+            goingNeg ? sfx.slice() : sfx.tick(v + 4);
+            renderAll();
+          });
+          renderPowerLadder(dom.controlsZone, state.params.base, -3, maxE);
+        } else if (state.sandboxTab === 'product') {
+          addSliderControl(dom.controlsZone, 'First Exponent (m — Blue Chain)', 1, 5, state.params.m, 'blue-card', (v) => {
+            state.params.m = v; sfx.tick(v); updateVisualAndReadout();
+          });
+          addSliderControl(dom.controlsZone, 'Second Exponent (n — Orange Chain)', 1, 5, state.params.n, '', (v) => {
+            state.params.n = v; sfx.tick(v + 2); updateVisualAndReadout();
+          });
+        } else if (state.sandboxTab === 'power') {
+          addSliderControl(dom.controlsZone, 'Coefficient Inside (c)', 1, 3, state.params.coeff, 'violet-card', (v) => {
+            state.params.coeff = v; sfx.tick(v); updateVisualAndReadout();
+          });
+          addSliderControl(dom.controlsZone, 'Inner Exponent (m — Blocks per Pod)', 1, 4, state.params.m, 'blue-card', (v) => {
+            state.params.m = v; sfx.tick(v + 1); updateVisualAndReadout();
+          });
+          addSliderControl(dom.controlsZone, 'Outer Exponent (n — Stacked Pods)', 1, 4, state.params.n, '', (v) => {
+            state.params.n = v; sfx.tick(v + 3); updateVisualAndReadout();
+          });
+        } else {
+          addSliderControl(dom.controlsZone, 'Numerator Exponent (m — Upstairs)', 1, 6, state.params.m, 'blue-card', (v) => {
+            state.params.m = v; state.params.cancelled = false; sfx.tick(v); renderAll();
+          });
+          addSliderControl(dom.controlsZone, 'Denominator Exponent (n — Downstairs)', 1, 6, state.params.n, '', (v) => {
+            state.params.n = v; state.params.cancelled = false; sfx.tick(v + 2); renderAll();
+          });
+          const beamBtn = document.createElement('button');
+          beamBtn.type = 'button';
+          beamBtn.className = 'btn-comic btn-violet';
+          beamBtn.textContent = state.params.cancelled ? '↺ RESET FACTORS' : '⚡ FIRE CANCELLATION BEAM!';
+          beamBtn.addEventListener('click', () => {
+            state.params.cancelled = !state.params.cancelled;
+            state.params.cancelled ? sfx.zap() : sfx.tick(2);
+            renderAll();
+          });
+          dom.controlsZone.appendChild(beamBtn);
+        }
+
+        dom.actionBar.innerHTML = '';
+        const backBtn = document.createElement('button');
+        backBtn.type = 'button';
+        backBtn.className = 'btn-comic btn-amber';
+        backBtn.textContent = '← RETURN TO GUIDED CHALLENGES';
+        backBtn.addEventListener('click', () => {
+          state.mode = 'guided';
+          renderAll();
+        });
+        dom.actionBar.appendChild(backBtn);
+      }
+
+      function renderGuidedUI() {
+        const ch = CHALLENGES[state.currentIdx];
+        const worldItems = CHALLENGES.filter(c => c.world === ch.world);
+
+        dom.worldKicker.textContent = `World ${ch.world} • Challenge ${ch.num} of ${worldItems.length}`;
+        dom.pedagogyTag.textContent = '1. Explore 3D → 2. Notice → 3. Prove';
+
+        // Dot track for current world
+        dom.dotTrack.innerHTML = '';
+        worldItems.forEach(item => {
+          const gIdx = CHALLENGES.indexOf(item);
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = `ch-dot ${gIdx === state.currentIdx ? 'active' : ''} ${state.solvedIds.has(item.id) ? 'solved' : ''}`;
+          dot.title = item.title;
+          dot.addEventListener('click', () => { sfx.tick(item.num); loadChallenge(gIdx); });
+          dom.dotTrack.appendChild(dot);
+        });
+
+        dom.promptTitle.textContent = ch.title;
+        dom.promptBody.innerHTML = ch.prompt;
+        dom.controlsZone.innerHTML = '';
+
+        // Step 1: Interactive 3D Manipulator tailored to this challenge
+        if (ch.sceneType === 'dimension') {
+          const [minE, maxE] = ch.expRange;
+          addSliderControl(dom.controlsZone, `Step the Exponent for Base ${state.params.base}`, minE, maxE, state.params.exp, '', (v) => {
+            const goingNeg = v < state.params.exp && v < 0;
+            state.params.exp = v;
+            goingNeg ? sfx.slice() : sfx.tick(v + 4);
+            renderAll();
+          });
+          renderPowerLadder(dom.controlsZone, state.params.base, minE, maxE);
+        } else if (ch.sceneType === 'prodPow') {
+          addSliderControl(dom.controlsZone, ch.modeFixed === 'product' ? 'First Exponent (m — Blue)' : 'Inner Exponent (m — Blocks per Pod)', 1, 4, state.params.m, 'blue-card', (v) => {
+            state.params.m = v; sfx.tick(v); updateVisualAndReadout();
+          });
+          addSliderControl(dom.controlsZone, ch.modeFixed === 'product' ? 'Second Exponent (n — Orange)' : 'Outer Exponent (n — Stacked Pods)', 1, 4, state.params.n, '', (v) => {
+            state.params.n = v; sfx.tick(v + 2); updateVisualAndReadout();
+          });
+        } else if (ch.sceneType === 'quotient') {
+          const beamBtn = document.createElement('button');
+          beamBtn.type = 'button';
+          beamBtn.className = 'btn-comic btn-violet';
+          beamBtn.textContent = state.params.cancelled ? '↺ RESET TOWER' : '⚡ FIRE CANCELLATION BEAM!';
+          beamBtn.addEventListener('click', () => {
+            state.params.cancelled = !state.params.cancelled;
+            state.params.cancelled ? sfx.zap() : sfx.tick(2);
+            renderAll();
+          });
+          dom.controlsZone.appendChild(beamBtn);
+        } else if (ch.sceneType === 'trap') {
+          const togRow = document.createElement('div');
+          togRow.className = 'pill-row';
+          ['A', 'B'].forEach((v, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `mode-chip ${state.params.variant === v ? 'active' : ''}`;
+            b.textContent = ch.toggleLabels[i];
+            b.addEventListener('click', () => {
+              state.params.variant = v;
+              sfx.tick(i === 0 ? 3 : 6);
+              renderAll();
+            });
+            togRow.appendChild(b);
+          });
+          dom.controlsZone.appendChild(togRow);
+        }
+
+        // Step 2: Concept Proof Choices
+        const stack = document.createElement('div');
+        stack.className = 'option-stack';
+        ch.options.forEach((opt, i) => {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = `option-row ${state.selectedOpt === i ? 'selected' : ''}`;
+          if (state.solvedNow && opt.correct) row.classList.add('correct-state');
+          row.innerHTML = `<span class="check-box">${state.selectedOpt === i ? '✓' : ''}</span><span>${opt.text}</span>`;
+          row.addEventListener('click', () => {
+            if (state.solvedNow) return;
+            state.selectedOpt = i;
+            sfx.tick(i + 2);
+            renderGuidedUI();
+          });
+          stack.appendChild(row);
+        });
+        dom.controlsZone.appendChild(stack);
+
+        // Feedback Banner
+        if (state.solvedNow) {
+          showFeedback('success', '⚡ PROVEN IN 3D! (+30 XP)', ch.vault.answer);
+        } else if (!state.hintShown) {
+          hideFeedback();
+        }
+
+        // Bottom Action Bar
+        dom.actionBar.innerHTML = '';
+        const hintBtn = document.createElement('button');
+        hintBtn.type = 'button';
+        hintBtn.className = 'btn-comic btn-hint';
+        hintBtn.textContent = '💡 Visual Hint';
+        hintBtn.addEventListener('click', () => {
+          state.hintShown = true;
+          sfx.tick(4);
+          showFeedback('hint', '💡 3D OBSERVATION HINT:', ch.hint);
+        });
+        dom.actionBar.appendChild(hintBtn);
+
+        if (state.solvedNow) {
+          const isLast = state.currentIdx === CHALLENGES.length - 1;
+          const nextBtn = document.createElement('button');
+          nextBtn.type = 'button';
+          nextBtn.className = 'btn-comic btn-success';
+          nextBtn.textContent = isLast ? '🧪 LAUNCH FREE 3D SANDBOX →' : 'NEXT 3D CHALLENGE →';
+          nextBtn.addEventListener('click', () => {
+            if (isLast) {
+              state.mode = 'sandbox';
+              renderAll();
+            } else {
+              loadChallenge(state.currentIdx + 1);
+            }
+          });
+          dom.actionBar.appendChild(nextBtn);
+        } else {
+          const lockBtn = document.createElement('button');
+          lockBtn.type = 'button';
+          lockBtn.className = 'btn-comic btn-primary';
+          lockBtn.textContent = 'LOCK IN PROOF ✓';
+          lockBtn.addEventListener('click', () => {
+            if (state.selectedOpt === null) {
+              sfx.nudge();
+              showFeedback('nudge', '👉 PICK AN ANSWER', 'Explore the 3D model above, then select one of the options before locking in!');
+              return;
+            }
+            if (ch.options[state.selectedOpt].correct) {
+              const first = !state.solvedIds.has(ch.id);
+              state.solvedIds.add(ch.id);
+              state.solvedNow = true;
+              if (first) state.xp += 30;
+              saveProgress();
+              sfx.success();
+              // Auto-show resolved 3D state on Quotient/Trap items
+              if (ch.sceneType === 'quotient') state.params.cancelled = true;
+              if (ch.sceneType === 'trap') state.params.variant = 'B';
+              renderAll();
+            } else {
+              sfx.nudge();
+              showFeedback('nudge', '🔎 LOOK CLOSER AT THE 3D MODEL!', ch.hint);
+            }
+          });
+          dom.actionBar.appendChild(lockBtn);
+        }
+      }
+
+      function renderAll() {
+        renderWorldNav();
+        updateVisualAndReadout();
+        if (state.mode === 'sandbox') renderSandboxUI();
+        else renderGuidedUI();
+        if (state.vaultUnlocked) renderVault();
+      }
+
+      /* -----------------------------------------------------------------------
+         7. PIN-PROTECTED TEACHER VAULT (PIN: 1234)
+         ----------------------------------------------------------------------- */
+      function openVault() {
+        dom.vaultBackdrop.classList.add('open');
+        dom.vaultDrawer.classList.add('open');
+        renderVault();
+      }
+      function closeVault() {
+        dom.vaultBackdrop.classList.remove('open');
+        dom.vaultDrawer.classList.remove('open');
+      }
+
+      function renderVault() {
+        if (!state.vaultUnlocked) {
+          dom.vaultBody.innerHTML = `
+            <div style="text-align:center;padding:8px 0;">
+              <div style="font-family:var(--font-comic);font-size:1.4rem;">ENTER TEACHER PIN</div>
+              <p style="font-size:0.82rem;font-weight:700;color:var(--ink-muted);margin-top:4px;">
+                Answer keys &amp; Algebra 1  notes.<br/>Default PIN: <strong>1234</strong>
+              </p>
+              <div class="pin-dots">
+                ${[0,1,2,3].map(i => `<span class="pin-dot ${i < state.pinBuffer.length ? 'filled' : ''}"></span>`).join('')}
+              </div>
+              <div id="pinMsg" style="min-height:20px;font-size:0.8rem;font-weight:800;color:var(--crimson);margin-bottom:6px;"></div>
+              <div class="pin-pad">
+                ${['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k => `<button type="button" class="pin-key" data-k="${k}">${k}</button>`).join('')}
+              </div>
+            </div>
+          `;
+          dom.vaultBody.querySelectorAll('.pin-key').forEach(b => b.addEventListener('click', () => handlePin(b.dataset.k)));
+          return;
+        }
+
+        const ch = CHALLENGES[state.currentIdx];
+        dom.vaultBody.innerHTML = `
+          <div class="vault-section">
+            <h3>📌 CURRENT CHALLENGE (${ch.id})</h3>
+            <p style="font-size:0.85rem;font-weight:800;margin-bottom:6px;">${ch.title}</p>
+            <div style="font-size:0.82rem;line-height:1.45;display:flex;flex-direction:column;gap:6px;">
+              <div><strong>Answer Key:</strong> ${ch.vault.answer}</div>
+              <div><strong>Textbook Alignment:</strong> ${ch.vault.reference}</div>
+              <div style="background:#FEF3C7;padding:8px;border-radius:8px;border:2px solid var(--ink);">
+                <strong>🎯 Teaching Talking Point:</strong> ${ch.vault.trap}
+              </div>
+            </div>
+          </div>
+
+          <div class="vault-section">
+            <h3>🗺️ JUMP TO ANY CHALLENGE</h3>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;">
+              ${CHALLENGES.map((c, idx) => `
+                <button type="button" class="icon-btn" data-j="${idx}" style="font-family:var(--font-math);padding:6px 4px;background:${idx === state.currentIdx ? 'var(--amber)' : state.solvedIds.has(c.id) ? 'var(--emerald-light)' : '#FFF'};">
+                  ${c.id}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="vault-section" style="display:flex;flex-direction:column;gap:8px;">
+            <h3>⚙️ SESSION CONTROLS</h3>
+            <button type="button" class="icon-btn" id="vResetBtn" style="background:var(--crimson-light);color:#991B1B;">↺ Reset Student Progress</button>
+            <button type="button" class="icon-btn" id="vLockBtn">🔒 Lock Vault</button>
+          </div>
+        `;
+
+        dom.vaultBody.querySelectorAll('[data-j]').forEach(b => {
+          b.addEventListener('click', () => {
+            state.mode = 'guided';
+            loadChallenge(Number(b.dataset.j));
+            closeVault();
+          });
+        });
+        document.getElementById('vResetBtn').addEventListener('click', () => {
+          state.solvedIds = new Set();
+          state.xp = 0;
+          saveProgress();
+          state.mode = 'guided';
+          loadChallenge(0);
+          closeVault();
+        });
+        document.getElementById('vLockBtn').addEventListener('click', () => {
+          state.vaultUnlocked = false;
+          state.pinBuffer = '';
+          renderVault();
+        });
+      }
+
+      function handlePin(k) {
+        if (k === 'C') state.pinBuffer = '';
+        else if (k === '⌫') state.pinBuffer = state.pinBuffer.slice(0, -1);
+        else if (state.pinBuffer.length < 4) state.pinBuffer += k;
+        sfx.tick(state.pinBuffer.length + 1);
+
+        if (state.pinBuffer.length === 4) {
+          if (state.pinBuffer === '1234') {
+            state.vaultUnlocked = true;
+            sfx.success();
+            renderVault();
+            return;
+          } else {
+            sfx.nudge();
+            state.pinBuffer = '';
+            renderVault();
+            const m = document.getElementById('pinMsg');
+            if (m) m.textContent = 'Incorrect PIN. Try 1234.';
+            return;
+          }
+        }
+        renderVault();
+      }
+
+      /* -----------------------------------------------------------------------
+         8. EVENT BINDING & WINDOW ONLOAD BOOTSTRAP
+         ----------------------------------------------------------------------- */
+      document.getElementById('camIsoBtn').addEventListener('click', () => { setCameraPreset('iso'); sfx.tick(4); });
+      document.getElementById('camTopBtn').addEventListener('click', () => { setCameraPreset('top'); sfx.tick(5); });
+      document.getElementById('camFrontBtn').addEventListener('click', () => { setCameraPreset('front'); sfx.tick(3); });
+
+      dom.muteBtn.addEventListener('click', () => {
+        sfx.muted = !sfx.muted;
+        dom.muteBtn.textContent = sfx.muted ? '🔇' : '🔊';
+        dom.muteBtn.setAttribute('aria-pressed', String(sfx.muted));
+      });
+
+      dom.focusBtn.addEventListener('click', () => {
+        const on = document.body.classList.toggle('focus-mode');
+        dom.focusBtn.classList.toggle('active-toggle', on);
+        dom.focusBtn.setAttribute('aria-pressed', String(on));
+        sfx.tick(on ? 5 : 2);
+      });
+
+      dom.vaultOpenBtn.addEventListener('click', openVault);
+      dom.vaultCloseBtn.addEventListener('click', closeVault);
+      dom.vaultBackdrop.addEventListener('click', closeVault);
+
+      window.addEventListener('keydown', (e) => {
+        if (dom.vaultDrawer.classList.contains('open') && !state.vaultUnlocked) {
+          if (e.key >= '0' && e.key <= '9') handlePin(e.key);
+          else if (e.key === 'Backspace') handlePin('⌫');
+          else if (e.key === 'Escape') closeVault();
+        } else if (e.key === 'Escape' && dom.vaultDrawer.classList.contains('open')) {
+          closeVault();
+        }
+      });
+
+      // Boot Three.js and animation loop on window load
+      window.onload = function () {
+        loadProgress();
+        initThree();
+        loadChallenge(state.currentIdx);
+        animateThree();
+      };
+    })();
+  </script>
+</body>
+</html>

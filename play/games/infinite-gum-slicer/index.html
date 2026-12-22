@@ -1,0 +1,3090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Infinite Gum Slicer | LearnFun</title><meta name="description" content="Keep cutting a strip in half. Will it ever reach zero?"><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+
+  <!-- Toon / Storybook Storybook Candy-Lab Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS, GSAP Physics & Tone.js Harmonic Audio -->
+  <script src="../lib/tailwind.js"></script>
+  <script src="../lib/gsap.js"></script>
+  <script src="../lib/tone.js"></script>
+
+  <style>
+    /* =====================================================================
+       TOON / STORYBOOK DAYLIGHT CANDY-LAB 3D DESIGN SYSTEM
+       ===================================================================== */
+    :root {
+      --font-scale: 1;
+      --ink: #2E1065;
+      --ink-soft: #5B21B6;
+      --vanilla: #FFFDF4;
+      --lemon: #FEF3C7;
+      --peach: #FFE4E6;
+      --taffy-berry: #FF4D6D;
+      --taffy-mint: #34D399;
+      --taffy-lemon: #FBBF24;
+      --taffy-sky: #38BDF8;
+      --taffy-grape: #A78BFA;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Nunito', sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(254, 240, 138, 0.85) 0%, rgba(254, 240, 138, 0) 42%),
+        radial-gradient(circle at 88% 16%, rgba(255, 228, 230, 0.92) 0%, rgba(255, 228, 230, 0) 46%),
+        radial-gradient(circle at 50% 94%, rgba(167, 243, 208, 0.45) 0%, rgba(255, 253, 244, 0) 54%),
+        linear-gradient(180deg, #FFFDF4 0%, #FEF3C7 52%, #FFE4E6 100%);
+      user-select: none;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    /* Scaled text helpers controlled by A / A+ / A++ */
+    .text-scaled-sm { font-size: calc(0.84rem * var(--font-scale)); }
+    .text-scaled-base { font-size: calc(0.98rem * var(--font-scale)); }
+    .text-scaled-lg { font-size: calc(1.18rem * var(--font-scale)); }
+    .text-scaled-xl { font-size: calc(1.42rem * var(--font-scale)); }
+
+    /* Sunlit Candy Clouds Backdrop */
+    .candy-sky-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .cloud-puff {
+      position: absolute;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.52) 100%);
+      filter: blur(1px);
+      box-shadow: 0 12px 28px rgba(244, 63, 94, 0.1);
+      animation: driftCloud 44s linear infinite;
+    }
+    @keyframes driftCloud {
+      0% { transform: translateX(-16vw); }
+      100% { transform: translateX(116vw); }
+    }
+
+    /* Toon 3D Glossy Clay Panels */
+    .toon-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFFBF5 100%);
+      border: 3px solid rgba(46, 16, 101, 0.12);
+      border-radius: 25px;
+      box-shadow:
+        0 12px 28px -8px rgba(46, 16, 101, 0.14),
+        0 5px 0 0 rgba(46, 16, 101, 0.08),
+        inset 0 2px 0 rgba(255, 255, 255, 0.96);
+    }
+
+    .candy-stage {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 248, 240, 0.94) 100%);
+      border: 3px solid rgba(46, 16, 101, 0.12);
+      border-radius: 28px;
+      box-shadow:
+        0 16px 36px -10px rgba(46, 16, 101, 0.15),
+        inset 0 3px 0 rgba(255, 255, 255, 1),
+        inset 0 -8px 18px rgba(251, 113, 133, 0.09);
+    }
+
+    /* Glossy 3D Push-Down Clay Buttons */
+    .btn-3d {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      border-radius: 17px;
+      border: 2.5px solid rgba(46, 16, 101, 0.16);
+      cursor: pointer;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+      overflow: hidden;
+    }
+    .btn-3d::before {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 10%;
+      right: 10%;
+      height: 36%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 100%);
+      pointer-events: none;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px) scale(0.97);
+    }
+    .btn-3d:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #FDE047 0%, #F59E0B 100%);
+      color: #451A03;
+      box-shadow: 0 5px 0 #B45309, 0 8px 16px rgba(245, 158, 11, 0.28);
+    }
+    .btn-gold:active:not(:disabled) { box-shadow: 0 2px 0 #B45309; }
+
+    .btn-berry {
+      background: linear-gradient(180deg, #FF758F 0%, #E11D48 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #9F1239, 0 8px 16px rgba(225, 29, 72, 0.28);
+    }
+    .btn-berry:active:not(:disabled) { box-shadow: 0 2px 0 #9F1239; }
+
+    .btn-sky {
+      background: linear-gradient(180deg, #7DD3FC 0%, #0284C7 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #075985, 0 8px 16px rgba(2, 132, 199, 0.25);
+    }
+    .btn-sky:active:not(:disabled) { box-shadow: 0 2px 0 #075985; }
+
+    .btn-mint {
+      background: linear-gradient(180deg, #6EE7B7 0%, #059669 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #065F46, 0 8px 16px rgba(5, 150, 105, 0.25);
+    }
+    .btn-mint:active:not(:disabled) { box-shadow: 0 2px 0 #065F46; }
+
+    .btn-grape {
+      background: linear-gradient(180deg, #C4B5FD 0%, #7C3AED 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #4C1D95, 0 8px 16px rgba(124, 58, 237, 0.25);
+    }
+    .btn-grape:active:not(:disabled) { box-shadow: 0 2px 0 #4C1D95; }
+
+    .btn-cream {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+      color: var(--ink);
+      box-shadow: 0 4px 0 #CBD5E1, 0 6px 12px rgba(46, 16, 101, 0.08);
+    }
+    .btn-cream:active:not(:disabled) { box-shadow: 0 1px 0 #CBD5E1; }
+
+    /* =====================================================================
+       GLOSSY 3D TAFFY GUM BARS & METALLIC FOIL WRAPPERS
+       ===================================================================== */
+    .gum-slice {
+      position: relative;
+      border-radius: 14px;
+      border: 2.5px solid rgba(255, 255, 255, 0.72);
+      box-shadow:
+        inset 0 5px 8px rgba(255, 255, 255, 0.52),
+        inset 0 -5px 8px rgba(46, 16, 101, 0.18),
+        0 6px 14px rgba(46, 16, 101, 0.14);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
+      overflow: hidden;
+    }
+    .gum-slice::before {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 6%;
+      right: 6%;
+      height: 30%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.62) 0%, rgba(255,255,255,0) 100%);
+      pointer-events: none;
+    }
+    .gum-slice:hover {
+      transform: translateY(-3px) scale(1.02);
+      filter: brightness(1.04);
+    }
+    .gum-slice.playing-note {
+      transform: translateY(-6px) scale(1.06);
+      box-shadow: 0 0 0 4px rgba(253, 224, 71, 0.9), 0 12px 24px rgba(46, 16, 101, 0.24);
+    }
+
+    /* Gleaming Silver & Gold 1-Unit Foil Wrapper Tray */
+    .foil-wrapper {
+      position: relative;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.45) 0px,
+          rgba(255, 255, 255, 0.45) 10px,
+          rgba(226, 232, 240, 0.55) 10px,
+          rgba(226, 232, 240, 0.55) 20px
+        ),
+        linear-gradient(180deg, #F8FAFC 0%, #E2E8F0 52%, #CBD5E1 100%);
+      border: 3.5px solid #94A3B8;
+      border-radius: 20px;
+      box-shadow:
+        inset 0 4px 12px rgba(46, 16, 101, 0.16),
+        0 8px 18px rgba(46, 16, 101, 0.12);
+    }
+
+    /* Remaining Gap Shimmer inside Foil Wrapper */
+    @keyframes gapPulse {
+      0%, 100% { background-color: rgba(254, 240, 138, 0.42); border-color: #F59E0B; }
+      50% { background-color: rgba(254, 240, 138, 0.78); border-color: #D97706; }
+    }
+    .gap-glow {
+      animation: gapPulse 1.5s ease-in-out infinite;
+    }
+
+    /* Crisp Stacked Fraction Typography */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      margin: 0 2px;
+    }
+    .frac-top {
+      padding: 0 4px 2px;
+      border-bottom: 2.5px solid currentColor;
+    }
+    .frac-bot {
+      padding: 2px 4px 0;
+    }
+
+    /* Microscope Lens Ring */
+    .microscope-ring {
+      border: 6px solid #7C3AED;
+      box-shadow:
+        0 0 0 4px #DDD6FE,
+        0 14px 32px rgba(124, 58, 237, 0.22),
+        inset 0 6px 24px rgba(124, 58, 237, 0.12);
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.96) 0%, rgba(245, 243, 255, 0.92) 70%, rgba(221, 214, 254, 0.6) 100%);
+    }
+
+    /* Equalizer Bars */
+    .eq-bar {
+      width: 3px;
+      border-radius: 3px;
+      background: #E11D48;
+      animation: eqBounce 0.9s ease-in-out infinite;
+    }
+    .eq-paused .eq-bar {
+      animation: none;
+      height: 4px !important;
+      opacity: 0.45;
+    }
+    @keyframes eqBounce {
+      0%, 100% { height: 5px; }
+      50% { height: 15px; }
+    }
+
+    /* Mascot Idle Float */
+    .mascot-float {
+      animation: mascotBob 3.3s ease-in-out infinite;
+    }
+    @keyframes mascotBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* Focus Mode */
+    body.focus-mode .hide-in-focus {
+      display: none !important;
+    }
+
+    /* Soft Scrollbars */
+    .soft-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .soft-scroll::-webkit-scrollbar-thumb { background: rgba(46, 16, 101, 0.22); border-radius: 99px; }
+  </style>
+</head>
+<body class="flex flex-col">
+
+  <!-- Sunlit Storybook Candy Sky Layer -->
+  <div class="candy-sky-bg" aria-hidden="true">
+    <div class="cloud-puff" style="top:5%; left:-14%; width:190px; height:52px; animation-duration:46s;"></div>
+    <div class="cloud-puff" style="top:17%; left:-20%; width:130px; height:40px; animation-duration:58s; animation-delay:-19s;"></div>
+    <div class="cloud-puff" style="top:74%; left:-16%; width:215px; height:58px; animation-duration:64s; animation-delay:-28s; opacity:0.65;"></div>
+  </div>
+
+  <!-- Confetti & Sugar-Sparkle Canvas -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- =====================================================================
+       TOP SLIM HUD
+       ===================================================================== -->
+  <header class="relative z-20 flex items-center justify-between gap-2 px-3 py-2 sm:px-5 bg-white/85 backdrop-blur-md border-b-2 border-purple-950/10 shrink-0">
+    <!-- Left: Dream Map Button + Connected 4-World Progress Track -->
+    <div class="flex items-center gap-2 min-w-0">
+      <button id="openMapBtn" class="btn-3d btn-gold px-2.5 py-1.5 text-sm sm:text-base shrink-0" title="Open Dream Map & Discovery Book">
+        <span class="text-lg leading-none">🍬</span>
+        <span class="hidden sm:inline">GUM LAB</span>
+        <span class="sm:hidden">MAP</span>
+      </button>
+
+      <div id="worldTrack" class="hide-in-focus hidden md:flex items-center gap-1.5 bg-rose-50/90 border-2 border-rose-200 rounded-full px-3 py-1">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div id="mobileWorldBadge" class="md:hidden text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 truncate">
+        W1 • 1/10
+      </div>
+    </div>
+
+    <!-- Right Controls: Stars, Streak, Font Scale, Focus Mode, Music, Voice, Teacher Lab -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="hide-in-focus flex items-center gap-1.5 bg-white border-2 border-purple-950/10 rounded-full px-2.5 py-1 shadow-xs">
+        <span class="text-amber-500 text-sm">⭐</span>
+        <span id="starCount" class="font-display font-bold text-sm text-purple-950">0</span>
+        <span class="text-purple-200">|</span>
+        <span class="text-rose-500 text-sm">🔥</span>
+        <span id="streakCount" class="font-display font-bold text-sm text-rose-600">0</span>
+      </div>
+
+      <button id="fontScaleBtn" class="btn-3d btn-cream px-2 py-1 text-xs sm:text-sm" title="Adjust Text Size (A / A+ / A++)">A</button>
+
+      <button id="focusModeBtn" class="btn-3d btn-cream px-2 py-1 text-xs sm:text-sm" title="Focus Mode (Clean View)">
+        <span id="focusIcon">🎯</span>
+      </button>
+
+      <button id="musicBtn" class="btn-3d btn-cream px-2 py-1 text-xs sm:text-sm flex items-center gap-1.5" title="Toggle Candy-Shop Celesta Groove">
+        <span>🎵</span>
+        <span id="eqBars" class="flex items-end gap-[2px] h-4 eq-paused">
+          <span class="eq-bar" style="animation-delay:0s;"></span>
+          <span class="eq-bar" style="animation-delay:0.22s;"></span>
+          <span class="eq-bar" style="animation-delay:0.44s;"></span>
+        </span>
+      </button>
+
+      <button id="voiceBtn" class="btn-3d btn-cream px-2 py-1 text-xs sm:text-sm" title="Toggle Voice Coach">
+        <span id="voiceIcon">🔇</span>
+      </button>
+
+      <button id="teacherLabBtn" class="btn-3d btn-cream px-2 py-1 text-xs opacity-75 hover:opacity-100" title="Teacher & Parent Lab (PIN)">
+        🔐
+      </button>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN 100dvh ZERO-SCROLL WORKSPACE
+       ===================================================================== -->
+  <main class="relative z-10 flex-1 min-h-0 flex flex-col px-2.5 py-2 sm:px-5 sm:py-2.5 max-w-6xl w-full mx-auto gap-2 sm:gap-2.5">
+
+    <!-- Docked Coach Ribbon: Teplo the Imp with Golden Candy Slicer & Magnifying Loupe -->
+    <section class="toon-card px-3 py-2 sm:px-4 sm:py-2.5 flex items-center gap-3 shrink-0">
+      <div id="teploWrap" class="mascot-float shrink-0 w-14 h-14 sm:w-16 sm:h-16 cursor-pointer" title="Tap Teplo for a spark!">
+        <svg id="teploSvg" viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+          <defs>
+            <radialGradient id="impSkin2" cx="38%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#FF9EAA" />
+              <stop offset="55%" stop-color="#FF4D6D" />
+              <stop offset="100%" stop-color="#BE123C" />
+            </radialGradient>
+            <radialGradient id="impBelly2" cx="40%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#FEF08A" />
+              <stop offset="100%" stop-color="#F59E0B" />
+            </radialGradient>
+            <linearGradient id="laserWand" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FDE047" />
+              <stop offset="100%" stop-color="#EA580C" />
+            </linearGradient>
+          </defs>
+          <!-- Golden Candy Laser Slicer Staff -->
+          <g transform="rotate(-22 60 66)">
+            <rect x="6" y="65" width="76" height="12" rx="6" fill="url(#laserWand)" stroke="#7C2D12" stroke-width="2.2"/>
+            <line x1="16" y1="71" x2="76" y2="71" stroke="#FEF9C3" stroke-width="2.5" opacity="0.8"/>
+            <circle cx="88" cy="71" r="8" fill="#38BDF8" stroke="#0369A1" stroke-width="2.2"/>
+            <circle cx="88" cy="71" r="3.5" fill="#FFFFFF"/>
+            <!-- Laser glint -->
+            <line x1="97" y1="71" x2="112" y2="71" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="4 3"/>
+          </g>
+          <!-- Cute Toon Body -->
+          <ellipse cx="58" cy="95" rx="22" ry="18" fill="url(#impSkin2)" stroke="#881337" stroke-width="2.5"/>
+          <ellipse cx="58" cy="97" rx="11" ry="9" fill="url(#impBelly2)" opacity="0.9"/>
+          <!-- Ears -->
+          <path d="M30 54 Q16 46 23 65 Q28 68 34 62 Z" fill="url(#impSkin2)" stroke="#881337" stroke-width="2.2"/>
+          <path d="M86 54 Q100 46 93 65 Q88 68 82 62 Z" fill="url(#impSkin2)" stroke="#881337" stroke-width="2.2"/>
+          <!-- Imp Horns -->
+          <path d="M40 32 Q32 14 46 22 Z" fill="#FDE047" stroke="#92400E" stroke-width="2.2"/>
+          <path d="M76 32 Q84 14 70 22 Z" fill="#FDE047" stroke="#92400E" stroke-width="2.2"/>
+          <!-- Head -->
+          <circle cx="58" cy="56" r="28" fill="url(#impSkin2)" stroke="#881337" stroke-width="2.6"/>
+          <ellipse cx="47" cy="40" rx="11" ry="5.5" fill="#FFFFFF" opacity="0.3" transform="rotate(-18 47 40)"/>
+          <!-- Rosy Cheeks -->
+          <ellipse cx="39" cy="63" rx="5.2" ry="3" fill="#FDA4AF" opacity="0.75"/>
+          <ellipse cx="77" cy="63" rx="5.2" ry="3" fill="#FDA4AF" opacity="0.75"/>
+          <!-- Storybook Glossy Eyes -->
+          <g>
+            <ellipse cx="46" cy="54" rx="7" ry="8.2" fill="#FFFFFF"/>
+            <ellipse cx="70" cy="54" rx="7" ry="8.2" fill="#FFFFFF"/>
+            <circle cx="47.5" cy="54.5" r="4.2" fill="#2E1065"/>
+            <circle cx="68.5" cy="54.5" r="4.2" fill="#2E1065"/>
+            <circle cx="49" cy="52" r="2" fill="#FFFFFF"/>
+            <circle cx="70" cy="52" r="2" fill="#FFFFFF"/>
+          </g>
+          <!-- Golden Magnifying Loupe over Right Eye! -->
+          <circle cx="70" cy="54" r="10.8" fill="rgba(186,230,253,0.28)" stroke="#F59E0B" stroke-width="3"/>
+          <line x1="80" y1="59" x2="88" y2="65" stroke="#B45309" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- Dynamic Mouth -->
+          <path id="teploMouth" d="M49 68 Q58 76 67 68" fill="none" stroke="#4C0519" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- Sparkle -->
+          <path d="M98 18 L101 25 L108 28 L101 31 L98 38 L95 31 L88 28 L95 25 Z" fill="#FDE047" stroke="#D97706" stroke-width="1.2"/>
+        </svg>
+      </div>
+
+      <!-- Coach Speech + Vocab Pills -->
+      <div class="flex-1 min-w-0">
+        <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+          <span id="challengeTag" class="font-display font-bold text-xs px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-900">
+            World 1 • Challenge 1
+          </span>
+          <span id="phasePill" class="font-display font-semibold text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
+            Tinker
+          </span>
+          <div id="vocabBar" class="hidden sm:flex items-center gap-1"></div>
+        </div>
+        <p id="coachText" class="text-scaled-base font-extrabold text-purple-950 leading-snug">
+          Welcome to the Infinite Gum Lab! Slice glowing Dream Gum to see how small numbers can get!
+        </p>
+      </div>
+
+      <!-- Voice Replay & 3-Tier Visual Hint Lamp -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="replayVoiceBtn" class="btn-3d btn-cream p-2 sm:px-2.5 sm:py-2 text-base" title="Read Aloud">🔊</button>
+        <button id="hintBtn" class="btn-3d btn-grape px-2.5 py-2 text-xs sm:text-sm" title="3-Step Visual Hint">
+          <span>💡</span>
+          <span class="hidden sm:inline">Hint</span>
+          <span id="hintTierDots" class="text-[10px] opacity-90">●●●</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         CENTER INTERACTIVE CANDY-LAB STAGE (FLEX-1, ZERO-SCROLL)
+         =================================================================== -->
+    <section id="mainStage" class="candy-stage flex-1 min-h-0 flex flex-col justify-between p-3 sm:p-4 relative overflow-hidden">
+      <!-- Top Equation & Harmonic Audio Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div id="stageHeaderLeft" class="flex items-center gap-2 flex-wrap">
+          <!-- Populated dynamically -->
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="hearHarmonicBtn" class="btn-3d btn-sky px-3 py-1.5 text-xs sm:text-sm" title="Hear the physics-to-music harmonic pitch of this slice!">
+            🎶 Hear Pitch
+          </button>
+        </div>
+      </div>
+
+      <!-- Center Visual Canvas (Taffy Slicer / Comparator / Microscope / Foil Wrapper / Mirror / Octave Jam) -->
+      <div id="visualCanvas" class="flex-1 min-h-0 flex flex-col items-center justify-center w-full overflow-y-auto overflow-x-hidden soft-scroll py-1.5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Gentle Non-Punitive Feedback / Visual Scaffolding Ribbon -->
+      <div id="feedbackStrip" class="hidden shrink-0 rounded-2xl px-3.5 py-2 border-2 flex items-center justify-between gap-2 text-scaled-sm font-bold transition-all">
+        <div id="feedbackMsg" class="flex items-center gap-2 min-w-0"></div>
+        <button id="feedbackActionBtn" class="hidden btn-3d btn-gold px-3 py-1 text-xs shrink-0">See Visual Overlay</button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         BOTTOM TACTILE ACTION DOCK
+         =================================================================== -->
+    <section id="actionDock" class="toon-card px-3 py-2.5 sm:px-4 sm:py-3 shrink-0">
+      <!-- Context-sensitive tactile controls -->
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       DREAM GATE ENTRY OVERLAY (15-SECOND PLAYFUL SPARK CHECK)
+       ===================================================================== -->
+  <div id="dreamGateModal" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-purple-950/45 backdrop-blur-sm">
+    <div class="toon-card max-w-xl w-full p-5 sm:p-6 text-center relative overflow-hidden">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 border-2 border-amber-300 text-amber-900 font-display font-bold text-xs mb-2.5">
+        🍬 APP 02 OF 20 • INSPIRED BY THE NUMBER DEVIL (NIGHT 1)
+      </div>
+      <h1 class="font-display font-bold text-3xl sm:text-4xl text-purple-950 mb-1.5">
+        The Infinite <span class="text-rose-500">Gum</span> Slicer!
+      </h1>
+      <p class="text-scaled-base font-bold text-purple-900/80 mb-4 max-w-md mx-auto">
+        Numbers grow infinitely BIG—but can we slice a single stick of Dream Gum infinitely SMALL without ever hitting zero?
+      </p>
+
+      <!-- Glossy Teaser Gum Bar: 1/2 + 1/4 + 1/8 + ... -->
+      <div class="foil-wrapper p-2 max-w-md mx-auto mb-4">
+        <div class="flex items-stretch h-11 gap-1 w-full">
+          <div class="gum-slice flex items-center justify-center text-white font-display font-bold text-sm" style="width:50%; background:linear-gradient(180deg,#FF758F,#E11D48);">1/2</div>
+          <div class="gum-slice flex items-center justify-center text-white font-display font-bold text-sm" style="width:25%; background:linear-gradient(180deg,#6EE7B7,#059669);">1/4</div>
+          <div class="gum-slice flex items-center justify-center text-white font-display font-bold text-xs" style="width:12.5%; background:linear-gradient(180deg,#7DD3FC,#0284C7);">1/8</div>
+          <div class="gum-slice flex items-center justify-center text-amber-950 font-display font-bold text-[10px]" style="width:6.25%; background:linear-gradient(180deg,#FDE047,#F59E0B);"></div>
+          <div class="flex-1 rounded-lg border-2 border-dashed border-amber-500 bg-amber-100/70 flex items-center justify-center text-[10px] font-display font-bold text-amber-800">∞</div>
+        </div>
+      </div>
+
+      <!-- 15-Second Dream Gate Spark Check -->
+      <div class="bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-3.5 mb-4">
+        <div class="font-display font-bold text-sm text-amber-950 mb-2">
+          ⚡ Quick Spark Check (Optional): Which slice of Magic Gum gives you <span class="text-rose-600">MORE</span> to chew?
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="handleDiagnostic('1/4')" class="btn-3d btn-cream py-2 text-sm sm:text-base">
+            <span class="frac text-sm"><span class="frac-top">1</span><span class="frac-bot">4</span></span> slice
+          </button>
+          <button onclick="handleDiagnostic('1/8')" class="btn-3d btn-cream py-2 text-sm sm:text-base">
+            <span class="frac text-sm"><span class="frac-top">1</span><span class="frac-bot">8</span></span> slice
+          </button>
+          <button onclick="handleDiagnostic('unsure')" class="btn-3d btn-cream py-2 text-xs sm:text-sm">Show me! ✨</button>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+        <button id="startFreshBtn" class="btn-3d btn-berry px-6 py-3 text-base sm:text-lg flex-1">
+          🍬 Start World 1 Candy-Lab
+        </button>
+        <button id="resumeBtn" class="hidden btn-3d btn-mint px-6 py-3 text-base sm:text-lg flex-1">
+          ▶️ Continue Journey
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       WORLD LEVEL-UP & DISCOVERY CARD CELEBRATION MODAL
+       ===================================================================== -->
+  <div id="celebrationModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-purple-950/45 backdrop-blur-sm">
+    <div class="toon-card max-w-md w-full p-6 text-center">
+      <div id="celebEmoji" class="text-5xl mb-2">🏆</div>
+      <div id="celebBadge" class="inline-block font-display font-bold text-xs px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 mb-2">
+        WORLD COMPLETE!
+      </div>
+      <h2 id="celebTitle" class="font-display font-bold text-2xl sm:text-3xl text-purple-950 mb-2">Level Up!</h2>
+      <p id="celebDesc" class="text-scaled-base font-bold text-purple-900/80 mb-4"></p>
+      <div id="celebRuleBox" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 mb-5 text-left">
+        <div class="font-display font-bold text-xs text-amber-700 uppercase">✨ Discovery Card Unlocked</div>
+        <div id="celebRuleText" class="font-bold text-sm text-purple-950 mt-1"></div>
+      </div>
+      <button id="celebContinueBtn" class="btn-3d btn-mint px-6 py-3 text-base w-full">
+        Enter Next World →
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       SLIDE-OVER DREAM MAP & DISCOVERY BOOK DRAWER
+       ===================================================================== -->
+  <div id="mapDrawer" class="hidden fixed inset-0 z-40 flex justify-start bg-purple-950/40 backdrop-blur-xs">
+    <div class="w-full max-w-md bg-white h-full shadow-2xl p-5 flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="font-display font-bold text-2xl text-purple-950">🗺️ Gum-Lab Map</h2>
+          <p class="text-xs font-bold text-purple-500">4 Worlds • 44 Challenges • Free Explore</p>
+        </div>
+        <button id="closeMapBtn" class="btn-3d btn-cream px-3 py-1.5 text-sm">✕</button>
+      </div>
+
+      <div id="mapWorldsList" class="flex-1 overflow-y-auto soft-scroll space-y-3 pr-1"></div>
+
+      <div class="mt-3 pt-3 border-t-2 border-purple-100 shrink-0">
+        <div class="font-display font-bold text-sm text-purple-950 mb-2">✨ Unlocked Discovery Rules</div>
+        <div id="discoveryCardsWrap" class="grid grid-cols-2 gap-2"></div>
+      </div>
+    </div>
+    <div class="flex-1" onclick="closeDrawer('mapDrawer')"></div>
+  </div>
+
+  <!-- =====================================================================
+       PIN-GATED TEACHER & PARENT LAB (PIN: 2026)
+       ===================================================================== -->
+  <div id="teacherDrawer" class="hidden fixed inset-0 z-40 flex justify-end bg-purple-950/40 backdrop-blur-xs">
+    <div class="flex-1" onclick="closeDrawer('teacherDrawer')"></div>
+    <div class="w-full max-w-lg bg-white h-full shadow-2xl p-5 flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="font-display font-bold text-2xl text-purple-950">🔐 Teacher & Parent Lab</h2>
+          <p class="text-xs font-bold text-slate-500">Answer Keys • Live Gum Sandbox • Instant Jump</p>
+        </div>
+        <button id="closeTeacherBtn" class="btn-3d btn-cream px-3 py-1.5 text-sm">✕</button>
+      </div>
+
+      <!-- PIN Gate -->
+      <div id="teacherPinGate" class="flex-1 flex flex-col items-center justify-center text-center p-4">
+        <div class="text-4xl mb-2">🗝️</div>
+        <h3 class="font-display font-bold text-xl text-purple-950 mb-1">Enter Educator PIN</h3>
+        <p class="text-xs font-bold text-slate-500 mb-4">Default PIN: <span class="px-2 py-0.5 bg-amber-100 text-amber-900 rounded-md">2026</span></p>
+        <input id="pinInput" type="password" maxlength="4" placeholder="••••"
+               class="w-36 text-center text-2xl font-display font-bold tracking-widest border-2 border-purple-300 rounded-2xl py-2 mb-3 focus:outline-none focus:border-purple-500" />
+        <div id="pinError" class="text-xs font-bold text-rose-500 h-4 mb-2"></div>
+        <button id="unlockPinBtn" class="btn-3d btn-grape px-6 py-2.5 text-base">Unlock Teacher Lab</button>
+      </div>
+
+      <!-- Unlocked Teacher Panel -->
+      <div id="teacherUnlocked" class="hidden flex-1 flex flex-col min-h-0">
+        <!-- Quick Live Sandbox Launcher -->
+        <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3 mb-3 shrink-0 space-y-2">
+          <div class="font-display font-bold text-sm text-rose-950">🧪 Live Tutoring Sandbox</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="launchSandbox('slicer')" class="btn-3d btn-berry py-1.5 text-xs">🔪 Free Slicer</button>
+            <button onclick="launchSandbox('compare')" class="btn-3d btn-sky py-1.5 text-xs">⚖️ Compare a/b</button>
+            <button onclick="launchSandbox('series')" class="btn-3d btn-gold py-1.5 text-xs">∞ Series Tray</button>
+          </div>
+        </div>
+
+        <!-- World Filter Tabs -->
+        <div class="flex gap-1.5 mb-2 shrink-0">
+          <button onclick="renderTeacherList(0)" class="btn-3d btn-cream px-2 py-1 text-xs flex-1">W1 (10)</button>
+          <button onclick="renderTeacherList(1)" class="btn-3d btn-cream px-2 py-1 text-xs flex-1">W2 (10)</button>
+          <button onclick="renderTeacherList(2)" class="btn-3d btn-cream px-2 py-1 text-xs flex-1">W3 (12)</button>
+          <button onclick="renderTeacherList(3)" class="btn-3d btn-cream px-2 py-1 text-xs flex-1">W4 (12)</button>
+        </div>
+
+        <!-- Challenge Answer Keys & Instant Jump -->
+        <div id="teacherChallengeList" class="flex-1 overflow-y-auto soft-scroll space-y-2 pr-1"></div>
+
+        <!-- Safe Inline Reset Progress -->
+        <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center justify-between shrink-0">
+          <span class="text-xs font-bold text-slate-500">Student Progress</span>
+          <div id="resetConfirmWrap" class="flex items-center gap-2">
+            <button id="askResetBtn" class="btn-3d btn-cream px-3 py-1 text-xs text-rose-600">Reset Progress</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vocabulary Definition Popover -->
+  <div id="vocabModal" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-40 max-w-sm w-[92%] toon-card p-3.5 border-purple-300">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <div id="vocabTitle" class="font-display font-bold text-base text-purple-900"></div>
+        <p id="vocabDef" class="text-xs sm:text-sm font-bold text-slate-700 mt-0.5"></p>
+      </div>
+      <button onclick="document.getElementById('vocabModal').classList.add('hidden')" class="text-slate-400 font-bold px-1">✕</button>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. VOCABULARY, WORLDS & DISCOVERY CARDS
+       ===================================================================== */
+    const VOCAB = {
+      "Unit Fraction": "A fraction with 1 on top (like 1/2, 1/4, or 1/8)—meaning ONE fair slice out of N equal pieces!",
+      "Denominator": "The bottom number of a fraction! It counts how many EQUAL pieces the whole stick of gum is cut into.",
+      "Denominator Paradox": "The bigger the bottom number (more friends sharing!), the SMALLER each slice becomes!",
+      "Halving": "Cutting a piece cleanly into 2 equal parts (÷2), which DOUBLES the denominator every single time!",
+      "Infinity": "Going on forever with no end—both infinitely BIG (1, 2, 3...) and infinitely SMALL (1/2, 1/4, 1/8...)!",
+      "Convergence": "Adding infinitely many shrinking slices that get closer and closer to 1 without EVER overflowing the wrapper!",
+      "Reciprocal": "Flipping a whole number upside-down! The reciprocal of 16 is 1/16, and 16 × (1/16) = 1!"
+    };
+
+    const WORLDS = [
+      { id: 0, name: "World 1", subtitle: "The Fair-Share Gum Bar", badge: "🍬", color: "#E11D48", count: 10 },
+      { id: 1, name: "World 2", subtitle: "Endless Halving Microscope", badge: "🔬", color: "#7C3AED", count: 10 },
+      { id: 2, name: "World 3", subtitle: "The Magic Wrapper Puzzle", badge: "✨", color: "#059669", count: 12 },
+      { id: 3, name: "World 4", subtitle: "Twin Infinities & Boss", badge: "🪞", color: "#D97706", count: 12 }
+    ];
+
+    const DISCOVERY_CARDS = [
+      { id: 'w1', world: 0, icon: '🍬', title: 'Denominator Paradox', text: 'Bigger denominator = MORE equal cuts = SMALLER piece (1/3 > 1/6)!' },
+      { id: 'w2', world: 1, icon: '🔬', title: 'Never-Zero Microscope', text: 'Every ÷2 cut doubles the denominator (2, 4, 8, 16...)—it NEVER hits 0!' },
+      { id: 'w3', world: 2, icon: '✨', title: 'Leftover Gap Law', text: '1/2 + 1/4 + ... + 1/2ⁿ always leaves an exact gap of 1/2ⁿ inside the 1-wrapper!' },
+      { id: 'w4', world: 3, icon: '🪞', title: 'Twin Infinity Mirror', text: 'Every giant whole number N has a tiny twin 1/N—both infinities go on forever!' }
+    ];
+
+    const TAFFY_PALETTE = [
+      ['#FF758F', '#E11D48'], // Berry
+      ['#6EE7B7', '#059669'], // Mint
+      ['#7DD3FC', '#0284C7'], // Sky
+      ['#FDE047', '#F59E0B'], // Lemon
+      ['#C4B5FD', '#7C3AED'], // Grape
+      ['#FDBA74', '#EA580C'], // Peach
+      ['#F472B6', '#DB2777'], // Bubblegum
+      ['#5EEAD4', '#0D9488']  // Lagoon Mint
+    ];
+
+    /** Helper: Formats a crisp HTML stacked fraction */
+    function fracHtml(top, bot, sizeClass = '') {
+      return `<span class="frac ${sizeClass}"><span class="frac-top">${top}</span><span class="frac-bot">${bot}</span></span>`;
+    }
+
+    /** Helper: Formats numbers cleanly with commas */
+    function fmtNum(n) {
+      return Number(n).toLocaleString('en-US');
+    }
+
+    /* =====================================================================
+       2. ALL 44 SCAFFOLDED PEDAGOGICAL CHALLENGES ACROSS 4 WORLDS
+       Types:
+         - 'slice'   : Hands-on Taffy Laser Slicer to build exact equal cuts
+         - 'compare' : Side-by-side visual comparison (with slide-overlay on wrong!)
+         - 'halve'   : Repeated ÷2 cutting + Microscope Zoom Lens
+         - 'pack'    : Magic 1-Unit Foil Wrapper Tray (Zeno halving OR Tri-slicing)
+         - 'mirror'  : Twin-Infinity Reciprocal Flipper
+         - 'predict' : Custom fraction/number keypad prediction
+         - 'choice'  : Conceptual reasoning / unfair-cut spotting / rule naming
+       ===================================================================== */
+    const CHALLENGES = [
+      // ===================== WORLD 1: THE FAIR-SHARE GUM BAR (10) =====================
+      {
+        id: "W1-1", world: 0, phase: "Tinker", type: "slice",
+        startN: 1, targetN: 2,
+        vocab: ["Unit Fraction"],
+        coach: "Welcome to the Candy-Lab! You have 1 gleaming stick of Dream Gum to share fairly with 2 friends. Tap ✂️ Slice into 2!",
+        hint1: "Tap the '+1 Cut' or '÷2 Halve' button so the stick splits into 2 equal pieces!",
+        hint2: "When 1 stick is split into 2 equal pieces, each piece is 1/2!",
+        intuition: "Concrete entry: 1 whole partitioned into 2 equal halves."
+      },
+      {
+        id: "W1-2", world: 0, phase: "Tinker", type: "slice",
+        startN: 1, targetN: 3,
+        vocab: ["Unit Fraction", "Denominator"],
+        coach: "Now 3 friends arrive! Use the Laser Slicer to cut 1 stick into 3 equal slices (thirds) and hear how the pitch rises!",
+        hint1: "Tap '÷3 Tri-Slice' or adjust the slicer until there are 3 equal pieces.",
+        hint2: "3 equal pieces gives each friend 1/3 of the stick!",
+        intuition: "Building odd-denominator unit fractions (1/3)."
+      },
+      {
+        id: "W1-3", world: 0, phase: "Tinker", type: "slice",
+        startN: 1, targetN: 4,
+        vocab: ["Denominator"],
+        coach: "4 hungry friends! Slice the Dream Gum into 4 equal quarters—watch each piece shrink as more friends join!",
+        hint1: "Use +1 Slice (or tap ÷2 twice!) to reach 4 equal pieces.",
+        hint2: "4 equal pieces means each slice is 1/4!",
+        intuition: "Connecting ÷2 twice to quarters (1/4)."
+      },
+      {
+        id: "W1-4", world: 0, phase: "Compare", type: "compare",
+        leftDen: 3, rightDen: 6, ask: "bigger",
+        vocab: ["Denominator Paradox"],
+        coach: "Quick taste test! Which single slice gives you MORE chewy gum: 1/3 or 1/6? Tap the bigger taffy slice!",
+        hint1: "Imagine sharing 1 stick with 3 friends vs. sharing the SAME stick with 6 friends!",
+        hint2: "Fewer friends sharing means bigger slices—1/3 is TWICE as big as 1/6!",
+        intuition: "Directly confronting the whole-number bias (6 > 3, yet 1/3 > 1/6)."
+      },
+      {
+        id: "W1-5", world: 0, phase: "Recover", type: "choice",
+        showUnfairVisual: true,
+        vocab: ["Unit Fraction"],
+        coach: "WAIT A MINUTE! A cheeky gremlin sliced 1 stick into 4 pieces—one GIANT chunk and three tiny crumbs—and called each piece '1/4'! Is that fair?",
+        choices: [
+          { label: "No! Fractions ONLY count when every slice is the EXACT same size!", ok: true, explain: "Spot on! Equal partitioning is the #1 golden rule of fractions!" },
+          { label: "Yes, any 4 pieces count as quarters.", ok: false, explain: "Uh-oh—if your friend got a tiny crumb while you got almost the whole stick, they'd definitely shout 'UNFAIR!'" },
+          { label: "Only the giant chunk is 1/4.", ok: false, explain: "Every single 1/4 slice must be an equal fair share of the whole stick!" }
+        ],
+        hint1: "Look closely at the 4 slices above—are they the same width?",
+        hint2: "For a piece to be called 1/4, all 4 pieces must be equal in size!",
+        intuition: "Cementing the equal-area requirement of fractions."
+      },
+      {
+        id: "W1-6", world: 0, phase: "Tinker", type: "slice",
+        startN: 1, targetN: 6,
+        vocab: ["Denominator"],
+        coach: "6 friends are lining up! Cut the Magic Gum into 6 equal sixths and notice the bottom number (denominator)!",
+        hint1: "Tap +1 Slice until you see 6 gleaming equal pieces.",
+        hint2: "6 equal slices gives six 1/6 pieces!",
+        intuition: "Hands-on creation of 1/6."
+      },
+      {
+        id: "W1-7", world: 0, phase: "Compare", type: "compare",
+        leftDen: 8, rightDen: 5, ask: "bigger",
+        vocab: ["Denominator Paradox"],
+        coach: "Look carefully! Which single slice of Dream Gum is BIGGER: 1/8 or 1/5?",
+        hint1: "Would you rather share 1 gum stick with 8 friends or with 5 friends?",
+        hint2: "Sharing with 5 friends gives larger pieces, so 1/5 > 1/8!",
+        intuition: "Reinforcing inverse ordering of unit fractions."
+      },
+      {
+        id: "W1-8", world: 0, phase: "Compare", type: "compare",
+        leftDen: 4, rightDen: 10, ask: "smaller",
+        vocab: ["Denominator Paradox"],
+        coach: "Flip the question! Which single slice is SMALLER (tinier): 1/4 or 1/10?",
+        hint1: "More equal cuts makes each slice skinnier!",
+        hint2: "10 cuts makes super skinny tenths—so 1/10 is much smaller than 1/4!",
+        intuition: "Checking flexible reading of 'bigger' vs. 'smaller'."
+      },
+      {
+        id: "W1-9", world: 0, phase: "Predict", type: "predict",
+        promptTop: "1", promptBot: "?", displayKind: "unit", answer: "8",
+        visualSlices: 8,
+        vocab: ["Denominator"],
+        coach: "Count the equal slices on the cutting board! Each gleaming piece is 1 over what denominator?",
+        hint1: "Count every single equal gum bar from left to right!",
+        hint2: "There are 8 equal slices, so the bottom number (denominator) is 8!",
+        intuition: "Connecting visual partition counts directly to symbolic denominator."
+      },
+      {
+        id: "W1-10", world: 0, phase: "Name Rule", type: "choice",
+        showParadoxLadder: true,
+        vocab: ["Denominator Paradox"],
+        coach: "Look at the shrinking taffy ladder (1/2 → 1/3 → 1/4 → 1/6 → 1/8)! Which Discovery Rule did you just uncover?",
+        choices: [
+          { label: "Bigger denominator = MORE equal cuts = SMALLER slices!", ok: true, explain: "World 1 Mastered! You unlocked the Denominator Paradox Discovery Card!" },
+          { label: "Bigger denominator always makes the gum slice bigger.", ok: false, explain: "Look at 1/8 compared to 1/2—sharing with 8 friends makes each piece much skinnier!" },
+          { label: "All unit fractions are the exact same size.", ok: false, explain: "Check the staircase above—1/2 is 4 times wider than 1/8!" }
+        ],
+        hint1: "Compare the width of 1/2 at the top vs. 1/8 at the bottom!",
+        hint2: "More friends sharing (bigger denominator) makes every slice smaller!",
+        intuition: "Abstracting the Denominator Paradox after concrete mastery."
+      },
+
+      // ===================== WORLD 2: THE ENDLESS HALVING MICROSCOPE (10) =====================
+      {
+        id: "W2-1", world: 1, phase: "Tinker", type: "halve",
+        startCuts: 0, targetCuts: 3, needZoom: false,
+        vocab: ["Halving"],
+        coach: "Welcome to the Microscope Lab! Tap '✂️ ÷2 Halve!' 3 times in a row (1 → 1/2 → 1/4 → 1/8) and listen to the musical octaves climb!",
+        hint1: "Press '✂️ ÷2 Halve!' three times until the active slice reaches 1/8!",
+        hint2: "Cut 1 = 1/2, Cut 2 = 1/4, Cut 3 = 1/8!",
+        intuition: "Experiencing repeated halving and acoustic octave doubling."
+      },
+      {
+        id: "W2-2", world: 1, phase: "Tinker", type: "halve",
+        startCuts: 3, targetCuts: 5, needZoom: false,
+        vocab: ["Halving"],
+        coach: "Keep slicing! Halve 1/8 twice more (1/8 → 1/16 → 1/32). Watch how the denominator DOUBLES with every single snip!",
+        hint1: "Tap '✂️ ÷2 Halve!' twice: 8×2 = 16, then 16×2 = 32!",
+        hint2: "Two more halvings bring you to 1/32!",
+        intuition: "Linking halving a length to doubling its denominator (2ⁿ)."
+      },
+      {
+        id: "W2-3", world: 1, phase: "Microscope", type: "halve",
+        startCuts: 5, targetCuts: 7, needZoom: true,
+        vocab: ["Halving", "Infinity"],
+        coach: "WHOA—1/32 looks super skinny! Tap '🔬 Zoom In 16×' to dive under the Microscope, then slice twice more to reach 1/128!",
+        hint1: "Tap '🔬 Zoom In 16×' first—watch the tiny sliver expand into a giant bar—then press '✂️ ÷2 Halve!' twice!",
+        hint2: "32 → 64 → 128! Even 1/128 is huge under a microscope!",
+        intuition: "Overcoming the visual misconception that tiny fractions vanish to zero."
+      },
+      {
+        id: "W2-4", world: 1, phase: "Predict", type: "predict",
+        promptTop: "1", promptBot: "?", displayKind: "halveNext", fromDen: 16, answer: "32",
+        vocab: ["Halving"],
+        coach: "Pattern Predictor! If you take a 1/16 slice and cut it cleanly in HALF (÷2), what is the new denominator?",
+        hint1: "Cutting in half always DOUBLES the bottom number!",
+        hint2: "Double 16: 16 + 16 = 32 (so 1/32)!",
+        intuition: "Mental halving fluency: (1/n) ÷ 2 = 1/(2n)."
+      },
+      {
+        id: "W2-5", world: 1, phase: "Predict", type: "predict",
+        promptTop: "1", promptBot: "?", displayKind: "halveNext", fromDen: 64, answer: "128",
+        vocab: ["Halving"],
+        coach: "Nice! Now slice a microscopic 1/64 sliver in HALF (÷2). What denominator appears next?",
+        hint1: "Double 64: (60×2) + (4×2)!",
+        hint2: "64 × 2 = 128 (making 1/128)!",
+        intuition: "Extending doubling powers of 2 mentally."
+      },
+      {
+        id: "W2-6", world: 1, phase: "Microscope", type: "halve",
+        startCuts: 7, targetCuts: 10, needZoom: true,
+        vocab: ["Infinity", "Halving"],
+        coach: "Deep Dive! Use the Microscope Zoom and halve 1/128 three more times to reach the legendary 10th cut: 1/1024!",
+        hint1: "Zoom in when needed and tap '✂️ ÷2 Halve!' 3 times: 128 → 256 → 512 → 1024!",
+        hint2: "10 halvings create 1/1024 (one thousand twenty-fourth)!",
+        intuition: "Discovering 2¹⁰ = 1024 through hands-on microscopic zooming."
+      },
+      {
+        id: "W2-7", world: 1, phase: "Predict", type: "predict",
+        promptTop: "1", promptBot: "?", displayKind: "halveNext", fromDen: 256, answer: "512",
+        vocab: ["Halving"],
+        coach: "What slice sits right between 1/256 and 1/1024? Halve 1/256 to find its denominator!",
+        hint1: "Double 256: 250×2 = 500, plus 6×2 = 12!",
+        hint2: "256 × 2 = 512!",
+        intuition: "Reinforcing powers of 2 sequence fluency."
+      },
+      {
+        id: "W2-8", world: 1, phase: "Reverse", type: "predict",
+        promptTop: "1", promptBot: "?", displayKind: "doublePrev", fromDen: 32, answer: "16",
+        vocab: ["Halving"],
+        coach: "Reverse Detective! If you glue TWO identical 1/32 slices back together, what single unit fraction do they form? Type the denominator!",
+        hint1: "Gluing 2 halves back together cuts the denominator in HALF (÷2)!",
+        hint2: "32 ÷ 2 = 16! Two 1/32 slices equal one 1/16 slice!",
+        intuition: "Reversing halving: 2 × (1/2n) = 1/n."
+      },
+      {
+        id: "W2-9", world: 1, phase: "Concept", type: "choice",
+        showMicroscopeInfinity: true,
+        vocab: ["Infinity"],
+        coach: "THE BIG QUESTION: If you keep cutting your Magic Dream Gum in half 1,000 times—or a MILLION times—will your piece EVER become 0?",
+        choices: [
+          { label: "NEVER! Half of a positive number is ALWAYS still bigger than 0!", ok: true, explain: "BINGO! You can slice forever—getting closer to 0, yet ALWAYS leaving real gum to cut again!" },
+          { label: "Yes, after 100 cuts it turns into exact 0.", ok: false, explain: "Even after 100 cuts, you still have 1/2¹⁰⁰—super tiny, yet STILL bigger than 0!" },
+          { label: "Yes, it turns into a negative number.", ok: false, explain: "Cutting something positive in half only makes two smaller positive pieces—never negative!" }
+        ],
+        hint1: "If you have a tiny positive speck of gum and cut it in half, do both halves vanish—or are they two tinier specks?",
+        hint2: "Half of anything greater than 0 is ALWAYS still greater than 0!",
+        intuition: "Core Number Devil Night 1 insight: the shrinking infinity never reaches 0."
+      },
+      {
+        id: "W2-10", world: 1, phase: "Name Rule", type: "choice",
+        showMicroscopeInfinity: true,
+        vocab: ["Halving", "Infinity"],
+        coach: "You mastered the Microscope Lab! Which Discovery Rule explains the Endless Halving secret?",
+        choices: [
+          { label: "Every ÷2 cut doubles the denominator (2, 4, 8, 16...) and shrinks forever without ever hitting 0!", ok: true, explain: "World 2 Mastered! You unlocked the Never-Zero Microscope Card!" },
+          { label: "Every ÷2 cut adds +2 to the denominator (2, 4, 6, 8...).", ok: false, explain: "Check cut 3: half of 1/4 was 1/8 (not 1/6)!" },
+          { label: "Microscopes stop working after 1/100.", ok: false, explain: "In math imagination, you can zoom in infinitely deep!" }
+        ],
+        hint1: "Look at the denominators: 2, 4, 8, 16, 32, 64... each step multiplies by 2!",
+        hint2: "Pick the rule describing doubling denominators that never reach 0!",
+        intuition: "Naming exponential decay (1/2ⁿ) intuitively."
+      },
+
+      // ===================== WORLD 3: THE MAGIC WRAPPER PUZZLE (12) =====================
+      {
+        id: "W3-1", world: 2, phase: "Tinker", type: "pack",
+        mode: "halves", targetPieces: [2, 4], palette: [2, 4, 8],
+        vocab: ["Convergence"],
+        coach: "Welcome to the Foil Wrapper Tray! Drop a 1/2 slice AND a 1/4 slice into the gleaming 1-unit wrapper—watch how much golden gap stays left!",
+        hint1: "Tap the 1/2 taffy button, then tap the 1/4 taffy button to snap both into the wrapper!",
+        hint2: "1/2 + 1/4 fills 3/4 of the wrapper, leaving an exact 1/4 gap!",
+        intuition: "Visualizing 1/2 + 1/4 = 3/4 with a glowing 1/4 remainder."
+      },
+      {
+        id: "W3-2", world: 2, phase: "Tinker", type: "pack",
+        mode: "halves", targetPieces: [2, 4, 8], palette: [2, 4, 8, 16],
+        vocab: ["Convergence"],
+        coach: "Now pack 1/2 + 1/4 + 1/8 into the wrapper! Look closely at the shimmering leftover gap on the right!",
+        hint1: "Drop 1/2, then 1/4, then 1/8 into the foil wrapper.",
+        hint2: "Whoa! Adding 1/8 cut the leftover gap in half—leaving EXACTLY 1/8 empty!",
+        intuition: "Noticing the stunning coincidence: last piece dropped = exact remaining gap!"
+      },
+      {
+        id: "W3-3", world: 2, phase: "Predict", type: "predict",
+        promptTop: "1", promptBot: "?", displayKind: "gapPredict", packedDens: [2, 4, 8], answer: "8",
+        vocab: ["Convergence"],
+        coach: "Magic Gap Detective! Inside the wrapper sit 1/2 + 1/4 + 1/8. What SINGLE unit fraction fits the exact glowing gap left over?",
+        hint1: "Look at the width of the glowing gap compared to the 1/8 slice right beside it!",
+        hint2: "The gap is the exact same size as the last piece: 1/8 (so denominator = 8)!",
+        intuition: "Discovering 1 − (1/2 + 1/4 + 1/8) = 1/8."
+      },
+      {
+        id: "W3-4", world: 2, phase: "Tinker", type: "pack",
+        mode: "halves", targetPieces: [2, 4, 8, 16], palette: [2, 4, 8, 16, 32],
+        vocab: ["Convergence"],
+        coach: "Keep Zeno's parade going! Pack 1/2 + 1/4 + 1/8 + 1/16 into the wrapper—watch the gap shrink to 1/16!",
+        hint1: "Tap 1/2, 1/4, 1/8, and 1/16 to line them up snugly inside the 1-unit wrapper.",
+        hint2: "Now 15/16 is filled and only 1/16 remains!",
+        intuition: "Extending the geometric sum visually to n=4."
+      },
+      {
+        id: "W3-5", world: 2, phase: "Predict", type: "predict",
+        promptTop: "1", promptBot: "?", displayKind: "gapPredict", packedDens: [2, 4, 8, 16, 32], answer: "32",
+        vocab: ["Convergence"],
+        coach: "Without even counting tiny ticks—if you pack 1/2 + 1/4 + 1/8 + 1/16 + 1/32, what tiny gap is left inside the wrapper?",
+        hint1: "Remember the magic pattern: every new slice fills HALF of the remaining space!",
+        hint2: "That means the leftover gap ALWAYS matches the last slice: 1/32 (denominator 32)!",
+        intuition: "Generalizing the Leftover Gap Law to n=5."
+      },
+      {
+        id: "W3-6", world: 2, phase: "Tinker", type: "pack",
+        mode: "exactOne", targetSum: 1, allowedDens: [2, 4], mustInclude: [4, 4],
+        palette: [2, 4, 8],
+        coach: "Equivalent Swap! Fill the 1-unit wrapper completely to EXACTLY 1 using one 1/2 slice and TWO 1/4 slices!",
+        hint1: "Drop 1/2, then 1/4, then one more 1/4 to fill the wrapper to 100%!",
+        hint2: "Because 1/4 + 1/4 = 1/2, adding 1/2 + 1/4 + 1/4 makes 1 whole stick!",
+        intuition: "Hands-on equivalence: 2/4 = 1/2."
+      },
+      {
+        id: "W3-7", world: 2, phase: "Tinker", type: "pack",
+        mode: "exactOne", targetSum: 1, allowedDens: [2, 4, 8], mustInclude: [8, 8],
+        palette: [2, 4, 8],
+        coach: "Seal the Wrapper! Pack 1/2 + 1/4 + 1/8... and drop ONE extra matching slice to close the final gap completely to 1!",
+        hint1: "Pack 1/2, 1/4, 1/8—then add one more 1/8 to fill the 1/8 gap!",
+        hint2: "1/2 + 1/4 + 1/8 + 1/8 = 1 whole wrapper!",
+        intuition: "Tactile proof that 1/2 + 1/4 + 1/8 + 1/8 = 1."
+      },
+      {
+        id: "W3-8", world: 2, phase: "Predict", type: "predict",
+        promptTop: "?", promptBot: "16", displayKind: "sumNum", packedDens: [2, 4, 8, 16], answer: "15",
+        vocab: ["Convergence"],
+        coach: "Clever Shortcut! Since 1/2 + 1/4 + 1/8 + 1/16 leaves ONLY 1/16 empty out of 16/16, how many sixteenths ARE filled? Type the top number!",
+        hint1: "The whole wrapper is 16/16. Subtract the 1/16 empty gap!",
+        hint2: "16 − 1 = 15! So 1/2 + 1/4 + 1/8 + 1/16 = 15/16!",
+        intuition: "Computing partial sums effortlessly via complement (1 − 1/16 = 15/16)."
+      },
+      {
+        id: "W3-9", world: 2, phase: "Predict", type: "predict",
+        promptTop: "?", promptBot: "64", displayKind: "sumNum", packedDens: [2, 4, 8, 16, 32, 64], answer: "63",
+        vocab: ["Convergence"],
+        coach: "Ninja Math! What is 1/2 + 1/4 + 1/8 + 1/16 + 1/32 + 1/64? Since only 1/64 is left empty, type the numerator over 64!",
+        hint1: "A full wrapper is 64/64. Take away the 1/64 leftover gap!",
+        hint2: "64 − 1 = 63! It equals 63/64 without adding a single messy column!",
+        intuition: "Feeling the elegance of algebraic structure over brute force."
+      },
+      {
+        id: "W3-10", world: 2, phase: "Tinker", type: "pack",
+        mode: "halves", targetPieces: [2, 4, 8, 16, 32], palette: [2, 4, 8, 16, 32],
+        vocab: ["Convergence"],
+        coach: "Pack ALL FIVE halving slices (1/2 + 1/4 + 1/8 + 1/16 + 1/32) into the foil wrapper and watch how close it gets to 1!",
+        hint1: "Tap 1/2, 1/4, 1/8, 1/16, and 1/32 in order!",
+        hint2: "31/32 full—just a whisper of 1/32 remaining!",
+        intuition: "Seeing visual convergence toward the right edge of the 1-wrapper."
+      },
+      {
+        id: "W3-11", world: 2, phase: "Concept", type: "choice",
+        showInfiniteWrapper: true,
+        vocab: ["Convergence", "Infinity"],
+        coach: "MIND-BLOWER! Suppose you add INFINITELY MANY shrinking slices (1/2 + 1/4 + 1/8 + 1/16 + ... forever). Will the gum EVER overflow the 1-unit wrapper?",
+        choices: [
+          { label: "NEVER! Each slice only fills HALF the remaining space, so the infinite sum equals EXACTLY 1!", ok: true, explain: "YES! An INFINITE number of slices adds up to a FINITE whole number: 1!" },
+          { label: "Yes, adding infinitely many pieces must burst to infinity!", ok: false, explain: "Surprise! Because each slice only takes HALF of what's left, it can never cross the right wall of the 1-wrapper!" },
+          { label: "It stops at 3/4.", ok: false, explain: "Adding 1/8 already pushed us past 3/4 to 7/8—and it keeps gliding all the way to 1!" }
+        ],
+        hint1: "Every new slice only fills HALF of the empty space left inside the 1-wrapper.",
+        hint2: "Can filling half of the remaining space EVER push past the right edge of 1?",
+        intuition: "Zeno's geometric series convergence: ∑(1/2ⁿ) = 1."
+      },
+      {
+        id: "W3-12", world: 2, phase: "Name Rule", type: "choice",
+        showInfiniteWrapper: true,
+        vocab: ["Convergence"],
+        coach: "World 3 Lock! Name the Magic Wrapper Law you discovered!",
+        choices: [
+          { label: "1/2 + 1/4 + ... + 1/2ⁿ always leaves an exact gap of 1/2ⁿ—and forever equals 1!", ok: true, explain: "World 3 Mastered! You unlocked the Leftover Gap Discovery Card!" },
+          { label: "1/2 + 1/4 + 1/8 = 3/14.", ok: false, explain: "Remember: we never add denominators! Visually 1/2 + 1/4 + 1/8 fills 7/8 of the wrapper!" },
+          { label: "Halving slices can only fit inside a 2-unit wrapper.", ok: false, explain: "They fit completely inside ONE single 1-unit wrapper!" }
+        ],
+        hint1: "Look at the leftover gap after 1/2 + 1/4 + 1/8 (gap = 1/8) and after +1/16 (gap = 1/16).",
+        hint2: "Pick the rule describing the exact 1/2ⁿ gap and sum of 1!",
+        intuition: "Synthesizing finite partial sums and infinite convergence."
+      },
+
+      // ===================== WORLD 4: TWIN INFINITIES & GUM BOSS (12) =====================
+      {
+        id: "W4-1", world: 3, phase: "Mirror", type: "mirror",
+        startVal: 4, targetVal: 4, requireFlip: true,
+        vocab: ["Reciprocal", "Infinity"],
+        coach: "Welcome to the Twin-Infinity Mirror! On the left stands Tower 4. Tap '🔄 Flip Reciprocal!' to reveal its tiny shrinking twin on the right!",
+        hint1: "Tap the golden '🔄 Flip Reciprocal!' button to flip 4 upside-down into 1/4!",
+        hint2: "4 whole sticks × 1/4 stick = 1! They are exact mirror twins!",
+        intuition: "Introducing reciprocals via physical mirror symmetry."
+      },
+      {
+        id: "W4-2", world: 3, phase: "Mirror", type: "mirror",
+        startVal: 16, targetVal: 16, requireFlip: true,
+        vocab: ["Reciprocal"],
+        coach: "Climb taller! Tower 16 is 4 times taller than 4. Tap '🔄 Flip Reciprocal!' to see its tiny 1/16 twin!",
+        hint1: "Press '🔄 Flip Reciprocal!' to flip 16 into 1/16!",
+        hint2: "The taller the Big Tower grows, the skinnier its Tiny Twin becomes!",
+        intuition: "Connecting growth of N with decay of 1/N."
+      },
+      {
+        id: "W4-3", world: 3, phase: "Predict", type: "predict",
+        promptTop: "1", promptBot: "?", displayKind: "mirrorPair", wholeNum: 100, answer: "100",
+        vocab: ["Reciprocal"],
+        coach: "Mirror Match! If the Growing Tower climbs to 100, what denominator sits on its Tiny Twin across the mirror?",
+        hint1: "Flip 100 upside-down: 100/1 becomes 1 over...?",
+        hint2: "The twin of 100 is 1/100 (denominator = 100)!",
+        intuition: "Symbolic fluency with reciprocal pairs."
+      },
+      {
+        id: "W4-4", world: 3, phase: "Choice", type: "choice",
+        showMillionMirror: true,
+        vocab: ["Infinity", "Reciprocal"],
+        coach: "Number Devil Riddle! Which set has MORE numbers: ALL counting numbers going to ∞ (1, 2, 3, 4...), OR ALL tiny unit fractions between 0 and 1 (1/1, 1/2, 1/3, 1/4...)?",
+        choices: [
+          { label: "They match 1-for-1! Every giant N has an exact tiny twin 1/N!", ok: true, explain: "PURE GENIUS! Even between 0 and 1, there is a WHOLE INFINITY matching every counting number!" },
+          { label: "Counting numbers go way further because 0 to 1 is too tiny.", ok: false, explain: "Check the Twin Mirror: 1,000,000 pairs with 1/1,000,000—neither side EVER runs out!" },
+          { label: "Unit fractions stop at 1/1000.", ok: false, explain: "You can always make 1/1,001, 1/1,002, and beyond!" }
+        ],
+        hint1: "Try pairing every whole number N on the left with 1/N on the right—does either side ever get left without a partner?",
+        hint2: "Every single N pairs 1-to-1 with 1/N!",
+        intuition: "Bijection intuition between ℕ and {1/n}!"
+      },
+      {
+        id: "W4-5", world: 3, phase: "Tri-Slice", type: "pack",
+        mode: "thirds", targetPieces: [3, 9, 27], palette: [3, 9, 27],
+        vocab: ["Convergence"],
+        coach: "SECRET BONUS LAB! What if we TRI-SLICE instead of halving? Drop 1/3, then 1/9, then 1/27 into the wrapper—look how much space they fill!",
+        hint1: "Tap 1/3, then 1/9, then 1/27 to watch the Tri-Slice staircase build!",
+        hint2: "Look! 1/3 + 1/9 + 1/27 fills almost EXACTLY HALF (1/2) of the wrapper!",
+        intuition: "Discovering ∑(1/3ⁿ) = 1/2 through tactile exploration!"
+      },
+      {
+        id: "W4-6", world: 3, phase: "Analyze", type: "choice",
+        showTriProof: true,
+        vocab: ["Convergence"],
+        coach: "LOOK AT THAT VISUAL PROOF! At every step (1/3, 1/9, 1/27...), Teplo keeps 1 third, gives YOU 1 matching twin third, and leaves 1 third to slice again! So what does 1/3 + 1/9 + 1/27 + ... equal?",
+        choices: [
+          { label: "Exactly 1/2 (Half of the gum stick!)", ok: true, explain: "MIND BLOWN! Because YOU and TEPLO get identical shares of the entire stick, your infinite sum is EXACTLY 1/2!" },
+          { label: "Exactly 1 whole stick.", ok: false, explain: "Look at the wrapper above—Teplo's pink twin shares match yours, so you each get HALF!" },
+          { label: "Exactly 1/3.", ok: false, explain: "You already passed 1/3 as soon as you added 1/9 and 1/27!" }
+        ],
+        hint1: "Look at the two equal-colored teams inside the wrapper: Your Slices vs. Teplo's Matching Twin Slices!",
+        hint2: "When 2 teams split 1 whole stick 50–50 forever, each team gets 1/2!",
+        intuition: "One of the most beautiful visual proofs in mathematics (∑1/3ⁿ = 1/2)!"
+      },
+      {
+        id: "W4-7", world: 3, phase: "Predict", type: "predict",
+        promptTop: "1", promptBot: "?", displayKind: "triNext", fromDen: 27, answer: "81",
+        vocab: ["Denominator"],
+        coach: "Tri-Slice Pattern! If you cut 1/27 into 3 equal pieces (÷3), what denominator comes next?",
+        hint1: "Cutting into 3 equal parts TRIPLES the denominator (×3)!",
+        hint2: "27 × 3 = 81 (making 1/81)!",
+        intuition: "Extending ÷3 tripling pattern (3, 9, 27, 81)."
+      },
+      {
+        id: "W4-8", world: 3, phase: "Compare", type: "compare",
+        leftDen: 12, rightDen: 9, ask: "bigger",
+        vocab: ["Denominator Paradox"],
+        coach: "Quick Boss Warmup! Which single slice is BIGGER: 1/12 or 1/9?",
+        hint1: "Fewer equal cuts means a wider taffy bar!",
+        hint2: "9 cuts is fewer than 12 cuts, so 1/9 > 1/12!",
+        intuition: "Sharp retrieval before the 4-shield boss."
+      },
+
+      // -------- 4-SHIELD ZENO'S GUM GREMLIN BOSS FINALE (W4-9 to W4-12) --------
+      {
+        id: "W4-9", world: 3, phase: "Boss Shield 1/4", type: "slice",
+        startN: 1, targetN: 8, bossShield: 1,
+        vocab: ["Unit Fraction"],
+        coach: "👾 BOSS SHIELD 1/4! Zeno's Gum Gremlin locked the candy vault! Slice 1 Dream Gum into 8 equal eighths to shatter Shield 1!",
+        hint1: "Tap '÷2 Halve' three times (1 → 2 → 4 → 8) or use +1 Cut!",
+        hint2: "8 equal slices shatters Shield 1!",
+        intuition: "Boss retrieval: concrete slicing to 1/8."
+      },
+      {
+        id: "W4-10", world: 3, phase: "Boss Shield 2/4", type: "predict",
+        promptTop: "?", promptBot: "32", displayKind: "sumNum", packedDens: [2, 4, 8, 16, 32], answer: "31", bossShield: 2,
+        vocab: ["Convergence"],
+        coach: "👾 BOSS SHIELD 2/4! Crack the Gremlin's sum: 1/2 + 1/4 + 1/8 + 1/16 + 1/32 = ? / 32! Type the top number!",
+        hint1: "Use the Leftover Gap shortcut: only 1/32 is missing from 32/32!",
+        hint2: "32 − 1 = 31! It equals 31/32!",
+        intuition: "Boss retrieval: Leftover Gap formula."
+      },
+      {
+        id: "W4-11", world: 3, phase: "Boss Shield 3/4", type: "predict",
+        promptTop: "1", promptBot: "?", displayKind: "halveNext", fromDen: 512, answer: "1024", bossShield: 3,
+        vocab: ["Halving"],
+        coach: "👾 BOSS SHIELD 3/4! The Gremlin shrinks the key to 1/512 and cuts it in HALF (÷2)! Type the new microscopic denominator!",
+        hint1: "Double 512: (500 × 2) + (12 × 2)!",
+        hint2: "512 × 2 = 1024!",
+        intuition: "Boss retrieval: halving power-of-2 mastery."
+      },
+      {
+        id: "W4-12", world: 3, phase: "Boss Finale 4/4", type: "choice",
+        showInfiniteWrapper: true, bossShield: 4,
+        vocab: ["Infinity", "Convergence", "Reciprocal"],
+        coach: "👑 FINAL BOSS SHIELD (4/4)! Unite the TWO INFINITIES of Night 1 to defeat the Gum Gremlin forever!",
+        choices: [
+          { label: "Numbers grow to ∞ AND shrink forever toward 0—yet 1/2 + 1/4 + 1/8 + ... packs smoothly into 1!", ok: true, explain: "🎉 GRAND VICTORY! You mastered The Infinite Gum Slicer and earned Passport Stamp #02!" },
+          { label: "Fractions stop existing after 1/100.", ok: false, explain: "Under our Microscope, you can slice past 1/1,024 and 1/1,000,000 forever!" },
+          { label: "Adding 1/2 + 1/4 + 1/8 + ... overflows past 10.", ok: false, explain: "It NEVER even overflows 1—the whole infinite parade fits inside a single wrapper!" }
+        ],
+        hint1: "Think about every Discovery Card you earned across Worlds 1–4!",
+        hint2: "Pick the answer uniting shrinking infinities AND finite wrapper convergence!",
+        intuition: "Capstone synthesis of Night 1 Part 2 of The Number Devil."
+      }
+    ];
+
+    /* =====================================================================
+       3. APPLICATION STATE & PERSISTENCE
+       ===================================================================== */
+    const STORAGE_KEY = 'infinite_gum_slicer_app02_v1';
+    const PASSPORT_KEY = 'numberDevilPassport';
+
+    let state = {
+      currentIdx: 0,
+      completedIds: [],
+      stars: 0,
+      streak: 0,
+      unlockedRules: [],
+      fontScaleIdx: 0,
+      voiceEnabled: false,
+      musicEnabled: false,
+      focusMode: false,
+
+      // Transient per-challenge state
+      sliceN: 1,
+      halveCuts: 0,
+      zoomLevel: 1,       // 1 = 1x, 2 = 16x, 3 = 256x
+      packedList: [],     // e.g. [2, 4, 8]
+      mirrorFlipped: false,
+      compareOverlay: false, // Shows visual slide-overlay when wrong or hint Tier 2
+      typedAnswer: '',
+      hintTier: 0,
+      solvedCurrent: false,
+
+      // 4-Streak Reward: Gum-Drop Octave Jam
+      inOctaveJam: false,
+
+      // Teacher Live Sandbox ('slicer' | 'compare' | 'series')
+      inSandbox: false,
+      sandboxMode: 'slicer',
+      sbSliceN: 4,
+      sbCompA: [1, 3],
+      sbCompB: [1, 5],
+      sbSeriesBase: 2,
+      sbSeriesTerms: 4
+    };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (typeof saved.currentIdx === 'number') state.currentIdx = Math.min(saved.currentIdx, CHALLENGES.length - 1);
+        if (Array.isArray(saved.completedIds)) state.completedIds = saved.completedIds;
+        if (typeof saved.stars === 'number') state.stars = saved.stars;
+        if (typeof saved.streak === 'number') state.streak = saved.streak;
+        if (Array.isArray(saved.unlockedRules)) state.unlockedRules = saved.unlockedRules;
+        if (typeof saved.fontScaleIdx === 'number') state.fontScaleIdx = saved.fontScaleIdx;
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentIdx: state.currentIdx,
+          completedIds: state.completedIds,
+          stars: state.stars,
+          streak: state.streak,
+          unlockedRules: state.unlockedRules,
+          fontScaleIdx: state.fontScaleIdx
+        }));
+        const passport = JSON.parse(localStorage.getItem(PASSPORT_KEY) || '{}');
+        passport.app02 = {
+          title: 'The Infinite Gum Slicer',
+          completedCount: state.completedIds.length,
+          total: CHALLENGES.length,
+          stars: state.stars,
+          mastered: state.completedIds.length >= CHALLENGES.length
+        };
+        localStorage.setItem(PASSPORT_KEY, JSON.stringify(passport));
+      } catch (e) {}
+    }
+
+    /* =====================================================================
+       4. ACOUSTIC PHYSICS-TO-MUSIC HARMONIC AUDIO ENGINE (Tone.js + Speech)
+       Cutting a vibrating string to length 1/N multiplies its frequency by N!
+       We fold super-high denominators gracefully across clear celesta octaves
+       so 1 = C4, 1/2 = C5 (+1 octave!), 1/4 = C6 (+2 octaves!), 1/3 = G5!
+       ===================================================================== */
+    let audioReady = false;
+    let celesta = null;
+    let snipSynth = null;
+    let padSynth = null;
+    let bgLoop = null;
+
+    async function ensureAudio() {
+      if (audioReady) return;
+      try {
+        await Tone.start();
+        celesta = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'triangle' },
+          envelope: { attack: 0.008, decay: 0.28, sustain: 0.06, release: 0.55 }
+        }).toDestination();
+        celesta.volume.value = -6;
+
+        snipSynth = new Tone.MembraneSynth({
+          pitchDecay: 0.015,
+          octaves: 2.4,
+          envelope: { attack: 0.002, decay: 0.07, sustain: 0, release: 0.04 }
+        }).toDestination();
+        snipSynth.volume.value = -11;
+
+        padSynth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.6, decay: 0.5, sustain: 0.35, release: 1.4 }
+        }).toDestination();
+        padSynth.volume.value = -21;
+
+        // Dreamy Candy-Shop Celesta Groove
+        const chords = [
+          ['F3', 'A3', 'C4', 'E4'],
+          ['G3', 'B3', 'D4', 'F4'],
+          ['E3', 'G3', 'B3', 'D4'],
+          ['A3', 'C4', 'E4', 'G4']
+        ];
+        let step = 0;
+        bgLoop = new Tone.Loop((time) => {
+          if (!state.musicEnabled) return;
+          const chord = chords[step % chords.length];
+          padSynth.triggerAttackRelease(chord, '2n', time, 0.32);
+          celesta.triggerAttackRelease(chord[(step + 1) % chord.length], '16n', time + 0.35, 0.16);
+          celesta.triggerAttackRelease(chord[(step + 3) % chord.length], '16n', time + 0.72, 0.14);
+          step++;
+        }, '1m');
+
+        Tone.Transport.bpm.value = 78;
+        audioReady = true;
+      } catch (e) {}
+    }
+
+    /** Computes genuine acoustic harmonic frequency for fraction 1/den */
+    function getHarmonicFreq(den) {
+      const baseC4 = 261.63;
+      let freq = baseC4 * Math.max(1, den);
+      // Fold gently into sparkling audible range (261Hz - 1600Hz)
+      while (freq > 1568) freq /= 2;
+      return freq;
+    }
+
+    function playFractionHarmonic(den, delaySec = 0) {
+      if (!audioReady) return;
+      try {
+        const freq = getHarmonicFreq(den);
+        celesta.triggerAttackRelease(freq, '8n', Tone.now() + delaySec, 0.72);
+      } catch (e) {}
+    }
+
+    function playSnipSfx(den = 2) {
+      if (!audioReady) return;
+      try {
+        const now = Tone.now();
+        snipSynth.triggerAttackRelease('A4', '32n', now);
+        celesta.triggerAttackRelease(getHarmonicFreq(den), '16n', now + 0.02, 0.6);
+      } catch (e) {}
+    }
+
+    function playZoomWhoosh() {
+      if (!audioReady) return;
+      try {
+        const now = Tone.now();
+        [261.63, 392.0, 523.25, 783.99].forEach((f, i) => {
+          celesta.triggerAttackRelease(f, '32n', now + i * 0.045, 0.45);
+        });
+      } catch (e) {}
+    }
+
+    function playSuccessChime() {
+      if (!audioReady) return;
+      try {
+        const now = Tone.now();
+        ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => {
+          celesta.triggerAttackRelease(n, '8n', now + i * 0.08, 0.72);
+        });
+      } catch (e) {}
+    }
+
+    function playGentleNudgeSfx() {
+      if (!audioReady) return;
+      try {
+        const now = Tone.now();
+        celesta.triggerAttackRelease('E4', '16n', now, 0.35);
+        celesta.triggerAttackRelease('D4', '8n', now + 0.1, 0.3);
+      } catch (e) {}
+    }
+
+    async function toggleMusic() {
+      await ensureAudio();
+      state.musicEnabled = !state.musicEnabled;
+      const eq = document.getElementById('eqBars');
+      if (state.musicEnabled) {
+        eq.classList.remove('eq-paused');
+        if (bgLoop && Tone.Transport.state !== 'started') {
+          bgLoop.start(0);
+          Tone.Transport.start();
+        }
+      } else {
+        eq.classList.add('eq-paused');
+      }
+    }
+
+    function speakText(text, force = false) {
+      if (!('speechSynthesis' in window)) return;
+      if (!state.voiceEnabled && !force) return;
+      try {
+        window.speechSynthesis.cancel();
+        const clean = text.replace(/[🍬🔬✨🪞👾👑🎉🏆💡✂️🔄]/g, '');
+        const u = new SpeechSynthesisUtterance(clean);
+        u.rate = 0.96;
+        u.pitch = 1.08;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    /* =====================================================================
+       5. MASCOT REACTIONS & CONFETTI SUGAR BURSTS
+       ===================================================================== */
+    function setTeploMood(mood) {
+      const mouth = document.getElementById('teploMouth');
+      const wrap = document.getElementById('teploWrap');
+      if (!mouth || !wrap) return;
+      if (mood === 'happy') {
+        mouth.setAttribute('d', 'M46 66 Q58 80 70 66');
+        gsap.fromTo(wrap, { scaleY: 0.85, scaleX: 1.15 }, { scaleY: 1, scaleX: 1, duration: 0.45, ease: 'elastic.out(1, 0.45)' });
+      } else if (mood === 'oops') {
+        mouth.setAttribute('d', 'M50 70 Q58 66 66 70');
+        gsap.fromTo(wrap, { rotation: -6 }, { rotation: 0, duration: 0.35, ease: 'back.out(2)' });
+      } else if (mood === 'curious') {
+        mouth.setAttribute('d', 'M52 70 Q58 73 64 69');
+      } else {
+        mouth.setAttribute('d', 'M49 68 Q58 76 67 68');
+      }
+    }
+
+    function launchConfetti(count = 50) {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#FF4D6D', '#34D399', '#FBBF24', '#38BDF8', '#A78BFA', '#FB923C'];
+      const parts = Array.from({ length: count }, () => ({
+        x: canvas.width * (0.25 + Math.random() * 0.5),
+        y: canvas.height * 0.44,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -6 - Math.random() * 11,
+        s: 6 + Math.random() * 7,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.25,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 1
+      }));
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        for (const p of parts) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.33;
+          p.rot += p.vrot;
+          p.life -= 0.015;
+          if (p.life > 0) {
+            alive = true;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.65);
+            ctx.restore();
+          }
+        }
+        if (alive) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    /* =====================================================================
+       6. CHALLENGE LOADER & RENDER DISPATCHER
+       ===================================================================== */
+    function loadChallenge(idx) {
+      state.inSandbox = false;
+      state.inOctaveJam = false;
+      state.currentIdx = Math.max(0, Math.min(CHALLENGES.length - 1, idx));
+      const ch = CHALLENGES[state.currentIdx];
+
+      state.sliceN = ch.startN || 1;
+      state.halveCuts = ch.startCuts || 0;
+      state.zoomLevel = (ch.startCuts >= 7) ? 2 : 1;
+      state.packedList = [];
+      state.mirrorFlipped = false;
+      state.compareOverlay = false;
+      state.typedAnswer = '';
+      state.hintTier = 0;
+      state.solvedCurrent = false;
+
+      hideFeedback();
+      setTeploMood('idle');
+      renderAll();
+      speakText(ch.coach);
+      saveState();
+    }
+
+    function jumpToWorld(worldIdx) {
+      const first = CHALLENGES.findIndex(c => c.world === worldIdx);
+      if (first >= 0) loadChallenge(first);
+    }
+
+    function launchSandbox(mode) {
+      closeDrawer('teacherDrawer');
+      state.inSandbox = true;
+      state.inOctaveJam = false;
+      state.sandboxMode = mode;
+      hideFeedback();
+      renderAll();
+    }
+
+    function renderAll() {
+      renderHud();
+      renderCoachHeader();
+      renderVisualStage();
+      renderActionDock();
+    }
+
+    /* =====================================================================
+       7. HUD & COACH HEADER RENDERERS
+       ===================================================================== */
+    function renderHud() {
+      const ch = CHALLENGES[state.currentIdx];
+      document.getElementById('starCount').textContent = state.stars;
+      document.getElementById('streakCount').textContent = state.streak;
+
+      const track = document.getElementById('worldTrack');
+      track.innerHTML = WORLDS.map((w, wi) => {
+        const wChals = CHALLENGES.filter(c => c.world === wi);
+        const done = wChals.filter(c => state.completedIds.includes(c.id)).length;
+        const active = !state.inSandbox && ch.world === wi;
+        const allDone = done === wChals.length;
+        return `
+          <button onclick="jumpToWorld(${wi})" class="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-display font-bold transition-all ${
+            active ? 'bg-purple-950 text-white shadow-sm scale-105' :
+            allDone ? 'bg-emerald-100 text-emerald-800' : 'text-purple-900/75 hover:bg-rose-200/70'
+          }" title="${w.name}: ${w.subtitle}">
+            <span>${w.badge}</span>
+            <span>W${wi + 1}</span>
+            <span class="opacity-75 text-[10px]">${done}/${wChals.length}</span>
+          </button>
+          ${wi < 3 ? '<span class="text-rose-300 font-bold text-xs">―</span>' : ''}
+        `;
+      }).join('');
+
+      const wChals = CHALLENGES.filter(c => c.world === ch.world);
+      const localNum = wChals.findIndex(c => c.id === ch.id) + 1;
+      document.getElementById('mobileWorldBadge').textContent = state.inSandbox
+        ? '🧪 Sandbox'
+        : `W${ch.world + 1} • ${localNum}/${wChals.length}`;
+
+      const labels = ['A', 'A+', 'A++'];
+      const scales = [1, 1.12, 1.24];
+      document.getElementById('fontScaleBtn').textContent = labels[state.fontScaleIdx];
+      document.documentElement.style.setProperty('--font-scale', scales[state.fontScaleIdx]);
+    }
+
+    function renderCoachHeader() {
+      const ch = CHALLENGES[state.currentIdx];
+      const tag = document.getElementById('challengeTag');
+      const phase = document.getElementById('phasePill');
+      const coachEl = document.getElementById('coachText');
+      const vocabBar = document.getElementById('vocabBar');
+
+      if (state.inSandbox) {
+        tag.textContent = '🧪 Live Gum-Lab Sandbox';
+        phase.textContent = state.sandboxMode === 'slicer' ? 'Free Slicer' : state.sandboxMode === 'compare' ? 'Compare a/b' : 'Series Wrapper';
+        coachEl.textContent = 'Explore live! Slice any denominator, overlay any two fractions, or pack infinite halving & tri-slicing series!';
+        vocabBar.innerHTML = '';
+        return;
+      }
+
+      if (state.inOctaveJam) {
+        tag.textContent = '🎹 4-Streak Reward!';
+        phase.textContent = 'Gum-Drop Octave Jam';
+        coachEl.textContent = '4-in-a-row Streak! Tap the glossy taffy bars below to hear how slicing in half jumps a pure musical OCTAVE!';
+        vocabBar.innerHTML = '';
+        return;
+      }
+
+      const wChals = CHALLENGES.filter(c => c.world === ch.world);
+      const localNum = wChals.findIndex(c => c.id === ch.id) + 1;
+      tag.textContent = `${WORLDS[ch.world].name} • ${localNum} / ${wChals.length}`;
+      phase.textContent = ch.phase;
+      coachEl.textContent = ch.coach;
+
+      vocabBar.innerHTML = (ch.vocab || []).map(word => `
+        <button onclick="showVocab('${word}')" class="px-2 py-0.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-900 font-display font-bold text-[11px] border border-purple-300">
+          📖 ${word}
+        </button>
+      `).join('');
+
+      const left = 3 - state.hintTier;
+      document.getElementById('hintTierDots').textContent = '●'.repeat(left) + '○'.repeat(state.hintTier);
+    }
+
+    /* =====================================================================
+       8. CENTER INTERACTIVE STAGE RENDERERS
+       ===================================================================== */
+    function renderVisualStage() {
+      const ch = CHALLENGES[state.currentIdx];
+      const leftHdr = document.getElementById('stageHeaderLeft');
+      const canvas = document.getElementById('visualCanvas');
+
+      // Special Modes first
+      if (state.inOctaveJam) {
+        leftHdr.innerHTML = `<span class="px-3 py-1 rounded-full bg-violet-100 border-2 border-violet-300 text-violet-900 font-display font-bold text-xs sm:text-sm">🎹 Acoustic Harmonic Taffy Piano</span>`;
+        renderOctaveJamView(canvas);
+        return;
+      }
+
+      if (state.inSandbox) {
+        leftHdr.innerHTML = `
+          <div class="flex gap-1.5">
+            <button onclick="launchSandbox('slicer')" class="btn-3d ${state.sandboxMode==='slicer'?'btn-berry':'btn-cream'} px-2.5 py-1 text-xs">🔪 Slicer</button>
+            <button onclick="launchSandbox('compare')" class="btn-3d ${state.sandboxMode==='compare'?'btn-sky':'btn-cream'} px-2.5 py-1 text-xs">⚖️ Compare</button>
+            <button onclick="launchSandbox('series')" class="btn-3d ${state.sandboxMode==='series'?'btn-gold':'btn-cream'} px-2.5 py-1 text-xs">∞ Wrapper</button>
+          </div>
+        `;
+        renderSandboxView(canvas);
+        return;
+      }
+
+      // Challenge Header Pill
+      const bossBadge = ch.bossShield
+        ? `<span class="px-2.5 py-1 rounded-full bg-rose-100 border-2 border-rose-300 text-rose-700 font-display font-bold text-xs">👾 Boss Shield ${ch.bossShield}/4</span>`
+        : '';
+
+      leftHdr.innerHTML = `
+        <span class="px-3 py-1 rounded-full bg-white border-2 border-purple-950/10 text-purple-950 font-display font-bold text-xs sm:text-sm shadow-xs">
+          ${WORLDS[ch.world].badge} ${ch.id} • ${ch.phase}
+        </span>
+        ${bossBadge}
+      `;
+
+      // Route to exact manipulative visual
+      if (ch.type === 'slice') renderSliceView(canvas, state.sliceN, ch.targetN, false);
+      else if (ch.type === 'compare') renderCompareView(canvas, ch);
+      else if (ch.type === 'halve') renderMicroscopeHalveView(canvas, ch);
+      else if (ch.type === 'pack') renderFoilWrapperPackView(canvas, ch);
+      else if (ch.type === 'mirror') renderTwinMirrorView(canvas, ch);
+      else if (ch.type === 'predict') renderPredictView(canvas, ch);
+      else if (ch.type === 'choice') renderChoiceVisualView(canvas, ch);
+    }
+
+    /**
+     * 1. TAFFY LASER SLICER VIEW (World 1 & Boss 1)
+     */
+    function renderSliceView(container, n, targetN, isSandbox) {
+      const slicesHtml = Array.from({ length: n }, (_, i) => {
+        const pal = TAFFY_PALETTE[i % TAFFY_PALETTE.length];
+        return `
+          <div onclick="tapTaffySlice(${n}, this)" class="gum-slice flex-1 min-w-0 h-20 sm:h-24 flex flex-col items-center justify-center text-white cursor-pointer"
+               style="background:linear-gradient(180deg, ${pal[0]}, ${pal[1]});">
+            <div class="${n > 8 ? 'text-xs' : 'text-base sm:text-xl'} drop-shadow-xs">
+              ${n === 1 ? '<span class="font-display font-bold text-2xl sm:text-3xl">1 WHOLE</span>' : fracHtml(1, n)}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const ghostGuides = (!isSandbox && state.hintTier >= 2 && targetN)
+        ? `<div class="w-full max-w-2xl flex items-center justify-between px-2 mt-1">
+            ${Array.from({ length: targetN }, () => `<span class="flex-1 mx-0.5 h-2 rounded-full bg-amber-300/80 border border-amber-500"></span>`).join('')}
+           </div>
+           <div class="text-[11px] font-extrabold text-amber-800">✨ Ghost Guide: ${targetN} equal pieces!</div>`
+        : '';
+
+      container.innerHTML = `
+        <div class="flex flex-col items-center justify-center w-full max-w-2xl gap-3 px-2">
+          <!-- Reference 1 Whole Bar above so kids FEEL each slice shrinking! -->
+          <div class="w-full">
+            <div class="flex justify-between text-[11px] font-extrabold text-purple-500 mb-1 px-1">
+              <span>Original 1 Whole Stick</span>
+              <span>${n} equal piece${n > 1 ? 's' : ''} → each = ${n === 1 ? '1' : `1/${n}`}</span>
+            </div>
+            <div class="w-full h-5 rounded-full bg-gradient-to-r from-amber-200 via-amber-300 to-amber-200 border-2 border-amber-400 flex items-center justify-center text-[10px] font-display font-bold text-amber-950 shadow-inner">
+              1 WHOLE STICK OF DREAM GUM
+            </div>
+          </div>
+
+          <!-- Active Sliced Glossy Taffy Bar -->
+          <div class="foil-wrapper p-2.5 w-full">
+            <div class="flex items-stretch gap-1 sm:gap-1.5 w-full">
+              ${slicesHtml}
+            </div>
+          </div>
+
+          ${ghostGuides}
+
+          <!-- Live Symbolic Fraction Readout -->
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <div class="px-4 py-1.5 rounded-2xl bg-white border-2 border-rose-200 shadow-xs flex items-center gap-2 font-display font-bold text-purple-950">
+              <span class="text-sm text-purple-500">Each friend gets:</span>
+              <span class="text-xl text-rose-600">${n === 1 ? '1' : fracHtml(1, n)}</span>
+            </div>
+            <span class="text-xs font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">
+              🔊 Tap any slice to hear its harmonic note!
+            </span>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * 2. SIDE-BY-SIDE VISUAL COMPARATOR (Conquering the Denominator Paradox!)
+     * Includes Slide-Overlay Proof when a student guesses wrong or taps Hint 2.
+     */
+    function renderCompareView(container, ch) {
+      const dL = ch.leftDen, dR = ch.rightDen;
+      const wL = (100 / dL).toFixed(2);
+      const wR = (100 / dR).toFixed(2);
+      const showOverlay = state.compareOverlay || state.hintTier >= 2 || state.solvedCurrent;
+
+      container.innerHTML = `
+        <div class="flex flex-col items-center justify-center w-full max-w-2xl gap-3 px-2">
+          <div class="text-xs sm:text-sm font-display font-bold px-3.5 py-1 rounded-full ${ch.ask === 'bigger' ? 'bg-emerald-100 text-emerald-900' : 'bg-sky-100 text-sky-900'}">
+            ${ch.ask === 'bigger' ? '🔎 Tap the BIGGER (Wider) Slice!' : '🔎 Tap the SMALLER (Skinnier) Slice!'}
+          </div>
+
+          <!-- Slice A Row -->
+          <div onclick="checkCompareChoice('left')" class="w-full cursor-pointer group">
+            <div class="flex items-center justify-between text-xs font-extrabold text-rose-700 mb-1 px-1">
+              <span>Option A: 1 slice out of ${dL} equal pieces</span>
+              <span class="text-base font-display">${fracHtml(1, dL)}</span>
+            </div>
+            <div class="foil-wrapper p-2 w-full group-hover:border-rose-400 transition-colors">
+              <div class="flex items-stretch h-12 sm:h-14 w-full relative">
+                <div class="gum-slice flex items-center justify-center text-white font-display font-bold text-sm sm:text-base"
+                     style="width:${wL}%; min-width:34px; background:linear-gradient(180deg,#FF758F,#E11D48);">
+                  ${fracHtml(1, dL, 'text-xs sm:text-sm')}
+                </div>
+                <div class="flex-1 flex items-center justify-end pr-3 text-[11px] font-bold text-slate-400">
+                  (${dL - 1} other equal slices)
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slice B Row -->
+          <div onclick="checkCompareChoice('right')" class="w-full cursor-pointer group">
+            <div class="flex items-center justify-between text-xs font-extrabold text-sky-700 mb-1 px-1">
+              <span>Option B: 1 slice out of ${dR} equal pieces</span>
+              <span class="text-base font-display">${fracHtml(1, dR)}</span>
+            </div>
+            <div class="foil-wrapper p-2 w-full group-hover:border-sky-400 transition-colors">
+              <div class="flex items-stretch h-12 sm:h-14 w-full relative">
+                <div class="gum-slice flex items-center justify-center text-white font-display font-bold text-sm sm:text-base"
+                     style="width:${wR}%; min-width:34px; background:linear-gradient(180deg,#7DD3FC,#0284C7);">
+                  ${fracHtml(1, dR, 'text-xs sm:text-sm')}
+                </div>
+                <div class="flex-1 flex items-center justify-end pr-3 text-[11px] font-bold text-slate-400">
+                  (${dR - 1} other equal slices)
+                </div>
+              </div>
+            </div>
+          </div>
+
+          ${showOverlay ? `
+            <div class="w-full bg-amber-50 border-2 border-amber-300 rounded-2xl p-2.5">
+              <div class="text-xs font-display font-bold text-amber-900 mb-1.5">✨ Direct Slide-Overlay Comparison (Aligned at Left Edge!):</div>
+              <div class="relative w-full h-9 bg-white rounded-xl border border-amber-200 overflow-hidden">
+                <div class="absolute left-0 top-0 bottom-1/2 bg-rose-500/90 flex items-center pl-2 text-[10px] font-bold text-white" style="width:${wL}%">1/${dL}</div>
+                <div class="absolute left-0 top-1/2 bottom-0 bg-sky-500/90 flex items-center pl-2 text-[10px] font-bold text-white" style="width:${wR}%">1/${dR}</div>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    /**
+     * 3. INFINITE MICROSCOPE HALVING LAB (World 2)
+     * Smoothly zooms in 16x / 256x so even 1/1024 fills the lens!
+     */
+    function renderMicroscopeHalveView(container, ch) {
+      const den = Math.pow(2, state.halveCuts);
+      const targetDen = Math.pow(2, ch.targetCuts);
+      const zoomFactor = state.zoomLevel === 1 ? 1 : state.zoomLevel === 2 ? 16 : 256;
+      const apparentPct = Math.min(100, (100 / den) * zoomFactor);
+      const tooTinyWithoutZoom = apparentPct < 9;
+
+      // Trail of recent halving badges
+      const startShow = Math.max(0, state.halveCuts - 5);
+      const trailHtml = [];
+      for (let k = startShow; k <= state.halveCuts; k++) {
+        const d = Math.pow(2, k);
+        const isLast = k === state.halveCuts;
+        trailHtml.push(`
+          <span class="px-2 py-0.5 rounded-full font-display font-bold text-xs ${isLast ? 'bg-purple-950 text-white scale-105' : 'bg-purple-100 text-purple-800'}">
+            ${d === 1 ? '1' : `1/${fmtNum(d)}`}
+          </span>
+        `);
+      }
+
+      container.innerHTML = `
+        <div class="flex flex-col items-center justify-center w-full max-w-2xl gap-2.5 px-2">
+          <!-- Halving Chain Breadcrumb -->
+          <div class="flex flex-wrap items-center justify-center gap-1.5">
+            ${trailHtml.join('<span class="text-purple-400 font-bold text-xs">→</span>')}
+          </div>
+
+          <!-- Toon Glowing Microscope Lens -->
+          <div id="microscopeViewport" class="microscope-ring rounded-3xl w-full p-4 sm:p-5 flex flex-col items-center gap-2.5 relative overflow-hidden">
+            <div class="w-full flex items-center justify-between text-xs font-display font-bold text-purple-800">
+              <span>🔬 Zoom Lens: <span class="px-2 py-0.5 rounded-full bg-purple-200 text-purple-950">${zoomFactor}× Magnification</span></span>
+              <span>Goal: ${fracHtml(1, fmtNum(targetDen), 'text-xs')} (${ch.targetCuts} cuts)</span>
+            </div>
+
+            <!-- Magnified Active Gum Piece inside Lens -->
+            <div class="w-full h-16 sm:h-20 bg-white/80 rounded-2xl border-2 border-purple-200 p-2 flex items-center relative overflow-hidden">
+              <div onclick="tapTaffySlice(${Math.min(16, den)}, this)"
+                   class="gum-slice h-full flex items-center justify-center text-white font-display font-bold cursor-pointer transition-all duration-300"
+                   style="width:${Math.max(4, apparentPct)}%; background:linear-gradient(180deg,#C4B5FD,#7C3AED);">
+                ${apparentPct > 22 ? `<span class="text-base sm:text-xl">${den === 1 ? '1 WHOLE' : fracHtml(1, fmtNum(den))}</span>` : ''}
+              </div>
+              ${tooTinyWithoutZoom ? `
+                <div class="ml-3 text-xs sm:text-sm font-display font-bold text-rose-600 animate-pulse">
+                  👈 So tiny! Tap 🔬 Zoom In to see it's STILL huge!
+                </div>
+              ` : `
+                <div class="ml-3 text-xs font-extrabold text-purple-700">
+                  ${den === 1 ? 'Ready to slice in half!' : `Still > 0! Ready to halve into 1/${fmtNum(den * 2)}!`}
+                </div>
+              `}
+            </div>
+
+            <div class="text-xs font-extrabold text-purple-900/80">
+              Cut #${state.halveCuts}: Active piece = <span class="text-rose-600 font-display text-sm">${den === 1 ? '1' : `1/${fmtNum(den)}`}</span>
+              ${state.zoomLevel > 1 ? ` • Zoomed ${zoomFactor}× closer!` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * 4. MAGIC FOIL WRAPPER TRAY (World 3 Zeno Halving + World 4 Tri-Slicing!)
+     */
+    function renderFoilWrapperPackView(container, ch) {
+      let sum = 0;
+      const piecesHtml = state.packedList.map((den, i) => {
+        sum += 1 / den;
+        const pct = (100 / den).toFixed(4);
+        const pal = TAFFY_PALETTE[i % TAFFY_PALETTE.length];
+        return `
+          <div onclick="tapTaffySlice(${den}, this)"
+               class="gum-slice h-full flex items-center justify-center text-white font-display font-bold cursor-pointer shrink-0"
+               style="width:${pct}%; min-width:${den >= 32 ? 12 : 20}px; background:linear-gradient(180deg, ${pal[0]}, ${pal[1]});"
+               title="1/${den}">
+            ${den <= 16 ? `<span class="${den >= 16 ? 'text-[10px]' : 'text-xs sm:text-sm'}">${fracHtml(1, den)}</span>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const rem = Math.max(0, 1 - sum);
+      const isFull = Math.abs(rem) < 0.0001;
+      const maxDen = state.packedList.length ? Math.max(...state.packedList) : 1;
+      const numSum = Math.round(sum * maxDen);
+      const gapNum = Math.round(rem * maxDen);
+
+      const eqString = state.packedList.length === 0
+        ? 'Empty 1-Unit Wrapper'
+        : state.packedList.map(d => `1/${d}`).join(' + ') + ` = ${isFull ? '1 WHOLE!' : `${numSum}/${maxDen}`}`;
+
+      container.innerHTML = `
+        <div class="flex flex-col items-center justify-center w-full max-w-2xl gap-3 px-2">
+          <!-- Equation Display -->
+          <div class="px-4 py-1.5 rounded-2xl bg-white border-2 border-emerald-200 font-display font-bold text-sm sm:text-base text-purple-950 shadow-xs text-center">
+            ${eqString}
+          </div>
+
+          <!-- Gleaming 1-Unit Foil Wrapper Tray -->
+          <div class="w-full">
+            <div class="flex justify-between text-[11px] font-extrabold text-slate-500 px-1 mb-1">
+              <span>0 (Left Edge)</span>
+              <span>✨ 1-UNIT FOIL WRAPPER ✨</span>
+              <span>1 Whole (Right Edge)</span>
+            </div>
+            <div class="foil-wrapper p-2.5 w-full">
+              <div class="flex items-stretch h-16 sm:h-20 w-full gap-[2px] overflow-hidden rounded-xl">
+                ${piecesHtml}
+                ${!isFull ? `
+                  <div class="gap-glow flex-1 rounded-xl border-2 border-dashed flex flex-col items-center justify-center text-amber-900 font-display font-bold text-xs px-1 min-w-[24px]">
+                    ${rem >= 0.08 ? `<span>Gap</span><span>${gapNum}/${maxDen}</span>` : `<span>${gapNum}/${maxDen}</span>`}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- Status Pill -->
+          <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold">
+            <span class="px-3 py-1 rounded-full ${isFull ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">
+              ${isFull ? '🎉 Wrapper 100% Full — Exact 1!' : `Leftover Gap: ${gapNum}/${maxDen} (${(rem * 100).toFixed(1)}%)`}
+            </span>
+            ${ch.mode === 'thirds' ? `<span class="px-3 py-1 rounded-full bg-purple-100 text-purple-900">🎯 Watch how 1/3 + 1/9 + 1/27 glides right toward 50% (1/2)!</span>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * 5. TWIN-INFINITY RECIPROCAL MIRROR (World 4)
+     */
+    function renderTwinMirrorView(container, ch) {
+      const val = ch.targetVal;
+      const towerBars = Math.min(8, val);
+      const flipped = state.mirrorFlipped;
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row items-center justify-center w-full max-w-2xl gap-3 px-2">
+          <!-- Left Side: Growing Whole Tower -->
+          <div class="flex-1 w-full bg-rose-50/90 border-2 border-rose-200 rounded-2xl p-3.5 flex flex-col items-center gap-2">
+            <div class="font-display font-bold text-xs text-rose-700 uppercase">📈 Big Infinity Tower</div>
+            <div class="flex items-end gap-1 h-16">
+              ${Array.from({ length: towerBars }, (_, i) => `
+                <div class="gum-slice w-5 rounded-t-lg" style="height:${22 + i * 7}px; background:linear-gradient(180deg,#FF758F,#E11D48);"></div>
+              `).join('')}
+            </div>
+            <div class="font-display font-bold text-3xl text-rose-600">${fmtNum(val)}</div>
+            <div class="text-[11px] font-bold text-rose-800">${val} whole sticks</div>
+          </div>
+
+          <!-- Magic Mirror Divider -->
+          <div class="flex sm:flex-col items-center justify-center gap-1">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-amber-700 flex items-center justify-center text-xl shadow-md">🪞</div>
+            <span class="font-display font-bold text-[10px] text-amber-800 uppercase">Flip!</span>
+          </div>
+
+          <!-- Right Side: Shrinking Tiny Twin -->
+          <div class="flex-1 w-full bg-sky-50/90 border-2 border-sky-200 rounded-2xl p-3.5 flex flex-col items-center gap-2 transition-all ${flipped ? 'ring-4 ring-amber-300' : ''}">
+            <div class="font-display font-bold text-xs text-sky-700 uppercase">📉 Tiny Infinity Twin</div>
+            <div class="w-full h-16 bg-white/80 rounded-xl border border-sky-200 p-2 flex items-center justify-center">
+              ${flipped ? `
+                <div class="w-full h-10 bg-slate-100 rounded-lg p-1 flex items-center">
+                  <div class="gum-slice h-full" style="width:${Math.max(8, 100 / val)}%; background:linear-gradient(180deg,#7DD3FC,#0284C7);"></div>
+                </div>
+              ` : `
+                <div class="text-sm font-display font-bold text-sky-400 animate-pulse">Tap Flip Reciprocal! ✨</div>
+              `}
+            </div>
+            <div class="font-display font-bold text-3xl text-sky-600">
+              ${flipped ? fracHtml(1, fmtNum(val)) : '?'}
+            </div>
+            <div class="text-[11px] font-bold text-sky-800">${flipped ? `${val} × (1/${val}) = 1!` : 'Waiting across the mirror...'}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * 6. PREDICT VIEW (Keypad Stacked Fraction visual)
+     */
+    function renderPredictView(container, ch) {
+      const typed = state.typedAnswer;
+      const topVal = ch.promptTop === '?' ? (typed || '?') : ch.promptTop;
+      const botVal = ch.promptBot === '?' ? (typed || '?') : ch.promptBot;
+
+      let helperGraphic = '';
+      if (ch.displayKind === 'unit') {
+        helperGraphic = `
+          <div class="foil-wrapper p-2 w-full max-w-lg">
+            <div class="flex gap-1 h-12 w-full">
+              ${Array.from({ length: ch.visualSlices }, (_, i) => {
+                const pal = TAFFY_PALETTE[i % TAFFY_PALETTE.length];
+                return `<div class="gum-slice flex-1" style="background:linear-gradient(180deg,${pal[0]},${pal[1]});"></div>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (ch.displayKind === 'halveNext' || ch.displayKind === 'triNext' || ch.displayKind === 'doublePrev') {
+        const op = ch.displayKind === 'halveNext' ? '÷ 2 (Halve!)' : ch.displayKind === 'triNext' ? '÷ 3 (Tri-Slice!)' : '× 2 (Glue Pair!)';
+        helperGraphic = `
+          <div class="flex items-center gap-3 sm:gap-4">
+            <div class="px-4 py-2 rounded-2xl bg-purple-100 border-2 border-purple-300 text-2xl sm:text-3xl text-purple-900">
+              ${fracHtml(1, fmtNum(ch.fromDen))}
+            </div>
+            <div class="px-3 py-1 rounded-full bg-amber-100 border-2 border-amber-300 font-display font-bold text-xs sm:text-sm text-amber-900">${op}</div>
+            <div class="text-2xl text-slate-400 font-display font-bold">=</div>
+            <div class="px-5 py-2 rounded-2xl bg-white border-3 border-rose-400 text-2xl sm:text-3xl text-rose-600 shadow-sm">
+              ${fracHtml(topVal, botVal)}
+            </div>
+          </div>
+        `;
+      } else if (ch.displayKind === 'gapPredict' || ch.displayKind === 'sumNum') {
+        const pieces = ch.packedDens.map((d, i) => {
+          const pal = TAFFY_PALETTE[i % TAFFY_PALETTE.length];
+          return `<div class="gum-slice h-full flex items-center justify-center text-white font-display font-bold text-[10px]" style="width:${100/d}%; min-width:8px; background:linear-gradient(180deg,${pal[0]},${pal[1]});">${d<=8?`1/${d}`:''}</div>`;
+        }).join('');
+        helperGraphic = `
+          <div class="w-full max-w-lg flex flex-col items-center gap-2">
+            <div class="text-xs sm:text-sm font-display font-bold text-purple-900">
+              ${ch.packedDens.map(d => `1/${d}`).join(' + ')}
+            </div>
+            <div class="foil-wrapper p-2 w-full">
+              <div class="flex h-12 w-full gap-[2px] rounded-lg overflow-hidden">
+                ${pieces}
+                <div class="gap-glow flex-1 rounded-lg border-2 border-dashed flex items-center justify-center text-[10px] font-display font-bold text-amber-900">?</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 mt-1">
+              <span class="font-display font-bold text-sm text-purple-800">${ch.displayKind === 'gapPredict' ? 'Exact Leftover Gap =' : 'Total Filled ='}</span>
+              <div class="px-4 py-1.5 rounded-2xl bg-white border-3 border-rose-400 text-2xl text-rose-600 shadow-sm">
+                ${fracHtml(topVal, botVal)}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (ch.displayKind === 'mirrorPair') {
+        helperGraphic = `
+          <div class="flex items-center gap-4">
+            <div class="px-5 py-3 rounded-2xl bg-rose-100 border-2 border-rose-300 font-display font-bold text-3xl text-rose-700">${fmtNum(ch.wholeNum)}</div>
+            <span class="text-3xl">🪞</span>
+            <div class="px-5 py-2 rounded-2xl bg-white border-3 border-sky-400 text-2xl sm:text-3xl text-sky-600 shadow-sm">${fracHtml(topVal, botVal)}</div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="flex flex-col items-center justify-center gap-3 w-full px-2">
+          ${helperGraphic}
+          ${ch.displayKind === 'unit' ? `
+            <div class="px-5 py-2 rounded-2xl bg-white border-3 border-rose-400 text-2xl sm:text-3xl text-rose-600 shadow-sm">
+              ${fracHtml(topVal, botVal)}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    /**
+     * 7. CONCEPTUAL CHOICE VISUAL ILLUSTRATIONS
+     */
+    function renderChoiceVisualView(container, ch) {
+      if (ch.showUnfairVisual) {
+        container.innerHTML = `
+          <div class="flex flex-col items-center gap-2 w-full max-w-xl px-2">
+            <div class="text-xs font-display font-bold text-rose-700">⚠️ Gremlin's "Quarters" (Look closely at the widths!):</div>
+            <div class="foil-wrapper p-2.5 w-full">
+              <div class="flex items-stretch h-16 gap-1.5 w-full">
+                <div class="gum-slice flex items-center justify-center text-white font-display font-bold text-lg" style="width:70%; background:linear-gradient(180deg,#FF758F,#E11D48);">"1/4"??</div>
+                <div class="gum-slice flex items-center justify-center text-white font-display font-bold text-xs" style="width:10%; background:linear-gradient(180deg,#6EE7B7,#059669);">?</div>
+                <div class="gum-slice flex items-center justify-center text-white font-display font-bold text-xs" style="width:10%; background:linear-gradient(180deg,#7DD3FC,#0284C7);">?</div>
+                <div class="gum-slice flex items-center justify-center text-amber-950 font-display font-bold text-xs" style="width:10%; background:linear-gradient(180deg,#FDE047,#F59E0B);">?</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (ch.showParadoxLadder) {
+        const dens = [2, 3, 4, 6, 8];
+        container.innerHTML = `
+          <div class="flex flex-col gap-1.5 w-full max-w-lg px-2">
+            ${dens.map((d, i) => {
+              const pal = TAFFY_PALETTE[i % TAFFY_PALETTE.length];
+              return `
+                <div class="flex items-center gap-2">
+                  <span class="w-10 text-right font-display font-bold text-sm text-purple-950">1/${d}</span>
+                  <div class="flex-1 h-7 bg-white/80 rounded-xl border border-purple-200 p-0.5">
+                    <div onclick="tapTaffySlice(${d}, this)" class="gum-slice h-full cursor-pointer" style="width:${100/d}%; background:linear-gradient(180deg,${pal[0]},${pal[1]});"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (ch.showMicroscopeInfinity) {
+        container.innerHTML = `
+          <div class="microscope-ring rounded-3xl px-5 py-4 max-w-lg w-full flex flex-col items-center gap-2">
+            <div class="font-display font-bold text-sm text-purple-900">🔬 Endless Halving Zoom Tunnel</div>
+            <div class="flex flex-wrap items-center justify-center gap-1.5 text-xs sm:text-sm font-display font-bold">
+              <span class="px-2.5 py-1 rounded-xl bg-rose-100 text-rose-700">1</span> →
+              <span class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-800">1/2</span> →
+              <span class="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800">1/4</span> →
+              <span class="px-2.5 py-1 rounded-xl bg-sky-100 text-sky-800">1/8</span> →
+              <span class="px-2.5 py-1 rounded-xl bg-purple-100 text-purple-800">1/1,024</span> →
+              <span class="px-2.5 py-1 rounded-xl bg-indigo-950 text-white">1/1,000,000...</span>
+            </div>
+            <div class="text-xs font-extrabold text-purple-700">Does cutting a positive piece in half EVER hit 0?</div>
+          </div>
+        `;
+      } else if (ch.showInfiniteWrapper) {
+        container.innerHTML = `
+          <div class="w-full max-w-xl flex flex-col items-center gap-2 px-2">
+            <div class="font-display font-bold text-sm sm:text-base text-purple-950">1/2 + 1/4 + 1/8 + 1/16 + 1/32 + 1/64 + ... forever!</div>
+            <div class="foil-wrapper p-2.5 w-full">
+              <div class="flex items-stretch h-14 w-full gap-[2px] rounded-lg overflow-hidden">
+                <div class="gum-slice flex items-center justify-center text-white font-display font-bold text-sm" style="width:50%; background:linear-gradient(180deg,#FF758F,#E11D48);">1/2</div>
+                <div class="gum-slice flex items-center justify-center text-white font-display font-bold text-xs" style="width:25%; background:linear-gradient(180deg,#6EE7B7,#059669);">1/4</div>
+                <div class="gum-slice flex items-center justify-center text-white font-display font-bold text-[10px]" style="width:12.5%; background:linear-gradient(180deg,#7DD3FC,#0284C7);">1/8</div>
+                <div class="gum-slice" style="width:6.25%; background:linear-gradient(180deg,#FDE047,#F59E0B);"></div>
+                <div class="gum-slice" style="width:3.125%; background:linear-gradient(180deg,#C4B5FD,#7C3AED);"></div>
+                <div class="flex-1 bg-gradient-to-r from-amber-300 to-rose-400 flex items-center justify-center text-[10px] font-display font-bold text-white">∞</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (ch.showMillionMirror) {
+        container.innerHTML = `
+          <div class="flex items-center justify-center gap-3 sm:gap-5 w-full max-w-xl px-2">
+            <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3 text-center flex-1">
+              <div class="font-display font-bold text-xs text-rose-700 mb-1">BIG INFINITY</div>
+              <div class="font-display font-bold text-sm sm:text-base text-rose-900 space-y-0.5">
+                <div>1</div><div>2</div><div>100</div><div>1,000,000 ... ∞</div>
+              </div>
+            </div>
+            <div class="font-display font-bold text-2xl text-amber-500">⟷ 🪞 ⟷</div>
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 text-center flex-1">
+              <div class="font-display font-bold text-xs text-sky-700 mb-1">TINY INFINITY</div>
+              <div class="font-display font-bold text-sm sm:text-base text-sky-900 space-y-0.5">
+                <div>1/1</div><div>1/2</div><div>1/100</div><div>1/1,000,000 ...</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (ch.showTriProof) {
+        // Stunning visual proof that 1/3 + 1/9 + 1/27 + ... = 1/2 by pairing equal twins!
+        container.innerHTML = `
+          <div class="w-full max-w-xl flex flex-col items-center gap-2 px-2">
+            <div class="flex items-center gap-3 text-xs font-display font-bold">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">🟢 Your Slices: 1/3 + 1/9 + 1/27...</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">🔴 Teplo's Matching Twins</span>
+            </div>
+            <div class="foil-wrapper p-2.5 w-full">
+              <div class="flex items-stretch h-14 w-full gap-[2px] rounded-lg overflow-hidden">
+                <div class="gum-slice flex items-center justify-center text-white font-display font-bold text-xs" style="width:33.33%; background:linear-gradient(180deg,#6EE7B7,#059669);">1/3</div>
+                <div class="gum-slice flex items-center justify-center text-white font-display font-bold text-xs" style="width:33.33%; background:linear-gradient(180deg,#FF758F,#E11D48);">1/3</div>
+                <div class="gum-slice flex items-center justify-center text-white font-display font-bold text-[10px]" style="width:11.11%; background:linear-gradient(180deg,#6EE7B7,#059669);">1/9</div>
+                <div class="gum-slice flex items-center justify-center text-white font-display font-bold text-[10px]" style="width:11.11%; background:linear-gradient(180deg,#FF758F,#E11D48);">1/9</div>
+                <div class="gum-slice" style="width:3.7%; background:linear-gradient(180deg,#6EE7B7,#059669);"></div>
+                <div class="gum-slice" style="width:3.7%; background:linear-gradient(180deg,#FF758F,#E11D48);"></div>
+                <div class="flex-1 bg-amber-200 flex items-center justify-center text-[10px] font-display font-bold text-amber-900">∞</div>
+              </div>
+            </div>
+            <div class="text-xs font-extrabold text-purple-800">Every green slice has an exact pink twin → Green gets HALF the whole stick!</div>
+          </div>
+        `;
+      }
+    }
+
+    /**
+     * 8. 4-STREAK MINI-REWARD: GUM-DROP OCTAVE JAM!
+     */
+    function renderOctaveJamView(container) {
+      const bars = [
+        { den: 1, label: '1 Whole', note: 'C4 (Base)', pal: TAFFY_PALETTE[0] },
+        { den: 2, label: '1/2', note: 'C5 (+1 Octave!)', pal: TAFFY_PALETTE[1] },
+        { den: 3, label: '1/3', note: 'G5 (5th!)', pal: TAFFY_PALETTE[2] },
+        { den: 4, label: '1/4', note: 'C6 (+2 Octaves!)', pal: TAFFY_PALETTE[3] },
+        { den: 5, label: '1/5', note: 'E6 (Major 3rd!)', pal: TAFFY_PALETTE[4] },
+        { den: 6, label: '1/6', note: 'G6 (Bright 5th!)', pal: TAFFY_PALETTE[5] },
+        { den: 8, label: '1/8', note: 'C6 Sparkle!', pal: TAFFY_PALETTE[6] }
+      ];
+
+      container.innerHTML = `
+        <div class="w-full max-w-xl flex flex-col gap-1.5 px-2">
+          <div class="text-center text-xs font-display font-bold text-violet-700 mb-1">
+            🎵 Tap any candy bar to hear real musical physics! Halving length = doubling pitch!
+          </div>
+          ${bars.map(b => `
+            <div class="flex items-center gap-2">
+              <span class="w-16 text-right font-display font-bold text-xs text-purple-950">${b.label}</span>
+              <div class="flex-1">
+                <div onclick="tapTaffySlice(${b.den}, this)"
+                     class="gum-slice h-8 sm:h-9 px-3 flex items-center justify-between text-white font-display font-bold text-xs cursor-pointer"
+                     style="width:${Math.max(24, 100 / b.den)}%; background:linear-gradient(180deg,${b.pal[0]},${b.pal[1]});">
+                  <span>${b.note}</span>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /**
+     * 9. TEACHER LIVE TUTORING SANDBOX (Slicer / Compare a/b vs c/d / Series Wrapper)
+     */
+    function renderSandboxView(container) {
+      if (state.sandboxMode === 'slicer') {
+        renderSliceView(container, state.sbSliceN, null, true);
+      } else if (state.sandboxMode === 'compare') {
+        const [a, b] = state.sbCompA;
+        const [c, d] = state.sbCompB;
+        const p1 = Math.min(100, (a / b) * 100);
+        const p2 = Math.min(100, (c / d) * 100);
+        const sym = a * d > c * b ? '>' : a * d < c * b ? '<' : '=';
+
+        container.innerHTML = `
+          <div class="w-full max-w-xl flex flex-col items-center gap-3 px-2">
+            <div class="font-display font-bold text-2xl text-purple-950 flex items-center gap-3">
+              <span class="text-rose-600">${fracHtml(a, b)}</span>
+              <span class="px-3 py-0.5 rounded-full bg-amber-100 text-amber-900">${sym}</span>
+              <span class="text-sky-600">${fracHtml(c, d)}</span>
+            </div>
+            <div class="w-full space-y-2">
+              <div class="foil-wrapper p-2">
+                <div class="h-10 bg-white/70 rounded-xl overflow-hidden flex">
+                  <div class="gum-slice h-full flex items-center justify-center text-white font-display font-bold text-xs" style="width:${p1}%; background:linear-gradient(180deg,#FF758F,#E11D48);">${a}/${b}</div>
+                </div>
+              </div>
+              <div class="foil-wrapper p-2">
+                <div class="h-10 bg-white/70 rounded-xl overflow-hidden flex">
+                  <div class="gum-slice h-full flex items-center justify-center text-white font-display font-bold text-xs" style="width:${p2}%; background:linear-gradient(180deg,#7DD3FC,#0284C7);">${c}/${d}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const base = state.sbSeriesBase;
+        const terms = state.sbSeriesTerms;
+        let sum = 0;
+        let bars = '';
+        for (let k = 1; k <= terms; k++) {
+          const den = Math.pow(base, k);
+          sum += 1 / den;
+          const pal = TAFFY_PALETTE[(k - 1) % TAFFY_PALETTE.length];
+          bars += `<div onclick="tapTaffySlice(${Math.min(16, den)}, this)" class="gum-slice h-full flex items-center justify-center text-white font-display font-bold text-[10px] cursor-pointer" style="width:${100/den}%; min-width:8px; background:linear-gradient(180deg,${pal[0]},${pal[1]});">${den<=16?`1/${den}`:''}</div>`;
+        }
+        const limitText = base === 2 ? '1' : '1/2';
+        container.innerHTML = `
+          <div class="w-full max-w-xl flex flex-col items-center gap-3 px-2">
+            <div class="font-display font-bold text-sm sm:text-base text-purple-950">
+              ${base === 2 ? 'Halving Series (÷2)' : 'Tri-Slicing Series (÷3)'}: ${terms} terms = ${(sum * 100).toFixed(2)}% (Limit → ${limitText})
+            </div>
+            <div class="foil-wrapper p-2.5 w-full">
+              <div class="flex h-16 w-full gap-[2px] rounded-xl overflow-hidden">
+                ${bars}
+                <div class="gap-glow flex-1 rounded-xl border-2 border-dashed flex items-center justify-center text-xs font-display font-bold text-amber-900">
+                  ${((1 - sum) * 100).toFixed(1)}% left
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    /* =====================================================================
+       9. BOTTOM TACTILE ACTION DOCK
+       ===================================================================== */
+    function renderActionDock() {
+      const dock = document.getElementById('actionDock');
+      const ch = CHALLENGES[state.currentIdx];
+
+      if (state.inSandbox) {
+        if (state.sandboxMode === 'slicer') {
+          dock.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button onclick="sbAdjustSlice(-1)" class="btn-3d btn-cream px-3 py-2 text-sm">−1</button>
+                <span class="font-display font-bold text-base px-2">${state.sbSliceN} Slices</span>
+                <button onclick="sbAdjustSlice(1)" class="btn-3d btn-berry px-3 py-2 text-sm">+1</button>
+                <button onclick="sbSetSlice(state.sbSliceN * 2)" class="btn-3d btn-gold px-3 py-2 text-sm">✂️ ÷2</button>
+              </div>
+              <button onclick="loadChallenge(state.currentIdx)" class="btn-3d btn-mint px-4 py-2 text-sm ml-auto">Return to Challenge →</button>
+            </div>
+          `;
+        } else if (state.sandboxMode === 'compare') {
+          dock.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+              <div class="flex items-center gap-1.5">
+                <span class="text-rose-600">Pink:</span>
+                <button onclick="sbCompDelta('A',0,-1)" class="btn-3d btn-cream w-7 h-7">−</button><span>${state.sbCompA[0]}</span><button onclick="sbCompDelta('A',0,1)" class="btn-3d btn-berry w-7 h-7">+</button>
+                <span>/</span>
+                <button onclick="sbCompDelta('A',1,-1)" class="btn-3d btn-cream w-7 h-7">−</button><span>${state.sbCompA[1]}</span><button onclick="sbCompDelta('A',1,1)" class="btn-3d btn-berry w-7 h-7">+</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-sky-600">Blue:</span>
+                <button onclick="sbCompDelta('B',0,-1)" class="btn-3d btn-cream w-7 h-7">−</button><span>${state.sbCompB[0]}</span><button onclick="sbCompDelta('B',0,1)" class="btn-3d btn-sky w-7 h-7">+</button>
+                <span>/</span>
+                <button onclick="sbCompDelta('B',1,-1)" class="btn-3d btn-cream w-7 h-7">−</button><span>${state.sbCompB[1]}</span><button onclick="sbCompDelta('B',1,1)" class="btn-3d btn-sky w-7 h-7">+</button>
+              </div>
+              <button onclick="loadChallenge(state.currentIdx)" class="btn-3d btn-mint px-4 py-2 text-xs ml-auto">Return →</button>
+            </div>
+          `;
+        } else {
+          dock.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button onclick="sbToggleSeriesBase()" class="btn-3d btn-grape px-3 py-2 text-xs">Switch to ${state.sbSeriesBase === 2 ? 'Tri-Slice (÷3)' : 'Halving (÷2)'}</button>
+                <button onclick="sbSeriesStep(-1)" class="btn-3d btn-cream px-3 py-2 text-xs">−1 Term</button>
+                <button onclick="sbSeriesStep(1)" class="btn-3d btn-gold px-3 py-2 text-xs">+1 Term</button>
+              </div>
+              <button onclick="loadChallenge(state.currentIdx)" class="btn-3d btn-mint px-4 py-2 text-sm ml-auto">Return →</button>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      if (state.inOctaveJam) {
+        dock.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="playOctaveArpeggio()" class="btn-3d btn-grape px-4 py-2 text-sm">🎶 Play Octave Scale</button>
+            <button onclick="finishOctaveJam()" class="btn-3d btn-mint px-5 py-2 text-sm sm:text-base">Continue Adventure →</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.solvedCurrent) {
+        dock.innerHTML = `
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-emerald-700 font-display font-bold text-base sm:text-lg">
+              <span>🎉</span>
+              <span>Sweet Mastery! Ready for the next slice?</span>
+            </div>
+            <button onclick="advanceNextChallenge()" class="btn-3d btn-mint px-6 py-2.5 text-base sm:text-lg">
+              Continue →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (ch.type === 'slice') {
+        dock.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <button onclick="resetSlice()" class="btn-3d btn-cream px-3 py-2 text-xs sm:text-sm">↺ 1 Whole</button>
+              <button onclick="adjustSlice(-1)" class="btn-3d btn-cream px-3 py-2 text-sm" ${state.sliceN <= 1 ? 'disabled' : ''}>−1</button>
+              <button onclick="adjustSlice(1)" class="btn-3d btn-berry px-3 py-2 text-sm">+1 Cut</button>
+              <button onclick="multiplySlice(2)" class="btn-3d btn-gold px-3 py-2 text-xs sm:text-sm">✂️ ÷2 Halve</button>
+              <button onclick="multiplySlice(3)" class="btn-3d btn-sky px-3 py-2 text-xs sm:text-sm">✂️ ÷3 Tri</button>
+            </div>
+            <button onclick="checkSliceAnswer()" class="btn-3d btn-mint px-5 py-2.5 text-base ml-auto">
+              Check Slices ✓
+            </button>
+          </div>
+        `;
+      } else if (ch.type === 'compare') {
+        dock.innerHTML = `
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="checkCompareChoice('left')" class="btn-3d btn-berry py-2.5 text-base sm:text-lg">
+              Choose ${fracHtml(1, ch.leftDen, 'text-sm')}
+            </button>
+            <button onclick="checkCompareChoice('right')" class="btn-3d btn-sky py-2.5 text-base sm:text-lg">
+              Choose ${fracHtml(1, ch.rightDen, 'text-sm')}
+            </button>
+          </div>
+        `;
+      } else if (ch.type === 'halve') {
+        dock.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button onclick="resetHalve()" class="btn-3d btn-cream px-3 py-2 text-xs sm:text-sm">↺ Reset</button>
+              <button onclick="triggerMicroscopeZoom()" class="btn-3d btn-grape px-4 py-2 text-xs sm:text-sm">
+                🔬 Zoom In (${state.zoomLevel === 1 ? '16×' : state.zoomLevel === 2 ? '256×' : 'Max!'})
+              </button>
+            </div>
+            <button onclick="performHalveCut()" class="btn-3d btn-gold px-5 py-2.5 text-base ml-auto">
+              ✂️ ÷2 Halve!
+            </button>
+          </div>
+        `;
+      } else if (ch.type === 'pack') {
+        dock.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${ch.palette.map((d, i) => `
+                <button onclick="dropPackPiece(${d})" class="btn-3d ${i%2===0?'btn-berry':'btn-sky'} px-3.5 py-2 text-sm">
+                  + 1/${d}
+                </button>
+              `).join('')}
+              <button onclick="undoPackPiece()" class="btn-3d btn-cream px-3 py-2 text-xs" ${state.packedList.length===0?'disabled':''}>↩️ Undo</button>
+              <button onclick="clearPackTray()" class="btn-3d btn-cream px-3 py-2 text-xs">🧹 Clear</button>
+            </div>
+            <button onclick="checkPackAnswer()" class="btn-3d btn-mint px-5 py-2 text-sm sm:text-base ml-auto">
+              Check Wrapper ✓
+            </button>
+          </div>
+        `;
+      } else if (ch.type === 'mirror') {
+        dock.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs sm:text-sm font-bold text-purple-900">
+              Flip Tower ${fmtNum(ch.targetVal)} across the Magic Mirror to discover its Tiny Twin!
+            </div>
+            <button onclick="triggerMirrorFlip()" class="btn-3d btn-gold px-5 py-2.5 text-base ml-auto">
+              🔄 Flip Reciprocal!
+            </button>
+          </div>
+        `;
+      } else if (ch.type === 'predict') {
+        const nums = ['1','2','3','4','5','6','7','8','9','0'];
+        dock.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              ${nums.map(n => `<button onclick="pressKey('${n}')" class="btn-3d btn-cream w-10 h-10 sm:w-11 sm:h-11 text-lg">${n}</button>`).join('')}
+              <button onclick="pressBackspace()" class="btn-3d btn-gold px-3 h-10 sm:h-11 text-sm">⌫</button>
+            </div>
+            <button onclick="checkTypedAnswer()" class="btn-3d btn-mint px-6 py-2.5 text-base w-full sm:w-auto">
+              Check ✓
+            </button>
+          </div>
+        `;
+      } else if (ch.type === 'choice') {
+        dock.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            ${ch.choices.map((opt, idx) => `
+              <button onclick="checkChoice(${idx})" class="btn-3d btn-cream px-3 py-2.5 text-left justify-start text-xs sm:text-sm leading-snug">
+                <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-900 flex items-center justify-center text-xs shrink-0">${String.fromCharCode(65 + idx)}</span>
+                <span>${opt.label}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    /* =====================================================================
+       10. DIRECT MANIPULATION & SAFE-FAILURE HANDLERS
+       ===================================================================== */
+    async function tapTaffySlice(den, el) {
+      await ensureAudio();
+      playFractionHarmonic(den);
+      if (el) {
+        el.classList.add('playing-note');
+        setTimeout(() => el.classList.remove('playing-note'), 240);
+      }
+    }
+
+    async function playActiveHarmonic() {
+      await ensureAudio();
+      if (state.inOctaveJam) {
+        playOctaveArpeggio();
+        return;
+      }
+      const ch = CHALLENGES[state.currentIdx];
+      if (state.inSandbox) {
+        playFractionHarmonic(state.sandboxMode === 'slicer' ? state.sbSliceN : state.sbCompA[1]);
+        return;
+      }
+      if (ch.type === 'slice') playFractionHarmonic(state.sliceN);
+      else if (ch.type === 'halve') playFractionHarmonic(Math.pow(2, state.halveCuts));
+      else if (ch.type === 'pack' && state.packedList.length) {
+        state.packedList.forEach((d, i) => playFractionHarmonic(d, i * 0.13));
+      } else if (ch.type === 'compare') {
+        playFractionHarmonic(ch.leftDen, 0);
+        playFractionHarmonic(ch.rightDen, 0.25);
+      } else {
+        playOctaveArpeggio();
+      }
+    }
+
+    async function playOctaveArpeggio() {
+      await ensureAudio();
+      [1, 2, 3, 4, 5, 6, 8].forEach((d, i) => playFractionHarmonic(d, i * 0.14));
+    }
+
+    // --- Slicer Controls ---
+    async function adjustSlice(delta) {
+      await ensureAudio();
+      state.sliceN = Math.max(1, Math.min(16, state.sliceN + delta));
+      playSnipSfx(state.sliceN);
+      hideFeedback();
+      renderVisualStage();
+      renderActionDock();
+    }
+
+    async function multiplySlice(mult) {
+      await ensureAudio();
+      state.sliceN = Math.min(16, state.sliceN * mult);
+      playSnipSfx(state.sliceN);
+      hideFeedback();
+      renderVisualStage();
+      renderActionDock();
+    }
+
+    function resetSlice() {
+      state.sliceN = 1;
+      hideFeedback();
+      renderVisualStage();
+      renderActionDock();
+    }
+
+    async function checkSliceAnswer() {
+      await ensureAudio();
+      const ch = CHALLENGES[state.currentIdx];
+      if (state.sliceN === ch.targetN) {
+        markChallengeSolved(`Sweet cut! 1 whole stick sliced into ${ch.targetN} equal parts gives ${ch.targetN} slices of 1/${ch.targetN}!`);
+      } else {
+        setTeploMood('oops');
+        playGentleNudgeSfx();
+        showFeedback('nudge', `Right now you have ${state.sliceN} slice${state.sliceN>1?'s':''} (1/${state.sliceN} each). Aim for ${ch.targetN} equal slices!`);
+      }
+    }
+
+    // --- Compare Controls (Zero-Punishment Slide Overlay!) ---
+    async function checkCompareChoice(side) {
+      await ensureAudio();
+      const ch = CHALLENGES[state.currentIdx];
+      const valL = 1 / ch.leftDen;
+      const valR = 1 / ch.rightDen;
+      const correctSide = ch.ask === 'bigger' ? (valL > valR ? 'left' : 'right') : (valL < valR ? 'left' : 'right');
+
+      if (side === correctSide) {
+        state.compareOverlay = true;
+        const winDen = side === 'left' ? ch.leftDen : ch.rightDen;
+        const loseDen = side === 'left' ? ch.rightDen : ch.leftDen;
+        markChallengeSolved(
+          ch.ask === 'bigger'
+            ? `Spot on! 1/${winDen} is BIGGER than 1/${loseDen} because sharing with fewer friends gives wider slices!`
+            : `Sharp eye! 1/${winDen} is SMALLER than 1/${loseDen} because cutting into more pieces makes each slice skinnier!`
+        );
+      } else {
+        setTeploMood('oops');
+        playGentleNudgeSfx();
+        state.compareOverlay = true;
+        renderVisualStage();
+        showFeedback('nudge', `Ooh, let's slide both bars right on top of each other above! Look at the aligned overlay—which bar actually stretches further?`);
+      }
+    }
+
+    // --- Microscope Halving Controls ---
+    async function triggerMicroscopeZoom() {
+      await ensureAudio();
+      state.zoomLevel = Math.min(3, state.zoomLevel + 1);
+      playZoomWhoosh();
+      renderVisualStage();
+      renderActionDock();
+      const vp = document.getElementById('microscopeViewport');
+      if (vp) gsap.fromTo(vp, { scale: 0.9 }, { scale: 1, duration: 0.35, ease: 'back.out(1.8)' });
+    }
+
+    async function performHalveCut() {
+      await ensureAudio();
+      const ch = CHALLENGES[state.currentIdx];
+      if (ch.needZoom && state.zoomLevel < 2 && state.halveCuts >= 5) {
+        playGentleNudgeSfx();
+        showFeedback('nudge', 'Tap "🔬 Zoom In" first so you can dive inside the microscope and see your tiny bar expand!');
+        return;
+      }
+      state.halveCuts = Math.min(12, state.halveCuts + 1);
+      const newDen = Math.pow(2, state.halveCuts);
+      playSnipSfx(newDen);
+      hideFeedback();
+      renderVisualStage();
+
+      if (state.halveCuts >= ch.targetCuts) {
+        markChallengeSolved(`Woohoo! Cut #${state.halveCuts} created 1/${fmtNum(newDen)}—still positive, still glowing, NEVER zero!`);
+      }
+    }
+
+    function resetHalve() {
+      const ch = CHALLENGES[state.currentIdx];
+      state.halveCuts = ch.startCuts || 0;
+      state.zoomLevel = ch.startCuts >= 7 ? 2 : 1;
+      hideFeedback();
+      renderVisualStage();
+      renderActionDock();
+    }
+
+    // --- Foil Wrapper Packing Controls ---
+    async function dropPackPiece(den) {
+      await ensureAudio();
+      const curSum = state.packedList.reduce((acc, d) => acc + 1 / d, 0);
+      if (curSum + 1 / den > 1.0001) {
+        playGentleNudgeSfx();
+        setTeploMood('oops');
+        showFeedback('nudge', `Whoa! Adding 1/${den} would overflow past the 1-unit wrapper! Try a smaller slice or tap Undo!`);
+        return;
+      }
+      state.packedList.push(den);
+      playSnipSfx(den);
+      hideFeedback();
+      renderVisualStage();
+      renderActionDock();
+    }
+
+    function undoPackPiece() {
+      state.packedList.pop();
+      hideFeedback();
+      renderVisualStage();
+      renderActionDock();
+    }
+
+    function clearPackTray() {
+      state.packedList = [];
+      hideFeedback();
+      renderVisualStage();
+      renderActionDock();
+    }
+
+    async function checkPackAnswer() {
+      await ensureAudio();
+      const ch = CHALLENGES[state.currentIdx];
+      if (ch.mode === 'halves' || ch.mode === 'thirds') {
+        const sortedUser = [...state.packedList].sort((a, b) => a - b);
+        const sortedTarget = [...ch.targetPieces].sort((a, b) => a - b);
+        const ok = sortedUser.length === sortedTarget.length && sortedUser.every((v, i) => v === sortedTarget[i]);
+        if (ok) {
+          const msg = ch.mode === 'thirds'
+            ? `Awesome! 1/3 + 1/9 + 1/27 = 13/27 (48.1%)—gliding straight toward 1/2!`
+            : `Sparkling pack! Look at the leftover gap: it matches the exact last piece 1/${Math.max(...ch.targetPieces)}!`;
+          markChallengeSolved(msg);
+        } else {
+          setTeploMood('oops');
+          playGentleNudgeSfx();
+          showFeedback('nudge', `Check your wrapper! Try packing the exact set: ${ch.targetPieces.map(d => `1/${d}`).join(' + ')}.`);
+        }
+      } else if (ch.mode === 'exactOne') {
+        const sum = state.packedList.reduce((acc, d) => acc + 1 / d, 0);
+        const hasRequired = (ch.mustInclude || []).every(req => {
+          const needCount = ch.mustInclude.filter(x => x === req).length;
+          return state.packedList.filter(x => x === req).length >= needCount;
+        });
+        if (Math.abs(sum - 1) < 0.0001 && hasRequired) {
+          markChallengeSolved(`100% Sealed! ${state.packedList.map(d => `1/${d}`).join(' + ')} = 1 whole wrapper!`);
+        } else if (Math.abs(sum - 1) >= 0.0001) {
+          setTeploMood('oops');
+          playGentleNudgeSfx();
+          showFeedback('nudge', `There's still a glowing gap left inside the wrapper—drop one more slice to reach exact 1!`);
+        } else {
+          setTeploMood('oops');
+          playGentleNudgeSfx();
+          showFeedback('nudge', `You reached 1! Now try using the equivalent smaller slices requested by Teplo!`);
+        }
+      }
+    }
+
+    // --- Twin-Infinity Mirror Flip ---
+    async function triggerMirrorFlip() {
+      await ensureAudio();
+      const ch = CHALLENGES[state.currentIdx];
+      state.mirrorFlipped = true;
+      playZoomWhoosh();
+      renderVisualStage();
+      markChallengeSolved(`Mirror Twin Revealed! Whole number ${fmtNum(ch.targetVal)} flips into 1/${fmtNum(ch.targetVal)}—and ${fmtNum(ch.targetVal)} × (1/${fmtNum(ch.targetVal)}) = 1!`);
+    }
+
+    // --- Predict Keypad Controls ---
+    async function pressKey(digit) {
+      await ensureAudio();
+      playFractionHarmonic(parseInt(digit, 10) || 1);
+      if (state.typedAnswer.length < 6) state.typedAnswer += digit;
+      hideFeedback();
+      renderVisualStage();
+    }
+
+    async function pressBackspace() {
+      await ensureAudio();
+      state.typedAnswer = state.typedAnswer.slice(0, -1);
+      renderVisualStage();
+    }
+
+    async function checkTypedAnswer() {
+      await ensureAudio();
+      const ch = CHALLENGES[state.currentIdx];
+      if (!state.typedAnswer) {
+        showFeedback('nudge', 'Tap the number pad below to enter your prediction!');
+        return;
+      }
+      if (state.typedAnswer === ch.answer) {
+        markChallengeSolved(`Bullseye! Exact answer: ${ch.promptTop === '?' ? `${ch.answer}/${ch.promptBot}` : `${ch.promptTop}/${ch.answer}`}!`);
+      } else {
+        setTeploMood('oops');
+        playGentleNudgeSfx();
+        showFeedback('nudge', `So close! ${ch.hint1}`);
+      }
+    }
+
+    // --- Conceptual Choice Controls ---
+    async function checkChoice(idx) {
+      await ensureAudio();
+      const ch = CHALLENGES[state.currentIdx];
+      const chosen = ch.choices[idx];
+      if (!chosen) return;
+      if (chosen.ok) {
+        markChallengeSolved(chosen.explain);
+      } else {
+        setTeploMood('oops');
+        playGentleNudgeSfx();
+        showFeedback('nudge', chosen.explain);
+      }
+    }
+
+    // --- Sandbox Controls ---
+    function sbAdjustSlice(d) {
+      ensureAudio().then(() => playSnipSfx(Math.max(1, state.sbSliceN + d)));
+      state.sbSliceN = Math.max(1, Math.min(16, state.sbSliceN + d));
+      renderAll();
+    }
+    function sbSetSlice(n) {
+      ensureAudio().then(() => playSnipSfx(Math.min(16, n)));
+      state.sbSliceN = Math.max(1, Math.min(16, n));
+      renderAll();
+    }
+    function sbCompDelta(which, idx, delta) {
+      const pair = which === 'A' ? state.sbCompA : state.sbCompB;
+      pair[idx] = Math.max(1, Math.min(16, pair[idx] + delta));
+      if (pair[0] > pair[1]) pair[0] = pair[1];
+      renderAll();
+    }
+    function sbToggleSeriesBase() {
+      state.sbSeriesBase = state.sbSeriesBase === 2 ? 3 : 2;
+      renderAll();
+    }
+    function sbSeriesStep(delta) {
+      state.sbSeriesTerms = Math.max(1, Math.min(7, state.sbSeriesTerms + delta));
+      ensureAudio().then(() => playFractionHarmonic(Math.pow(state.sbSeriesBase, state.sbSeriesTerms)));
+      renderAll();
+    }
+
+    /* =====================================================================
+       11. PROGRESSION, 4-STREAK OCTAVE JAM & WORLD CELEBRATIONS
+       ===================================================================== */
+    function markChallengeSolved(message) {
+      const ch = CHALLENGES[state.currentIdx];
+      state.solvedCurrent = true;
+      setTeploMood('happy');
+      playSuccessChime();
+      launchConfetti(48);
+
+      if (!state.completedIds.includes(ch.id)) {
+        state.completedIds.push(ch.id);
+        state.stars += (state.hintTier === 0 ? 3 : state.hintTier === 1 ? 2 : 1);
+        state.streak += 1;
+      }
+
+      showFeedback('success', message);
+      renderHud();
+      renderVisualStage();
+      renderActionDock();
+      speakText(message);
+      saveState();
+    }
+
+    function advanceNextChallenge() {
+      const ch = CHALLENGES[state.currentIdx];
+      const nextIdx = state.currentIdx + 1;
+
+      const isEndOfWorld = nextIdx >= CHALLENGES.length || CHALLENGES[nextIdx].world !== ch.world;
+      if (isEndOfWorld) {
+        const card = DISCOVERY_CARDS[ch.world];
+        if (card && !state.unlockedRules.includes(card.id)) {
+          state.unlockedRules.push(card.id);
+          saveState();
+        }
+        showWorldCelebration(ch.world, nextIdx >= CHALLENGES.length);
+        return;
+      }
+
+      // Every 4-streak unlocks the playable Gum-Drop Octave Jam!
+      if (state.streak > 0 && state.streak % 4 === 0 && !state.inOctaveJam) {
+        state.inOctaveJam = true;
+        hideFeedback();
+        setTeploMood('happy');
+        renderAll();
+        playOctaveArpeggio();
+        return;
+      }
+
+      loadChallenge(nextIdx);
+    }
+
+    function finishOctaveJam() {
+      state.inOctaveJam = false;
+      loadChallenge(Math.min(CHALLENGES.length - 1, state.currentIdx + 1));
+    }
+
+    function showWorldCelebration(worldIdx, isGrandFinale) {
+      const modal = document.getElementById('celebrationModal');
+      const card = DISCOVERY_CARDS[worldIdx];
+
+      document.getElementById('celebEmoji').textContent = isGrandFinale ? '👑' : WORLDS[worldIdx].badge;
+      document.getElementById('celebBadge').textContent = isGrandFinale ? 'APP 02 COMPLETE • PASSPORT STAMPED!' : `${WORLDS[worldIdx].name.toUpperCase()} MASTERED!`;
+      document.getElementById('celebTitle').textContent = isGrandFinale ? 'Grand Master of the Infinite Gum Lab!' : `Level Up! ${WORLDS[worldIdx].subtitle} Complete!`;
+      document.getElementById('celebDesc').textContent = isGrandFinale
+        ? `You conquered all 44 challenges and collected ${state.stars} stars! Passport Stamp #02 is locked in—ready for App 03!`
+        : `Sweet discovery! Ready to jump straight into ${WORLDS[worldIdx + 1].name}: ${WORLDS[worldIdx + 1].subtitle}?`;
+
+      const ruleBox = document.getElementById('celebRuleBox');
+      if (card) {
+        ruleBox.classList.remove('hidden');
+        document.getElementById('celebRuleText').textContent = `${card.icon} ${card.title}: ${card.text}`;
+      }
+
+      const btn = document.getElementById('celebContinueBtn');
+      btn.textContent = isGrandFinale ? '🧪 Open Free Gum Sandbox' : `Enter ${WORLDS[worldIdx + 1].name} →`;
+      btn.onclick = () => {
+        modal.classList.add('hidden');
+        if (isGrandFinale) launchSandbox('series');
+        else loadChallenge(state.currentIdx + 1);
+      };
+
+      modal.classList.remove('hidden');
+      launchConfetti(90);
+      playSuccessChime();
+    }
+
+    /* =====================================================================
+       12. 3-TIER VISUAL HINTS, FEEDBACK, MAP & TEACHER LAB
+       ===================================================================== */
+    function triggerHint() {
+      if (state.inSandbox || state.inOctaveJam || state.solvedCurrent) return;
+      const ch = CHALLENGES[state.currentIdx];
+      state.hintTier = Math.min(3, state.hintTier + 1);
+      setTeploMood('curious');
+      ensureAudio().then(() => playFractionHarmonic(state.hintTier + 2));
+
+      if (state.hintTier === 1) {
+        showFeedback('hint', `💡 Hint 1 (Nudge): ${ch.hint1}`);
+      } else if (state.hintTier === 2) {
+        showFeedback('hint', `✨ Hint 2 (Visual Guide): ${ch.hint2}`);
+        if (ch.type === 'compare') state.compareOverlay = true;
+        renderVisualStage();
+      } else {
+        // Tier 3: Worked visual action or clear answer reveal
+        let msg = ch.hint2;
+        if (ch.type === 'slice') {
+          state.sliceN = ch.targetN;
+          msg = `✨ Worked Cut: I sliced the bar into ${ch.targetN} equal pieces—now tap Check Slices ✓!`;
+          renderVisualStage();
+        } else if (ch.type === 'predict') {
+          msg = `✨ Worked Answer: Type ${ch.answer} to lock this pattern into memory!`;
+        } else if (ch.type === 'pack' && ch.targetPieces) {
+          state.packedList = [...ch.targetPieces];
+          msg = `✨ Worked Wrapper: I placed ${ch.targetPieces.map(d => `1/${d}`).join(' + ')}—now tap Check Wrapper ✓!`;
+          renderVisualStage();
+        }
+        showFeedback('hint', msg);
+      }
+      renderCoachHeader();
+    }
+
+    function showFeedback(kind, text) {
+      const strip = document.getElementById('feedbackStrip');
+      const msg = document.getElementById('feedbackMsg');
+      strip.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900',
+        'bg-amber-50', 'border-amber-300', 'text-amber-900',
+        'bg-violet-50', 'border-violet-300', 'text-violet-900');
+
+      if (kind === 'success') {
+        strip.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+        msg.innerHTML = `<span class="text-lg">🌟</span><span>${text}</span>`;
+      } else if (kind === 'hint') {
+        strip.classList.add('bg-violet-50', 'border-violet-300', 'text-violet-900');
+        msg.innerHTML = `<span>${text}</span>`;
+      } else {
+        strip.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-900');
+        msg.innerHTML = `<span class="text-lg">🧭</span><span>${text}</span>`;
+      }
+    }
+
+    function hideFeedback() {
+      document.getElementById('feedbackStrip').classList.add('hidden');
+    }
+
+    function showVocab(word) {
+      const def = VOCAB[word];
+      if (!def) return;
+      document.getElementById('vocabTitle').textContent = `📖 ${word}`;
+      document.getElementById('vocabDef').textContent = def;
+      document.getElementById('vocabModal').classList.remove('hidden');
+      speakText(`${word}. ${def}`, true);
+    }
+
+    function renderMapDrawer() {
+      const list = document.getElementById('mapWorldsList');
+      list.innerHTML = WORLDS.map((w, wi) => {
+        const wChals = CHALLENGES.filter(c => c.world === wi);
+        const done = wChals.filter(c => state.completedIds.includes(c.id)).length;
+        const pct = Math.round((done / wChals.length) * 100);
+        return `
+          <div class="toon-card p-3.5 border-2">
+            <div class="flex items-center justify-between mb-1.5">
+              <div class="flex items-center gap-2">
+                <span class="text-2xl">${w.badge}</span>
+                <div>
+                  <div class="font-display font-bold text-base text-purple-950">${w.name}: ${w.subtitle}</div>
+                  <div class="text-xs font-bold text-slate-500">${done} of ${wChals.length} mastered</div>
+                </div>
+              </div>
+              <button onclick="jumpToWorld(${wi}); closeDrawer('mapDrawer')" class="btn-3d btn-berry px-3 py-1 text-xs">Play</button>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-2">
+              <div class="h-full rounded-full transition-all" style="width:${pct}%; background:${w.color};"></div>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              ${wChals.map((c, i) => {
+                const gIdx = CHALLENGES.indexOf(c);
+                const isDone = state.completedIds.includes(c.id);
+                const isCur = gIdx === state.currentIdx && !state.inSandbox;
+                return `
+                  <button onclick="loadChallenge(${gIdx}); closeDrawer('mapDrawer')"
+                    class="w-7 h-7 rounded-lg font-display font-bold text-xs border transition-all ${
+                      isCur ? 'bg-purple-950 text-white border-purple-950 scale-110' :
+                      isDone ? 'bg-emerald-100 text-emerald-800 border-emerald-300' :
+                      'bg-slate-50 text-slate-600 border-slate-200 hover:bg-amber-100'
+                    }">${i + 1}</button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('discoveryCardsWrap').innerHTML = DISCOVERY_CARDS.map(card => {
+        const unlocked = state.unlockedRules.includes(card.id);
+        return `
+          <div class="rounded-2xl p-2.5 border-2 ${unlocked ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200 opacity-60'}">
+            <div class="font-display font-bold text-xs text-purple-950">${unlocked ? card.icon : '🔒'} ${card.title}</div>
+            <div class="text-[11px] font-bold text-slate-600 mt-0.5 leading-tight">${unlocked ? card.text : 'Complete World ' + (card.world + 1) + ' to unlock!'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTeacherList(worldFilter = 0) {
+      const container = document.getElementById('teacherChallengeList');
+      const items = CHALLENGES.filter(c => c.world === worldFilter);
+      container.innerHTML = items.map(c => {
+        const idx = CHALLENGES.indexOf(c);
+        let key = '';
+        if (c.type === 'slice') key = `${c.targetN} equal slices (1/${c.targetN})`;
+        else if (c.type === 'compare') {
+          const win = c.ask === 'bigger' ? Math.min(c.leftDen, c.rightDen) : Math.max(c.leftDen, c.rightDen);
+          key = `1/${win} is ${c.ask}`;
+        } else if (c.type === 'halve') key = `Reach 1/${fmtNum(Math.pow(2, c.targetCuts))} (${c.targetCuts} cuts)`;
+        else if (c.type === 'pack') key = c.targetPieces ? c.targetPieces.map(d => `1/${d}`).join(' + ') : `Sum = 1 (using ${c.mustInclude.map(d => `1/${d}`).join(' + ')})`;
+        else if (c.type === 'mirror') key = `${c.targetVal} ↔ 1/${c.targetVal}`;
+        else if (c.type === 'predict') key = c.answer;
+        else if (c.type === 'choice') key = c.choices.find(x => x.ok)?.label || '';
+
+        return `
+          <div class="rounded-2xl border-2 border-slate-200 p-2.5 bg-slate-50/75 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-display font-bold text-xs px-2 py-0.5 rounded-full bg-purple-100 text-purple-900">${c.id}</span>
+                <span class="text-[11px] font-extrabold text-amber-700">${c.phase}</span>
+              </div>
+              <div class="text-xs font-bold text-purple-950 mt-1">Key: <span class="text-emerald-700">${key}</span></div>
+              <div class="text-[11px] font-semibold text-slate-500 mt-0.5">${c.intuition}</div>
+            </div>
+            <button onclick="loadChallenge(${idx}); closeDrawer('teacherDrawer')" class="btn-3d btn-berry px-2.5 py-1 text-xs shrink-0">Jump</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openDrawer(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeDrawer(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function handleDiagnostic(choice) {
+      ensureAudio().then(() => playSuccessChime());
+      document.getElementById('dreamGateModal').classList.add('hidden');
+      if (choice === '1/4') {
+        loadChallenge(10); // Accelerated jump straight into World 2 Microscope!
+        showFeedback('success', '⚡ Spark Detected! You already know the Denominator Paradox—welcome to World 2: The Endless Microscope! (World 1 is anytime on the Map!)');
+      } else {
+        loadChallenge(0);
+      }
+    }
+
+    /* =====================================================================
+       13. EVENT LISTENERS & SAFE INITIALIZATION
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+
+      if (state.completedIds.length > 0) {
+        document.getElementById('resumeBtn').classList.remove('hidden');
+      }
+
+      document.getElementById('startFreshBtn').addEventListener('click', () => {
+        ensureAudio().then(() => playSnipSfx(2));
+        document.getElementById('dreamGateModal').classList.add('hidden');
+        loadChallenge(0);
+      });
+
+      document.getElementById('resumeBtn').addEventListener('click', () => {
+        ensureAudio().then(() => playSnipSfx(2));
+        document.getElementById('dreamGateModal').classList.add('hidden');
+        loadChallenge(state.currentIdx);
+      });
+
+      document.getElementById('openMapBtn').addEventListener('click', () => {
+        renderMapDrawer();
+        openDrawer('mapDrawer');
+      });
+      document.getElementById('closeMapBtn').addEventListener('click', () => closeDrawer('mapDrawer'));
+
+      document.getElementById('fontScaleBtn').addEventListener('click', () => {
+        state.fontScaleIdx = (state.fontScaleIdx + 1) % 3;
+        renderHud();
+        saveState();
+      });
+
+      document.getElementById('focusModeBtn').addEventListener('click', () => {
+        state.focusMode = !state.focusMode;
+        document.body.classList.toggle('focus-mode', state.focusMode);
+        document.getElementById('focusIcon').textContent = state.focusMode ? '🔎' : '🎯';
+      });
+
+      document.getElementById('musicBtn').addEventListener('click', toggleMusic);
+
+      document.getElementById('voiceBtn').addEventListener('click', () => {
+        state.voiceEnabled = !state.voiceEnabled;
+        document.getElementById('voiceIcon').textContent = state.voiceEnabled ? '🗣️' : '🔇';
+        if (state.voiceEnabled) speakText(document.getElementById('coachText').textContent, true);
+      });
+
+      document.getElementById('replayVoiceBtn').addEventListener('click', () => {
+        speakText(document.getElementById('coachText').textContent, true);
+      });
+
+      document.getElementById('hintBtn').addEventListener('click', triggerHint);
+      document.getElementById('hearHarmonicBtn').addEventListener('click', playActiveHarmonic);
+
+      document.getElementById('teploWrap').addEventListener('click', () => {
+        ensureAudio().then(() => playSuccessChime());
+        setTeploMood('happy');
+        const quips = [
+          "Bigger bottom number means MORE friends sharing—so each slice gets skinnier!",
+          "Halving a piece doubles its musical pitch by one pure octave!",
+          "You can slice Dream Gum a million times and STILL never hit zero!"
+        ];
+        speakText(quips[Math.floor(Math.random() * quips.length)], true);
+      });
+
+      // Teacher Lab PIN Gate (PIN: 2026)
+      document.getElementById('teacherLabBtn').addEventListener('click', () => openDrawer('teacherDrawer'));
+      document.getElementById('closeTeacherBtn').addEventListener('click', () => closeDrawer('teacherDrawer'));
+      document.getElementById('unlockPinBtn').addEventListener('click', () => {
+        if (document.getElementById('pinInput').value.trim() === '2026') {
+          document.getElementById('teacherPinGate').classList.add('hidden');
+          document.getElementById('teacherUnlocked').classList.remove('hidden');
+          document.getElementById('pinError').textContent = '';
+          renderTeacherList(0);
+        } else {
+          document.getElementById('pinError').textContent = 'Try PIN 2026';
+        }
+      });
+
+      wireResetButton();
+
+      // Physical keyboard support for number pad & Enter
+      window.addEventListener('keydown', (e) => {
+        if (!document.getElementById('teacherDrawer').classList.contains('hidden')) return;
+        if (!document.getElementById('dreamGateModal').classList.contains('hidden')) return;
+        const ch = CHALLENGES[state.currentIdx];
+        if (state.solvedCurrent && e.key === 'Enter') {
+          advanceNextChallenge();
+          return;
+        }
+        if (ch.type === 'predict' && !state.solvedCurrent) {
+          if (/^[0-9]$/.test(e.key)) pressKey(e.key);
+          else if (e.key === 'Backspace') pressBackspace();
+          else if (e.key === 'Enter') checkTypedAnswer();
+        }
+      });
+
+      renderAll();
+    });
+
+    function wireResetButton() {
+      const btn = document.getElementById('askResetBtn');
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        document.getElementById('resetConfirmWrap').innerHTML = `
+          <span class="text-xs font-bold text-rose-600">Reset all stars?</span>
+          <button onclick="confirmResetProgress()" class="btn-3d btn-berry px-2.5 py-1 text-xs">Yes</button>
+          <button onclick="cancelResetPrompt()" class="btn-3d btn-cream px-2.5 py-1 text-xs">No</button>
+        `;
+      });
+    }
+
+    function confirmResetProgress() {
+      localStorage.removeItem(STORAGE_KEY);
+      state.completedIds = [];
+      state.stars = 0;
+      state.streak = 0;
+      state.unlockedRules = [];
+      cancelResetPrompt();
+      loadChallenge(0);
+      closeDrawer('teacherDrawer');
+    }
+
+    function cancelResetPrompt() {
+      document.getElementById('resetConfirmWrap').innerHTML = `
+        <button id="askResetBtn" class="btn-3d btn-cream px-3 py-1 text-xs text-rose-600">Reset Progress</button>
+      `;
+      wireResetButton();
+    }
+  </script>
+</body>
+</html>

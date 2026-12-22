@@ -1,0 +1,3072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gizmo Vault | LearnFun</title><meta name="description" content="Open twelve locks with scales, rule machines and switches."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+
+  <!-- Tailwind CSS -->
+  <script src="../lib/tailwind.js"></script>
+
+  <!-- Google Fonts: Fredoka (Toon-style chunky display) & Nunito (friendly legible UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tone.js for real-time synthesized audio & meditative groove -->
+  <script src="../lib/tone.js"></script>
+
+  <style>
+    /* =========================================================================
+       TOON / STORYBOOK 2.5D ANIMATED WORKSHOP THEME & DESIGN TOKENS
+       ========================================================================= */
+    :root {
+      --bg-deep: #121738;
+      --bg-mid: #1d2557;
+      --bg-warm: #2c2459;
+      --brass-light: #ffe08a;
+      --brass-mid: #f5a623;
+      --brass-dark: #a85d0b;
+      --cyan-glow: #3ef3ff;
+      --cyan-mid: #00b8d9;
+      --coral-pop: #ff6b6b;
+      --mint-pop: #38e59b;
+      --cream-card: #fffaf0;
+      --ink-dark: #1d234a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(255, 198, 92, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(62, 243, 255, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(164, 92, 255, 0.22) 0%, transparent 50%),
+        linear-gradient(160deg, #111636 0%, #1c2454 48%, #251d4d 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    /* Focus Mode: cleanly hides ambient clutter for distraction-free screen-sharing */
+    body.focus-mode .ambient-only {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      visibility: hidden !important;
+    }
+    body.focus-mode {
+      background: linear-gradient(165deg, #171d42 0%, #202854 100%);
+    }
+
+    /* 2.5D Glossy Toon Card with Volumetric Depth */
+    .toon-card {
+      background: linear-gradient(180deg, #fffdf7 0%, #f6efe2 100%);
+      color: var(--ink-dark);
+      border: 3px solid #352b63;
+      border-radius: 28px;
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -6px 0 rgba(217, 196, 163, 0.55),
+        0 14px 34px rgba(8, 10, 30, 0.45),
+        0 6px 0 #261e4a;
+      position: relative;
+    }
+
+    .toon-stage {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(62, 243, 255, 0.16), transparent 62%),
+        radial-gradient(circle at 50% 100%, rgba(255, 190, 92, 0.14), transparent 55%),
+        linear-gradient(180deg, #1a214c 0%, #14193b 100%);
+      border: 3px solid #444f8c;
+      border-radius: 26px;
+      box-shadow:
+        inset 0 6px 18px rgba(0, 0, 0, 0.45),
+        inset 0 2px 0 rgba(255, 255, 255, 0.15),
+        0 10px 24px rgba(5, 8, 25, 0.38);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Tactile Squishy 3D Toon Buttons */
+    .btn-toon {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      border-radius: 18px;
+      border: 2.5px solid rgba(25, 20, 55, 0.85);
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, filter 0.16s ease;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-toon::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 8%;
+      right: 8%;
+      height: 36%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.02));
+      pointer-events: none;
+    }
+    .btn-toon:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.02);
+      filter: brightness(1.05);
+    }
+    .btn-toon:active:not(:disabled) {
+      transform: translateY(3px) scale(0.98);
+    }
+    .btn-toon:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      filter: grayscale(0.25);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #ffdf6b 0%, #f59e0b 100%);
+      color: #2b1800;
+      box-shadow: 0 5px 0 #a35700, 0 8px 18px rgba(245, 158, 11, 0.35);
+    }
+    .btn-gold:active:not(:disabled) { box-shadow: 0 2px 0 #a35700; }
+
+    .btn-cyan {
+      background: linear-gradient(180deg, #6ef7ff 0%, #0ea5e9 100%);
+      color: #06253a;
+      box-shadow: 0 5px 0 #0369a1, 0 8px 18px rgba(14, 165, 233, 0.35);
+    }
+    .btn-cyan:active:not(:disabled) { box-shadow: 0 2px 0 #0369a1; }
+
+    .btn-mint {
+      background: linear-gradient(180deg, #6effb8 0%, #10b981 100%);
+      color: #042f20;
+      box-shadow: 0 5px 0 #047857, 0 8px 18px rgba(16, 185, 129, 0.35);
+    }
+    .btn-mint:active:not(:disabled) { box-shadow: 0 2px 0 #047857; }
+
+    .btn-violet {
+      background: linear-gradient(180deg, #c084fc 0%, #7c3aed 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #4c1d95, 0 8px 18px rgba(124, 58, 237, 0.35);
+    }
+    .btn-violet:active:not(:disabled) { box-shadow: 0 2px 0 #4c1d95; }
+
+    .btn-slate {
+      background: linear-gradient(180deg, #3b467a 0%, #262e57 100%);
+      color: #f1f5f9;
+      box-shadow: 0 4px 0 #141936;
+    }
+    .btn-slate:active:not(:disabled) { box-shadow: 0 1px 0 #141936; }
+
+    /* =========================================================================
+       CHARACTER & WORKSHOP ANIMATIONS
+       ========================================================================= */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes clinkBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.08); }
+    }
+    @keyframes wingFlap {
+      0%, 100% { transform: rotate(0deg); }
+      35% { transform: rotate(-18deg); }
+      70% { transform: rotate(8deg); }
+    }
+    @keyframes clinkCelebrate {
+      0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+      25% { transform: translateY(-14px) scale(1.08) rotate(-6deg); }
+      55% { transform: translateY(-6px) scale(1.04) rotate(6deg); }
+      80% { transform: translateY(-10px) scale(1.06) rotate(-3deg); }
+    }
+    @keyframes gearSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes gearSpinRev {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.84) translateY(10px); }
+      70% { opacity: 1; transform: scale(1.03) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes hintGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 223, 107, 0.85), 0 0 22px rgba(62, 243, 255, 0.65); }
+      50% { box-shadow: 0 0 0 8px rgba(255, 223, 107, 0.0), 0 0 32px rgba(255, 223, 107, 0.95); }
+    }
+    @keyframes dustFloat {
+      0% { transform: translateY(0) translateX(0) scale(0.8); opacity: 0; }
+      25% { opacity: 0.7; }
+      75% { opacity: 0.5; }
+      100% { transform: translateY(-120px) translateX(25px) scale(1.2); opacity: 0; }
+    }
+    @keyframes marbleDrop {
+      0% { transform: translateY(-26px) scale(0.7); opacity: 0; }
+      50% { transform: translateY(4px) scale(1.12); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .anim-float { animation: floatSlow 3.4s ease-in-out infinite; }
+    .anim-blink { transform-origin: center; animation: clinkBlink 4.6s infinite; }
+    .anim-celebrate { animation: clinkCelebrate 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) 2; }
+    .anim-wing-l { transform-origin: 42px 86px; animation: wingFlap 0.45s ease-in-out 3; }
+    .anim-wing-r { transform-origin: 118px 86px; animation: wingFlap 0.45s ease-in-out 3 reverse; }
+    .anim-spin-slow { animation: gearSpin 18s linear infinite; }
+    .anim-spin-rev { animation: gearSpinRev 14s linear infinite; }
+    .anim-pop { animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    .hint-pulse { animation: hintGlow 1.5s ease-in-out infinite !important; border-color: #fde047 !important; }
+    .marble-anim { animation: marbleDrop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+    /* Balance Scale Smooth Spring Physics */
+    .scale-beam-group {
+      transition: transform 0.65s cubic-bezier(0.34, 1.45, 0.64, 1);
+      transform-origin: center center;
+    }
+    .scale-pan-hang {
+      transition: transform 0.65s cubic-bezier(0.34, 1.45, 0.64, 1);
+      transform-origin: top center;
+    }
+
+    /* 3D Illuminated Switch Toggle */
+    .switch-housing {
+      background: linear-gradient(180deg, #1f2752 0%, #101533 100%);
+      border: 3px solid #485496;
+      border-radius: 22px;
+      box-shadow: inset 0 6px 12px rgba(0,0,0,0.6), 0 6px 16px rgba(0,0,0,0.35);
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .switch-lever {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* Floating dust motes */
+    .mote {
+      position: fixed;
+      border-radius: 999px;
+      background: radial-gradient(circle, #fff8d6 0%, rgba(255, 215, 110, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+      animation: dustFloat var(--dur, 9s) linear infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    /* Celebration Particle Canvas */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Teacher Key Press-and-Hold Progress Ring */
+    .hold-ring-circle {
+      transition: stroke-dashoffset 0.06s linear;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 20, 48, 0.4); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(139, 152, 224, 0.5); border-radius: 999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-300 selection:text-indigo-950">
+
+  <!-- Ambient Floating Golden Workshop Dust Motes -->
+  <div id="ambient-motes" class="ambient-only fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+  <!-- Decorative Giant Background Workshop Cogs -->
+  <div class="ambient-only fixed -left-24 -bottom-24 w-72 h-72 opacity-10 pointer-events-none z-0">
+    <svg viewBox="0 0 200 200" class="w-full h-full anim-spin-slow">
+      <path fill="#f5b942" d="M100 18l10 18 20-5 2 20 20 5-8 19 15 14-15 14 8 19-20 5-2 20-20-5-10 18-10-18-20 5-2-20-20-5 8-19-15-14 15-14-8-19 20-5 2-20 20 5z"/>
+      <circle cx="100" cy="100" r="46" fill="#181f47"/>
+      <circle cx="100" cy="100" r="24" fill="#f5b942"/>
+    </svg>
+  </div>
+  <div class="ambient-only fixed -right-20 top-16 w-60 h-60 opacity-10 pointer-events-none z-0">
+    <svg viewBox="0 0 200 200" class="w-full h-full anim-spin-rev">
+      <path fill="#3ef3ff" d="M100 18l10 18 20-5 2 20 20 5-8 19 15 14-15 14 8 19-20 5-2 20-20-5-10 18-10-18-20 5-2-20-20-5 8-19-15-14 15-14-8-19 20-5 2-20 20 5z"/>
+      <circle cx="100" cy="100" r="46" fill="#181f47"/>
+    </svg>
+  </div>
+
+  <!-- Fullscreen Responsive Spark & Confetti Canvas -->
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- =========================================================================
+       SPLASH / WELCOME SCREEN (TOON STUDIO INTRO)
+       ========================================================================= -->
+  <div id="splash-screen" class="relative z-20 min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div class="toon-card max-w-3xl w-full p-6 sm:p-10 text-center anim-pop">
+      <!-- Top Studio Ribbon -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-950 text-amber-300 font-display text-sm tracking-wide shadow-md mb-4">
+        <span>✨</span> 6th-Grade Math &amp; Logic Warm-Up • Zero Timers
+      </div>
+
+      <!-- Animated Hero Vault + Clink Owl -->
+      <div class="relative mx-auto w-56 h-52 sm:w-64 sm:h-56 mb-4 flex items-center justify-center">
+        <!-- Rotating Brass Vault Aura -->
+        <svg viewBox="0 0 240 240" class="absolute inset-0 w-full h-full anim-spin-slow opacity-90">
+          <defs>
+            <radialGradient id="vaultGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#3ef3ff" stop-opacity="0.45"/>
+              <stop offset="65%" stop-color="#f59e0b" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="120" cy="120" r="115" fill="url(#vaultGlow)"/>
+          <circle cx="120" cy="120" r="96" fill="none" stroke="#f5a623" stroke-width="5" stroke-dasharray="14 10"/>
+          <circle cx="120" cy="120" r="82" fill="none" stroke="#3ef3ff" stroke-width="3" stroke-dasharray="6 8"/>
+        </svg>
+
+        <!-- Hero Clink SVG -->
+        <div id="splash-clink" class="relative z-10 w-40 h-40 sm:w-44 sm:h-44 anim-float"></div>
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl font-bold text-indigo-950 leading-tight mb-2">
+        Gizmo Vault
+        <span class="block text-2xl sm:text-3xl text-amber-600 mt-1">Logic Locksmith</span>
+      </h1>
+
+      <p class="text-base sm:text-lg text-slate-700 font-semibold max-w-xl mx-auto mb-6 leading-relaxed">
+        Step inside Clink’s clockwork workshop! Balance glowing scales, crack brass rule machines, and flip neon logic switches across <strong class="text-indigo-900">12 hands-on locks</strong>—at your own relaxed pace.
+      </p>
+
+      <!-- 3 World Preview Badges -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-7 text-left">
+        <div class="rounded-2xl bg-amber-50 border-2 border-amber-300 p-3.5 shadow-sm">
+          <div class="font-display font-bold text-amber-800 text-base">⚖️ 1. Balance Vault</div>
+          <div class="text-xs sm:text-sm text-amber-900/80 font-semibold mt-0.5">Equations, Swaps &amp; Ratios</div>
+        </div>
+        <div class="rounded-2xl bg-sky-50 border-2 border-sky-300 p-3.5 shadow-sm">
+          <div class="font-display font-bold text-sky-800 text-base">⚙️ 2. Rule Machine</div>
+          <div class="text-xs sm:text-sm text-sky-900/80 font-semibold mt-0.5">Patterns, PEMDAS &amp; Factors</div>
+        </div>
+        <div class="rounded-2xl bg-purple-50 border-2 border-purple-300 p-3.5 shadow-sm">
+          <div class="font-display font-bold text-purple-800 text-base">⚡ 3. Switchboard</div>
+          <div class="text-xs sm:text-sm text-purple-900/80 font-semibold mt-0.5">Integers, Logic &amp; Boss Vault</div>
+        </div>
+      </div>
+
+      <!-- Primary Launch Button -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="btn-start-game" class="btn-toon btn-gold px-8 py-4 text-xl sm:text-2xl min-h-[56px] w-full sm:w-auto flex items-center justify-center gap-3">
+          <span>🔑</span> Enter the Workshop!
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 font-bold mt-4">
+        🔊 Sound &amp; subtle workshop groove included (mute anytime) • Tablet &amp; screen-share friendly
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MAIN WORKSHOP APPLICATION SHELL
+       ========================================================================= -->
+  <div id="app-shell" class="hidden relative z-10 min-h-screen flex flex-col">
+
+    <!-- Top Navigation & Control Bar -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-indigo-950/85 border-b-2 border-indigo-700/60 px-3 sm:px-5 py-2.5">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+
+        <!-- Brand & Vault Map Button -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button id="btn-open-map" class="btn-toon btn-gold px-3.5 py-2 text-sm sm:text-base min-h-[44px] flex items-center gap-2" title="Open Vault Map">
+            <span>🗺️</span>
+            <span class="hidden sm:inline">Vault Map</span>
+            <span id="hdr-progress-pill" class="px-2 py-0.5 rounded-full bg-indigo-950 text-amber-300 text-xs font-extrabold">0/12</span>
+          </button>
+
+          <div class="leading-tight">
+            <div id="hdr-world-title" class="font-display font-bold text-amber-300 text-sm sm:text-lg">World 1: The Balance Vault</div>
+            <div id="hdr-lock-subtitle" class="text-xs sm:text-sm text-sky-200 font-bold">Lock 1 of 12 • Easy</div>
+          </div>
+        </div>
+
+        <!-- Right Controls: Focus Mode, Audio, Groove, Teacher Hold-Key -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- Focus Mode Toggle -->
+          <button id="btn-focus-mode" class="btn-toon btn-slate px-3 py-2 text-xs sm:text-sm min-h-[44px] flex items-center gap-1.5" title="Toggle distraction-free Focus Mode">
+            <span id="focus-icon">🎯</span>
+            <span class="hidden md:inline">Focus</span>
+          </button>
+
+          <!-- Ambient Groove Toggle -->
+          <button id="btn-groove-toggle" class="btn-toon btn-slate px-3 py-2 text-xs sm:text-sm min-h-[44px] flex items-center gap-1.5" title="Toggle meditative workshop groove">
+            <span id="groove-icon">🎵</span>
+            <span class="hidden lg:inline" id="groove-label">Groove: On</span>
+          </button>
+
+          <!-- Sound Mute Toggle -->
+          <button id="btn-mute-toggle" class="btn-toon btn-slate px-3 py-2 text-xs sm:text-sm min-h-[44px] flex items-center gap-1.5" title="Mute / Unmute Sound">
+            <span id="mute-icon">🔊</span>
+          </button>
+
+          <!-- Compact Volume Slider (Desktop/Tablet) -->
+          <div class="hidden sm:flex items-center bg-indigo-900/80 border border-indigo-600 rounded-xl px-2.5 py-1.5">
+            <input id="volume-slider" type="range" min="0" max="100" value="65" class="w-16 accent-amber-400 cursor-pointer" aria-label="Sound Volume" />
+          </div>
+
+          <!-- Discreet Press-and-Hold Teacher/Parent Drawer Button -->
+          <button id="btn-teacher-hold" class="relative btn-toon btn-slate px-3 py-2 text-xs sm:text-sm min-h-[44px] flex items-center gap-1.5 select-none" title="Press and hold 1 second for Teacher/Parent Answer Key">
+            <svg class="w-5 h-5" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3.5"/>
+              <circle id="teacher-hold-ring" class="hold-ring-circle" cx="18" cy="18" r="14" fill="none" stroke="#ffdf6b" stroke-width="3.5" stroke-dasharray="88" stroke-dashoffset="88"/>
+            </svg>
+            <span class="hidden sm:inline">Guide</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace Layout -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 flex flex-col gap-4 sm:gap-5">
+
+      <!-- Lock Progress Strip (Zero Timers — Pure Visual Flow) -->
+      <div class="ambient-only flex items-center justify-between gap-2 bg-indigo-950/65 border border-indigo-700/60 rounded-2xl px-3.5 py-2">
+        <div id="world-dots" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-0.5"></div>
+        <div class="text-xs font-extrabold text-cyan-300 whitespace-nowrap hidden sm:block">
+          ✨ No timers — explore freely!
+        </div>
+      </div>
+
+      <!-- Primary Puzzle Container Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+
+        <!-- LEFT / MAIN PUZZLE STAGE (8 cols on desktop) -->
+        <section class="lg:col-span-8 toon-card p-4 sm:p-6 flex flex-col gap-4">
+          <!-- Puzzle Header Row -->
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span id="puzzle-world-badge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-200 text-amber-950 border border-amber-400">
+                  World 1 • Balance Vault
+                </span>
+                <span id="puzzle-diff-badge" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                  Easy
+                </span>
+                <span id="puzzle-skill-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
+                  Algebraic Equivalence
+                </span>
+              </div>
+              <h2 id="puzzle-title" class="text-2xl sm:text-3xl font-bold text-indigo-950">Lock 1: The Balancing Crate</h2>
+            </div>
+
+            <!-- Reset Current Lock Button -->
+            <button id="btn-reset-lock" class="btn-toon bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-2 text-xs sm:text-sm min-h-[42px] border-slate-400 shadow-sm">
+              ↺ Reset Lock
+            </button>
+          </div>
+
+          <!-- Clear Prompt Text (16px+ legibility) -->
+          <p id="puzzle-prompt" class="text-base sm:text-lg text-slate-800 font-bold leading-snug bg-amber-50/90 border-2 border-amber-200 rounded-2xl px-4 py-3">
+            Loading workshop puzzle...
+          </p>
+
+          <!-- Interactive 2.5D Animated Visual Stage -->
+          <div id="interactive-stage" class="toon-stage p-4 sm:p-5 min-h-[300px] sm:min-h-[340px] flex flex-col justify-between text-white">
+            <!-- Dynamically populated by the active world renderer -->
+          </div>
+
+          <!-- Non-Blocking Inline Feedback Banner -->
+          <div id="feedback-banner" class="hidden rounded-2xl px-4 py-3.5 text-sm sm:text-base font-bold border-2 anim-pop"></div>
+
+          <!-- POST-SOLVE CONCRETE-TO-ABSTRACT REVEAL + NEXT LOCK -->
+          <div id="solved-panel" class="hidden rounded-3xl bg-gradient-to-br from-emerald-50 to-teal-50 border-3 border-emerald-400 p-4 sm:p-5 shadow-inner anim-pop flex flex-col gap-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-2xl">🔓</span>
+                <h3 class="text-xl sm:text-2xl font-bold text-emerald-900">Lock Cracked! Math Blueprint Unlocked</h3>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold">6th-Grade Math Bridge</span>
+            </div>
+
+            <!-- Formal Equation / Logic Expression Reveal -->
+            <div class="bg-indigo-950 text-cyan-300 rounded-2xl px-4 py-3 font-mono text-base sm:text-lg font-bold tracking-wide border-2 border-indigo-700 shadow-inner">
+              <div class="text-xs uppercase tracking-widest text-amber-300 font-sans mb-1">Formal Math / Logic Notation</div>
+              <div id="solved-equation"></div>
+            </div>
+
+            <!-- Explain It Out Loud Prompt -->
+            <div class="bg-white rounded-2xl p-3.5 border-2 border-amber-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-amber-700 mb-0.5">🗣️ Explain It Out Loud to Clink!</div>
+                <div id="solved-speak-prompt" class="text-sm sm:text-base font-bold text-indigo-950"></div>
+              </div>
+              <button id="btn-explained-it" class="btn-toon btn-violet px-4 py-2.5 text-sm min-h-[44px] whitespace-nowrap shrink-0">
+                🎤 I Explained It!
+              </button>
+            </div>
+
+            <!-- Direct Smooth Progression Button -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <button id="btn-prev-lock" class="btn-toon btn-slate px-4 py-3 text-sm sm:text-base min-h-[48px]">
+                ← Previous Lock
+              </button>
+              <button id="btn-next-lock" class="btn-toon btn-mint px-6 py-3 text-base sm:text-lg min-h-[52px] flex items-center gap-2 ml-auto">
+                <span id="next-lock-label">Next Lock →</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT SIDEBAR: CLINK THE CLOCKWORK OWL + 3-TIER PROGRESSIVE HINTS (4 cols) -->
+        <aside class="lg:col-span-4 flex flex-col gap-4">
+
+          <!-- Clink Companion Card -->
+          <div class="toon-card p-4 sm:p-5 flex flex-col items-center text-center">
+            <div class="flex items-center justify-between w-full mb-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-800 bg-indigo-100 px-3 py-1 rounded-full">
+                🦉 Clink • Co-Pilot
+              </span>
+              <span id="clink-mood-pill" class="text-xs font-bold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full">
+                Ready to Tinker
+              </span>
+            </div>
+
+            <!-- Animated Expressive SVG Character -->
+            <div id="clink-stage" class="w-36 h-36 sm:w-40 sm:h-40 my-1 cursor-pointer" title="Tap Clink for a friendly hoot!"></div>
+
+            <!-- Clink Speech Bubble -->
+            <div class="relative w-full bg-indigo-950 text-white rounded-2xl p-3.5 mt-2 text-left border-2 border-cyan-400/50 shadow-md">
+              <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 w-4 h-4 bg-indigo-950 border-l-2 border-t-2 border-cyan-400/50 rotate-45"></div>
+              <p id="clink-speech" class="text-sm sm:text-base font-semibold leading-snug text-sky-50">
+                Hoo-hoo! Let's inspect the workshop tools and crack this lock together!
+              </p>
+            </div>
+          </div>
+
+          <!-- 3-Tier Progressive Hint Ladder Card -->
+          <div class="toon-card p-4 sm:p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-bold text-lg text-indigo-950 flex items-center gap-2">
+                <span>💡</span> Hint Ladder
+              </h3>
+              <span id="hint-counter-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                0 / 3 Used
+              </span>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-600 font-semibold">
+              Stuck? Unlock one gentle clue at a time—starting with a visual nudge!
+            </p>
+
+            <!-- Hint Cards Stack -->
+            <div id="hints-list" class="flex flex-col gap-2"></div>
+
+            <!-- Reveal Next Hint Button -->
+            <button id="btn-reveal-hint" class="btn-toon btn-cyan w-full py-3 px-4 text-base min-h-[48px] flex items-center justify-center gap-2">
+              <span>✨</span> <span id="btn-hint-text">Show Hint 1: Visual Nudge</span>
+            </button>
+          </div>
+
+          <!-- Quick Navigation Controls (Always Accessible) -->
+          <div class="flex items-center justify-between gap-2">
+            <button id="btn-quick-prev" class="btn-toon btn-slate flex-1 py-2.5 px-3 text-sm min-h-[46px]">
+              ← Prev
+            </button>
+            <button id="btn-quick-next" class="btn-toon btn-slate flex-1 py-2.5 px-3 text-sm min-h-[46px]">
+              Next →
+            </button>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       VAULT MAP MODAL (ALL 3 WORLDS & 12 LOCKS)
+       ========================================================================= -->
+  <div id="map-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="toon-card max-w-3xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-7 anim-pop">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-indigo-950">🗺️ Gizmo Vault Map</h2>
+          <p class="text-sm text-slate-600 font-bold">Jump to any world or lock anytime—zero locked walls!</p>
+        </div>
+        <button id="btn-close-map" class="btn-toon btn-slate px-4 py-2 min-h-[44px] text-base">✕ Close</button>
+      </div>
+      <div id="map-worlds-container" class="flex flex-col gap-4"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       TEACHER / PARENT ANSWER KEY & PEDAGOGY DRAWER (GATED BY HOLD)
+       ========================================================================= -->
+  <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="toon-card max-w-3xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-7 anim-pop">
+      <div class="flex items-center justify-between gap-3 border-b-2 border-amber-200 pb-3 mb-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-purple-700 bg-purple-100 px-2.5 py-1 rounded-full">
+            Adult / Educator View
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-indigo-950 mt-1">🔑 Teacher &amp; Parent Guide</h2>
+        </div>
+        <button id="btn-close-teacher" class="btn-toon btn-slate px-4 py-2 min-h-[44px]">✕ Close</button>
+      </div>
+
+      <!-- Current Lock Spotlight -->
+      <div id="teacher-current-box" class="rounded-2xl bg-indigo-950 text-white p-4 mb-5 border-2 border-amber-400"></div>
+
+      <!-- Full 12-Lock Answer Key Accordion List -->
+      <h3 class="font-display font-bold text-lg text-indigo-950 mb-2">All 12 Locks — Solutions &amp; Misconceptions</h3>
+      <div id="teacher-all-list" class="flex flex-col gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       GRAND VICTORY MODAL (WHEN ALL 12 LOCKS OR BOSS VAULT ARE CRACKED)
+       ========================================================================= -->
+  <div id="victory-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="toon-card max-w-xl w-full p-6 sm:p-8 text-center anim-pop">
+      <div class="text-6xl mb-3">🏆✨🦉</div>
+      <h2 class="text-3xl sm:text-4xl font-bold text-indigo-950 mb-2">Master Logic Locksmith!</h2>
+      <p id="victory-message" class="text-base sm:text-lg text-slate-700 font-bold mb-5">
+        You cracked the Gizmo Boss Vault and mastered scales, rule machines, integers, and logic gates!
+      </p>
+      <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 mb-6">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-amber-700 mb-1">Warm-Up Complete</div>
+        <div id="victory-stats" class="text-xl font-display font-bold text-indigo-950"></div>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button id="btn-victory-map" class="btn-toon btn-cyan px-6 py-3.5 text-base min-h-[50px]">🗺️ Explore Vault Map</button>
+        <button id="btn-victory-replay" class="btn-toon btn-gold px-6 py-3.5 text-base min-h-[50px]">↺ Play Again from Lock 1</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION SCRIPT
+       ========================================================================= -->
+  <script>
+    /* =========================================================================
+       1. SOUND ENGINE (TONE.JS REAL-TIME SYNTHESIS + MEDITATIVE WORKSHOP GROOVE)
+       ========================================================================= */
+    const SoundEngine = {
+      ready: false,
+      muted: false,
+      grooveOn: true,
+      volumePct: 65,
+      masterGain: null,
+      marimba: null,
+      bell: null,
+      softTap: null,
+      pad: null,
+      tick: null,
+      grooveLoop: null,
+
+      async init() {
+        if (this.ready) {
+          try { if (Tone.context.state !== 'running') await Tone.start(); } catch (e) {}
+          return;
+        }
+        try {
+          await Tone.start();
+          this.masterGain = new Tone.Gain(this.volumePct / 100).toDestination();
+
+          // Warm marimba/kalimba synth for balance vault & rule machine steps
+          this.marimba = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.01, decay: 0.28, sustain: 0.08, release: 0.6 }
+          }).connect(this.masterGain);
+          this.marimba.volume.value = -8;
+
+          // Bright crystalline xylophone/celesta for unlock fanfares
+          this.bell = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.008, decay: 0.35, sustain: 0.1, release: 0.9 }
+          }).connect(this.masterGain);
+          this.bell.volume.value = -7;
+
+          // Gentle wooden tap for wrong answers (never harsh!)
+          this.softTap = new Tone.MembraneSynth({
+            pitchDecay: 0.04,
+            octaves: 2,
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.005, decay: 0.14, sustain: 0, release: 0.1 }
+          }).connect(this.masterGain);
+          this.softTap.volume.value = -10;
+
+          // Meditative Ambient EDM / Rhodes Pad Groove (very low volume)
+          const padFilter = new Tone.Filter(900, 'lowpass').connect(this.masterGain);
+          this.pad = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.4, decay: 0.8, sustain: 0.35, release: 1.4 }
+          }).connect(padFilter);
+          this.pad.volume.value = -24;
+
+          this.tick = new Tone.Synth({
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.002, decay: 0.045, sustain: 0, release: 0.03 }
+          }).connect(this.masterGain);
+          this.tick.volume.value = -28;
+
+          // Build soft 8-step meditative progression
+          const chords = [
+            ['C4', 'E4', 'G4', 'B4'],
+            ['A3', 'C4', 'E4', 'G4'],
+            ['F3', 'A3', 'C4', 'E4'],
+            ['G3', 'B3', 'D4', 'F4']
+          ];
+          let step = 0;
+          Tone.Transport.bpm.value = 92;
+          this.grooveLoop = new Tone.Loop((time) => {
+            if (!this.grooveOn || this.muted) return;
+            try {
+              if (step % 8 === 0) {
+                const chord = chords[(step / 8) % chords.length];
+                this.pad.triggerAttackRelease(chord, '1n', time);
+              }
+              if (step % 2 === 0) {
+                this.tick.triggerAttackRelease(step % 4 === 0 ? 'C5' : 'G5', '32n', time);
+              }
+              step++;
+            } catch (e) {}
+          }, '8n');
+
+          this.grooveLoop.start(0);
+          if (this.grooveOn) Tone.Transport.start();
+          this.ready = true;
+        } catch (err) {
+          // Graceful fallback if audio context is restricted
+          console.warn('Audio init skipped:', err);
+        }
+      },
+
+      setVolume(pct) {
+        this.volumePct = pct;
+        if (this.masterGain) {
+          this.masterGain.gain.rampTo(this.muted ? 0 : pct / 100, 0.08);
+        }
+      },
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.masterGain) {
+          this.masterGain.gain.rampTo(this.muted ? 0 : this.volumePct / 100, 0.08);
+        }
+        return this.muted;
+      },
+
+      toggleGroove() {
+        this.grooveOn = !this.grooveOn;
+        try {
+          if (this.ready) {
+            if (this.grooveOn) Tone.Transport.start();
+            else Tone.Transport.pause();
+          }
+        } catch (e) {}
+        return this.grooveOn;
+      },
+
+      playPluck(note = 'E4') {
+        if (this.muted || !this.ready) return;
+        try { this.marimba.triggerAttackRelease(note, '8n'); } catch (e) {}
+      },
+
+      playGear(up = true) {
+        if (this.muted || !this.ready) return;
+        try {
+          const now = Tone.now();
+          const notes = up ? ['C4', 'E4', 'G4'] : ['G4', 'E4', 'C4'];
+          notes.forEach((n, i) => this.marimba.triggerAttackRelease(n, '16n', now + i * 0.065));
+        } catch (e) {}
+      },
+
+      playSwitch(isOn) {
+        if (this.muted || !this.ready) return;
+        try {
+          this.bell.triggerAttackRelease(isOn ? 'G5' : 'C5', '32n');
+        } catch (e) {}
+      },
+
+      playHoot() {
+        if (this.muted || !this.ready) return;
+        try {
+          const now = Tone.now();
+          this.bell.triggerAttackRelease('F5', '16n', now);
+          this.bell.triggerAttackRelease('A5', '8n', now + 0.11);
+        } catch (e) {}
+      },
+
+      playSoftTap() {
+        if (this.muted || !this.ready) return;
+        try { this.softTap.triggerAttackRelease('G2', '16n'); } catch (e) {}
+      },
+
+      playHintChime() {
+        if (this.muted || !this.ready) return;
+        try {
+          const now = Tone.now();
+          this.bell.triggerAttackRelease('D5', '16n', now);
+          this.bell.triggerAttackRelease('A5', '8n', now + 0.1);
+        } catch (e) {}
+      },
+
+      playUnlockFanfare() {
+        if (this.muted || !this.ready) return;
+        try {
+          const now = Tone.now();
+          const notes = ['C5', 'E5', 'G5', 'C6'];
+          notes.forEach((n, i) => this.bell.triggerAttackRelease(n, '8n', now + i * 0.095));
+          this.marimba.triggerAttackRelease(['C4', 'E4', 'G4'], '2n', now + 0.25);
+        } catch (e) {}
+      },
+
+      playVictoryFanfare() {
+        if (this.muted || !this.ready) return;
+        try {
+          const now = Tone.now();
+          const melody = ['C5', 'E5', 'G5', 'A5', 'G5', 'C6'];
+          melody.forEach((n, i) => this.bell.triggerAttackRelease(n, '8n', now + i * 0.11));
+        } catch (e) {}
+      }
+    };
+
+    /* =========================================================================
+       2. TOON SPARK & CONFETTI PARTICLE CANVAS
+       ========================================================================= */
+    const ParticleFX = {
+      canvas: null,
+      ctx: null,
+      particles: [],
+      running: false,
+
+      init() {
+        this.canvas = document.getElementById('fx-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+        this.loop();
+      },
+
+      resize() {
+        if (!this.canvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = window.innerWidth * dpr;
+        this.canvas.height = window.innerHeight * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      },
+
+      burst(x = window.innerWidth / 2, y = window.innerHeight * 0.42, count = 55) {
+        const colors = ['#ffdf6b', '#3ef3ff', '#ff6b9d', '#38e59b', '#c084fc', '#ffffff'];
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 2.5 + Math.random() * 8.5;
+          this.particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 3.5,
+            size: 4 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1,
+            rot: Math.random() * Math.PI,
+            vRot: (Math.random() - 0.5) * 0.25,
+            shape: Math.random() > 0.45 ? 'star' : 'rect'
+          });
+        }
+      },
+
+      loop() {
+        requestAnimationFrame(() => this.loop());
+        if (!this.ctx) return;
+        this.ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.18;
+          p.vx *= 0.985;
+          p.rot += p.vRot;
+          p.alpha -= 0.015;
+          if (p.alpha <= 0) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+          this.ctx.save();
+          this.ctx.globalAlpha = Math.max(0, p.alpha);
+          this.ctx.translate(p.x, p.y);
+          this.ctx.rotate(p.rot);
+          this.ctx.fillStyle = p.color;
+          if (p.shape === 'star') {
+            this.ctx.beginPath();
+            for (let s = 0; s < 5; s++) {
+              const a1 = (s * 4 * Math.PI) / 5 - Math.PI / 2;
+              const r = p.size;
+              this.ctx.lineTo(Math.cos(a1) * r, Math.sin(a1) * r);
+            }
+            this.ctx.closePath();
+            this.ctx.fill();
+          } else {
+            this.ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          }
+          this.ctx.restore();
+        }
+      }
+    };
+
+    /* =========================================================================
+       3. CLINK THE CLOCKWORK OWL (EXPRESSIVE 2.5D TOON SVG COMPANION)
+       ========================================================================= */
+    function buildClinkSVG(mood = 'idle') {
+      const celebrateClass = mood === 'celebrate' ? 'anim-celebrate' : 'anim-float';
+      const wingLClass = (mood === 'celebrate' || mood === 'happy') ? 'anim-wing-l' : '';
+      const wingRClass = (mood === 'celebrate' || mood === 'happy') ? 'anim-wing-r' : '';
+      const eyeGlow = mood === 'hint' ? '#fde047' : (mood === 'celebrate' ? '#38e59b' : '#3ef3ff');
+      const pupilY = mood === 'thinking' ? 62 : 66;
+      const browTilt = mood === 'thinking' ? 7 : (mood === 'curious' ? -5 : 0);
+
+      return `
+        <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-xl ${celebrateClass}">
+          <defs>
+            <radialGradient id="brassBody" cx="38%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#ffe799"/>
+              <stop offset="48%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#9a4b06"/>
+            </radialGradient>
+            <radialGradient id="bellyGlow" cx="50%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#fff8e1"/>
+              <stop offset="100%" stop-color="#f3cf92"/>
+            </radialGradient>
+            <linearGradient id="cyanWing" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#6ef7ff"/>
+              <stop offset="100%" stop-color="#0284c7"/>
+            </linearGradient>
+            <radialGradient id="eyeLens" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="35%" stop-color="${eyeGlow}"/>
+              <stop offset="100%" stop-color="#0e4a73"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Soft Ground Shadow -->
+          <ellipse cx="80" cy="148" rx="40" ry="8" fill="rgba(12,16,44,0.28)"/>
+
+          <!-- Wind-Up Brass Key on Head -->
+          <g transform="translate(80, 14)">
+            <rect x="-3" y="4" width="6" height="16" rx="2" fill="#d97706" stroke="#5c2d00" stroke-width="2"/>
+            <circle cx="-10" cy="6" r="8" fill="none" stroke="#f59e0b" stroke-width="4.5"/>
+            <circle cx="10" cy="6" r="8" fill="none" stroke="#f59e0b" stroke-width="4.5"/>
+          </g>
+
+          <!-- Little Brass Feet -->
+          <ellipse cx="62" cy="140" rx="12" ry="6" fill="#d97706" stroke="#5c2d00" stroke-width="2.5"/>
+          <ellipse cx="98" cy="140" rx="12" ry="6" fill="#d97706" stroke="#5c2d00" stroke-width="2.5"/>
+
+          <!-- Left Wing -->
+          <g class="${wingLClass}">
+            <path d="M40 76 C14 82, 12 118, 38 124 C46 112, 48 92, 40 76 Z" fill="url(#cyanWing)" stroke="#1d234a" stroke-width="3"/>
+            <path d="M27 94 L37 98 M24 106 L36 108" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+          </g>
+
+          <!-- Right Wing -->
+          <g class="${wingRClass}">
+            <path d="M120 76 C146 82, 148 118, 122 124 C114 112, 112 92, 120 76 Z" fill="url(#cyanWing)" stroke="#1d234a" stroke-width="3"/>
+            <path d="M133 94 L123 98 M136 106 L124 108" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+          </g>
+
+          <!-- Round Plush Clockwork Body -->
+          <ellipse cx="80" cy="88" rx="46" ry="52" fill="url(#brassBody)" stroke="#241b47" stroke-width="3.5"/>
+
+          <!-- Ear Tufts -->
+          <path d="M42 48 L30 28 L58 38 Z" fill="#f59e0b" stroke="#241b47" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M118 48 L130 28 L102 38 Z" fill="#f59e0b" stroke="#241b47" stroke-width="3" stroke-linejoin="round"/>
+
+          <!-- Cream Belly & Mini Chest Gear -->
+          <ellipse cx="80" cy="108" rx="30" ry="26" fill="url(#bellyGlow)" stroke="#b45309" stroke-width="2"/>
+          <g transform="translate(80, 110)">
+            <circle r="11" fill="#3ef3ff" stroke="#1d234a" stroke-width="2" opacity="0.85"/>
+            <circle r="4.5" fill="#fffdf7" stroke="#1d234a" stroke-width="1.5"/>
+          </g>
+
+          <!-- Toon Gloss Highlight on Forehead -->
+          <ellipse cx="68" cy="46" rx="18" ry="7" fill="rgba(255,255,255,0.38)" transform="rotate(-14 68 46)"/>
+
+          <!-- Giant Expressive Brass Goggles / Eyes -->
+          <g class="anim-blink">
+            <!-- Left Goggle -->
+            <circle cx="60" cy="68" r="19" fill="#fde68a" stroke="#241b47" stroke-width="3.5"/>
+            <circle cx="60" cy="68" r="13.5" fill="url(#eyeLens)" stroke="#241b47" stroke-width="2"/>
+            <circle cx="60" cy="${pupilY}" r="6.2" fill="#0f172a"/>
+            <circle cx="56" cy="${pupilY - 3.5}" r="3.2" fill="#ffffff"/>
+            <circle cx="64" cy="${pupilY + 3}" r="1.4" fill="#ffffff"/>
+
+            <!-- Right Goggle -->
+            <circle cx="100" cy="68" r="19" fill="#fde68a" stroke="#241b47" stroke-width="3.5"/>
+            <circle cx="100" cy="68" r="13.5" fill="url(#eyeLens)" stroke="#241b47" stroke-width="2"/>
+            <circle cx="100" cy="${pupilY}" r="6.2" fill="#0f172a"/>
+            <circle cx="96" cy="${pupilY - 3.5}" r="3.2" fill="#ffffff"/>
+            <circle cx="104" cy="${pupilY + 3}" r="1.4" fill="#ffffff"/>
+
+            <!-- Goggle Bridge -->
+            <rect x="76" y="64" width="8" height="6" rx="2" fill="#b45309" stroke="#241b47" stroke-width="2"/>
+          </g>
+
+          <!-- Expressive Eyebrows -->
+          <path d="M43 49 Q60 ${44 + browTilt} 74 51" fill="none" stroke="#5c2d00" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M86 51 Q100 ${44 - browTilt} 117 49" fill="none" stroke="#5c2d00" stroke-width="3.5" stroke-linecap="round"/>
+
+          <!-- Cute Golden Beak -->
+          <path d="M73 79 Q80 75 87 79 L80 92 Z" fill="#ff9f1c" stroke="#241b47" stroke-width="2.5" stroke-linejoin="round"/>
+          ${mood === 'celebrate' || mood === 'happy'
+            ? `<path d="M75 83 Q80 90 85 83" fill="none" stroke="#241b47" stroke-width="2" stroke-linecap="round"/>`
+            : ''}
+        </svg>
+      `;
+    }
+
+    function updateClink(mood, speech, moodLabel) {
+      const stage = document.getElementById('clink-stage');
+      const speechEl = document.getElementById('clink-speech');
+      const pill = document.getElementById('clink-mood-pill');
+      if (stage) stage.innerHTML = buildClinkSVG(mood);
+      if (speechEl && speech) speechEl.textContent = speech;
+      if (pill && moodLabel) pill.textContent = moodLabel;
+    }
+
+    /* =========================================================================
+       4. COMPLETE 12-PUZZLE CURRICULUM BLUEPRINT (3 WORLDS × 4 LOCKS)
+       ========================================================================= */
+    const PUZZLES = [
+      // ================= WORLD 1: THE BALANCE VAULT =================
+      {
+        id: 1, world: 1, worldName: 'The Balance Vault', difficulty: 'Easy',
+        skill: 'One-Step Equations',
+        title: 'Lock 1: The Balancing Crate',
+        prompt: '1 Mystery Crate and 5 Gems balance 13 Gems. Cancel matching gems from both pans or test weights to find what 1 Crate weighs!',
+        type: 'balance_cancel',
+        config: {
+          unknownName: 'Crate', unknownEmoji: '📦', unknownCount: 1,
+          leftGems: 5, rightGems: 13, answer: 8, maxCancel: 5, canSplit: false
+        },
+        hints: [
+          'Visual Nudge: Look at the green Gems sitting on BOTH pans. Tap "Cancel 1 Gem Pair" to lighten both sides equally!',
+          'Strategy Question: If you take 5 Gems off the left pan AND 5 Gems off the right pan, how many Gems remain with the Crate?',
+          'First Step: Removing 5 Gems from both sides leaves 1 Crate on the left and 13 − 5 Gems on the right. Set the Crate weight to match!'
+        ],
+        equation: 'c + 5 = 13  →  c = 13 − 5  →  c = 8',
+        speakPrompt: 'Explain why taking the same number of gems off BOTH pans keeps the scale fair!',
+        teacherAnswer: '1 Crate = 8 Gems (cancel 5 from both sides: 13 − 5 = 8).',
+        misconception: 'Watch for students adding 5 + 13 = 18 instead of subtracting 5 from both sides.'
+      },
+      {
+        id: 2, world: 1, worldName: 'The Balance Vault', difficulty: 'Easy',
+        skill: 'Two-Step Equations',
+        title: 'Lock 2: Twin Brass Gears',
+        prompt: '2 identical Brass Gears plus 4 Gems balance 18 Gems. Clear matching gems first, then split what is left evenly between the 2 Gears!',
+        type: 'balance_cancel',
+        config: {
+          unknownName: 'Gear', unknownEmoji: '⚙️', unknownCount: 2,
+          leftGems: 4, rightGems: 18, answer: 7, maxCancel: 4, canSplit: true
+        },
+        hints: [
+          'Visual Nudge: Tap "Cancel 1 Gem Pair" four times until only the 2 Brass Gears remain on the left pan.',
+          'Strategy Question: Once 2 Gears balance 14 Gems, how much must JUST ONE Gear weigh?',
+          'First Step: 18 − 4 = 14 Gems for 2 Gears. Tap "Split Evenly (÷ 2)" or divide 14 by 2!'
+        ],
+        equation: '2g + 4 = 18  →  2g = 14  →  g = 7',
+        speakPrompt: 'Why was it easier to remove the 4 Gems BEFORE splitting the Gems between the two Gears?',
+        teacherAnswer: '1 Gear = 7 Gems (18 − 4 = 14, then 14 ÷ 2 = 7).',
+        misconception: 'Some students divide 18 by 2 first (getting 9) and forget to divide the 4 gems too.'
+      },
+      {
+        id: 3, world: 1, worldName: 'The Balance Vault', difficulty: 'Medium',
+        skill: 'Visual Substitution',
+        title: 'Lock 3: Star-for-Moon Swap',
+        prompt: 'The Workshop Rule Plaque says 1 Star = 3 Moons. On the scale, 1 Star + 2 Moons balance 25 Gems. Find the weight of 1 Moon!',
+        type: 'balance_swap',
+        config: {
+          answerMoon: 5, answerStar: 15, rightGems: 25
+        },
+        hints: [
+          'Visual Nudge: Press the glowing "Swap 1 Star → 3 Moons" lever so the left pan only has ONE kind of shape!',
+          'Strategy Question: After swapping 1 Star for 3 Moons, how many Moons are on the left pan altogether?',
+          'First Step: 3 Moons + 2 Moons = 5 Moons balancing 25 Gems. Divide 25 by 5 to find 1 Moon!'
+        ],
+        equation: 's = 3m,  s + 2m = 25  →  3m + 2m = 25  →  5m = 25  →  m = 5 (Star = 15)',
+        speakPrompt: 'How did swapping the Star for Moons turn a two-mystery puzzle into an easy one-mystery puzzle?',
+        teacherAnswer: '1 Moon = 5 Gems (and 1 Star = 15 Gems). Substituting 1 Star = 3 Moons gives 5 Moons = 25.',
+        misconception: 'Students may accidentally divide 25 by 3 (ignoring the 2 extra Moons) or divide by 2.'
+      },
+      {
+        id: 4, world: 1, worldName: 'The Balance Vault', difficulty: 'Hard',
+        skill: 'Proportional Ratios',
+        title: 'Lock 4: Crystal Exchange Ratio',
+        prompt: 'Rule: Every 2 Blue Crystals equal 3 Gold Coins. The left pan holds 6 Blue Crystals + 1 Gold Coin. Stack Gold Coins on the right pan to balance it!',
+        type: 'balance_ratio',
+        config: {
+          leftCrystals: 6, leftCoins: 1, answerCoins: 10
+        },
+        hints: [
+          'Visual Nudge: Group the 6 Blue Crystals into pairs of 2! Tap "Trade 2 Crystals → 3 Coins" to see the exchange.',
+          'Strategy Question: Since 6 Crystals is 3 pairs of 2 Crystals, how many Gold Coins do the 6 Crystals equal?',
+          'First Step: 6 Blue Crystals = 9 Gold Coins. Don’t forget the extra 1 Gold Coin already sitting on the left pan!'
+        ],
+        equation: '2c = 3g  →  6c = 9g  →  6c + 1g = 9g + 1g = 10 Gold Coins',
+        speakPrompt: 'Explain how you used the 2-to-3 ratio to find the value of 6 Blue Crystals without finding 1 Crystal first!',
+        teacherAnswer: '10 Gold Coins (6 Crystals = 3 groups of 2 = 3 × 3 = 9 Coins; plus 1 Coin = 10).',
+        misconception: 'Forgetting the "+ 1 Gold Coin" on the left pan and answering 9, or adding 6 + 3 = 9.'
+      },
+
+      // ================= WORLD 2: THE RULE MACHINE =================
+      {
+        id: 5, world: 2, worldName: 'The Rule Machine', difficulty: 'Easy',
+        skill: 'Input-Output Functions',
+        title: 'Lock 5: The Mystery Gear Chute',
+        prompt: 'Inspect the 3 test runs on the brass gauges (or drop extra test marbles!). Predict what comes out when you drop 8 into the chute.',
+        type: 'machine_pattern',
+        config: {
+          examples: [{ in: 2, out: 7 }, { in: 4, out: 13 }, { in: 5, out: 16 }],
+          testInputs: [1, 3, 6, 7],
+          targetIn: 8,
+          answer: 25,
+          fn: (n) => n * 3 + 1
+        },
+        hints: [
+          'Visual Nudge: Drop test marble 3 or 6 into the top hopper and watch how much the output jumps each time Input goes up by 1!',
+          'Strategy Question: When Input increases by 1 (from 4 to 5), Output jumps by 3 (from 13 to 16). What happens if you multiply Input by 3?',
+          'First Step: 4 × 3 = 12 (just 1 shy of 13!). The secret rule is (Input × 3) + 1. Now try it with 8!'
+        ],
+        equation: 'Rule: y = 3x + 1  →  For x = 8:  3(8) + 1 = 25',
+        speakPrompt: 'How did you check that your rule worked for ALL the inputs, not just one?',
+        teacherAnswer: '25. Secret rule is × 3 + 1. (8 × 3 + 1 = 25).',
+        misconception: 'Students sometimes spot +5 for 2→7 and assume every number just adds 5 (which fails for 4→13).'
+      },
+      {
+        id: 6, world: 2, worldName: 'The Rule Machine', difficulty: 'Medium',
+        skill: 'Inverse Operations',
+        title: 'Lock 6: Reverse Gear Hopper',
+        prompt: 'A marble entered the top hopper, passed through [ − 3 ], then [ × 4 ], and popped out as 28! Dial in the starting number and drop a marble to test.',
+        type: 'machine_reverse',
+        config: {
+          targetOut: 28,
+          answer: 10
+        },
+        hints: [
+          'Visual Nudge: Toggle the "Flip to Reverse View" switch to see the opposite gears glowing backward from 28!',
+          'Strategy Question: The LAST thing the machine did was Multiply by 4 to get 28. What number was inside the middle tube right before × 4?',
+          'First Step: Undo × 4 first: 28 ÷ 4 = 7. Now undo − 3 by adding 3 to 7!'
+        ],
+        equation: '(x − 3) × 4 = 28  →  x − 3 = 28 ÷ 4 = 7  →  x = 7 + 3 = 10',
+        speakPrompt: 'Why did you undo Multiply by 4 BEFORE undoing Subtract 3?',
+        teacherAnswer: '10. Working backward: 28 ÷ 4 = 7, then 7 + 3 = 10.',
+        misconception: 'Answering 7 (stopping after dividing by 4) or adding 3 to 28 before dividing.'
+      },
+      {
+        id: 7, world: 2, worldName: 'The Rule Machine', difficulty: 'Medium',
+        skill: 'Order of Operations',
+        title: 'Lock 7: Operation Chip Pipeline',
+        prompt: 'Start with marble 5. Place all three operation chips [ + 4 ], [ × 3 ], and [ − 2 ] into Slots 1, 2, and 3 so the final output hits exactly 25!',
+        type: 'machine_chips',
+        config: {
+          startVal: 5,
+          targetVal: 25,
+          chips: [
+            { id: 'add4', label: '+ 4', color: 'amber', op: (v) => v + 4 },
+            { id: 'mul3', label: '× 3', color: 'cyan', op: (v) => v * 3 },
+            { id: 'sub2', label: '− 2', color: 'rose', op: (v) => v - 2 }
+          ],
+          answerOrder: ['add4', 'mul3', 'sub2']
+        },
+        hints: [
+          'Visual Nudge: Tap any chip to drop it into the next open slot (or tap a filled slot to pop it back out). Aim close to 25 using × 3!',
+          'Strategy Question: To land near 25, should you multiply by 3 when your number is small (5) or bigger (9)?',
+          'First Step: Put [ + 4 ] in Slot 1 first (5 + 4 = 9). Now see which chip turns 9 into something right next to 25!'
+        ],
+        equation: '((5 + 4) × 3) − 2 = (9 × 3) − 2 = 27 − 2 = 25',
+        speakPrompt: 'How did changing the order of the exact same 3 chips completely change the output?',
+        teacherAnswer: 'Slot 1: [+ 4], Slot 2: [× 3], Slot 3: [− 2]. ((5 + 4) × 3) − 2 = 25.',
+        misconception: 'Students may try 5 × 3 = 15 first and realize 15 + 4 − 2 only reaches 17.'
+      },
+      {
+        id: 8, world: 2, worldName: 'The Rule Machine', difficulty: 'Hard',
+        skill: 'Factors & Divisibility',
+        title: 'Lock 8: The 3-Lamp Factor Filter',
+        prompt: 'Find the secret vault number between 20 and 50 that lights up ALL THREE crystal filter lamps at once!',
+        type: 'machine_filter',
+        config: {
+          min: 20, max: 50, answer: 36
+        },
+        hints: [
+          'Visual Nudge: Tap numbers on the 20–50 crystal grid to test them through the 3 lamps—watch which lamps turn bright green!',
+          'Strategy Question: Which numbers between 20 and 50 are multiples of 6? (24, 30, 36, 42, 48). Check the digit sum of each!',
+          'First Step: Test the multiples of 6: 2+4=6, 3+0=3, 3+6=9... Check if that winner is also divisible by 9!'
+        ],
+        equation: '36 = 6 × 6 (mult of 6),  3 + 6 = 9 (digit sum),  36 ÷ 9 = 4 (divisible by 9)',
+        speakPrompt: 'Did you notice a cool math shortcut between Lamp 2 (digits sum to 9) and Lamp 3 (divisible by 9)?',
+        teacherAnswer: '36. Multiples of 6 in 20–50 are 24, 30, 36, 42, 48; only 36 has digits summing to 9 and is divisible by 9.',
+        misconception: 'Picking 27 or 45 (both divisible by 9 with digit sum 9, but odd so not multiples of 6).'
+      },
+
+      // ================= WORLD 3: THE SIGNAL SWITCHBOARD =================
+      {
+        id: 9, world: 3, worldName: 'The Signal Switchboard', difficulty: 'Easy',
+        skill: 'Signed Integers',
+        title: 'Lock 9: Subterranean Sky-Lift',
+        prompt: 'Start at Floor −4. Ride UP 9 floors, then drop DOWN 7 floors, then DOUBLE your distance from 0 in the same direction. Where does the lift stop?',
+        type: 'switch_elevator',
+        config: {
+          start: -4, answer: -4
+        },
+        hints: [
+          'Visual Nudge: Watch the glowing elevator track! Count 9 floors UP from −4 (remember to pass through Floor 0!).',
+          'Strategy Question: −4 + 9 lands on +5. Dropping DOWN 7 floors from +5 crosses 0—which negative floor do you hit?',
+          'First Step: +5 − 7 = −2. Now double your distance from 0 (2 steps below 0 doubled becomes 4 steps below 0)!'
+        ],
+        equation: '(−4 + 9) = +5  →  +5 − 7 = −2  →  2 × (−2) = −4',
+        speakPrompt: 'Walk Clink through how you crossed Floor 0 without getting tripped up!',
+        teacherAnswer: 'Floor −4 (−4 + 9 = +5; +5 − 7 = −2; doubling −2 gives −4).',
+        misconception: 'Miscounting across 0 (e.g., thinking 5 − 7 = −3) or flipping the sign to +4 on the doubling step.'
+      },
+      {
+        id: 10, world: 3, worldName: 'The Signal Switchboard', difficulty: 'Medium',
+        skill: 'Boolean Logic Gates',
+        title: 'Lock 10: The 3-Switch Circuit',
+        prompt: 'Flip the Red, Blue, and Yellow power switches so EVERY clue card lights up green, then press Test Circuit!',
+        type: 'switch_gates',
+        config: {
+          answer: { red: false, blue: true, yellow: true }
+        },
+        hints: [
+          'Visual Nudge: Start with Clue 2—it hands you one guaranteed switch position right away!',
+          'Strategy Question: If Yellow MUST be ON, what does Clue 3 ("Red and Yellow cannot both be ON") force Red to be?',
+          'First Step: Yellow = ON and Red = OFF. Since Clue 1 says EXACTLY TWO switches are ON, flip the remaining switch!'
+        ],
+        equation: 'Yellow = TRUE,  NOT(Red AND Yellow) → Red = FALSE,  Count = 2 → Blue = TRUE',
+        speakPrompt: 'Which clue did you start with, and why was that the smartest starting point?',
+        teacherAnswer: 'Red = OFF, Blue = ON, Yellow = ON.',
+        misconception: 'Turning all 3 switches ON or forgetting that "cannot both be ON" forces Red OFF once Yellow is ON.'
+      },
+      {
+        id: 11, world: 3, worldName: 'The Signal Switchboard', difficulty: 'Hard',
+        skill: 'Deductive Elimination',
+        title: 'Lock 11: The Truth-Teller Trio',
+        prompt: 'One robot hides the Golden Key! EXACTLY ONE robot tells the truth—the other two are lying. Use the "What If?" tester to deduce who holds the key!',
+        type: 'switch_robots',
+        config: {
+          answer: 'spark'
+        },
+        hints: [
+          'Visual Nudge: Tap the "Test What If..." button under each robot to see how many statements would be TRUE in that case!',
+          'Strategy Question: Suppose Bolt had the key—then BOTH Bolt and Spark would be telling the truth! That is 2 truth-tellers, not 1.',
+          'First Step: Test Spark holding the key: Bolt lies, Spark lies ("I do NOT have it"), and ONLY Pip tells the truth! Click Unlock on that robot!'
+        ],
+        equation: 'If Spark has Key: Bolt = FALSE, Spark = FALSE, Pip = TRUE  →  Exactly 1 Truth-Teller!',
+        speakPrompt: 'Explain how testing "What if Bolt had it?" helped you eliminate Bolt right away!',
+        teacherAnswer: 'Spark holds the Golden Key (and Pip is the single truth-teller).',
+        misconception: 'Assuming the truth-teller must be the robot holding the key (here Pip tells the truth, while Spark holds the key!).'
+      },
+      {
+        id: 12, world: 3, worldName: 'The Signal Switchboard', difficulty: 'Boss Finale',
+        skill: 'Multi-Step Mastery',
+        title: 'Lock 12: Master Combo Vault!',
+        prompt: 'The final vault combines all 3 worlds! Crack the mini-scale to get x, run x through the rule chute to get the Code, then flip the true switches!',
+        type: 'boss_combo',
+        config: {
+          step1Answer: 4,     // 3x + 2 = 14 -> x = 4
+          step2Answer: -3,    // 4 * 2 - 11 = -3
+          step3Answer: { neg: true, even: false, abs3: true }
+        },
+        hints: [
+          'Visual Nudge: Take it one glowing stage at a time! Start at Stage 1: 3 Rubies + 2 Gold = 14 Gold.',
+          'Strategy Question: Once 1 Ruby = 4, run 4 into [ × 2 ] then [ − 11 ]. Remember 8 − 11 goes below zero!',
+          'First Step: Stage 1 is 4. Stage 2 is 8 − 11 = −3. For Stage 3, check if −3 is negative, even, and 3 away from 0!'
+        ],
+        equation: 'Stage 1: 3x + 2 = 14 → x = 4  |  Stage 2: 4(2) − 11 = −3  |  Stage 3: −3 < 0 (T), Even (F), |−3| = 3 (T)',
+        speakPrompt: 'Celebrate! Tell Clink which of the 3 stages felt most fun and how all three skills connected!',
+        teacherAnswer: 'Stage 1: x = 4 | Stage 2: Code = −3 | Stage 3: Negative = ON, Even = OFF, Distance from 0 is 3 = ON.',
+        misconception: 'Computing 8 − 11 as +3 instead of −3, or misidentifying −3 as even.'
+      }
+    ];
+
+    /* =========================================================================
+       5. CENTRAL GAME STATE
+       ========================================================================= */
+    const GameState = {
+      currentIndex: 0,
+      solvedIds: new Set(),
+      hintLevelByLock: {},   // lockId -> 0..3
+      explainedIds: new Set(),
+      focusMode: false,
+      lockState: {}          // ephemeral interactive state for current lock
+    };
+
+    function getCurrentPuzzle() {
+      return PUZZLES[GameState.currentIndex];
+    }
+
+    function initLockState(puzzle) {
+      const c = puzzle.config;
+      switch (puzzle.type) {
+        case 'balance_cancel':
+          GameState.lockState = {
+            canceled: 0,
+            splitDone: false,
+            guess: 1
+          };
+          break;
+        case 'balance_swap':
+          GameState.lockState = {
+            swapped: false,
+            guessMoon: 1
+          };
+          break;
+        case 'balance_ratio':
+          GameState.lockState = {
+            tradedPairs: 0,
+            rightCoins: 4
+          };
+          break;
+        case 'machine_pattern':
+          GameState.lockState = {
+            tested: [],
+            lastMarble: null,
+            guess: ''
+          };
+          break;
+        case 'machine_reverse':
+          GameState.lockState = {
+            reverseView: false,
+            guess: 6,
+            lastRun: null
+          };
+          break;
+        case 'machine_chips':
+          GameState.lockState = {
+            slots: [null, null, null]
+          };
+          break;
+        case 'machine_filter':
+          GameState.lockState = {
+            selected: null,
+            testedHistory: {}
+          };
+          break;
+        case 'switch_elevator':
+          GameState.lockState = {
+            selectedFloor: 0,
+            animFloor: -4,
+            stepHighlight: false
+          };
+          break;
+        case 'switch_gates':
+          GameState.lockState = {
+            red: false,
+            blue: false,
+            yellow: false,
+            testedOnce: false
+          };
+          break;
+        case 'switch_robots':
+          GameState.lockState = {
+            whatIf: null
+          };
+          break;
+        case 'boss_combo':
+          GameState.lockState = {
+            stage: 1,
+            s1Guess: 1,
+            s1Done: false,
+            s2Guess: '',
+            s2Done: false,
+            s3: { neg: false, even: false, abs3: false }
+          };
+          break;
+      }
+    }
+
+    /* =========================================================================
+       6. FEEDBACK & SOLVE ORCHESTRATION
+       ========================================================================= */
+    function showFeedback(type, message) {
+      const box = document.getElementById('feedback-banner');
+      box.classList.remove('hidden', 'bg-amber-50', 'border-amber-400', 'text-amber-950', 'bg-emerald-50', 'border-emerald-400', 'text-emerald-950', 'bg-sky-50', 'border-sky-400', 'text-sky-950');
+      if (type === 'error') {
+        box.classList.add('bg-amber-50', 'border-amber-400', 'text-amber-950');
+        box.innerHTML = `<span class="mr-1.5">🛠️</span> ${message}`;
+        SoundEngine.playSoftTap();
+        updateClink('curious', message, 'Keep Tinkering!');
+      } else if (type === 'info') {
+        box.classList.add('bg-sky-50', 'border-sky-400', 'text-sky-950');
+        box.innerHTML = `<span class="mr-1.5">✨</span> ${message}`;
+      } else if (type === 'success') {
+        box.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-950');
+        box.innerHTML = `<span class="mr-1.5">🎉</span> ${message}`;
+      }
+    }
+
+    function hideFeedback() {
+      document.getElementById('feedback-banner').classList.add('hidden');
+    }
+
+    function markLockSolved(customMsg) {
+      const puzzle = getCurrentPuzzle();
+      const alreadySolved = GameState.solvedIds.has(puzzle.id);
+      GameState.solvedIds.add(puzzle.id);
+
+      showFeedback('success', customMsg || 'Spot on! The brass tumblers clicked wide open!');
+      SoundEngine.playUnlockFanfare();
+      ParticleFX.burst(window.innerWidth * 0.45, window.innerHeight * 0.4, 65);
+      updateClink('celebrate', 'Hoo-ray! You cracked it! Check out the math blueprint below and explain your secret strategy!', 'Vault Cracked! 🎉');
+
+      renderSolvedPanel();
+      updateHeaderAndProgress();
+
+      // If Lock 12 (Boss Vault) was just cracked for the first time, launch Grand Victory modal after a joyful pause!
+      if (puzzle.id === 12 && !alreadySolved) {
+        setTimeout(() => {
+          SoundEngine.playVictoryFanfare();
+          ParticleFX.burst(window.innerWidth * 0.5, window.innerHeight * 0.35, 110);
+          document.getElementById('victory-stats').textContent = `${GameState.solvedIds.size} of 12 Locks Cracked • Ready for 6th-Grade Math!`;
+          document.getElementById('victory-modal').classList.remove('hidden');
+        }, 1250);
+      }
+    }
+
+    function renderSolvedPanel() {
+      const puzzle = getCurrentPuzzle();
+      const panel = document.getElementById('solved-panel');
+      if (!GameState.solvedIds.has(puzzle.id)) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+      document.getElementById('solved-equation').textContent = puzzle.equation;
+      document.getElementById('solved-speak-prompt').textContent = puzzle.speakPrompt;
+
+      const expBtn = document.getElementById('btn-explained-it');
+      if (GameState.explainedIds.has(puzzle.id)) {
+        expBtn.textContent = '🌟 Explained! Great Job!';
+        expBtn.classList.remove('btn-violet');
+        expBtn.classList.add('btn-gold');
+      } else {
+        expBtn.textContent = '🎤 I Explained It!';
+        expBtn.classList.remove('btn-gold');
+        expBtn.classList.add('btn-violet');
+      }
+
+      const nextLabel = document.getElementById('next-lock-label');
+      const nextBtn = document.getElementById('btn-next-lock');
+      if (GameState.currentIndex === PUZZLES.length - 1) {
+        nextLabel.textContent = '🏆 View Grand Finale Summary';
+      } else {
+        const nextPuzzle = PUZZLES[GameState.currentIndex + 1];
+        if (nextPuzzle.world !== puzzle.world) {
+          nextLabel.textContent = `Enter World ${nextPuzzle.world}: ${nextPuzzle.worldName} →`;
+        } else {
+          nextLabel.textContent = `Next Lock (${nextPuzzle.id}/12) →`;
+        }
+      }
+      nextBtn.disabled = false;
+      document.getElementById('btn-prev-lock').disabled = (GameState.currentIndex === 0);
+    }
+
+    /* =========================================================================
+       7. PROGRESSIVE 3-TIER HINT LADDER
+       ========================================================================= */
+    function renderHints() {
+      const puzzle = getCurrentPuzzle();
+      const used = GameState.hintLevelByLock[puzzle.id] || 0;
+      const list = document.getElementById('hints-list');
+      const badge = document.getElementById('hint-counter-badge');
+      const btn = document.getElementById('btn-reveal-hint');
+      const btnTxt = document.getElementById('btn-hint-text');
+
+      badge.textContent = `${used} / 3 Used`;
+      list.innerHTML = '';
+
+      const tierNames = ['Tier 1 • Visual Nudge', 'Tier 2 • Strategy Question', 'Tier 3 • Guided First Step'];
+      const tierColors = [
+        'bg-sky-50 border-sky-300 text-sky-950',
+        'bg-amber-50 border-amber-300 text-amber-950',
+        'bg-purple-50 border-purple-300 text-purple-950'
+      ];
+
+      for (let i = 0; i < used; i++) {
+        const card = document.createElement('div');
+        card.className = `rounded-2xl border-2 p-3 text-sm font-bold anim-pop ${tierColors[i]}`;
+        card.innerHTML = `
+          <div class="text-xs font-extrabold uppercase tracking-wider opacity-75 mb-0.5">${tierNames[i]}</div>
+          <div>${puzzle.hints[i]}</div>
+        `;
+        list.appendChild(card);
+      }
+
+      if (used >= 3) {
+        btn.disabled = true;
+        btnTxt.textContent = 'All 3 Hints Revealed';
+      } else {
+        btn.disabled = false;
+        btnTxt.textContent = `Show Hint ${used + 1}: ${tierNames[used].split('• ')[1]}`;
+      }
+    }
+
+    function revealNextHint() {
+      const puzzle = getCurrentPuzzle();
+      const current = GameState.hintLevelByLock[puzzle.id] || 0;
+      if (current >= 3) return;
+      GameState.hintLevelByLock[puzzle.id] = current + 1;
+      SoundEngine.playHintChime();
+      renderHints();
+
+      // Update Clink to hint mode & re-render stage so Tier-1 visual nudge highlights activate!
+      updateClink('hint', puzzle.hints[current], `Hint ${current + 1} Active 💡`);
+      renderActiveStage();
+    }
+
+    /* =========================================================================
+       8. RENDERERS FOR ALL 3 WORLDS + BOSS VAULT
+       ========================================================================= */
+
+    /* Helper: Build Glowing 2.5D Scale SVG + Interactive Controls */
+    function renderBalanceScaleVisual({ leftItemsHTML, rightItemsHTML, leftWeight, rightWeight, isSolved }) {
+      const diff = rightWeight - leftWeight;
+      const tiltDeg = isSolved ? 0 : Math.max(-16, Math.min(16, diff * 1.45));
+      const statusColor = diff === 0 ? 'text-emerald-300' : 'text-amber-300';
+      const statusText = diff === 0
+        ? '⚖️ PERFECTLY BALANCED!'
+        : (diff > 0 ? '↘️ Right pan is heavier!' : '↙️ Left pan is heavier!');
+
+      return `
+        <div class="w-full flex flex-col items-center">
+          <!-- Status Readout Pill -->
+          <div class="mb-3 px-4 py-1.5 rounded-full bg-indigo-950/90 border-2 border-indigo-500/70 font-display text-sm sm:text-base ${statusColor} shadow-md">
+            ${statusText}
+          </div>
+
+          <!-- 2.5D Brass Balance Scale Arena -->
+          <div class="relative w-full max-w-xl h-56 sm:h-60 flex items-center justify-center select-none">
+            <!-- Center Brass Pillar -->
+            <div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex flex-col items-center">
+              <div class="w-5 h-32 rounded-t-full bg-gradient-to-r from-amber-600 via-amber-300 to-amber-700 border-2 border-indigo-950 shadow-lg"></div>
+              <div class="w-28 h-6 rounded-t-2xl bg-gradient-to-b from-amber-400 to-amber-700 border-2 border-indigo-950 shadow-xl"></div>
+              <div class="w-36 h-3 rounded-full bg-indigo-950/60 mt-0.5"></div>
+            </div>
+
+            <!-- Tilting Crossbeam + Hanging Pans -->
+            <div class="scale-beam-group relative w-[92%] max-w-md h-4 rounded-full bg-gradient-to-b from-amber-200 via-amber-400 to-amber-700 border-2 border-indigo-950 shadow-lg -mt-12"
+                 style="transform: rotate(${tiltDeg}deg);">
+              <!-- Center Pivot Jewel -->
+              <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-gradient-to-br from-cyan-200 via-cyan-400 to-blue-700 border-2 border-indigo-950 shadow-md flex items-center justify-center text-xs">
+                ${diff === 0 ? '★' : '•'}
+              </div>
+
+              <!-- LEFT HANGING PAN -->
+              <div class="scale-pan-hang absolute left-2 top-2 -translate-x-1/2 flex flex-col items-center"
+                   style="transform: translateX(-50%) rotate(${-tiltDeg}deg);">
+                <div class="w-0.5 h-14 bg-amber-300/80"></div>
+                <div class="min-w-[132px] sm:min-w-[162px] min-h-[78px] px-2.5 py-2 rounded-b-3xl rounded-t-lg bg-gradient-to-b from-amber-300/95 to-amber-600 border-3 border-indigo-950 shadow-xl flex flex-wrap items-end justify-center gap-1 content-end">
+                  ${leftItemsHTML}
+                </div>
+              </div>
+
+              <!-- RIGHT HANGING PAN -->
+              <div class="scale-pan-hang absolute right-2 top-2 translate-x-1/2 flex flex-col items-center"
+                   style="transform: translateX(50%) rotate(${-tiltDeg}deg);">
+                <div class="w-0.5 h-14 bg-amber-300/80"></div>
+                <div class="min-w-[132px] sm:min-w-[162px] min-h-[78px] px-2.5 py-2 rounded-b-3xl rounded-t-lg bg-gradient-to-b from-amber-300/95 to-amber-600 border-3 border-indigo-950 shadow-xl flex flex-wrap items-end justify-center gap-1 content-end">
+                  ${rightItemsHTML}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGemsVisual(count) {
+      if (count <= 0) return '<span class="text-xs font-extrabold text-amber-950/60 italic">0 Gems</span>';
+      if (count <= 10) {
+        return Array.from({ length: count }).map(() =>
+          `<span class="inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-emerald-400/90 border border-emerald-900 shadow text-xs sm:text-sm" title="1 Gem">💎</span>`
+        ).join('');
+      }
+      return `
+        <div class="flex items-center gap-1.5 bg-emerald-500 text-emerald-950 font-display font-bold px-3 py-1.5 rounded-xl border-2 border-emerald-900 shadow">
+          <span class="text-lg">💎</span>
+          <span class="text-lg">× ${count}</span>
+        </div>
+      `;
+    }
+
+    /* -------- WORLD 1: LOCKS 1 & 2 (CANCEL + SOLVE) -------- */
+    function renderBalanceCancel(puzzle) {
+      const s = GameState.lockState;
+      const c = puzzle.config;
+      const hintUsed = GameState.hintLevelByLock[puzzle.id] || 0;
+      const isSolved = GameState.solvedIds.has(puzzle.id);
+
+      const curLeftGems = c.leftGems - s.canceled;
+      const curRightGems = c.rightGems - s.canceled;
+      const shownUnknowns = s.splitDone ? 1 : c.unknownCount;
+      const shownRightGems = s.splitDone ? curRightGems / c.unknownCount : curRightGems;
+
+      const leftWeight = shownUnknowns * s.guess + (s.splitDone ? 0 : curLeftGems);
+      const rightWeight = shownRightGems;
+
+      let leftItems = Array.from({ length: shownUnknowns }).map(() => `
+        <div class="flex flex-col items-center bg-indigo-900 text-amber-300 px-2.5 py-1 rounded-xl border-2 border-cyan-300 shadow">
+          <span class="text-xl sm:text-2xl leading-none">${c.unknownEmoji}</span>
+          <span class="text-[11px] font-extrabold">${s.guess}?</span>
+        </div>
+      `).join('');
+      if (!s.splitDone && curLeftGems > 0) {
+        leftItems += `<div class="w-full flex flex-wrap justify-center gap-1 mt-1">${renderGemsVisual(curLeftGems)}</div>`;
+      }
+
+      const rightItems = renderGemsVisual(shownRightGems);
+
+      const stage = document.getElementById('interactive-stage');
+      stage.innerHTML = `
+        ${renderBalanceScaleVisual({
+          leftItemsHTML: leftItems,
+          rightItemsHTML: rightItems,
+          leftWeight, rightWeight, isSolved
+        })}
+
+        <!-- Hands-On Workshop Controls -->
+        <div class="mt-3 pt-3 border-t border-indigo-700/70 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button id="btn-cancel-gem" class="btn-toon btn-cyan px-4 py-2.5 text-sm sm:text-base min-h-[46px] ${hintUsed >= 1 && s.canceled < c.maxCancel ? 'hint-pulse' : ''}"
+              ${s.canceled >= c.maxCancel || s.splitDone ? 'disabled' : ''}>
+              ✂️ Cancel 1 Gem Pair (${c.maxCancel - s.canceled} left)
+            </button>
+
+            ${c.canSplit ? `
+              <button id="btn-split-scale" class="btn-toon btn-violet px-4 py-2.5 text-sm sm:text-base min-h-[46px] ${hintUsed >= 3 && s.canceled === c.maxCancel && !s.splitDone ? 'hint-pulse' : ''}"
+                ${s.canceled < c.maxCancel || s.splitDone ? 'disabled' : ''}>
+                ⚡ Split Both Pans Evenly (÷ 2)
+              </button>
+            ` : ''}
+          </div>
+
+          <!-- Value Dial & Unlock Button -->
+          <div class="flex flex-wrap items-center justify-center gap-3 bg-indigo-950/80 rounded-2xl p-3 border border-indigo-600/70">
+            <span class="font-display text-sm sm:text-base text-amber-300">1 ${c.unknownName} ${c.unknownEmoji} =</span>
+            <div class="flex items-center gap-2">
+              <button id="btn-val-minus" class="btn-toon btn-slate w-11 h-11 text-xl">−</button>
+              <span id="val-display" class="w-12 text-center font-display text-2xl font-bold text-cyan-300">${s.guess}</span>
+              <button id="btn-val-plus" class="btn-toon btn-slate w-11 h-11 text-xl">+</button>
+            </div>
+            <button id="btn-check-scale" class="btn-toon btn-gold px-5 py-2.5 text-base min-h-[48px]">
+              🔓 Lock In Weight!
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-cancel-gem').onclick = () => {
+        if (s.canceled < c.maxCancel) {
+          s.canceled++;
+          SoundEngine.playPluck(['C5', 'D5', 'E5', 'G5', 'A5'][s.canceled % 5]);
+          hideFeedback();
+          renderBalanceCancel(puzzle);
+        }
+      };
+
+      const splitBtn = document.getElementById('btn-split-scale');
+      if (splitBtn) {
+        splitBtn.onclick = () => {
+          s.splitDone = true;
+          SoundEngine.playGear(true);
+          showFeedback('info', 'Nice! Splitting 2 Gears and 14 Gems evenly leaves 1 Gear balancing 7 Gems!');
+          renderBalanceCancel(puzzle);
+        };
+      }
+
+      document.getElementById('btn-val-minus').onclick = () => {
+        s.guess = Math.max(1, s.guess - 1);
+        SoundEngine.playPluck('C4');
+        renderBalanceCancel(puzzle);
+      };
+      document.getElementById('btn-val-plus').onclick = () => {
+        s.guess = Math.min(25, s.guess + 1);
+        SoundEngine.playPluck('G4');
+        renderBalanceCancel(puzzle);
+      };
+      document.getElementById('btn-check-scale').onclick = () => {
+        if (s.guess === c.answer) {
+          markLockSolved(`Perfect balance! 1 ${c.unknownName} weighs exactly ${c.answer} Gems!`);
+          renderBalanceCancel(puzzle);
+        } else {
+          const curL = shownUnknowns * s.guess + (s.splitDone ? 0 : curLeftGems);
+          const dir = curL < shownRightGems ? 'too light' : 'too heavy';
+          showFeedback('error', `Close! With 1 ${c.unknownName} = ${s.guess}, the left side weighs ${curL} (${dir} compared to ${shownRightGems}).`);
+        }
+      };
+    }
+
+    /* -------- WORLD 1: LOCK 3 (VISUAL SUBSTITUTION) -------- */
+    function renderBalanceSwap(puzzle) {
+      const s = GameState.lockState;
+      const c = puzzle.config;
+      const hintUsed = GameState.hintLevelByLock[puzzle.id] || 0;
+      const isSolved = GameState.solvedIds.has(puzzle.id);
+
+      const leftWeight = s.guessMoon * 5;
+      const rightWeight = c.rightGems;
+
+      const leftItems = s.swapped
+        ? Array.from({ length: 5 }).map(() => `
+            <div class="flex flex-col items-center bg-indigo-900 text-cyan-200 px-2 py-1 rounded-xl border-2 border-cyan-300 shadow marble-anim">
+              <span class="text-xl leading-none">🌙</span>
+              <span class="text-[10px] font-extrabold">${s.guessMoon}</span>
+            </div>
+          `).join('')
+        : `
+          <div class="flex flex-col items-center bg-amber-900 text-amber-200 px-2.5 py-1 rounded-xl border-2 border-amber-300 shadow">
+            <span class="text-2xl leading-none">⭐</span>
+            <span class="text-[10px] font-extrabold">Star</span>
+          </div>
+          <div class="flex flex-col items-center bg-indigo-900 text-cyan-200 px-2 py-1 rounded-xl border-2 border-cyan-300 shadow">
+            <span class="text-xl leading-none">🌙</span>
+            <span class="text-[10px] font-extrabold">${s.guessMoon}</span>
+          </div>
+          <div class="flex flex-col items-center bg-indigo-900 text-cyan-200 px-2 py-1 rounded-xl border-2 border-cyan-300 shadow">
+            <span class="text-xl leading-none">🌙</span>
+            <span class="text-[10px] font-extrabold">${s.guessMoon}</span>
+          </div>
+        `;
+
+      const stage = document.getElementById('interactive-stage');
+      stage.innerHTML = `
+        <!-- Side Rule Plaque -->
+        <div class="flex justify-center mb-2">
+          <div class="inline-flex items-center gap-2 bg-amber-300/20 border-2 border-amber-300 rounded-2xl px-4 py-1.5 text-amber-200 font-display text-sm sm:text-base">
+            <span>📜 Rule Plaque:</span>
+            <span class="bg-indigo-950 px-2.5 py-0.5 rounded-lg text-white">1 ⭐ = 3 🌙</span>
+          </div>
+        </div>
+
+        ${renderBalanceScaleVisual({
+          leftItemsHTML: leftItems,
+          rightItemsHTML: renderGemsVisual(c.rightGems),
+          leftWeight, rightWeight, isSolved
+        })}
+
+        <div class="mt-3 pt-3 border-t border-indigo-700/70 flex flex-col gap-3">
+          <div class="flex justify-center">
+            <button id="btn-swap-star" class="btn-toon btn-violet px-5 py-2.5 text-sm sm:text-base min-h-[46px] ${hintUsed >= 1 && !s.swapped ? 'hint-pulse' : ''}">
+              ${s.swapped ? '↺ Undo Swap (Show Star)' : '✨ Swap 1 ⭐ → 3 🌙 on the Scale!'}
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3 bg-indigo-950/80 rounded-2xl p-3 border border-indigo-600/70">
+            <span class="font-display text-sm sm:text-base text-cyan-300">1 Moon 🌙 =</span>
+            <div class="flex items-center gap-2">
+              <button id="btn-moon-minus" class="btn-toon btn-slate w-11 h-11 text-xl">−</button>
+              <span class="w-12 text-center font-display text-2xl font-bold text-amber-300">${s.guessMoon}</span>
+              <button id="btn-moon-plus" class="btn-toon btn-slate w-11 h-11 text-xl">+</button>
+            </div>
+            <button id="btn-check-swap" class="btn-toon btn-gold px-5 py-2.5 text-base min-h-[48px]">
+              🔓 Check Moon Weight!
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-swap-star').onclick = () => {
+        s.swapped = !s.swapped;
+        SoundEngine.playGear(s.swapped);
+        if (s.swapped) {
+          showFeedback('info', 'Magic swap! Now there are 5 Moons balancing 25 Gems!');
+        }
+        renderBalanceSwap(puzzle);
+      };
+      document.getElementById('btn-moon-minus').onclick = () => {
+        s.guessMoon = Math.max(1, s.guessMoon - 1);
+        SoundEngine.playPluck('D4');
+        renderBalanceSwap(puzzle);
+      };
+      document.getElementById('btn-moon-plus').onclick = () => {
+        s.guessMoon = Math.min(20, s.guessMoon + 1);
+        SoundEngine.playPluck('A4');
+        renderBalanceSwap(puzzle);
+      };
+      document.getElementById('btn-check-swap').onclick = () => {
+        if (s.guessMoon === c.answerMoon) {
+          s.swapped = true;
+          markLockSolved('Brilliant substitution! 1 Moon = 5 Gems (and 1 Star = 3 × 5 = 15 Gems)!');
+          renderBalanceSwap(puzzle);
+        } else {
+          showFeedback('error', `Not quite—if 1 Moon = ${s.guessMoon}, then 5 Moons weigh ${s.guessMoon * 5} Gems instead of 25.`);
+        }
+      };
+    }
+
+    /* -------- WORLD 1: LOCK 4 (PROPORTIONAL RATIO SCALE) -------- */
+    function renderBalanceRatio(puzzle) {
+      const s = GameState.lockState;
+      const c = puzzle.config;
+      const hintUsed = GameState.hintLevelByLock[puzzle.id] || 0;
+      const isSolved = GameState.solvedIds.has(puzzle.id);
+
+      const remainingCrystals = c.leftCrystals - s.tradedPairs * 2;
+      const leftGoldFromTrades = s.tradedPairs * 3;
+      const leftTotalGoldEq = c.answerCoins; // 10
+      const rightWeight = s.rightCoins;
+
+      let leftItems = '';
+      if (remainingCrystals > 0) {
+        leftItems += Array.from({ length: remainingCrystals }).map(() =>
+          `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-sky-500 border border-sky-900 shadow text-sm">🔷</span>`
+        ).join('');
+      }
+      const totalLeftCoinsShown = c.leftCoins + leftGoldFromTrades;
+      leftItems += `
+        <div class="inline-flex items-center gap-1 bg-amber-300 text-amber-950 font-display font-bold px-2.5 py-1 rounded-xl border-2 border-amber-800 shadow text-sm">
+          <span>🪙</span> × ${totalLeftCoinsShown}
+        </div>
+      `;
+
+      const rightItems = `
+        <div class="inline-flex items-center gap-1.5 bg-amber-300 text-amber-950 font-display font-bold px-3.5 py-2 rounded-xl border-2 border-amber-800 shadow text-lg">
+          <span>🪙</span> × ${s.rightCoins}
+        </div>
+      `;
+
+      const stage = document.getElementById('interactive-stage');
+      stage.innerHTML = `
+        <div class="flex justify-center mb-2">
+          <div class="inline-flex items-center gap-2 bg-sky-400/20 border-2 border-sky-300 rounded-2xl px-4 py-1.5 text-sky-100 font-display text-sm sm:text-base">
+            <span>📜 Exchange Rate:</span>
+            <span class="bg-indigo-950 px-2.5 py-0.5 rounded-lg text-amber-300">2 🔷 = 3 🪙</span>
+          </div>
+        </div>
+
+        ${renderBalanceScaleVisual({
+          leftItemsHTML: leftItems,
+          rightItemsHTML: rightItems,
+          leftWeight: leftTotalGoldEq,
+          rightWeight,
+          isSolved
+        })}
+
+        <div class="mt-3 pt-3 border-t border-indigo-700/70 flex flex-col gap-3">
+          <div class="flex justify-center">
+            <button id="btn-trade-pair" class="btn-toon btn-cyan px-4 py-2.5 text-sm sm:text-base min-h-[46px] ${hintUsed >= 1 && s.tradedPairs < 3 ? 'hint-pulse' : ''}"
+              ${s.tradedPairs >= 3 ? 'disabled' : ''}>
+              🔄 Trade 2 🔷 → 3 🪙 on Left Pan (${3 - s.tradedPairs} pairs left)
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 bg-indigo-950/80 rounded-2xl p-3 border border-indigo-600/70">
+            <span class="font-display text-sm sm:text-base text-amber-300">Right Pan Gold 🪙:</span>
+            <button id="btn-coin-m1" class="btn-toon btn-slate px-3.5 py-2 text-base min-h-[44px]">− 1</button>
+            <span class="w-10 text-center font-display text-2xl font-bold text-amber-300">${s.rightCoins}</span>
+            <button id="btn-coin-p1" class="btn-toon btn-slate px-3.5 py-2 text-base min-h-[44px]">+ 1</button>
+            <button id="btn-coin-p3" class="btn-toon btn-violet px-3.5 py-2 text-sm min-h-[44px]">+ 3</button>
+            <button id="btn-check-ratio" class="btn-toon btn-gold px-5 py-2.5 text-base min-h-[48px]">
+              🔓 Balance Vault!
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-trade-pair').onclick = () => {
+        if (s.tradedPairs < 3) {
+          s.tradedPairs++;
+          SoundEngine.playGear(true);
+          renderBalanceRatio(puzzle);
+        }
+      };
+      document.getElementById('btn-coin-m1').onclick = () => {
+        s.rightCoins = Math.max(0, s.rightCoins - 1);
+        SoundEngine.playPluck('D4');
+        renderBalanceRatio(puzzle);
+      };
+      document.getElementById('btn-coin-p1').onclick = () => {
+        s.rightCoins = Math.min(20, s.rightCoins + 1);
+        SoundEngine.playPluck('G4');
+        renderBalanceRatio(puzzle);
+      };
+      document.getElementById('btn-coin-p3').onclick = () => {
+        s.rightCoins = Math.min(20, s.rightCoins + 3);
+        SoundEngine.playPluck('B4');
+        renderBalanceRatio(puzzle);
+      };
+      document.getElementById('btn-check-ratio').onclick = () => {
+        if (s.rightCoins === c.answerCoins) {
+          markLockSolved('World 1 Cleared! 6 Crystals = 9 Gold Coins, plus 1 Gold Coin = 10 Gold Coins!');
+          renderBalanceRatio(puzzle);
+        } else {
+          showFeedback('error', s.rightCoins === 9
+            ? 'Oooh, super close! 6 Crystals equal 9 Gold Coins—don’t forget the extra 1 Gold Coin on the left pan!'
+            : `Not balanced yet! Try trading pairs of 2 Crystals for 3 Gold Coins to see the exact total.`);
+        }
+      };
+    }
+
+    /* -------- WORLD 2: LOCK 5 (SECRET RULE DETECTIVE) -------- */
+    function renderMachinePattern(puzzle) {
+      const s = GameState.lockState;
+      const c = puzzle.config;
+      const hintUsed = GameState.hintLevelByLock[puzzle.id] || 0;
+
+      const allExamples = [...c.examples, ...s.tested];
+
+      const stage = document.getElementById('interactive-stage');
+      stage.innerHTML = `
+        <div class="flex flex-col gap-4">
+          <!-- Brass Rule Machine Visual -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <!-- Recorded Gauges Table -->
+            <div class="sm:col-span-7 bg-indigo-950/90 border-2 border-amber-400/70 rounded-2xl p-3.5">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2">📊 Machine Gauge Log</div>
+              <div class="grid grid-cols-2 gap-2">
+                ${allExamples.map((row) => `
+                  <div class="flex items-center justify-between bg-indigo-900/90 border border-cyan-400/40 rounded-xl px-3 py-2 font-display text-base">
+                    <span class="text-cyan-300">IN ${row.in}</span>
+                    <span class="text-amber-400">➜</span>
+                    <span class="text-emerald-300 font-bold">OUT ${row.out}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Glowing Mystery Gear Box -->
+            <div class="sm:col-span-5 flex flex-col items-center justify-center bg-gradient-to-b from-amber-500/20 to-cyan-500/15 border-2 border-cyan-400/60 rounded-2xl p-4 relative">
+              <div class="text-xs font-extrabold uppercase text-cyan-300 mb-2">⚙️ Drop Test Marble</div>
+              <div class="flex flex-wrap justify-center gap-2 mb-3">
+                ${c.testInputs.map((n) => `
+                  <button data-test-in="${n}" class="btn-test-marble btn-toon btn-cyan w-11 h-11 text-base ${hintUsed >= 1 && s.tested.length === 0 ? 'hint-pulse' : ''}">
+                    ${n}
+                  </button>
+                `).join('')}
+              </div>
+              <div class="w-full text-center bg-indigo-950 rounded-xl py-2 px-3 border border-amber-400/50 min-h-[44px] flex items-center justify-center">
+                ${s.lastMarble
+                  ? `<span class="font-display text-base text-emerald-300 marble-anim">Marble ${s.lastMarble.in} ➜ Gear Box ➜ <strong class="text-amber-300">${s.lastMarble.out}</strong>!</span>`
+                  : `<span class="text-xs text-sky-200 font-bold">Tap a marble above to test the secret gears!</span>`}
+              </div>
+            </div>
+          </div>
+
+          <!-- Final Prediction Launcher for Input = 8 -->
+          <div class="bg-indigo-950/90 border-2 border-emerald-400/60 rounded-2xl p-3.5 flex flex-wrap items-center justify-center gap-3">
+            <div class="font-display text-base sm:text-lg text-white">
+              Predict <span class="px-2.5 py-1 rounded-lg bg-cyan-400 text-indigo-950 mx-1">IN 8</span> ➜
+            </div>
+            <input id="inp-pattern-guess" type="number" inputmode="numeric" value="${s.guess}" placeholder="?"
+              class="w-24 text-center font-display text-2xl font-bold bg-white text-indigo-950 rounded-xl border-3 border-amber-400 py-2 focus:outline-none focus:ring-4 focus:ring-cyan-400" />
+            <button id="btn-check-pattern" class="btn-toon btn-gold px-5 py-2.5 text-base min-h-[48px]">
+              🚀 Launch Marble 8!
+            </button>
+          </div>
+        </div>
+      `;
+
+      stage.querySelectorAll('.btn-test-marble').forEach((btn) => {
+        btn.onclick = () => {
+          const val = Number(btn.dataset.testIn);
+          const out = c.fn(val);
+          s.lastMarble = { in: val, out };
+          if (!s.tested.some((t) => t.in === val)) {
+            s.tested.push({ in: val, out });
+          }
+          SoundEngine.playGear(true);
+          renderMachinePattern(puzzle);
+        };
+      });
+
+      const inp = document.getElementById('inp-pattern-guess');
+      inp.oninput = () => { s.guess = inp.value; };
+      inp.onkeydown = (e) => { if (e.key === 'Enter') document.getElementById('btn-check-pattern').click(); };
+
+      document.getElementById('btn-check-pattern').onclick = () => {
+        const val = Number(s.guess);
+        if (!s.guess || Number.isNaN(val)) {
+          showFeedback('error', 'Type your predicted output number for Input 8 first!');
+          return;
+        }
+        if (val === c.answer) {
+          markLockSolved('Boom! You cracked the secret gear rule: multiply by 3, then add 1!');
+        } else {
+          showFeedback('error', `Marble 8 didn’t come out as ${val}. Check how much the output grows every time the input increases by 1!`);
+        }
+      };
+    }
+
+    /* -------- WORLD 2: LOCK 6 (REVERSE GEAR HOPPER) -------- */
+    function renderMachineReverse(puzzle) {
+      const s = GameState.lockState;
+      const c = puzzle.config;
+      const hintUsed = GameState.hintLevelByLock[puzzle.id] || 0;
+
+      const stage = document.getElementById('interactive-stage');
+      stage.innerHTML = `
+        <div class="flex flex-col gap-4 items-center">
+          <!-- Reverse Flow View Toggle -->
+          <div class="flex justify-center">
+            <button id="btn-toggle-rev" class="btn-toon btn-violet px-4 py-2 text-sm sm:text-base min-h-[44px] ${hintUsed >= 1 && !s.reverseView ? 'hint-pulse' : ''}">
+              ${s.reverseView ? '⬇️ Show Forward Machine' : '⬆️ Flip to Reverse View (Undo Steps)'}
+            </button>
+          </div>
+
+          <!-- 2.5D Vertical / Horizontal Pipeline Diagram -->
+          <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 py-2">
+            <!-- Input Node -->
+            <div class="px-4 py-3 rounded-2xl bg-cyan-400/20 border-2 border-cyan-300 text-center min-w-[100px]">
+              <div class="text-xs font-extrabold text-cyan-200 uppercase">Input</div>
+              <div class="font-display text-2xl font-bold text-white">${s.lastRun ? s.lastRun.start : '?'}</div>
+            </div>
+
+            <div class="text-2xl font-bold text-amber-300">${s.reverseView ? '⬅️' : '➡️'}</div>
+
+            <!-- Gear 1 -->
+            <div class="px-4 py-3 rounded-2xl ${s.reverseView ? 'bg-purple-600/80 border-purple-300' : 'bg-amber-500/90 border-amber-200 text-indigo-950'} border-2 text-center min-w-[120px] shadow-lg">
+              <div class="text-[11px] font-extrabold uppercase opacity-80">${s.reverseView ? 'Undo Gear 1' : 'Gear 1'}</div>
+              <div class="font-display text-xl font-bold">${s.reverseView ? '+ 3' : '− 3'}</div>
+              ${s.lastRun ? `<div class="text-xs font-extrabold mt-0.5 opacity-90">Middle: ${s.lastRun.mid}</div>` : ''}
+            </div>
+
+            <div class="text-2xl font-bold text-amber-300">${s.reverseView ? '⬅️' : '➡️'}</div>
+
+            <!-- Gear 2 -->
+            <div class="px-4 py-3 rounded-2xl ${s.reverseView ? 'bg-purple-600/80 border-purple-300' : 'bg-sky-500/90 border-sky-200 text-indigo-950'} border-2 text-center min-w-[120px] shadow-lg">
+              <div class="text-[11px] font-extrabold uppercase opacity-80">${s.reverseView ? 'Undo Gear 2' : 'Gear 2'}</div>
+              <div class="font-display text-xl font-bold">${s.reverseView ? '÷ 4' : '× 4'}</div>
+            </div>
+
+            <div class="text-2xl font-bold text-amber-300">${s.reverseView ? '⬅️' : '➡️'}</div>
+
+            <!-- Target Output Node -->
+            <div class="px-4 py-3 rounded-2xl bg-emerald-500/25 border-2 border-emerald-300 text-center min-w-[100px]">
+              <div class="text-xs font-extrabold text-emerald-200 uppercase">Target</div>
+              <div class="font-display text-2xl font-bold text-emerald-300">${c.targetOut}</div>
+            </div>
+          </div>
+
+          ${s.lastRun ? `
+            <div class="px-4 py-2 rounded-xl bg-indigo-950 border border-cyan-400/50 text-sm sm:text-base font-bold text-sky-100 marble-anim">
+              Test Run: (${s.lastRun.start} − 3) = <span class="text-amber-300">${s.lastRun.mid}</span>, then ${s.lastRun.mid} × 4 = <span class="${s.lastRun.out === c.targetOut ? 'text-emerald-300' : 'text-rose-300'}">${s.lastRun.out}</span>
+            </div>
+          ` : ''}
+
+          <!-- Interactive Hopper Dial -->
+          <div class="w-full bg-indigo-950/90 border-2 border-indigo-600/80 rounded-2xl p-3.5 flex flex-wrap items-center justify-center gap-3">
+            <span class="font-display text-base text-amber-300">Starting Number:</span>
+            <button id="btn-rev-m1" class="btn-toon btn-slate w-11 h-11 text-xl">−</button>
+            <span class="w-12 text-center font-display text-2xl font-bold text-cyan-300">${s.guess}</span>
+            <button id="btn-rev-p1" class="btn-toon btn-slate w-11 h-11 text-xl">+</button>
+            <button id="btn-drop-rev" class="btn-toon btn-gold px-5 py-2.5 text-base min-h-[48px]">
+              ⚙️ Drop Marble!
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-toggle-rev').onclick = () => {
+        s.reverseView = !s.reverseView;
+        SoundEngine.playGear(!s.reverseView);
+        renderMachineReverse(puzzle);
+      };
+      document.getElementById('btn-rev-m1').onclick = () => {
+        s.guess = Math.max(0, s.guess - 1);
+        SoundEngine.playPluck('D4');
+        renderMachineReverse(puzzle);
+      };
+      document.getElementById('btn-rev-p1').onclick = () => {
+        s.guess = Math.min(25, s.guess + 1);
+        SoundEngine.playPluck('A4');
+        renderMachineReverse(puzzle);
+      };
+      document.getElementById('btn-drop-rev').onclick = () => {
+        const mid = s.guess - 3;
+        const out = mid * 4;
+        s.lastRun = { start: s.guess, mid, out };
+        if (s.guess === c.answer) {
+          renderMachineReverse(puzzle);
+          markLockSolved('Reverse engineering master! (10 − 3) × 4 = 28!');
+        } else {
+          renderMachineReverse(puzzle);
+          if (s.guess === 7) {
+            showFeedback('error', 'Watch out—7 is 28 ÷ 4, which is the MIDDLE number right before you undo Subtract 3!');
+          } else {
+            showFeedback('error', `Starting with ${s.guess} gives ${out} instead of 28. Try working backward from 28!`);
+          }
+        }
+      };
+    }
+
+    /* -------- WORLD 2: LOCK 7 (CHIP ORDER / PEMDAS PIPELINE) -------- */
+    function renderMachineChips(puzzle) {
+      const s = GameState.lockState;
+      const c = puzzle.config;
+      const hintUsed = GameState.hintLevelByLock[puzzle.id] || 0;
+
+      // Compute running values through filled slots
+      let running = c.startVal;
+      const stepVals = [];
+      let expr = String(c.startVal);
+      s.slots.forEach((chipId) => {
+        if (chipId) {
+          const chip = c.chips.find((x) => x.id === chipId);
+          running = chip.op(running);
+          stepVals.push(running);
+          expr = `(${expr} ${chip.label})`;
+        } else {
+          stepVals.push(null);
+        }
+      });
+
+      const allPlaced = s.slots.every(Boolean);
+
+      const chipColorMap = {
+        amber: 'btn-gold',
+        cyan: 'btn-cyan',
+        rose: 'bg-gradient-to-b from-rose-300 to-rose-500 text-rose-950 shadow-[0_5px_0_#9f1239]'
+      };
+
+      const stage = document.getElementById('interactive-stage');
+      stage.innerHTML = `
+        <div class="flex flex-col gap-4">
+          <!-- Pipeline Slots -->
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 py-2">
+            <div class="px-3.5 py-2.5 rounded-2xl bg-indigo-950 border-2 border-cyan-400 text-center">
+              <div class="text-[11px] font-extrabold text-cyan-300 uppercase">Start</div>
+              <div class="font-display text-2xl font-bold text-white">${c.startVal}</div>
+            </div>
+
+            ${s.slots.map((chipId, idx) => {
+              const chip = chipId ? c.chips.find((x) => x.id === chipId) : null;
+              return `
+                <span class="text-xl text-amber-300 font-bold">➜</span>
+                <button data-slot-idx="${idx}" class="btn-slot-clear flex flex-col items-center justify-center min-w-[88px] min-h-[72px] rounded-2xl border-2 transition-all ${
+                  chip
+                    ? 'bg-amber-400/20 border-amber-300 hover:bg-rose-500/20 cursor-pointer'
+                    : 'bg-indigo-950/70 border-dashed border-indigo-400'
+                }">
+                  <span class="text-[10px] font-extrabold uppercase text-sky-200">Slot ${idx + 1}</span>
+                  ${chip
+                    ? `<span class="font-display text-xl font-bold text-amber-300">${chip.label}</span>
+                       <span class="text-[11px] text-emerald-300 font-bold">= ${stepVals[idx]}</span>`
+                    : `<span class="text-xs text-indigo-300 font-bold mt-1">Empty</span>`}
+                </button>
+              `;
+            }).join('')}
+
+            <span class="text-xl text-amber-300 font-bold">➜</span>
+
+            <div class="px-3.5 py-2.5 rounded-2xl ${allPlaced && running === c.targetVal ? 'bg-emerald-500/30 border-emerald-300' : 'bg-indigo-950 border-amber-400'} border-2 text-center min-w-[92px]">
+              <div class="text-[11px] font-extrabold text-amber-300 uppercase">Target: ${c.targetVal}</div>
+              <div class="font-display text-2xl font-bold ${allPlaced && running === c.targetVal ? 'text-emerald-300' : 'text-white'}">${allPlaced ? running : '?'}</div>
+            </div>
+          </div>
+
+          <!-- Live Expression Readout -->
+          <div class="text-center font-mono text-sm sm:text-base text-cyan-200 bg-indigo-950/80 rounded-xl py-2 px-3 border border-indigo-700">
+            Live Equation: <strong class="text-amber-300">${expr}</strong> ${allPlaced ? `= ${running}` : ''}
+          </div>
+
+          <!-- Chip Tray -->
+          <div class="flex flex-wrap items-center justify-center gap-3 bg-indigo-950/80 rounded-2xl p-3.5 border border-indigo-600/70">
+            <span class="text-xs sm:text-sm font-extrabold text-sky-200 uppercase w-full text-center">Tap chips to load slots (tap a filled slot to remove it):</span>
+            ${c.chips.map((chip) => {
+              const isUsed = s.slots.includes(chip.id);
+              const pulse = hintUsed >= 3 && chip.id === 'add4' && !isUsed;
+              return `
+                <button data-chip-id="${chip.id}" class="btn-chip-pick btn-toon ${chipColorMap[chip.color]} px-5 py-3 text-lg min-h-[50px] ${pulse ? 'hint-pulse' : ''}" ${isUsed ? 'disabled' : ''}>
+                  [ ${chip.label} ]
+                </button>
+              `;
+            }).join('')}
+
+            <button id="btn-test-chips" class="btn-toon btn-mint px-5 py-3 text-base min-h-[50px]" ${allPlaced ? '' : 'disabled'}>
+              ⚡ Run Pipeline!
+            </button>
+          </div>
+        </div>
+      `;
+
+      stage.querySelectorAll('.btn-chip-pick').forEach((btn) => {
+        btn.onclick = () => {
+          const emptyIdx = s.slots.indexOf(null);
+          if (emptyIdx === -1) return;
+          s.slots[emptyIdx] = btn.dataset.chipId;
+          SoundEngine.playPluck(['C5', 'E5', 'G5'][emptyIdx]);
+          hideFeedback();
+          renderMachineChips(puzzle);
+        };
+      });
+
+      stage.querySelectorAll('.btn-slot-clear').forEach((btn) => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.slotIdx);
+          if (s.slots[idx]) {
+            s.slots[idx] = null;
+            SoundEngine.playPluck('C4');
+            renderMachineChips(puzzle);
+          }
+        };
+      });
+
+      document.getElementById('btn-test-chips').onclick = () => {
+        if (running === c.targetVal) {
+          markLockSolved('Pipeline perfection! ((5 + 4) × 3) − 2 = 25!');
+        } else {
+          showFeedback('error', `That order gives ${running} instead of 25! Tap any filled slot to swap the chips around.`);
+        }
+      };
+    }
+
+    /* -------- WORLD 2: LOCK 8 (FACTOR FILTER 20–50) -------- */
+    function renderMachineFilter(puzzle) {
+      const s = GameState.lockState;
+      const c = puzzle.config;
+      const hintUsed = GameState.hintLevelByLock[puzzle.id] || 0;
+
+      const n = s.selected;
+      const passMult6 = n !== null && n % 6 === 0;
+      const digitSum = n !== null ? Math.floor(n / 10) + (n % 10) : null;
+      const passSum9 = digitSum === 9;
+      const passDiv9 = n !== null && n % 9 === 0;
+
+      const lampClass = (ok) => n === null
+        ? 'bg-indigo-950/90 border-indigo-600 text-sky-200'
+        : (ok ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200 shadow-[0_0_16px_rgba(52,211,153,0.4)]' : 'bg-amber-500/15 border-amber-400/60 text-amber-200');
+
+      const nums = [];
+      for (let i = c.min; i <= c.max; i++) nums.push(i);
+
+      const stage = document.getElementById('interactive-stage');
+      stage.innerHTML = `
+        <div class="flex flex-col gap-3.5">
+          <!-- 3 Crystal Filter Lamps -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="rounded-2xl border-2 p-3 text-center transition-all ${lampClass(passMult6)}">
+              <div class="text-xl mb-0.5">${n === null ? '🔮' : (passMult6 ? '🟢' : '🟠')}</div>
+              <div class="font-display text-sm sm:text-base font-bold">Multiple of 6</div>
+              <div class="text-xs font-semibold opacity-85">${n === null ? 'Waiting...' : (passMult6 ? `${n} ÷ 6 = ${n/6}` : 'Not divisible by 6')}</div>
+            </div>
+            <div class="rounded-2xl border-2 p-3 text-center transition-all ${lampClass(passSum9)}">
+              <div class="text-xl mb-0.5">${n === null ? '🔮' : (passSum9 ? '🟢' : '🟠')}</div>
+              <div class="font-display text-sm sm:text-base font-bold">Digits Sum to 9</div>
+              <div class="text-xs font-semibold opacity-85">${n === null ? 'Waiting...' : `${Math.floor(n/10)} + ${n%10} = ${digitSum}`}</div>
+            </div>
+            <div class="rounded-2xl border-2 p-3 text-center transition-all ${lampClass(passDiv9)}">
+              <div class="text-xl mb-0.5">${n === null ? '🔮' : (passDiv9 ? '🟢' : '🟠')}</div>
+              <div class="font-display text-sm sm:text-base font-bold">Divisible by 9</div>
+              <div class="text-xs font-semibold opacity-85">${n === null ? 'Waiting...' : (passDiv9 ? `${n} ÷ 9 = ${n/9}` : 'Has a remainder')}</div>
+            </div>
+          </div>
+
+          <!-- Interactive 20–50 Crystal Keypad -->
+          <div class="bg-indigo-950/80 rounded-2xl p-3 border border-indigo-600/70">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2 text-center">
+              Tap any number (20–50) to send it through the 3 lamps:
+            </div>
+            <div class="grid grid-cols-6 sm:grid-cols-8 gap-1.5">
+              ${nums.map((num) => {
+                const isSel = num === s.selected;
+                const isHintMult6 = hintUsed >= 2 && num % 6 === 0;
+                return `
+                  <button data-num="${num}" class="btn-filter-num rounded-xl py-2 font-display text-sm sm:text-base font-bold border-2 transition-all min-h-[42px] ${
+                    isSel
+                      ? 'bg-amber-400 text-indigo-950 border-white scale-105 shadow-lg'
+                      : (isHintMult6
+                          ? 'bg-cyan-500/30 text-cyan-100 border-cyan-300 hover:bg-cyan-400/40'
+                          : 'bg-indigo-900/90 text-sky-100 border-indigo-700 hover:bg-indigo-800')
+                  }">${num}</button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      stage.querySelectorAll('.btn-filter-num').forEach((btn) => {
+        btn.onclick = () => {
+          const val = Number(btn.dataset.num);
+          s.selected = val;
+          if (val === c.answer) {
+            renderMachineFilter(puzzle);
+            markLockSolved('World 2 Cleared! 36 lights up all three crystal lamps!');
+          } else {
+            const count = (val % 6 === 0 ? 1 : 0) + ((Math.floor(val/10) + val%10 === 9) ? 1 : 0) + (val % 9 === 0 ? 1 : 0);
+            SoundEngine.playPluck(count > 0 ? 'E4' : 'C4');
+            renderMachineFilter(puzzle);
+            showFeedback('info', `Number ${val} lit up ${count} of 3 lamps! Keep narrowing it down.`);
+          }
+        };
+      });
+    }
+
+    /* -------- WORLD 3: LOCK 9 (INTEGER ELEVATOR) -------- */
+    function renderSwitchElevator(puzzle) {
+      const s = GameState.lockState;
+      const c = puzzle.config;
+      const hintUsed = GameState.hintLevelByLock[puzzle.id] || 0;
+
+      const floors = [];
+      for (let f = 8; f >= -8; f--) floors.push(f);
+
+      const stage = document.getElementById('interactive-stage');
+      stage.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+          <!-- Left: Journey Steps Card -->
+          <div class="sm:col-span-6 flex flex-col gap-2.5">
+            <div class="bg-indigo-950/90 border-2 border-cyan-400/60 rounded-2xl p-3.5">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2">🗺️ Lift Flight Plan</div>
+              <ol class="space-y-2 text-sm sm:text-base font-bold text-sky-100">
+                <li class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-lg bg-cyan-500/30 text-cyan-200">1</span> Start at Floor <strong class="text-amber-300">−4</strong></li>
+                <li class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-lg bg-emerald-500/30 text-emerald-200">2</span> Ride <strong>UP 9</strong> floors (+9)</li>
+                <li class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-lg bg-rose-500/30 text-rose-200">3</span> Drop <strong>DOWN 7</strong> floors (−7)</li>
+                <li class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-lg bg-purple-500/30 text-purple-200">4</span> <strong>Double</strong> distance from 0 (same side)</li>
+              </ol>
+            </div>
+
+            <!-- Selected Floor Controls -->
+            <div class="bg-indigo-950/90 border-2 border-indigo-600 rounded-2xl p-3.5 flex flex-col items-center gap-3">
+              <div class="font-display text-base text-amber-300">
+                Destination Floor: <span class="text-2xl text-cyan-300 ml-1">${s.selectedFloor > 0 ? '+' + s.selectedFloor : s.selectedFloor}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btn-fl-down" class="btn-toon btn-slate px-4 py-2 text-base min-h-[46px]">▼ Down 1</button>
+                <button id="btn-fl-up" class="btn-toon btn-slate px-4 py-2 text-base min-h-[46px]">▲ Up 1</button>
+              </div>
+              <button id="btn-engage-lift" class="btn-toon btn-gold w-full py-3 text-base min-h-[48px]">
+                🚀 Engage Sky-Lift!
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Glowing Visual Elevator Shaft (-8 to +8) -->
+          <div class="sm:col-span-6 bg-indigo-950/95 border-2 border-indigo-500 rounded-2xl p-3 max-h-[300px] overflow-y-auto">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-center text-sky-300 mb-2">
+              Tap a floor on the shaft:
+            </div>
+            <div class="flex flex-col gap-1">
+              ${floors.map((f) => {
+                const isSel = f === s.selectedFloor;
+                const isZero = f === 0;
+                const isStart = f === -4;
+                const label = f > 0 ? `+${f} ☁️` : (f === 0 ? '0 🏛️ Lobby' : `${f} 💎`);
+                return `
+                  <button data-floor="${f}" class="btn-floor-pick flex items-center justify-between px-3 py-1.5 rounded-xl font-display text-sm font-bold border-2 transition-all ${
+                    isSel
+                      ? 'bg-amber-400 text-indigo-950 border-white shadow-md scale-[1.01]'
+                      : (isZero
+                          ? 'bg-sky-500/25 text-cyan-200 border-cyan-400/60'
+                          : 'bg-indigo-900/70 text-sky-100 border-indigo-800 hover:bg-indigo-800')
+                  }">
+                    <span>${label}</span>
+                    <span>
+                      ${isStart ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-950 text-amber-300 mr-1">START</span>' : ''}
+                      ${isSel ? '🛗 LIFT' : ''}
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      stage.querySelectorAll('.btn-floor-pick').forEach((btn) => {
+        btn.onclick = () => {
+          s.selectedFloor = Number(btn.dataset.floor);
+          SoundEngine.playPluck(s.selectedFloor >= 0 ? 'G4' : 'D4');
+          renderSwitchElevator(puzzle);
+        };
+      });
+      document.getElementById('btn-fl-up').onclick = () => {
+        s.selectedFloor = Math.min(8, s.selectedFloor + 1);
+        SoundEngine.playPluck('A4');
+        renderSwitchElevator(puzzle);
+      };
+      document.getElementById('btn-fl-down').onclick = () => {
+        s.selectedFloor = Math.max(-8, s.selectedFloor - 1);
+        SoundEngine.playPluck('C4');
+        renderSwitchElevator(puzzle);
+      };
+      document.getElementById('btn-engage-lift').onclick = () => {
+        if (s.selectedFloor === c.answer) {
+          markLockSolved('Smooth landing! −4 + 9 = +5, +5 − 7 = −2, and doubling −2 lands right back at −4!');
+        } else if (s.selectedFloor === 4) {
+          showFeedback('error', 'Ooh, close! Doubling −2 in the SAME direction keeps it below zero (−4), not +4!');
+        } else if (s.selectedFloor === -2) {
+          showFeedback('error', 'You nailed Step 3 (−2)! Now do Step 4: double your distance from 0 in the same direction!');
+        } else {
+          showFeedback('error', `Floor ${s.selectedFloor > 0 ? '+' + s.selectedFloor : s.selectedFloor} missed the lock. Trace each step across Floor 0!`);
+        }
+      };
+    }
+
+    /* -------- WORLD 3: LOCK 10 (3-SWITCH BOOLEAN CIRCUIT) -------- */
+    function renderSwitchGates(puzzle) {
+      const s = GameState.lockState;
+      const hintUsed = GameState.hintLevelByLock[puzzle.id] || 0;
+
+      const onCount = (s.red ? 1 : 0) + (s.blue ? 1 : 0) + (s.yellow ? 1 : 0);
+      const clue1Ok = onCount === 2;
+      const clue2Ok = s.yellow === true;
+      const clue3Ok = !(s.red && s.yellow);
+
+      const switches = [
+        { key: 'red', name: 'RED', onBg: 'bg-rose-500 shadow-[0_0_24px_rgba(244,63,94,0.8)]', text: 'text-rose-300' },
+        { key: 'blue', name: 'BLUE', onBg: 'bg-sky-400 shadow-[0_0_24px_rgba(56,189,248,0.8)]', text: 'text-sky-300' },
+        { key: 'yellow', name: 'YELLOW', onBg: 'bg-amber-300 shadow-[0_0_24px_rgba(252,211,77,0.8)]', text: 'text-amber-300' }
+      ];
+
+      const clueBadge = (ok) => !s.testedOnce
+        ? 'bg-indigo-950/90 border-indigo-600 text-sky-100'
+        : (ok ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100' : 'bg-rose-500/20 border-rose-400 text-rose-100');
+
+      const stage = document.getElementById('interactive-stage');
+      stage.innerHTML = `
+        <div class="flex flex-col gap-4">
+          <!-- 3 Clue Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="rounded-2xl border-2 p-3 text-sm font-bold ${clueBadge(clue1Ok)}">
+              <div class="text-xs uppercase opacity-75 mb-0.5">Clue 1 ${s.testedOnce ? (clue1Ok ? '✅' : '❌') : ''}</div>
+              Exactly <strong>two</strong> switches are ON.
+            </div>
+            <div class="rounded-2xl border-2 p-3 text-sm font-bold ${clueBadge(clue2Ok)} ${hintUsed >= 1 && !s.yellow ? 'hint-pulse' : ''}">
+              <div class="text-xs uppercase opacity-75 mb-0.5">Clue 2 ${s.testedOnce ? (clue2Ok ? '✅' : '❌') : ''}</div>
+              <strong>Yellow</strong> is ON.
+            </div>
+            <div class="rounded-2xl border-2 p-3 text-sm font-bold ${clueBadge(clue3Ok)}">
+              <div class="text-xs uppercase opacity-75 mb-0.5">Clue 3 ${s.testedOnce ? (clue3Ok ? '✅' : '❌') : ''}</div>
+              <strong>Red</strong> and <strong>Yellow</strong> cannot both be ON.
+            </div>
+          </div>
+
+          <!-- Illuminated 3D Toggle Switch Deck -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-5 max-w-lg mx-auto w-full py-2">
+            ${switches.map((sw) => {
+              const isOn = s[sw.key];
+              return `
+                <button data-sw="${sw.key}" class="btn-toggle-sw switch-housing p-3 sm:p-4 flex flex-col items-center gap-2.5 cursor-pointer hover:scale-[1.03]">
+                  <span class="font-display text-sm sm:text-base font-bold ${sw.text}">${sw.name}</span>
+                  <!-- Track -->
+                  <div class="w-12 h-20 rounded-full bg-slate-950 border-2 border-indigo-600 p-1.5 flex items-start justify-center relative">
+                    <div class="switch-lever w-8 h-8 rounded-full border-2 border-white/80 ${
+                      isOn ? sw.onBg : 'bg-slate-600'
+                    }" style="transform: translateY(${isOn ? '0px' : '32px'});"></div>
+                  </div>
+                  <span class="px-3 py-0.5 rounded-full text-xs font-extrabold ${
+                    isOn ? 'bg-emerald-400 text-indigo-950' : 'bg-slate-700 text-slate-300'
+                  }">${isOn ? 'ON' : 'OFF'}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex justify-center">
+            <button id="btn-test-circuit" class="btn-toon btn-gold px-7 py-3 text-base sm:text-lg min-h-[50px]">
+              ⚡ Test Switchboard Circuit!
+            </button>
+          </div>
+        </div>
+      `;
+
+      stage.querySelectorAll('.btn-toggle-sw').forEach((btn) => {
+        btn.onclick = () => {
+          const k = btn.dataset.sw;
+          s[k] = !s[k];
+          SoundEngine.playSwitch(s[k]);
+          renderSwitchGates(puzzle);
+        };
+      });
+
+      document.getElementById('btn-test-circuit').onclick = () => {
+        s.testedOnce = true;
+        renderSwitchGates(puzzle);
+        if (clue1Ok && clue2Ok && clue3Ok) {
+          markLockSolved('Circuit energized! Yellow ON + Blue ON + Red OFF satisfies every logic gate!');
+        } else {
+          showFeedback('error', 'Not all clues are green yet! Check the red X clue card(s) above and adjust a switch.');
+        }
+      };
+    }
+
+    /* -------- WORLD 3: LOCK 11 (TRUTH-TELLER TRIO ROBOTS) -------- */
+    function renderSwitchRobots(puzzle) {
+      const s = GameState.lockState;
+      const hintUsed = GameState.hintLevelByLock[puzzle.id] || 0;
+
+      const robots = [
+        { id: 'bolt', name: 'Bolt', emoji: '🤖', color: 'from-sky-400 to-blue-600', quote: '“I have the Golden Key!”' },
+        { id: 'spark', name: 'Spark', emoji: '🦾', color: 'from-amber-300 to-orange-500', quote: '“I do NOT have the Golden Key.”' },
+        { id: 'pip', name: 'Pip', emoji: '🛸', color: 'from-purple-400 to-indigo-600', quote: '“Bolt does NOT have the Golden Key.”' }
+      ];
+
+      // Evaluate truth table for a hypothetical key-holder
+      const evalTruth = (holder, robotId) => {
+        if (robotId === 'bolt') return holder === 'bolt';
+        if (robotId === 'spark') return holder !== 'spark';
+        if (robotId === 'pip') return holder !== 'bolt';
+        return false;
+      };
+
+      const trueCount = s.whatIf
+        ? robots.filter((r) => evalTruth(s.whatIf, r.id)).length
+        : null;
+
+      const stage = document.getElementById('interactive-stage');
+      stage.innerHTML = `
+        <div class="flex flex-col gap-4">
+          <div class="text-center bg-indigo-950/90 border border-amber-400/60 rounded-2xl px-4 py-2 text-sm font-bold text-amber-200">
+            📜 Rule: <strong>EXACTLY ONE</strong> robot tells the truth. The other two are lying!
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            ${robots.map((r) => {
+              const isTesting = s.whatIf === r.id;
+              const truthBadge = s.whatIf
+                ? (evalTruth(s.whatIf, r.id)
+                    ? '<span class="px-2 py-0.5 rounded-full bg-emerald-400 text-indigo-950 text-xs font-extrabold">TRUTH ✓</span>'
+                    : '<span class="px-2 py-0.5 rounded-full bg-rose-400 text-indigo-950 text-xs font-extrabold">LIE ✗</span>')
+                : '';
+
+              return `
+                <div class="rounded-2xl bg-indigo-950/90 border-2 ${isTesting ? 'border-amber-300 shadow-[0_0_20px_rgba(252,211,77,0.35)]' : 'border-indigo-600'} p-3.5 flex flex-col items-center text-center gap-2">
+                  <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${r.color} border-2 border-white/60 flex items-center justify-center text-3xl shadow-lg">
+                    ${r.emoji}
+                  </div>
+                  <div class="font-display text-lg font-bold text-white flex items-center gap-1.5">
+                    ${r.name} ${isTesting ? '🔑?' : ''}
+                  </div>
+                  <div class="bg-white/10 rounded-xl p-2.5 text-sm font-bold text-cyan-100 min-h-[60px] flex items-center justify-center">
+                    ${r.quote}
+                  </div>
+                  <div class="min-h-[24px]">${truthBadge}</div>
+
+                  <!-- What-If Simulator Button -->
+                  <button data-test-bot="${r.id}" class="btn-whatif btn-toon btn-slate w-full py-2 text-xs min-h-[40px] ${hintUsed >= 1 && !s.whatIf ? 'hint-pulse' : ''}">
+                    🔍 What if ${r.name} has it?
+                  </button>
+
+                  <!-- Final Unlock Choice Button -->
+                  <button data-pick-bot="${r.id}" class="btn-pick-bot btn-toon btn-gold w-full py-2.5 text-sm min-h-[44px]">
+                    🔑 Unlock ${r.name}!
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          ${s.whatIf ? `
+            <div class="text-center rounded-xl py-2.5 px-4 font-bold text-sm sm:text-base ${
+              trueCount === 1 ? 'bg-emerald-500/25 border-2 border-emerald-400 text-emerald-200' : 'bg-amber-500/20 border-2 border-amber-400 text-amber-200'
+            }">
+              If <strong>${s.whatIf.toUpperCase()}</strong> holds the key ➜ <strong>${trueCount}</strong> robot(s) would be telling the truth!
+              ${trueCount === 1 ? '🎯 Matches the rule (Exactly 1)!' : '❌ Breaks the rule (need exactly 1).'}
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      stage.querySelectorAll('.btn-whatif').forEach((btn) => {
+        btn.onclick = () => {
+          s.whatIf = btn.dataset.testBot;
+          SoundEngine.playSwitch(true);
+          renderSwitchRobots(puzzle);
+        };
+      });
+
+      stage.querySelectorAll('.btn-pick-bot').forEach((btn) => {
+        btn.onclick = () => {
+          const pick = btn.dataset.pickBot;
+          s.whatIf = pick;
+          renderSwitchRobots(puzzle);
+          if (pick === puzzle.config.answer) {
+            markLockSolved('Master detective! Spark hides the Golden Key, while Pip is the lone truth-teller!');
+          } else {
+            showFeedback('error', `Check the truth badges above—if ${pick.toUpperCase()} held the key, TWO robots would be telling the truth instead of just ONE!`);
+          }
+        };
+      });
+    }
+
+    /* -------- WORLD 3: LOCK 12 (BOSS COMBO VAULT FINALE!) -------- */
+    function renderBossCombo(puzzle) {
+      const s = GameState.lockState;
+      const c = puzzle.config;
+
+      const stage = document.getElementById('interactive-stage');
+      stage.innerHTML = `
+        <div class="flex flex-col gap-3.5">
+          <!-- 3 Stage Stepper Header -->
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl py-2 px-2 font-display text-xs sm:text-sm font-bold border-2 ${s.s1Done ? 'bg-emerald-500/30 border-emerald-300 text-emerald-200' : 'bg-amber-400/25 border-amber-300 text-amber-200'}">
+              ${s.s1Done ? '✅' : '1️⃣'} Scale (x = ${s.s1Done ? c.step1Answer : '?'})
+            </div>
+            <div class="rounded-xl py-2 px-2 font-display text-xs sm:text-sm font-bold border-2 ${s.s2Done ? 'bg-emerald-500/30 border-emerald-300 text-emerald-200' : (s.s1Done ? 'bg-cyan-400/25 border-cyan-300 text-cyan-200' : 'bg-indigo-950/70 border-indigo-700 text-indigo-400')}">
+              ${s.s2Done ? '✅' : '2️⃣'} Chute (Code = ${s.s2Done ? c.step2Answer : '?'})
+            </div>
+            <div class="rounded-xl py-2 px-2 font-display text-xs sm:text-sm font-bold border-2 ${GameState.solvedIds.has(12) ? 'bg-emerald-500/30 border-emerald-300 text-emerald-200' : (s.s2Done ? 'bg-purple-400/25 border-purple-300 text-purple-200' : 'bg-indigo-950/70 border-indigo-700 text-indigo-400')}">
+              ${GameState.solvedIds.has(12) ? '🏆' : '3️⃣'} Master Switches
+            </div>
+          </div>
+
+          <!-- STAGE 1: MINI BALANCE -->
+          <div class="rounded-2xl p-3.5 border-2 ${s.s1Done ? 'bg-emerald-950/40 border-emerald-500/60' : 'bg-indigo-950/90 border-amber-400'}">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="font-display text-base text-amber-300">⚖️ Stage 1: Mini-Scale</span>
+              <span class="text-sm font-bold text-white bg-indigo-900 px-3 py-1 rounded-xl">3 💎 + 2 🪙 = 14 🪙</span>
+            </div>
+            ${s.s1Done
+              ? `<div class="text-sm font-bold text-emerald-300">Cracked! 1 Ruby (x) = 4 Gold Coins. Passed x = 4 to Stage 2!</div>`
+              : `
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="text-sm font-bold text-sky-200">1 Ruby 💎 =</span>
+                  <button id="boss-s1-m" class="btn-toon btn-slate w-10 h-10 text-lg">−</button>
+                  <span class="w-8 text-center font-display text-xl text-cyan-300">${s.s1Guess}</span>
+                  <button id="boss-s1-p" class="btn-toon btn-slate w-10 h-10 text-lg">+</button>
+                  <button id="boss-s1-go" class="btn-toon btn-gold px-4 py-2 text-sm min-h-[44px]">Unlock Stage 1</button>
+                </div>
+              `}
+          </div>
+
+          <!-- STAGE 2: MINI RULE MACHINE -->
+          <div class="rounded-2xl p-3.5 border-2 ${!s.s1Done ? 'opacity-45 pointer-events-none bg-indigo-950/60 border-indigo-800' : (s.s2Done ? 'bg-emerald-950/40 border-emerald-500/60' : 'bg-indigo-950/90 border-cyan-400')}">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="font-display text-base text-cyan-300">⚙️ Stage 2: Boss Chute</span>
+              <span class="text-sm font-bold text-white bg-indigo-900 px-3 py-1 rounded-xl">Input 4 ➜ [ × 2 ] ➜ [ − 11 ] ➜ Code ?</span>
+            </div>
+            ${s.s2Done
+              ? `<div class="text-sm font-bold text-emerald-300">Cracked! (4 × 2) − 11 = −3. Passed Code −3 to Stage 3!</div>`
+              : `
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="text-sm font-bold text-sky-200">Vault Code =</span>
+                  <input id="boss-s2-inp" type="number" value="${s.s2Guess}" placeholder="?"
+                    class="w-24 text-center font-display text-xl font-bold bg-white text-indigo-950 rounded-xl border-2 border-cyan-400 py-1.5" />
+                  <button id="boss-s2-go" class="btn-toon btn-cyan px-4 py-2 text-sm min-h-[44px]">Unlock Stage 2</button>
+                </div>
+              `}
+          </div>
+
+          <!-- STAGE 3: MASTER SWITCHBOARD -->
+          <div class="rounded-2xl p-3.5 border-2 ${!s.s2Done ? 'opacity-45 pointer-events-none bg-indigo-950/60 border-indigo-800' : 'bg-indigo-950/90 border-purple-400'}">
+            <div class="font-display text-base text-purple-300 mb-2">⚡ Stage 3: Flip ON every switch that is TRUE for Code <strong>−3</strong>:</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-3">
+              ${[
+                { k: 'neg', label: 'Code is Negative (< 0)' },
+                { k: 'even', label: 'Code is an Even Number' },
+                { k: 'abs3', label: 'Distance from 0 is 3' }
+              ].map((sw) => `
+                <button data-bsw="${sw.k}" class="btn-boss-sw rounded-xl p-3 border-2 font-bold text-sm flex items-center justify-between gap-2 transition-all min-h-[48px] ${
+                  s.s3[sw.k]
+                    ? 'bg-emerald-400 text-indigo-950 border-white shadow-lg'
+                    : 'bg-indigo-900/90 text-sky-100 border-indigo-600'
+                }">
+                  <span>${sw.label}</span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-extrabold ${s.s3[sw.k] ? 'bg-indigo-950 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${s.s3[sw.k] ? 'ON' : 'OFF'}</span>
+                </button>
+              `).join('')}
+            </div>
+            <button id="boss-s3-go" class="btn-toon btn-gold w-full py-3 text-base sm:text-lg min-h-[50px]">
+              🏆 Crack the Master Combo Vault!
+            </button>
+          </div>
+        </div>
+      `;
+
+      // Stage 1 handlers
+      if (!s.s1Done) {
+        document.getElementById('boss-s1-m').onclick = () => { s.s1Guess = Math.max(1, s.s1Guess - 1); SoundEngine.playPluck('C4'); renderBossCombo(puzzle); };
+        document.getElementById('boss-s1-p').onclick = () => { s.s1Guess = Math.min(12, s.s1Guess + 1); SoundEngine.playPluck('G4'); renderBossCombo(puzzle); };
+        document.getElementById('boss-s1-go').onclick = () => {
+          if (s.s1Guess === c.step1Answer) {
+            s.s1Done = true;
+            SoundEngine.playGear(true);
+            showFeedback('info', 'Stage 1 unlocked! 1 Ruby = 4. Now feed 4 into Stage 2!');
+            renderBossCombo(puzzle);
+          } else {
+            showFeedback('error', `3 × ${s.s1Guess} + 2 = ${3 * s.s1Guess + 2}, not 14. Subtract 2 from 14 first, then divide by 3!`);
+          }
+        };
+      }
+
+      // Stage 2 handlers
+      if (s.s1Done && !s.s2Done) {
+        const inp = document.getElementById('boss-s2-inp');
+        inp.oninput = () => { s.s2Guess = inp.value; };
+        inp.onkeydown = (e) => { if (e.key === 'Enter') document.getElementById('boss-s2-go').click(); };
+        document.getElementById('boss-s2-go').onclick = () => {
+          if (Number(s.s2Guess) === c.step2Answer && s.s2Guess !== '') {
+            s.s2Done = true;
+            SoundEngine.playGear(true);
+            showFeedback('info', 'Stage 2 unlocked! Code is −3. Now flip the true switches in Stage 3!');
+            renderBossCombo(puzzle);
+          } else {
+            showFeedback('error', 'Remember: 4 × 2 = 8, and 8 − 11 goes BELOW zero! Include the minus sign (like −3).');
+          }
+        };
+      }
+
+      // Stage 3 handlers
+      if (s.s2Done) {
+        stage.querySelectorAll('.btn-boss-sw').forEach((btn) => {
+          btn.onclick = () => {
+            const k = btn.dataset.bsw;
+            s.s3[k] = !s.s3[k];
+            SoundEngine.playSwitch(s.s3[k]);
+            renderBossCombo(puzzle);
+          };
+        });
+        document.getElementById('boss-s3-go').onclick = () => {
+          const ok = s.s3.neg === c.step3Answer.neg && s.s3.even === c.step3Answer.even && s.s3.abs3 === c.step3Answer.abs3;
+          if (ok) {
+            markLockSolved('THE MASTER GIZMO VAULT IS WIDE OPEN! You combined algebra, functions, integers, and logic!');
+            renderBossCombo(puzzle);
+          } else {
+            showFeedback('error', 'Double-check each statement for −3: Is −3 negative? Is −3 even? How many steps is −3 away from 0?');
+          }
+        };
+      }
+    }
+
+    /* =========================================================================
+       9. MASTER STAGE DISPATCHER & UI SYNC
+       ========================================================================= */
+    function renderActiveStage() {
+      const puzzle = getCurrentPuzzle();
+      switch (puzzle.type) {
+        case 'balance_cancel': return renderBalanceCancel(puzzle);
+        case 'balance_swap': return renderBalanceSwap(puzzle);
+        case 'balance_ratio': return renderBalanceRatio(puzzle);
+        case 'machine_pattern': return renderMachinePattern(puzzle);
+        case 'machine_reverse': return renderMachineReverse(puzzle);
+        case 'machine_chips': return renderMachineChips(puzzle);
+        case 'machine_filter': return renderMachineFilter(puzzle);
+        case 'switch_elevator': return renderSwitchElevator(puzzle);
+        case 'switch_gates': return renderSwitchGates(puzzle);
+        case 'switch_robots': return renderSwitchRobots(puzzle);
+        case 'boss_combo': return renderBossCombo(puzzle);
+      }
+    }
+
+    function updateHeaderAndProgress() {
+      const puzzle = getCurrentPuzzle();
+      document.getElementById('hdr-progress-pill').textContent = `${GameState.solvedIds.size}/12`;
+      document.getElementById('hdr-world-title').textContent = `World ${puzzle.world}: ${puzzle.worldName}`;
+      document.getElementById('hdr-lock-subtitle').textContent = `Lock ${puzzle.id} of 12 • ${puzzle.difficulty}`;
+
+      // World pill dots
+      const dotsEl = document.getElementById('world-dots');
+      dotsEl.innerHTML = PUZZLES.map((p, idx) => {
+        const solved = GameState.solvedIds.has(p.id);
+        const active = idx === GameState.currentIndex;
+        return `
+          <button data-jump-idx="${idx}" title="Lock ${p.id}: ${p.title}"
+            class="btn-dot-jump w-8 h-8 rounded-xl font-display text-xs font-bold border-2 transition-all shrink-0 ${
+              active
+                ? 'bg-amber-400 text-indigo-950 border-white scale-110 shadow-md'
+                : (solved
+                    ? 'bg-emerald-400 text-indigo-950 border-emerald-200'
+                    : 'bg-indigo-900/90 text-sky-200 border-indigo-700 hover:bg-indigo-800')
+            }">
+            ${solved ? '✓' : p.id}
+          </button>
+        `;
+      }).join('');
+
+      dotsEl.querySelectorAll('.btn-dot-jump').forEach((btn) => {
+        btn.onclick = () => loadLock(Number(btn.dataset.jumpIdx));
+      });
+
+      document.getElementById('btn-quick-prev').disabled = (GameState.currentIndex === 0);
+      document.getElementById('btn-quick-next').disabled = (GameState.currentIndex === PUZZLES.length - 1);
+    }
+
+    function loadLock(index) {
+      GameState.currentIndex = Math.max(0, Math.min(PUZZLES.length - 1, index));
+      const puzzle = getCurrentPuzzle();
+      initLockState(puzzle);
+      hideFeedback();
+
+      // Update Puzzle Card Header
+      const worldColors = {
+        1: 'bg-amber-200 text-amber-950 border-amber-400',
+        2: 'bg-sky-200 text-sky-950 border-sky-400',
+        3: 'bg-purple-200 text-purple-950 border-purple-400'
+      };
+      const wb = document.getElementById('puzzle-world-badge');
+      wb.className = `px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider border ${worldColors[puzzle.world]}`;
+      wb.textContent = `World ${puzzle.world} • ${puzzle.worldName}`;
+
+      document.getElementById('puzzle-diff-badge').textContent = puzzle.difficulty;
+      document.getElementById('puzzle-skill-badge').textContent = puzzle.skill;
+      document.getElementById('puzzle-title').textContent = puzzle.title;
+      document.getElementById('puzzle-prompt').textContent = puzzle.prompt;
+
+      // Welcome quote from Clink
+      const greetings = {
+        1: 'Balance scales never lie! Whatever you do to one pan, do to the other!',
+        2: 'Listen to those brass gears spin! Test a marble or trace the rule step by step.',
+        3: 'Welcome to the neon Switchboard! Read every clue carefully—logic beats guessing!'
+      };
+      updateClink(
+        GameState.solvedIds.has(puzzle.id) ? 'happy' : 'idle',
+        GameState.solvedIds.has(puzzle.id)
+          ? 'You already cracked this lock! Feel free to replay it or hop to the next one.'
+          : greetings[puzzle.world],
+        GameState.solvedIds.has(puzzle.id) ? 'Unlocked ✓' : 'Ready to Tinker'
+      );
+
+      renderActiveStage();
+      renderHints();
+      renderSolvedPanel();
+      updateHeaderAndProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================================
+       10. VAULT MAP MODAL & TEACHER GUIDE DRAWER
+       ========================================================================= */
+    function openVaultMap() {
+      const container = document.getElementById('map-worlds-container');
+      const worlds = [
+        { num: 1, name: 'World 1: The Balance Vault', icon: '⚖️', bg: 'bg-amber-50 border-amber-300' },
+        { num: 2, name: 'World 2: The Rule Machine', icon: '⚙️', bg: 'bg-sky-50 border-sky-300' },
+        { num: 3, name: 'World 3: The Signal Switchboard', icon: '⚡', bg: 'bg-purple-50 border-purple-300' }
+      ];
+
+      container.innerHTML = worlds.map((w) => {
+        const wLocks = PUZZLES.filter((p) => p.world === w.num);
+        return `
+          <div class="rounded-2xl border-2 p-4 ${w.bg}">
+            <h3 class="font-display font-bold text-lg text-indigo-950 mb-2.5">${w.icon} ${w.name}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${wLocks.map((p) => {
+                const idx = PUZZLES.findIndex((x) => x.id === p.id);
+                const solved = GameState.solvedIds.has(p.id);
+                const isCur = idx === GameState.currentIndex;
+                return `
+                  <button data-map-idx="${idx}" class="btn-map-pick text-left rounded-xl p-3 border-2 transition-all flex items-center justify-between gap-2 min-h-[54px] ${
+                    isCur
+                      ? 'bg-indigo-950 text-white border-amber-400 shadow-md'
+                      : 'bg-white text-indigo-950 border-slate-300 hover:border-indigo-500'
+                  }">
+                    <div>
+                      <div class="font-display font-bold text-sm">${p.title}</div>
+                      <div class="text-xs opacity-75 font-bold">${p.skill} • ${p.difficulty}</div>
+                    </div>
+                    <span class="text-xl">${solved ? '🔓' : '🔒'}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.btn-map-pick').forEach((btn) => {
+        btn.onclick = () => {
+          document.getElementById('map-modal').classList.add('hidden');
+          loadLock(Number(btn.dataset.mapIdx));
+        };
+      });
+
+      document.getElementById('map-modal').classList.remove('hidden');
+    }
+
+    function openTeacherGuide() {
+      const cur = getCurrentPuzzle();
+      document.getElementById('teacher-current-box').innerHTML = `
+        <div class="text-xs uppercase tracking-wider text-amber-300 font-extrabold mb-1">Currently Active: ${cur.title}</div>
+        <div class="text-base font-bold text-emerald-300 mb-1.5">✅ Answer: ${cur.teacherAnswer}</div>
+        <div class="text-sm text-sky-100 mb-1"><strong>📐 Math Notation:</strong> ${cur.equation}</div>
+        <div class="text-sm text-amber-100 mb-1"><strong>⚠️ Common 6th-Grade Misconception:</strong> ${cur.misconception}</div>
+        <div class="text-sm text-purple-200"><strong>🗣️ Speaking Prompt:</strong> ${cur.speakPrompt}</div>
+      `;
+
+      const list = document.getElementById('teacher-all-list');
+      list.innerHTML = PUZZLES.map((p, idx) => `
+        <div class="rounded-2xl border-2 border-slate-200 bg-white p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="text-sm">
+            <div class="font-display font-bold text-indigo-950">Lock ${p.id}: ${p.title.replace(/^Lock \d+: /, '')} <span class="text-xs font-sans text-slate-500">(${p.skill})</span></div>
+            <div class="text-emerald-800 font-bold mt-0.5">Answer: ${p.teacherAnswer}</div>
+            <div class="text-xs text-slate-600 font-semibold mt-0.5">Watch for: ${p.misconception}</div>
+          </div>
+          <button data-t-jump="${idx}" class="btn-teacher-jump btn-toon btn-cyan px-3.5 py-2 text-xs min-h-[40px] shrink-0">
+            Jump Here →
+          </button>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.btn-teacher-jump').forEach((btn) => {
+        btn.onclick = () => {
+          document.getElementById('teacher-modal').classList.add('hidden');
+          loadLock(Number(btn.dataset.tJump));
+        };
+      });
+
+      document.getElementById('teacher-modal').classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       11. AMBIENT TOON WORKSHOP DUST MOTES GENERATOR
+       ========================================================================= */
+    function initAmbientMotes() {
+      const holder = document.getElementById('ambient-motes');
+      for (let i = 0; i < 18; i++) {
+        const m = document.createElement('div');
+        m.className = 'mote';
+        const size = 6 + Math.random() * 14;
+        m.style.width = `${size}px`;
+        m.style.height = `${size}px`;
+        m.style.left = `${Math.random() * 100}%`;
+        m.style.top = `${45 + Math.random() * 60}%`;
+        m.style.setProperty('--dur', `${7 + Math.random() * 9}s`);
+        m.style.setProperty('--delay', `${-Math.random() * 10}s`);
+        holder.appendChild(m);
+      }
+    }
+
+    /* =========================================================================
+       12. BOOTSTRAP & EVENT WIRING (WINDOW.ONLOAD)
+       ========================================================================= */
+    window.onload = function () {
+      initAmbientMotes();
+      ParticleFX.init();
+
+      // Render Hero Clink on Splash Screen
+      document.getElementById('splash-clink').innerHTML = buildClinkSVG('happy');
+
+      // Enter Workshop Button (initializes Tone.js on real user gesture)
+      document.getElementById('btn-start-game').onclick = async () => {
+        await SoundEngine.init();
+        SoundEngine.playUnlockFanfare();
+        ParticleFX.burst(window.innerWidth / 2, window.innerHeight * 0.45, 50);
+        document.getElementById('splash-screen').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('hidden');
+        loadLock(0);
+      };
+
+      // Tap Clink for a friendly hoot!
+      document.getElementById('clink-stage').onclick = () => {
+        SoundEngine.playHoot();
+        const cheers = [
+          'Hoo-hoo! You’ve got brilliant logic gears turning!',
+          'No rush at all—great mathematicians test ideas freely!',
+          'Try looking for patterns or making both sides simpler first!',
+          'Hoo-ray! Tap the Hint Ladder anytime if you want a nudge.'
+        ];
+        updateClink('happy', cheers[Math.floor(Math.random() * cheers.length)], 'Hoo-Hoo! 🦉');
+      };
+
+      // Controls
+      document.getElementById('btn-reveal-hint').onclick = revealNextHint;
+      document.getElementById('btn-reset-lock').onclick = () => {
+        SoundEngine.playPluck('C4');
+        loadLock(GameState.currentIndex);
+      };
+      document.getElementById('btn-open-map').onclick = openVaultMap;
+      document.getElementById('btn-close-map').onclick = () => document.getElementById('map-modal').classList.add('hidden');
+      document.getElementById('btn-close-teacher').onclick = () => document.getElementById('teacher-modal').classList.add('hidden');
+
+      // Smooth Lock Navigation
+      document.getElementById('btn-prev-lock').onclick = () => loadLock(GameState.currentIndex - 1);
+      document.getElementById('btn-quick-prev').onclick = () => loadLock(GameState.currentIndex - 1);
+      document.getElementById('btn-quick-next').onclick = () => loadLock(GameState.currentIndex + 1);
+      document.getElementById('btn-next-lock').onclick = () => {
+        if (GameState.currentIndex === PUZZLES.length - 1) {
+          document.getElementById('victory-stats').textContent = `${GameState.solvedIds.size} of 12 Locks Cracked • Master Locksmith!`;
+          document.getElementById('victory-modal').classList.remove('hidden');
+        } else {
+          loadLock(GameState.currentIndex + 1);
+        }
+      };
+
+      // Explain It Out Loud celebration button
+      document.getElementById('btn-explained-it').onclick = () => {
+        const puzzle = getCurrentPuzzle();
+        GameState.explainedIds.add(puzzle.id);
+        SoundEngine.playHoot();
+        ParticleFX.burst(window.innerWidth * 0.5, window.innerHeight * 0.6, 30);
+        updateClink('celebrate', 'Awesome explanation! Teaching an idea out loud locks it into your brain!', 'Great Explaining! 🌟');
+        renderSolvedPanel();
+      };
+
+      // Focus Mode Toggle
+      document.getElementById('btn-focus-mode').onclick = () => {
+        GameState.focusMode = !GameState.focusMode;
+        document.body.classList.toggle('focus-mode', GameState.focusMode);
+        document.getElementById('focus-icon').textContent = GameState.focusMode ? '✨' : '🎯';
+        SoundEngine.playSwitch(GameState.focusMode);
+      };
+
+      // Audio Controls
+      document.getElementById('btn-mute-toggle').onclick = () => {
+        const muted = SoundEngine.toggleMute();
+        document.getElementById('mute-icon').textContent = muted ? '🔇' : '🔊';
+      };
+      document.getElementById('btn-groove-toggle').onclick = () => {
+        const on = SoundEngine.toggleGroove();
+        document.getElementById('groove-icon').textContent = on ? '🎵' : '🔕';
+        document.getElementById('groove-label').textContent = on ? 'Groove: On' : 'Groove: Off';
+      };
+      document.getElementById('volume-slider').oninput = (e) => {
+        SoundEngine.setVolume(Number(e.target.value));
+      };
+
+      // Gated Press-and-Hold Teacher/Parent Drawer (1.0 second hold so kids don't spoil answers)
+      const holdBtn = document.getElementById('btn-teacher-hold');
+      const holdRing = document.getElementById('teacher-hold-ring');
+      let holdTimer = null;
+      let holdStart = 0;
+      const HOLD_MS = 1000;
+
+      const cancelHold = () => {
+        if (holdTimer) cancelAnimationFrame(holdTimer);
+        holdTimer = null;
+        holdRing.style.strokeDashoffset = 88;
+      };
+
+      const startHold = (e) => {
+        e.preventDefault();
+        holdStart = performance.now();
+        const step = (now) => {
+          const pct = Math.min(1, (now - holdStart) / HOLD_MS);
+          holdRing.style.strokeDashoffset = 88 * (1 - pct);
+          if (pct >= 1) {
+            cancelHold();
+            SoundEngine.playSwitch(true);
+            openTeacherGuide();
+          } else {
+            holdTimer = requestAnimationFrame(step);
+          }
+        };
+        holdTimer = requestAnimationFrame(step);
+      };
+
+      holdBtn.addEventListener('mousedown', startHold);
+      holdBtn.addEventListener('touchstart', startHold, { passive: false });
+      ['mouseup', 'mouseleave', 'touchend', 'touchcancel'].forEach((ev) => holdBtn.addEventListener(ev, cancelHold));
+
+      // Victory Modal buttons
+      document.getElementById('btn-victory-map').onclick = () => {
+        document.getElementById('victory-modal').classList.add('hidden');
+        openVaultMap();
+      };
+      document.getElementById('btn-victory-replay').onclick = () => {
+        document.getElementById('victory-modal').classList.add('hidden');
+        GameState.solvedIds.clear();
+        GameState.explainedIds.clear();
+        GameState.hintLevelByLock = {};
+        loadLock(0);
+      };
+    };
+  </script>
+</body>
+</html>

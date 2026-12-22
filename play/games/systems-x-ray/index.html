@@ -1,0 +1,3702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Systems X-Ray | LearnFun</title><meta name="description" content="One answer, none or endless? Slide two lines and find out."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+
+  <!-- Expressive Daylight Comic & Readable Math Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=JetBrains+Mono:wght@500;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS: Daylight Comic Pop-Art + Toon 2.5D Aesthetic
+       ========================================================================= */
+    :root {
+      --bg-canvas: #F1F5F9;
+      --bg-sky: #EFF6FF;
+      --surface: #FFFFFF;
+      --surface-tint: #F8FAFC;
+      --ink: #1E293B;
+      --ink-muted: #475569;
+      --ink-soft: #64748B;
+
+      --line-a: #2563EB;        /* Cobalt Blue — Line A */
+      --line-a-light: #DBEAFE;
+      --line-b: #F97316;        /* Coral Orange — Line B */
+      --line-b-light: #FFEDD5;
+
+      --emerald: #10B981;       /* Infinitely Many / Clone / Correct */
+      --emerald-light: #D1FAE5;
+      --crimson: #EF4444;       /* No Solution / Parallel / False */
+      --crimson-light: #FEE2E2;
+      --amber: #F59E0B;         /* One Solution / Clash / Highlight */
+      --amber-light: #FEF3C7;
+      --violet: #7C3AED;        /* X-Ray Lens / Boss Accent */
+      --violet-light: #EDE9FE;
+
+      --border-w: 3px;
+      --shadow-hard: 4px 4px 0px #1E293B;
+      --shadow-sm: 2.5px 2.5px 0px #1E293B;
+      --shadow-press: 1px 1px 0px #1E293B;
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --radius-sm: 9px;
+
+      --font-comic: 'Bangers', cursive;
+      --font-ui: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-math: 'JetBrains Mono', monospace;
+    }
+
+    /* Reset & Box Sizing */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      font-family: var(--font-ui);
+      color: var(--ink);
+      background-color: var(--bg-sky);
+      /* Subtle comic halftone dot pattern */
+      background-image:
+        radial-gradient(rgba(37, 99, 235, 0.11) 1.5px, transparent 1.5px),
+        linear-gradient(155deg, #EFF6FF 0%, #F8FAFC 55%, #FFF7ED 100%);
+      background-size: 20px 20px, 100% 100%;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Desktop Zero-Scroll Architecture (100dvh) */
+    @media (min-width: 980px) {
+      body {
+        height: 100dvh;
+        overflow: hidden;
+      }
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-height: 100dvh;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 980px) {
+      .app-shell {
+        height: 100dvh;
+      }
+    }
+
+    /* =========================================================================
+       TOP COMMAND STRIP
+       ========================================================================= */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 16px;
+      background: var(--surface);
+      border-bottom: var(--border-w) solid var(--ink);
+      box-shadow: 0 3px 0 rgba(30, 41, 59, 0.08);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      z-index: 20;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--line-a), var(--violet));
+      border: 2.5px solid var(--ink);
+      border-radius: 11px;
+      box-shadow: var(--shadow-sm);
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-comic);
+      font-size: 1.55rem;
+      letter-spacing: 1.4px;
+      line-height: 1;
+      color: var(--ink);
+      text-shadow: 1.5px 1.5px 0 #DBEAFE;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* World Selector Pills */
+    .world-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .world-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ink);
+      background: var(--surface-tint);
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.12s ease;
+      box-shadow: 2px 2px 0 var(--ink);
+      white-space: nowrap;
+    }
+
+    .world-pill:hover {
+      transform: translateY(-1px);
+      background: var(--line-a-light);
+    }
+
+    .world-pill:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .world-pill.active {
+      background: var(--amber);
+      color: var(--ink);
+    }
+
+    .world-pill.completed {
+      background: var(--emerald-light);
+      border-color: var(--ink);
+    }
+
+    .world-pill .pill-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #FFF;
+      font-size: 0.68rem;
+      font-weight: 900;
+    }
+
+    .world-pill.completed .pill-dot {
+      background: var(--emerald);
+    }
+
+    /* Utility Controls (XP, Audio, Focus, Vault) */
+    .utility-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      background: var(--amber-light);
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 10px;
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: var(--surface);
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      border-radius: var(--radius-sm);
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-sky);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .icon-btn.active-toggle {
+      background: var(--violet-light);
+      color: var(--violet);
+    }
+
+    .icon-btn.vault-btn {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .icon-btn.vault-btn:hover {
+      background: #334155;
+    }
+
+    /* Focus Mode hides distractions */
+    body.focus-mode .focus-hide {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       MAIN TWO-COLUMN WORKSPACE
+       ========================================================================= */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      padding: 12px 16px;
+      min-height: 0;
+    }
+
+    @media (min-width: 980px) {
+      .workspace {
+        grid-template-columns: 1.04fr 0.96fr;
+        gap: 16px;
+        padding: 12px 18px;
+      }
+    }
+
+    /* =========================================================================
+       LEFT STAGE: 2.5D COORDINATE GRAPHER + EQUATION INSPECTOR
+       ========================================================================= */
+    .left-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-height: 0;
+    }
+
+    .comic-card {
+      background: var(--surface);
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-hard);
+      position: relative;
+    }
+
+    .graph-card {
+      flex: 1;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 12px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 14% 14%, rgba(37, 99, 235, 0.05), transparent 45%),
+        radial-gradient(circle at 86% 86%, rgba(249, 115, 22, 0.06), transparent 45%),
+        #FFFFFF;
+    }
+
+    @media (min-width: 980px) {
+      .graph-card {
+        min-height: 0;
+      }
+    }
+
+    .graph-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .legend-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      font-size: 0.74rem;
+      font-weight: 900;
+    }
+
+    .legend-tag.tag-a {
+      background: var(--line-a-light);
+      color: var(--line-a);
+    }
+
+    .legend-tag.tag-b {
+      background: var(--line-b-light);
+      color: #C2410C;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 4px;
+      border-radius: 3px;
+    }
+
+    .graph-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 11px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      font-family: var(--font-comic);
+      font-size: 1.02rem;
+      letter-spacing: 1px;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: all 0.2s ease;
+    }
+
+    .graph-status-badge.status-one {
+      background: var(--amber);
+      color: var(--ink);
+    }
+
+    .graph-status-badge.status-no {
+      background: var(--crimson);
+      color: #FFFFFF;
+    }
+
+    .graph-status-badge.status-inf {
+      background: var(--emerald);
+      color: #FFFFFF;
+    }
+
+    .graph-status-badge.status-locked {
+      background: var(--violet-light);
+      color: var(--violet);
+    }
+
+    .svg-stage-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      width: 100%;
+    }
+
+    #coordSvg {
+      width: 100%;
+      height: 100%;
+      max-width: 430px;
+      max-height: 100%;
+      aspect-ratio: 1 / 1;
+      display: block;
+      border-radius: 12px;
+      border: 2.5px solid var(--ink);
+      background: #FAFCFF;
+      box-shadow: inset 0 2px 8px rgba(30, 41, 59, 0.06);
+    }
+
+    /* Blueprint Veil for Inspect-First Questions */
+    .graph-veil {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 100%;
+      max-width: 430px;
+      height: 100%;
+      max-height: 430px;
+      border-radius: 12px;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(37, 99, 235, 0.08),
+          rgba(37, 99, 235, 0.08) 10px,
+          rgba(239, 246, 255, 0.94) 10px,
+          rgba(239, 246, 255, 0.94) 20px
+        );
+      backdrop-filter: blur(4px);
+      border: 2.5px solid var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 10px;
+      z-index: 5;
+      transition: opacity 0.25s ease;
+    }
+
+    .graph-veil.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .veil-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: var(--violet);
+      color: #FFF;
+      border: 3px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .veil-title {
+      font-family: var(--font-comic);
+      font-size: 1.45rem;
+      letter-spacing: 1px;
+      color: var(--ink);
+    }
+
+    .veil-desc {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      max-width: 290px;
+      line-height: 1.35;
+    }
+
+    /* Equation Inspector Card */
+    .inspector-card {
+      padding: 11px 14px;
+      flex-shrink: 0;
+      background: #FFFFFF;
+    }
+
+    .inspector-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .inspector-label {
+      font-family: var(--font-comic);
+      font-size: 1.05rem;
+      letter-spacing: 0.9px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .xray-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      background: var(--violet-light);
+      color: var(--violet);
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 900;
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .xray-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .xray-btn.xray-on {
+      background: var(--violet);
+      color: #FFFFFF;
+    }
+
+    .eq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    @media (max-width: 520px) {
+      .eq-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .eq-box {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 11px;
+      border-radius: var(--radius-md);
+      border: 2.5px solid var(--ink);
+      background: var(--surface-tint);
+    }
+
+    .eq-box.box-a {
+      background: #EFF6FF;
+      border-color: var(--line-a);
+    }
+
+    .eq-box.box-b {
+      background: #FFF7ED;
+      border-color: var(--line-b);
+    }
+
+    .eq-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      font-family: var(--font-comic);
+      font-size: 1rem;
+      color: #FFF;
+      border: 2px solid var(--ink);
+      flex-shrink: 0;
+    }
+
+    .eq-box.box-a .eq-tag { background: var(--line-a); }
+    .eq-box.box-b .eq-tag { background: var(--line-b); }
+
+    .eq-text {
+      font-family: var(--font-math);
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.3px;
+      word-break: break-word;
+    }
+
+    /* X-Ray Algebraic Breakdown Strip */
+    .xray-panel {
+      margin-top: 9px;
+      padding: 9px 11px;
+      border-radius: var(--radius-md);
+      border: 2.5px dashed var(--violet);
+      background: #F5F3FF;
+      display: none;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .xray-panel.visible {
+      display: block;
+    }
+
+    .xray-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--font-math);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .xray-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      background: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .xray-chip.match-yes {
+      background: var(--emerald-light);
+      color: #065F46;
+    }
+
+    .xray-chip.match-no {
+      background: var(--crimson-light);
+      color: #991B1B;
+    }
+
+    .xray-chip.match-info {
+      background: var(--amber-light);
+      color: #92400E;
+    }
+
+    /* =========================================================================
+       RIGHT DECK: GUIDED BUILD -> INFER -> ANSWER PANEL
+       ========================================================================= */
+    .right-deck {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .action-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 16px;
+      gap: 11px;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    /* Challenge Progress Strip */
+    .challenge-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .world-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--line-a-light);
+      color: var(--ink);
+      font-size: 0.76rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .phase-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .phase-pill {
+      padding: 3px 8px;
+      border-radius: 7px;
+      border: 2px solid var(--ink);
+      font-size: 0.68rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      background: var(--surface-tint);
+      color: var(--ink-soft);
+    }
+
+    .phase-pill.current {
+      background: var(--amber);
+      color: var(--ink);
+    }
+
+    .phase-pill.done {
+      background: var(--emerald-light);
+      color: #065F46;
+    }
+
+    /* Challenge Dots (1..6 within world) */
+    .dot-track {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ch-dot {
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: #E2E8F0;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+
+    .ch-dot:hover {
+      transform: scaleY(1.2);
+    }
+
+    .ch-dot.active {
+      background: var(--amber);
+    }
+
+    .ch-dot.solved {
+      background: var(--emerald);
+    }
+
+    /* Prompt Box */
+    .prompt-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2.5px solid var(--ink);
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .prompt-title {
+      font-family: var(--font-comic);
+      font-size: 1.38rem;
+      letter-spacing: 0.8px;
+      color: var(--ink);
+      margin-bottom: 4px;
+      line-height: 1.1;
+    }
+
+    .prompt-body {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .prompt-body code, .inline-math {
+      font-family: var(--font-math);
+      font-weight: 800;
+      background: #EFF6FF;
+      color: var(--ink);
+      padding: 1px 6px;
+      border-radius: 6px;
+      border: 1.5px solid #BFDBFE;
+      font-size: 0.9em;
+    }
+
+    /* Collapse Trace Box (World 3) */
+    .collapse-box {
+      margin-top: 9px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 2.5px solid var(--ink);
+      background: #FEFCE8;
+      font-family: var(--font-math);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .collapse-result {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 3px 10px;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      background: var(--amber);
+      font-size: 1.04rem;
+      font-weight: 800;
+      align-self: flex-start;
+    }
+
+    /* Interactive Controls Area */
+    .controls-zone {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Tactile Comic Sliders (Build & Boss k-Dial) */
+    .slider-card {
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      border: 2.5px solid var(--ink);
+      background: #FFF7ED;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .slider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    .slider-label {
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .slider-val-badge {
+      font-family: var(--font-math);
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      background: #FFFFFF;
+      color: #C2410C;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .step-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 2.5px solid var(--ink);
+      background: #FFFFFF;
+      font-family: var(--font-math);
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-btn:hover { background: var(--amber-light); }
+    .step-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+
+    input[type="range"].comic-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].comic-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--line-b);
+      border: 3px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: grab;
+    }
+
+    input[type="range"].comic-range::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--line-b);
+      border: 3px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: grab;
+    }
+
+    /* Classification Trio Cards (One / No / Infinitely Many) */
+    .trio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    @media (max-width: 540px) {
+      .trio-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .choice-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+      padding: 12px 10px;
+      border-radius: var(--radius-md);
+      border: 3px solid var(--ink);
+      background: #FFFFFF;
+      box-shadow: 3px 3px 0 var(--ink);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+      font-family: var(--font-ui);
+    }
+
+    .choice-tile:hover {
+      transform: translateY(-2px);
+      background: var(--bg-sky);
+    }
+
+    .choice-tile:active {
+      transform: translate(2px, 2px);
+      box-shadow: var(--shadow-press);
+    }
+
+    .choice-tile.selected {
+      background: var(--amber-light);
+      border-color: var(--ink);
+    }
+
+    .choice-tile.correct-state {
+      background: var(--emerald-light);
+    }
+
+    .choice-tile.wrong-state {
+      background: var(--crimson-light);
+    }
+
+    .choice-icon {
+      font-size: 1.45rem;
+      line-height: 1;
+    }
+
+    .choice-main {
+      font-family: var(--font-comic);
+      font-size: 1.15rem;
+      letter-spacing: 0.7px;
+      color: var(--ink);
+    }
+
+    .choice-sub {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    /* Stacked Multiple Choice / Multi-Select Options */
+    .option-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      border: 2.5px solid var(--ink);
+      background: #FFFFFF;
+      box-shadow: 3px 3px 0 var(--ink);
+      cursor: pointer;
+      font-family: var(--font-ui);
+      font-size: 0.89rem;
+      font-weight: 800;
+      color: var(--ink);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .option-row:hover {
+      background: var(--bg-sky);
+      transform: translateY(-1px);
+    }
+
+    .option-row.selected {
+      background: var(--amber-light);
+    }
+
+    .option-row.correct-state {
+      background: var(--emerald-light);
+    }
+
+    .option-row.wrong-state {
+      background: var(--crimson-light);
+    }
+
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2.5px solid var(--ink);
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .option-row.selected .check-box {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .option-row.correct-state .check-box {
+      background: var(--emerald);
+      color: #FFFFFF;
+    }
+
+    /* Primary & Secondary Action Buttons */
+    .action-bar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .btn-comic {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      border: 3px solid var(--ink);
+      font-family: var(--font-comic);
+      font-size: 1.18rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 3.5px 3.5px 0 var(--ink);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn-comic:hover {
+      transform: translateY(-1.5px);
+      filter: brightness(1.03);
+    }
+
+    .btn-comic:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .btn-primary {
+      background: var(--line-a);
+      color: #FFFFFF;
+      flex: 1;
+    }
+
+    .btn-success {
+      background: var(--emerald);
+      color: #FFFFFF;
+      flex: 1;
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: var(--ink);
+      flex: 1;
+    }
+
+    .btn-hint {
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 0.84rem;
+      font-weight: 900;
+      letter-spacing: 0;
+      padding: 10px 14px;
+    }
+
+    /* Step-Wise Hint & Feedback Ribbon (Never blocks graph!) */
+    .feedback-banner {
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      border: 2.5px solid var(--ink);
+      font-size: 0.86rem;
+      font-weight: 800;
+      line-height: 1.4;
+      display: none;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .feedback-banner.visible { display: block; }
+
+    .feedback-banner.fb-success {
+      background: var(--emerald-light);
+      color: #064E3B;
+    }
+
+    .feedback-banner.fb-nudge {
+      background: #FFF7ED;
+      color: #9A3412;
+    }
+
+    .feedback-banner.fb-hint {
+      background: var(--violet-light);
+      color: #4C1D95;
+    }
+
+    .fb-heading {
+      font-family: var(--font-comic);
+      font-size: 1.08rem;
+      letter-spacing: 0.7px;
+      margin-bottom: 2px;
+      display: block;
+    }
+
+    /* World Transition Card inside Right Deck */
+    .world-complete-card {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 3px solid var(--ink);
+      background: linear-gradient(135deg, #FEF3C7 0%, #D1FAE5 100%);
+      box-shadow: var(--shadow-hard);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    .wc-title {
+      font-family: var(--font-comic);
+      font-size: 1.8rem;
+      letter-spacing: 1.2px;
+      color: var(--ink);
+    }
+
+    /* =========================================================================
+       FOOTER BRANDING BAR (LearnFun)
+       ========================================================================= */
+    .footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 18px;
+      background: var(--surface);
+      border-top: 2.5px solid var(--ink);
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .footer-bar a {
+      color: var(--line-a);
+      text-decoration: none;
+      font-weight: 900;
+    }
+
+    .footer-bar a:hover {
+      text-decoration: underline;
+    }
+
+    /* =========================================================================
+       TEACHER VAULT SLIDE-OVER DRAWER (PIN: 1234)
+       ========================================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .vault-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(420px, 94vw);
+      height: 100dvh;
+      background: #FFFFFF;
+      border-left: 4px solid var(--ink);
+      z-index: 70;
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -8px 0 28px rgba(15, 23, 42, 0.2);
+    }
+
+    .vault-drawer.open {
+      transform: translateX(0);
+    }
+
+    .vault-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: var(--ink);
+      color: #FFFFFF;
+      border-bottom: 3px solid var(--ink);
+    }
+
+    .vault-header h2 {
+      font-family: var(--font-comic);
+      font-size: 1.45rem;
+      letter-spacing: 1px;
+    }
+
+    .vault-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 8px 0;
+    }
+
+    .pin-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 3px solid var(--ink);
+      background: #E2E8F0;
+    }
+
+    .pin-dot.filled {
+      background: var(--line-a);
+    }
+
+    .pin-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 240px;
+      margin: 0 auto;
+    }
+
+    .pin-key {
+      padding: 12px;
+      border-radius: 12px;
+      border: 2.5px solid var(--ink);
+      background: #F8FAFC;
+      font-family: var(--font-math);
+      font-size: 1.15rem;
+      font-weight: 800;
+      box-shadow: 2.5px 2.5px 0 var(--ink);
+      cursor: pointer;
+    }
+
+    .pin-key:hover { background: var(--line-a-light); }
+    .pin-key:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+
+    .vault-section {
+      padding: 12px;
+      border-radius: 12px;
+      border: 2.5px solid var(--ink);
+      background: #F8FAFC;
+    }
+
+    .vault-section h3 {
+      font-family: var(--font-comic);
+      font-size: 1.1rem;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+      color: var(--line-a);
+    }
+
+    .vault-jump-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .jump-btn {
+      padding: 6px 4px;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      background: #FFFFFF;
+      font-family: var(--font-math);
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .jump-btn.active { background: var(--amber); }
+    .jump-btn.solved { background: var(--emerald-light); }
+
+    /* Animations (smooth, calm, zero screen shake) */
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { r: 7; opacity: 1; }
+      50% { r: 10; opacity: 0.85; }
+    }
+
+    .pulse-ring {
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== TOP COMMAND STRIP ==================== -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true">
+          <!-- Custom Inline SVG X-Ray Lens Icon -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <line x1="8" y1="11" x2="14" y2="11"></line>
+            <line x1="11" y1="8" x2="11" y2="14"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">SYSTEMS X-RAY</div>
+          <div class="brand-sub focus-hide">Special Cases Detective Lab • Algebra 1 exam</div>
+        </div>
+      </div>
+
+      <!-- 4-World Progress Pills -->
+      <nav class="world-nav focus-hide" id="worldNav" aria-label="Curriculum Worlds"></nav>
+
+      <!-- Utility Buttons -->
+      <div class="utility-group">
+        <div class="stat-chip focus-hide" id="xpBadge" title="Detective XP and Streak">
+          <span>⭐</span> <span id="xpVal">0</span> XP · 🔥<span id="streakVal">0</span>
+        </div>
+        <button class="icon-btn" id="grooveBtn" title="Toggle Chill Background Groove" aria-pressed="false">
+          🎵 <span class="focus-hide">Groove</span>
+        </button>
+        <button class="icon-btn" id="muteBtn" title="Mute / Unmute Sound Effects" aria-pressed="false">
+          🔊
+        </button>
+        <button class="icon-btn" id="focusBtn" title="Toggle Focus Mode for Tutoring" aria-pressed="false">
+          🎯 <span class="focus-hide">Focus</span>
+        </button>
+        <button class="icon-btn vault-btn" id="vaultOpenBtn" title="PIN-Protected Teacher Vault">
+          🔐 Vault
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN TWO-COLUMN WORKSPACE ==================== -->
+    <main class="workspace">
+      <!-- LEFT STAGE: SVG GRAPHER + EQUATION INSPECTOR -->
+      <section class="left-stage" aria-label="Interactive Coordinate Graph and Equation Inspector">
+        <div class="comic-card graph-card">
+          <div class="graph-header">
+            <div class="legend-pills">
+              <span class="legend-tag tag-a">
+                <span class="legend-swatch" style="background: var(--line-a);"></span> Line A
+              </span>
+              <span class="legend-tag tag-b">
+                <span class="legend-swatch" style="background: var(--line-b);"></span> Line B
+              </span>
+            </div>
+            <div class="graph-status-badge status-one" id="graphStatusBadge">⚡ CLASH!</div>
+          </div>
+
+          <div class="svg-stage-wrap">
+            <!-- Responsive Vector Coordinate Plane (-10 to 10) -->
+            <svg id="coordSvg" viewBox="0 0 440 440" role="img" aria-label="Coordinate plane displaying Line A and Line B"></svg>
+
+            <!-- Inspect-First Blueprint Veil (used on Inspection / Collapse challenges before answer) -->
+            <div class="graph-veil hidden" id="graphVeil">
+              <div class="veil-badge" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </div>
+              <div class="veil-title">INSPECT BY EYE FIRST!</div>
+              <div class="veil-desc">
+                Use the <strong>Equation Inspector</strong> below (or toggle the <strong>X-Ray Lens</strong>) to classify this system without graphing. The live graph unlocks automatically!
+              </div>
+              <button class="icon-btn" id="peekGraphBtn" style="margin-top: 4px; background: #FFF;">
+                👁️ Peek Graph Anyway
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Equation Inspector Card -->
+        <div class="comic-card inspector-card">
+          <div class="inspector-top">
+            <div class="inspector-label">🔬 EQUATION INSPECTOR</div>
+            <button class="xray-btn" id="xrayToggleBtn" aria-pressed="false">
+              ⚡ X-RAY LENS: OFF
+            </button>
+          </div>
+          <div class="eq-grid">
+            <div class="eq-box box-a">
+              <span class="eq-tag">A</span>
+              <span class="eq-text" id="eqAText">y = 2x - 3</span>
+            </div>
+            <div class="eq-box box-b">
+              <span class="eq-tag">B</span>
+              <span class="eq-text" id="eqBText">y = -x + 2</span>
+            </div>
+          </div>
+          <!-- Dynamic X-Ray Algebraic Breakdown Strip -->
+          <div class="xray-panel" id="xrayPanel"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT DECK: GUIDED STEP-BY-STEP ACTION PANEL -->
+      <section class="right-deck" aria-label="Challenge Controls and Guidance">
+        <div class="comic-card action-card" id="actionCard">
+          <!-- Meta Row -->
+          <div class="challenge-meta">
+            <span class="world-kicker" id="worldKicker">World 1 • Challenge 1 of 6</span>
+            <div class="phase-pills" id="phasePills">
+              <span class="phase-pill current">1. Build</span>
+              <span class="phase-pill">2. Infer</span>
+              <span class="phase-pill">3. Answer</span>
+            </div>
+          </div>
+
+          <!-- 6-Challenge Progress Track within current world -->
+          <div class="dot-track" id="dotTrack" aria-label="World Challenges"></div>
+
+          <!-- Prompt Box -->
+          <div class="prompt-box" id="promptBox">
+            <div class="prompt-title" id="promptTitle">Loading Challenge...</div>
+            <div class="prompt-body" id="promptBody"></div>
+            <div class="collapse-box" id="collapseBox" style="display: none;"></div>
+          </div>
+
+          <!-- Dynamic Interactive Controls (Sliders, Classification Trio, Multi-Select, etc.) -->
+          <div class="controls-zone" id="controlsZone"></div>
+
+          <!-- Non-Blocking Feedback & Step-Wise Hint Banner -->
+          <div class="feedback-banner" id="feedbackBanner" role="status" aria-live="polite"></div>
+
+          <!-- Bottom Action Buttons -->
+          <div class="action-bar" id="actionBar"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== FOOTER BRANDING ==================== -->
+    <footer class="footer-bar focus-hide">
+      <span>🎯 2023 exam Algebra I • Special Cases by Inspection (<code>A.REI.C.6</code>)</span>
+      <span>
+        Powered by <a href="https://learnfun.in" target="_blank" rel="noopener noreferrer">LearnFun (learnfun.in)</a>
+        • Tutoring WhatsApp: <a href="https://wa.me/918002416363" target="_blank" rel="noopener noreferrer">+91 80024 16363</a>
+      </span>
+    </footer>
+  </div>
+
+  <!-- ==================== PIN-PROTECTED TEACHER VAULT DRAWER ==================== -->
+  <div class="drawer-backdrop" id="vaultBackdrop"></div>
+  <aside class="vault-drawer" id="vaultDrawer" aria-label="Teacher Vault">
+    <div class="vault-header">
+      <h2>🔐 TEACHER VAULT</h2>
+      <button class="icon-btn" id="vaultCloseBtn" style="background: #FFF; color: var(--ink);">✕ Close</button>
+    </div>
+    <div class="vault-body" id="vaultBody"></div>
+  </aside>
+
+  <script>
+    /* =========================================================================
+       SYSTEMS X-RAY — COMPLETE APPLICATION LOGIC
+       ========================================================================= */
+    (() => {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+         1. PROCEDURAL WEB AUDIO API SONIFICATION ENGINE
+         ----------------------------------------------------------------------- */
+      class AudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+          this.grooveOn = false;
+          this.grooveTimer = null;
+          this.grooveStep = 0;
+          // Pleasant C-major pentatonic scale frequencies
+          this.scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99];
+        }
+
+        ensureContext() {
+          if (this.muted) return null;
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!AudioCtx) return null;
+              this.ctx = new AudioCtx();
+            }
+            if (this.ctx.state === 'suspended') {
+              this.ctx.resume();
+            }
+            return this.ctx;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        playTone(freq, duration = 0.18, type = 'triangle', volume = 0.12, delay = 0) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          try {
+            const now = ctx.currentTime + delay;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+          } catch (e) {
+            // Silently handle audio playback errors
+          }
+        }
+
+        // Kalimba / Marimba tick mapped to slider index
+        playTick(index) {
+          const safeIdx = Math.abs(Math.round(index)) % this.scale.length;
+          this.playTone(this.scale[safeIdx], 0.12, 'sine', 0.11);
+        }
+
+        // Relationship-specific musical harmony
+        playRelation(rel) {
+          if (rel === 'no') {
+            // Open suspended fifth (Parallel tracks)
+            this.playTone(392.00, 0.35, 'triangle', 0.09, 0);
+            this.playTone(587.33, 0.35, 'triangle', 0.09, 0.04);
+          } else if (rel === 'inf') {
+            // Bright unison octave bloom (Clone!)
+            this.playTone(523.25, 0.38, 'sine', 0.10, 0);
+            this.playTone(1046.50, 0.42, 'sine', 0.07, 0.03);
+            this.playTone(659.25, 0.35, 'triangle', 0.06, 0.06);
+          } else {
+            // Warm major triad (Intersection Clash)
+            this.playTone(329.63, 0.25, 'triangle', 0.08, 0);
+            this.playTone(392.00, 0.25, 'triangle', 0.08, 0.04);
+          }
+        }
+
+        playSuccess() {
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((f, i) => this.playTone(f, 0.28, 'triangle', 0.11, i * 0.07));
+        }
+
+        playWorldClear() {
+          const notes = [523.25, 587.33, 659.25, 783.99, 1046.50];
+          notes.forEach((f, i) => this.playTone(f, 0.35, 'sine', 0.12, i * 0.08));
+        }
+
+        playNudge() {
+          // Gentle wooden knock — never harsh
+          this.playTone(196.00, 0.16, 'sine', 0.09, 0);
+          this.playTone(174.61, 0.18, 'sine', 0.08, 0.08);
+        }
+
+        toggleMute() {
+          this.muted = !this.muted;
+          if (this.muted && this.grooveOn) {
+            this.stopGroove();
+          }
+          return this.muted;
+        }
+
+        toggleGroove() {
+          if (this.grooveOn) {
+            this.stopGroove();
+          } else {
+            if (this.muted) this.muted = false;
+            this.startGroove();
+          }
+          return this.grooveOn;
+        }
+
+        startGroove() {
+          if (this.grooveOn) return;
+          this.ensureContext();
+          this.grooveOn = true;
+          // Chill meditative pentatonic pulse
+          const pattern = [261.63, 329.63, 392.00, 329.63, 293.66, 392.00, 440.00, 329.63];
+          const playStep = () => {
+            if (!this.grooveOn || this.muted) return;
+            const freq = pattern[this.grooveStep % pattern.length];
+            this.playTone(freq * 0.5, 0.55, 'sine', 0.032, 0);
+            if (this.grooveStep % 2 === 0) {
+              this.playTone(freq, 0.42, 'triangle', 0.024, 0.02);
+            }
+            this.grooveStep++;
+          };
+          playStep();
+          this.grooveTimer = setInterval(playStep, 620);
+        }
+
+        stopGroove() {
+          this.grooveOn = false;
+          if (this.grooveTimer) {
+            clearInterval(this.grooveTimer);
+            this.grooveTimer = null;
+          }
+        }
+      }
+
+      const audio = new AudioEngine();
+
+      /* -----------------------------------------------------------------------
+         2. MATH & FORMATTING HELPERS
+         ----------------------------------------------------------------------- */
+      // Format slope-intercept line y = mx + b cleanly
+      function fmtSlopeIntercept(m, b) {
+        let mPart = '';
+        if (m === 0) {
+          mPart = '';
+        } else if (m === 1) {
+          mPart = 'x';
+        } else if (m === -1) {
+          mPart = '-x';
+        } else if (Math.abs(m - 0.5) < 1e-6) {
+          mPart = '(1/2)x';
+        } else if (Math.abs(m - 1.5) < 1e-6) {
+          mPart = '(3/2)x';
+        } else {
+          mPart = `${m}x`;
+        }
+
+        if (m === 0) return `y = ${b}`;
+        if (b === 0) return `y = ${mPart}`;
+        const sign = b > 0 ? ' + ' : ' - ';
+        return `y = ${mPart}${sign}${Math.abs(b)}`;
+      }
+
+      // Format standard form Ax + By = C cleanly
+      function fmtStandard(A, B, C) {
+        const parts = [];
+        if (A !== 0) {
+          if (A === 1) parts.push('x');
+          else if (A === -1) parts.push('-x');
+          else parts.push(`${A}x`);
+        }
+        if (B !== 0) {
+          const absB = Math.abs(B);
+          const bStr = absB === 1 ? 'y' : `${absB}y`;
+          if (parts.length === 0) {
+            parts.push(B < 0 ? `-${bStr}` : bStr);
+          } else {
+            parts.push(B < 0 ? `- ${bStr}` : `+ ${bStr}`);
+          }
+        }
+        return `${parts.join(' ')} = ${C}`;
+      }
+
+      // Greatest common divisor for clean fraction ratios
+      function gcd(a, b) {
+        a = Math.abs(Math.round(a));
+        b = Math.abs(Math.round(b));
+        while (b) {
+          const t = b;
+          b = a % b;
+          a = t;
+        }
+        return a || 1;
+      }
+
+      function fmtRatio(num, den) {
+        if (Math.abs(den) < 1e-9) return 'undef';
+        const val = num / den;
+        if (Math.abs(val - Math.round(val)) < 1e-6) return `${Math.round(val)}`;
+        // Scale by 10 if needed for clean integers
+        const n = Math.round(num * 10);
+        const d = Math.round(den * 10);
+        const g = gcd(n, d);
+        let rn = n / g;
+        let rd = d / g;
+        if (rd < 0) { rn = -rn; rd = -rd; }
+        return `${rn}/${rd}`;
+      }
+
+      function fmtNum(n) {
+        if (Math.abs(n) < 1e-9) return '0';
+        if (Math.abs(n - Math.round(n)) < 1e-6) return `${Math.round(n)}`;
+        return Number(n.toFixed(2)).toString();
+      }
+
+      // Analyze two lines given in standard form A*x + B*y = C
+      function analyzeSystem(lineA, lineB) {
+        const { A: A1, B: B1, C: C1 } = lineA;
+        const { A: A2, B: B2, C: C2 } = lineB;
+        const det = A1 * B2 - A2 * B1;
+
+        if (Math.abs(det) > 1e-9) {
+          const x = (C1 * B2 - C2 * B1) / det;
+          const y = (A1 * C2 - A2 * C1) / det;
+          return { type: 'one', x, y };
+        }
+        // Determinant is 0 => parallel or identical
+        const check1 = Math.abs(A1 * C2 - A2 * C1);
+        const check2 = Math.abs(B1 * C2 - B2 * C1);
+        if (check1 < 1e-7 && check2 < 1e-7) {
+          return { type: 'inf' };
+        }
+        return { type: 'no' };
+      }
+
+      // Convert y = mx + b into Ax + By = C  =>  (-m)x + 1y = b
+      function fromMB(m, b) {
+        return { A: -m, B: 1, C: b, m, b };
+      }
+
+      // Clip a line Ax + By = C to box [-10, 10] x [-10, 10]
+      function getClippedSegment(line, min = -10, max = 10) {
+        const { A, B, C } = line;
+        const pts = [];
+
+        const addIfUnique = (x, y) => {
+          if (x < min - 1e-6 || x > max + 1e-6 || y < min - 1e-6 || y > max + 1e-6) return;
+          for (const p of pts) {
+            if (Math.hypot(p.x - x, p.y - y) < 1e-4) return;
+          }
+          pts.push({ x, y });
+        };
+
+        // Intersect with x = min, x = max
+        if (Math.abs(B) > 1e-9) {
+          addIfUnique(min, (C - A * min) / B);
+          addIfUnique(max, (C - A * max) / B);
+        }
+        // Intersect with y = min, y = max
+        if (Math.abs(A) > 1e-9) {
+          addIfUnique((C - B * min) / A, min);
+          addIfUnique((C - B * max) / A, max);
+        }
+
+        if (pts.length >= 2) {
+          return [pts[0], pts[1]];
+        }
+        return null;
+      }
+
+      /* -----------------------------------------------------------------------
+         3. CURRICULUM DATA: 4 WORLDS x 6 CHALLENGES = 24 CHALLENGES
+         ----------------------------------------------------------------------- */
+      const WORLDS = [
+        {
+          id: 1,
+          shortName: 'W1: Slope Scan',
+          title: 'World 1: Slope-Intercept Scanner',
+          subtitle: 'Spot matching slopes, opposite-sign traps, and quick mental rewrites.'
+        },
+        {
+          id: 2,
+          shortName: 'W2: Clones',
+          title: 'World 2: Standard Form & Clone Detector',
+          subtitle: 'Compare A, B, and C scaling ratios without solving for y.'
+        },
+        {
+          id: 3,
+          shortName: 'W3: Collapse',
+          title: 'World 3: Collapse Statement Decoder',
+          subtitle: 'Decode 0 = 5, 0 = 0, and defeat the x = 0 axis trap.'
+        },
+        {
+          id: 4,
+          shortName: 'W4: Boss k',
+          title: 'World 4: Parameter k Boss Lab',
+          subtitle: 'Engineer coefficients k and c for exam mastery.'
+        }
+      ];
+
+      const CHALLENGES = [
+        /* ===================== WORLD 1: SLOPE-INTERCEPT SCANNER ===================== */
+        {
+          id: 'W1-C1',
+          world: 1,
+          num: 1,
+          mode: 'build_classify',
+          showGraphLive: true,
+          title: 'Build Railroad Tracks (No Solution)',
+          prompt: 'Line A is fixed at <code>y = 2x - 3</code>. Slide Line B\'s slope <code>m</code> and y-intercept <code>b</code> until the two lines become <strong>parallel railroad tracks</strong> that never intersect!',
+          lineA: () => fromMB(2, -3),
+          eqADisplay: () => 'y = 2x - 3',
+          sliders: [
+            { key: 'm', label: 'Line B Slope (m)', min: -5, max: 5, step: 1, initial: -1 },
+            { key: 'b', label: 'Line B y-Intercept (b)', min: -7, max: 7, step: 1, initial: 2 }
+          ],
+          lineB: (s) => fromMB(s.m, s.b),
+          eqBDisplay: (s) => fmtSlopeIntercept(s.m, s.b),
+          checkBuild: (s) => s.m === 2 && s.b !== -3,
+          buildTargetDesc: 'parallel lines (same slope m = 2, different y-intercept b ≠ -3)',
+          followUpPrompt: 'Awesome tracks! Now lock in the algebraic reason this system has <strong>No Solution</strong>:',
+          followUpOptions: [
+            { text: 'Same slope (m = 2) and DIFFERENT y-intercepts', correct: true },
+            { text: 'Same slope (m = 2) and SAME y-intercept', correct: false },
+            { text: 'Opposite slopes (2 and -2) with same y-intercept', correct: false }
+          ],
+          xrayMode: 'mb',
+          hints: [
+            'Parallel lines rise and run at the exact same tilt. What is Line A\'s slope m?',
+            'Set m = 2 so both lines tilt identically, and keep b at any number other than -3!'
+          ],
+          vault: {
+            answer: 'Build: m = 2, any b ≠ -3 | Reason: Same slope, different y-intercepts.',
+            proof: 'Line A has m₁ = 2, b₁ = -3. Parallel lines require m₁ = m₂ and b₁ ≠ b₂.',
+            trap: 'Students sometimes match b = -3 too, accidentally creating a Clone (infinitely many solutions) instead of parallel lines.'
+          }
+        },
+        {
+          id: 'W1-C2',
+          world: 1,
+          num: 2,
+          mode: 'build_classify',
+          showGraphLive: true,
+          title: 'Engineer a Doppelgänger (Clone)',
+          prompt: 'Line A is fixed at <code>y = -x + 4</code>. Tune Line B\'s <code>m</code> and <code>b</code> so that EVERY point on Line A also lies on Line B (<strong>Infinitely Many Solutions</strong>).',
+          lineA: () => fromMB(-1, 4),
+          eqADisplay: () => 'y = -x + 4',
+          sliders: [
+            { key: 'm', label: 'Line B Slope (m)', min: -5, max: 5, step: 1, initial: 2 },
+            { key: 'b', label: 'Line B y-Intercept (b)', min: -6, max: 7, step: 1, initial: -2 }
+          ],
+          lineB: (s) => fromMB(s.m, s.b),
+          eqBDisplay: (s) => fmtSlopeIntercept(s.m, s.b),
+          checkBuild: (s) => s.m === -1 && s.b === 4,
+          buildTargetDesc: 'an exact overlapping clone (m = -1 and b = 4)',
+          followUpPrompt: 'Direct overlap locked! Which statement describes the solution set of identical lines?',
+          followUpOptions: [
+            { text: 'Every ordered pair (x, y) on the line is a solution', correct: true },
+            { text: 'Only the y-intercept (0, 4) is a solution', correct: false },
+            { text: 'Any random point anywhere on the coordinate plane works', correct: false }
+          ],
+          xrayMode: 'mb',
+          hints: [
+            'Remember: -x means a slope of m = -1.',
+            'Match BOTH the slope (m = -1) AND the y-intercept (b = 4) to fuse the lines.'
+          ],
+          vault: {
+            answer: 'Build: m = -1, b = 4 | Statement: Every ordered pair (x, y) on the line is a solution.',
+            proof: 'm₁ = m₂ = -1 and b₁ = b₂ = 4 produces identical lines.',
+            trap: 'Classic exam misconception: "Infinitely many solutions" does NOT mean every point on the plane—only every point ON that shared line!'
+          }
+        },
+        {
+          id: 'W1-C3',
+          world: 1,
+          num: 3,
+          mode: 'trio',
+          showGraphLive: false,
+          title: 'Watch Out: The Opposite-Sign Trap!',
+          prompt: 'Inspect the two equations carefully. Both contain a <code>3</code> and a <code>+ 2</code> — don\'t rush! How many solutions does this system have?',
+          lineA: () => fromMB(3, 2),
+          eqADisplay: () => 'y = 3x + 2',
+          lineB: () => fromMB(-3, 2),
+          eqBDisplay: () => 'y = -3x + 2',
+          correct: 'one',
+          xrayMode: 'mb',
+          hints: [
+            'Compare the signs of the slopes: +3 vs. -3. Are they equal?',
+            'Because m₁ = 3 ≠ m₂ = -3, the lines MUST cross at exactly one point—here right at their shared y-intercept (0, 2)!'
+          ],
+          vault: {
+            answer: 'One Solution — intersects at (0, 2).',
+            proof: 'm₁ = 3 and m₂ = -3. Whenever m₁ ≠ m₂, linear systems always have exactly one solution.',
+            trap: 'Students see identical y-intercepts (+2) and similar digits (3 and -3) and impulsively pick Infinitely Many.'
+          }
+        },
+        {
+          id: 'W1-C4',
+          world: 1,
+          num: 4,
+          mode: 'trio',
+          showGraphLive: false,
+          title: 'One-Step Mental Rewrite',
+          prompt: 'Line B isn\'t solved for <code>y</code> yet! Mentally divide Line B by <code>2</code>, then classify the system by inspection.',
+          lineA: () => fromMB(3, -4),
+          eqADisplay: () => 'y = 3x - 4',
+          lineB: () => ({ A: -6, B: 2, C: -8, m: 3, b: -4 }),
+          eqBDisplay: () => '2y = 6x - 8',
+          correct: 'inf',
+          xrayMode: 'mb',
+          hints: [
+            'Divide EVERY term of 2y = 6x - 8 by 2: (2y)/2 = (6x)/2 - 8/2.',
+            'Line B simplifies to y = 3x - 4 — exact match with Line A!'
+          ],
+          vault: {
+            answer: 'Infinitely Many Solutions.',
+            proof: 'Dividing 2y = 6x - 8 by 2 yields y = 3x - 4, identical to Line A.',
+            trap: 'Students compare 6 and 3 without isolating y first and falsely conclude the slopes are different.'
+          }
+        },
+        {
+          id: 'W1-C5',
+          world: 1,
+          num: 5,
+          mode: 'trio',
+          showGraphLive: false,
+          title: 'Hidden Parallel Shift',
+          prompt: 'Isolate <code>y</code> mentally in Line B by dividing by <code>3</code>. Are these lines intersecting, parallel, or clones?',
+          lineA: () => fromMB(-2, 5),
+          eqADisplay: () => 'y = -2x + 5',
+          lineB: () => ({ A: 6, B: 3, C: 9, m: -2, b: 3 }),
+          eqBDisplay: () => '3y = -6x + 9',
+          correct: 'no',
+          xrayMode: 'mb',
+          hints: [
+            'Divide every term of 3y = -6x + 9 by 3.',
+            'Line B becomes y = -2x + 3. Same slope (-2), different y-intercepts (5 vs. 3)!'
+          ],
+          vault: {
+            answer: 'No Solution (Parallel Lines).',
+            proof: '3y = -6x + 9 simplifies to y = -2x + 3. Since m₁ = m₂ = -2 and 5 ≠ 3, the lines are parallel.',
+            trap: 'Watch for arithmetic slips on negative division: -6 ÷ 3 = -2.'
+          }
+        },
+        {
+          id: 'W1-C6',
+          world: 1,
+          num: 6,
+          mode: 'trio',
+          showGraphLive: false,
+          title: 'Zero-Slope Horizontal Tracks',
+          prompt: 'No <code>x</code> appears in either equation! What kind of lines are <code>y = 4</code> and <code>2y = -6</code>, and how many solutions exist?',
+          lineA: () => fromMB(0, 4),
+          eqADisplay: () => 'y = 4',
+          lineB: () => ({ A: 0, B: 2, C: -6, m: 0, b: -3 }),
+          eqBDisplay: () => '2y = -6',
+          correct: 'no',
+          xrayMode: 'mb',
+          hints: [
+            'Simplify 2y = -6 to get y = -3. Both equations are horizontal lines with slope m = 0.',
+            'One horizontal line sits at height 4, the other at height -3. Can they ever meet?'
+          ],
+          vault: {
+            answer: 'No Solution (Parallel Horizontal Lines).',
+            proof: 'y = 4 and y = -3 both have slope m = 0 with distinct y-intercepts (4 ≠ -3).',
+            trap: 'Students sometimes freeze when x is missing, forgetting y = c is a horizontal line with slope 0.'
+          }
+        },
+
+        /* ===================== WORLD 2: STANDARD FORM & CLONE DETECTOR ===================== */
+        {
+          id: 'W2-C1',
+          world: 2,
+          num: 1,
+          mode: 'build_classify',
+          showGraphLive: true,
+          title: 'Scale-Clone Lab',
+          prompt: 'Look at the left sides: <code>2x + 3y</code> doubled to <code>4x + 6y</code>. Tune the constant <code>c</code> in Line B so both equations become <strong>exact Clones</strong>!',
+          lineA: () => ({ A: 2, B: 3, C: 6 }),
+          eqADisplay: () => '2x + 3y = 6',
+          sliders: [
+            { key: 'c', label: 'Constant c in 4x + 6y = c', min: -6, max: 18, step: 1, initial: 4 }
+          ],
+          lineB: (s) => ({ A: 4, B: 6, C: s.c }),
+          eqBDisplay: (s) => `4x + 6y = ${s.c}`,
+          checkBuild: (s) => s.c === 12,
+          buildTargetDesc: 'an exact clone by setting c = 12 (2 × 6)',
+          followUpPrompt: 'Boom—exact Clone! In standard form Ax + By = C, when are two equations identical?',
+          followUpOptions: [
+            { text: 'When A, B, AND C are all multiplied by the exact same scale factor', correct: true },
+            { text: 'When A and B are multiplied by 2, but C stays the same', correct: false },
+            { text: 'When A, B, and C have the exact same sum', correct: false }
+          ],
+          xrayMode: 'ratio',
+          hints: [
+            'Notice 4 ÷ 2 = 2 and 6 ÷ 3 = 2. The entire left side was multiplied by 2.',
+            'Multiply the right side by 2 as well: 6 × 2 = 12!'
+          ],
+          vault: {
+            answer: 'Build: c = 12 | All three coefficients A, B, and C scale by 2.',
+            proof: '2(2x + 3y = 6) => 4x + 6y = 12. Ratio check: 4/2 = 6/3 = 12/6 = 2.',
+            trap: 'Students often leave c = 6, thinking the right side doesn\'t need to scale—which creates parallel lines instead.'
+          }
+        },
+        {
+          id: 'W2-C2',
+          world: 2,
+          num: 2,
+          mode: 'trio',
+          showGraphLive: false,
+          title: 'The Almost-Clone Shift',
+          prompt: 'Use the Standard Form Ratio Scanner (don\'t solve for y!). Check how <code>A</code>, <code>B</code>, and <code>C</code> scale from Line A to Line B.',
+          lineA: () => ({ A: 2, B: -3, C: 6 }),
+          eqADisplay: () => '2x - 3y = 6',
+          lineB: () => ({ A: 4, B: -6, C: 10 }),
+          eqBDisplay: () => '4x - 6y = 10',
+          correct: 'no',
+          xrayMode: 'ratio',
+          hints: [
+            'Check the ratios: 4/2 = 2 and (-6)/(-3) = 2. Now check the constants: is 10/6 equal to 2?',
+            'Left side doubled (×2), but 6 × 2 = 12 ≠ 10! Matching LHS + mismatched RHS means Parallel (No Solution).'
+          ],
+          vault: {
+            answer: 'No Solution.',
+            proof: 'A₂/A₁ = 4/2 = 2 and B₂/B₁ = -6/-3 = 2, but C₂/C₁ = 10/6 ≠ 2 => Parallel lines.',
+            trap: 'Fast test shortcut: if LHS is a multiple of the other LHS, only check whether the RHS obeys that same multiple!'
+          }
+        },
+        {
+          id: 'W2-C3',
+          world: 2,
+          num: 3,
+          mode: 'trio',
+          showGraphLive: false,
+          title: 'Sign-Flip Impostor',
+          prompt: 'Look closely at the middle signs: <code>+ 3y</code> vs <code>- 3y</code>. Are these parallel, clones, or intersecting?',
+          lineA: () => ({ A: 2, B: 3, C: 6 }),
+          eqADisplay: () => '2x + 3y = 6',
+          lineB: () => ({ A: 2, B: -3, C: 6 }),
+          eqBDisplay: () => '2x - 3y = 6',
+          correct: 'one',
+          xrayMode: 'ratio',
+          hints: [
+            'Check the ratios of x and y: A₂/A₁ = 2/2 = +1, while B₂/B₁ = (-3)/3 = -1.',
+            'Since +1 ≠ -1, the slopes are different (-2/3 vs. +2/3). They intersect once at (3, 0)!'
+          ],
+          vault: {
+            answer: 'One Solution — intersects at (3, 0).',
+            proof: 'A₂/A₁ = 1 ≠ B₂/B₁ = -1. Adding equations immediately gives 4x = 12 => x = 3, y = 0.',
+            trap: 'One of the #1 Algebra 1 inspection mistakes: ignoring the sign flip on the y-term.'
+          }
+        },
+        {
+          id: 'W2-C4',
+          world: 2,
+          num: 4,
+          mode: 'trio',
+          showGraphLive: false,
+          title: 'Negative Multiplier Disguise',
+          prompt: 'Every sign flipped between Line A and Line B! Check whether a single negative multiplier transforms all of Line A into Line B.',
+          lineA: () => ({ A: 1, B: -2, C: 4 }),
+          eqADisplay: () => 'x - 2y = 4',
+          lineB: () => ({ A: -3, B: 6, C: -12 }),
+          eqBDisplay: () => '-3x + 6y = -12',
+          correct: 'inf',
+          xrayMode: 'ratio',
+          hints: [
+            'Try multiplying Line A by -3: (-3)(x) = -3x, (-3)(-2y) = +6y, (-3)(4) = -12.',
+            'All three ratios equal -3! That makes Line B a perfect Clone of Line A.'
+          ],
+          vault: {
+            answer: 'Infinitely Many Solutions.',
+            proof: '(-3)/1 = 6/(-2) = (-12)/4 = -3. Every term scaled by -3.',
+            trap: 'Students sometimes think opposite signs always mean different slopes—forgetting multiplying an entire equation by a negative preserves the line.'
+          }
+        },
+        {
+          id: 'W2-C5',
+          world: 2,
+          num: 5,
+          mode: 'trio',
+          showGraphLive: false,
+          title: 'Scrambled Terms Alert!',
+          prompt: 'CAREFUL! Line B wrote <code>y</code> BEFORE <code>x</code>: <code>6y + 3x = -12</code>. Align <code>x</code> with <code>x</code> and <code>y</code> with <code>y</code> before checking ratios!',
+          lineA: () => ({ A: 2, B: 4, C: 8 }),
+          eqADisplay: () => '2x + 4y = 8',
+          lineB: () => ({ A: 3, B: 6, C: -12 }),
+          eqBDisplay: () => '6y + 3x = -12',
+          correct: 'no',
+          xrayMode: 'ratio',
+          hints: [
+            'Reorder Line B so x comes first: 3x + 6y = -12.',
+            'Now check ratios: x-ratio is 3/2 = 1.5, y-ratio is 6/4 = 1.5, constant ratio is -12/8 = -1.5. Match on LHS, mismatch on RHS!'
+          ],
+          vault: {
+            answer: 'No Solution (Parallel).',
+            proof: 'Rewritten as 3x + 6y = -12: A₂/A₁ = 3/2, B₂/B₁ = 6/4 = 3/2, C₂/C₁ = -12/8 = -3/2 ≠ 3/2.',
+            trap: 'exam loves swapping x and y order (By + Ax = C) to catch students comparing A₁ to B₂.'
+          }
+        },
+        {
+          id: 'W2-C6',
+          world: 2,
+          num: 6,
+          mode: 'build_classify',
+          showGraphLive: true,
+          title: 'Break the Clone into Parallel Tracks',
+          prompt: 'Right now Line B (<code>-6x + 2y = -10</code>) is an exact <strong>Clone</strong> of <code>3x - y = 5</code> (multiplied by -2). Slide <code>c</code> to break the Clone and create <strong>No Solution</strong>!',
+          lineA: () => ({ A: 3, B: -1, C: 5 }),
+          eqADisplay: () => '3x - y = 5',
+          sliders: [
+            { key: 'c', label: 'Constant c in -6x + 2y = c', min: -14, max: 14, step: 2, initial: -10 }
+          ],
+          lineB: (s) => ({ A: -6, B: 2, C: s.c }),
+          eqBDisplay: (s) => `-6x + 2y = ${s.c}`,
+          checkBuild: (s) => s.c !== -10,
+          buildTargetDesc: 'parallel lines by moving c to ANY value other than -10',
+          followUpPrompt: 'Nice! Notice how EVERY value of c except -10 produced parallel lines. Why?',
+          followUpOptions: [
+            { text: 'The x and y ratios are locked at -2, so any c ≠ -10 shifts the line parallel', correct: true },
+            { text: 'Only positive values of c create parallel lines', correct: false },
+            { text: 'Changing c rotates the slope of Line B', correct: false }
+          ],
+          xrayMode: 'ratio',
+          hints: [
+            'Watch the graph as you move c away from -10 by even one step!',
+            'Because -6/3 = -2 and 2/(-1) = -2 are already fixed, ANY c ≠ -10 shifts Line B off Line A while keeping it parallel.'
+          ],
+          vault: {
+            answer: 'Build: Any c ≠ -10 | Reason: x & y ratios are locked at -2, so c only shifts the line.',
+            proof: 'c = -10 gives Infinitely Many; every other real number c gives No Solution.',
+            trap: 'Reinforces that changing C in Ax + By = C translates a line without ever changing its slope.'
+          }
+        },
+
+        /* ===================== WORLD 3: COLLAPSE STATEMENT DECODER ===================== */
+        {
+          id: 'W3-C1',
+          world: 3,
+          num: 1,
+          mode: 'trio',
+          showGraphLive: false,
+          title: 'Contradiction Collapse!',
+          prompt: 'A student solved this system by substitution, and all the variables vanished! Look at the simplified result below and classify the system.',
+          lineA: () => fromMB(2, 1),
+          eqADisplay: () => 'y = 2x + 1',
+          lineB: () => ({ A: -2, B: 1, C: 6 }),
+          eqBDisplay: () => '-2x + y = 6',
+          collapseSteps: [
+            'Substitute y = 2x + 1 into Line B:',
+            '-2x + (2x + 1) = 6',
+            'Final Result → 1 = 6'
+          ],
+          collapseFinal: '1 = 6  (FALSE!)',
+          correct: 'no',
+          xrayMode: 'collapse',
+          hints: [
+            'Ask yourself: is 1 = 6 EVER true for any value of x?',
+            'A false numerical statement (contradiction) means NO point can satisfy both equations — No Solution!'
+          ],
+          vault: {
+            answer: 'No Solution (False Statement / Contradiction).',
+            proof: '-2x + 2x + 1 = 6 simplifies to 1 = 6 (or 0 = 5), which is never true. Lines are parallel.',
+            trap: 'Students sometimes stop at 1 = 6 and write "x = 5" or assume they made an algebra mistake.'
+          }
+        },
+        {
+          id: 'W3-C2',
+          world: 3,
+          num: 2,
+          mode: 'trio',
+          showGraphLive: false,
+          title: 'Always-True Identity!',
+          prompt: 'The variables cancelled out again, leaving a completely TRUE statement. What does this tell you about the two lines?',
+          lineA: () => fromMB(-3, 2),
+          eqADisplay: () => 'y = -3x + 2',
+          lineB: () => ({ A: 6, B: 2, C: 4 }),
+          eqBDisplay: () => '6x + 2y = 4',
+          collapseSteps: [
+            'Substitute y = -3x + 2 into Line B:',
+            '6x + 2(-3x + 2) = 4  ⇒  6x - 6x + 4 = 4',
+            'Final Result → 4 = 4'
+          ],
+          collapseFinal: '4 = 4  (ALWAYS TRUE!)',
+          correct: 'inf',
+          xrayMode: 'collapse',
+          hints: [
+            'Does 4 = 4 stay true no matter what x-value you pick on the line?',
+            'An always-true identity (like 4 = 4 or 0 = 0) means the equations are Clones: Infinitely Many Solutions!'
+          ],
+          vault: {
+            answer: 'Infinitely Many Solutions (Identity).',
+            proof: '6x + 2(-3x + 2) = 4 simplifies to 4 = 4 (equivalent to 0 = 0). Lines coincide.',
+            trap: 'Students sometimes confuse 4 = 4 with "the answer is 4". Emphasize that the variable disappeared!'
+          }
+        },
+        {
+          id: 'W3-C3',
+          world: 3,
+          num: 3,
+          mode: 'trio',
+          showGraphLive: false,
+          title: '🚨 THE x = 0 AXIS TRAP!',
+          prompt: 'HIGH-ALERT exam TRAP! Look at the result: <code>x = 0</code>. Did the variable disappear, or did we actually find a coordinate?',
+          lineA: () => fromMB(2, 3),
+          eqADisplay: () => 'y = 2x + 3',
+          lineB: () => fromMB(-1, 3),
+          eqBDisplay: () => 'y = -x + 3',
+          collapseSteps: [
+            'Set the two y-expressions equal:',
+            '2x + 3 = -x + 3  ⇒  3x = 0',
+            'Final Result → x = 0'
+          ],
+          collapseFinal: 'x = 0  (Variable x is STILL HERE!)',
+          correct: 'one',
+          xrayMode: 'collapse',
+          hints: [
+            'Zero is a real number on the number line! Is x still present in "x = 0"?',
+            'YES! x = 0 just means the lines cross on the y-axis at (0, 3). That is ONE Solution!'
+          ],
+          vault: {
+            answer: 'One Solution — intersects at (0, 3).',
+            proof: '3x = 0 gives x = 0, and substituting back gives y = 3. The unique solution is (0, 3).',
+            trap: 'HUGE exam trap: students see "= 0" and reflexively select "No Solution" or "Infinitely Many", confusing x = 0 with 0 = 0.'
+          }
+        },
+        {
+          id: 'W3-C4',
+          world: 3,
+          num: 4,
+          mode: 'trio',
+          showGraphLive: false,
+          title: 'Elimination Lands on y = 0!',
+          prompt: 'Subtracting Line B from Line A gives <code>4y = 0</code>, so <code>y = 0</code>. Classify this system without falling for the zero trap!',
+          lineA: () => ({ A: 2, B: 1, C: 4 }),
+          eqADisplay: () => '2x + y = 4',
+          lineB: () => ({ A: 2, B: -3, C: 4 }),
+          eqBDisplay: () => '2x - 3y = 4',
+          collapseSteps: [
+            'Subtract Line B from Line A:',
+            '(2x - 2x) + (y - (-3y)) = 4 - 4  ⇒  4y = 0',
+            'Final Result → y = 0'
+          ],
+          collapseFinal: 'y = 0  ⇒  2x + 0 = 4  ⇒  x = 2',
+          correct: 'one',
+          xrayMode: 'collapse',
+          hints: [
+            'Check: did BOTH variables vanish, or only x?',
+            'Only x was eliminated! We solved y = 0 and x = 2, giving ONE intersection on the x-axis at (2, 0).'
+          ],
+          vault: {
+            answer: 'One Solution — intersects at (2, 0).',
+            proof: '4y = 0 => y = 0; substituting into 2x + y = 4 yields x = 2. Unique intersection (2, 0).',
+            trap: 'Reinforces that y = 0 simply locates an x-intercept intersection, NOT a special case.'
+          }
+        },
+        {
+          id: 'W3-C5',
+          world: 3,
+          num: 5,
+          mode: 'multiselect',
+          showGraphLive: false,
+          title: 'exam Multi-Select: Parallel Check',
+          prompt: 'Inspect <code>y = (1/2)x - 3</code> and <code>x - 2y = -4</code>. <strong>Select ALL statements</strong> that are true about this system.',
+          lineA: () => fromMB(0.5, -3),
+          eqADisplay: () => 'y = (1/2)x - 3',
+          lineB: () => ({ A: 1, B: -2, C: -4, m: 0.5, b: 2 }),
+          eqBDisplay: () => 'x - 2y = -4',
+          options: [
+            { text: 'Both lines have a slope of 1/2.', correct: true },
+            { text: 'Solving algebraically produces a false statement like 6 = -4.', correct: true },
+            { text: 'The lines intersect at (0, 2).', correct: false },
+            { text: 'The system has no solution.', correct: true },
+            { text: 'Every point on Line A also lies on Line B.', correct: false }
+          ],
+          xrayMode: 'mb',
+          hints: [
+            'Rewrite Line B: x - 2y = -4 ⇒ -2y = -x - 4 ⇒ y = (1/2)x + 2.',
+            'Both slopes are 1/2, but y-intercepts are -3 and +2. Select the THREE statements that match parallel lines!'
+          ],
+          vault: {
+            answer: 'Select options 1, 2, and 4.',
+            proof: 'Line B rewrites to y = (1/2)x + 2. Same slope (1/2), different intercepts (-3 vs 2). Substituting Line A into Line B gives x - 2((1/2)x - 3) = -4 => 6 = -4.',
+            trap: 'exam multi-select items award full credit only when ALL correct choices (and zero incorrect ones) are selected.'
+          }
+        },
+        {
+          id: 'W3-C6',
+          world: 3,
+          num: 6,
+          mode: 'multiselect',
+          showGraphLive: false,
+          title: 'exam Multi-Select: Clone Proof',
+          prompt: 'Inspect <code>3x - 2y = 6</code> and <code>y = (3/2)x - 3</code>. <strong>Select ALL statements</strong> that are true about this system.',
+          lineA: () => ({ A: 3, B: -2, C: 6, m: 1.5, b: -3 }),
+          eqADisplay: () => '3x - 2y = 6',
+          lineB: () => fromMB(1.5, -3),
+          eqBDisplay: () => 'y = (3/2)x - 3',
+          options: [
+            { text: 'The two equations represent the exact same line.', correct: true },
+            { text: 'The lines are parallel with different y-intercepts.', correct: false },
+            { text: 'Substitution simplifies to a true identity such as 6 = 6 or 0 = 0.', correct: true },
+            { text: 'The point (2, 0) is one of infinitely many solutions.', correct: true },
+            { text: 'The system has only one solution at (0, -3).', correct: false }
+          ],
+          xrayMode: 'mb',
+          hints: [
+            'Solve Line A for y: -2y = -3x + 6 ⇒ y = (3/2)x - 3. Exact match!',
+            'Check (2, 0) in 3x - 2y = 6: 3(2) - 2(0) = 6 ✓. There are THREE true statements!'
+          ],
+          vault: {
+            answer: 'Select options 1, 3, and 4.',
+            proof: '3x - 2y = 6 rearranges to y = (3/2)x - 3. Plugging (2, 0) yields 6 = 6, confirming it lies on the shared line.',
+            trap: 'Students often hesitate on option 4, forgetting that an individual point on the line IS one of the infinitely many solutions.'
+          }
+        },
+
+        /* ===================== WORLD 4: PARAMETER k BOSS LAB ===================== */
+        {
+          id: 'W4-C1',
+          world: 4,
+          num: 1,
+          mode: 'boss_k',
+          showGraphLive: true,
+          title: 'Boss 1: Pivot Line B into Parallel',
+          prompt: 'Find the exact value of <code>k</code> so that <code>y = 4x - 5</code> and <code>y = kx + 2</code> have <strong>No Solution</strong>. Turn the live <code>k</code>-dial and lock in your answer!',
+          lineA: () => fromMB(4, -5),
+          eqADisplay: () => 'y = 4x - 5',
+          sliders: [
+            { key: 'k', label: 'Parameter k in y = kx + 2', min: -6, max: 6, step: 1, initial: -2 }
+          ],
+          lineB: (s) => fromMB(s.k, 2),
+          eqBDisplay: (s) => `y = ${s.k}x + 2`,
+          checkBoss: (s) => s.k === 4,
+          successMsg: 'Bullseye! At k = 4, both slopes equal 4 while the y-intercepts (-5 and +2) differ—creating parallel tracks with No Solution.',
+          xrayMode: 'mb',
+          hints: [
+            'The y-intercepts (-5 and 2) are already different.',
+            'Match Line A\'s slope of 4 by setting k = 4!'
+          ],
+          vault: {
+            answer: 'k = 4.',
+            proof: 'For No Solution, m₁ = m₂ and b₁ ≠ b₂. Since -5 ≠ 2, setting k = 4 makes lines parallel.',
+            trap: 'Warm-up Boss item to build comfort with pivoting a line around its y-intercept (0, 2).'
+          }
+        },
+        {
+          id: 'W4-C2',
+          world: 4,
+          num: 2,
+          mode: 'boss_k',
+          showGraphLive: true,
+          title: 'Boss 2: Standard Form Parallel k',
+          prompt: 'Classic exam Boss! Find the value of <code>k</code> so that <code>4x + 3y = 9</code> and <code>kx + 6y = 12</code> have <strong>No Solution</strong>.',
+          lineA: () => ({ A: 4, B: 3, C: 9 }),
+          eqADisplay: () => '4x + 3y = 9',
+          sliders: [
+            { key: 'k', label: 'Parameter k in kx + 6y = 12', min: -4, max: 12, step: 1, initial: 2 }
+          ],
+          lineB: (s) => ({ A: s.k, B: 6, C: 12 }),
+          eqBDisplay: (s) => `${s.k}x + 6y = 12`,
+          checkBoss: (s) => s.k === 8,
+          successMsg: 'Nailed it! Since 6y is 2 × 3y, setting k = 2 × 4 = 8 matches the slopes, while 12 ≠ 2 × 9 keeps them parallel!',
+          xrayMode: 'ratio',
+          hints: [
+            'Compare the y-coefficients: how did 3y become 6y? (Multiplied by 2!)',
+            'Apply that same ×2 multiplier to 4x: k = 4 × 2 = 8. Check constants: 9 × 2 = 18 ≠ 12, so it\'s parallel!'
+          ],
+          vault: {
+            answer: 'k = 8.',
+            proof: 'k/4 = 6/3 = 2 => k = 8. Constant ratio 12/9 = 4/3 ≠ 2, confirming No Solution.',
+            trap: 'High-frequency exam item! Students sometimes set k = 4 forgetting to scale by the y-ratio (6/3 = 2).'
+          }
+        },
+        {
+          id: 'W4-C3',
+          world: 4,
+          num: 3,
+          mode: 'boss_k',
+          showGraphLive: true,
+          title: 'Boss 3: Negative-Scale Clone k',
+          prompt: 'Find the value of <code>k</code> so that <code>2x - 5y = 4</code> and <code>-6x + ky = -12</code> have <strong>Infinitely Many Solutions</strong>!',
+          lineA: () => ({ A: 2, B: -5, C: 4 }),
+          eqADisplay: () => '2x - 5y = 4',
+          sliders: [
+            { key: 'k', label: 'Parameter k in -6x + ky = -12', min: -10, max: 20, step: 1, initial: 5 }
+          ],
+          lineB: (s) => ({ A: -6, B: s.k, C: -12 }),
+          eqBDisplay: (s) => `-6x + ${s.k}y = -12`,
+          checkBoss: (s) => s.k === 15,
+          successMsg: 'Flawless negative scaling! Multiplying (2x - 5y = 4) by -3 gives -6x + 15y = -12 — exact Clone!',
+          xrayMode: 'ratio',
+          hints: [
+            'Find the scale factor from x and C: (-6) ÷ 2 = -3 and (-12) ÷ 4 = -3.',
+            'Multiply Line A\'s y-coefficient (-5) by -3: (-5) × (-3) = +15!'
+          ],
+          vault: {
+            answer: 'k = 15.',
+            proof: 'Scale factor is -6/2 = -12/4 = -3. Therefore k = (-3)(-5) = +15.',
+            trap: 'Watch for the sign error k = -15: negative times negative equals positive (+15).'
+          }
+        },
+        {
+          id: 'W4-C4',
+          world: 4,
+          num: 4,
+          mode: 'boss_k',
+          showGraphLive: true,
+          title: 'Boss 4: Mixed-Form Constant k',
+          prompt: 'Line A is in slope-intercept form (<code>y = -2x + 3</code>) while Line B is in standard form (<code>4x + 2y = k</code>). Find <code>k</code> for <strong>Infinitely Many Solutions</strong>!',
+          lineA: () => fromMB(-2, 3),
+          eqADisplay: () => 'y = -2x + 3',
+          sliders: [
+            { key: 'k', label: 'Parameter k in 4x + 2y = k', min: -8, max: 12, step: 1, initial: -2 }
+          ],
+          lineB: (s) => ({ A: 4, B: 2, C: s.k }),
+          eqBDisplay: (s) => `4x + 2y = ${s.k}`,
+          checkBoss: (s) => s.k === 6,
+          successMsg: 'Masterful conversion! Rewriting y = -2x + 3 as 2x + y = 3 and doubling gives 4x + 2y = 6.',
+          xrayMode: 'mb',
+          hints: [
+            'Move -2x to the left side of Line A: 2x + y = 3.',
+            'Now double every term to match 4x + 2y: 2(2x + y = 3) ⇒ 4x + 2y = 6!'
+          ],
+          vault: {
+            answer: 'k = 6.',
+            proof: 'Line A is 2x + y = 3. Multiplying by 2 produces 4x + 2y = 6, so k = 6.',
+            trap: 'Tests flexible movement between slope-intercept and standard forms.'
+          }
+        },
+        {
+          id: 'W4-C5',
+          world: 4,
+          num: 5,
+          mode: 'boss_choice',
+          showGraphLive: true,
+          title: 'Boss 5: Guarantee ONE Solution!',
+          prompt: 'Experiment with the <code>k</code>-dial for <code>3x - 2y = 6</code> and <code>kx - 4y = 10</code>. Notice ONE forbidden value makes them parallel! Which condition guarantees <strong>EXACTLY ONE Solution</strong>?',
+          lineA: () => ({ A: 3, B: -2, C: 6 }),
+          eqADisplay: () => '3x - 2y = 6',
+          sliders: [
+            { key: 'k', label: 'Explore k in kx - 4y = 10', min: 0, max: 10, step: 1, initial: 6 }
+          ],
+          lineB: (s) => ({ A: s.k, B: -4, C: 10 }),
+          eqBDisplay: (s) => `${s.k}x - 4y = 10`,
+          options: [
+            { text: 'k = 6', correct: false },
+            { text: 'k ≠ 6  (any real number except 6)', correct: true },
+            { text: 'k = 5', correct: false },
+            { text: 'k ≠ 5  (any real number except 5)', correct: false }
+          ],
+          xrayMode: 'ratio',
+          hints: [
+            'Watch the graph badge as you test k = 6 vs. k = 5, 7, 4, 8...',
+            'At k = 6, k/3 = (-4)/(-2) = 2 (parallel!). For EVERY OTHER value k ≠ 6, the slopes differ and the lines intersect once!'
+          ],
+          vault: {
+            answer: 'k ≠ 6 (any real number except 6).',
+            proof: 'Parallel occurs when k/3 = (-4)/(-2) = 2 => k = 6. Any k ≠ 6 guarantees distinct slopes => exactly one solution.',
+            trap: 'exam often asks for the condition guaranteeing ONE solution (an inequality k ≠ 6 rather than a single number).'
+          }
+        },
+        {
+          id: 'W4-C6',
+          world: 4,
+          num: 6,
+          mode: 'boss_k',
+          showGraphLive: true,
+          title: '🏆 GRAND BOSS: Dual-Parameter Clone',
+          prompt: 'Final Detective Exam! Tune <strong>BOTH</strong> <code>k</code> and <code>c</code> in <code>kx + 9y = c</code> so it fuses into an exact <strong>Clone (Infinitely Many Solutions)</strong> of <code>2x + 3y = 5</code>!',
+          lineA: () => ({ A: 2, B: 3, C: 5 }),
+          eqADisplay: () => '2x + 3y = 5',
+          sliders: [
+            { key: 'k', label: 'Parameter k (x-coefficient)', min: 0, max: 12, step: 1, initial: 2 },
+            { key: 'c', label: 'Parameter c (constant)', min: 0, max: 20, step: 1, initial: 6 }
+          ],
+          lineB: (s) => ({ A: s.k, B: 9, C: s.c }),
+          eqBDisplay: (s) => `${s.k}x + 9y = ${s.c}`,
+          checkBoss: (s) => s.k === 6 && s.c === 15,
+          successMsg: 'LEGENDARY! Because 9y = 3 × 3y, scaling the entire equation by 3 gives k = 6 and c = 15 — 100% SYSTEMS X-RAY MASTERY!',
+          xrayMode: 'ratio',
+          hints: [
+            'Anchor on the y-terms first: 3y scaled up to 9y. What is the scale factor? (9 ÷ 3 = 3!)',
+            'Multiply BOTH 2x and 5 by 3: k = 2 × 3 = 6 and c = 5 × 3 = 15!'
+          ],
+          vault: {
+            answer: 'k = 6 and c = 15.',
+            proof: 'Scale factor from y-coefficients: 9/3 = 3. Thus k = 3(2) = 6 and c = 3(5) = 15.',
+            trap: 'Great capstone check: students must find the scale factor from B first, then apply it to both A and C.'
+          }
+        }
+      ];
+
+      /* -----------------------------------------------------------------------
+         4. APPLICATION STATE & PERSISTENCE
+         ----------------------------------------------------------------------- */
+      const STORAGE_KEY = 'systems_xray_state_v1';
+
+      const state = {
+        currentIdx: 0,
+        solvedIds: new Set(),
+        xp: 0,
+        streak: 0,
+        xrayOn: false,
+        graphPeeked: false,
+        sliderValues: {},
+        buildStageDone: false,
+        selectedSingle: null,
+        selectedMulti: new Set(),
+        hintIndex: 0,
+        challengeSolvedNow: false,
+        worldCompleteBanner: false,
+        vaultUnlocked: false,
+        pinBuffer: ''
+      };
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.solvedIds)) {
+            state.solvedIds = new Set(parsed.solvedIds);
+          }
+          if (typeof parsed.xp === 'number') state.xp = parsed.xp;
+          if (typeof parsed.streak === 'number') state.streak = parsed.streak;
+          if (typeof parsed.currentIdx === 'number' && parsed.currentIdx >= 0 && parsed.currentIdx < CHALLENGES.length) {
+            state.currentIdx = parsed.currentIdx;
+          }
+        } catch (e) {
+          // Ignore storage restrictions in sandboxed iframes
+        }
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            solvedIds: Array.from(state.solvedIds),
+            xp: state.xp,
+            streak: state.streak,
+            currentIdx: state.currentIdx
+          }));
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         5. DOM REFERENCES
+         ----------------------------------------------------------------------- */
+      const dom = {
+        worldNav: document.getElementById('worldNav'),
+        xpVal: document.getElementById('xpVal'),
+        streakVal: document.getElementById('streakVal'),
+        grooveBtn: document.getElementById('grooveBtn'),
+        muteBtn: document.getElementById('muteBtn'),
+        focusBtn: document.getElementById('focusBtn'),
+        vaultOpenBtn: document.getElementById('vaultOpenBtn'),
+        vaultCloseBtn: document.getElementById('vaultCloseBtn'),
+        vaultBackdrop: document.getElementById('vaultBackdrop'),
+        vaultDrawer: document.getElementById('vaultDrawer'),
+        vaultBody: document.getElementById('vaultBody'),
+
+        coordSvg: document.getElementById('coordSvg'),
+        graphVeil: document.getElementById('graphVeil'),
+        peekGraphBtn: document.getElementById('peekGraphBtn'),
+        graphStatusBadge: document.getElementById('graphStatusBadge'),
+
+        eqAText: document.getElementById('eqAText'),
+        eqBText: document.getElementById('eqBText'),
+        xrayToggleBtn: document.getElementById('xrayToggleBtn'),
+        xrayPanel: document.getElementById('xrayPanel'),
+
+        worldKicker: document.getElementById('worldKicker'),
+        phasePills: document.getElementById('phasePills'),
+        dotTrack: document.getElementById('dotTrack'),
+        promptTitle: document.getElementById('promptTitle'),
+        promptBody: document.getElementById('promptBody'),
+        collapseBox: document.getElementById('collapseBox'),
+        controlsZone: document.getElementById('controlsZone'),
+        feedbackBanner: document.getElementById('feedbackBanner'),
+        actionBar: document.getElementById('actionBar')
+      };
+
+      /* -----------------------------------------------------------------------
+         6. 2.5D SVG COORDINATE GRAPHER RENDERING
+         ----------------------------------------------------------------------- */
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const SVG_SIZE = 440;
+      const PAD = 30;
+      const PLOT_SIZE = SVG_SIZE - PAD * 2;
+      const MIN_COORD = -10;
+      const MAX_COORD = 10;
+
+      function toSvgX(x) {
+        return PAD + ((x - MIN_COORD) / (MAX_COORD - MIN_COORD)) * PLOT_SIZE;
+      }
+
+      function toSvgY(y) {
+        return PAD + ((MAX_COORD - y) / (MAX_COORD - MIN_COORD)) * PLOT_SIZE;
+      }
+
+      function svgEl(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, v);
+        }
+        return el;
+      }
+
+      function renderCoordinateGraph(lineA, lineB, analysis, revealLive) {
+        const svg = dom.coordSvg;
+        svg.innerHTML = '';
+
+        // Defs for crisp 2.5D line shadows & glow
+        const defs = svgEl('defs');
+        defs.innerHTML = `
+          <filter id="lineShadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="2" dy="2" stdDeviation="1.4" flood-color="#1E293B" flood-opacity="0.22"/>
+          </filter>
+          <filter id="emeraldGlow" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        `;
+        svg.appendChild(defs);
+
+        // Background grid lines (-10 to 10)
+        const gridGroup = svgEl('g');
+        for (let i = MIN_COORD; i <= MAX_COORD; i++) {
+          const isAxis = i === 0;
+          const isMajor = i % 2 === 0;
+          const stroke = isAxis ? '#1E293B' : isMajor ? '#CBD5E1' : '#E2E8F0';
+          const sw = isAxis ? 2.8 : isMajor ? 1.2 : 0.8;
+
+          const xPos = toSvgX(i);
+          const yPos = toSvgY(i);
+
+          gridGroup.appendChild(svgEl('line', {
+            x1: xPos, y1: PAD, x2: xPos, y2: SVG_SIZE - PAD,
+            stroke, 'stroke-width': sw
+          }));
+          gridGroup.appendChild(svgEl('line', {
+            x1: PAD, y1: yPos, x2: SVG_SIZE - PAD, y2: yPos,
+            stroke, 'stroke-width': sw
+          }));
+
+          // Numeric labels every 2 units (skip 0)
+          if (isMajor && !isAxis && Math.abs(i) <= 8) {
+            const tx = svgEl('text', {
+              x: xPos, y: toSvgY(0) + 15,
+              'text-anchor': 'middle',
+              'font-family': 'JetBrains Mono, monospace',
+              'font-size': '10',
+              'font-weight': '700',
+              fill: '#64748B'
+            });
+            tx.textContent = i;
+            gridGroup.appendChild(tx);
+
+            const ty = svgEl('text', {
+              x: toSvgX(0) - 9, y: yPos + 3.5,
+              'text-anchor': 'end',
+              'font-family': 'JetBrains Mono, monospace',
+              'font-size': '10',
+              'font-weight': '700',
+              fill: '#64748B'
+            });
+            ty.textContent = i;
+            gridGroup.appendChild(ty);
+          }
+        }
+
+        // Axis letters x and y
+        const xLbl = svgEl('text', {
+          x: SVG_SIZE - PAD + 11, y: toSvgY(0) + 4,
+          'font-family': 'JetBrains Mono, monospace',
+          'font-size': '13', 'font-weight': '800', fill: '#1E293B'
+        });
+        xLbl.textContent = 'x';
+        gridGroup.appendChild(xLbl);
+
+        const yLbl = svgEl('text', {
+          x: toSvgX(0), y: PAD - 10,
+          'text-anchor': 'middle',
+          'font-family': 'JetBrains Mono, monospace',
+          'font-size': '13', 'font-weight': '800', fill: '#1E293B'
+        });
+        yLbl.textContent = 'y';
+        gridGroup.appendChild(yLbl);
+        svg.appendChild(gridGroup);
+
+        // Clip path for lines strictly inside plot box
+        const clip = svgEl('clipPath', { id: 'plotClip' });
+        clip.appendChild(svgEl('rect', {
+          x: PAD, y: PAD, width: PLOT_SIZE, height: PLOT_SIZE, rx: 4
+        }));
+        defs.appendChild(clip);
+
+        const linesGroup = svgEl('g', { 'clip-path': 'url(#plotClip)' });
+
+        const segA = getClippedSegment(lineA);
+        const segB = getClippedSegment(lineB);
+
+        // If CLONE (Infinitely Many), render glowing Emerald aura behind overlapping lines
+        if (analysis.type === 'inf' && segA) {
+          linesGroup.appendChild(svgEl('line', {
+            x1: toSvgX(segA[0].x), y1: toSvgY(segA[0].y),
+            x2: toSvgX(segA[1].x), y2: toSvgY(segA[1].y),
+            stroke: '#10B981', 'stroke-width': 13, 'stroke-linecap': 'round',
+            opacity: '0.35', filter: 'url(#emeraldGlow)'
+          }));
+        }
+
+        // Draw Line A (Cobalt Blue)
+        if (segA) {
+          linesGroup.appendChild(svgEl('line', {
+            x1: toSvgX(segA[0].x), y1: toSvgY(segA[0].y),
+            x2: toSvgX(segA[1].x), y2: toSvgY(segA[1].y),
+            stroke: '#2563EB', 'stroke-width': 4.8, 'stroke-linecap': 'round',
+            filter: 'url(#lineShadow)'
+          }));
+        }
+
+        // Draw Line B (Coral Orange — dashed overlay if Clone so BOTH lines shine!)
+        if (segB) {
+          const attrsB = {
+            x1: toSvgX(segB[0].x), y1: toSvgY(segB[0].y),
+            x2: toSvgX(segB[1].x), y2: toSvgY(segB[1].y),
+            stroke: '#F97316', 'stroke-width': 4.5, 'stroke-linecap': 'round',
+            filter: 'url(#lineShadow)'
+          };
+          if (analysis.type === 'inf') {
+            attrsB['stroke-dasharray'] = '12 10';
+            attrsB['stroke-width'] = 5;
+          }
+          linesGroup.appendChild(svgEl('line', attrsB));
+        }
+
+        // If PARALLEL (No Solution), draw crisp crimson parallel railroad ties indicator
+        if (analysis.type === 'no' && segA && segB) {
+          const midAx = (segA[0].x + segA[1].x) / 2;
+          const midAy = (segA[0].y + segA[1].y) / 2;
+          // Project midA onto Line B to show constant perpendicular gap
+          const { A: A2, B: B2, C: C2 } = lineB;
+          const denom = A2 * A2 + B2 * B2;
+          if (denom > 1e-6) {
+            const t = (A2 * midAx + B2 * midAy - C2) / denom;
+            const projX = midAx - A2 * t;
+            const projY = midAy - B2 * t;
+            if (Math.abs(projX) <= 10 && Math.abs(projY) <= 10) {
+              linesGroup.appendChild(svgEl('line', {
+                x1: toSvgX(midAx), y1: toSvgY(midAy),
+                x2: toSvgX(projX), y2: toSvgY(projY),
+                stroke: '#EF4444', 'stroke-width': 2.4, 'stroke-dasharray': '5 4'
+              }));
+            }
+          }
+        }
+
+        // If ONE SOLUTION, plot glowing Amber intersection CLASH point
+        if (analysis.type === 'one' && Math.abs(analysis.x) <= 10 && Math.abs(analysis.y) <= 10) {
+          const ix = toSvgX(analysis.x);
+          const iy = toSvgY(analysis.y);
+
+          linesGroup.appendChild(svgEl('circle', {
+            cx: ix, cy: iy, r: 9, fill: '#F59E0B', opacity: '0.35', class: 'pulse-ring'
+          }));
+          linesGroup.appendChild(svgEl('circle', {
+            cx: ix, cy: iy, r: 6.2, fill: '#F59E0B', stroke: '#1E293B', 'stroke-width': 2.6
+          }));
+
+          // Coordinate Callout Tag positioned safely inside plot
+          const labelTxt = `(${fmtNum(analysis.x)}, ${fmtNum(analysis.y)})`;
+          const tagW = Math.max(66, labelTxt.length * 7.8 + 14);
+          let tagX = ix + 11;
+          let tagY = iy - 28;
+          if (tagX + tagW > SVG_SIZE - PAD - 4) tagX = ix - tagW - 11;
+          if (tagY < PAD + 4) tagY = iy + 11;
+
+          linesGroup.appendChild(svgEl('rect', {
+            x: tagX, y: tagY, width: tagW, height: 22, rx: 7,
+            fill: '#FEF3C7', stroke: '#1E293B', 'stroke-width': 2
+          }));
+          const coordLabel = svgEl('text', {
+            x: tagX + tagW / 2, y: tagY + 14.5,
+            'text-anchor': 'middle',
+            'font-family': 'JetBrains Mono, monospace',
+            'font-size': '11', 'font-weight': '800', fill: '#1E293B'
+          });
+          coordLabel.textContent = labelTxt;
+          linesGroup.appendChild(coordLabel);
+        }
+
+        svg.appendChild(linesGroup);
+
+        // Update Graph Veil & Top Status Badge
+        if (revealLive) {
+          dom.graphVeil.classList.add('hidden');
+          dom.graphStatusBadge.className = 'graph-status-badge';
+          if (analysis.type === 'one') {
+            dom.graphStatusBadge.classList.add('status-one');
+            dom.graphStatusBadge.textContent = `⚡ CLASH! (${fmtNum(analysis.x)}, ${fmtNum(analysis.y)})`;
+          } else if (analysis.type === 'no') {
+            dom.graphStatusBadge.classList.add('status-no');
+            dom.graphStatusBadge.textContent = '🚧 PARALLEL! (0 SOLUTIONS)';
+          } else {
+            dom.graphStatusBadge.classList.add('status-inf');
+            dom.graphStatusBadge.textContent = '✨ CLONE! (∞ SOLUTIONS)';
+          }
+        } else {
+          dom.graphVeil.classList.remove('hidden');
+          dom.graphStatusBadge.className = 'graph-status-badge status-locked';
+          dom.graphStatusBadge.textContent = '🔒 INSPECT EQUATIONS';
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         7. X-RAY ALGEBRAIC INSPECTION LENS RENDERER
+         ----------------------------------------------------------------------- */
+      function renderXrayLens(ch, lineA, lineB) {
+        if (!state.xrayOn) {
+          dom.xrayPanel.classList.remove('visible');
+          dom.xrayToggleBtn.classList.remove('xray-on');
+          dom.xrayToggleBtn.textContent = '⚡ X-RAY LENS: OFF';
+          dom.xrayToggleBtn.setAttribute('aria-pressed', 'false');
+          return;
+        }
+
+        dom.xrayPanel.classList.add('visible');
+        dom.xrayToggleBtn.classList.add('xray-on');
+        dom.xrayToggleBtn.textContent = '⚡ X-RAY LENS: ON';
+        dom.xrayToggleBtn.setAttribute('aria-pressed', 'true');
+
+        if (ch.xrayMode === 'mb') {
+          const m1 = Math.abs(lineA.B) > 1e-9 ? -lineA.A / lineA.B : Infinity;
+          const b1 = Math.abs(lineA.B) > 1e-9 ? lineA.C / lineA.B : Infinity;
+          const m2 = Math.abs(lineB.B) > 1e-9 ? -lineB.A / lineB.B : Infinity;
+          const b2 = Math.abs(lineB.B) > 1e-9 ? lineB.C / lineB.B : Infinity;
+
+          const sameM = Math.abs(m1 - m2) < 1e-6;
+          const sameB = Math.abs(b1 - b2) < 1e-6;
+
+          dom.xrayPanel.innerHTML = `
+            <div class="xray-row">
+              <span><strong>Slope-Intercept Scan:</strong></span>
+              <span class="xray-chip ${sameM ? 'match-yes' : 'match-no'}">
+                m₁ = ${fmtNum(m1)} ${sameM ? '=' : '≠'} m₂ = ${fmtNum(m2)}
+              </span>
+              <span class="xray-chip ${sameB ? 'match-yes' : 'match-no'}">
+                b₁ = ${fmtNum(b1)} ${sameB ? '=' : '≠'} b₂ = ${fmtNum(b2)}
+              </span>
+            </div>
+          `;
+        } else if (ch.xrayMode === 'ratio') {
+          const rA = fmtRatio(lineB.A, lineA.A);
+          const rB = fmtRatio(lineB.B, lineA.B);
+          const rC = fmtRatio(lineB.C, lineA.C);
+
+          const vA = lineB.A / lineA.A;
+          const vB = lineB.B / lineA.B;
+          const vC = lineB.C / lineA.C;
+          const abMatch = Math.abs(vA - vB) < 1e-6;
+          const cMatch = abMatch && Math.abs(vB - vC) < 1e-6;
+
+          dom.xrayPanel.innerHTML = `
+            <div class="xray-row">
+              <span><strong>Ratio Scan (B ÷ A):</strong></span>
+              <span class="xray-chip ${abMatch ? 'match-yes' : 'match-no'}">
+                x: ${rA} ${abMatch ? '=' : '≠'} y: ${rB}
+              </span>
+              <span class="xray-chip ${cMatch ? 'match-yes' : abMatch ? 'match-no' : 'match-info'}">
+                C: ${rC} ${abMatch ? (cMatch ? '(MATCH!)' : '(MISMATCH!)') : '(sloped)'}
+              </span>
+            </div>
+          `;
+        } else {
+          // Collapse Lens
+          dom.xrayPanel.innerHTML = `
+            <div class="xray-row">
+              <span><strong>Collapse Rule:</strong></span>
+              <span class="xray-chip match-no">False (1 = 6) ⇒ No Sol</span>
+              <span class="xray-chip match-yes">True (4 = 4) ⇒ ∞ Sol</span>
+              <span class="xray-chip match-info">x = 0 or y = 0 ⇒ 1 Sol!</span>
+            </div>
+          `;
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         8. CHALLENGE LOADER & INTERACTIVE UI RENDERING
+         ----------------------------------------------------------------------- */
+      function getCurrentChallenge() {
+        return CHALLENGES[state.currentIdx];
+      }
+
+      function loadChallenge(idx) {
+        state.currentIdx = Math.max(0, Math.min(CHALLENGES.length - 1, idx));
+        const ch = getCurrentChallenge();
+
+        // Reset transient per-challenge state
+        state.sliderValues = {};
+        if (ch.sliders) {
+          ch.sliders.forEach(sl => {
+            state.sliderValues[sl.key] = sl.initial;
+          });
+        }
+        state.buildStageDone = false;
+        state.selectedSingle = null;
+        state.selectedMulti = new Set();
+        state.hintIndex = 0;
+        state.graphPeeked = false;
+        state.challengeSolvedNow = state.solvedIds.has(ch.id);
+        state.worldCompleteBanner = false;
+
+        saveProgress();
+        renderAll();
+      }
+
+      function renderWorldNav() {
+        const ch = getCurrentChallenge();
+        dom.worldNav.innerHTML = '';
+
+        WORLDS.forEach(w => {
+          const worldChallenges = CHALLENGES.filter(c => c.world === w.id);
+          const solvedCount = worldChallenges.filter(c => state.solvedIds.has(c.id)).length;
+          const isCompleted = solvedCount === worldChallenges.length;
+          const isActive = ch.world === w.id;
+
+          const btn = document.createElement('button');
+          btn.className = `world-pill ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}`;
+          btn.innerHTML = `
+            <span class="pill-dot">${isCompleted ? '✓' : w.id}</span>
+            <span>${w.shortName}</span>
+          `;
+          btn.title = `${w.title} (${solvedCount}/${worldChallenges.length} solved)`;
+          btn.addEventListener('click', () => {
+            const firstIdx = CHALLENGES.findIndex(c => c.world === w.id);
+            audio.playTick(w.id);
+            loadChallenge(firstIdx);
+          });
+          dom.worldNav.appendChild(btn);
+        });
+
+        dom.xpVal.textContent = state.xp;
+        dom.streakVal.textContent = state.streak;
+      }
+
+      function renderDotTrack() {
+        const ch = getCurrentChallenge();
+        const worldItems = CHALLENGES.filter(c => c.world === ch.world);
+        dom.dotTrack.innerHTML = '';
+
+        worldItems.forEach(item => {
+          const globalIdx = CHALLENGES.indexOf(item);
+          const dot = document.createElement('button');
+          dot.className = `ch-dot ${globalIdx === state.currentIdx ? 'active' : ''} ${state.solvedIds.has(item.id) ? 'solved' : ''}`;
+          dot.title = `${item.id}: ${item.title}`;
+          dot.setAttribute('aria-label', `Jump to ${item.title}`);
+          dot.addEventListener('click', () => {
+            audio.playTick(item.num);
+            loadChallenge(globalIdx);
+          });
+          dom.dotTrack.appendChild(dot);
+        });
+      }
+
+      function renderPhasePills(ch) {
+        let p1 = 'current', p2 = '', p3 = '';
+        if (ch.mode === 'build_classify') {
+          if (state.challengeSolvedNow) { p1 = 'done'; p2 = 'done'; p3 = 'done'; }
+          else if (state.buildStageDone) { p1 = 'done'; p2 = state.xrayOn ? 'done' : 'current'; p3 = 'current'; }
+          else { p1 = 'current'; p2 = state.xrayOn ? 'done' : ''; p3 = ''; }
+        } else {
+          if (state.challengeSolvedNow) { p1 = 'done'; p2 = 'done'; p3 = 'done'; }
+          else { p1 = 'done'; p2 = state.xrayOn ? 'done' : 'current'; p3 = 'current'; }
+        }
+
+        const label1 = ch.mode === 'build_classify' || ch.mode === 'boss_k' || ch.mode === 'boss_choice' ? '1. Build' : '1. Scan';
+        dom.phasePills.innerHTML = `
+          <span class="phase-pill ${p1}">${label1}</span>
+          <span class="phase-pill ${p2}">2. X-Ray</span>
+          <span class="phase-pill ${p3}">3. Lock In</span>
+        `;
+      }
+
+      function hideFeedback() {
+        dom.feedbackBanner.className = 'feedback-banner';
+        dom.feedbackBanner.innerHTML = '';
+      }
+
+      function showFeedback(type, heading, message) {
+        dom.feedbackBanner.className = `feedback-banner visible fb-${type}`;
+        dom.feedbackBanner.innerHTML = `<span class="fb-heading">${heading}</span>${message}`;
+      }
+
+      function renderLiveMathAndGraph() {
+        const ch = getCurrentChallenge();
+        const lineA = ch.lineA();
+        const lineB = ch.lineB(state.sliderValues);
+        const analysis = analyzeSystem(lineA, lineB);
+
+        dom.eqAText.textContent = ch.eqADisplay();
+        dom.eqBText.textContent = ch.eqBDisplay(state.sliderValues);
+
+        const revealLive = ch.showGraphLive || state.graphPeeked || state.challengeSolvedNow;
+        renderCoordinateGraph(lineA, lineB, analysis, revealLive);
+        renderXrayLens(ch, lineA, lineB);
+        return analysis;
+      }
+
+      function renderSliders(ch) {
+        if (!ch.sliders) return;
+        ch.sliders.forEach(sl => {
+          const val = state.sliderValues[sl.key];
+          const card = document.createElement('div');
+          card.className = 'slider-card';
+          card.innerHTML = `
+            <div class="slider-head">
+              <span class="slider-label">${sl.label}</span>
+              <span class="slider-val-badge" id="val-${sl.key}">${sl.key} = ${val}</span>
+            </div>
+            <div class="slider-row">
+              <button class="step-btn" type="button" data-dir="-1" aria-label="Decrease ${sl.key}">−</button>
+              <input class="comic-range" type="range" min="${sl.min}" max="${sl.max}" step="${sl.step}" value="${val}" aria-label="${sl.label}" />
+              <button class="step-btn" type="button" data-dir="1" aria-label="Increase ${sl.key}">+</button>
+            </div>
+          `;
+
+          const rangeInput = card.querySelector('input[type="range"]');
+          const valBadge = card.querySelector(`#val-${sl.key}`);
+
+          const updateVal = (newVal) => {
+            const clamped = Math.max(sl.min, Math.min(sl.max, newVal));
+            if (clamped === state.sliderValues[sl.key]) return;
+            state.sliderValues[sl.key] = clamped;
+            rangeInput.value = clamped;
+            valBadge.textContent = `${sl.key} = ${clamped}`;
+
+            const analysis = renderLiveMathAndGraph();
+            // Musical feedback! Play harmony when locking into Parallel or Clone
+            if (analysis.type === 'inf' || analysis.type === 'no') {
+              audio.playRelation(analysis.type);
+            } else {
+              audio.playTick(clamped - sl.min);
+            }
+          };
+
+          rangeInput.addEventListener('input', (e) => updateVal(Number(e.target.value)));
+          card.querySelectorAll('.step-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const dir = Number(btn.dataset.dir);
+              updateVal(state.sliderValues[sl.key] + dir * sl.step);
+            });
+          });
+
+          dom.controlsZone.appendChild(card);
+        });
+      }
+
+      function renderControls() {
+        const ch = getCurrentChallenge();
+        dom.controlsZone.innerHTML = '';
+
+        // If World Complete Celebration is active
+        if (state.worldCompleteBanner) {
+          const isFinalWorld = ch.world === 4;
+          const nextWorldIdx = CHALLENGES.findIndex(c => c.world === ch.world + 1);
+          const card = document.createElement('div');
+          card.className = 'world-complete-card';
+          card.innerHTML = `
+            <div style="font-size: 2.3rem;">${isFinalWorld ? '🏆' : '🎉'}</div>
+            <div class="wc-title">${isFinalWorld ? 'DETECTIVE LAB MASTERED!' : `WORLD ${ch.world} CLEARED!`}</div>
+            <p style="font-size: 0.9rem; font-weight: 800; color: var(--ink-muted); max-width: 360px;">
+              ${isFinalWorld
+                ? `Incredible work! You completed all 24 exam Special Cases challenges with <strong>${state.xp} XP</strong>. You can now inspect any linear system in seconds!`
+                : `You crushed <strong>${WORLDS[ch.world - 1].title}</strong>! Ready to level up to <strong>${WORLDS[ch.world].title}</strong>?`
+              }
+            </p>
+          `;
+          dom.controlsZone.appendChild(card);
+
+          dom.actionBar.innerHTML = '';
+          if (!isFinalWorld && nextWorldIdx !== -1) {
+            const nextWBtn = document.createElement('button');
+            nextWBtn.className = 'btn-comic btn-success';
+            nextWBtn.textContent = `CONTINUE TO WORLD ${ch.world + 1} →`;
+            nextWBtn.addEventListener('click', () => loadChallenge(nextWorldIdx));
+            dom.actionBar.appendChild(nextWBtn);
+          } else {
+            const replayBtn = document.createElement('button');
+            replayBtn.className = 'btn-comic btn-amber';
+            replayBtn.textContent = '↺ REVISIT WORLD 1';
+            replayBtn.addEventListener('click', () => loadChallenge(0));
+            dom.actionBar.appendChild(replayBtn);
+          }
+          return;
+        }
+
+        // Mode 1: BUILD + FOLLOW-UP CLASSIFICATION
+        if (ch.mode === 'build_classify') {
+          renderSliders(ch);
+
+          if (state.buildStageDone) {
+            const qLabel = document.createElement('div');
+            qLabel.style.cssText = 'font-size:0.88rem;font-weight:900;color:var(--ink);margin-top:2px;';
+            qLabel.innerHTML = ch.followUpPrompt;
+            dom.controlsZone.appendChild(qLabel);
+
+            const stack = document.createElement('div');
+            stack.className = 'option-stack';
+            ch.followUpOptions.forEach((opt, i) => {
+              const row = document.createElement('button');
+              row.type = 'button';
+              row.className = `option-row ${state.selectedSingle === i ? 'selected' : ''}`;
+              if (state.challengeSolvedNow && opt.correct) row.classList.add('correct-state');
+              row.innerHTML = `<span class="check-box">${state.selectedSingle === i ? '✓' : ''}</span><span>${opt.text}</span>`;
+              row.addEventListener('click', () => {
+                if (state.challengeSolvedNow) return;
+                state.selectedSingle = i;
+                audio.playTick(i + 2);
+                renderControls();
+              });
+              stack.appendChild(row);
+            });
+            dom.controlsZone.appendChild(stack);
+          }
+        }
+
+        // Mode 2: TRIO CLASSIFICATION (One / No / Infinitely Many)
+        else if (ch.mode === 'trio') {
+          const trio = document.createElement('div');
+          trio.className = 'trio-grid';
+          const choices = [
+            { id: 'one', icon: '⚡', title: 'ONE SOLUTION', sub: 'Intersecting (m₁ ≠ m₂)' },
+            { id: 'no', icon: '🚧', title: 'NO SOLUTION', sub: 'Parallel Tracks' },
+            { id: 'inf', icon: '✨', title: 'INFINITELY MANY', sub: 'Identical Clone' }
+          ];
+          choices.forEach((c, idx) => {
+            const tile = document.createElement('button');
+            tile.type = 'button';
+            tile.className = `choice-tile ${state.selectedSingle === c.id ? 'selected' : ''}`;
+            if (state.challengeSolvedNow && c.id === ch.correct) {
+              tile.classList.add('correct-state');
+            }
+            tile.innerHTML = `
+              <span class="choice-icon">${c.icon}</span>
+              <span class="choice-main">${c.title}</span>
+              <span class="choice-sub">${c.sub}</span>
+            `;
+            tile.addEventListener('click', () => {
+              if (state.challengeSolvedNow) return;
+              state.selectedSingle = c.id;
+              audio.playTick(idx + 3);
+              renderControls();
+            });
+            trio.appendChild(tile);
+          });
+          dom.controlsZone.appendChild(trio);
+        }
+
+        // Mode 3: exam MULTI-SELECT
+        else if (ch.mode === 'multiselect') {
+          const stack = document.createElement('div');
+          stack.className = 'option-stack';
+          ch.options.forEach((opt, i) => {
+            const isSel = state.selectedMulti.has(i);
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = `option-row ${isSel ? 'selected' : ''}`;
+            if (state.challengeSolvedNow && opt.correct) row.classList.add('correct-state');
+            row.innerHTML = `<span class="check-box">${isSel ? '✓' : ''}</span><span>${opt.text}</span>`;
+            row.addEventListener('click', () => {
+              if (state.challengeSolvedNow) return;
+              if (state.selectedMulti.has(i)) state.selectedMulti.delete(i);
+              else state.selectedMulti.add(i);
+              audio.playTick(i + 1);
+              renderControls();
+            });
+            stack.appendChild(row);
+          });
+          dom.controlsZone.appendChild(stack);
+        }
+
+        // Mode 4: BOSS k-DIAL
+        else if (ch.mode === 'boss_k') {
+          renderSliders(ch);
+        }
+
+        // Mode 5: BOSS k-EXPLORER + SINGLE CHOICE (W4-C5)
+        else if (ch.mode === 'boss_choice') {
+          renderSliders(ch);
+          const stack = document.createElement('div');
+          stack.className = 'option-stack';
+          ch.options.forEach((opt, i) => {
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = `option-row ${state.selectedSingle === i ? 'selected' : ''}`;
+            if (state.challengeSolvedNow && opt.correct) row.classList.add('correct-state');
+            row.innerHTML = `<span class="check-box">${state.selectedSingle === i ? '✓' : ''}</span><span>${opt.text}</span>`;
+            row.addEventListener('click', () => {
+              if (state.challengeSolvedNow) return;
+              state.selectedSingle = i;
+              audio.playTick(i + 2);
+              renderControls();
+            });
+            stack.appendChild(row);
+          });
+          dom.controlsZone.appendChild(stack);
+        }
+
+        renderActionBar(ch);
+      }
+
+      function renderActionBar(ch) {
+        dom.actionBar.innerHTML = '';
+
+        // Step-wise Hint Button
+        const hintBtn = document.createElement('button');
+        hintBtn.type = 'button';
+        hintBtn.className = 'btn-comic btn-hint';
+        hintBtn.textContent = `💡 Hint (${Math.min(state.hintIndex, ch.hints.length)}/${ch.hints.length})`;
+        hintBtn.addEventListener('click', () => {
+          const text = ch.hints[Math.min(state.hintIndex, ch.hints.length - 1)];
+          if (state.hintIndex < ch.hints.length) state.hintIndex++;
+          // Auto-turn on X-Ray Lens on second hint to scaffold visually
+          if (state.hintIndex >= 2 && !state.xrayOn) {
+            state.xrayOn = true;
+            renderLiveMathAndGraph();
+            renderPhasePills(ch);
+          }
+          audio.playTick(4);
+          showFeedback('hint', `💡 DETECTIVE HINT ${state.hintIndex}:`, text);
+          renderActionBar(ch);
+        });
+        dom.actionBar.appendChild(hintBtn);
+
+        // If already solved, show Next Challenge / Complete World button
+        if (state.challengeSolvedNow) {
+          const isEndOfWorld = ch.num === 6;
+          const nextBtn = document.createElement('button');
+          nextBtn.type = 'button';
+          nextBtn.className = 'btn-comic btn-success';
+          nextBtn.textContent = isEndOfWorld ? `FINISH WORLD ${ch.world} 🎉` : 'NEXT CHALLENGE →';
+          nextBtn.addEventListener('click', () => {
+            if (isEndOfWorld) {
+              state.worldCompleteBanner = true;
+              audio.playWorldClear();
+              hideFeedback();
+              renderControls();
+            } else {
+              loadChallenge(state.currentIdx + 1);
+            }
+          });
+          dom.actionBar.appendChild(nextBtn);
+          return;
+        }
+
+        // Primary Submit / Lock-In Button
+        const submitBtn = document.createElement('button');
+        submitBtn.type = 'button';
+        submitBtn.className = 'btn-comic btn-primary';
+        if (ch.mode === 'build_classify' && !state.buildStageDone) {
+          submitBtn.textContent = 'CHECK MY BUILD ✓';
+        } else if (ch.mode === 'boss_k') {
+          submitBtn.textContent = 'LOCK IN PARAMETER ✓';
+        } else {
+          submitBtn.textContent = 'LOCK IN ANSWER ✓';
+        }
+        submitBtn.addEventListener('click', () => handleSubmit(ch));
+        dom.actionBar.appendChild(submitBtn);
+      }
+
+      /* -----------------------------------------------------------------------
+         9. SUBMISSION & SCAFFOLDED FEEDBACK HANDLER
+         ----------------------------------------------------------------------- */
+      function awardSuccess(ch, customMessage) {
+        const isFirstSolve = !state.solvedIds.has(ch.id);
+        state.solvedIds.add(ch.id);
+        state.challengeSolvedNow = true;
+        if (isFirstSolve) {
+          state.xp += 25;
+          state.streak += 1;
+        }
+        saveProgress();
+
+        audio.playSuccess();
+        renderWorldNav();
+        renderDotTrack();
+        renderPhasePills(ch);
+        renderLiveMathAndGraph(); // Unlocks veiled graph automatically!
+        renderControls();
+        if (state.vaultUnlocked) renderVaultContent();
+
+        showFeedback('success', '⚡ CASE CRACKED! (+25 XP)', customMessage || ch.vault.proof);
+      }
+
+      function handleSubmit(ch) {
+        // 1. Build + Classify
+        if (ch.mode === 'build_classify') {
+          if (!state.buildStageDone) {
+            if (ch.checkBuild(state.sliderValues)) {
+              state.buildStageDone = true;
+              audio.playSuccess();
+              renderPhasePills(ch);
+              renderControls();
+              showFeedback('success', '🎯 BUILD LOCKED!', 'Look at that graph! Now answer the quick concept check below to complete the case.');
+            } else {
+              audio.playNudge();
+              showFeedback('nudge', '🔎 NOT QUITE THERE YET!', `Keep tuning the sliders until you see ${ch.buildTargetDesc}. Try toggling the X-Ray Lens to check your values!`);
+            }
+            return;
+          }
+          // Follow-up option check
+          if (state.selectedSingle === null) {
+            audio.playNudge();
+            showFeedback('nudge', '👉 PICK AN OPTION', 'Select one of the statements above before locking in.');
+            return;
+          }
+          if (ch.followUpOptions[state.selectedSingle].correct) {
+            awardSuccess(ch, ch.vault.proof);
+          } else {
+            state.streak = 0;
+            saveProgress();
+            renderWorldNav();
+            audio.playNudge();
+            showFeedback('nudge', '🔍 CHECK THE GRAPH AGAIN', 'Look closely at how Line A and Line B compare on the coordinate grid and try another choice!');
+          }
+          return;
+        }
+
+        // 2. Trio Classification
+        if (ch.mode === 'trio') {
+          if (!state.selectedSingle) {
+            audio.playNudge();
+            showFeedback('nudge', '👉 CHOOSE A CLASSIFICATION', 'Tap One Solution, No Solution, or Infinitely Many above!');
+            return;
+          }
+          if (state.selectedSingle === ch.correct) {
+            awardSuccess(ch, `${ch.vault.proof} Look at the unlocked graph on the left to confirm!`);
+          } else {
+            state.streak = 0;
+            saveProgress();
+            renderWorldNav();
+            audio.playNudge();
+            showFeedback('nudge', '🔍 INSPECT CLOSER!', ch.hints[Math.min(state.hintIndex, ch.hints.length - 1)]);
+          }
+          return;
+        }
+
+        // 3. exam Multi-Select
+        if (ch.mode === 'multiselect') {
+          if (state.selectedMulti.size === 0) {
+            audio.playNudge();
+            showFeedback('nudge', '👉 SELECT STATEMENTS', 'Toggle every true statement (there is more than one!) before locking in.');
+            return;
+          }
+          const expected = new Set();
+          ch.options.forEach((o, i) => { if (o.correct) expected.add(i); });
+          const exactMatch = expected.size === state.selectedMulti.size &&
+            Array.from(expected).every(i => state.selectedMulti.has(i));
+
+          if (exactMatch) {
+            awardSuccess(ch, `${ch.vault.proof} All ${expected.size} exam statements nailed!`);
+          } else {
+            state.streak = 0;
+            saveProgress();
+            renderWorldNav();
+            audio.playNudge();
+            const pickedWrong = Array.from(state.selectedMulti).some(i => !expected.has(i));
+            const msg = pickedWrong
+              ? 'At least one selected statement is false! Toggle the X-Ray Lens to verify slopes and intercepts.'
+              : `You\'re on the right track, but you missed one or more true statements (there are ${expected.size} total).`;
+            showFeedback('nudge', '🔍 ALMOST THERE!', msg);
+          }
+          return;
+        }
+
+        // 4. Boss k-Dial
+        if (ch.mode === 'boss_k') {
+          if (ch.checkBoss(state.sliderValues)) {
+            awardSuccess(ch, ch.successMsg);
+          } else {
+            state.streak = 0;
+            saveProgress();
+            renderWorldNav();
+            audio.playNudge();
+            showFeedback('nudge', '🔧 KEEP TUNING!', 'Watch the live graph badge and turn on the X-Ray Lens to align the exact ratios.');
+          }
+          return;
+        }
+
+        // 5. Boss Choice (W4-C5)
+        if (ch.mode === 'boss_choice') {
+          if (state.selectedSingle === null) {
+            audio.playNudge();
+            showFeedback('nudge', '👉 PICK A CONDITION', 'Test k = 6 vs. other values on the dial, then pick the matching statement!');
+            return;
+          }
+          if (ch.options[state.selectedSingle].correct) {
+            awardSuccess(ch, ch.vault.proof);
+          } else {
+            state.streak = 0;
+            saveProgress();
+            renderWorldNav();
+            audio.playNudge();
+            showFeedback('nudge', '🔍 TEST k = 6 ON THE DIAL!', 'Move the dial to k = 6 (what happens?), then try k = 5 or k = 7. That reveals the forbidden value!');
+          }
+        }
+      }
+
+      function renderAll() {
+        const ch = getCurrentChallenge();
+        renderWorldNav();
+        renderDotTrack();
+        renderPhasePills(ch);
+
+        dom.worldKicker.textContent = `World ${ch.world} • Challenge ${ch.num} of 6`;
+        dom.promptTitle.textContent = ch.title;
+        dom.promptBody.innerHTML = ch.prompt;
+
+        // Show Collapse Trace Box for World 3 decode items
+        if (ch.collapseSteps) {
+          dom.collapseBox.style.display = 'flex';
+          dom.collapseBox.innerHTML = `
+            ${ch.collapseSteps.map(s => `<div>${s}</div>`).join('')}
+            <span class="collapse-result">${ch.collapseFinal}</span>
+          `;
+        } else {
+          dom.collapseBox.style.display = 'none';
+          dom.collapseBox.innerHTML = '';
+        }
+
+        hideFeedback();
+        if (state.challengeSolvedNow) {
+          showFeedback('success', '✅ ALREADY SOLVED', `${ch.vault.proof} (Feel free to experiment or move to the next challenge!)`);
+        }
+
+        renderLiveMathAndGraph();
+        renderControls();
+        if (state.vaultUnlocked) renderVaultContent();
+      }
+
+      /* -----------------------------------------------------------------------
+         10. PIN-PROTECTED TEACHER VAULT (PIN: 1234)
+         ----------------------------------------------------------------------- */
+      function openVault() {
+        dom.vaultBackdrop.classList.add('open');
+        dom.vaultDrawer.classList.add('open');
+        renderVaultContent();
+      }
+
+      function closeVault() {
+        dom.vaultBackdrop.classList.remove('open');
+        dom.vaultDrawer.classList.remove('open');
+      }
+
+      function renderVaultContent() {
+        if (!state.vaultUnlocked) {
+          dom.vaultBody.innerHTML = `
+            <div style="text-align: center; padding: 8px 0;">
+              <div style="font-family: var(--font-comic); font-size: 1.4rem; letter-spacing: 1px;">ENTER TEACHER PIN</div>
+              <p style="font-size: 0.82rem; font-weight: 700; color: var(--ink-muted); margin-top: 4px;">
+                Protects worked solutions &amp; exam talking points from student view.<br/>Default PIN: <strong>1234</strong>
+              </p>
+              <div class="pin-dots">
+                ${[0,1,2,3].map(i => `<span class="pin-dot ${i < state.pinBuffer.length ? 'filled' : ''}"></span>`).join('')}
+              </div>
+              <div id="pinMsg" style="min-height: 20px; font-size: 0.8rem; font-weight: 800; color: var(--crimson); margin-bottom: 8px;"></div>
+              <div class="pin-pad">
+                ${['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k => `<button type="button" class="pin-key" data-key="${k}">${k}</button>`).join('')}
+              </div>
+            </div>
+          `;
+
+          dom.vaultBody.querySelectorAll('.pin-key').forEach(btn => {
+            btn.addEventListener('click', () => handlePinInput(btn.dataset.key));
+          });
+          return;
+        }
+
+        const ch = getCurrentChallenge();
+        dom.vaultBody.innerHTML = `
+          <div class="vault-section">
+            <h3>📌 CURRENT CHALLENGE (${ch.id})</h3>
+            <p style="font-size: 0.86rem; font-weight: 800; margin-bottom: 6px;">${ch.title}</p>
+            <div style="font-size: 0.83rem; line-height: 1.45; display: flex; flex-direction: column; gap: 6px;">
+              <div><strong>Answer Key:</strong> ${ch.vault.answer}</div>
+              <div><strong>Algebraic Proof:</strong> ${ch.vault.proof}</div>
+              <div style="background: #FEF3C7; padding: 8px; border-radius: 8px; border: 2px solid var(--ink);">
+                <strong>🎯 exam Talking Point:</strong> ${ch.vault.trap}
+              </div>
+            </div>
+          </div>
+
+          <div class="vault-section">
+            <h3>🗺️ QUICK JUMP (ALL 24 CHALLENGES)</h3>
+            ${WORLDS.map(w => {
+              const items = CHALLENGES.filter(c => c.world === w.id);
+              return `
+                <div style="margin-top: 8px;">
+                  <div style="font-size: 0.76rem; font-weight: 900; color: var(--ink-muted);">${w.title}</div>
+                  <div class="vault-jump-grid">
+                    ${items.map(item => {
+                      const gIdx = CHALLENGES.indexOf(item);
+                      const cls = `${gIdx === state.currentIdx ? 'active' : ''} ${state.solvedIds.has(item.id) ? 'solved' : ''}`;
+                      return `<button type="button" class="jump-btn ${cls}" data-jump="${gIdx}">C${item.num}</button>`;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="vault-section" style="display: flex; flex-direction: column; gap: 8px;">
+            <h3>⚙️ SESSION TOOLS</h3>
+            <button type="button" class="icon-btn" id="vaultUnlockGraphBtn" style="justify-content: center;">
+              👁️ Reveal Current Graph Immediately
+            </button>
+            <button type="button" class="icon-btn" id="vaultResetBtn" style="justify-content: center; background: var(--crimson-light); color: #991B1B;">
+              ↺ Reset Student Progress (0 XP)
+            </button>
+            <button type="button" class="icon-btn" id="vaultLockBtn" style="justify-content: center;">
+              🔒 Lock Teacher Vault
+            </button>
+          </div>
+        `;
+
+        dom.vaultBody.querySelectorAll('.jump-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            loadChallenge(Number(btn.dataset.jump));
+            closeVault();
+          });
+        });
+
+        document.getElementById('vaultUnlockGraphBtn').addEventListener('click', () => {
+          state.graphPeeked = true;
+          renderLiveMathAndGraph();
+          closeVault();
+        });
+
+        document.getElementById('vaultResetBtn').addEventListener('click', () => {
+          state.solvedIds = new Set();
+          state.xp = 0;
+          state.streak = 0;
+          saveProgress();
+          loadChallenge(0);
+          closeVault();
+        });
+
+        document.getElementById('vaultLockBtn').addEventListener('click', () => {
+          state.vaultUnlocked = false;
+          state.pinBuffer = '';
+          renderVaultContent();
+        });
+      }
+
+      function handlePinInput(key) {
+        if (key === 'C') {
+          state.pinBuffer = '';
+        } else if (key === '⌫') {
+          state.pinBuffer = state.pinBuffer.slice(0, -1);
+        } else if (state.pinBuffer.length < 4) {
+          state.pinBuffer += key;
+        }
+        audio.playTick(state.pinBuffer.length + 1);
+
+        if (state.pinBuffer.length === 4) {
+          if (state.pinBuffer === '1234') {
+            state.vaultUnlocked = true;
+            audio.playSuccess();
+            renderVaultContent();
+            return;
+          } else {
+            audio.playNudge();
+            state.pinBuffer = '';
+            renderVaultContent();
+            const msg = document.getElementById('pinMsg');
+            if (msg) msg.textContent = 'Incorrect PIN. Try 1234.';
+            return;
+          }
+        }
+        renderVaultContent();
+      }
+
+      /* -----------------------------------------------------------------------
+         11. GLOBAL EVENT LISTENERS & INITIALIZATION
+         ----------------------------------------------------------------------- */
+      dom.xrayToggleBtn.addEventListener('click', () => {
+        state.xrayOn = !state.xrayOn;
+        audio.playTick(state.xrayOn ? 6 : 2);
+        renderLiveMathAndGraph();
+        renderPhasePills(getCurrentChallenge());
+      });
+
+      dom.peekGraphBtn.addEventListener('click', () => {
+        state.graphPeeked = true;
+        audio.playTick(5);
+        renderLiveMathAndGraph();
+      });
+
+      dom.grooveBtn.addEventListener('click', () => {
+        const on = audio.toggleGroove();
+        dom.grooveBtn.classList.toggle('active-toggle', on);
+        dom.grooveBtn.setAttribute('aria-pressed', String(on));
+        dom.muteBtn.textContent = audio.muted ? '🔇' : '🔊';
+      });
+
+      dom.muteBtn.addEventListener('click', () => {
+        const muted = audio.toggleMute();
+        dom.muteBtn.textContent = muted ? '🔇' : '🔊';
+        dom.muteBtn.setAttribute('aria-pressed', String(muted));
+        if (muted) {
+          dom.grooveBtn.classList.remove('active-toggle');
+          dom.grooveBtn.setAttribute('aria-pressed', 'false');
+        }
+      });
+
+      dom.focusBtn.addEventListener('click', () => {
+        const on = document.body.classList.toggle('focus-mode');
+        dom.focusBtn.classList.toggle('active-toggle', on);
+        dom.focusBtn.setAttribute('aria-pressed', String(on));
+        audio.playTick(on ? 5 : 3);
+      });
+
+      dom.vaultOpenBtn.addEventListener('click', openVault);
+      dom.vaultCloseBtn.addEventListener('click', closeVault);
+      dom.vaultBackdrop.addEventListener('click', closeVault);
+
+      // Keyboard PIN support when Vault is open and locked
+      window.addEventListener('keydown', (e) => {
+        if (dom.vaultDrawer.classList.contains('open') && !state.vaultUnlocked) {
+          if (e.key >= '0' && e.key <= '9') handlePinInput(e.key);
+          else if (e.key === 'Backspace') handlePinInput('⌫');
+          else if (e.key === 'Escape') closeVault();
+        } else if (e.key === 'Escape' && dom.vaultDrawer.classList.contains('open')) {
+          closeVault();
+        }
+      });
+
+      // Boot application on window load
+      window.onload = function () {
+        loadProgress();
+        loadChallenge(state.currentIdx);
+      };
+    })();
+  </script>
+</body>
+</html>

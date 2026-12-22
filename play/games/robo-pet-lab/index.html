@@ -1,0 +1,2232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chomp's Robo-Pet Lab | LearnFun</title><meta name="description" content="Feed a hungry robot to see when a while loop stops."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+  <!-- Tailwind CSS -->
+  <script src="../lib/tailwind.js"></script>
+  <!-- Tone.js for musical loop sonification & playful SFX -->
+  <script src="../lib/tone.js"></script>
+  <!-- Google Fonts: Fredoka (playful headers), Nunito (clean UI), JetBrains Mono (code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Custom Pop-Art / Toon Daylight Aesthetic */
+    :root {
+      --ink: #0f172a;
+      --cream: #fffbf0;
+      --sky: #e0f2fe;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: radial-gradient(circle at 15% 15%, #fef9c3 0%, #e0f2fe 45%, #f0fdf4 100%);
+      color: var(--ink);
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .font-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Tactile Comic / 3D Card & Button Styling */
+    .pop-card {
+      background: #ffffff;
+      border: 3px solid var(--ink);
+      box-shadow: 0 6px 0 var(--ink);
+      border-radius: 1.5rem;
+    }
+
+    .pop-card-soft {
+      background: rgba(255, 255, 255, 0.92);
+      border: 3px solid var(--ink);
+      box-shadow: 0 4px 0 var(--ink);
+      border-radius: 1.25rem;
+    }
+
+    .pop-btn {
+      border: 3px solid var(--ink);
+      box-shadow: 0 5px 0 var(--ink);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .pop-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 var(--ink);
+    }
+
+    .pop-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .pop-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Chomp Animations */
+    @keyframes floatIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes chompBounce {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      35% { transform: scale(1.12, 0.9) rotate(-3deg); }
+      70% { transform: scale(0.95, 1.08) rotate(3deg); }
+    }
+
+    @keyframes hyperSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(12deg) scale(1.08); }
+      50% { transform: rotate(-12deg) scale(0.96); }
+      75% { transform: rotate(10deg) scale(1.06); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    @keyframes shakeAlarm {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) rotate(-2deg); }
+      40% { transform: translateX(6px) rotate(2deg); }
+      60% { transform: translateX(-5px) rotate(-1deg); }
+      80% { transform: translateX(5px) rotate(1deg); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      70% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes crumbFly {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(180deg) scale(0.3); opacity: 0; }
+    }
+
+    .anim-idle { animation: floatIdle 2.8s ease-in-out infinite; }
+    .anim-chomp { animation: chompBounce 0.38s ease-in-out; }
+    .anim-hyper { animation: hyperSpin 0.25s linear infinite; }
+    .anim-shake { animation: shakeAlarm 0.4s ease-in-out infinite; }
+    .anim-pop { animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    /* Active X-Ray Code Line Glow */
+    .xray-active {
+      outline: 3px solid #f59e0b;
+      background-color: #fef3c7 !important;
+      transform: scale(1.02);
+      box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.28);
+      transition: all 0.18s ease;
+    }
+
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Subtle dot grid for lab feel */
+    .lab-stage {
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 1.5px, transparent 1.5px);
+      background-size: 20px 20px;
+    }
+
+    /* Custom Scrollbar for drawers */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; }
+  </style>
+</head>
+<body class="flex flex-col min-h-[100dvh]">
+  <!-- Confetti Overlay -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="w-full px-3 sm:px-6 pt-3 pb-2 z-20">
+    <div class="max-w-6xl mx-auto pop-card-soft px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand / Mascot Badge -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-amber-300 border-2 border-slate-900 flex items-center justify-center text-2xl shadow-[0_3px_0_#0f172a]">
+          🤖
+        </div>
+        <div>
+          <h1 class="font-display text-lg sm:text-xl font-bold leading-tight text-slate-900">
+            Chomp’s Robo-Pet Lab
+          </h1>
+          <p class="text-xs font-extrabold text-sky-700 tracking-wide uppercase">
+            Python <code class="bg-sky-100 px-1.5 py-0.5 rounded border border-sky-300 font-code lowercase">while</code> Loops
+          </p>
+        </div>
+      </div>
+
+      <!-- World Progress Pills (Desktop) -->
+      <div id="worldNavPills" class="hidden lg:flex items-center gap-1.5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Right Controls: Music, Stars, Map, Teacher Vault -->
+      <div class="flex items-center gap-2">
+        <div class="hidden sm:flex items-center gap-1 bg-amber-100 border-2 border-slate-900 rounded-xl px-2.5 py-1 font-display font-bold text-sm">
+          <span>⭐</span>
+          <span id="starCounter">0 / 24</span>
+        </div>
+
+        <button id="musicToggleBtn" class="pop-btn bg-violet-100 hover:bg-violet-200 text-slate-900 rounded-xl px-3 py-1.5 text-sm font-extrabold flex items-center gap-1.5" title="Toggle Chill Groove & Musical Loop Notes">
+          <span id="musicIcon">🔇</span>
+          <span class="hidden sm:inline" id="musicLabel">Sound Off</span>
+        </button>
+
+        <button id="openMapBtn" class="pop-btn bg-sky-200 hover:bg-sky-300 text-slate-900 rounded-xl px-3 py-1.5 text-sm font-extrabold flex items-center gap-1">
+          <span>🗺️</span>
+          <span class="hidden sm:inline">Worlds</span>
+        </button>
+
+        <button id="openVaultBtn" class="pop-btn bg-slate-800 hover:bg-slate-700 text-white rounded-xl px-3 py-1.5 text-sm font-extrabold flex items-center gap-1" title="Teacher Vault (PIN Protected)">
+          <span>🔐</span>
+          <span class="hidden md:inline">Teacher</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 w-full px-3 sm:px-6 py-2 flex flex-col">
+    <div class="max-w-6xl w-full mx-auto flex-1 flex flex-col gap-3">
+
+      <!-- MISSION BANNER -->
+      <section class="pop-card-soft px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-white via-amber-50/70 to-sky-50/70">
+        <div class="flex items-center gap-3">
+          <span id="worldBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border-2 border-slate-900 font-display font-bold text-sm bg-emerald-300">
+            World 1
+          </span>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="challengeTitle" class="font-display text-lg sm:text-xl font-bold text-slate-900">
+                Loading Mission...
+              </h2>
+              <span id="difficultyBadge" class="text-xs font-extrabold uppercase px-2 py-0.5 rounded-lg border-2 border-slate-900 bg-lime-200">
+                Easy
+              </span>
+            </div>
+            <p id="challengeGoal" class="text-sm sm:text-base font-bold text-slate-600">
+              Feed Chomp until the hunger rule becomes False!
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="hintBtn" class="pop-btn bg-amber-200 hover:bg-amber-300 text-slate-900 rounded-xl px-3 py-1.5 text-sm font-extrabold">
+            💡 Hint
+          </button>
+          <button id="resetChallengeBtn" class="pop-btn bg-white hover:bg-slate-100 text-slate-900 rounded-xl px-3 py-1.5 text-sm font-extrabold">
+            ↺ Reset
+          </button>
+        </div>
+      </section>
+
+      <!-- TWO-COLUMN INTERACTIVE STAGE -->
+      <section class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch pb-4">
+
+        <!-- LEFT: CHOMP'S LAB STAGE (Visual Simulation + Live Meters) -->
+        <div class="lg:col-span-5 pop-card lab-stage p-4 flex flex-col justify-between relative overflow-hidden min-h-[340px]">
+          <!-- Top Lab HUD: Live Variable & Lap Counter -->
+          <div class="flex items-center justify-between gap-2 z-10">
+            <div id="liveVarPill" class="bg-white border-2 border-slate-900 rounded-xl px-3 py-1.5 shadow-[0_3px_0_#0f172a] flex items-center gap-2">
+              <span class="text-xs font-extrabold uppercase text-slate-500">Variable</span>
+              <span id="liveVarText" class="font-code font-bold text-sm sm:text-base text-sky-700">hunger = 30</span>
+            </div>
+            <div class="bg-white border-2 border-slate-900 rounded-xl px-3 py-1.5 shadow-[0_3px_0_#0f172a] flex items-center gap-1.5">
+              <span class="text-xs font-extrabold uppercase text-slate-500">Laps</span>
+              <span id="lapCountText" class="font-display font-bold text-base text-violet-700">0</span>
+            </div>
+          </div>
+
+          <!-- Gatekeeper Status Banner (Dynamic) -->
+          <div id="gateBanner" class="mt-3 z-10 rounded-2xl border-3 border-slate-900 bg-white px-3 py-2 text-center shadow-[0_3px_0_#0f172a] transition-all">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Gatekeeper Check</div>
+            <div id="gateRuleDisplay" class="font-code text-base sm:text-lg font-bold text-slate-900">
+              while hunger &gt; 0:
+            </div>
+            <div id="gateStatusBadge" class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold border-2 border-slate-900 bg-emerald-200 text-emerald-950">
+              TRUE — Gate Open!
+            </div>
+          </div>
+
+          <!-- Center Stage: Chomp + Optional Glitch-Golem + Particles -->
+          <div class="relative flex-1 flex items-center justify-center my-2 min-h-[175px]">
+            <!-- Flying Particles Container -->
+            <div id="particleLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+            <!-- Speech Bubble -->
+            <div id="chompBubble" class="absolute top-0 right-2 bg-white border-2 border-slate-900 rounded-2xl rounded-bl-sm px-3 py-1.5 text-xs sm:text-sm font-extrabold text-slate-800 shadow-[0_3px_0_#0f172a] max-w-[190px] z-20 transition-all">
+              Beep boop! Ready to loop!
+            </div>
+
+            <!-- Chomp SVG Container -->
+            <div id="chompStage" class="flex items-center justify-center gap-4 z-10">
+              <div id="chompWrapper" class="w-40 h-40 sm:w-44 sm:h-44 anim-idle transition-transform">
+                <!-- Inline SVG rendered by JS based on state -->
+              </div>
+              <!-- Boss SVG (Only shown in World 4 Boss stages) -->
+              <div id="golemWrapper" class="hidden w-36 h-36 sm:w-40 sm:h-40 anim-idle">
+                <!-- Inline Glitch-Golem SVG -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Conveyor Belt (Only shown in World 4 item-processing challenges) -->
+          <div id="conveyorStrip" class="hidden z-10 mb-2 bg-slate-800 border-2 border-slate-900 rounded-xl p-2 flex items-center gap-2 overflow-x-auto">
+            <!-- Populated dynamically with items -->
+          </div>
+
+          <!-- Bottom Lab Meter Bar -->
+          <div class="z-10 bg-white border-2 border-slate-900 rounded-2xl p-2.5 shadow-[0_3px_0_#0f172a]">
+            <div class="flex justify-between text-xs font-extrabold mb-1">
+              <span id="meterLabel" class="text-slate-700 uppercase tracking-wide">Hunger Meter</span>
+              <span id="meterValueLabel" class="font-code text-slate-900">30 / 30</span>
+            </div>
+            <div class="w-full h-5 bg-slate-200 rounded-full border-2 border-slate-900 overflow-hidden">
+              <div id="meterFill" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-300 rounded-full" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <!-- E-STOP EMERGENCY OVERLAY (Appears during Infinite Loops!) -->
+          <div id="estopOverlay" class="hidden absolute inset-0 bg-rose-500/20 backdrop-blur-[1px] z-30 flex flex-col items-center justify-center p-4">
+            <div class="bg-white border-3 border-slate-900 rounded-2xl p-3 text-center shadow-[0_6px_0_#0f172a] mb-3 max-w-xs">
+              <p class="font-display text-lg font-bold text-rose-600">🌀 INFINITE LOOP ALERT!</p>
+              <p class="text-xs font-extrabold text-slate-700">Chomp can’t stop! Pull the E-STOP Lever to freeze the loop!</p>
+            </div>
+            <button id="estopBtn" class="pop-btn anim-shake bg-rose-500 hover:bg-rose-600 text-white font-display text-xl font-bold px-6 py-3.5 rounded-2xl flex items-center gap-2">
+              <span>🚨</span> PULL E-STOP LEVER!
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT: INTERACTIVE CONTROL / CODE WORKBENCH -->
+        <div class="lg:col-span-7 pop-card p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <!-- Dynamic Workbench Area (Changes cleanly per World) -->
+          <div id="workbenchContent" class="flex-1 flex flex-col gap-3">
+            <!-- Populated dynamically by renderWorkbench() -->
+          </div>
+
+          <!-- Live Lap Trace Tape -->
+          <div class="bg-slate-50 border-2 border-slate-900 rounded-2xl p-2.5">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">📼 Loop Lap Tape</span>
+              <span id="toneNoteIndicator" class="text-xs font-code font-bold text-violet-600">♪ Ready</span>
+            </div>
+            <div id="lapTape" class="flex items-center gap-1.5 overflow-x-auto min-h-[34px] pb-0.5">
+              <span class="text-xs font-bold text-slate-400 italic">Run the loop to watch each lap appear here...</span>
+            </div>
+          </div>
+
+          <!-- Feedback & Hint Toast Area -->
+          <div id="feedbackBox" class="hidden rounded-2xl border-3 border-slate-900 px-4 py-3 font-bold text-sm sm:text-base flex flex-wrap items-center justify-between gap-2 anim-pop">
+            <div id="feedbackText" class="flex-1"></div>
+            <button id="nextChallengeBtn" class="hidden pop-btn bg-emerald-400 hover:bg-emerald-500 text-slate-900 font-display font-bold px-4 py-2 rounded-xl text-base">
+              Next Challenge →
+            </button>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- WORLD MAP DRAWER MODAL -->
+  <div id="mapModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 flex items-center justify-center p-3">
+    <div class="pop-card w-full max-w-3xl max-h-[88dvh] flex flex-col overflow-hidden anim-pop">
+      <div class="px-5 py-4 bg-sky-200 border-b-3 border-slate-900 flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-slate-900">🗺️ Lab World Map</h2>
+          <p class="text-xs font-extrabold text-slate-700">Jump to any World or Challenge anytime!</p>
+        </div>
+        <button id="closeMapBtn" class="pop-btn bg-white rounded-xl px-3 py-1.5 font-extrabold text-sm">✕ Close</button>
+      </div>
+      <div id="mapContent" class="p-4 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- TEACHER VAULT MODAL (PIN-GATED) -->
+  <div id="vaultModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-3">
+    <div class="pop-card w-full max-w-3xl max-h-[88dvh] flex flex-col overflow-hidden anim-pop">
+      <div class="px-5 py-4 bg-slate-800 text-white border-b-3 border-slate-900 flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-2xl font-bold">🔐 Teacher Vault</h2>
+          <p class="text-xs font-bold text-slate-300">Answer Key, Loop Explanations & Instant Class Jump</p>
+        </div>
+        <button id="closeVaultBtn" class="pop-btn bg-white text-slate-900 rounded-xl px-3 py-1.5 font-extrabold text-sm">✕ Close</button>
+      </div>
+
+      <!-- PIN Lock View -->
+      <div id="vaultLockView" class="p-6 flex flex-col items-center justify-center gap-4 text-center">
+        <div class="text-5xl">🛡️</div>
+        <div>
+          <h3 class="font-display text-xl font-bold text-slate-900">Enter Teacher PIN</h3>
+          <p class="text-sm font-bold text-slate-500">Default demo PIN is <code class="font-code bg-slate-100 px-2 py-0.5 rounded border border-slate-300 text-slate-900">1234</code></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="vaultPinInput" type="password" maxlength="4" placeholder="••••" class="w-36 text-center font-code text-2xl font-bold tracking-widest border-3 border-slate-900 rounded-xl py-2 px-3 focus:outline-none focus:ring-4 focus:ring-sky-300" />
+          <button id="unlockVaultBtn" class="pop-btn bg-emerald-400 hover:bg-emerald-500 text-slate-900 font-display font-bold px-5 py-2.5 rounded-xl">
+            Unlock
+          </button>
+        </div>
+        <p id="vaultPinError" class="hidden text-sm font-extrabold text-rose-600">Oops! Incorrect PIN. Try 1234.</p>
+      </div>
+
+      <!-- Unlocked Answer Key View -->
+      <div id="vaultUnlockedView" class="hidden flex-1 flex flex-col overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-100 border-b-2 border-slate-300 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 flex-wrap" id="vaultFilterBtns">
+            <button data-filter="all" class="vault-filter px-3 py-1 rounded-lg border-2 border-slate-900 bg-sky-300 font-extrabold text-xs">All (24)</button>
+            <button data-filter="1" class="vault-filter px-3 py-1 rounded-lg border-2 border-slate-900 bg-white font-extrabold text-xs">W1: Gatekeeper</button>
+            <button data-filter="2" class="vault-filter px-3 py-1 rounded-lg border-2 border-slate-900 bg-white font-extrabold text-xs">W2: S.C.U.</button>
+            <button data-filter="3" class="vault-filter px-3 py-1 rounded-lg border-2 border-slate-900 bg-white font-extrabold text-xs">W3: Rescue</button>
+            <button data-filter="4" class="vault-filter px-3 py-1 rounded-lg border-2 border-slate-900 bg-white font-extrabold text-xs">W4: Boss</button>
+          </div>
+          <button id="resetProgressBtn" class="text-xs font-extrabold text-rose-600 hover:underline">Reset All Stars</button>
+        </div>
+        <div id="vaultList" class="p-4 overflow-y-auto space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRAND VICTORY CERTIFICATE MODAL -->
+  <div id="victoryModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-3">
+    <div class="pop-card w-full max-w-lg p-6 text-center bg-gradient-to-b from-amber-50 to-white anim-pop">
+      <div class="text-6xl mb-2">🏆🤖✨</div>
+      <h2 class="font-display text-3xl font-bold text-slate-900">Glitch-Golem Tamed!</h2>
+      <p class="text-base font-extrabold text-emerald-700 mt-1">Official Master of Python <code class="font-code bg-emerald-100 px-1.5 rounded">while</code> Loops</p>
+      <p class="text-sm font-bold text-slate-600 mt-3">
+        You mastered Gatekeeper checks, the S.C.U. Machine (Start · Check · Update), rescued Chomp from Infinite Loops, and commanded <code class="font-code">continue</code> &amp; <code class="font-code">break</code>!
+      </p>
+      <div class="mt-5 flex flex-wrap justify-center gap-3">
+        <button id="closeVictoryBtn" class="pop-btn bg-sky-300 hover:bg-sky-400 text-slate-900 font-display font-bold px-5 py-2.5 rounded-xl">
+          Explore Worlds 🗺️
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================================
+       CHOMP'S ROBO-PET LAB — COMPLETE APPLICATION LOGIC
+       4 Interactive Worlds · 24 Progressive Challenges · Tone.js Audio · Teacher Vault
+       ============================================================================ */
+
+    // ----------------------------------------------------------------------------
+    // 1. AUDIO ENGINE (Tone.js — Pentatonic Loop Sonification + Chill Groove + SFX)
+    // ----------------------------------------------------------------------------
+    const AudioEngine = {
+      enabled: false,
+      initialized: false,
+      marimba: null,
+      sfxSynth: null,
+      bassSynth: null,
+      padSynth: null,
+      grooveLoop: null,
+      pentatonic: ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5', 'G5', 'A5'],
+
+      async init() {
+        if (this.initialized) return;
+        try {
+          await Tone.start();
+          // Warm marimba/kalimba synth for musical loop steps
+          this.marimba = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.01, decay: 0.22, sustain: 0.05, release: 0.35 }
+          }).toDestination();
+          this.marimba.volume.value = -8;
+
+          // Playful SFX synth
+          this.sfxSynth = new Tone.Synth({
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.005, decay: 0.15, sustain: 0.05, release: 0.2 }
+          }).toDestination();
+          this.sfxSynth.volume.value = -10;
+
+          // Subtle low-volume chill Future Bass background groove
+          this.padSynth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.25, decay: 0.4, sustain: 0.3, release: 0.8 }
+          }).toDestination();
+          this.padSynth.volume.value = -24;
+
+          const chords = [
+            ['C4', 'E4', 'G4'],
+            ['A3', 'C4', 'E4'],
+            ['F3', 'A3', 'C4'],
+            ['G3', 'B3', 'D4']
+          ];
+          let chordIdx = 0;
+          Tone.Transport.bpm.value = 96;
+          this.grooveLoop = new Tone.Loop((time) => {
+            if (this.enabled) {
+              this.padSynth.triggerAttackRelease(chords[chordIdx % chords.length], '2n', time);
+              chordIdx++;
+            }
+          }, '1m');
+          this.grooveLoop.start(0);
+          Tone.Transport.start();
+
+          this.initialized = true;
+        } catch (err) {
+          console.warn('Audio init skipped:', err);
+        }
+      },
+
+      async toggle() {
+        if (!this.initialized) {
+          await this.init();
+        }
+        this.enabled = !this.enabled;
+        const icon = document.getElementById('musicIcon');
+        const label = document.getElementById('musicLabel');
+        if (this.enabled) {
+          icon.textContent = '🔊';
+          label.textContent = 'Sound On';
+          this.playStep(2);
+        } else {
+          icon.textContent = '🔇';
+          label.textContent = 'Sound Off';
+        }
+      },
+
+      playStep(stepIndex) {
+        const note = this.pentatonic[stepIndex % this.pentatonic.length];
+        const indicator = document.getElementById('toneNoteIndicator');
+        if (indicator) indicator.textContent = `♪ ${note}`;
+        if (!this.enabled || !this.marimba) return;
+        try {
+          this.marimba.triggerAttackRelease(note, '8n');
+        } catch (e) {}
+      },
+
+      playVictory() {
+        if (!this.enabled || !this.marimba) return;
+        try {
+          const now = Tone.now();
+          this.marimba.triggerAttackRelease('C5', '8n', now);
+          this.marimba.triggerAttackRelease('E5', '8n', now + 0.11);
+          this.marimba.triggerAttackRelease('G5', '8n', now + 0.22);
+          this.marimba.triggerAttackRelease('C6', '4n', now + 0.34);
+        } catch (e) {}
+      },
+
+      playSkip() {
+        if (!this.enabled || !this.sfxSynth) return;
+        try {
+          this.sfxSynth.triggerAttackRelease('D5', '16n');
+        } catch (e) {}
+      },
+
+      playBreak() {
+        if (!this.enabled || !this.marimba) return;
+        try {
+          const now = Tone.now();
+          this.marimba.triggerAttackRelease('G4', '16n', now);
+          this.marimba.triggerAttackRelease('C4', '8n', now + 0.12);
+        } catch (e) {}
+      },
+
+      playAlarm() {
+        if (!this.enabled || !this.sfxSynth) return;
+        try {
+          this.sfxSynth.triggerAttackRelease('A4', '16n');
+        } catch (e) {}
+      },
+
+      playSoftBoop() {
+        if (!this.enabled || !this.sfxSynth) return;
+        try {
+          this.sfxSynth.triggerAttackRelease('E3', '16n');
+        } catch (e) {}
+      }
+    };
+
+    // ----------------------------------------------------------------------------
+    // 2. CONFETTI CELEBRATION SYSTEM
+    // ----------------------------------------------------------------------------
+    const Confetti = {
+      canvas: document.getElementById('confettiCanvas'),
+      ctx: null,
+      particles: [],
+      running: false,
+
+      burst() {
+        this.ctx = this.canvas.getContext('2d');
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+        const colors = ['#facc15', '#38bdf8', '#4ade80', '#fb7185', '#a78bfa', '#fb923c'];
+        for (let i = 0; i < 80; i++) {
+          this.particles.push({
+            x: window.innerWidth * 0.5 + (Math.random() - 0.5) * 260,
+            y: window.innerHeight * 0.45,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -Math.random() * 13 - 4,
+            size: Math.random() * 8 + 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vrot: (Math.random() - 0.5) * 14,
+            life: 1
+          });
+        }
+        if (!this.running) {
+          this.running = true;
+          this.loop();
+        }
+      },
+
+      loop() {
+        if (!this.ctx) return;
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35;
+          p.rot += p.vrot;
+          p.life -= 0.015;
+          this.ctx.save();
+          this.ctx.globalAlpha = Math.max(0, p.life);
+          this.ctx.translate(p.x, p.y);
+          this.ctx.rotate((p.rot * Math.PI) / 180);
+          this.ctx.fillStyle = p.color;
+          this.ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          this.ctx.restore();
+        });
+        this.particles = this.particles.filter((p) => p.life > 0);
+        if (this.particles.length > 0) {
+          requestAnimationFrame(() => this.loop());
+        } else {
+          this.running = false;
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        }
+      }
+    };
+
+    // ----------------------------------------------------------------------------
+    // 3. EXPRESSIVE SVG MASCOTS (Chomp the Robo-Pup & Glitch-Golem)
+    // ----------------------------------------------------------------------------
+    function getChompSVG(mood = 'idle') {
+      // Eye expressions per mood
+      let eyes = `
+        <circle cx="72" cy="84" r="9" fill="#0f172a"/>
+        <circle cx="75" cy="81" r="3" fill="#ffffff"/>
+        <circle cx="128" cy="84" r="9" fill="#0f172a"/>
+        <circle cx="131" cy="81" r="3" fill="#ffffff"/>
+      `;
+      let mouth = `<path d="M 86 105 Q 100 118 114 105" stroke="#0f172a" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+      let antennaGlow = '#38bdf8';
+
+      if (mood === 'eating') {
+        mouth = `<ellipse cx="100" cy="108" rx="16" ry="12" fill="#fb7185" stroke="#0f172a" stroke-width="4"/>`;
+        antennaGlow = '#facc15';
+      } else if (mood === 'charging') {
+        eyes = `
+          <path d="M 65 84 L 78 78 L 73 88 L 83 84" stroke="#facc15" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+          <path d="M 120 84 L 133 78 L 128 88 L 138 84" stroke="#facc15" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        `;
+        antennaGlow = '#4ade80';
+      } else if (mood === 'hyper') {
+        eyes = `
+          <circle cx="72" cy="84" r="11" fill="#fff" stroke="#0f172a" stroke-width="3.5"/>
+          <circle cx="72" cy="84" r="4" fill="#ef4444"/>
+          <circle cx="128" cy="84" r="11" fill="#fff" stroke="#0f172a" stroke-width="3.5"/>
+          <circle cx="128" cy="84" r="4" fill="#ef4444"/>
+        `;
+        mouth = `<path d="M 82 108 Q 91 98 100 108 Q 109 118 118 108" stroke="#0f172a" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+        antennaGlow = '#f43f5e';
+      } else if (mood === 'skip') {
+        eyes = `
+          <path d="M 64 78 L 80 90 M 80 78 L 64 90" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M 120 78 L 136 90 M 136 78 L 120 90" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/>
+        `;
+        mouth = `<path d="M 86 112 Q 100 100 114 112" stroke="#0f172a" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+        antennaGlow = '#a3e635';
+      } else if (mood === 'sleep') {
+        eyes = `
+          <path d="M 63 86 Q 72 94 81 86" stroke="#0f172a" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+          <path d="M 119 86 Q 128 94 137 86" stroke="#0f172a" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        `;
+        mouth = `<circle cx="100" cy="108" r="6" fill="#0f172a"/>`;
+        antennaGlow = '#c084fc';
+      } else if (mood === 'celebrate') {
+        eyes = `
+          <text x="61" y="93" font-size="22">⭐</text>
+          <text x="117" y="93" font-size="22">⭐</text>
+        `;
+        mouth = `<path d="M 82 103 Q 100 124 118 103 Z" fill="#fb7185" stroke="#0f172a" stroke-width="4"/>`;
+        antennaGlow = '#facc15';
+      }
+
+      return `
+        <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-[0_6px_0_rgba(15,23,42,0.18)]">
+          <!-- Antenna -->
+          <line x1="100" y1="36" x2="100" y2="18" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="100" cy="16" r="10" fill="${antennaGlow}" stroke="#0f172a" stroke-width="4"/>
+          <!-- Floppy Robo-Ears -->
+          <rect x="20" y="58" width="24" height="58" rx="12" fill="#38bdf8" stroke="#0f172a" stroke-width="5"/>
+          <rect x="156" y="58" width="24" height="58" rx="12" fill="#38bdf8" stroke="#0f172a" stroke-width="5"/>
+          <!-- Body -->
+          <rect x="56" y="132" width="88" height="48" rx="20" fill="#7dd3fc" stroke="#0f172a" stroke-width="5"/>
+          <!-- Belly Heart / Battery -->
+          <rect x="82" y="146" width="36" height="20" rx="6" fill="#fef08a" stroke="#0f172a" stroke-width="3.5"/>
+          <circle cx="100" cy="156" r="5" fill="#22c55e"/>
+          <!-- Paws -->
+          <rect x="64" y="170" width="24" height="16" rx="8" fill="#0284c7" stroke="#0f172a" stroke-width="4"/>
+          <rect x="112" y="170" width="24" height="16" rx="8" fill="#0284c7" stroke="#0f172a" stroke-width="4"/>
+          <!-- Head -->
+          <rect x="40" y="36" width="120" height="102" rx="34" fill="#bae6fd" stroke="#0f172a" stroke-width="5"/>
+          <!-- Visor Screen -->
+          <rect x="52" y="54" width="96" height="72" rx="22" fill="#ffffff" stroke="#0f172a" stroke-width="4"/>
+          <!-- Rosy Cheeks -->
+          <ellipse cx="64" cy="100" rx="7" ry="4" fill="#fda4af" opacity="0.8"/>
+          <ellipse cx="136" cy="100" rx="7" ry="4" fill="#fda4af" opacity="0.8"/>
+          ${eyes}
+          ${mouth}
+        </svg>
+      `;
+    }
+
+    function getGolemSVG(tamed = false) {
+      const bodyColor = tamed ? '#86efac' : '#c084fc';
+      const eyeColor = tamed ? '#0f172a' : '#f43f5e';
+      const mouth = tamed
+        ? `<path d="M 76 112 Q 100 130 124 112" stroke="#0f172a" stroke-width="5" fill="none" stroke-linecap="round"/>`
+        : `<path d="M 74 116 L 86 108 L 98 116 L 110 108 L 124 116" stroke="#0f172a" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+      return `
+        <svg viewBox="0 0 200 200" class="w-full h-full">
+          <!-- Spiky Crown -->
+          <polygon points="60,44 76,16 94,44" fill="#facc15" stroke="#0f172a" stroke-width="4"/>
+          <polygon points="106,44 124,16 140,44" fill="#facc15" stroke="#0f172a" stroke-width="4"/>
+          <!-- Golem Torso -->
+          <rect x="38" y="42" width="124" height="114" rx="22" fill="${bodyColor}" stroke="#0f172a" stroke-width="5"/>
+          <!-- Face Plate -->
+          <rect x="54" y="60" width="92" height="72" rx="14" fill="#1e293b" stroke="#0f172a" stroke-width="4"/>
+          <rect x="66" y="76" width="20" height="14" rx="4" fill="${eyeColor}"/>
+          <rect x="114" y="76" width="20" height="14" rx="4" fill="${eyeColor}"/>
+          ${mouth}
+          <!-- Feet -->
+          <rect x="52" y="156" width="34" height="22" rx="8" fill="#475569" stroke="#0f172a" stroke-width="4"/>
+          <rect x="114" y="156" width="34" height="22" rx="8" fill="#475569" stroke="#0f172a" stroke-width="4"/>
+        </svg>
+      `;
+    }
+
+    function spawnParticles(emoji, count = 6) {
+      const layer = document.getElementById('particleLayer');
+      if (!layer) return;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.textContent = emoji;
+        el.className = 'absolute text-2xl select-none';
+        el.style.left = `${45 + (Math.random() - 0.5) * 20}%`;
+        el.style.top = `${45 + (Math.random() - 0.5) * 20}%`;
+        el.style.setProperty('--tx', `${(Math.random() - 0.5) * 160}px`);
+        el.style.setProperty('--ty', `${(Math.random() - 0.5) * 140 - 30}px`);
+        el.style.animation = 'crumbFly 0.75s ease-out forwards';
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 800);
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 4. CURRICULUM DATA — 4 WORLDS, 24 PROGRESSIVE CHALLENGES
+    // ----------------------------------------------------------------------------
+    const WORLDS = [
+      { id: 1, name: 'World 1: The Gatekeeper', short: 'W1 Gatekeeper', color: 'bg-emerald-300', desc: 'Feel how while loops check a rule before every single step.' },
+      { id: 2, name: 'World 2: The S.C.U. Machine', short: 'W2 S.C.U.', color: 'bg-sky-300', desc: 'Snap Start, Check & Update blocks with Slow-Mo X-Ray!' },
+      { id: 3, name: 'World 3: Infinite Loop Rescue', short: 'W3 Rescue', color: 'bg-rose-300', desc: 'Pull the E-STOP Lever and patch runaway infinite loops!' },
+      { id: 4, name: 'World 4: Secret Controls & Boss', short: 'W4 Boss', color: 'bg-violet-300', desc: 'Master continue, break & tame the Glitch-Golem!' }
+    ];
+
+    const CHALLENGES = [
+      // ===================== WORLD 1: THE GATEKEEPER (6) =====================
+      {
+        id: 'w1-1', world: 1, difficulty: 'Easy',
+        title: 'Snack Time Gate',
+        goal: 'Feed Chomp snacks while hunger > 0. Stop the exact moment the Gate closes!',
+        hint: 'Click "Feed Snack" each time the Gate says TRUE. When hunger hits 0, click "Gate Closed — Stop!"',
+        varName: 'hunger', startVal: 30, maxVal: 30, step: -10,
+        condText: 'while hunger > 0:',
+        condFn: (v) => v > 0,
+        actionLabel: '🍪 Feed Snack (hunger -= 10)',
+        particle: '🍪', mood: 'eating', meterLabel: 'Hunger Meter',
+        answerKey: 'Feed 3 times (30 → 20 → 10 → 0), then Stop. Loop ran 3 times.',
+        teacherNote: 'Introduces the core while loop mental model: check condition first, act if True, stop when False.'
+      },
+      {
+        id: 'w1-2', world: 1, difficulty: 'Easy',
+        title: 'Battery Crank',
+        goal: 'Charge Chomp while battery < 100. Stop once the battery is full!',
+        hint: 'Each crank adds +25. Keep cranking while battery is LESS than 100!',
+        varName: 'battery', startVal: 25, maxVal: 100, step: 25,
+        condText: 'while battery < 100:',
+        condFn: (v) => v < 100,
+        actionLabel: '⚡ Crank Charger (battery += 25)',
+        particle: '⚡', mood: 'charging', meterLabel: 'Battery Charge',
+        answerKey: 'Crank 3 times (25 → 50 → 75 → 100), then Stop. 100 < 100 is False!',
+        teacherNote: 'Highlights counting UP toward an upper limit and strict less-than (<).'
+      },
+      {
+        id: 'w1-3', world: 1, difficulty: 'Medium',
+        title: 'Rocket Fuel Countdown',
+        goal: 'Burn fuel while fuel > 0 using uneven steps of -3!',
+        hint: 'Watch closely! 10 → 7 → 4 → 1 → -2. Even when fuel is 1, is 1 > 0? YES!',
+        varName: 'fuel', startVal: 10, maxVal: 10, step: -3,
+        condText: 'while fuel > 0:',
+        condFn: (v) => v > 0,
+        actionLabel: '🚀 Burn Booster (fuel -= 3)',
+        particle: '🔥', mood: 'charging', meterLabel: 'Booster Fuel',
+        answerKey: 'Burn 4 times (10 → 7 → 4 → 1 → -2), then Stop. Shows overshoot past 0.',
+        teacherNote: 'Teaches that while loops don’t need to land cleanly on 0; they keep going as long as the rule is True.'
+      },
+      {
+        id: 'w1-4', world: 1, difficulty: 'Medium',
+        title: 'Inclusive Gate (<=)',
+        goal: 'Notice the <= sign! Collect bolts while bolts <= 12.',
+        hint: 'Look at <= (less than OR equal to). When bolts is 12, is 12 <= 12? YES! One more!',
+        varName: 'bolts', startVal: 4, maxVal: 16, step: 4,
+        condText: 'while bolts <= 12:',
+        condFn: (v) => v <= 12,
+        actionLabel: '🔩 Grab Bolts (bolts += 4)',
+        particle: '🔩', mood: 'eating', meterLabel: 'Bolt Bucket',
+        answerKey: 'Grab 3 times (4 → 8 → 12 → 16), then Stop. At 12, 12 <= 12 is still True!',
+        teacherNote: 'Prevents classic off-by-one confusion between < and <=.'
+      },
+      {
+        id: 'w1-5', world: 1, difficulty: 'Hard',
+        title: 'Not-Equal Gate (!=)',
+        goal: 'Tune the Robo-Radio while freq != 90.',
+        hint: '!= means "not equal to". Keep tuning until freq lands right on 90!',
+        varName: 'freq', startVal: 60, maxVal: 100, step: 15,
+        condText: 'while freq != 90:',
+        condFn: (v) => v !== 90,
+        actionLabel: '📻 Tune Dial (freq += 15)',
+        particle: '🎵', mood: 'charging', meterLabel: 'Radio Frequency',
+        answerKey: 'Tune 2 times (60 → 75 → 90), then Stop.',
+        teacherNote: 'Introduces != (not equal), setting up sentinel loops in World 4.'
+      },
+      {
+        id: 'w1-6', world: 1, difficulty: 'Hard',
+        title: 'The Trick Gate (0 Laps!)',
+        goal: 'Check the Gatekeeper carefully BEFORE pressing anything!',
+        hint: 'Battery starts at 100. Is 100 < 100 True or False? It’s ALREADY False!',
+        varName: 'battery', startVal: 100, maxVal: 100, step: 20,
+        condText: 'while battery < 100:',
+        condFn: (v) => v < 100,
+        actionLabel: '⚡ Crank Charger (battery += 20)',
+        particle: '⚡', mood: 'idle', meterLabel: 'Battery Charge',
+        answerKey: 'Press "Gate Closed — Stop!" immediately (0 laps).',
+        teacherNote: 'Crucial CS concept: if a while condition starts False, the loop body runs ZERO times.'
+      },
+
+      // ===================== WORLD 2: THE S.C.U. MACHINE (6) =====================
+      {
+        id: 'w2-1', world: 2, difficulty: 'Easy',
+        title: 'Meet S.C.U. (3 Snacks)',
+        goal: 'Snap the Update block so Chomp eats EXACTLY 3 snacks (0 → 1 → 2 → 3).',
+        hint: 'Start is 0, Check is snacks < 3. Add +1 each lap so it runs 3 times!',
+        varName: 'snacks', maxVal: 5, meterLabel: 'Snacks Eaten', particle: '🍪', mood: 'eating',
+        targetLaps: 3, targetEndVal: 3,
+        slots: {
+          S: { locked: true, options: [{ label: 'snacks = 0', val: 0 }] },
+          C: { locked: true, options: [{ label: 'while snacks < 3:', fn: (v) => v < 3 }] },
+          U: {
+            locked: false,
+            options: [
+              { label: 'snacks += 1', fn: (v) => v + 1 },
+              { label: 'snacks += 3', fn: (v) => v + 3 },
+              { label: 'snacks -= 1', fn: (v) => v - 1 }
+            ]
+          }
+        },
+        answerKey: 'Update = snacks += 1 (runs 3 laps: 0→1→2→3).',
+        teacherNote: 'I-Do/We-Do intro to the S.C.U. framework: Start, Check, Update.'
+      },
+      {
+        id: 'w2-2', world: 2, difficulty: 'Easy',
+        title: 'Pick the Right Check',
+        goal: 'Make Chomp do EXACTLY 4 jumps starting from jumps = 0!',
+        hint: 'If jumps starts at 0 and increases by 1, which Check stops right at 4?',
+        varName: 'jumps', maxVal: 6, meterLabel: 'Robo-Jumps', particle: '✨', mood: 'celebrate',
+        targetLaps: 4, targetEndVal: 4,
+        slots: {
+          S: { locked: true, options: [{ label: 'jumps = 0', val: 0 }] },
+          C: {
+            locked: false,
+            options: [
+              { label: 'while jumps < 2:', fn: (v) => v < 2 },
+              { label: 'while jumps < 4:', fn: (v) => v < 4 },
+              { label: 'while jumps > 4:', fn: (v) => v > 4 }
+            ]
+          },
+          U: { locked: true, options: [{ label: 'jumps += 1', fn: (v) => v + 1 }] }
+        },
+        answerKey: 'Check = while jumps < 4: (runs 4 laps).',
+        teacherNote: 'Reinforces connecting the Check boundary to total iteration count.'
+      },
+      {
+        id: 'w2-3', world: 2, difficulty: 'Medium',
+        title: 'Turbo Countdown',
+        goal: 'Count down from power = 10 to 0 in EXACTLY 5 laps!',
+        hint: '10 divided by 5 laps = step of 2! So subtract 2 each lap.',
+        varName: 'power', maxVal: 10, meterLabel: 'Turbo Power', particle: '⚡', mood: 'charging',
+        targetLaps: 5, targetEndVal: 0,
+        slots: {
+          S: { locked: true, options: [{ label: 'power = 10', val: 10 }] },
+          C: {
+            locked: false,
+            options: [
+              { label: 'while power > 0:', fn: (v) => v > 0 },
+              { label: 'while power < 0:', fn: (v) => v < 0 },
+              { label: 'while power == 10:', fn: (v) => v === 10 }
+            ]
+          },
+          U: {
+            locked: false,
+            options: [
+              { label: 'power -= 1', fn: (v) => v - 1 },
+              { label: 'power -= 2', fn: (v) => v - 2 },
+              { label: 'power += 2', fn: (v) => v + 2 }
+            ]
+          }
+        },
+        answerKey: 'Check = while power > 0:, Update = power -= 2 (10→8→6→4→2→0, 5 laps).',
+        teacherNote: 'Combines Check + Update selection with counting backwards.'
+      },
+      {
+        id: 'w2-4', world: 2, difficulty: 'Medium',
+        title: 'Full S.C.U. Build!',
+        goal: 'Start at 20%, charge by +20% each lap, and stop right at 100% (4 laps)!',
+        hint: 'Start = 20, Check = charge < 100, Update = charge += 20.',
+        varName: 'charge', maxVal: 100, meterLabel: 'Super Charge', particle: '🔋', mood: 'charging',
+        targetLaps: 4, targetEndVal: 100,
+        slots: {
+          S: {
+            locked: false,
+            options: [
+              { label: 'charge = 0', val: 0 },
+              { label: 'charge = 20', val: 20 },
+              { label: 'charge = 60', val: 60 }
+            ]
+          },
+          C: {
+            locked: false,
+            options: [
+              { label: 'while charge < 100:', fn: (v) => v < 100 },
+              { label: 'while charge <= 100:', fn: (v) => v <= 100 }
+            ]
+          },
+          U: {
+            locked: false,
+            options: [
+              { label: 'charge += 10', fn: (v) => v + 10 },
+              { label: 'charge += 20', fn: (v) => v + 20 }
+            ]
+          }
+        },
+        answerKey: 'Start = 20, Check = while charge < 100:, Update = charge += 20.',
+        teacherNote: 'Full You-Do S.C.U. assembly with < vs <= contrast.'
+      },
+      {
+        id: 'w2-5', world: 2, difficulty: 'Hard',
+        title: 'Double-Up Power!',
+        goal: 'Start at 1 and DOUBLE stars (*= 2) until stars reaches 16 (4 laps)!',
+        hint: '1 → 2 → 4 → 8 → 16! That takes 4 laps when Check is stars < 16.',
+        varName: 'stars', maxVal: 16, meterLabel: 'Star Multiplier', particle: '⭐', mood: 'celebrate',
+        targetLaps: 4, targetEndVal: 16,
+        slots: {
+          S: {
+            locked: false,
+            options: [
+              { label: 'stars = 0', val: 0 },
+              { label: 'stars = 1', val: 1 }
+            ]
+          },
+          C: {
+            locked: false,
+            options: [
+              { label: 'while stars < 16:', fn: (v) => v < 16 },
+              { label: 'while stars < 8:', fn: (v) => v < 8 }
+            ]
+          },
+          U: {
+            locked: false,
+            options: [
+              { label: 'stars *= 2', fn: (v) => v * 2 },
+              { label: 'stars += 2', fn: (v) => v + 2 }
+            ]
+          }
+        },
+        answerKey: 'Start = 1 (note: 0 * 2 stays 0!), Check = while stars < 16:, Update = stars *= 2.',
+        teacherNote: 'Great mathematical aha moment: starting at 0 with *= 2 creates an infinite loop!'
+      },
+      {
+        id: 'w2-6', world: 2, difficulty: 'Hard',
+        title: 'Exact Score Precision',
+        goal: 'Start at score = 3 and reach score = 15 in EXACTLY 3 laps!',
+        hint: 'From 3 to 15 is +12 total. Over 3 laps, that is +4 per lap!',
+        varName: 'score', maxVal: 15, meterLabel: 'Lab Score', particle: '💎', mood: 'celebrate',
+        targetLaps: 3, targetEndVal: 15,
+        slots: {
+          S: { locked: true, options: [{ label: 'score = 3', val: 3 }] },
+          C: {
+            locked: false,
+            options: [
+              { label: 'while score < 15:', fn: (v) => v < 15 },
+              { label: 'while score <= 15:', fn: (v) => v <= 15 }
+            ]
+          },
+          U: {
+            locked: false,
+            options: [
+              { label: 'score += 3', fn: (v) => v + 3 },
+              { label: 'score += 4', fn: (v) => v + 4 },
+              { label: 'score += 5', fn: (v) => v + 5 }
+            ]
+          }
+        },
+        answerKey: 'Check = while score < 15:, Update = score += 4 (3→7→11→15).',
+        teacherNote: 'Challenges students to trace non-zero starts and custom step sizes.'
+      },
+
+      // ===================== WORLD 3: INFINITE LOOP RESCUE (6) =====================
+      {
+        id: 'w3-1', world: 3, difficulty: 'Easy',
+        title: 'The Missing Update!',
+        goal: 'Test the buggy loop, pull the E-STOP Lever, then patch the missing update!',
+        hint: 'hunger stays 3 forever because nothing changes it! Pick hunger -= 1.',
+        varName: 'hunger', startVal: 3, maxVal: 3, meterLabel: 'Hunger', particle: '🍪',
+        buggyLineIndex: 2,
+        lines: [
+          { tag: 'S', text: 'hunger = 3' },
+          { tag: 'C', text: 'while hunger > 0:', fn: (v) => v > 0 },
+          {
+            tag: 'U',
+            buggyText: '# (missing update!)',
+            buggyFn: (v) => v,
+            fixes: [
+              { label: 'hunger -= 1', fn: (v) => v - 1, correct: true },
+              { label: 'hunger += 1', fn: (v) => v + 1, correct: false },
+              { label: 'hunger = 3', fn: (v) => 3, correct: false }
+            ]
+          }
+        ],
+        targetEndVal: 0,
+        answerKey: 'Add hunger -= 1 so hunger counts down 3 → 2 → 1 → 0.',
+        teacherNote: 'Most common beginner while-loop bug: forgetting the Update line completely.'
+      },
+      {
+        id: 'w3-2', world: 3, difficulty: 'Easy',
+        title: 'Wrong Way Update!',
+        goal: 'Chomp is counting UP instead of DOWN! Test, E-STOP, and reverse the sign.',
+        hint: 'We want energy to go down to 0, not up to infinity! Switch += to -=.',
+        varName: 'energy', startVal: 4, maxVal: 8, meterLabel: 'Energy', particle: '⚡',
+        buggyLineIndex: 2,
+        lines: [
+          { tag: 'S', text: 'energy = 4' },
+          { tag: 'C', text: 'while energy > 0:', fn: (v) => v > 0 },
+          {
+            tag: 'U',
+            buggyText: 'energy += 1',
+            buggyFn: (v) => v + 1,
+            fixes: [
+              { label: 'energy -= 1', fn: (v) => v - 1, correct: true },
+              { label: 'energy += 2', fn: (v) => v + 2, correct: false }
+            ]
+          }
+        ],
+        targetEndVal: 0,
+        answerKey: 'Change energy += 1 to energy -= 1.',
+        teacherNote: 'Teaches checking whether the Update moves TOWARD the Check boundary.'
+      },
+      {
+        id: 'w3-3', world: 3, difficulty: 'Medium',
+        title: 'Flipped Gator Sign!',
+        goal: 'The Check sign is pointing the wrong way! Test, E-STOP, and fix the Check.',
+        hint: 'coins starts at 1 and grows (+1). We want to stop at 5, so use < 5!',
+        varName: 'coins', startVal: 1, maxVal: 5, meterLabel: 'Robo-Coins', particle: '🪙',
+        buggyLineIndex: 1,
+        lines: [
+          { tag: 'S', text: 'coins = 1' },
+          {
+            tag: 'C',
+            buggyText: 'while coins > 0:',
+            buggyFn: (v) => v > 0,
+            fixes: [
+              { label: 'while coins < 5:', fn: (v) => v < 5, correct: true },
+              { label: 'while coins >= 1:', fn: (v) => v >= 1, correct: false }
+            ]
+          },
+          { tag: 'U', text: 'coins += 1', fn: (v) => v + 1 }
+        ],
+        targetEndVal: 5,
+        answerKey: 'Fix Check to while coins < 5:.',
+        teacherNote: 'Shows how an always-true condition causes an infinite loop even when Update works.'
+      },
+      {
+        id: 'w3-4', world: 3, difficulty: 'Medium',
+        title: 'The Skipped Target (!=)',
+        goal: 'steps jumps right OVER 5 (0 → 2 → 4 → 6...) and never equals 5! Fix the Check.',
+        hint: 'Even numbers never equal 5! Change != 5 to < 5 so it stops safely at 6.',
+        varName: 'steps', startVal: 0, maxVal: 6, meterLabel: 'Steps', particle: '🐾',
+        buggyLineIndex: 1,
+        lines: [
+          { tag: 'S', text: 'steps = 0' },
+          {
+            tag: 'C',
+            buggyText: 'while steps != 5:',
+            buggyFn: (v) => v !== 5,
+            fixes: [
+              { label: 'while steps < 5:', fn: (v) => v < 5, correct: true },
+              { label: 'while steps != 7:', fn: (v) => v !== 7, correct: false }
+            ]
+          },
+          { tag: 'U', text: 'steps += 2', fn: (v) => v + 2 }
+        ],
+        targetEndVal: 6,
+        answerKey: 'Replace != 5 with < 5 (0→2→4→6 stops safely).',
+        teacherNote: 'Classic real-world bug: using != with step sizes that skip the exact target.'
+      },
+      {
+        id: 'w3-5', world: 3, difficulty: 'Hard',
+        title: 'Zero Multiplication Trap',
+        goal: 'Doubling 0 gives 0 forever! Test, E-STOP, and fix the Start value.',
+        hint: '0 * 2 is always 0! Change the Start value to 1 so it grows 1→2→4→8.',
+        varName: 'power', startVal: 0, maxVal: 8, meterLabel: 'Power', particle: '⚡',
+        buggyLineIndex: 0,
+        lines: [
+          {
+            tag: 'S',
+            buggyText: 'power = 0',
+            buggyVal: 0,
+            fixes: [
+              { label: 'power = 1', val: 1, correct: true },
+              { label: 'power = -1', val: -1, correct: false }
+            ]
+          },
+          { tag: 'C', text: 'while power < 8:', fn: (v) => v < 8 },
+          { tag: 'U', text: 'power *= 2', fn: (v) => v * 2 }
+        ],
+        targetEndVal: 8,
+        answerKey: 'Change Start from power = 0 to power = 1.',
+        teacherNote: 'Shows that the bug can live in Start, not just Check or Update!'
+      },
+      {
+        id: 'w3-6', world: 3, difficulty: 'Hard',
+        title: 'Tug-of-War Update',
+        goal: 'Chomp adds +2 and subtracts -2 every lap — going nowhere! Fix the Update.',
+        hint: 'Net change is 0! Replace the tug-of-war with biscuits += 2 to reach 6.',
+        varName: 'biscuits', startVal: 0, maxVal: 6, meterLabel: 'Biscuits', particle: '🦴',
+        buggyLineIndex: 2,
+        lines: [
+          { tag: 'S', text: 'biscuits = 0' },
+          { tag: 'C', text: 'while biscuits < 6:', fn: (v) => v < 6 },
+          {
+            tag: 'U',
+            buggyText: 'biscuits = biscuits + 2 - 2',
+            buggyFn: (v) => v + 2 - 2,
+            fixes: [
+              { label: 'biscuits += 2', fn: (v) => v + 2, correct: true },
+              { label: 'biscuits = 0', fn: (v) => 0, correct: false }
+            ]
+          }
+        ],
+        targetEndVal: 6,
+        answerKey: 'Replace biscuits = biscuits + 2 - 2 with biscuits += 2.',
+        teacherNote: 'Reinforces net state change per iteration.'
+      },
+
+      // ===================== WORLD 4: SECRET CONTROLS & BOSS (6) =====================
+      {
+        id: 'w4-1', world: 4, difficulty: 'Easy',
+        title: 'The Broccoli Filter (continue)',
+        goal: 'Eat all 3 yummy snacks, but SKIP the 🥦 broccoli without stopping the loop!',
+        hint: 'continue jumps straight to the next item on the belt! Use if item == "🥦": continue.',
+        isBoss: false,
+        belt: ['🍪', '🥦', '🦴', '🥦', '🧁'],
+        badItem: '🥦',
+        goalDesc: 'Eat 3 snacks, skip 2 broccoli',
+        expectedEaten: ['🍪', '🦴', '🧁'],
+        options: [
+          { label: 'if item == "🥦": continue', mode: 'continue', target: '🥦' },
+          { label: 'if item == "🥦": break', mode: 'break', target: '🥦' },
+          { label: '# do nothing (eat everything!)', mode: 'none', target: '' }
+        ],
+        answerKey: 'if item == "🥦": continue — skips broccoli and keeps looping for the rest.',
+        teacherNote: 'Visually contrasts continue (skip 1 lap) vs break (exit entire loop).'
+      },
+      {
+        id: 'w4-2', world: 4, difficulty: 'Medium',
+        title: 'Skip the Rusty Bolts!',
+        goal: 'Collect all 4 shiny items, skipping the 🔩 rusty bolt with continue!',
+        hint: 'Watch the belt: we only want to skip 🔩, not stop early!',
+        isBoss: false,
+        belt: ['⭐', '🔩', '💎', '🔩', '⭐', '💎'],
+        badItem: '🔩',
+        goalDesc: 'Collect 4 treasures, skip 2 rusty bolts',
+        expectedEaten: ['⭐', '💎', '⭐', '💎'],
+        options: [
+          { label: 'if item == "🔩": continue', mode: 'continue', target: '🔩' },
+          { label: 'if item == "🔩": break', mode: 'break', target: '🔩' },
+          { label: 'if item == "⭐": continue', mode: 'continue', target: '⭐' }
+        ],
+        answerKey: 'if item == "🔩": continue.',
+        teacherNote: 'Reinforces matching the exact target condition inside continue.'
+      },
+      {
+        id: 'w4-3', world: 4, difficulty: 'Medium',
+        title: 'Emergency Nap Button (break)',
+        goal: 'Collect stars, then EXIT the loop immediately the moment 🛏️ appears!',
+        hint: 'break is the emergency exit! Use if item == "🛏️": break so Chomp naps right away.',
+        isBoss: false,
+        belt: ['⭐', '⭐', '🛏️', '🍪', '🦴'],
+        badItem: '🛏️',
+        goalDesc: 'Grab 2 stars, then break at 🛏️',
+        expectedEaten: ['⭐', '⭐'],
+        requireBreak: true,
+        options: [
+          { label: 'if item == "🛏️": break', mode: 'break', target: '🛏️' },
+          { label: 'if item == "🛏️": continue', mode: 'continue', target: '🛏️' },
+          { label: 'if item == "⭐": break', mode: 'break', target: '⭐' }
+        ],
+        answerKey: 'if item == "🛏️": break — collects 2 stars and immediately exits before 🍪 and 🦴.',
+        teacherNote: 'Shows clearly that items AFTER a break never run.'
+      },
+      {
+        id: 'w4-4', world: 4, difficulty: 'Hard',
+        title: 'BOSS Stage 1: Shield Up!',
+        goal: 'Glitch-Golem attacks! Charge Chomp’s shield from 0 to 100 in 4 laps (+25)!',
+        hint: 'Use a clean S.C.U. loop: shield = 0, while shield < 100:, shield += 25.',
+        isBoss: true, bossStage: 1,
+        belt: ['🛡️', '🛡️', '🛡️', '🛡️'],
+        goalDesc: 'Raise 4 Shield Layers (100%)',
+        expectedEaten: ['🛡️', '🛡️', '🛡️', '🛡️'],
+        options: [
+          { label: 'while shield < 100: shield += 25', mode: 'boss-shield', target: '' },
+          { label: 'while shield > 100: shield += 25', mode: 'boss-zero', target: '' },
+          { label: 'while shield < 100: shield -= 25', mode: 'boss-infinite', target: '' }
+        ],
+        answerKey: 'while shield < 100: shield += 25 (4 shield laps → 100%).',
+        teacherNote: 'Boss Stage 1 checks mastery of standard S.C.U. loop conditions.'
+      },
+      {
+        id: 'w4-5', world: 4, difficulty: 'Hard',
+        title: 'BOSS Stage 2: Dodge Glitches!',
+        goal: 'Grab all 3 💎 Power Cores while skipping ⚡ Glitch Zaps!',
+        hint: 'Don’t stop the loop on ⚡ — skip it with continue so you get all 3 cores!',
+        isBoss: true, bossStage: 2,
+        belt: ['💎', '⚡', '💎', '⚡', '💎'],
+        badItem: '⚡',
+        goalDesc: 'Collect 3 Power Cores, dodge ⚡',
+        expectedEaten: ['💎', '💎', '💎'],
+        options: [
+          { label: 'if tile == "⚡": continue', mode: 'continue', target: '⚡' },
+          { label: 'if tile == "⚡": break', mode: 'break', target: '⚡' },
+          { label: '# walk through the zap!', mode: 'none', target: '' }
+        ],
+        answerKey: 'if tile == "⚡": continue — dodges zaps and collects all 3 💎 cores.',
+        teacherNote: 'Boss Stage 2 tests choosing continue over break under pressure.'
+      },
+      {
+        id: 'w4-6', world: 4, difficulty: 'Hard',
+        title: 'FINAL BOSS: Tame the Glitch-Golem!',
+        goal: 'Scan the Golem’s memory until you find the 🔑 Master Key, then BREAK to tame it!',
+        hint: 'Once Chomp finds 🔑, stop scanning immediately with break so the bombs 💣 never trigger!',
+        isBoss: true, bossStage: 3,
+        belt: ['🔋', '🔋', '🔑', '💣', '💣'],
+        badItem: '🔑',
+        goalDesc: 'Charge 2 batteries, BREAK at 🔑 to tame!',
+        expectedEaten: ['🔋', '🔋'],
+        requireBreak: true,
+        options: [
+          { label: 'if core == "🔑": break', mode: 'break', target: '🔑' },
+          { label: 'if core == "🔑": continue', mode: 'continue', target: '🔑' },
+          { label: 'if core == "🔋": break', mode: 'break', target: '🔋' }
+        ],
+        answerKey: 'if core == "🔑": break — tames the Glitch-Golem before hitting 💣!',
+        teacherNote: 'Capstone finale combining sentinel searching + break.'
+      }
+    ];
+
+    // ----------------------------------------------------------------------------
+    // 5. APPLICATION STATE
+    // ----------------------------------------------------------------------------
+    const State = {
+      currentIdx: 0,
+      completed: new Set(),
+      running: false,
+      estopped: false,
+      runToken: 0, // cancels stale async loops on reset
+      slowMo: true,
+
+      // Per-challenge runtime state
+      currentVal: 0,
+      laps: 0,
+      selectedS: 0,
+      selectedC: 0,
+      selectedU: 0,
+      w3TestedBug: false,
+      w3SelectedFix: -1,
+      w4SelectedOpt: 0,
+      golemTamed: false
+    };
+
+    // Load saved stars safely
+    try {
+      const saved = JSON.parse(localStorage.getItem('chomp_while_stars') || '[]');
+      if (Array.isArray(saved)) saved.forEach((id) => State.completed.add(id));
+    } catch (e) {}
+
+    function saveProgress() {
+      try {
+        localStorage.setItem('chomp_while_stars', JSON.stringify([...State.completed]));
+      } catch (e) {}
+    }
+
+    const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+
+    // ----------------------------------------------------------------------------
+    // 6. UI HELPERS
+    // ----------------------------------------------------------------------------
+    function setChomp(mood, bubbleText) {
+      const wrap = document.getElementById('chompWrapper');
+      wrap.innerHTML = getChompSVG(mood);
+      wrap.classList.remove('anim-idle', 'anim-chomp', 'anim-hyper');
+      void wrap.offsetWidth; // trigger reflow
+      if (mood === 'hyper') {
+        wrap.classList.add('anim-hyper');
+      } else if (mood === 'eating' || mood === 'charging' || mood === 'celebrate') {
+        wrap.classList.add('anim-chomp');
+        setTimeout(() => {
+          if (!State.running && mood !== 'hyper') wrap.classList.add('anim-idle');
+        }, 420);
+      } else {
+        wrap.classList.add('anim-idle');
+      }
+      if (bubbleText) {
+        document.getElementById('chompBubble').textContent = bubbleText;
+      }
+    }
+
+    function updateHUD(varName, val, maxVal, meterLabel, laps, condText, isTrue) {
+      document.getElementById('liveVarText').textContent = `${varName} = ${val}`;
+      document.getElementById('lapCountText').textContent = laps;
+      document.getElementById('meterLabel').textContent = meterLabel;
+      document.getElementById('meterValueLabel').textContent = `${val} / ${maxVal}`;
+      const pct = Math.max(0, Math.min(100, (val / (maxVal || 1)) * 100));
+      document.getElementById('meterFill').style.width = `${pct}%`;
+
+      document.getElementById('gateRuleDisplay').textContent = condText;
+      const badge = document.getElementById('gateStatusBadge');
+      if (isTrue === null) {
+        badge.textContent = 'READY TO CHECK';
+        badge.className = 'inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold border-2 border-slate-900 bg-slate-200 text-slate-900';
+      } else if (isTrue) {
+        badge.textContent = 'TRUE ✅ — Gate Open!';
+        badge.className = 'inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold border-2 border-slate-900 bg-emerald-300 text-emerald-950';
+      } else {
+        badge.textContent = 'FALSE 🛑 — Gate Closed!';
+        badge.className = 'inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold border-2 border-slate-900 bg-rose-300 text-rose-950';
+      }
+    }
+
+    function clearLapTape() {
+      document.getElementById('lapTape').innerHTML =
+        '<span class="text-xs font-bold text-slate-400 italic">Run the loop to watch each lap appear here...</span>';
+    }
+
+    function addLapChip(text, colorClass = 'bg-sky-200 text-slate-900') {
+      const tape = document.getElementById('lapTape');
+      if (tape.querySelector('span.italic')) tape.innerHTML = '';
+      const chip = document.createElement('span');
+      chip.className = `shrink-0 px-2.5 py-1 rounded-lg border-2 border-slate-900 font-code text-xs font-bold anim-pop ${colorClass}`;
+      chip.textContent = text;
+      tape.appendChild(chip);
+      tape.scrollLeft = tape.scrollWidth;
+    }
+
+    function showFeedback(message, type = 'info', showNext = false) {
+      const box = document.getElementById('feedbackBox');
+      const txt = document.getElementById('feedbackText');
+      const nextBtn = document.getElementById('nextChallengeBtn');
+      box.classList.remove('hidden', 'bg-emerald-100', 'bg-amber-100', 'bg-rose-100', 'bg-sky-100');
+      if (type === 'success') box.classList.add('bg-emerald-100');
+      else if (type === 'warn') box.classList.add('bg-amber-100');
+      else if (type === 'error') box.classList.add('bg-rose-100');
+      else box.classList.add('bg-sky-100');
+
+      txt.innerHTML = message;
+      if (showNext) {
+        nextBtn.classList.remove('hidden');
+        const isLast = State.currentIdx === CHALLENGES.length - 1;
+        const currWorld = CHALLENGES[State.currentIdx].world;
+        const nextWorld = !isLast ? CHALLENGES[State.currentIdx + 1].world : currWorld;
+        if (isLast) {
+          nextBtn.textContent = 'Claim Trophy 🏆';
+        } else if (nextWorld !== currWorld) {
+          nextBtn.textContent = `Enter World ${nextWorld} →`;
+        } else {
+          nextBtn.textContent = 'Next Challenge →';
+        }
+      } else {
+        nextBtn.classList.add('hidden');
+      }
+    }
+
+    function hideFeedback() {
+      document.getElementById('feedbackBox').classList.add('hidden');
+    }
+
+    function markComplete(chId, celebrationMsg) {
+      State.completed.add(chId);
+      saveProgress();
+      updateTopNav();
+      AudioEngine.playVictory();
+      Confetti.burst();
+      setChomp('celebrate', 'Woohoo! Nailed it!');
+      showFeedback(celebrationMsg, 'success', true);
+    }
+
+    function updateTopNav() {
+      document.getElementById('starCounter').textContent = `${State.completed.size} / ${CHALLENGES.length}`;
+      const nav = document.getElementById('worldNavPills');
+      const currWorld = CHALLENGES[State.currentIdx].world;
+      nav.innerHTML = WORLDS.map((w) => {
+        const wCh = CHALLENGES.filter((c) => c.world === w.id);
+        const done = wCh.filter((c) => State.completed.has(c.id)).length;
+        const active = w.id === currWorld;
+        return `
+          <button onclick="jumpToWorld(${w.id})" class="px-3 py-1 rounded-xl border-2 border-slate-900 text-xs font-extrabold transition-all cursor-pointer ${
+            active ? `${w.color} shadow-[0_3px_0_#0f172a] -translate-y-0.5` : 'bg-white hover:bg-slate-100'
+          }">
+            ${w.short} <span class="opacity-75">(${done}/${wCh.length})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // ----------------------------------------------------------------------------
+    // 7. LOAD & RENDER CHALLENGE
+    // ----------------------------------------------------------------------------
+    function loadChallenge(idx) {
+      State.runToken++;
+      State.running = false;
+      State.estopped = false;
+      State.currentIdx = idx;
+      State.laps = 0;
+      State.selectedS = 0;
+      State.selectedC = 0;
+      State.selectedU = 0;
+      State.w3TestedBug = false;
+      State.w3SelectedFix = -1;
+      State.w4SelectedOpt = 0;
+      State.golemTamed = false;
+
+      const ch = CHALLENGES[idx];
+      const worldObj = WORLDS.find((w) => w.id === ch.world);
+      const worldChs = CHALLENGES.filter((c) => c.world === ch.world);
+      const posInWorld = worldChs.findIndex((c) => c.id === ch.id) + 1;
+
+      // Update Mission Banner
+      const wBadge = document.getElementById('worldBadge');
+      wBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border-2 border-slate-900 font-display font-bold text-sm ${worldObj.color}`;
+      wBadge.textContent = `World ${ch.world} · ${posInWorld}/${worldChs.length}`;
+
+      document.getElementById('challengeTitle').textContent = ch.title;
+      document.getElementById('challengeGoal').textContent = ch.goal;
+
+      const diffBadge = document.getElementById('difficultyBadge');
+      diffBadge.textContent = ch.difficulty;
+      diffBadge.className = `text-xs font-extrabold uppercase px-2 py-0.5 rounded-lg border-2 border-slate-900 ${
+        ch.difficulty === 'Easy' ? 'bg-lime-200' : ch.difficulty === 'Medium' ? 'bg-amber-200' : 'bg-rose-200'
+      }`;
+
+      document.getElementById('estopOverlay').classList.add('hidden');
+      document.getElementById('conveyorStrip').classList.add('hidden');
+      document.getElementById('golemWrapper').classList.add('hidden');
+      hideFeedback();
+      clearLapTape();
+      updateTopNav();
+
+      // World-specific initialization
+      if (ch.world === 1) {
+        State.currentVal = ch.startVal;
+        setChomp('idle', 'Check the Gatekeeper rule!');
+        updateHUD(ch.varName, ch.startVal, ch.maxVal, ch.meterLabel, 0, ch.condText, ch.condFn(ch.startVal));
+        renderWorld1(ch);
+      } else if (ch.world === 2) {
+        const startVal = ch.slots.S.options[0].val;
+        State.currentVal = startVal;
+        setChomp('idle', 'Snap your S.C.U. blocks & press Run!');
+        updateHUD(ch.varName, startVal, ch.maxVal, ch.meterLabel, 0, ch.slots.C.options[0].label, null);
+        renderWorld2(ch);
+      } else if (ch.world === 3) {
+        State.currentVal = ch.startVal;
+        setChomp('idle', 'Uh oh... this loop looks buggy! Test it!');
+        const condLine = ch.lines[1].text || ch.lines[1].buggyText;
+        updateHUD(ch.varName, ch.startVal, ch.maxVal, ch.meterLabel, 0, condLine, null);
+        renderWorld3(ch);
+      } else if (ch.world === 4) {
+        State.currentVal = 0;
+        if (ch.isBoss) {
+          const gw = document.getElementById('golemWrapper');
+          gw.classList.remove('hidden');
+          gw.innerHTML = getGolemSVG(false);
+          setChomp('idle', 'Let’s outsmart the Glitch-Golem!');
+        } else {
+          setChomp('idle', 'Ready at the conveyor belt!');
+        }
+        renderConveyor(ch.belt, -1);
+        updateHUD('collected', 0, ch.expectedEaten.length, ch.goalDesc, 0, 'while items_left:', null);
+        renderWorld4(ch);
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 8. WORLD 1: THE GATEKEEPER (Direct Manipulation)
+    // ----------------------------------------------------------------------------
+    function renderWorld1(ch) {
+      const wb = document.getElementById('workbenchContent');
+      wb.innerHTML = `
+        <div class="bg-emerald-50 border-2 border-slate-900 rounded-2xl p-4">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 mb-1">How a while loop thinks</div>
+          <p class="text-sm font-bold text-slate-700">
+            Before EVERY step, ask the Gatekeeper: <span class="font-code bg-white px-2 py-0.5 rounded border border-slate-300 text-slate-900">${ch.condText}</span>
+          </p>
+        </div>
+
+        <!-- Giant Tactile Action Buttons -->
+        <div class="flex-1 flex flex-col justify-center gap-3 my-1">
+          <button id="w1ActBtn" class="pop-btn bg-amber-300 hover:bg-amber-400 text-slate-900 font-display text-xl sm:text-2xl font-bold py-5 px-6 rounded-2xl flex items-center justify-center gap-3">
+            <span>${ch.actionLabel}</span>
+          </button>
+
+          <button id="w1StopBtn" class="pop-btn bg-sky-300 hover:bg-sky-400 text-slate-900 font-display text-lg sm:text-xl font-bold py-4 px-6 rounded-2xl flex items-center justify-center gap-2">
+            <span>🛑</span> Gate is FALSE — Stop Loop!
+          </button>
+        </div>
+
+        <!-- Live Python Preview -->
+        <div class="bg-slate-900 text-slate-100 rounded-2xl p-3.5 font-code text-xs sm:text-sm border-2 border-slate-900">
+          <div class="text-slate-400 text-[11px] uppercase mb-1">Live Python Translation</div>
+          <div><span class="text-sky-300">${ch.varName}</span> = <span class="text-amber-300">${ch.startVal}</span></div>
+          <div><span class="text-emerald-300">${ch.condText}</span></div>
+          <div class="pl-5 text-slate-200">${ch.varName} ${ch.step >= 0 ? '+=' : '-='} ${Math.abs(ch.step)}</div>
+        </div>
+      `;
+
+      document.getElementById('w1ActBtn').addEventListener('click', () => handleWorld1Action(ch));
+      document.getElementById('w1StopBtn').addEventListener('click', () => handleWorld1Stop(ch));
+    }
+
+    function handleWorld1Action(ch) {
+      if (ch.condFn(State.currentVal)) {
+        // Gate is TRUE -> perform step!
+        const prev = State.currentVal;
+        State.currentVal += ch.step;
+        State.laps++;
+        AudioEngine.playStep(State.laps - 1);
+        spawnParticles(ch.particle, 6);
+        setChomp(ch.mood, `Lap ${State.laps}! Now ${ch.varName} is ${State.currentVal}!`);
+        addLapChip(`Lap ${State.laps}: ${prev} → ${State.currentVal}`, 'bg-emerald-200 text-slate-900');
+
+        const stillTrue = ch.condFn(State.currentVal);
+        updateHUD(ch.varName, State.currentVal, ch.maxVal, ch.meterLabel, State.laps, ch.condText, stillTrue);
+        if (!stillTrue) {
+          showFeedback(`Nice! Now <code class="font-code">${ch.varName} = ${State.currentVal}</code>, so the Gate is <b>FALSE</b>. Click <b>"Gate is FALSE — Stop Loop!"</b>`, 'info');
+        } else {
+          hideFeedback();
+        }
+      } else {
+        // Gate was already FALSE!
+        AudioEngine.playSoftBoop();
+        setChomp('idle', 'Whoa! The Gate is closed!');
+        showFeedback(`🛑 Hold on! <code class="font-code">${ch.varName} = ${State.currentVal}</code> makes <code class="font-code">${ch.condText}</code> <b>FALSE</b>! Click the blue Stop button instead.`, 'warn');
+      }
+    }
+
+    function handleWorld1Stop(ch) {
+      if (!ch.condFn(State.currentVal)) {
+        addLapChip(`STOP (${State.laps} laps)`, 'bg-amber-300 text-slate-900');
+        document.getElementById('w1ActBtn').disabled = true;
+        document.getElementById('w1StopBtn').disabled = true;
+        const zeroNote = State.laps === 0
+          ? 'Amazing catch! Because the rule started <b>False</b>, this while loop ran <b>0 times</b>!'
+          : `Awesome! The loop ran <b>${State.laps} time${State.laps === 1 ? '' : 's'}</b> and stopped cleanly at <code class="font-code">${ch.varName} = ${State.currentVal}</code>!`;
+        markComplete(ch.id, `🎉 ${zeroNote}`);
+      } else {
+        AudioEngine.playSoftBoop();
+        showFeedback(`Not yet! Right now <code class="font-code">${ch.varName} = ${State.currentVal}</code>, so <code class="font-code">${ch.condText}</code> is still <b>TRUE</b>. Keep going!`, 'warn');
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 9. WORLD 2: THE S.C.U. MACHINE (Start · Check · Update + Slow-Mo X-Ray)
+    // ----------------------------------------------------------------------------
+    function renderWorld2(ch) {
+      const wb = document.getElementById('workbenchContent');
+
+      const renderSlot = (key, title, colorBg, badgeColor) => {
+        const slot = ch.slots[key];
+        const selIdx = key === 'S' ? State.selectedS : key === 'C' ? State.selectedC : State.selectedU;
+        if (slot.locked) {
+          return `
+            <div id="xray-${key}" class="rounded-2xl border-3 border-slate-900 p-3 ${colorBg} flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl border-2 border-slate-900 ${badgeColor} font-display font-bold flex items-center justify-center">${key}</span>
+                <div>
+                  <div class="text-[11px] font-extrabold uppercase text-slate-600">${title} (Locked)</div>
+                  <div class="font-code font-bold text-sm sm:text-base text-slate-900">${slot.options[0].label}</div>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold text-slate-500">🔒</span>
+            </div>
+          `;
+        }
+        return `
+          <div id="xray-${key}" class="rounded-2xl border-3 border-slate-900 p-3 ${colorBg}">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-7 h-7 rounded-lg border-2 border-slate-900 ${badgeColor} font-display font-bold text-sm flex items-center justify-center">${key}</span>
+              <span class="text-xs font-extrabold uppercase text-slate-700">${title} — Tap a Block!</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${slot.options.map((opt, i) => `
+                <button data-slot="${key}" data-idx="${i}" class="scu-opt pop-btn px-3 py-2 rounded-xl font-code text-xs sm:text-sm font-bold ${
+                  selIdx === i ? 'bg-slate-900 text-amber-300' : 'bg-white text-slate-900 hover:bg-slate-50'
+                }">
+                  ${opt.label}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      };
+
+      wb.innerHTML = `
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-sky-800">
+            Target: <span class="bg-sky-100 px-2 py-0.5 rounded border border-sky-300 text-slate-900">${ch.targetLaps} Laps → ${ch.varName} = ${ch.targetEndVal}</span>
+          </div>
+          <button id="slowMoBtn" class="pop-btn px-3 py-1 rounded-xl text-xs font-extrabold ${State.slowMo ? 'bg-amber-200' : 'bg-white'}">
+            ${State.slowMo ? '🐢 Slow-Mo X-Ray: ON' : '⚡ Speed: Fast'}
+          </button>
+        </div>
+
+        <div class="space-y-2.5 flex-1">
+          ${renderSlot('S', 'Start', 'bg-sky-50', 'bg-sky-300')}
+          ${renderSlot('C', 'Check', 'bg-amber-50', 'bg-amber-300')}
+          ${renderSlot('U', 'Update (inside loop)', 'bg-emerald-50', 'bg-emerald-300')}
+        </div>
+
+        <button id="runScuBtn" class="pop-btn bg-emerald-400 hover:bg-emerald-500 text-slate-900 font-display text-xl font-bold py-3.5 rounded-2xl flex items-center justify-center gap-2">
+          <span>▶</span> Run S.C.U. Machine!
+        </button>
+      `;
+
+      // Bind block selectors
+      wb.querySelectorAll('.scu-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (State.running) return;
+          const k = btn.dataset.slot;
+          const i = Number(btn.dataset.idx);
+          if (k === 'S') State.selectedS = i;
+          if (k === 'C') State.selectedC = i;
+          if (k === 'U') State.selectedU = i;
+          AudioEngine.playStep(i);
+          renderWorld2(ch);
+          const sv = ch.slots.S.options[State.selectedS].val;
+          updateHUD(ch.varName, sv, ch.maxVal, ch.meterLabel, 0, ch.slots.C.options[State.selectedC].label, null);
+        });
+      });
+
+      document.getElementById('slowMoBtn').addEventListener('click', () => {
+        State.slowMo = !State.slowMo;
+        renderWorld2(ch);
+      });
+
+      document.getElementById('runScuBtn').addEventListener('click', () => runWorld2Simulation(ch));
+    }
+
+    async function runWorld2Simulation(ch) {
+      if (State.running) return;
+      State.running = true;
+      State.estopped = false;
+      const myToken = ++State.runToken;
+      const delay = State.slowMo ? 520 : 210;
+
+      hideFeedback();
+      clearLapTape();
+      document.getElementById('runScuBtn').disabled = true;
+
+      const sOpt = ch.slots.S.options[State.selectedS];
+      const cOpt = ch.slots.C.options[State.selectedC];
+      const uOpt = ch.slots.U.options[State.selectedU];
+
+      const highlight = (slot) => {
+        ['S', 'C', 'U'].forEach((k) => {
+          const el = document.getElementById(`xray-${k}`);
+          if (el) el.classList.toggle('xray-active', k === slot);
+        });
+      };
+
+      // Step S: Start
+      highlight('S');
+      let val = sOpt.val;
+      let laps = 0;
+      updateHUD(ch.varName, val, ch.maxVal, ch.meterLabel, laps, cOpt.label, null);
+      addLapChip(`Start: ${val}`, 'bg-sky-200');
+      await sleep(delay);
+      if (myToken !== State.runToken) return;
+
+      // Loop C -> Body -> U
+      while (true) {
+        highlight('C');
+        const cond = cOpt.fn(val);
+        updateHUD(ch.varName, val, ch.maxVal, ch.meterLabel, laps, cOpt.label, cond);
+        await sleep(delay);
+        if (myToken !== State.runToken) return;
+
+        if (!cond) {
+          addLapChip('FALSE → STOP', 'bg-rose-200');
+          break;
+        }
+
+        // Guard against accidental infinite loop in World 2!
+        if (laps >= 8) {
+          triggerInfiniteLoopMode(myToken);
+          return;
+        }
+
+        // Step U: Update
+        highlight('U');
+        laps++;
+        val = uOpt.fn(val);
+        AudioEngine.playStep(laps - 1);
+        spawnParticles(ch.particle, 5);
+        setChomp(ch.mood, `Lap ${laps}: ${ch.varName} = ${val}`);
+        updateHUD(ch.varName, val, ch.maxVal, ch.meterLabel, laps, cOpt.label, true);
+        addLapChip(`Lap ${laps} → ${val}`, 'bg-emerald-200');
+        await sleep(delay);
+        if (myToken !== State.runToken) return;
+      }
+
+      highlight(null);
+      State.running = false;
+      const runBtn = document.getElementById('runScuBtn');
+      if (runBtn) runBtn.disabled = false;
+
+      if (laps === ch.targetLaps && val === ch.targetEndVal) {
+        markComplete(ch.id, `🎉 Bullseye! Your S.C.U. loop ran <b>${laps} laps</b> and landed right on <code class="font-code">${ch.varName} = ${val}</code>!`);
+      } else {
+        AudioEngine.playSoftBoop();
+        setChomp('idle', `Hmm, that ran ${laps} laps...`);
+        showFeedback(`Almost! Your loop ran <b>${laps} lap(s)</b> and ended at <code class="font-code">${ch.varName} = ${val}</code>. Goal: <b>${ch.targetLaps} laps</b> ending at <b>${ch.targetEndVal}</b>!`, 'warn');
+      }
+    }
+
+    function triggerInfiniteLoopMode(myToken) {
+      setChomp('hyper', 'WHOA!! I CAN’T STOP LOOPING!!');
+      document.getElementById('estopOverlay').classList.remove('hidden');
+      const alarmInterval = setInterval(() => {
+        if (myToken !== State.runToken || State.estopped) {
+          clearInterval(alarmInterval);
+          return;
+        }
+        AudioEngine.playAlarm();
+        spawnParticles('🌀', 3);
+      }, 320);
+    }
+
+    // ----------------------------------------------------------------------------
+    // 10. WORLD 3: INFINITE LOOP RESCUE SQUAD
+    // ----------------------------------------------------------------------------
+    function renderWorld3(ch) {
+      const wb = document.getElementById('workbenchContent');
+      const buggyLine = ch.lines[ch.buggyLineIndex];
+      const chosenFix = State.w3SelectedFix >= 0 ? buggyLine.fixes[State.w3SelectedFix] : null;
+
+      wb.innerHTML = `
+        <div class="bg-rose-50 border-2 border-slate-900 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="text-xs sm:text-sm font-extrabold text-rose-900">
+            ${!State.w3TestedBug
+              ? 'Step 1: Press "Test Buggy Code" to see what goes wrong, then pull E-STOP!'
+              : 'Step 2: Pick a Patch below for the buggy line, then press "Verify Fix"!'}
+          </div>
+        </div>
+
+        <!-- Code Inspector Box -->
+        <div class="bg-slate-900 rounded-2xl p-4 border-3 border-slate-900 space-y-2 font-code text-sm sm:text-base">
+          ${ch.lines.map((line, idx) => {
+            const isBug = idx === ch.buggyLineIndex;
+            const indent = idx === 2 ? 'pl-6' : '';
+            const displayTxt = isBug
+              ? (chosenFix ? chosenFix.label : line.buggyText)
+              : line.text;
+            const lineStyle = isBug
+              ? (chosenFix ? 'bg-emerald-900/60 border-emerald-400 text-emerald-200' : 'bg-rose-900/60 border-rose-400 text-rose-200')
+              : 'bg-slate-800 border-slate-700 text-slate-100';
+            return `
+              <div id="w3-line-${idx}" class="rounded-xl border-2 px-3 py-2 flex items-center justify-between ${lineStyle}">
+                <span class="${indent}">${displayTxt}</span>
+                ${isBug ? `<span class="text-xs font-sans font-extrabold px-2 py-0.5 rounded-lg ${chosenFix ? 'bg-emerald-400 text-slate-900' : 'bg-rose-400 text-slate-900'}">${chosenFix ? 'PATCHED' : '🐞 BUG'}</span>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Patch Picker (Unlocked after E-STOP, or accessible immediately for fast learners) -->
+        <div class="rounded-2xl border-2 border-slate-900 bg-amber-50 p-3 ${State.w3TestedBug ? '' : 'opacity-60'}">
+          <div class="text-xs font-extrabold uppercase text-amber-900 mb-2">
+            🔧 Patch Kit for Line ${ch.buggyLineIndex + 1} ${State.w3TestedBug ? '' : '(Test & E-STOP first!)'}
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${buggyLine.fixes.map((f, i) => `
+              <button data-fix="${i}" ${State.w3TestedBug ? '' : 'disabled'} class="w3-fix-btn pop-btn px-3 py-2 rounded-xl font-code text-xs sm:text-sm font-bold ${
+                State.w3SelectedFix === i ? 'bg-slate-900 text-emerald-300' : 'bg-white text-slate-900'
+              }">
+                ${f.label}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <button id="w3RunBtn" class="pop-btn ${State.w3TestedBug ? 'bg-emerald-400 hover:bg-emerald-500' : 'bg-rose-400 hover:bg-rose-500'} text-slate-900 font-display text-xl font-bold py-3.5 rounded-2xl">
+          ${State.w3TestedBug ? '✅ Verify My Patch!' : '▶ Test Buggy Code!'}
+        </button>
+      `;
+
+      wb.querySelectorAll('.w3-fix-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          State.w3SelectedFix = Number(btn.dataset.fix);
+          AudioEngine.playStep(State.w3SelectedFix);
+          renderWorld3(ch);
+        });
+      });
+
+      document.getElementById('w3RunBtn').addEventListener('click', () => runWorld3(ch));
+    }
+
+    async function runWorld3(ch) {
+      if (State.running) return;
+      if (State.w3TestedBug && State.w3SelectedFix < 0) {
+        AudioEngine.playSoftBoop();
+        showFeedback('Pick one of the 🔧 Patch buttons above first!', 'warn');
+        return;
+      }
+
+      State.running = true;
+      State.estopped = false;
+      const myToken = ++State.runToken;
+      hideFeedback();
+      clearLapTape();
+      document.getElementById('w3RunBtn').disabled = true;
+
+      const bIdx = ch.buggyLineIndex;
+      const fixObj = State.w3SelectedFix >= 0 ? ch.lines[bIdx].fixes[State.w3SelectedFix] : null;
+
+      // Resolve S, C, U
+      let val = bIdx === 0 ? (fixObj ? fixObj.val : ch.lines[0].buggyVal) : ch.startVal;
+      const cFn = bIdx === 1 ? (fixObj ? fixObj.fn : ch.lines[1].buggyFn) : ch.lines[1].fn;
+      const cTxt = bIdx === 1 ? (fixObj ? fixObj.label : ch.lines[1].buggyText) : ch.lines[1].text;
+      const uFn = bIdx === 2 ? (fixObj ? fixObj.fn : ch.lines[2].buggyFn) : ch.lines[2].fn;
+
+      let laps = 0;
+      addLapChip(`Start: ${val}`, 'bg-sky-200');
+      updateHUD(ch.varName, val, ch.maxVal, ch.meterLabel, laps, cTxt, cFn(val));
+      await sleep(320);
+      if (myToken !== State.runToken) return;
+
+      while (cFn(val)) {
+        if (laps >= 6) {
+          triggerInfiniteLoopMode(myToken);
+          return;
+        }
+        laps++;
+        val = uFn(val);
+        AudioEngine.playStep(laps - 1);
+        spawnParticles(ch.particle, 4);
+        setChomp('eating', `Lap ${laps}: ${ch.varName} = ${val}`);
+        updateHUD(ch.varName, val, ch.maxVal, ch.meterLabel, laps, cTxt, cFn(val));
+        addLapChip(`Lap ${laps} → ${val}`, 'bg-amber-200');
+        await sleep(320);
+        if (myToken !== State.runToken) return;
+      }
+
+      addLapChip('FALSE → STOP', 'bg-emerald-300');
+      State.running = false;
+      document.getElementById('w3RunBtn').disabled = false;
+
+      if (fixObj && fixObj.correct) {
+        markComplete(ch.id, `🛠️ Rescue Complete! The infinite loop is fixed and stopped cleanly at <code class="font-code">${ch.varName} = ${val}</code>!`);
+      } else {
+        showFeedback('Hmm, that stopped, but didn’t match the best fix. Try another patch!', 'warn');
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 11. WORLD 4: SECRET CONTROLS (continue / break) & GLITCH-GOLEM BOSS
+    // ----------------------------------------------------------------------------
+    function renderConveyor(items, activeIdx, statuses = []) {
+      const strip = document.getElementById('conveyorStrip');
+      strip.classList.remove('hidden');
+      strip.innerHTML = items.map((item, i) => {
+        const st = statuses[i] || '';
+        let bg = 'bg-slate-700 border-slate-500';
+        if (i === activeIdx) bg = 'bg-amber-300 border-white scale-110';
+        else if (st === 'eaten') bg = 'bg-emerald-400 border-emerald-200';
+        else if (st === 'skipped') bg = 'bg-slate-600 border-slate-400 opacity-50 line-through';
+        else if (st === 'broken') bg = 'bg-rose-400 border-rose-200';
+        return `
+          <div class="shrink-0 w-11 h-11 rounded-xl border-2 flex items-center justify-center text-2xl transition-all ${bg}">
+            ${item}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderWorld4(ch) {
+      const wb = document.getElementById('workbenchContent');
+      wb.innerHTML = `
+        <div class="${ch.isBoss ? 'bg-violet-100' : 'bg-sky-50'} border-2 border-slate-900 rounded-2xl p-3">
+          <div class="text-xs font-extrabold uppercase tracking-wider ${ch.isBoss ? 'text-violet-900' : 'text-sky-900'}">
+            ${ch.isBoss ? `👾 GLITCH-GOLEM BOSS — STAGE ${ch.bossStage}/3` : '🎛️ Secret Loop Controls'}
+          </div>
+          <p class="text-sm font-bold text-slate-700 mt-0.5">${ch.goalDesc}</p>
+        </div>
+
+        <!-- Loop Code Frame -->
+        <div class="bg-slate-900 text-slate-100 rounded-2xl p-4 font-code text-xs sm:text-sm border-3 border-slate-900 space-y-1.5">
+          <div class="text-sky-300">while items_on_belt:</div>
+          <div class="pl-4 text-slate-300">item = next_item()</div>
+          <div class="pl-4 py-1.5 px-2 rounded-lg bg-violet-900/70 border-2 border-violet-400 text-amber-300 font-bold">
+            ${ch.options[State.w4SelectedOpt].label}
+          </div>
+          <div class="pl-4 text-emerald-300">chomp.collect(item)</div>
+        </div>
+
+        <!-- Choose Secret Control Block -->
+        <div class="space-y-2 flex-1">
+          <div class="text-xs font-extrabold uppercase text-slate-600">Pick your Secret Control block:</div>
+          <div class="grid grid-cols-1 gap-2">
+            ${ch.options.map((opt, i) => `
+              <button data-opt="${i}" class="w4-opt-btn pop-btn text-left px-4 py-3 rounded-xl font-code text-xs sm:text-sm font-bold ${
+                State.w4SelectedOpt === i ? 'bg-violet-300 text-slate-900' : 'bg-white text-slate-900 hover:bg-slate-50'
+              }">
+                ${opt.label}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <button id="w4RunBtn" class="pop-btn bg-emerald-400 hover:bg-emerald-500 text-slate-900 font-display text-xl font-bold py-3.5 rounded-2xl">
+          ▶ Run Conveyor Loop!
+        </button>
+      `;
+
+      wb.querySelectorAll('.w4-opt-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (State.running) return;
+          State.w4SelectedOpt = Number(btn.dataset.opt);
+          AudioEngine.playStep(State.w4SelectedOpt);
+          renderWorld4(ch);
+        });
+      });
+
+      document.getElementById('w4RunBtn').addEventListener('click', () => runWorld4(ch));
+    }
+
+    async function runWorld4(ch) {
+      if (State.running) return;
+      State.running = true;
+      State.estopped = false;
+      const myToken = ++State.runToken;
+
+      hideFeedback();
+      clearLapTape();
+      document.getElementById('w4RunBtn').disabled = true;
+
+      const opt = ch.options[State.w4SelectedOpt];
+
+      // Special Boss Stage 1 (Shield S.C.U.)
+      if (opt.mode === 'boss-zero') {
+        AudioEngine.playSoftBoop();
+        addLapChip('0 > 100 is FALSE (0 laps!)', 'bg-rose-200');
+        showFeedback('Oops! <code class="font-code">shield</code> starts at 0, so <code class="font-code">shield > 100</code> is False right away! Shield stayed at 0%.', 'warn');
+        State.running = false;
+        document.getElementById('w4RunBtn').disabled = false;
+        return;
+      }
+      if (opt.mode === 'boss-infinite') {
+        triggerInfiniteLoopMode(myToken);
+        return;
+      }
+
+      const statuses = new Array(ch.belt.length).fill('');
+      const eaten = [];
+      let brokeOut = false;
+
+      for (let i = 0; i < ch.belt.length; i++) {
+        const item = ch.belt[i];
+        renderConveyor(ch.belt, i, statuses);
+        await sleep(420);
+        if (myToken !== State.runToken) return;
+
+        if (opt.mode === 'continue' && item === opt.target) {
+          statuses[i] = 'skipped';
+          AudioEngine.playSkip();
+          setChomp('skip', `Blech! Skipping ${item} with continue!`);
+          addLapChip(`Skip ${item} (continue)`, 'bg-amber-200');
+          renderConveyor(ch.belt, i, statuses);
+          await sleep(360);
+          continue;
+        }
+
+        if (opt.mode === 'break' && item === opt.target) {
+          statuses[i] = 'broken';
+          brokeOut = true;
+          AudioEngine.playBreak();
+          setChomp('sleep', `Hit ${item}! Breaking out of loop!`);
+          addLapChip(`EXIT at ${item} (break)`, 'bg-rose-300');
+          renderConveyor(ch.belt, i, statuses);
+          await sleep(420);
+          break;
+        }
+
+        // Collect item
+        statuses[i] = 'eaten';
+        eaten.push(item);
+        AudioEngine.playStep(eaten.length - 1);
+        spawnParticles(item, 5);
+        setChomp('eating', `Got ${item}!`);
+        updateHUD('collected', eaten.length, ch.expectedEaten.length, ch.goalDesc, i + 1, 'while items_on_belt:', true);
+        addLapChip(`Got ${item}`, 'bg-emerald-200');
+        renderConveyor(ch.belt, i, statuses);
+        await sleep(360);
+      }
+
+      updateHUD('collected', eaten.length, ch.expectedEaten.length, ch.goalDesc, eaten.length, 'while items_on_belt:', false);
+      State.running = false;
+      document.getElementById('w4RunBtn').disabled = false;
+
+      const match = JSON.stringify(eaten) === JSON.stringify(ch.expectedEaten) && (!ch.requireBreak || brokeOut);
+      if (match) {
+        if (ch.id === 'w4-6') {
+          State.golemTamed = true;
+          document.getElementById('golemWrapper').innerHTML = getGolemSVG(true);
+          markComplete(ch.id, '🏆 YOU TAMED THE GLITCH-GOLEM! Click "Claim Trophy 🏆" to celebrate!');
+        } else {
+          markComplete(ch.id, `🎉 Spot on! Chomp processed the belt perfectly: ${eaten.join(' ')}`);
+        }
+      } else {
+        AudioEngine.playSoftBoop();
+        setChomp('skip', 'Uh oh, that wasn’t quite right!');
+        showFeedback(`Chomp collected: ${eaten.length ? eaten.join(' ') : '(nothing)'}. Try swapping between <code class="font-code">continue</code> and <code class="font-code">break</code>!`, 'warn');
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 12. E-STOP LEVER HANDLER
+    // ----------------------------------------------------------------------------
+    document.getElementById('estopBtn').addEventListener('click', () => {
+      State.estopped = true;
+      State.running = false;
+      State.runToken++;
+      document.getElementById('estopOverlay').classList.add('hidden');
+      AudioEngine.playBreak();
+      setChomp('sleep', 'Phew! Thanks for pulling E-STOP!');
+      addLapChip('🚨 E-STOPPED', 'bg-rose-400 text-white');
+
+      const ch = CHALLENGES[State.currentIdx];
+      if (ch.world === 3) {
+        State.w3TestedBug = true;
+        renderWorld3(ch);
+        showFeedback('🛑 Loop frozen! Now choose a 🔧 Patch for the buggy line and click <b>Verify My Patch!</b>', 'info');
+      } else if (ch.world === 2) {
+        const btn = document.getElementById('runScuBtn');
+        if (btn) btn.disabled = false;
+        showFeedback('🛑 Whoa! That combo caused an infinite loop! Check that your Update moves TOWARD your Check limit.', 'warn');
+      } else if (ch.world === 4) {
+        const btn = document.getElementById('w4RunBtn');
+        if (btn) btn.disabled = false;
+        showFeedback('🛑 Subtracting shield went backwards forever! Pick the +25 option!', 'warn');
+      }
+    });
+
+    // ----------------------------------------------------------------------------
+    // 13. WORLD MAP & TEACHER VAULT MODALS
+    // ----------------------------------------------------------------------------
+    function openMapModal() {
+      const container = document.getElementById('mapContent');
+      container.innerHTML = WORLDS.map((w) => {
+        const list = CHALLENGES.filter((c) => c.world === w.id);
+        return `
+          <div class="rounded-2xl border-3 border-slate-900 overflow-hidden bg-white shadow-[0_4px_0_#0f172a]">
+            <div class="px-4 py-2.5 ${w.color} border-b-2 border-slate-900">
+              <h3 class="font-display font-bold text-lg text-slate-900">${w.name}</h3>
+              <p class="text-xs font-bold text-slate-800">${w.desc}</p>
+            </div>
+            <div class="p-3 space-y-1.5">
+              ${list.map((c, idx) => {
+                const globalIdx = CHALLENGES.findIndex((x) => x.id === c.id);
+                const done = State.completed.has(c.id);
+                const active = globalIdx === State.currentIdx;
+                return `
+                  <button onclick="jumpToChallenge(${globalIdx})" class="w-full text-left px-3 py-2 rounded-xl border-2 border-slate-900 flex items-center justify-between text-sm font-extrabold transition-all cursor-pointer ${
+                    active ? 'bg-amber-200' : 'bg-slate-50 hover:bg-sky-50'
+                  }">
+                    <span>${idx + 1}. ${c.title}</span>
+                    <span>${done ? '⭐' : '○'}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('mapModal').classList.remove('hidden');
+    }
+
+    function renderVaultList(filter = 'all') {
+      const list = document.getElementById('vaultList');
+      const items = filter === 'all' ? CHALLENGES : CHALLENGES.filter((c) => String(c.world) === String(filter));
+      list.innerHTML = items.map((c) => {
+        const globalIdx = CHALLENGES.findIndex((x) => x.id === c.id);
+        return `
+          <div class="rounded-2xl border-2 border-slate-900 bg-slate-50 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-lg border border-slate-900 bg-white font-code text-xs font-bold">W${c.world}</span>
+                <span class="font-display font-bold text-slate-900">${c.title}</span>
+                <span class="text-xs font-extrabold text-slate-500">(${c.difficulty})</span>
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-emerald-800 mt-1">✅ Answer: ${c.answerKey}</p>
+              <p class="text-xs font-semibold text-slate-600 mt-0.5">📘 Teaching Note: ${c.teacherNote}</p>
+            </div>
+            <button onclick="jumpFromVault(${globalIdx})" class="shrink-0 pop-btn bg-sky-300 hover:bg-sky-400 text-slate-900 px-3 py-1.5 rounded-xl text-xs font-extrabold">
+              Jump Here →
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.jumpToChallenge = function (idx) {
+      document.getElementById('mapModal').classList.add('hidden');
+      loadChallenge(idx);
+    };
+
+    window.jumpToWorld = function (worldId) {
+      const firstIdx = CHALLENGES.findIndex((c) => c.world === worldId);
+      if (firstIdx >= 0) loadChallenge(firstIdx);
+    };
+
+    window.jumpFromVault = function (idx) {
+      document.getElementById('vaultModal').classList.add('hidden');
+      loadChallenge(idx);
+    };
+
+    // ----------------------------------------------------------------------------
+    // 14. GLOBAL EVENT LISTENERS & INITIALIZATION
+    // ----------------------------------------------------------------------------
+    document.getElementById('musicToggleBtn').addEventListener('click', () => AudioEngine.toggle());
+    document.getElementById('openMapBtn').addEventListener('click', openMapModal);
+    document.getElementById('closeMapBtn').addEventListener('click', () => document.getElementById('mapModal').classList.add('hidden'));
+
+    document.getElementById('hintBtn').addEventListener('click', () => {
+      const ch = CHALLENGES[State.currentIdx];
+      AudioEngine.playStep(4);
+      showFeedback(`💡 <b>Hint:</b> ${ch.hint}`, 'info');
+    });
+
+    document.getElementById('resetChallengeBtn').addEventListener('click', () => {
+      loadChallenge(State.currentIdx);
+    });
+
+    document.getElementById('nextChallengeBtn').addEventListener('click', () => {
+      if (State.currentIdx < CHALLENGES.length - 1) {
+        loadChallenge(State.currentIdx + 1);
+      } else {
+        Confetti.burst();
+        AudioEngine.playVictory();
+        document.getElementById('victoryModal').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('closeVictoryBtn').addEventListener('click', () => {
+      document.getElementById('victoryModal').classList.add('hidden');
+      openMapModal();
+    });
+
+    // Teacher Vault PIN Logic
+    document.getElementById('openVaultBtn').addEventListener('click', () => {
+      document.getElementById('vaultPinInput').value = '';
+      document.getElementById('vaultPinError').classList.add('hidden');
+      document.getElementById('vaultModal').classList.remove('hidden');
+    });
+
+    document.getElementById('closeVaultBtn').addEventListener('click', () => {
+      document.getElementById('vaultModal').classList.add('hidden');
+    });
+
+    document.getElementById('unlockVaultBtn').addEventListener('click', () => {
+      const pin = document.getElementById('vaultPinInput').value.trim();
+      if (pin === '1234') {
+        document.getElementById('vaultLockView').classList.add('hidden');
+        document.getElementById('vaultUnlockedView').classList.remove('hidden');
+        renderVaultList('all');
+      } else {
+        document.getElementById('vaultPinError').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('vaultPinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('unlockVaultBtn').click();
+    });
+
+    document.querySelectorAll('.vault-filter').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.vault-filter').forEach((b) => {
+          b.classList.remove('bg-sky-300');
+          b.classList.add('bg-white');
+        });
+        btn.classList.remove('bg-white');
+        btn.classList.add('bg-sky-300');
+        renderVaultList(btn.dataset.filter);
+      });
+    });
+
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      State.completed.clear();
+      saveProgress();
+      updateTopNav();
+      showFeedback('All stars have been reset for a fresh class!', 'info');
+      document.getElementById('vaultModal').classList.add('hidden');
+    });
+
+    // Boot Application
+    window.onload = function () {
+      loadChallenge(0);
+    };
+  </script>
+</body>
+</html>
