@@ -635,6 +635,21 @@ ${booking({})}
 // ---------- write everything ----------
 fs.rmSync(OUT, { recursive: true, force: true });
 for (const dir of ["assets", "play"]) fs.cpSync(path.join(ROOT, dir), path.join(OUT, dir), { recursive: true });
+// The host lets browsers keep scripts and styles for a week, so Sky Islands' links carry each file's own version.
+// Its offline worker saves the same addresses, in a cache whose name changes with them.
+{
+  const dir = path.join(OUT, "play/sky-islands"), read = f => fs.readFileSync(path.join(dir, f), "utf8");
+  const files = fs.readdirSync(dir).filter(f => /\.(js|css)$/.test(f) && f !== "sw.js"), stamp = f => f + v("play/sky-islands/" + f);
+  let page = read("index.html"), worker = read("sw.js");
+  for (const f of files) {
+    if (!page.includes(`"${f}"`) || !worker.includes(`"${f}"`)) throw new Error(`play/sky-islands: ${f} must be named in both index.html and sw.js`);
+    page = page.replace(`"${f}"`, `"${stamp(f)}"`);
+    worker = worker.replace(`"${f}"`, `"${stamp(f)}"`);
+  }
+  const name = createHash("sha1").update(worker).digest("hex").slice(0, 8);
+  fs.writeFileSync(path.join(dir, "index.html"), page);
+  fs.writeFileSync(path.join(dir, "sw.js"), worker.replace('const CACHE = "sky-islands";', `const CACHE = "sky-islands-${name}";`));
+}
 const PLAY = [...new Set([...APPS.filter(a => a.url.startsWith("/play/")).map(a => a.url.split("#")[0]),
   // Math Warm-Up has its own page for every grade and topic
   ...fs.readdirSync(path.join(ROOT, "play/warm-up/math-warm-up"), { recursive: true }).map(String).filter(f => f.endsWith("index.html")).map(f => "/play/warm-up/math-warm-up/" + f.replaceAll("\\", "/").replace(/index\.html$/, "")).sort()])];
@@ -683,6 +698,9 @@ Header set X-Content-Type-Options "nosniff"
 Header set Referrer-Policy "strict-origin-when-cross-origin"
 <FilesMatch "\\.(webp|woff2|svg|png|jpg)$">
 Header set Cache-Control "public, max-age=604800"
+</FilesMatch>
+<FilesMatch "\\.html$">
+Header set Cache-Control "no-cache"
 </FilesMatch>
 </IfModule>
 `);
