@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Probability Universe | LearnFun</title><meta name="description" content="A visual lesson on outcomes, events and chance, with spinners to test."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+    
+    
+    
+
+    <!-- Tailwind CSS -->
+    <script src="../lib/tailwind.js"></script>
+    
+    <!-- Swiper CSS -->
+    <script src="../lib/swiperstyle.js"></script>
+    
+    <!-- FontAwesome -->
+    <script src="../lib/fastyle.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #0f111a;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --primary: #6366f1;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-dark);
+            color: white;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+        }
+
+        h1, h2, h3, .font-space {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Ambient Background */
+        .ambient-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1;
+            background: radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.15), transparent 25%),
+                        radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.15), transparent 25%);
+            animation: pulse-bg 10s infinite alternate;
+        }
+
+        @keyframes pulse-bg {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+
+        /* Floating particles container */
+        #particles {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Glassmorphism Classes */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.5rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .glass-panel {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+        }
+
+        /* Gradient Text */
+        .text-gradient {
+            background: linear-gradient(135deg, #a855f7, #ec4899, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .text-gradient-blue {
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Swiper Adjustments */
+        .swiper {
+            width: 100%;
+            height: 100vh;
+        }
+        .swiper-slide {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            box-sizing: border-box;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        /* Hide scrollbar for slides */
+        .swiper-slide::-webkit-scrollbar { display: none; }
+        .swiper-slide { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .swiper-button-next, .swiper-button-prev {
+            color: white !important;
+            background: rgba(255,255,255,0.1);
+            width: 50px; height: 50px;
+            border-radius: 50%;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+        .swiper-button-next:hover, .swiper-button-prev:hover {
+            background: var(--primary);
+            transform: scale(1.1);
+        }
+
+        /* Top UI Bar */
+        .top-ui {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            pointer-events: none;
+        }
+        .ui-element { pointer-events: auto; }
+
+        /* Flip Cards */
+        .flip-card {
+            background-color: transparent;
+            width: 250px;
+            height: 300px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%; height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.active .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%; height: 100%;
+            backface-visibility: hidden;
+            border-radius: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+        .flip-card-front {
+            background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(236,72,153,0.2));
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .flip-card-back {
+            background: linear-gradient(135deg, rgba(236,72,153,0.2), rgba(245,158,11,0.2));
+            border: 1px solid rgba(255,255,255,0.1);
+            transform: rotateY(180deg);
+        }
+
+        /* Interactive Inputs */
+        .interactive-input {
+            background: rgba(0,0,0,0.3);
+            border: 2px solid rgba(255,255,255,0.1);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 1rem;
+            font-size: 1.2rem;
+            text-align: center;
+            width: 120px;
+            transition: all 0.3s;
+        }
+        .interactive-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(99,102,241,0.5);
+        }
+
+        /* Buttons */
+        .btn-glow {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            color: white;
+            padding: 1rem 2.5rem;
+            border-radius: 2rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 20px -10px var(--secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn-glow:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 25px -10px var(--secondary);
+        }
+        .btn-glass {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 1.5rem;
+            transition: all 0.3s;
+        }
+        .btn-glass:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Spinner Styles */
+        .spinner-container {
+            position: relative;
+            width: 250px; height: 250px;
+            border-radius: 50%;
+            box-shadow: 0 0 40px rgba(0,0,0,0.5);
+            border: 4px solid rgba(255,255,255,0.2);
+            overflow: hidden;
+        }
+        .spinner-arrow {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 6px; height: 110px;
+            background: white;
+            transform-origin: bottom center;
+            margin-top: -110px;
+            margin-left: -3px;
+            border-radius: 4px;
+            z-index: 10;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            transition: transform cubic-bezier(0.2, 0.8, 0.1, 1);
+        }
+        .spinner-arrow::after {
+            content: '';
+            position: absolute;
+            top: -10px; left: -7px;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 15px solid white;
+        }
+        .spinner-center {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 20px; height: 20px;
+            background: #222;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 11;
+            border: 2px solid white;
+        }
+        
+        /* Specific Spinners (Using conic-gradients) */
+        .spinner-1 {
+            /* 1:120deg, 2:30deg, 3:30deg, 4:30deg, 5:90deg, 6:60deg */
+            background: conic-gradient(
+                #6b21a8 0deg 120deg, 
+                #ea580c 120deg 150deg, 
+                #0284c7 150deg 180deg, 
+                #16a34a 180deg 210deg, 
+                #eab308 210deg 300deg, 
+                #dc2626 300deg 360deg
+            );
+        }
+        .spinner-2 {
+            /* 6 Equal Slices */
+            background: conic-gradient(
+                #6b21a8 0deg 60deg, 
+                #ea580c 60deg 120deg, 
+                #0284c7 120deg 180deg, 
+                #16a34a 180deg 240deg, 
+                #eab308 240deg 300deg, 
+                #dc2626 300deg 360deg
+            );
+        }
+        .spinner-ex1 {
+            /* 1, 2, 1, 3, 1, 4 (Red, Purple, Red, Blue, Red, Green) */
+            background: conic-gradient(
+                #dc2626 0deg 60deg,
+                #6b21a8 60deg 120deg,
+                #dc2626 120deg 180deg,
+                #0284c7 180deg 240deg,
+                #dc2626 240deg 300deg,
+                #16a34a 300deg 360deg
+            );
+        }
+
+        /* Probability Scale */
+        .prob-scale {
+            width: 100%;
+            height: 12px;
+            background: linear-gradient(to right, #ef4444, #f59e0b, #10b981, #3b82f6);
+            border-radius: 6px;
+            position: relative;
+            margin: 3rem 0;
+        }
+        .prob-marker {
+            position: absolute;
+            top: -20px;
+            width: 4px; height: 50px;
+            background: white;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: left 0.3s;
+        }
+        .prob-label {
+            position: absolute;
+            top: 35px;
+            transform: translateX(-50%);
+            font-size: 0.85rem;
+            white-space: nowrap;
+            text-align: center;
+        }
+        .prob-label-top { top: -45px; font-weight: bold; color: rgba(255,255,255,0.8); }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { border: 1px solid var(--glass-border); padding: 0.75rem; text-align: center; }
+        th { background: rgba(255,255,255,0.1); font-weight: 600; }
+
+        /* Custom Animations applied via JS */
+        .gsap-reveal { opacity: 0; transform: translateY(30px); }
+
+        /* Badge Grid */
+        .mission-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Background -->
+    <div class="ambient-bg"></div>
+    <div id="particles"></div>
+
+    <!-- Top UI (Persistent) -->
+    <div class="top-ui">
+        <div class="ui-element flex items-center gap-3 glass px-4 py-2">
+            <i class="fa-solid fa-graduation-cap text-indigo-400 text-2xl"></i>
+            <div>
+                <div class="text-xs text-gray-400 uppercase tracking-wider">Chapter B.1</div>
+                <div class="font-bold text-sm">Probability Universe</div>
+            </div>
+        </div>
+        <div class="ui-element flex items-center gap-4">
+            <button id="audioToggle" class="btn-glass" onclick="toggleAudio()"><i class="fa-solid fa-volume-up"></i></button>
+            <div class="glass px-4 py-2 flex items-center gap-3">
+                <i class="fa-solid fa-star text-yellow-400"></i>
+                <span id="xpCounter" class="font-bold font-space text-xl">0 XP</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Slider -->
+    <div class="swiper mySwiper">
+        <div class="swiper-wrapper">
+
+            <!-- Slide 1: Welcome -->
+            <div class="swiper-slide flex-col text-center">
+                <div class="glass-panel p-12 max-w-3xl gsap-reveal">
+                    <div class="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-indigo-500 to-pink-500 rounded-2xl flex items-center justify-center shadow-lg transform rotate-12">
+                        <i class="fa-solid fa-dice text-5xl text-white transform -rotate-12"></i>
+                    </div>
+                    <h1 class="text-6xl font-extrabold mb-4 text-gradient">Probability</h1>
+                    <p class="text-xl text-gray-300 mb-8">Understand chance like never before. Enter the interactive universe of likelihoods, outcomes, and events.</p>
+                    <button class="btn-glow" onclick="startLearning()">
+                        <i class="fa-solid fa-rocket mr-2"></i> Start Exploring
+                    </button>
+                </div>
+            </div>
+
+            <!-- Slide 2: Learning Targets -->
+            <div class="swiper-slide flex-col w-full max-w-6xl mx-auto">
+                <div class="text-center mb-10 gsap-reveal">
+                    <h2 class="text-4xl font-bold text-gradient-blue mb-2">Learning Targets</h2>
+                    <p class="text-gray-300">Complete these missions to master the chapter.</p>
+                </div>
+                <div class="mission-grid w-full px-10">
+                    <div class="glass p-6 flex flex-col items-center text-center gap-4 gsap-reveal cursor-pointer hover:bg-white/5 transition-all">
+                        <div class="w-16 h-16 rounded-full border-4 border-indigo-500 flex items-center justify-center text-2xl"><i class="fa-solid fa-list-ol text-indigo-400"></i></div>
+                        <h3 class="font-bold text-xl">Identify Outcomes</h3>
+                        <p class="text-sm text-gray-400">Learn to find all possible results of an experiment.</p>
+                    </div>
+                    <div class="glass p-6 flex flex-col items-center text-center gap-4 gsap-reveal cursor-pointer hover:bg-white/5 transition-all">
+                        <div class="w-16 h-16 rounded-full border-4 border-pink-500 flex items-center justify-center text-2xl"><i class="fa-solid fa-chart-pie text-pink-400"></i></div>
+                        <h3 class="font-bold text-xl">Describe Likelihood</h3>
+                        <p class="text-sm text-gray-400">Use probability and relative frequency to predict events.</p>
+                    </div>
+                    <div class="glass p-6 flex flex-col items-center text-center gap-4 gsap-reveal cursor-pointer hover:bg-white/5 transition-all">
+                        <div class="w-16 h-16 rounded-full border-4 border-yellow-500 flex items-center justify-center text-2xl"><i class="fa-solid fa-percentage text-yellow-400"></i></div>
+                        <h3 class="font-bold text-xl">Make Predictions</h3>
+                        <p class="text-sm text-gray-400">Use percentages to forecast real-world scenarios.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Key Vocabulary -->
+            <div class="swiper-slide flex-col">
+                <h2 class="text-4xl font-bold mb-10 text-gradient gsap-reveal">Key Vocabulary</h2>
+                <div class="flex flex-wrap justify-center gap-6 max-w-5xl px-4">
+                    <!-- Vocab Card 1 -->
+                    <div class="flip-card gsap-reveal" onclick="flipCard(this, 10)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <i class="fa-solid fa-flask text-4xl mb-4 text-indigo-300"></i>
+                                <h3 class="text-2xl font-bold">Experiment</h3>
+                                <p class="text-xs text-gray-300 mt-2">(Tap to reveal)</p>
+                            </div>
+                            <div class="flip-card-back">
+                                <h3 class="text-xl font-bold mb-2">Experiment</h3>
+                                <p class="text-sm">An investigation or procedure that has varying results (e.g., rolling a dice).</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Vocab Card 2 -->
+                    <div class="flip-card gsap-reveal" onclick="flipCard(this, 10)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <i class="fa-solid fa-sitemap text-4xl mb-4 text-pink-300"></i>
+                                <h3 class="text-2xl font-bold">Outcomes</h3>
+                            </div>
+                            <div class="flip-card-back">
+                                <h3 class="text-xl font-bold mb-2">Outcomes</h3>
+                                <p class="text-sm">The possible results of an experiment.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Vocab Card 3 -->
+                    <div class="flip-card gsap-reveal" onclick="flipCard(this, 10)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <i class="fa-solid fa-star text-4xl mb-4 text-yellow-300"></i>
+                                <h3 class="text-2xl font-bold">Event</h3>
+                            </div>
+                            <div class="flip-card-back">
+                                <h3 class="text-xl font-bold mb-2">Event</h3>
+                                <p class="text-sm">A collection of one or more outcomes. The desired ones are called <strong>favorable outcomes</strong>.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: Key Idea - Outcomes & Events (Marbles) -->
+            <div class="swiper-slide flex-col">
+                <div class="glass-panel p-8 max-w-4xl w-full flex flex-col items-center gsap-reveal">
+                    <h2 class="text-3xl font-bold mb-2 text-gradient-blue">Key Idea: Outcomes & Events</h2>
+                    <p class="text-gray-300 mb-8 text-center max-w-2xl">Randomly choosing a marble from a group is an <strong>experiment</strong>. Each marble is an <strong>outcome</strong>. Selecting a green marble is an <strong>event</strong>.</p>
+                    
+                    <div class="flex flex-col md:flex-row items-center gap-12 w-full justify-center">
+                        <div class="text-center">
+                            <h4 class="font-bold mb-4">Possible Outcomes</h4>
+                            <div class="flex flex-wrap justify-center gap-2 max-w-[200px] p-4 glass rounded-xl" id="marbleBag">
+                                <!-- Marbles generated by JS -->
+                                <div class="w-8 h-8 rounded-full bg-blue-500 shadow-[inset_-3px_-3px_10px_rgba(0,0,0,0.5)]"></div>
+                                <div class="w-8 h-8 rounded-full bg-green-500 shadow-[inset_-3px_-3px_10px_rgba(0,0,0,0.5)] marble-target"></div>
+                                <div class="w-8 h-8 rounded-full bg-purple-500 shadow-[inset_-3px_-3px_10px_rgba(0,0,0,0.5)]"></div>
+                                <div class="w-8 h-8 rounded-full bg-green-500 shadow-[inset_-3px_-3px_10px_rgba(0,0,0,0.5)] marble-target"></div>
+                                <div class="w-8 h-8 rounded-full bg-yellow-400 shadow-[inset_-3px_-3px_10px_rgba(0,0,0,0.5)]"></div>
+                                <div class="w-8 h-8 rounded-full bg-red-500 shadow-[inset_-3px_-3px_10px_rgba(0,0,0,0.5)]"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-4xl text-gray-500"><i class="fa-solid fa-arrow-right"></i></div>
+                        
+                        <div class="text-center">
+                            <h4 class="font-bold mb-4">Event: Choosing a <span class="text-green-400">Green</span> Marble</h4>
+                            <div class="flex justify-center gap-2 p-4 glass rounded-xl border-green-500/30 border-2">
+                                <div class="w-8 h-8 rounded-full bg-green-500 shadow-[inset_-3px_-3px_10px_rgba(0,0,0,0.5)]"></div>
+                                <div class="w-8 h-8 rounded-full bg-green-500 shadow-[inset_-3px_-3px_10px_rgba(0,0,0,0.5)]"></div>
+                            </div>
+                            <p class="mt-4 text-sm bg-green-500/20 text-green-300 px-3 py-1 rounded-full inline-block">Number of favorable outcomes: 2</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Example 1 - Identifying Outcomes (Spinner) -->
+            <div class="swiper-slide">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-6xl items-center gsap-reveal">
+                    <div class="flex flex-col items-center">
+                        <div class="bg-red-500 text-white font-bold px-4 py-1 rounded mb-4 self-start">EXAMPLE 1</div>
+                        <h2 class="text-3xl font-bold mb-8">Identifying Outcomes</h2>
+                        
+                        <!-- Interactive Hex Spinner -->
+                        <div class="spinner-container spinner-ex1 mb-6" id="ex1-spinner">
+                            <div class="spinner-arrow" id="ex1-arrow"></div>
+                            <div class="spinner-center"></div>
+                            <!-- Labels overlay -->
+                            <div class="absolute inset-0 pointer-events-none font-bold text-xl flex items-center justify-center">
+                                <!-- Approximated absolute positioning for numbers -->
+                                <span style="position:absolute; top: 15%; right: 28%;">2</span>
+                                <span style="position:absolute; top: 45%; right: 10%;">1</span>
+                                <span style="position:absolute; bottom: 15%; right: 28%;">3</span>
+                                <span style="position:absolute; bottom: 15%; left: 28%;">1</span>
+                                <span style="position:absolute; top: 45%; left: 10%;">4</span>
+                                <span style="position:absolute; top: 15%; left: 28%;">1</span>
+                            </div>
+                        </div>
+                        <button class="btn-glow text-sm py-2 px-6" onclick="spinWheel('ex1')">Spin Wheel</button>
+                    </div>
+
+                    <div class="flex flex-col gap-6">
+                        <div class="glass p-6 border-l-4 border-indigo-500 relative" id="q1-container">
+                            <h4 class="font-bold mb-3 text-lg">a. How many possible outcomes are there?</h4>
+                            <div class="flex gap-4 items-center">
+                                <input type="number" id="ans1" class="interactive-input" placeholder="Total">
+                                <button class="btn-glass" onclick="checkAnswer(1, 6, 'ans1')">Check</button>
+                            </div>
+                            <p class="text-green-400 text-sm mt-2 hidden" id="fb1"><i class="fa-solid fa-check"></i> Correct! The outcomes are spinning 1, 2, 1, 3, 1, or 4. So, 6 outcomes.</p>
+                        </div>
+
+                        <div class="glass p-6 border-l-4 border-pink-500 relative">
+                            <h4 class="font-bold mb-3 text-lg">b. Favorable outcomes of spinning an even number?</h4>
+                            <p class="text-sm text-gray-300 mb-3">Type the numbers separated by comma.</p>
+                            <div class="flex gap-4 items-center">
+                                <input type="text" id="ans2" class="interactive-input w-full max-w-[200px]" placeholder="e.g. 2, 4">
+                                <button class="btn-glass" onclick="checkStringAnswer('ans2', ['2,4', '2, 4', '4,2', '4, 2'], 'fb2')">Check</button>
+                            </div>
+                            <p class="text-green-400 text-sm mt-2 hidden" id="fb2"><i class="fa-solid fa-check"></i> Correct! 2 and 4 are the even numbers.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6: Exploration 1 - Spinner Lab -->
+            <div class="swiper-slide flex-col justify-start pt-20 overflow-y-auto">
+                <div class="w-full max-w-6xl gsap-reveal">
+                    <div class="bg-green-600 text-white font-bold px-4 py-1 rounded mb-4 inline-block">EXPLORATION 1</div>
+                    <h2 class="text-3xl font-bold mb-2">Determining Likelihood Lab</h2>
+                    <p class="text-gray-300 mb-8">Work with a partner. Use the interactive spinners to generate live experimental data.</p>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                        <!-- Spinner 1 Lab -->
+                        <div class="glass p-6 flex flex-col items-center">
+                            <h3 class="font-bold text-xl mb-4">Spinner 1 (Unequal)</h3>
+                            <div class="spinner-container spinner-1 mb-4">
+                                <div class="spinner-arrow" id="lab1-arrow"></div>
+                                <div class="spinner-center"></div>
+                                <!-- Approximated Labels -->
+                                <span class="absolute top-[40%] right-[15%] font-bold">5</span>
+                                <span class="absolute bottom-[10%] left-[45%] font-bold">6</span>
+                                <span class="absolute top-[40%] left-[15%] font-bold">1</span>
+                                <span class="absolute top-[10%] left-[30%] text-sm font-bold">2</span>
+                                <span class="absolute top-[5%] left-[45%] text-sm font-bold text-black">3</span>
+                                <span class="absolute top-[5%] right-[35%] text-sm font-bold text-black">4</span>
+                            </div>
+                            <div class="flex gap-2 mb-6">
+                                <button class="btn-glass text-sm" onclick="runLabSpin('lab1', 1)">Spin 1x</button>
+                                <button class="btn-glow text-sm py-1 px-4" onclick="runLabSpin('lab1', 20)">Spin 20x</button>
+                            </div>
+                            <div class="w-full overflow-hidden rounded-lg">
+                                <table class="text-sm bg-black/20">
+                                    <thead><tr><th>Number</th><th>Frequency</th></tr></thead>
+                                    <tbody id="table-lab1">
+                                        <tr><td>1</td><td id="f1-1">0</td></tr>
+                                        <tr><td>2</td><td id="f1-2">0</td></tr>
+                                        <tr><td>3</td><td id="f1-3">0</td></tr>
+                                        <tr><td>4</td><td id="f1-4">0</td></tr>
+                                        <tr><td>5</td><td id="f1-5">0</td></tr>
+                                        <tr><td>6</td><td id="f1-6">0</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Spinner 2 Lab -->
+                        <div class="glass p-6 flex flex-col items-center">
+                            <h3 class="font-bold text-xl mb-4">Spinner 2 (Equal)</h3>
+                            <div class="spinner-container spinner-2 mb-4">
+                                <div class="spinner-arrow" id="lab2-arrow"></div>
+                                <div class="spinner-center"></div>
+                                <span class="absolute top-[15%] right-[28%] font-bold">3</span>
+                                <span class="absolute top-[45%] right-[10%] font-bold">4</span>
+                                <span class="absolute bottom-[15%] right-[28%] font-bold">5</span>
+                                <span class="absolute bottom-[15%] left-[28%] font-bold">6</span>
+                                <span class="absolute top-[45%] left-[10%] font-bold">1</span>
+                                <span class="absolute top-[15%] left-[28%] font-bold">2</span>
+                            </div>
+                            <div class="flex gap-2 mb-6">
+                                <button class="btn-glass text-sm" onclick="runLabSpin('lab2', 1)">Spin 1x</button>
+                                <button class="btn-glow text-sm py-1 px-4" onclick="runLabSpin('lab2', 20)">Spin 20x</button>
+                            </div>
+                            <div class="w-full overflow-hidden rounded-lg">
+                                <table class="text-sm bg-black/20">
+                                    <thead><tr><th>Number</th><th>Frequency</th></tr></thead>
+                                    <tbody id="table-lab2">
+                                        <tr><td>1</td><td id="f2-1">0</td></tr>
+                                        <tr><td>2</td><td id="f2-2">0</td></tr>
+                                        <tr><td>3</td><td id="f2-3">0</td></tr>
+                                        <tr><td>4</td><td id="f2-4">0</td></tr>
+                                        <tr><td>5</td><td id="f2-5">0</td></tr>
+                                        <tr><td>6</td><td id="f2-6">0</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 7: Probability Scale -->
+            <div class="swiper-slide flex-col">
+                <div class="glass-panel p-10 max-w-5xl w-full text-center gsap-reveal">
+                    <div class="text-yellow-400 mb-2"><i class="fa-solid fa-key text-2xl"></i></div>
+                    <h2 class="text-3xl font-bold mb-4">Key Idea: The Probability Scale</h2>
+                    <p class="text-gray-300 mb-12">Probability is a number between 0 and 1 that represents the likelihood an event will occur.</p>
+                    
+                    <div class="px-8 mt-12 relative pb-10">
+                        <div class="prob-scale">
+                            <div class="prob-label prob-label-top" style="left: 0%; color: #ef4444;">Impossible</div>
+                            <div class="prob-label" style="left: 0%;">0<br>0%</div>
+                            
+                            <div class="prob-label prob-label-top" style="left: 25%; color: #f59e0b;">Unlikely</div>
+                            <div class="prob-label" style="left: 25%;">1/4<br>25%</div>
+                            
+                            <div class="prob-label prob-label-top" style="left: 50%; color: #10b981;">Equally likely</div>
+                            <div class="prob-label" style="left: 50%;">1/2<br>50%</div>
+                            
+                            <div class="prob-label prob-label-top" style="left: 75%; color: #3b82f6;">Likely</div>
+                            <div class="prob-label" style="left: 75%;">3/4<br>75%</div>
+                            
+                            <div class="prob-label prob-label-top" style="left: 100%; color: #8b5cf6;">Certain</div>
+                            <div class="prob-label" style="left: 100%;">1<br>100%</div>
+
+                            <!-- Interactive Marker -->
+                            <div class="prob-marker shadow-[0_0_15px_white]" id="dragMarker" style="left: 50%;"></div>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-8 italic"><i class="fa-solid fa-hand-pointer mr-1"></i> (Simulated view. Try dragging the concepts into mind!)</p>
+                </div>
+            </div>
+
+            <!-- Slide 8: Example 2 (Weather) -->
+            <div class="swiper-slide">
+                <div class="max-w-6xl w-full gsap-reveal">
+                    <div class="bg-red-500 text-white font-bold px-4 py-1 rounded mb-4 inline-block">EXAMPLE 2</div>
+                    <h2 class="text-3xl font-bold mb-8">Describing Likelihood</h2>
+                    <p class="mb-8">There is an 80% chance of rain, a 50% chance of thunderstorms, and a 15% chance of hail tomorrow. Describe each likelihood.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Rain -->
+                        <div class="glass p-6 text-center cursor-pointer hover:bg-white/5 transition" onclick="revealWeather(this, 'Likely', 80)">
+                            <div class="text-5xl text-blue-400 mb-4"><i class="fa-solid fa-cloud-rain"></i></div>
+                            <h3 class="font-bold text-xl mb-2">Rain (80%)</h3>
+                            <div class="weather-answer hidden mt-4 pt-4 border-t border-white/10">
+                                <span class="bg-blue-500/20 text-blue-300 px-3 py-1 rounded-full text-sm font-bold">Likely</span>
+                                <p class="text-xs text-gray-400 mt-2">80% is close to 75%.</p>
+                            </div>
+                        </div>
+                        <!-- Storm -->
+                        <div class="glass p-6 text-center cursor-pointer hover:bg-white/5 transition" onclick="revealWeather(this, 'Equally Likely', 50)">
+                            <div class="text-5xl text-yellow-400 mb-4"><i class="fa-solid fa-cloud-bolt"></i></div>
+                            <h3 class="font-bold text-xl mb-2">Storms (50%)</h3>
+                            <div class="weather-answer hidden mt-4 pt-4 border-t border-white/10">
+                                <span class="bg-yellow-500/20 text-yellow-300 px-3 py-1 rounded-full text-sm font-bold">Equally Likely</span>
+                                <p class="text-xs text-gray-400 mt-2">Probability is exactly 50%.</p>
+                            </div>
+                        </div>
+                        <!-- Hail -->
+                        <div class="glass p-6 text-center cursor-pointer hover:bg-white/5 transition" onclick="revealWeather(this, 'Unlikely', 15)">
+                            <div class="text-5xl text-blue-200 mb-4"><i class="fa-regular fa-snowflake"></i></div>
+                            <h3 class="font-bold text-xl mb-2">Hail (15%)</h3>
+                            <div class="weather-answer hidden mt-4 pt-4 border-t border-white/10">
+                                <span class="bg-red-500/20 text-red-300 px-3 py-1 rounded-full text-sm font-bold">Unlikely</span>
+                                <p class="text-xs text-gray-400 mt-2">15% is between 0% and 25%.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 9: Relative Frequency (Bottle Flip) -->
+            <div class="swiper-slide flex-col">
+                <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-2 gap-10 items-center gsap-reveal">
+                    <div>
+                        <div class="bg-red-500 text-white font-bold px-4 py-1 rounded mb-4 inline-block">EXAMPLE 3</div>
+                        <h2 class="text-3xl font-bold mb-4">Relative Frequency</h2>
+                        <div class="glass p-4 mb-6 bg-yellow-500/10 border-yellow-500/30">
+                            <p class="font-mono text-sm text-yellow-200 text-center">
+                                relative frequency = (times event occurs) / (total times conducted)
+                            </p>
+                        </div>
+                        <p class="text-gray-300 mb-6">You flip a bottle and record how it lands. Describe the likelihood it lands upright on the next flip based on experimental data.</p>
+                        
+                        <div class="flex items-center gap-4 mb-8">
+                            <button class="btn-glow" onclick="flipBottle()"><i class="fa-solid fa-bottle-water mr-2"></i> Flip Bottle</button>
+                            <span class="text-sm text-gray-400" id="flip-status">Try it!</span>
+                        </div>
+                        
+                        <table class="w-full text-left">
+                            <tr class="bg-white/5">
+                                <th class="p-3 border border-white/10">Upright</th>
+                                <td class="p-3 border border-white/10 font-mono" id="tally-upright">|| (2)</td>
+                            </tr>
+                            <tr>
+                                <th class="p-3 border border-white/10">Side</th>
+                                <td class="p-3 border border-white/10 font-mono" id="tally-side">|||| |||| |||| |||| ||| (23)</td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <div class="flex justify-center items-center h-full relative">
+                        <div id="bottle" class="text-8xl text-cyan-400 drop-shadow-[0_0_15px_cyan] transition-transform duration-700 ease-in-out">
+                            <i class="fa-solid fa-bottle-water"></i>
+                        </div>
+                        <div class="absolute bottom-10 w-48 h-2 bg-white/20 rounded-full blur-sm"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 10: Example 4 - Modeling Real Life -->
+            <div class="swiper-slide">
+                <div class="glass-panel p-10 max-w-5xl w-full gsap-reveal">
+                    <div class="bg-red-500 text-white font-bold px-4 py-1 rounded mb-4 inline-block">EXAMPLE 4</div>
+                    <h2 class="text-3xl font-bold mb-6">Modeling Real Life (Tokens)</h2>
+                    
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="flex-1">
+                            <p class="mb-4">You randomly draw a token and replace it. The table shows your draws. How many times can you expect to draw a <strong>positive point value</strong> in 35 turns?</p>
+                            <div class="flex gap-4 mb-6">
+                                <div class="w-16 h-16 rounded-full bg-yellow-600 border-4 border-yellow-400 flex items-center justify-center font-bold text-xl shadow-lg">+3</div>
+                                <div class="w-16 h-16 rounded-full bg-gray-400 border-4 border-gray-200 flex items-center justify-center font-bold text-xl shadow-lg text-black">+1</div>
+                                <div class="w-16 h-16 rounded-full bg-orange-700 border-4 border-orange-500 flex items-center justify-center font-bold text-xl shadow-lg">-2</div>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <table class="w-full text-sm">
+                                <thead><tr><th>Token</th><th>Frequency</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="text-green-400">+3 points</td><td>10</td></tr>
+                                    <tr><td class="text-green-400">+1 point</td><td>7</td></tr>
+                                    <tr><td class="text-red-400">-2 points</td><td>3</td></tr>
+                                    <tr class="bg-white/10 font-bold"><td>Total</td><td>20</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 pt-8 border-t border-white/10">
+                        <h4 class="font-bold mb-2">Step 1: Find relative frequency of positive</h4>
+                        <p class="text-gray-300 font-mono bg-black/30 p-2 rounded inline-block mb-4">(10 + 7) / 20 = 17 / 20 = 85%</p>
+                        
+                        <h4 class="font-bold mb-2">Step 2: Apply to 35 turns</h4>
+                        <div class="flex items-center gap-4">
+                            <span class="text-gray-300">What is 85% of 35?</span>
+                            <input type="number" id="ansEx4" class="interactive-input" placeholder="Value">
+                            <button class="btn-glass" onclick="checkAnswer(29.75, null, 'ansEx4', true)">Check</button>
+                        </div>
+                        <p class="text-green-400 text-sm mt-2 hidden" id="fbEx4"><i class="fa-solid fa-check"></i> Correct! 0.85 × 35 = 29.75. You can expect about 30 times.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 11: Final Quiz -->
+            <div class="swiper-slide flex-col">
+                <h2 class="text-4xl font-bold mb-8 text-gradient text-center gsap-reveal">Final Assessment</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-5xl px-4 gsap-reveal">
+                    
+                    <div class="glass p-6">
+                        <h3 class="font-bold text-xl mb-4 border-b border-white/10 pb-2">1. Number Cube</h3>
+                        <p class="mb-4">You roll a standard 6-sided number cube. What are all the possible outcomes?</p>
+                        <input type="text" id="quiz1" class="interactive-input w-full mb-4" placeholder="e.g. 1, 2, 3...">
+                        <button class="btn-glass w-full" onclick="checkStringAnswer('quiz1', ['1,2,3,4,5,6', '1, 2, 3, 4, 5, 6'], 'qfb1')">Submit</button>
+                        <p class="text-sm mt-2 hidden" id="qfb1"></p>
+                    </div>
+
+                    <div class="glass p-6">
+                        <h3 class="font-bold text-xl mb-4 border-b border-white/10 pb-2">2. Marble Bag</h3>
+                        <table class="w-full text-sm mb-4">
+                            <tr><th>Color</th><th>Freq</th></tr>
+                            <tr><td>Red</td><td>15</td></tr>
+                            <tr><td>Blue</td><td>10</td></tr>
+                        </table>
+                        <p class="mb-2 text-sm">Find likelihood of next marble being red. (Percent)</p>
+                        <div class="flex gap-2">
+                            <input type="number" id="quiz2" class="interactive-input flex-1" placeholder="%">
+                            <button class="btn-glass" onclick="checkAnswer(60, null, 'quiz2')">Submit</button>
+                        </div>
+                    </div>
+
+                    <div class="glass p-6 md:col-span-2 text-center mt-4">
+                        <h3 class="font-bold text-xl mb-2">Claim Your Certificate</h3>
+                        <p class="text-sm text-gray-400 mb-6">Complete all tasks to earn enough XP.</p>
+                        <button class="btn-glow w-64" onclick="finishCourse()">Finish & Claim</button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Slide 12: Certificate -->
+            <div class="swiper-slide flex-col bg-gradient-to-br from-indigo-900 to-black">
+                <div class="glass-panel p-12 max-w-3xl w-full text-center relative overflow-hidden" id="certificate">
+                    <!-- Decorative corner graphics -->
+                    <div class="absolute top-0 left-0 w-32 h-32 bg-yellow-500/20 rounded-br-full blur-2xl"></div>
+                    <div class="absolute bottom-0 right-0 w-32 h-32 bg-pink-500/20 rounded-tl-full blur-2xl"></div>
+                    
+                    <i class="fa-solid fa-award text-6xl text-yellow-400 mb-6 drop-shadow-[0_0_15px_rgba(250,204,21,0.8)]"></i>
+                    <h1 class="text-5xl font-extrabold mb-2 font-space text-gradient">Master of Probability</h1>
+                    <p class="text-xl text-gray-300 mb-8">Certificate of Completion</p>
+                    
+                    <div class="bg-black/40 border border-white/10 rounded-xl p-6 mb-8 inline-block min-w-[300px]">
+                        <p class="text-sm text-gray-400 uppercase tracking-widest mb-1">Awarded To</p>
+                        <h2 class="text-2xl font-bold">Outstanding Student</h2>
+                        <hr class="border-white/10 my-4">
+                        <p class="text-sm text-gray-400 uppercase tracking-widest mb-1">Final Score / XP</p>
+                        <h3 class="text-3xl font-bold font-space text-indigo-400" id="finalXp">0 XP</h3>
+                    </div>
+
+                    <div>
+                        <button class="btn-glass" onclick="window.print()"><i class="fa-solid fa-print mr-2"></i> Print Certificate</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        
+        <!-- Swiper Nav -->
+        <div class="swiper-button-next"></div>
+        <div class="swiper-button-prev"></div>
+        <div class="swiper-pagination absolute bottom-4"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../lib/swiper.js"></script>
+    <script src="../lib/gsap.js"></script>
+    <script src="../lib/confetti.js"></script>
+    <script src="../lib/tone.js"></script>
+
+    <script>
+        // --- GLOBAL STATE ---
+        let currentXP = 0;
+        let audioEnabled = false;
+        let synth;
+
+        // --- AUDIO SYSTEM (Tone.js) ---
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            const btn = document.getElementById('audioToggle');
+            if (audioEnabled) {
+                Tone.start();
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.set({ oscillator: { type: 'sine' }, envelope: { attack: 0.01, decay: 0.1, sustain: 0.1, release: 1 } });
+                btn.innerHTML = '<i class="fa-solid fa-volume-up text-indigo-400"></i>';
+                playSound('chord');
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-volume-xmark text-gray-400"></i>';
+            }
+        }
+
+        function playSound(type) {
+            if (!audioEnabled || !synth) return;
+            const now = Tone.now();
+            switch(type) {
+                case 'click': synth.triggerAttackRelease("C5", "32n", now); break;
+                case 'success': synth.triggerAttackRelease(["C4", "E4", "G4", "C5"], "8n", now); break;
+                case 'spin': synth.triggerAttackRelease("G5", "64n", now); break;
+                case 'flip': synth.triggerAttackRelease("A3", "16n", now); break;
+                case 'chord': synth.triggerAttackRelease(["C4", "E4", "G4"], "4n", now); break;
+            }
+        }
+
+        // --- XP & REWARDS ---
+        function addXP(amount) {
+            currentXP += amount;
+            const el = document.getElementById('xpCounter');
+            el.innerText = `${currentXP} XP`;
+            
+            // Animate XP
+            gsap.fromTo(el, { scale: 1.5, color: '#10b981' }, { scale: 1, color: 'white', duration: 0.5 });
+            playSound('success');
+            
+            if (amount > 20) shootConfetti();
+        }
+
+        function shootConfetti() {
+            confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: ['#6366f1', '#ec4899', '#f59e0b'] });
+        }
+
+        // --- SWIPER INIT ---
+        const swiper = new Swiper(".mySwiper", {
+            direction: "vertical",
+            slidesPerView: 1,
+            spaceBetween: 0,
+            mousewheel: true,
+            keyboard: { enabled: true },
+            pagination: { el: ".swiper-pagination", clickable: true },
+            navigation: { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" },
+            on: {
+                slideChangeTransitionStart: function () {
+                    // GSAP Animations for elements entering the slide
+                    const activeSlide = this.slides[this.activeIndex];
+                    const reveals = activeSlide.querySelectorAll('.gsap-reveal');
+                    if(reveals.length > 0) {
+                        gsap.fromTo(reveals, 
+                            { y: 50, opacity: 0 }, 
+                            { y: 0, opacity: 1, duration: 0.8, stagger: 0.1, ease: "back.out(1.7)" }
+                        );
+                    }
+                }
+            }
+        });
+
+        // Background Particles Effect
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for(let i=0; i<30; i++) {
+                let div = document.createElement('div');
+                div.style.position = 'absolute';
+                div.style.width = Math.random() * 4 + 'px';
+                div.style.height = div.style.width;
+                div.style.background = 'white';
+                div.style.borderRadius = '50%';
+                div.style.opacity = Math.random() * 0.5;
+                div.style.left = Math.random() * 100 + 'vw';
+                div.style.top = Math.random() * 100 + 'vh';
+                
+                gsap.to(div, {
+                    y: `-=${Math.random() * 100 + 50}`,
+                    x: `+=${(Math.random() - 0.5) * 50}`,
+                    opacity: 0,
+                    duration: Math.random() * 10 + 5,
+                    repeat: -1,
+                    ease: "none"
+                });
+                container.appendChild(div);
+            }
+        }
+        createParticles();
+
+        function startLearning() {
+            if(!audioEnabled) toggleAudio();
+            playSound('click');
+            swiper.slideNext();
+        }
+
+        // --- INTERACTIVE ELEMENTS ---
+        
+        // Flip Cards
+        function flipCard(card, xpReward) {
+            playSound('click');
+            if (!card.classList.contains('active')) {
+                card.classList.add('active');
+                if(!card.dataset.flipped) {
+                    addXP(xpReward);
+                    card.dataset.flipped = "true";
+                }
+            } else {
+                card.classList.remove('active');
+            }
+        }
+
+        // Simple input checkers
+        function checkAnswer(expected, expected2, inputId, allowDecimal = false) {
+            playSound('click');
+            const val = parseFloat(document.getElementById(inputId).value);
+            const fb = document.getElementById(inputId.replace('ans', 'fb').replace('quiz', 'qfb'));
+            if ((allowDecimal && Math.abs(val - expected) < 0.01) || val === expected || val === expected2) {
+                fb.classList.remove('hidden');
+                fb.classList.replace('text-red-400', 'text-green-400');
+                fb.innerHTML = '<i class="fa-solid fa-check"></i> Correct!';
+                document.getElementById(inputId).disabled = true;
+                if(!document.getElementById(inputId).dataset.scored) {
+                    addXP(25);
+                    document.getElementById(inputId).dataset.scored = "true";
+                }
+            } else {
+                fb.classList.remove('hidden');
+                fb.classList.replace('text-green-400', 'text-red-400');
+                fb.innerHTML = '<i class="fa-solid fa-xmark"></i> Try again!';
+                gsap.fromTo(`#${inputId}`, {x: -10}, {x: 10, duration: 0.1, yoyo: true, repeat: 3});
+            }
+        }
+
+        function checkStringAnswer(inputId, validAnswers, fbId) {
+            playSound('click');
+            const val = document.getElementById(inputId).value.trim().toLowerCase();
+            const fb = document.getElementById(fbId);
+            
+            // Remove spaces for easier comparison
+            const cleanVal = val.replace(/\s+/g, '');
+            const cleanValid = validAnswers.map(a => a.replace(/\s+/g, '').toLowerCase());
+
+            if (cleanValid.includes(cleanVal)) {
+                fb.classList.remove('hidden');
+                fb.classList.replace('text-red-400', 'text-green-400');
+                fb.innerHTML = '<i class="fa-solid fa-check"></i> Correct!';
+                document.getElementById(inputId).disabled = true;
+                if(!document.getElementById(inputId).dataset.scored) {
+                    addXP(25);
+                    document.getElementById(inputId).dataset.scored = "true";
+                }
+            } else {
+                fb.classList.remove('hidden');
+                fb.classList.replace('text-green-400', 'text-red-400');
+                fb.innerHTML = '<i class="fa-solid fa-xmark"></i> Try again!';
+                gsap.fromTo(`#${inputId}`, {x: -10}, {x: 10, duration: 0.1, yoyo: true, repeat: 3});
+            }
+        }
+
+        // --- SPINNER PHYSICS (SVG/Canvas approach using DOM + GSAP) ---
+        let currentRotations = { ex1: 0, lab1: 0, lab2: 0 };
+        
+        function spinWheel(id) {
+            const arrow = document.getElementById(`${id}-arrow`);
+            if(gsap.isTweening(arrow)) return;
+            playSound('click');
+
+            // Sound effect interval for ticks
+            let tickInt = setInterval(() => playSound('spin'), 100);
+            
+            const extraSpins = Math.floor(Math.random() * 5 + 3) * 360; // 3-7 full rotations
+            const randomAngle = Math.floor(Math.random() * 360);
+            const totalRotation = currentRotations[id] + extraSpins + randomAngle;
+            
+            gsap.to(arrow, {
+                rotation: totalRotation,
+                duration: 3,
+                ease: "power4.out",
+                onComplete: () => {
+                    clearInterval(tickInt);
+                    currentRotations[id] = totalRotation % 360; // keep it normalized
+                    addXP(10);
+                }
+            });
+        }
+
+        // Lab Spinner logic (Generates data table)
+        let labData = {
+            lab1: {1:0, 2:0, 3:0, 4:0, 5:0, 6:0, total: 0},
+            lab2: {1:0, 2:0, 3:0, 4:0, 5:0, 6:0, total: 0}
+        };
+
+        // Degrees boundaries for unequal spinner (Lab 1)
+        // 1(120), 2(30), 3(30), 4(30), 5(90), 6(60)
+        // 0-120: 1 | 120-150: 2 | 150-180: 3 | 180-210: 4 | 210-300: 5 | 300-360: 6
+        
+        // Lab 2 (Equal) boundaries: 60deg each
+
+        function getLab1Result(angle) {
+            const a = angle % 360;
+            if(a < 120) return 1;
+            if(a < 150) return 2;
+            if(a < 180) return 3;
+            if(a < 210) return 4;
+            if(a < 300) return 5;
+            return 6;
+        }
+
+        function getLab2Result(angle) {
+            const a = angle % 360;
+            return Math.floor(a / 60) + 1; // 0-59 -> 1, 60-119 -> 2, etc.
+        }
+
+        function runLabSpin(labId, times) {
+            const arrow = document.getElementById(`${labId}-arrow`);
+            if(gsap.isTweening(arrow) && times === 1) return;
+            playSound('click');
+
+            if(times === 1) {
+                // Visual Spin
+                let tickInt = setInterval(() => playSound('spin'), 100);
+                const extraSpins = 3 * 360;
+                const randomAngle = Math.floor(Math.random() * 360);
+                const totalRotation = currentRotations[labId] + extraSpins + randomAngle;
+                
+                gsap.to(arrow, {
+                    rotation: totalRotation,
+                    duration: 2,
+                    ease: "power3.out",
+                    onComplete: () => {
+                        clearInterval(tickInt);
+                        let finalAngle = totalRotation % 360;
+                        currentRotations[labId] = finalAngle;
+                        
+                        let result = labId === 'lab1' ? getLab1Result(finalAngle) : getLab2Result(finalAngle);
+                        updateLabData(labId, result);
+                    }
+                });
+            } else {
+                // Fast Simulation for 20x
+                let delay = 0;
+                for(let i=0; i<times; i++) {
+                    setTimeout(() => {
+                        let finalAngle = Math.floor(Math.random() * 360);
+                        // visually snap it
+                        gsap.set(arrow, {rotation: finalAngle});
+                        let result = labId === 'lab1' ? getLab1Result(finalAngle) : getLab2Result(finalAngle);
+                        updateLabData(labId, result);
+                        playSound('spin');
+                    }, delay);
+                    delay += 50;
+                }
+                addXP(20);
+            }
+        }
+
+        function updateLabData(labId, result) {
+            labData[labId][result]++;
+            labData[labId].total++;
+            
+            // Highlight table row
+            const cell = document.getElementById(`f${labId === 'lab1' ? '1' : '2'}-${result}`);
+            cell.innerText = labData[labId][result];
+            gsap.fromTo(cell.parentElement, {backgroundColor: 'rgba(99,102,241,0.5)'}, {backgroundColor: 'transparent', duration: 0.5});
+        }
+
+
+        // Weather Reveal
+        function revealWeather(el, answer, chance) {
+            playSound('click');
+            const ansDiv = el.querySelector('.weather-answer');
+            if(ansDiv.classList.contains('hidden')) {
+                ansDiv.classList.remove('hidden');
+                gsap.from(ansDiv, {height: 0, opacity: 0, duration: 0.3});
+                addXP(15);
+            }
+        }
+
+        // Bottle Flip Simulation (Ex 3)
+        let flips = { upright: 2, side: 23, total: 25 };
+        function flipBottle() {
+            playSound('click');
+            const bottle = document.getElementById('bottle');
+            if(gsap.isTweening(bottle)) return;
+
+            // Base rotation
+            const spins = 720; 
+            // 8% chance upright
+            const isUpright = Math.random() < 0.08; 
+            
+            const targetRotation = isUpright ? spins : spins + 90; // Upright vs Side
+            
+            gsap.to(bottle, {
+                rotation: targetRotation,
+                y: -150,
+                duration: 0.4,
+                yoyo: true,
+                repeat: 1,
+                ease: "power1.inOut",
+                onComplete: () => {
+                    playSound('flip');
+                    flips.total++;
+                    if(isUpright) {
+                        flips.upright++;
+                        document.getElementById('flip-status').innerText = "Wow! It landed upright! (Rare)";
+                        document.getElementById('flip-status').classList.add('text-green-400');
+                        shootConfetti();
+                        addXP(50);
+                    } else {
+                        flips.side++;
+                        document.getElementById('flip-status').innerText = "Landed on its side.";
+                        document.getElementById('flip-status').classList.remove('text-green-400');
+                        addXP(5);
+                    }
+                    
+                    // Update table UI strings (simulated tally)
+                    document.getElementById('tally-upright').innerText = `|| ( +${flips.upright-2} ) Total: ${flips.upright}`;
+                    document.getElementById('tally-side').innerText = `||||... ( +${flips.side-23} ) Total: ${flips.side}`;
+                }
+            });
+        }
+
+        // Finish Course
+        function finishCourse() {
+            playSound('success');
+            document.getElementById('finalXp').innerText = `${currentXP} XP`;
+            shootConfetti();
+            setTimeout(shootConfetti, 1000);
+            setTimeout(shootConfetti, 2000);
+        }
+
+        // Init initial slide animation manually since event fires on *change*
+        setTimeout(() => {
+            const reveals = document.querySelectorAll('.swiper-slide-active .gsap-reveal');
+            gsap.fromTo(reveals, { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.1, ease: "back.out(1.7)" });
+        }, 500);
+
+    </script>
+</body>
+</html>

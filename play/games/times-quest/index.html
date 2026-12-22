@@ -1,0 +1,3946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Times Quest | LearnFun</title><meta name="description" content="Build arrays, find missing factors and fix a robot's mistakes."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+
+  <!-- Tailwind CSS for responsive layout & utility styling -->
+  <script src="../lib/tailwind.js"></script>
+
+  <!-- Tone.js for warm marimba/kalimba musical sonification (zero external audio files) -->
+  <script src="../lib/tone.js"></script>
+
+  <!-- Friendly, high-legibility kid-centric comic typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & COMIC-BOOK 2.5D AESTHETIC
+       ========================================================================= */
+    :root {
+      --bg-cream: #FFFDF5;
+      --ink: #1E293B;
+      --shadow-ink: #1E293B;
+      --accent-blue: #3B82F6;
+      --accent-amber: #F59E0B;
+      --accent-pink: #EC4899;
+      --accent-emerald: #10B981;
+      --accent-indigo: #6366F1;
+      --accent-coral: #F43F5E;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      /* Subtle warm comic halftone pattern */
+      background-image: radial-gradient(rgba(30, 41, 59, 0.065) 1.5px, transparent 1.5px);
+      background-size: 20px 20px;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    /* Core Comic 2.5D Card */
+    .comic-card {
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 5px 5px 0px var(--shadow-ink);
+    }
+
+    .comic-card-sm {
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 3px 3px 0px var(--shadow-ink);
+    }
+
+    /* Tactile Squishy 2.5D Push Buttons (>=52px touch targets) */
+    .comic-btn {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 0px 5px 0px var(--shadow-ink);
+      min-height: 52px;
+      min-width: 52px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      user-select: none;
+    }
+
+    .comic-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0px 6px 0px var(--shadow-ink);
+    }
+
+    .comic-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0px 1px 0px var(--shadow-ink);
+    }
+
+    .comic-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .comic-pill {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 0px 3px 0px var(--shadow-ink);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .comic-pill:active {
+      transform: translateY(2px);
+      box-shadow: 0px 1px 0px var(--shadow-ink);
+    }
+
+    /* Speech Bubble */
+    .speech-bubble {
+      position: relative;
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 4px 4px 0px var(--shadow-ink);
+    }
+
+    /* 2.5D Array Block Tile */
+    .array-tile {
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18), 1px 2px 0 rgba(30, 41, 59, 0.25);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, opacity 0.2s ease;
+      user-select: none;
+    }
+
+    .array-tile.active-beat {
+      transform: scale(1.16) translateY(-3px);
+      z-index: 10;
+      box-shadow: 0 0 0 3px #FDE047, 2px 4px 0 var(--ink);
+    }
+
+    .array-tile.pulse-hint {
+      animation: rowPulse 1.1s ease-in-out infinite;
+    }
+
+    @keyframes rowPulse {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(1.08); filter: brightness(1.18); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes comicShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px) rotate(-1deg); }
+      75% { transform: translateX(6px) rotate(1deg); }
+    }
+
+    @keyframes zapPop {
+      0% { transform: scale(0.3) rotate(-12deg); opacity: 0; }
+      50% { transform: scale(1.2) rotate(5deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(540deg); opacity: 0; }
+    }
+
+    .animate-pop { animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .animate-float { animation: floatSlow 3.2s ease-in-out infinite; }
+    .animate-shake { animation: comicShake 0.35s ease; }
+    .animate-zap { animation: zapPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    /* Focus Mode: cleanly strips extra UI chrome to spotlight learning */
+    body.focus-mode .hide-in-focus {
+      display: none !important;
+    }
+    body.focus-mode #main-container {
+      max-width: 860px;
+      padding-top: 1rem;
+    }
+
+    /* Custom Range Sliders (big chunky thumbs for kids) */
+    input[type="range"].kid-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 16px;
+      background: #E2E8F0;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].kid-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #F59E0B;
+      border: 3px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      cursor: pointer;
+    }
+    input[type="range"].kid-slider::-moz-range-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #F59E0B;
+      border: 3px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      cursor: pointer;
+    }
+
+    /* Laser Slice Divider Line */
+    .laser-divider {
+      width: 6px;
+      background: repeating-linear-gradient(
+        to bottom,
+        #F43F5E 0px,
+        #F43F5E 8px,
+        #FDE047 8px,
+        #FDE047 16px
+      );
+      border-radius: 999px;
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.7);
+    }
+
+    /* Confetti Particle */
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    /* Smooth individual micro-animations (never re-triggering whole card refreshes) */
+    @keyframes tileSnap {
+      0% { transform: scale(0.75); }
+      70% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    .tile-snap { animation: tileSnap 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    @keyframes floatBurst {
+      0% { transform: translate(-50%, 0) scale(0.6); opacity: 1; }
+      100% { transform: translate(-50%, -56px) scale(1.25); opacity: 0; }
+    }
+    .burst-pop {
+      position: absolute;
+      pointer-events: none;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      z-index: 30;
+      animation: floatBurst 0.65s ease-out forwards;
+    }
+
+    @keyframes rocketBlast {
+      0% { transform: translateY(0) scale(1); }
+      25% { transform: translateY(6px) scale(1.05, 0.94); }
+      100% { transform: translateY(-220px) scale(0.85); opacity: 0; }
+    }
+    .rocket-blast { animation: rocketBlast 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    .bubble-orb {
+      position: absolute;
+      width: 78px;
+      height: 78px;
+      border-radius: 999px;
+      border: 3px solid var(--ink);
+      box-shadow: inset -6px -8px 0 rgba(0, 0, 0, 0.12), inset 6px 6px 0 rgba(255, 255, 255, 0.55), 0 4px 0 var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1.55rem;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+      will-change: transform;
+      transition: background-color 0.15s ease;
+    }
+    .bubble-orb:active { filter: brightness(1.08); }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 999px; border: 2px solid #F1F5F9; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =========================================================================
+       TOP NAVIGATION HEADER (Compact World Map, Score, Sound, Focus, Parent)
+       ========================================================================= -->
+  <header class="sticky top-0 z-40 bg-[#FFFDF5]/95 backdrop-blur border-b-[3px] border-slate-800 px-3 py-2.5 shadow-sm">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+
+      <!-- Brand Logo & Current World Quick Switcher -->
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <button id="btn-home-map" onclick="App.toggleWorldDrawer()" class="comic-pill bg-amber-400 hover:bg-amber-300 px-3.5 py-2 flex items-center gap-2 text-slate-900 text-base sm:text-lg" title="Open World Map">
+          <span class="text-xl leading-none">⚡</span>
+          <span class="font-display font-bold tracking-tight">Times Quest</span>
+          <span class="hide-in-focus text-xs bg-white border-2 border-slate-800 rounded-full px-2 py-0.5 ml-0.5">Map ▾</span>
+        </button>
+
+        <!-- Direct One-Tap Launch to the Fun Visual Practice Arcade -->
+        <button id="btn-arcade-shortcut" onclick="App.openPracticeArcade()" class="comic-pill bg-emerald-300 hover:bg-emerald-200 px-3.5 py-2 flex items-center gap-1.5 text-slate-900 text-sm sm:text-base" title="Jump straight into fun visual practice games!">
+          <span>🎮</span>
+          <span class="font-display font-bold">Practice Arcade</span>
+        </button>
+
+        <!-- Custom Session Indicator Badge (hidden unless in parent-assigned custom session) -->
+        <span id="custom-mode-badge" class="hidden comic-pill bg-indigo-100 text-indigo-900 px-3 py-1 text-sm">
+          🎯 Custom Focus
+        </span>
+      </div>
+
+      <!-- Right Controls: Stars, Audio, Focus Mode, Parent Corner -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Stars & Streak Pill -->
+        <div class="hide-in-focus comic-card-sm bg-amber-50 px-3 py-1.5 flex items-center gap-3 text-base font-extrabold">
+          <span class="flex items-center gap-1" title="Stars Earned">
+            <span>⭐</span><span id="stat-stars">0</span>
+          </span>
+          <span class="text-slate-300">|</span>
+          <span class="flex items-center gap-1 text-orange-600" title="Current Streak">
+            <span>🔥</span><span id="stat-streak">0</span>
+          </span>
+        </div>
+
+        <!-- Sound Mute & Flow Groove Controls -->
+        <div class="flex items-center gap-1.5">
+          <button id="btn-groove" onclick="SoundEngine.toggleGroove()" class="hide-in-focus comic-pill bg-white hover:bg-emerald-50 px-3 py-2 text-sm sm:text-base flex items-center gap-1.5" title="Toggle Calming Background Beat">
+            <span id="groove-icon">🎵</span>
+            <span class="hidden md:inline" id="groove-label">Groove: Off</span>
+          </button>
+
+          <button id="btn-mute" onclick="SoundEngine.toggleMute()" class="comic-pill bg-white hover:bg-sky-50 px-3 py-2 text-base flex items-center gap-1" title="Mute / Unmute Sound">
+            <span id="mute-icon">🔊</span>
+          </button>
+        </div>
+
+        <!-- Focus Mode Toggle -->
+        <button id="btn-focus" onclick="App.toggleFocusMode()" class="comic-pill bg-white hover:bg-purple-50 px-3 py-2 text-sm sm:text-base flex items-center gap-1.5" title="Focus Mode clears distractions">
+          <span>🎯</span>
+          <span class="hidden sm:inline" id="focus-label">Focus</span>
+        </button>
+
+        <!-- Parent & Teacher Corner Button -->
+        <button onclick="ParentPortal.openPinModal()" class="hide-in-focus comic-pill bg-slate-800 text-white hover:bg-slate-700 px-3 py-2 text-sm sm:text-base flex items-center gap-1.5" title="Parent & Teacher Dashboard">
+          <span>🔒</span>
+          <span class="hidden sm:inline">Grown-Ups</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Compact World Map Drawer -->
+    <div id="world-drawer" class="hidden max-w-6xl mx-auto mt-3 pt-3 border-t-2 border-dashed border-slate-300 animate-pop">
+      <div class="flex items-center justify-between mb-2">
+        <p class="font-display font-bold text-slate-700 text-base">🗺️ Choose Your Comic World (All 1–12 Tables)</p>
+        <button onclick="App.toggleWorldDrawer(false)" class="text-sm font-bold text-slate-500 hover:text-slate-900 px-2 py-1">Close ✕</button>
+      </div>
+      <div id="world-drawer-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pb-1">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       STAGE STEPPER BAR (Inside Current World: 5-Stage Loop)
+       ========================================================================= -->
+  <nav id="stage-bar" class="hide-in-focus max-w-6xl w-full mx-auto px-3 pt-4">
+    <div class="comic-card-sm bg-white px-3 py-2.5 flex flex-col md:flex-row items-center justify-between gap-3">
+      <!-- Current World Label -->
+      <div class="flex items-center gap-2.5 w-full md:w-auto justify-between md:justify-start">
+        <div class="flex items-center gap-2">
+          <span id="header-world-badge" class="font-display font-bold text-sm px-3 py-1 rounded-full border-2 border-slate-800 bg-sky-200">
+            World 1
+          </span>
+          <div>
+            <h1 id="header-world-title" class="font-display font-bold text-lg sm:text-xl leading-tight">Beat Street</h1>
+            <p id="header-world-tables" class="text-xs sm:text-sm font-bold text-slate-500">Tables: 1, 2, 5, 10</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Stage Progress Pills -->
+      <div id="stage-pills" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 justify-start md:justify-end">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </nav>
+
+  <!-- =========================================================================
+       MAIN STAGE WORKSPACE
+       ========================================================================= -->
+  <main id="main-container" class="flex-1 max-w-6xl w-full mx-auto px-3 py-4 sm:py-6">
+    <div id="stage-content" class="w-full">
+      <!-- Active stage content rendered dynamically here -->
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       TOAST NOTIFICATION (Non-blocking feedback, zero alert() calls)
+       ========================================================================= -->
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
+    <div id="toast-inner" class="comic-card-sm bg-slate-900 text-white px-5 py-3 font-display font-bold text-base sm:text-lg flex items-center gap-2 shadow-xl">
+      <span id="toast-emoji">✨</span>
+      <span id="toast-msg">Awesome!</span>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       CELEBRATION / LEVEL-UP OVERLAY MODAL
+       ========================================================================= -->
+  <div id="levelup-modal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="comic-card bg-[#FFFDF5] max-w-lg w-full p-6 sm:p-8 text-center animate-pop relative overflow-hidden">
+      <div class="inline-block comic-pill bg-amber-300 px-4 py-1 text-base font-bold mb-3">🏆 WORLD CLEARED!</div>
+      <h2 id="levelup-title" class="font-display text-4xl sm:text-5xl font-bold text-slate-900 mb-2">LEVEL UP!</h2>
+      <div id="levelup-mascot" class="my-4 flex justify-center"></div>
+      <p id="levelup-desc" class="text-lg font-bold text-slate-700 mb-6">You mastered Beat Street and defeated Glitch-Zilla!</p>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button id="btn-levelup-next" onclick="App.goToNextWorld()" class="comic-btn bg-emerald-400 hover:bg-emerald-300 text-slate-900 px-6 py-3 text-xl flex-1">
+          Next World →
+        </button>
+        <button onclick="App.closeLevelUp()" class="comic-btn bg-white hover:bg-slate-100 text-slate-800 px-5 py-3 text-lg">
+          Stay Here
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       PARENT & TEACHER PIN MODAL
+       ========================================================================= -->
+  <div id="pin-modal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="comic-card bg-white max-w-sm w-full p-6 text-center animate-pop">
+      <div class="flex justify-between items-center mb-3">
+        <span class="font-display font-bold text-xl">🔒 Grown-Ups Corner</span>
+        <button onclick="ParentPortal.closeAll()" class="comic-pill bg-slate-100 px-3 py-1 text-sm">✕</button>
+      </div>
+      <p class="text-slate-600 text-base font-bold mb-1">Enter Parent/Teacher PIN to open Mastery Heatmap & Settings.</p>
+      <p class="text-xs font-bold text-slate-400 mb-4">(Default PIN: <span class="text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">1234</span>)</p>
+
+      <!-- PIN Display Dots -->
+      <div id="pin-dots" class="flex justify-center gap-3 mb-4">
+        <div class="w-11 h-12 rounded-xl border-[3px] border-slate-800 flex items-center justify-center font-display text-2xl bg-slate-50"></div>
+        <div class="w-11 h-12 rounded-xl border-[3px] border-slate-800 flex items-center justify-center font-display text-2xl bg-slate-50"></div>
+        <div class="w-11 h-12 rounded-xl border-[3px] border-slate-800 flex items-center justify-center font-display text-2xl bg-slate-50"></div>
+        <div class="w-11 h-12 rounded-xl border-[3px] border-slate-800 flex items-center justify-center font-display text-2xl bg-slate-50"></div>
+      </div>
+
+      <p id="pin-error" class="text-rose-600 font-bold text-sm h-5 mb-2"></p>
+
+      <!-- Touch Keypad -->
+      <div class="grid grid-cols-3 gap-2.5 max-w-[260px] mx-auto">
+        <button onclick="ParentPortal.tapPin('1')" class="comic-btn bg-slate-50 hover:bg-slate-100 text-xl">1</button>
+        <button onclick="ParentPortal.tapPin('2')" class="comic-btn bg-slate-50 hover:bg-slate-100 text-xl">2</button>
+        <button onclick="ParentPortal.tapPin('3')" class="comic-btn bg-slate-50 hover:bg-slate-100 text-xl">3</button>
+        <button onclick="ParentPortal.tapPin('4')" class="comic-btn bg-slate-50 hover:bg-slate-100 text-xl">4</button>
+        <button onclick="ParentPortal.tapPin('5')" class="comic-btn bg-slate-50 hover:bg-slate-100 text-xl">5</button>
+        <button onclick="ParentPortal.tapPin('6')" class="comic-btn bg-slate-50 hover:bg-slate-100 text-xl">6</button>
+        <button onclick="ParentPortal.tapPin('7')" class="comic-btn bg-slate-50 hover:bg-slate-100 text-xl">7</button>
+        <button onclick="ParentPortal.tapPin('8')" class="comic-btn bg-slate-50 hover:bg-slate-100 text-xl">8</button>
+        <button onclick="ParentPortal.tapPin('9')" class="comic-btn bg-slate-50 hover:bg-slate-100 text-xl">9</button>
+        <button onclick="ParentPortal.clearPin()" class="comic-btn bg-rose-100 hover:bg-rose-200 text-base">Clear</button>
+        <button onclick="ParentPortal.tapPin('0')" class="comic-btn bg-slate-50 hover:bg-slate-100 text-xl">0</button>
+        <button onclick="ParentPortal.quickDemoUnlock()" class="comic-btn bg-amber-200 hover:bg-amber-300 text-sm">Auto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       PARENT & TEACHER FULL DASHBOARD MODAL (12x12 Heatmap, Custom Focus, Key)
+       ========================================================================= -->
+  <div id="parent-modal" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center p-2 sm:p-4">
+    <div class="comic-card bg-[#FFFDF5] max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-pop">
+      <!-- Modal Header -->
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between gap-2">
+        <div>
+          <h2 class="font-display text-2xl font-bold flex items-center gap-2">📊 Parent & Teacher Corner</h2>
+          <p class="text-xs sm:text-sm text-slate-300">Live 12×12 Mastery Heatmap, Custom Table Practice & Strategy Scripts</p>
+        </div>
+        <button onclick="ParentPortal.closeAll()" class="comic-pill bg-white text-slate-900 px-4 py-1.5 text-base font-bold">Done ✕</button>
+      </div>
+
+      <!-- Parent Tabs -->
+      <div class="flex flex-wrap gap-2 px-5 pt-3 pb-2 bg-white border-b-2 border-slate-200">
+        <button onclick="ParentPortal.switchTab('heatmap')" id="ptab-heatmap" class="comic-pill px-4 py-1.5 text-sm sm:text-base bg-sky-200">🟦 12×12 Heatmap</button>
+        <button onclick="ParentPortal.switchTab('custom')" id="ptab-custom" class="comic-pill px-4 py-1.5 text-sm sm:text-base bg-white">🎯 Custom Practice</button>
+        <button onclick="ParentPortal.switchTab('guide')" id="ptab-guide" class="comic-pill px-4 py-1.5 text-sm sm:text-base bg-white">📖 Strategy Scripts & Key</button>
+        <button onclick="ParentPortal.switchTab('audio')" id="ptab-audio" class="comic-pill px-4 py-1.5 text-sm sm:text-base bg-white">🔊 Audio & Reset</button>
+      </div>
+
+      <!-- Parent Scrollable Body -->
+      <div id="parent-body" class="p-4 sm:p-6 overflow-y-auto flex-1">
+        <!-- Rendered dynamically by ParentPortal -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION JAVASCRIPT (Clean Modular Architecture)
+       ========================================================================= -->
+  <script>
+    /* =========================================================================
+       1. SVG ARTWORK GENERATOR (Mascots, Bosses, Badges — Zero External URLs)
+       ========================================================================= */
+    const Art = {
+      /** Returns crisp comic-book inline SVG for each world mascot */
+      mascot(id, size = 96) {
+        const svgs = {
+          octo: `
+            <svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Headphones Band -->
+              <path d="M24 54 C24 22, 96 22, 96 54" stroke="#1E293B" stroke-width="7" stroke-linecap="round"/>
+              <!-- Tentacles -->
+              <path d="M34 86 C26 102, 18 102, 20 92" stroke="#3B82F6" stroke-width="11" stroke-linecap="round"/>
+              <path d="M34 86 C26 102, 18 102, 20 92" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+              <path d="M52 90 C48 108, 42 110, 44 98" stroke="#3B82F6" stroke-width="11" stroke-linecap="round"/>
+              <path d="M70 90 C74 108, 80 110, 78 98" stroke="#3B82F6" stroke-width="11" stroke-linecap="round"/>
+              <path d="M86 86 C94 102, 102 102, 100 92" stroke="#3B82F6" stroke-width="11" stroke-linecap="round"/>
+              <!-- Head Body -->
+              <rect x="28" y="34" width="64" height="58" rx="28" fill="#60A5FA" stroke="#1E293B" stroke-width="4"/>
+              <!-- Ear Cups -->
+              <rect x="16" y="46" width="14" height="26" rx="7" fill="#F59E0B" stroke="#1E293B" stroke-width="3.5"/>
+              <rect x="90" y="46" width="14" height="26" rx="7" fill="#F59E0B" stroke="#1E293B" stroke-width="3.5"/>
+              <!-- Sunglasses / Eyes -->
+              <rect x="38" y="50" width="19" height="14" rx="5" fill="#1E293B"/>
+              <rect x="63" y="50" width="19" height="14" rx="5" fill="#1E293B"/>
+              <line x1="57" y1="56" x2="63" y2="56" stroke="#1E293B" stroke-width="4"/>
+              <circle cx="45" cy="55" r="3" fill="#FFFFFF"/>
+              <circle cx="70" cy="55" r="3" fill="#FFFFFF"/>
+              <!-- Big Smile -->
+              <path d="M47 72 Q60 82 73 72" stroke="#1E293B" stroke-width="4" stroke-linecap="round" fill="none"/>
+              <!-- Music Note Spark -->
+              <text x="92" y="28" font-size="20" font-weight="bold" fill="#F59E0B">♪</text>
+            </svg>`,
+          double: `
+            <svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Cape -->
+              <path d="M28 60 L14 106 L106 106 L92 60 Z" fill="#EC4899" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+              <!-- Twin Ears / Antennae -->
+              <circle cx="40" cy="24" r="9" fill="#A855F7" stroke="#1E293B" stroke-width="3.5"/>
+              <circle cx="80" cy="24" r="9" fill="#EC4899" stroke="#1E293B" stroke-width="3.5"/>
+              <!-- Body -->
+              <rect x="28" y="30" width="64" height="62" rx="22" fill="#F472B6" stroke="#1E293B" stroke-width="4"/>
+              <!-- Hero Mask -->
+              <rect x="33" y="46" width="54" height="18" rx="9" fill="#6D28D9" stroke="#1E293B" stroke-width="3"/>
+              <circle cx="47" cy="55" r="5" fill="#FFFFFF"/>
+              <circle cx="73" cy="55" r="5" fill="#FFFFFF"/>
+              <circle cx="48" cy="55" r="2.2" fill="#1E293B"/>
+              <circle cx="74" cy="55" r="2.2" fill="#1E293B"/>
+              <!-- x2 Emblem -->
+              <rect x="44" y="72" width="32" height="16" rx="6" fill="#FDE047" stroke="#1E293B" stroke-width="2.5"/>
+              <text x="60" y="84" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="12" font-weight="700" fill="#1E293B">×2!</text>
+            </svg>`,
+          groove: `
+            <svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Triangle Crown -->
+              <polygon points="60,12 98,86 22,86" fill="#34D399" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+              <!-- Cute Feet -->
+              <rect x="38" y="86" width="14" height="16" rx="6" fill="#F97316" stroke="#1E293B" stroke-width="3.5"/>
+              <rect x="68" y="86" width="14" height="16" rx="6" fill="#F97316" stroke="#1E293B" stroke-width="3.5"/>
+              <!-- Face -->
+              <circle cx="50" cy="56" r="6" fill="#1E293B"/>
+              <circle cx="70" cy="56" r="6" fill="#1E293B"/>
+              <circle cx="52" cy="54" r="2" fill="#FFFFFF"/>
+              <circle cx="72" cy="54" r="2" fill="#FFFFFF"/>
+              <path d="M51 70 Q60 77 69 70" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+              <!-- Sparkles -->
+              <circle cx="24" cy="34" r="5" fill="#FDE047" stroke="#1E293B" stroke-width="2.5"/>
+              <circle cx="96" cy="34" r="5" fill="#FDE047" stroke="#1E293B" stroke-width="2.5"/>
+            </svg>`,
+          bot: `
+            <svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Antenna -->
+              <line x1="60" y1="12" x2="60" y2="28" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="60" cy="12" r="7" fill="#F43F5E" stroke="#1E293B" stroke-width="3"/>
+              <!-- Head -->
+              <rect x="26" y="28" width="68" height="58" rx="16" fill="#818CF8" stroke="#1E293B" stroke-width="4"/>
+              <!-- Visor Screen -->
+              <rect x="36" y="40" width="48" height="22" rx="8" fill="#1E293B"/>
+              <circle cx="50" cy="51" r="5" fill="#38BDF8"/>
+              <circle cx="70" cy="51" r="5" fill="#38BDF8"/>
+              <!-- Mouth Grille -->
+              <rect x="44" y="69" width="32" height="9" rx="4" fill="#FDE047" stroke="#1E293B" stroke-width="2.5"/>
+              <!-- Wheels / Legs -->
+              <rect x="34" y="86" width="16" height="16" rx="6" fill="#38BDF8" stroke="#1E293B" stroke-width="3.5"/>
+              <rect x="70" y="86" width="16" height="16" rx="6" fill="#38BDF8" stroke="#1E293B" stroke-width="3.5"/>
+            </svg>`
+        };
+        return svgs[id] || svgs.octo;
+      },
+
+      /** Returns playful comic-book boss SVG for each world showdown */
+      boss(id, size = 108) {
+        const svgs = {
+          glitch: `
+            <svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Spikes -->
+              <polygon points="34,30 46,12 56,30" fill="#FDE047" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+              <polygon points="64,30 74,12 86,30" fill="#FDE047" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+              <!-- Body -->
+              <rect x="22" y="28" width="76" height="68" rx="20" fill="#FB7185" stroke="#1E293B" stroke-width="4"/>
+              <!-- Silly Angry Brows & Eyes -->
+              <circle cx="45" cy="54" r="9" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+              <circle cx="75" cy="54" r="9" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+              <circle cx="47" cy="55" r="4" fill="#1E293B"/>
+              <circle cx="73" cy="55" r="4" fill="#1E293B"/>
+              <line x1="34" y1="42" x2="54" y2="48" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+              <line x1="86" y1="42" x2="66" y2="48" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+              <!-- Zigzag Grin -->
+              <path d="M40 76 L50 70 L60 78 L70 70 L80 76" stroke="#1E293B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>`,
+          mirror: `
+            <svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="20" y="22" width="80" height="76" rx="18" fill="#C084FC" stroke="#1E293B" stroke-width="4"/>
+              <line x1="60" y1="22" x2="60" y2="98" stroke="#FDE047" stroke-width="4" stroke-dasharray="6 4"/>
+              <circle cx="40" cy="54" r="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+              <circle cx="80" cy="54" r="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+              <circle cx="40" cy="54" r="3.5" fill="#1E293B"/>
+              <circle cx="80" cy="54" r="3.5" fill="#1E293B"/>
+              <path d="M42 78 Q60 66 78 78" stroke="#1E293B" stroke-width="4" stroke-linecap="round" fill="none"/>
+            </svg>`,
+          prism: `
+            <svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <polygon points="60,12 104,96 16,96" fill="#F97316" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+              <!-- Cyclops Eye -->
+              <circle cx="60" cy="56" r="15" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+              <circle cx="60" cy="56" r="7" fill="#1E293B"/>
+              <circle cx="63" cy="53" r="2.5" fill="#FFFFFF"/>
+              <path d="M44 82 Q60 74 76 82" stroke="#1E293B" stroke-width="4" stroke-linecap="round" fill="none"/>
+            </svg>`,
+          mega: `
+            <svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="20" y="24" width="80" height="72" rx="14" fill="#334155" stroke="#1E293B" stroke-width="4"/>
+              <rect x="30" y="38" width="60" height="22" rx="6" fill="#F43F5E" stroke="#1E293B" stroke-width="3"/>
+              <circle cx="46" cy="49" r="5" fill="#FDE047"/>
+              <circle cx="74" cy="49" r="5" fill="#FDE047"/>
+              <rect x="36" y="70" width="48" height="14" rx="5" fill="#94A3B8" stroke="#1E293B" stroke-width="3"/>
+              <line x1="48" y1="70" x2="48" y2="84" stroke="#1E293B" stroke-width="2.5"/>
+              <line x1="60" y1="70" x2="60" y2="84" stroke="#1E293B" stroke-width="2.5"/>
+              <line x1="72" y1="70" x2="72" y2="84" stroke="#1E293B" stroke-width="2.5"/>
+            </svg>`
+        };
+        return svgs[id] || svgs.glitch;
+      }
+    };
+
+    /* =========================================================================
+       2. MUSICAL AUDIO ENGINE (Tone.js Warm Marimba/Pentatonic Sonification)
+       ========================================================================= */
+    const SoundEngine = {
+      muted: false,
+      grooveOn: false,
+      volume: 0.7,
+      initialized: false,
+      synth: null,
+      softTapSynth: null,
+      grooveLoop: null,
+      scale: ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6'],
+
+      ensureReady() {
+        if (this.muted) return false;
+        try {
+          if (typeof Tone === 'undefined') return false;
+          if (Tone.context && Tone.context.state !== 'running') {
+            Tone.start().catch(() => {});
+          }
+          if (!this.initialized) {
+            this.synth = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.015, decay: 0.22, sustain: 0.05, release: 0.35 }
+            }).toDestination();
+
+            this.softTapSynth = new Tone.MembraneSynth({
+              pitchDecay: 0.04,
+              octaves: 2,
+              envelope: { attack: 0.005, decay: 0.12, sustain: 0, release: 0.1 }
+            }).toDestination();
+
+            this.applyVolume();
+            this.initialized = true;
+          }
+          return true;
+        } catch (err) {
+          return false;
+        }
+      },
+
+      applyVolume() {
+        try {
+          if (typeof Tone === 'undefined') return;
+          const db = this.muted || this.volume <= 0.01 ? -Infinity : Tone.gainToDb(this.volume * 0.45);
+          if (this.synth) this.synth.volume.value = db;
+          if (this.softTapSynth) this.softTapSynth.volume.value = db - 4;
+        } catch (err) {}
+      },
+
+      setVolume(v) {
+        this.volume = Math.max(0, Math.min(1, parseFloat(v)));
+        if (this.volume > 0 && this.muted) this.muted = false;
+        this.applyVolume();
+        this.syncHeaderIcons();
+      },
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.muted && this.grooveOn) this.stopGroove();
+        this.applyVolume();
+        this.syncHeaderIcons();
+      },
+
+      toggleGroove() {
+        if (this.grooveOn) {
+          this.stopGroove();
+        } else {
+          if (this.muted) this.muted = false;
+          if (!this.ensureReady()) return;
+          this.grooveOn = true;
+          try {
+            const notes = ['C3', 'G3', 'A3', 'E3', 'F3', 'C3', 'G3', 'D3'];
+            let step = 0;
+            Tone.Transport.bpm.value = 92;
+            if (this.grooveLoop) this.grooveLoop.dispose();
+            this.grooveLoop = new Tone.Loop(time => {
+              if (!this.muted && this.synth) {
+                this.synth.triggerAttackRelease(notes[step % notes.length], '16n', time, 0.18);
+                step++;
+              }
+            }, '4n').start(0);
+            Tone.Transport.start();
+          } catch (err) {}
+        }
+        this.syncHeaderIcons();
+      },
+
+      stopGroove() {
+        this.grooveOn = false;
+        try {
+          if (this.grooveLoop) {
+            this.grooveLoop.stop();
+            this.grooveLoop.dispose();
+            this.grooveLoop = null;
+          }
+          if (typeof Tone !== 'undefined') Tone.Transport.stop();
+        } catch (err) {}
+        this.syncHeaderIcons();
+      },
+
+      syncHeaderIcons() {
+        const mi = document.getElementById('mute-icon');
+        if (mi) mi.textContent = this.muted ? '🔇' : '🔊';
+        const gl = document.getElementById('groove-label');
+        if (gl) gl.textContent = this.grooveOn ? 'Groove: On' : 'Groove: Off';
+        const bg = document.getElementById('btn-groove');
+        if (bg) {
+          bg.classList.toggle('bg-emerald-200', this.grooveOn);
+          bg.classList.toggle('bg-white', !this.grooveOn);
+        }
+      },
+
+      playPop(idx = 0) {
+        if (!this.ensureReady()) return;
+        try {
+          const note = this.scale[Math.abs(idx) % this.scale.length];
+          this.synth.triggerAttackRelease(note, '16n', undefined, 0.45);
+        } catch (err) {}
+      },
+
+      playRowNote(idx = 0) {
+        if (!this.ensureReady()) return;
+        try {
+          const note = this.scale[Math.abs(idx) % this.scale.length];
+          this.synth.triggerAttackRelease(note, '8n', undefined, 0.65);
+        } catch (err) {}
+      },
+
+      playSuccess(streak = 1) {
+        if (!this.ensureReady()) return;
+        try {
+          const base = Math.min(streak, 5);
+          const now = Tone.now();
+          this.synth.triggerAttackRelease(this.scale[base], '16n', now, 0.6);
+          this.synth.triggerAttackRelease(this.scale[base + 2], '8n', now + 0.09, 0.7);
+        } catch (err) {}
+      },
+
+      playSoftTap() {
+        if (!this.ensureReady()) return;
+        try {
+          this.softTapSynth.triggerAttackRelease('C3', '16n');
+        } catch (err) {}
+      },
+
+      playLevelUp() {
+        if (!this.ensureReady()) return;
+        try {
+          const now = Tone.now();
+          ['C4', 'E4', 'G4', 'C5', 'E5'].forEach((n, i) => {
+            this.synth.triggerAttackRelease(n, '8n', now + i * 0.09, 0.75);
+          });
+        } catch (err) {}
+      }
+    };
+
+    /* =========================================================================
+       3. CURRICULUM DATA (4 Cognitive Pattern Worlds Covering All 1–12 Tables)
+       ========================================================================= */
+    const STAGE_NAMES = [
+      { id: 0, short: 'Comic', icon: '💬' },
+      { id: 1, short: 'Discover', icon: '💡' },
+      { id: 2, short: 'Build Lab', icon: '🧱' },
+      { id: 3, short: 'Practice', icon: '🎮' },
+      { id: 4, short: 'Boss', icon: '👾' }
+    ];
+
+    const WORLDS = [
+      {
+        id: 0,
+        badge: 'World 1',
+        name: 'Beat Street',
+        tables: [1, 2, 5, 10],
+        colorBg: 'bg-sky-200',
+        tileColor: '#38BDF8',
+        tileColorAlt: '#FBBF24',
+        mascotId: 'octo',
+        mascotName: 'DJ Octo',
+        bossId: 'glitch',
+        bossName: 'Glitch-Zilla',
+        toolName: 'Rhythm Jumper',
+        strategyTitle: 'Rhythm & Skip-Counting Superpowers (×1, ×2, ×5, ×10)',
+        strategyDesc: 'Multiplication is just equal beats! Count by 2s in pairs, high-fives for 5s, and add a zero for 10s.',
+        comics: [
+          {
+            title: 'Cupcake Beat-Drop!',
+            dialogue: 'Whoa! Four party trays with 5 cupcakes on each tray—let’s hear the rhythm instead of counting one by one!',
+            caption: 'Equal rows turn slow counting into fast musical beats.',
+            visual: { rows: 4, cols: 5, emoji: '🧁', label: '4 trays of 5 cupcakes = 20!' }
+          },
+          {
+            title: 'Jump the Number Line!',
+            dialogue: 'Watch me hop by 5s: 5… 10… 15… 20! Every hop lands on a 5 or a 0!',
+            caption: 'Skip-counting builds instant rhythm memory for 2s, 5s, and 10s.',
+            visual: { hops: [5, 10, 15, 20], emoji: '🎵', label: '4 equal hops of 5!' }
+          },
+          {
+            title: 'The Secret Code Unlocked!',
+            dialogue: 'Instead of writing 5 + 5 + 5 + 5, math heroes write 4 × 5 = 20. Let’s jam!',
+            caption: 'You are ready to discover the Beat Street patterns!',
+            visual: { equation: '4 × 5 = 20', emoji: '⚡', badge: '4 groups of 5!' }
+          }
+        ],
+        discoveryDemos: [
+          { label: 'Pairs (×2)', a: 6, b: 2, mode: 'array', tip: 'Multiplying by 2 just doubles the number: 6 + 6 = 12!' },
+          { label: 'High-Fives (×5)', a: 4, b: 5, mode: 'hops', tip: 'Every ×5 answer ends in 5 or 0—just like fingers on hands!' },
+          { label: 'Zero Hero (×10)', a: 7, b: 10, mode: 'array', tip: 'Multiplying by 10 shifts the number left and puts a 0 at the end: 7 → 70!' }
+        ],
+        labMissions: [
+          { text: 'Build a 4 × 5 array and tap Play Beat!', check: s => ((s.rows === 4 && s.cols === 5) || (s.rows === 5 && s.cols === 4)) && s.played },
+          { text: 'Switch to 🐸 Hops view and jump 6 × 2!', check: s => s.view === 'hops' && s.rows === 6 && s.cols === 2 },
+          { text: 'Build any ×10 array and tap 🔄 Flip 90°!', check: s => (s.rows === 10 || s.cols === 10) && s.flipped }
+        ],
+        storyTemplates: [
+          { emoji: '🧁', text: 'DJ Octo stacks {a} trays with {b} cupcakes on each tray. How many cupcakes in all?' },
+          { emoji: '🥁', text: 'A drum machine plays {a} bars with {b} beats per bar. How many total beats?' }
+        ]
+      },
+      {
+        id: 1,
+        badge: 'World 2',
+        name: 'Double Trouble',
+        tables: [4, 8],
+        colorBg: 'bg-pink-200',
+        tileColor: '#F472B6',
+        tileColorAlt: '#C084FC',
+        mascotId: 'double',
+        mascotName: 'Twin-Star',
+        bossId: 'mirror',
+        bossName: 'Mirror-Bot',
+        toolName: 'Mirror Array',
+        strategyTitle: 'Double-Double Magic (×4 and ×8)',
+        strategyDesc: 'Already know ×2? Double it once to get ×4, and double ×4 to unlock ×8 effortlessly!',
+        comics: [
+          {
+            title: 'Mirror Cloner Activated!',
+            dialogue: 'Need 4 × 6? Start with 2 × 6 = 12, then zap it with my Mirror Cloner to double it!',
+            caption: 'Splitting big rows in half turns scary facts into tiny doubles.',
+            visual: { rows: 4, cols: 6, emoji: '🪞', label: 'Two halves of 12 make 24!' }
+          },
+          {
+            title: 'Double Again for ×8!',
+            dialogue: 'Watch this superpower: 2 × 6 = 12 → 4 × 6 = 24 → 8 × 6 = 48! Double, double, double!',
+            caption: 'Every ×8 fact is simply double its ×4 twin!',
+            visual: { hops: [12, 24, 48], emoji: '⚡', label: '×2 → ×4 → ×8 Doubling Ladder!' }
+          },
+          {
+            title: 'Double-Trouble Ready!',
+            dialogue: 'With Mirror Split, you never have to guess 4s or 8s again!',
+            caption: 'Let’s test the Mirror Array on real puzzles!',
+            visual: { equation: '8 × 6 = 24 + 24', emoji: '🦸', badge: '48 in a flash!' }
+          }
+        ],
+        discoveryDemos: [
+          { label: 'Double-Double (×4)', a: 4, b: 7, mode: 'double', tip: 'Split 4 × 7 into two halves of 2 × 7: 14 + 14 = 28!' },
+          { label: 'Mega-Double (×8)', a: 8, b: 6, mode: 'double', tip: 'Split 8 × 6 into two halves of 4 × 6: 24 + 24 = 48!' },
+          { label: 'Eight-Hop Groove', a: 5, b: 8, mode: 'hops', tip: '5 hops of 8 is the same as 8 hops of 5: 40!' }
+        ],
+        labMissions: [
+          { text: 'Turn on 🪞 Mirror Split and build 4 × 7!', check: s => s.mirrorOn && s.rows === 4 && s.cols === 7 },
+          { text: 'Build 8 × 6 with Mirror Split on!', check: s => s.mirrorOn && s.rows === 8 && s.cols === 6 },
+          { text: 'Flip any ×8 grid 90° to see its twin!', check: s => (s.rows === 8 || s.cols === 8) && s.flipped }
+        ],
+        storyTemplates: [
+          { emoji: '🐙', text: 'Twin-Star spots {a} robotic octopuses, each with {b} glowing arms. How many arms total?' },
+          { emoji: '🚗', text: 'There are {a} hover-cars parked in a row, each with {b} turbo wheels. How many wheels altogether?' }
+        ]
+      },
+      {
+        id: 2,
+        badge: 'World 3',
+        name: 'Triangle Groove',
+        tables: [3, 6, 9],
+        colorBg: 'bg-emerald-200',
+        tileColor: '#34D399',
+        tileColorAlt: '#FB923C',
+        mascotId: 'groove',
+        mascotName: 'Tri-Hop',
+        bossId: 'prism',
+        bossName: 'Tri-Clops',
+        toolName: 'Tile Builder',
+        strategyTitle: 'Triples, Doubles & The 9s Shortcut (×3, ×6, ×9)',
+        strategyDesc: 'Double your 3s to get 6s! And for 9s, just do ×10 and take away 1 group!',
+        comics: [
+          {
+            title: '3s and 6s Are Twins!',
+            dialogue: 'If you know 3 × 7 = 21, then 6 × 7 is just double: 21 + 21 = 42!',
+            caption: 'Every ×6 array is simply two ×3 arrays stacked together.',
+            visual: { rows: 6, cols: 7, emoji: '💎', label: 'Two 3×7 blocks = 42!' }
+          },
+          {
+            title: 'The Sneaky 9s Trick!',
+            dialogue: 'Want 9 × 6? Start with an easy 10 × 6 = 60, then chop off 1 row of 6 → 54!',
+            caption: '10 groups minus 1 group works for EVERY single ×9 fact!',
+            visual: { hops: [60, 54], emoji: '✂️', label: '60 − 6 = 54!' }
+          },
+          {
+            title: 'Groove Master!',
+            dialogue: 'Bonus secret: add the digits of any 9s answer (5 + 4 = 9) — they always make 9!',
+            caption: 'Let’s see the 3s, 6s, and 9s tricks in action!',
+            visual: { equation: '9 × 6 = 60 − 6', emoji: '✨', badge: '54 (and 5+4=9!)' }
+          }
+        ],
+        discoveryDemos: [
+          { label: 'Triple Groove (×3)', a: 3, b: 8, mode: 'hops', tip: '3 × 8 is 2 × 8 (16) plus one more 8 = 24!' },
+          { label: 'Double 3s (×6)', a: 6, b: 7, mode: 'double', tip: 'Split 6 × 7 into (3 × 7) + (3 × 7) = 21 + 21 = 42!' },
+          { label: '10 Minus 1 (×9)', a: 9, b: 7, mode: 'nines', tip: '10 × 7 is 70. Take away one pulsing row of 7 → 63!' }
+        ],
+        labMissions: [
+          { text: 'Use 🪞 Mirror Split on 6 × 8 to see two 3×8 halves!', check: s => s.mirrorOn && s.rows === 6 && s.cols === 8 },
+          { text: 'Build 9 × 5 and tap 🎵 Play Beat!', check: s => ((s.rows === 9 && s.cols === 5) || (s.rows === 5 && s.cols === 9)) && s.played },
+          { text: 'Switch to 📦 Crates view and pack 3 × 9!', check: s => s.view === 'groups' && s.rows === 3 && s.cols === 9 }
+        ],
+        storyTemplates: [
+          { emoji: '🔺', text: 'Tri-Hop builds {a} neon pyramids with {b} crystal tiles on each. How many tiles in total?' },
+          { emoji: '🎸', text: 'A rock band has {a} guitar cases with {b} picks inside each case. How many guitar picks?' }
+        ]
+      },
+      {
+        id: 3,
+        badge: 'World 4',
+        name: 'Mega-Bot Lab',
+        tables: [7, 11, 12],
+        colorBg: 'bg-indigo-200',
+        tileColor: '#818CF8',
+        tileColorAlt: '#FB7185',
+        mascotId: 'bot',
+        mascotName: 'Mega-Spark',
+        bossId: 'mega',
+        bossName: 'Dr. Twelve',
+        toolName: 'Area Splitter',
+        strategyTitle: 'Laser Slicing Big Numbers (×7, ×11, ×12)',
+        strategyDesc: 'Never panic at big numbers! Slice 12 into 10 + 2, slice 11 into 10 + 1, and slice 7 into 5 + 2!',
+        comics: [
+          {
+            title: 'Laser-Slice 12!',
+            dialogue: 'Look at 6 × 12! Slice the 12 right at 10 + 2: (6 × 10 = 60) plus (6 × 2 = 12) = 72!',
+            caption: 'Two tiny facts you already know solve every ×12 problem!',
+            visual: { rows: 6, cols: 12, sliceAt: 10, emoji: '✂️', label: '60 + 12 = 72!' }
+          },
+          {
+            title: 'Slice 7 into 5 + 2!',
+            dialogue: 'Tricky 8 × 7? Slice 7 into 5 + 2! (8 × 5 = 40) + (8 × 2 = 16) = 56!',
+            caption: '5s and 2s are your best friends for conquering ×7!',
+            visual: { rows: 8, cols: 7, sliceAt: 5, emoji: '⚡', label: '40 + 16 = 56!' }
+          },
+          {
+            title: 'All 144 Facts Conquered!',
+            dialogue: 'And ×11? Just slice 10 + 1! For 1–9, it even makes double digits like 7 × 11 = 77!',
+            caption: 'Fire up the Laser Slicer and beat Dr. Twelve!',
+            visual: { equation: '8 × 12 = 80 + 16', emoji: '🤖', badge: '96 — Mega Genius!' }
+          }
+        ],
+        discoveryDemos: [
+          { label: 'Slice 7 = 5+2', a: 8, b: 7, mode: 'slice', sliceAt: 5, tip: '8 × 7 = (8 × 5) + (8 × 2) = 40 + 16 = 56!' },
+          { label: 'Slice 11 = 10+1', a: 7, b: 11, mode: 'slice', sliceAt: 10, tip: '7 × 11 = (7 × 10) + (7 × 1) = 70 + 7 = 77!' },
+          { label: 'Slice 12 = 10+2', a: 6, b: 12, mode: 'slice', sliceAt: 10, tip: '6 × 12 = (6 × 10) + (6 × 2) = 60 + 12 = 72!' }
+        ],
+        labMissions: [
+          { text: 'Use ✂️ Laser Slice on 6 × 12 at 10 + 2!', check: s => s.sliceOn && s.rows === 6 && s.cols === 12 && s.sliceCol === 10 },
+          { text: 'Laser Slice 8 × 7 at 5 + 2!', check: s => s.sliceOn && s.rows === 8 && s.cols === 7 && s.sliceCol === 5 },
+          { text: 'Build 9 × 11 and tap 🎵 Play Beat!', check: s => ((s.rows === 9 && s.cols === 11) || (s.rows === 11 && s.cols === 9)) && s.played }
+        ],
+        storyTemplates: [
+          { emoji: '🤖', text: 'Mega-Spark builds {a} helper robots, each needing {b} micro-chips. How many micro-chips in all?' },
+          { emoji: '🚀', text: 'A starship carries {a} crates with {b} energy crystals per crate. How many crystals altogether?' }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       4. PERSISTENT PROGRESS & 12x12 MASTERY STATE
+       ========================================================================= */
+    const State = {
+      worldId: 0,
+      stageId: 0,
+      stars: 0,
+      streak: 0,
+      bestStreak: 0,
+      focusMode: false,
+      worldsCleared: [false, false, false, false],
+      mastery: {},
+      customTables: null,
+      customDifficulty: 'all',
+
+      load() {
+        try {
+          const raw = localStorage.getItem('times_quest_save_v1');
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (typeof data.worldId === 'number') this.worldId = Math.max(0, Math.min(3, data.worldId));
+          if (typeof data.stageId === 'number') this.stageId = Math.max(0, Math.min(4, data.stageId));
+          if (typeof data.stars === 'number') this.stars = data.stars;
+          if (typeof data.bestStreak === 'number') this.bestStreak = data.bestStreak;
+          if (Array.isArray(data.worldsCleared) && data.worldsCleared.length === 4) this.worldsCleared = data.worldsCleared;
+          if (data.mastery && typeof data.mastery === 'object') this.mastery = data.mastery;
+        } catch (err) {}
+      },
+
+      save() {
+        try {
+          localStorage.setItem('times_quest_save_v1', JSON.stringify({
+            worldId: this.worldId,
+            stageId: this.stageId,
+            stars: this.stars,
+            bestStreak: this.bestStreak,
+            worldsCleared: this.worldsCleared,
+            mastery: this.mastery
+          }));
+        } catch (err) {}
+      },
+
+      addStars(n) {
+        this.stars += n;
+        this.save();
+        if (typeof App !== 'undefined') App.updateStatsBar();
+      },
+
+      recordFact(a, b, isCorrect, usedVisual = false) {
+        if (a < 1 || a > 12 || b < 1 || b > 12) return;
+        const key = `${a}x${b}`;
+        if (!this.mastery[key]) {
+          this.mastery[key] = { attempts: 0, correct: 0, visualCount: 0, lastResult: 'untested' };
+        }
+        const rec = this.mastery[key];
+        rec.attempts += 1;
+        if (isCorrect) {
+          rec.correct += 1;
+          if (usedVisual) rec.visualCount += 1;
+          rec.lastResult = usedVisual ? 'visual' : 'mastered';
+        } else {
+          rec.lastResult = 'needsHelp';
+        }
+        this.save();
+      },
+
+      getFactStatus(a, b) {
+        const rec = this.mastery[`${a}x${b}`];
+        if (!rec || rec.attempts === 0) return 'untested';
+        const acc = rec.correct / rec.attempts;
+        if (acc < 0.7 || rec.lastResult === 'needsHelp') return 'needsHelp';
+        if (rec.lastResult === 'visual' && rec.correct < 3) return 'visual';
+        return 'mastered';
+      }
+    };
+
+    /* =========================================================================
+       5. VISUAL MANIPULATIVE RENDERERS (Array Grid, Rhythm Hops, Equal Crates)
+       ========================================================================= */
+    const Visuals = {
+      /** Renders a responsive 2.5D Array Grid with Mirror Split, Laser Slice, and Beat Highlighting */
+      renderArrayHTML({
+        rows = 4,
+        cols = 5,
+        primaryColor = '#38BDF8',
+        altColor = '#F472B6',
+        activeRow = -1,
+        highlightUpToRow = -1,
+        pulseRow = -1,
+        mirrorSplit = false,
+        sliceCol = 0,
+        showRowTotals = false,
+        interactiveClick = false
+      }) {
+        const maxDim = Math.max(rows, cols);
+        const tileSize = maxDim <= 6 ? 34 : (maxDim <= 9 ? 28 : 23);
+        const halfRow = mirrorSplit && rows >= 2 ? Math.floor(rows / 2) : -1;
+        const hasSlice = sliceCol > 0 && sliceCol < cols;
+
+        let html = `<div class="inline-flex flex-col gap-1.5 items-start">`;
+        for (let r = 0; r < rows; r++) {
+          if (mirrorSplit && r === halfRow) {
+            html += `<div class="w-full border-t-[3px] border-dashed border-pink-500 my-1"></div>`;
+          }
+          html += `<div class="flex items-center gap-1.5">`;
+          for (let c = 0; c < cols; c++) {
+            if (hasSlice && c === sliceCol) {
+              html += `<div class="laser-divider mx-1" style="height:${tileSize}px"></div>`;
+            }
+
+            let bg = primaryColor;
+            if (hasSlice && c >= sliceCol) bg = altColor;
+            else if (mirrorSplit && r >= halfRow) bg = altColor;
+
+            let opacity = 1;
+            if (highlightUpToRow >= 0 && r >= highlightUpToRow && r !== pulseRow) {
+              opacity = 0.4;
+            }
+
+            const classes = ['array-tile'];
+            if (r === activeRow) classes.push('active-beat');
+            if (r === pulseRow) classes.push('pulse-hint');
+            if (interactiveClick) classes.push('cursor-pointer hover:brightness-110');
+
+            const clickAttr = interactiveClick ? `onclick="BuildLab.clickCell(${r + 1}, ${c + 1})"` : '';
+            html += `<div ${clickAttr} class="${classes.join(' ')}" style="width:${tileSize}px;height:${tileSize}px;background:${bg};opacity:${opacity};"></div>`;
+          }
+
+          if (showRowTotals) {
+            const isBeat = r === activeRow;
+            html += `<span class="ml-1.5 font-display font-bold text-xs sm:text-sm px-2 py-0.5 rounded-full border-2 border-slate-800 ${isBeat ? 'bg-amber-300 scale-110' : 'bg-white text-slate-700'} transition-transform">${(r + 1) * cols}</span>`;
+          }
+          html += `</div>`;
+        }
+        html += `</div>`;
+        return html;
+      },
+
+      /** Renders a musical skip-counting Rhythm Number Line with leap arcs */
+      renderNumberLineHTML({ hopsCount = 4, stepSize = 5, activeHop = -1, accent = '#38BDF8' }) {
+        const count = Math.max(1, Math.min(12, hopsCount));
+        const padW = count <= 6 ? 78 : (count <= 9 ? 58 : 46);
+        const svgW = count * padW + 50;
+        const svgH = 110;
+        const baseY = 76;
+
+        let arcs = '';
+        let pads = '';
+
+        for (let i = 0; i <= count; i++) {
+          const cx = 25 + i * padW;
+          const val = i * stepSize;
+          const isActive = i === activeHop;
+
+          if (i > 0) {
+            const prevX = 25 + (i - 1) * padW;
+            const midX = (prevX + cx) / 2;
+            const activeArc = i <= activeHop || activeHop === -1;
+            arcs += `
+              <path d="M ${prevX} ${baseY - 12} Q ${midX} 14 ${cx} ${baseY - 12}"
+                fill="none" stroke="${isActive ? '#F59E0B' : (activeArc ? accent : '#CBD5E1')}"
+                stroke-width="${isActive ? 5 : 3.5}" stroke-linecap="round"/>
+              <text x="${midX}" y="26" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="12" font-weight="700" fill="#475569">+${stepSize}</text>`;
+          }
+
+          pads += `
+            <circle cx="${cx}" cy="${baseY}" r="${isActive ? 17 : 13}" fill="${isActive ? '#FDE047' : '#FFFFFF'}" stroke="#1E293B" stroke-width="3"/>
+            <text x="${cx}" y="${baseY + 5}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="${val >= 100 ? 11 : 13}" font-weight="700" fill="#1E293B">${val}</text>`;
+        }
+
+        return `
+          <div class="w-full overflow-x-auto flex justify-center py-2">
+            <svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" class="max-w-full h-auto">
+              <line x1="25" y1="${baseY}" x2="${25 + count * padW}" y2="${baseY}" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+              ${arcs}
+              ${pads}
+            </svg>
+          </div>`;
+      },
+
+      /** Renders Equal-Groups Crates connecting repeated addition to multiplication */
+      renderEqualGroupsHTML({ groups = 3, perGroup = 4, emoji = '⭐', activeGroup = -1 }) {
+        const cards = [];
+        for (let g = 0; g < groups; g++) {
+          const isAct = g === activeGroup;
+          const items = Array.from({ length: perGroup }).map(() => `<span class="text-base sm:text-lg leading-none">${emoji}</span>`).join('');
+          cards.push(`
+            <div class="comic-card-sm p-2.5 flex flex-col items-center gap-1.5 min-w-[82px] transition-transform ${isAct ? 'bg-amber-200 scale-105 ring-2 ring-amber-400' : 'bg-white'}">
+              <div class="flex flex-wrap justify-center gap-1 max-w-[110px]">${items}</div>
+              <span class="text-xs font-display font-bold text-slate-500">Crate ${g + 1} (${perGroup})</span>
+            </div>`);
+        }
+        return `<div class="flex flex-wrap justify-center gap-2.5">${cards.join('')}</div>`;
+      }
+    };
+
+    // Central timer, interval & animation-frame manager so switching stages cleans up smoothly
+    let activeTimers = [];
+    let activeIntervals = [];
+    let activeRafs = [];
+    function clearTimers() {
+      activeTimers.forEach(t => clearTimeout(t));
+      activeTimers = [];
+      activeIntervals.forEach(id => clearInterval(id));
+      activeIntervals = [];
+      activeRafs.forEach(id => cancelAnimationFrame(id));
+      activeRafs = [];
+    }
+    function scheduleTimer(fn, ms) {
+      const id = setTimeout(fn, ms);
+      activeTimers.push(id);
+      return id;
+    }
+
+    /* ----- STAGE 0: COMIC WARM-UP (In-place panel updates, zero page refresh) ----- */
+    const ComicStage = {
+      panelIndex: 0,
+      mounted: false,
+
+      render() {
+        clearTimers();
+        const w = WORLDS[State.worldId];
+        document.getElementById('stage-content').innerHTML = `
+          <div class="comic-card p-5 sm:p-7 animate-pop">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <span id="comic-badge" class="comic-pill ${w.colorBg} px-4 py-1 text-sm sm:text-base"></span>
+              <span class="text-sm font-extrabold text-slate-500">Tables: ${w.tables.join(', ')}</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+              <!-- Comic Visual Frame -->
+              <div id="comic-visual-frame" class="lg:col-span-7 comic-card-sm bg-[#FFFDF5] p-5 min-h-[240px] flex flex-col items-center justify-center"></div>
+
+              <!-- Mascot Dialogue Column -->
+              <div class="lg:col-span-5 flex flex-col items-center lg:items-start gap-4">
+                <div class="flex items-center gap-3">
+                  <div class="animate-float shrink-0">${Art.mascot(w.mascotId, 96)}</div>
+                  <div>
+                    <div class="font-display font-bold text-xl text-slate-900">${w.mascotName}</div>
+                    <div class="text-sm font-bold text-slate-500">Your Guide</div>
+                  </div>
+                </div>
+                <div id="comic-dialogue" class="speech-bubble p-4 text-base sm:text-lg font-bold text-slate-800 w-full"></div>
+                <p id="comic-caption" class="text-slate-600 font-bold text-base"></p>
+              </div>
+            </div>
+
+            <!-- Panel Navigation Footer -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mt-6 pt-4 border-t-2 border-dashed border-slate-200">
+              <div id="comic-dots" class="flex gap-2"></div>
+              <div id="comic-nav" class="flex gap-3"></div>
+            </div>
+          </div>`;
+        this.mounted = true;
+        this.syncPanel();
+      },
+
+      syncPanel() {
+        const w = WORLDS[State.worldId];
+        const panel = w.comics[this.panelIndex] || w.comics[0];
+
+        let visualBox = '';
+        if (panel.visual.rows) {
+          visualBox = `
+            <div class="flex flex-col items-center gap-2">
+              ${Visuals.renderArrayHTML({
+                rows: panel.visual.rows,
+                cols: panel.visual.cols,
+                primaryColor: w.tileColor,
+                altColor: w.tileColorAlt,
+                sliceCol: panel.visual.sliceAt || 0,
+                showRowTotals: true
+              })}
+              <span class="comic-pill bg-amber-100 px-3 py-1 text-sm font-bold">${panel.visual.emoji} ${panel.visual.label}</span>
+            </div>`;
+        } else if (panel.visual.hops) {
+          visualBox = `
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 py-4">
+              ${panel.visual.hops.map((n, i) => `
+                <div class="flex items-center gap-2">
+                  <div class="comic-card-sm bg-amber-300 px-4 py-3 font-display text-2xl sm:text-3xl font-bold tile-snap">${n}</div>
+                  ${i < panel.visual.hops.length - 1 ? `<span class="font-display font-bold text-slate-500 text-lg">→</span>` : ''}
+                </div>`).join('')}
+              <div class="w-full text-center mt-2">
+                <span class="comic-pill bg-white px-4 py-1 text-base font-bold">${panel.visual.emoji} ${panel.visual.label}</span>
+              </div>
+            </div>`;
+        } else {
+          visualBox = `
+            <div class="text-center py-6">
+              <div class="inline-block comic-card bg-amber-300 px-6 py-4 font-display text-3xl sm:text-4xl font-bold mb-3 tile-snap">
+                ${panel.visual.equation}
+              </div>
+              <div>
+                <span class="comic-pill bg-emerald-200 px-4 py-1 text-base font-bold">${panel.visual.emoji} ${panel.visual.badge}</span>
+              </div>
+            </div>`;
+        }
+
+        document.getElementById('comic-badge').textContent = `💬 Comic Warm-Up • Panel ${this.panelIndex + 1} of 3`;
+        document.getElementById('comic-visual-frame').innerHTML = `
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-3 text-center">${panel.title}</h2>
+          ${visualBox}`;
+        document.getElementById('comic-dialogue').textContent = `"${panel.dialogue}"`;
+        document.getElementById('comic-caption').textContent = panel.caption;
+
+        document.getElementById('comic-dots').innerHTML = [0, 1, 2].map(idx => `
+          <button onclick="ComicStage.go(${idx})" class="w-4 h-4 rounded-full border-2 border-slate-800 transition-all ${idx === this.panelIndex ? 'bg-amber-400 scale-125' : 'bg-slate-200'}"></button>
+        `).join('');
+
+        document.getElementById('comic-nav').innerHTML = `
+          ${this.panelIndex > 0 ? `<button onclick="ComicStage.go(${this.panelIndex - 1})" class="comic-btn bg-white px-5 py-2 text-lg">← Back</button>` : ''}
+          ${this.panelIndex < 2
+            ? `<button onclick="ComicStage.go(${this.panelIndex + 1})" class="comic-btn bg-amber-400 hover:bg-amber-300 px-6 py-2 text-lg">Next Panel →</button>`
+            : `<button onclick="App.setStage(1)" class="comic-btn bg-emerald-400 hover:bg-emerald-300 px-6 py-2 text-lg">Discover Pattern →</button>`
+          }`;
+      },
+
+      go(idx) {
+        SoundEngine.playPop(idx + 2);
+        this.panelIndex = idx;
+        this.syncPanel();
+      }
+    };
+
+    /* ----- STAGE 1: CONCEPT DISCOVERY ("I-DO" SMOOTH IN-PLACE UPDATES) ----- */
+    const DiscoveryStage = {
+      demoIdx: 0,
+      flipped: false,
+      activeRow: -1,
+      activeHop: -1,
+
+      render() {
+        clearTimers();
+        const w = WORLDS[State.worldId];
+
+        document.getElementById('stage-content').innerHTML = `
+          <div class="comic-card p-5 sm:p-7 animate-pop">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <span class="comic-pill ${w.colorBg} px-3.5 py-1 text-sm">💡 Stage 2: Concept Discovery (I-Do)</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold mt-2">${w.strategyTitle}</h2>
+              </div>
+              <div id="disc-pills" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Central Visual Stage (only inner content updates on clicks & beats) -->
+            <div class="comic-card-sm bg-[#FFFDF5] p-4 sm:p-6 flex flex-col items-center justify-center min-h-[260px]">
+              <div id="disc-eq" class="font-display text-3xl sm:text-5xl font-bold text-slate-900 mb-2 tracking-wide"></div>
+              <div id="disc-breakdown" class="text-sm sm:text-base font-extrabold text-slate-600 mb-4 text-center"></div>
+
+              <div id="disc-visual" class="w-full flex justify-center overflow-x-auto py-1"></div>
+
+              <div id="disc-actions" class="flex flex-wrap justify-center gap-3 mt-5"></div>
+            </div>
+
+            <!-- Mascot Tip + Next Step -->
+            <div class="mt-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div class="flex items-center gap-3 flex-1">
+                <div class="shrink-0 hidden sm:block">${Art.mascot(w.mascotId, 68)}</div>
+                <div id="disc-tip" class="speech-bubble px-4 py-3 text-base font-bold text-slate-800 flex-1"></div>
+              </div>
+              <button onclick="App.setStage(2)" class="comic-btn bg-emerald-400 hover:bg-emerald-300 px-6 py-3 text-lg shrink-0 w-full sm:w-auto">
+                Try Build Lab →
+              </button>
+            </div>
+          </div>`;
+
+        this.syncUI();
+      },
+
+      syncUI() {
+        const w = WORLDS[State.worldId];
+        const demo = w.discoveryDemos[this.demoIdx] || w.discoveryDemos[0];
+        const rows = this.flipped ? demo.b : demo.a;
+        const cols = this.flipped ? demo.a : demo.b;
+        const total = rows * cols;
+
+        document.getElementById('disc-pills').innerHTML = w.discoveryDemos.map((d, i) => `
+          <button onclick="DiscoveryStage.selectDemo(${i})"
+            class="comic-pill px-3.5 py-1.5 text-sm sm:text-base ${i === this.demoIdx ? 'bg-amber-300' : 'bg-white hover:bg-slate-50'}">
+            ${d.label}
+          </button>`).join('');
+
+        document.getElementById('disc-eq').innerHTML = `
+          ${rows} <span class="text-amber-500">×</span> ${cols} <span class="text-slate-400">=</span> <span class="text-emerald-600">${total}</span>`;
+
+        let eqBreakdown = `${rows} × ${cols} = ${total}`;
+        if (demo.mode === 'double' && rows % 2 === 0) {
+          const half = rows / 2;
+          eqBreakdown = `(${half} × ${cols}) + (${half} × ${cols}) = ${half * cols} + ${half * cols} = ${total}`;
+        } else if (demo.mode === 'slice' && demo.sliceAt) {
+          const s = demo.sliceAt;
+          eqBreakdown = `(${rows} × ${s}) + (${rows} × ${cols - s}) = ${rows * s} + ${rows * (cols - s)} = ${total}`;
+        }
+        document.getElementById('disc-breakdown').textContent = eqBreakdown;
+
+        let visualContent = '';
+        if (demo.mode === 'hops') {
+          visualContent = Visuals.renderNumberLineHTML({
+            hopsCount: rows,
+            stepSize: cols,
+            activeHop: this.activeHop,
+            accent: w.tileColor
+          });
+        } else if (demo.mode === 'nines') {
+          visualContent = `
+            <div class="flex flex-col items-center gap-3">
+              ${Visuals.renderArrayHTML({
+                rows: 10,
+                cols: cols,
+                primaryColor: w.tileColor,
+                highlightUpToRow: 9,
+                pulseRow: 9,
+                activeRow: this.activeRow,
+                showRowTotals: true
+              })}
+              <div class="comic-card-sm bg-amber-100 px-4 py-2 font-display font-bold text-base sm:text-lg text-center">
+                10 × ${cols} = ${10 * cols} &nbsp;⟶&nbsp; Take away 1 pulsing row (−${cols}) &nbsp;⟶&nbsp; <span class="text-emerald-700 text-xl">${9 * cols}!</span>
+              </div>
+            </div>`;
+        } else {
+          visualContent = Visuals.renderArrayHTML({
+            rows,
+            cols,
+            primaryColor: w.tileColor,
+            altColor: w.tileColorAlt,
+            activeRow: this.activeRow,
+            mirrorSplit: demo.mode === 'double',
+            sliceCol: demo.mode === 'slice' ? (demo.sliceAt || Math.floor(cols / 2)) : 0,
+            showRowTotals: true
+          });
+        }
+        document.getElementById('disc-visual').innerHTML = visualContent;
+
+        document.getElementById('disc-actions').innerHTML = `
+          <button onclick="DiscoveryStage.playAnimation()" class="comic-btn bg-amber-400 hover:bg-amber-300 px-5 py-2.5 text-lg">
+            ▶ Watch & Hear Rhythm
+          </button>
+          ${demo.mode !== 'nines' && demo.mode !== 'slice' ? `
+            <button onclick="DiscoveryStage.flip()" class="comic-btn bg-sky-200 hover:bg-sky-300 px-5 py-2.5 text-lg">
+              🔄 Flip 90° (${cols} × ${rows})
+            </button>` : ''}`;
+
+        document.getElementById('disc-tip').innerHTML = `💡 <strong>Pattern Secret:</strong> ${demo.tip}`;
+      },
+
+      selectDemo(idx) {
+        clearTimers();
+        SoundEngine.playPop(idx + 1);
+        this.demoIdx = idx;
+        this.flipped = false;
+        this.activeRow = -1;
+        this.activeHop = -1;
+        this.syncUI();
+      },
+
+      flip() {
+        clearTimers();
+        SoundEngine.playSuccess(1);
+        this.flipped = !this.flipped;
+        this.activeRow = -1;
+        this.syncUI();
+        App.toast('Same blocks, rotated 90°!', '🔄');
+      },
+
+      playAnimation() {
+        clearTimers();
+        const w = WORLDS[State.worldId];
+        const demo = w.discoveryDemos[this.demoIdx];
+        const steps = demo.mode === 'nines' ? 9 : (this.flipped ? demo.b : demo.a);
+
+        for (let i = 0; i < steps; i++) {
+          scheduleTimer(() => {
+            if (demo.mode === 'hops') this.activeHop = i + 1;
+            else this.activeRow = i;
+            SoundEngine.playRowNote(i);
+            this.syncUI();
+          }, i * 340);
+        }
+
+        scheduleTimer(() => {
+          SoundEngine.playSuccess(2);
+          this.activeRow = -1;
+          this.activeHop = -1;
+          this.syncUI();
+        }, steps * 340 + 400);
+      }
+    };
+
+    /* ----- STAGE 2: HANDS-ON BUILD LAB (Zero-Refresh Surgical Updates!) ----- */
+    const BuildLab = {
+      rows: 4,
+      cols: 5,
+      view: 'array', // 'array' | 'hops' | 'groups'
+      mirrorOn: false,
+      sliceOn: false,
+      sliceCol: 5,
+      activeRow: -1,
+      activeHop: -1,
+      activeGroup: -1,
+      sessionFlags: { played: false, flipped: false },
+      completedMissions: {},
+
+      initForWorld(worldId) {
+        const defaults = [
+          { rows: 4, cols: 5, mirrorOn: false, sliceOn: false, sliceCol: 2 },
+          { rows: 4, cols: 6, mirrorOn: true, sliceOn: false, sliceCol: 3 },
+          { rows: 6, cols: 7, mirrorOn: true, sliceOn: false, sliceCol: 5 },
+          { rows: 6, cols: 12, mirrorOn: false, sliceOn: true, sliceCol: 10 }
+        ][worldId] || { rows: 4, cols: 5, mirrorOn: false, sliceOn: false, sliceCol: 2 };
+
+        this.rows = defaults.rows;
+        this.cols = defaults.cols;
+        this.mirrorOn = defaults.mirrorOn;
+        this.sliceOn = defaults.sliceOn;
+        this.sliceCol = defaults.sliceCol;
+        this.view = 'array';
+        this.activeRow = -1;
+        this.activeHop = -1;
+        this.activeGroup = -1;
+        this.sessionFlags = { played: false, flipped: false };
+      },
+
+      checkMissions() {
+        const w = WORLDS[State.worldId];
+        const snap = {
+          rows: this.rows,
+          cols: this.cols,
+          view: this.view,
+          mirrorOn: this.mirrorOn,
+          sliceOn: this.sliceOn,
+          sliceCol: this.sliceCol,
+          played: this.sessionFlags.played,
+          flipped: this.sessionFlags.flipped
+        };
+        let newlyDone = false;
+        w.labMissions.forEach((m, idx) => {
+          const key = `${State.worldId}-${idx}`;
+          if (!this.completedMissions[key] && m.check(snap)) {
+            this.completedMissions[key] = true;
+            newlyDone = true;
+            State.addStars(5);
+            SoundEngine.playSuccess(3);
+            App.toast('Lab Mission Complete! +5 ⭐', '🎉');
+          }
+        });
+        if (newlyDone) this.syncMissions();
+      },
+
+      /** Mounts the Build Lab shell ONCE per stage visit — clicks never re-mount it! */
+      render() {
+        const w = WORLDS[State.worldId];
+
+        document.getElementById('stage-content').innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 animate-pop">
+            <!-- Left / Main Interactive Lab Canvas -->
+            <div class="lg:col-span-8 comic-card p-4 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <span class="comic-pill ${w.colorBg} px-3.5 py-1 text-sm">🧱 Stage 3: Hands-On Build Lab (We-Do)</span>
+
+                <!-- Manipulative Switcher Tabs -->
+                <div class="flex gap-1.5">
+                  <button id="lab-tab-array" onclick="BuildLab.setView('array')" class="comic-pill px-3 py-1 text-sm">🟦 Grid</button>
+                  <button id="lab-tab-hops" onclick="BuildLab.setView('hops')" class="comic-pill px-3 py-1 text-sm">🐸 Hops</button>
+                  <button id="lab-tab-groups" onclick="BuildLab.setView('groups')" class="comic-pill px-3 py-1 text-sm">📦 Crates</button>
+                </div>
+              </div>
+
+              <!-- Giant Live Equation (updated in place) -->
+              <div class="text-center mb-3">
+                <div class="font-display text-4xl sm:text-5xl font-bold text-slate-900">
+                  <span id="lab-eq-rows" class="text-sky-600">${this.rows}</span>
+                  <span class="text-amber-500 mx-1">×</span>
+                  <span id="lab-eq-cols" class="text-pink-600">${this.cols}</span>
+                  <span class="text-slate-400 mx-1">=</span>
+                  <span id="lab-eq-total" class="text-emerald-600">${this.rows * this.cols}</span>
+                </div>
+                <p id="lab-helper-line" class="text-sm sm:text-base font-extrabold text-slate-600 mt-1"></p>
+              </div>
+
+              <!-- Sliders & +/- Buttons (preserved in DOM so dragging & tapping never refreshes!) -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 border-2 border-slate-800 rounded-2xl p-3.5 mb-4">
+                <div>
+                  <div class="flex justify-between font-display font-bold text-base mb-1">
+                    <label for="slider-rows" id="label-rows" class="text-sky-700">Rows (Groups): ${this.rows}</label>
+                    <div class="flex gap-1.5">
+                      <button type="button" onclick="BuildLab.step('rows', -1)" class="w-8 h-8 rounded-lg border-2 border-slate-800 bg-white hover:bg-sky-100 active:translate-y-0.5 font-bold leading-none">−</button>
+                      <button type="button" onclick="BuildLab.step('rows', 1)" class="w-8 h-8 rounded-lg border-2 border-slate-800 bg-white hover:bg-sky-100 active:translate-y-0.5 font-bold leading-none">+</button>
+                    </div>
+                  </div>
+                  <input id="slider-rows" type="range" min="1" max="12" value="${this.rows}"
+                    oninput="BuildLab.setDims(parseInt(this.value), BuildLab.cols)" class="kid-slider w-full" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between font-display font-bold text-base mb-1">
+                    <label for="slider-cols" id="label-cols" class="text-pink-700">Columns (Each): ${this.cols}</label>
+                    <div class="flex gap-1.5">
+                      <button type="button" onclick="BuildLab.step('cols', -1)" class="w-8 h-8 rounded-lg border-2 border-slate-800 bg-white hover:bg-pink-100 active:translate-y-0.5 font-bold leading-none">−</button>
+                      <button type="button" onclick="BuildLab.step('cols', 1)" class="w-8 h-8 rounded-lg border-2 border-slate-800 bg-white hover:bg-pink-100 active:translate-y-0.5 font-bold leading-none">+</button>
+                    </div>
+                  </div>
+                  <input id="slider-cols" type="range" min="1" max="12" value="${this.cols}"
+                    oninput="BuildLab.setDims(BuildLab.rows, parseInt(this.value))" class="kid-slider w-full" />
+                </div>
+              </div>
+
+              <!-- Laser Slice Position Control -->
+              <div id="lab-slice-bar" class="hidden bg-rose-50 border-2 border-rose-500 rounded-2xl p-3 mb-4 flex flex-col sm:flex-row items-center gap-3">
+                <span id="lab-slice-label" class="font-display font-bold text-rose-700 text-sm sm:text-base whitespace-nowrap"></span>
+                <input id="slider-slice" type="range" min="1" max="11" value="${this.sliceCol}"
+                  oninput="BuildLab.setSlice(parseInt(this.value))" class="kid-slider flex-1 w-full" />
+              </div>
+
+              <!-- Interactive Visual Canvas (ONLY this inner container redraws!) -->
+              <div id="lab-canvas" class="comic-card-sm bg-[#FFFDF5] p-4 min-h-[240px] flex items-center justify-center overflow-x-auto"></div>
+
+              <!-- Tool Buttons -->
+              <div class="flex flex-wrap justify-center gap-2.5 mt-4">
+                <button type="button" onclick="BuildLab.playBeat()" class="comic-btn bg-amber-400 hover:bg-amber-300 px-4 py-2 text-base sm:text-lg">
+                  🎵 Play Beat
+                </button>
+                <button type="button" onclick="BuildLab.flip()" class="comic-btn bg-sky-200 hover:bg-sky-300 px-4 py-2 text-base sm:text-lg">
+                  🔄 Flip 90°
+                </button>
+                <button type="button" id="lab-btn-mirror" onclick="BuildLab.toggleMirror()" class="comic-btn px-4 py-2 text-base sm:text-lg">
+                  🪞 Mirror Split
+                </button>
+                <button type="button" id="lab-btn-slice" onclick="BuildLab.toggleSlice()" class="comic-btn px-4 py-2 text-base sm:text-lg">
+                  ✂️ Laser Slice
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Sidebar: Guided Missions & Next Stage CTA -->
+            <div class="lg:col-span-4 flex flex-col gap-4">
+              <div class="comic-card p-5 bg-white">
+                <div class="flex items-center gap-3 mb-3">
+                  ${Art.mascot(w.mascotId, 60)}
+                  <div>
+                    <h3 class="font-display text-xl font-bold">Lab Missions</h3>
+                    <p class="text-xs font-bold text-slate-500">Try these to earn bonus ⭐!</p>
+                  </div>
+                </div>
+
+                <div id="lab-missions-list" class="space-y-2.5"></div>
+
+                <button onclick="App.setStage(3)" class="comic-btn bg-emerald-400 hover:bg-emerald-300 w-full mt-5 py-3 text-lg">
+                  Go to Practice Arcade →
+                </button>
+              </div>
+
+              <!-- Quick World Table Presets -->
+              <div class="hide-in-focus comic-card-sm p-4 bg-amber-50">
+                <p class="font-display font-bold text-sm text-slate-700 mb-2">⚡ Quick Jump to ${w.name} Tables:</p>
+                <div class="flex flex-wrap gap-2">
+                  ${w.tables.map(t => `
+                    <button type="button" onclick="BuildLab.setDims(BuildLab.rows, ${t})" class="comic-pill bg-white hover:bg-amber-200 px-3.5 py-1 text-base font-bold">
+                      ×${t}
+                    </button>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>`;
+
+        this.syncUI();
+        this.syncMissions();
+      },
+
+      /** Surgically updates ONLY numbers, sliders, and the visual canvas — zero flicker! */
+      syncUI() {
+        const canvasEl = document.getElementById('lab-canvas');
+        if (!canvasEl) return;
+
+        const w = WORLDS[State.worldId];
+        const total = this.rows * this.cols;
+
+        if (this.sliceCol >= this.cols) this.sliceCol = Math.max(1, this.cols - 1);
+        if (this.sliceCol < 1) this.sliceCol = 1;
+
+        // Update numbers & slider values in place
+        document.getElementById('lab-eq-rows').textContent = this.rows;
+        document.getElementById('lab-eq-cols').textContent = this.cols;
+        document.getElementById('lab-eq-total').textContent = total;
+        document.getElementById('label-rows').textContent = `Rows (Groups): ${this.rows}`;
+        document.getElementById('label-cols').textContent = `Columns (Each): ${this.cols}`;
+
+        const sr = document.getElementById('slider-rows');
+        const sc = document.getElementById('slider-cols');
+        if (sr && parseInt(sr.value, 10) !== this.rows) sr.value = this.rows;
+        if (sc && parseInt(sc.value, 10) !== this.cols) sc.value = this.cols;
+
+        // Update view tabs & tool button active classes
+        ['array', 'hops', 'groups'].forEach(v => {
+          const btn = document.getElementById(`lab-tab-${v}`);
+          if (btn) {
+            btn.classList.toggle('bg-amber-300', this.view === v);
+            btn.classList.toggle('bg-white', this.view !== v);
+          }
+        });
+        const btnMirror = document.getElementById('lab-btn-mirror');
+        const btnSlice = document.getElementById('lab-btn-slice');
+        if (btnMirror) {
+          btnMirror.classList.toggle('bg-pink-300', this.mirrorOn);
+          btnMirror.classList.toggle('bg-white', !this.mirrorOn);
+        }
+        if (btnSlice) {
+          btnSlice.classList.toggle('bg-rose-300', this.sliceOn);
+          btnSlice.classList.toggle('bg-white', !this.sliceOn);
+        }
+
+        // Slice bar visibility
+        const sliceBar = document.getElementById('lab-slice-bar');
+        const showSliceBar = this.view === 'array' && this.sliceOn && this.cols > 2;
+        sliceBar.classList.toggle('hidden', !showSliceBar);
+        if (showSliceBar) {
+          document.getElementById('lab-slice-label').textContent = `✂️ Laser Slice at: ${this.sliceCol} + ${this.cols - this.sliceCol}`;
+          const ss = document.getElementById('slider-slice');
+          ss.max = this.cols - 1;
+          ss.value = this.sliceCol;
+        }
+
+        // Helper caption
+        let helperLine = `${this.rows} groups of ${this.cols} = ${total}`;
+        if (showSliceBar) {
+          const left = this.sliceCol;
+          const right = this.cols - left;
+          helperLine = `✂️ Laser Split: (${this.rows} × ${left}) + (${this.rows} × ${right}) = ${this.rows * left} + ${this.rows * right} = ${total}`;
+        } else if (this.view === 'array' && this.mirrorOn && this.rows >= 2) {
+          const top = Math.floor(this.rows / 2);
+          const bot = this.rows - top;
+          helperLine = `🪞 Mirror Split: (${top} × ${this.cols}) + (${bot} × ${this.cols}) = ${top * this.cols} + ${bot * this.cols} = ${total}`;
+        }
+        document.getElementById('lab-helper-line').textContent = helperLine;
+
+        // Render ONLY the visual manipulative canvas
+        if (this.view === 'array') {
+          canvasEl.innerHTML = Visuals.renderArrayHTML({
+            rows: this.rows,
+            cols: this.cols,
+            primaryColor: w.tileColor,
+            altColor: w.tileColorAlt,
+            activeRow: this.activeRow,
+            mirrorSplit: this.mirrorOn,
+            sliceCol: showSliceBar ? this.sliceCol : 0,
+            showRowTotals: true,
+            interactiveClick: true,
+            idPrefix: 'lab'
+          });
+        } else if (this.view === 'hops') {
+          canvasEl.innerHTML = Visuals.renderNumberLineHTML({
+            hopsCount: this.rows,
+            stepSize: this.cols,
+            activeHop: this.activeHop,
+            accent: w.tileColor
+          });
+        } else {
+          canvasEl.innerHTML = Visuals.renderEqualGroupsHTML({
+            groups: this.rows,
+            perGroup: this.cols,
+            emoji: ['🎵', '⚡', '💎', '🤖'][State.worldId],
+            activeGroup: this.activeGroup
+          });
+        }
+      },
+
+      syncMissions() {
+        const list = document.getElementById('lab-missions-list');
+        if (!list) return;
+        const w = WORLDS[State.worldId];
+        list.innerHTML = w.labMissions.map((m, idx) => {
+          const done = !!this.completedMissions[`${State.worldId}-${idx}`];
+          return `
+            <div class="comic-card-sm p-3 flex items-start gap-2.5 ${done ? 'bg-emerald-100' : 'bg-slate-50'}">
+              <span class="text-xl leading-none mt-0.5">${done ? '✅' : '⬜'}</span>
+              <span class="text-sm font-bold ${done ? 'line-through text-emerald-900' : 'text-slate-800'}">${m.text}</span>
+            </div>`;
+        }).join('');
+      },
+
+      setDims(r, c) {
+        clearTimers();
+        this.activeRow = -1; this.activeHop = -1; this.activeGroup = -1;
+        this.rows = Math.max(1, Math.min(12, r));
+        this.cols = Math.max(1, Math.min(12, c));
+        if (this.cols === 12) this.sliceCol = 10;
+        else if (this.cols === 7) this.sliceCol = 5;
+        else this.sliceCol = Math.max(1, Math.floor(this.cols / 2));
+        SoundEngine.playPop((this.rows + this.cols) % 10);
+        this.checkMissions();
+        this.syncUI();
+      },
+
+      clickCell(r, c) {
+        this.setDims(r, c);
+      },
+
+      step(which, delta) {
+        if (which === 'rows') this.setDims(this.rows + delta, this.cols);
+        else this.setDims(this.rows, this.cols + delta);
+      },
+
+      setView(v) {
+        clearTimers();
+        SoundEngine.playPop(3);
+        this.view = v;
+        this.checkMissions();
+        this.syncUI();
+      },
+
+      flip() {
+        clearTimers();
+        const tmp = this.rows;
+        this.rows = this.cols;
+        this.cols = tmp;
+        this.sessionFlags.flipped = true;
+        SoundEngine.playSuccess(1);
+        this.checkMissions();
+        this.syncUI();
+        App.toast(`Flipped to ${this.rows} × ${this.cols} = ${this.rows * this.cols}!`, '🔄');
+      },
+
+      toggleMirror() {
+        this.view = 'array';
+        this.mirrorOn = !this.mirrorOn;
+        if (this.mirrorOn) this.sliceOn = false;
+        SoundEngine.playPop(4);
+        this.checkMissions();
+        this.syncUI();
+      },
+
+      toggleSlice() {
+        this.view = 'array';
+        this.sliceOn = !this.sliceOn;
+        if (this.sliceOn) {
+          this.mirrorOn = false;
+          if (this.cols < 3) this.cols = 12;
+          this.sliceCol = this.cols >= 11 ? 10 : (this.cols === 7 ? 5 : Math.floor(this.cols / 2));
+        }
+        SoundEngine.playPop(5);
+        this.checkMissions();
+        this.syncUI();
+      },
+
+      setSlice(col) {
+        this.sliceCol = col;
+        SoundEngine.playPop(col % 8);
+        this.checkMissions();
+        this.syncUI();
+      },
+
+      playBeat() {
+        clearTimers();
+        this.sessionFlags.played = true;
+        this.checkMissions();
+        const steps = this.rows;
+        for (let i = 0; i < steps; i++) {
+          scheduleTimer(() => {
+            if (this.view === 'array') this.activeRow = i;
+            else if (this.view === 'hops') this.activeHop = i + 1;
+            else this.activeGroup = i;
+            SoundEngine.playRowNote(i);
+            this.syncUI();
+          }, i * 280);
+        }
+        scheduleTimer(() => {
+          this.activeRow = -1;
+          this.activeHop = -1;
+          this.activeGroup = -1;
+          SoundEngine.playSuccess(1);
+          this.syncUI();
+        }, steps * 280 + 320);
+      }
+    };
+
+    /* =========================================================================
+       STAGE 3: FUN VISUAL PRACTICE ARCADE (4 Interactive Games + Table Picker)
+       All updates are surgical & in-place — ZERO screen refresh flicker!
+       ========================================================================= */
+    const PracticeArena = {
+      mode: 'bubble', // 'bubble' | 'rocket' | 'hopper' | 'quest'
+      selectedTables: null, // null = active World tables; or Set of custom chosen tables
+
+      // --- Shared Helper: returns currently active tables for practice ---
+      getActiveTables() {
+        if (State.customTables && State.customTables.length) return State.customTables;
+        if (this.selectedTables && this.selectedTables.size > 0) {
+          return Array.from(this.selectedTables).sort((a, b) => a - b);
+        }
+        return WORLDS[State.worldId].tables;
+      },
+
+      /** Mounts the Practice Arcade shell ONCE, then renders active game inside #arcade-stage */
+      render() {
+        clearTimers();
+        const w = WORLDS[State.worldId];
+
+        document.getElementById('stage-content').innerHTML = `
+          <div class="space-y-4 animate-pop">
+            <!-- Practice Mode & Table Selector Header Card -->
+            <div class="comic-card p-4 sm:p-5 bg-white">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <div>
+                  <span class="comic-pill ${w.colorBg} px-3.5 py-1 text-sm">🎮 Stage 4: Fun Practice Arcade</span>
+                  <h2 class="font-display text-2xl sm:text-3xl font-bold mt-1.5">Pick a Visual Game & Practice!</h2>
+                </div>
+
+                <!-- 4 Game Mode Tabs -->
+                <div id="arcade-mode-tabs" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <!-- Quick Interactive Table Picker (1 to 12) -->
+              <div class="bg-slate-50 border-2 border-slate-800 rounded-2xl p-3 flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <span class="font-display font-bold text-sm text-slate-700 mr-1">Tables:</span>
+                <button type="button" id="tbl-btn-world" onclick="PracticeArena.useWorldTables()"
+                  class="comic-pill px-3 py-1 text-xs sm:text-sm font-bold">
+                  ${w.name} (${w.tables.join(',')})
+                </button>
+                <button type="button" id="tbl-btn-all" onclick="PracticeArena.useAllTables()"
+                  class="comic-pill px-3 py-1 text-xs sm:text-sm font-bold">
+                  All 1–12
+                </button>
+                <div id="arcade-table-pills" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+
+            <!-- Active Practice Game Container (only this updates when playing!) -->
+            <div id="arcade-stage" class="w-full"></div>
+
+            <!-- Boss Shortcut Footer -->
+            ${!State.customTables ? `
+              <div class="hide-in-focus flex justify-between items-center px-2 text-sm font-bold text-slate-500">
+                <span>Every practice answer updates the 12×12 Mastery Map!</span>
+                <button onclick="App.setStage(4)" class="comic-pill bg-rose-100 hover:bg-rose-200 text-rose-800 px-4 py-1.5">👾 Challenge ${w.bossName} →</button>
+              </div>` : ''}
+          </div>`;
+
+        this.syncHeaderControls();
+        this.mountMode(this.mode);
+      },
+
+      syncHeaderControls() {
+        const modes = [
+          { id: 'bubble', label: '🫧 Bubble Pop', color: 'bg-sky-300' },
+          { id: 'rocket', label: '🚀 Rocket Fuel', color: 'bg-amber-300' },
+          { id: 'hopper', label: '🐸 Beat-Hopper', color: 'bg-emerald-300' },
+          { id: 'quest', label: '🧩 Quest Mix', color: 'bg-purple-300' }
+        ];
+        const tabsEl = document.getElementById('arcade-mode-tabs');
+        if (tabsEl) {
+          tabsEl.innerHTML = modes.map(m => `
+            <button type="button" onclick="PracticeArena.switchMode('${m.id}')"
+              class="comic-pill px-4 py-2 text-sm sm:text-base font-bold ${this.mode === m.id ? m.color + ' scale-105' : 'bg-white hover:bg-slate-50'}">
+              ${m.label}
+            </button>`).join('');
+        }
+
+        const active = this.getActiveTables();
+        const isWorldDefault = !State.customTables && (!this.selectedTables || this.selectedTables.size === 0);
+        const isAll = this.selectedTables && this.selectedTables.size === 12;
+
+        const btnWorld = document.getElementById('tbl-btn-world');
+        const btnAll = document.getElementById('tbl-btn-all');
+        if (btnWorld) {
+          btnWorld.classList.toggle('bg-amber-300', isWorldDefault);
+          btnWorld.classList.toggle('bg-white', !isWorldDefault);
+        }
+        if (btnAll) {
+          btnAll.classList.toggle('bg-indigo-300', isAll);
+          btnAll.classList.toggle('bg-white', !isAll);
+        }
+
+        const pillsEl = document.getElementById('arcade-table-pills');
+        if (pillsEl) {
+          pillsEl.innerHTML = Array.from({ length: 12 }, (_, i) => i + 1).map(n => {
+            const on = active.includes(n);
+            return `
+              <button type="button" onclick="PracticeArena.toggleTable(${n})"
+                class="w-9 h-9 rounded-xl border-2 border-slate-800 font-display font-bold text-sm transition-transform active:scale-95 ${on ? 'bg-slate-800 text-white' : 'bg-white text-slate-700 hover:bg-slate-100'}">
+                ×${n}
+              </button>`;
+          }).join('');
+        }
+      },
+
+      switchMode(m) {
+        SoundEngine.playPop(3);
+        this.mode = m;
+        this.syncHeaderControls();
+        this.mountMode(m);
+      },
+
+      useWorldTables() {
+        State.customTables = null;
+        document.getElementById('custom-mode-badge').classList.add('hidden');
+        this.selectedTables = null;
+        SoundEngine.playPop(2);
+        this.syncHeaderControls();
+        this.mountMode(this.mode);
+      },
+
+      useAllTables() {
+        State.customTables = null;
+        document.getElementById('custom-mode-badge').classList.add('hidden');
+        this.selectedTables = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+        SoundEngine.playPop(5);
+        this.syncHeaderControls();
+        this.mountMode(this.mode);
+      },
+
+      toggleTable(n) {
+        State.customTables = null;
+        document.getElementById('custom-mode-badge').classList.add('hidden');
+        if (!this.selectedTables) {
+          this.selectedTables = new Set([n]);
+        } else {
+          if (this.selectedTables.has(n)) {
+            if (this.selectedTables.size > 1) this.selectedTables.delete(n);
+          } else {
+            this.selectedTables.add(n);
+          }
+        }
+        SoundEngine.playPop(n % 8);
+        this.syncHeaderControls();
+        this.mountMode(this.mode);
+      },
+
+      mountMode(m) {
+        clearTimers();
+        if (m === 'bubble') this.BubbleGame.mount();
+        else if (m === 'rocket') this.RocketGame.mount();
+        else if (m === 'hopper') this.HopperGame.mount();
+        else this.QuestMix.start(State.customTables ? (State.customDifficulty || 'all') : 'all');
+      },
+
+      // Keep backward compatibility with ParentPortal.launchCustomSession()
+      start(diff = 'all') {
+        this.mode = 'quest';
+        this.render();
+        this.QuestMix.start(diff);
+      },
+
+      /* =====================================================================
+         GAME 1: 🫧 BUBBLE POP BLASTER (60fps Smooth Floating Visual Arcade)
+         ===================================================================== */
+      BubbleGame: {
+        score: 0,
+        combo: 0,
+        turbo: false,
+        timeLeft: 60,
+        running: false,
+        showVisual: true,
+        q: null,
+        bubbles: [],
+        lastTs: 0,
+        colors: ['#7DD3FC', '#FDE047', '#F9A8D4', '#6EE7B7', '#C4B5FD', '#FDBA74'],
+
+        mount() {
+          clearTimers();
+          this.score = 0;
+          this.combo = 0;
+          this.timeLeft = 60;
+          this.running = true;
+          this.lastTs = 0;
+
+          document.getElementById('arcade-stage').innerHTML = `
+            <div class="comic-card p-4 sm:p-6 bg-white">
+              <!-- Top HUD -->
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="comic-pill bg-sky-200 px-3.5 py-1 text-base font-bold">🫧 Score: <span id="bub-score">0</span></span>
+                  <span class="comic-pill bg-amber-200 px-3.5 py-1 text-base font-bold">🔥 Combo: <span id="bub-combo">0</span></span>
+                  <span id="bub-timer-pill" class="hidden comic-pill bg-rose-200 px-3.5 py-1 text-base font-bold">⏱️ <span id="bub-time">60</span>s</span>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                  <button type="button" id="bub-btn-visual" onclick="PracticeArena.BubbleGame.toggleVisual()"
+                    class="comic-pill px-3.5 py-1.5 text-sm font-bold bg-emerald-200">👀 Visual Helper: ON</button>
+                  <button type="button" id="bub-btn-turbo" onclick="PracticeArena.BubbleGame.toggleTurbo()"
+                    class="comic-pill px-3.5 py-1.5 text-sm font-bold bg-white">🐢 Cozy Mode</button>
+                </div>
+              </div>
+
+              <!-- Target Equation + Live Visual Helper Grid -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center mb-4">
+                <div class="lg:col-span-7 flex flex-col items-center justify-center bg-amber-50 border-[3px] border-slate-800 rounded-2xl p-4">
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">Pop the Matching Product Bubble!</div>
+                  <div id="bub-eq" class="font-display text-4xl sm:text-5xl font-bold text-slate-900"></div>
+                  <div id="bub-hint" class="text-sm font-extrabold text-amber-800 mt-1.5 min-h-[22px] text-center"></div>
+                </div>
+                <div id="bub-visual-box" class="lg:col-span-5 comic-card-sm bg-[#FFFDF5] p-3 flex flex-col items-center justify-center min-h-[130px] overflow-x-auto"></div>
+              </div>
+
+              <!-- 60fps Floating Bubble Playfield -->
+              <div id="bubble-arena" class="relative w-full h-[330px] sm:h-[370px] rounded-2xl border-[3px] border-slate-800 overflow-hidden select-none"
+                style="background: linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 55%, #7DD3FC 100%);">
+                <!-- Decorative subtle wave bubbles -->
+                <div id="bubble-layer" class="absolute inset-0"></div>
+                <div id="bubble-overlay" class="hidden absolute inset-0 bg-slate-900/75 backdrop-blur-sm flex-col items-center justify-center text-white p-6 text-center z-40">
+                  <div class="text-5xl mb-2">🎉</div>
+                  <h3 class="font-display text-4xl font-bold mb-1">Time’s Up!</h3>
+                  <p id="bub-final-msg" class="text-xl font-bold text-amber-300 mb-4"></p>
+                  <button type="button" onclick="PracticeArena.BubbleGame.mount()" class="comic-btn bg-emerald-400 text-slate-900 px-7 py-3 text-xl">Play Again →</button>
+                </div>
+              </div>
+            </div>`;
+
+          this.syncToggles();
+          this.nextRound();
+          this.startLoop();
+        },
+
+        toggleVisual() {
+          this.showVisual = !this.showVisual;
+          SoundEngine.playPop(4);
+          this.syncToggles();
+          this.renderVisualHelper();
+        },
+
+        toggleTurbo() {
+          this.turbo = !this.turbo;
+          SoundEngine.playPop(5);
+          this.mount();
+        },
+
+        syncToggles() {
+          const bv = document.getElementById('bub-btn-visual');
+          if (bv) {
+            bv.textContent = this.showVisual ? '👀 Visual Helper: ON' : '👀 Visual Helper: OFF';
+            bv.classList.toggle('bg-emerald-200', this.showVisual);
+            bv.classList.toggle('bg-white', !this.showVisual);
+          }
+          const bt = document.getElementById('bub-btn-turbo');
+          const tp = document.getElementById('bub-timer-pill');
+          if (bt) {
+            bt.textContent = this.turbo ? '⚡ Turbo 60s' : '🐢 Cozy Mode';
+            bt.classList.toggle('bg-rose-200', this.turbo);
+            bt.classList.toggle('bg-white', !this.turbo);
+          }
+          if (tp) tp.classList.toggle('hidden', !this.turbo);
+        },
+
+        nextRound() {
+          const tables = PracticeArena.getActiveTables();
+          const t = tables[Math.floor(Math.random() * tables.length)];
+          const other = Math.floor(Math.random() * 11) + 2;
+          const swap = Math.random() > 0.5;
+          const a = swap ? other : t;
+          const b = swap ? t : other;
+          const ans = a * b;
+          this.q = { a, b, ans };
+
+          const eqEl = document.getElementById('bub-eq');
+          if (eqEl) eqEl.innerHTML = `${a} <span class="text-sky-500">×</span> ${b} <span class="text-slate-400">=</span> <span class="text-amber-500">?</span>`;
+          const hintEl = document.getElementById('bub-hint');
+          if (hintEl) hintEl.textContent = '';
+
+          this.renderVisualHelper();
+          this.spawnBubbles(ans, a, b);
+        },
+
+        renderVisualHelper(pulseHint = false) {
+          const box = document.getElementById('bub-visual-box');
+          if (!box || !this.q) return;
+          if (!this.showVisual && !pulseHint) {
+            box.innerHTML = `<div class="text-center text-slate-500 font-bold text-sm">🧠 Mental Math Mode!<br/><span class="text-xs">Tap "Visual Helper" anytime for a grid clue.</span></div>`;
+            return;
+          }
+          const w = WORLDS[State.worldId];
+          box.innerHTML = `
+            <div class="text-xs font-extrabold text-slate-500 mb-1">${this.q.a} rows of ${this.q.b}</div>
+            ${Visuals.renderArrayHTML({
+              rows: this.q.a,
+              cols: this.q.b,
+              primaryColor: w.tileColor,
+              highlightUpToRow: pulseHint ? Math.max(1, this.q.a - 1) : -1,
+              pulseRow: pulseHint ? this.q.a - 1 : -1,
+              showRowTotals: false
+            })}`;
+        },
+
+        spawnBubbles(ans, a, b) {
+          const layer = document.getElementById('bubble-layer');
+          if (!layer) return;
+          layer.innerHTML = '';
+
+          const vals = [ans];
+          const distractors = [ans + b, Math.max(1, ans - b), ans + a, Math.max(2, ans - a), ans + 2, ans + 10]
+            .filter(v => v > 0 && v !== ans);
+          for (const d of distractors) {
+            if (vals.length >= 5) break;
+            if (!vals.includes(d)) vals.push(d);
+          }
+          while (vals.length < 5) vals.push(ans + vals.length * 3);
+          vals.sort(() => Math.random() - 0.5);
+
+          const arena = document.getElementById('bubble-arena');
+          const w = arena ? arena.clientWidth : 600;
+          const h = arena ? arena.clientHeight : 340;
+          const laneW = Math.max(84, (w - 30) / 5);
+
+          this.bubbles = vals.map((val, i) => {
+            const el = document.createElement('button');
+            el.type = 'button';
+            el.className = 'bubble-orb';
+            el.style.backgroundColor = this.colors[i % this.colors.length];
+            el.textContent = val;
+            const bubbleObj = {
+              id: i,
+              val,
+              el,
+              x: Math.min(w - 88, Math.max(12, 15 + i * laneW + (Math.random() * 14 - 7))),
+              y: h - 75 - Math.random() * 160,
+              vy: 28 + Math.random() * 24,
+              phase: Math.random() * Math.PI * 2
+            };
+            el.onclick = () => this.popBubble(bubbleObj);
+            layer.appendChild(el);
+            return bubbleObj;
+          });
+        },
+
+        popBubble(bub) {
+          if (!this.running || !this.q) return;
+          const layer = document.getElementById('bubble-layer');
+          if (bub.val === this.q.ans) {
+            this.combo += 1;
+            const pts = 10 + Math.min(this.combo * 2, 20);
+            this.score += pts;
+            State.streak += 1;
+            if (State.streak > State.bestStreak) State.bestStreak = State.streak;
+            State.addStars(5);
+            State.recordFact(this.q.a, this.q.b, true, this.showVisual);
+            SoundEngine.playSuccess(this.combo);
+
+            // Spawn comic burst at bubble coordinates
+            if (layer) {
+              const burst = document.createElement('div');
+              burst.className = 'burst-pop text-2xl sm:text-3xl text-amber-500 drop-shadow';
+              burst.style.left = (bub.x + 39) + 'px';
+              burst.style.top = (bub.y + 10) + 'px';
+              burst.textContent = `💥 +${pts}!`;
+              layer.appendChild(burst);
+              setTimeout(() => burst.remove(), 650);
+            }
+
+            document.getElementById('bub-score').textContent = this.score;
+            document.getElementById('bub-combo').textContent = this.combo;
+            this.nextRound();
+          } else {
+            this.combo = 0;
+            State.streak = 0;
+            App.updateStatsBar();
+            State.recordFact(this.q.a, this.q.b, false, true);
+            SoundEngine.playSoftTap();
+            document.getElementById('bub-combo').textContent = '0';
+            bub.el.style.backgroundColor = '#FCA5A5';
+            setTimeout(() => { if (bub.el) bub.el.style.backgroundColor = '#F1F5F9'; }, 240);
+            const prev = (this.q.a - 1) * this.q.b;
+            const hintEl = document.getElementById('bub-hint');
+            if (hintEl) hintEl.textContent = `💡 Hint: ${this.q.a - 1} rows of ${this.q.b} is ${prev}. Add 1 pulsing row of ${this.q.b}!`;
+            this.renderVisualHelper(true);
+          }
+        },
+
+        startLoop() {
+          if (this.turbo) {
+            const iv = setInterval(() => {
+              if (!this.running) return;
+              this.timeLeft -= 1;
+              const tEl = document.getElementById('bub-time');
+              if (tEl) tEl.textContent = this.timeLeft;
+              if (this.timeLeft <= 0) {
+                this.running = false;
+                clearInterval(iv);
+                SoundEngine.playLevelUp();
+                const ov = document.getElementById('bubble-overlay');
+                if (ov) {
+                  ov.classList.remove('hidden');
+                  ov.classList.add('flex');
+                  document.getElementById('bub-final-msg').textContent = `Awesome! You scored ${this.score} points!`;
+                }
+              }
+            }, 1000);
+            activeIntervals.push(iv);
+          }
+
+          const step = (ts) => {
+            if (!this.running || !document.getElementById('bubble-arena')) return;
+            const dt = this.lastTs ? Math.min(0.05, (ts - this.lastTs) / 1000) : 0.016;
+            this.lastTs = ts;
+
+            const arena = document.getElementById('bubble-arena');
+            const w = arena.clientWidth;
+            const h = arena.clientHeight;
+
+            for (const b of this.bubbles) {
+              b.y -= b.vy * dt;
+              b.phase += dt * 2.2;
+              const swayX = Math.max(8, Math.min(w - 86, b.x + Math.sin(b.phase) * 14));
+              if (b.y < -82) {
+                b.y = h + 10;
+                b.x = Math.max(12, Math.min(w - 90, b.x + (Math.random() * 40 - 20)));
+              }
+              b.el.style.transform = `translate3d(${swayX}px, ${b.y}px, 0)`;
+            }
+
+            const rafId = requestAnimationFrame(step);
+            activeRafs.push(rafId);
+          };
+          const rafId = requestAnimationFrame(step);
+          activeRafs.push(rafId);
+        }
+      },
+
+      /* =====================================================================
+         GAME 2: 🚀 ROCKET FUEL FACTORY (Tactile Row-Stacking Visual Builder)
+         ===================================================================== */
+      RocketGame: {
+        launches: 0,
+        targetRows: 4,
+        targetCols: 6,
+        loadedRows: 0,
+        phase: 'stack', // 'stack' | 'confirm' | 'launching'
+        showSkipCounts: true,
+        choices: [],
+
+        mount() {
+          clearTimers();
+          this.launches = 0;
+
+          document.getElementById('arcade-stage').innerHTML = `
+            <div class="comic-card p-4 sm:p-6 bg-white">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-2">
+                  <span class="comic-pill bg-amber-200 px-3.5 py-1 text-base font-bold">🚀 Rockets Launched: <span id="rkt-count">0</span></span>
+                </div>
+                <button type="button" id="rkt-btn-totals" onclick="PracticeArena.RocketGame.toggleTotals()"
+                  class="comic-pill bg-sky-100 px-3.5 py-1.5 text-sm font-bold">👀 Skip-Count Labels: ON</button>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                <!-- Left: Rocket Launch Pad & Fuel Gauge -->
+                <div class="lg:col-span-4 comic-card-sm bg-slate-900 text-white p-5 flex flex-col items-center justify-between min-h-[290px] overflow-hidden relative">
+                  <div class="text-xs font-display font-bold uppercase tracking-wider text-sky-300">Space Pad Alpha</div>
+                  <div id="rkt-svg-wrap" class="my-3 transition-transform">
+                    <svg width="110" height="140" viewBox="0 0 110 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M55 10 C75 34, 80 68, 76 100 L34 100 C30 68, 35 34, 55 10 Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="4"/>
+                      <path d="M55 10 C65 24, 70 34, 71 42 L39 42 C40 34, 45 24, 55 10 Z" fill="#F43F5E" stroke="#1E293B" stroke-width="3.5"/>
+                      <circle cx="55" cy="66" r="14" fill="#38BDF8" stroke="#1E293B" stroke-width="3.5"/>
+                      <circle cx="59" cy="62" r="4" fill="#FFFFFF"/>
+                      <path d="M34 80 L16 108 L35 102 Z" fill="#F59E0B" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+                      <path d="M76 80 L94 108 L75 102 Z" fill="#F59E0B" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+                      <path id="rkt-flame" d="M43 102 Q55 136 67 102 Z" fill="#FDE047" stroke="#F97316" stroke-width="3"/>
+                    </svg>
+                  </div>
+                  <div class="w-full">
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                      <span class="text-amber-300">Fuel Rows Loaded</span>
+                      <span id="rkt-gauge-txt">0 / 4</span>
+                    </div>
+                    <div class="w-full h-4 bg-slate-700 rounded-full border-2 border-slate-500 overflow-hidden">
+                      <div id="rkt-gauge-bar" class="h-full bg-emerald-400 transition-all duration-200" style="width:0%"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right: Interactive Fuel Tank Builder -->
+                <div class="lg:col-span-8 flex flex-col items-center gap-4">
+                  <div class="text-center">
+                    <div class="text-sm font-extrabold text-slate-500">Mission Order:</div>
+                    <div id="rkt-order" class="font-display text-3xl sm:text-4xl font-bold text-slate-900"></div>
+                  </div>
+
+                  <!-- Visual Stacked Fuel Rows -->
+                  <div id="rkt-tank" class="comic-card-sm bg-[#FFFDF5] p-4 w-full min-h-[160px] flex flex-col items-center justify-center overflow-x-auto"></div>
+
+                  <!-- Controls Area (swaps smoothly between Stack Buttons and Total Confirm) -->
+                  <div id="rkt-controls" class="w-full flex flex-col items-center gap-3"></div>
+                  <div id="rkt-msg" class="text-base font-extrabold text-center min-h-[24px]"></div>
+                </div>
+              </div>
+            </div>`;
+
+          this.nextMission();
+        },
+
+        toggleTotals() {
+          this.showSkipCounts = !this.showSkipCounts;
+          SoundEngine.playPop(3);
+          const btn = document.getElementById('rkt-btn-totals');
+          if (btn) {
+            btn.textContent = this.showSkipCounts ? '👀 Skip-Count Labels: ON' : '🧠 Skip-Count Labels: HIDDEN';
+            btn.classList.toggle('bg-sky-100', this.showSkipCounts);
+            btn.classList.toggle('bg-purple-200', !this.showSkipCounts);
+          }
+          this.syncUI();
+        },
+
+        nextMission() {
+          const tables = PracticeArena.getActiveTables();
+          const t = tables[Math.floor(Math.random() * tables.length)];
+          const rows = Math.floor(Math.random() * 8) + 2; // 2..9 rows so stacking stays snappy
+          this.targetRows = rows;
+          this.targetCols = t;
+          this.loadedRows = 0;
+          this.phase = 'stack';
+
+          const ans = rows * t;
+          const set = new Set([ans]);
+          [ans + t, Math.max(1, ans - t), ans + rows, ans + 2].forEach(c => {
+            if (set.size < 4 && c > 0) set.add(c);
+          });
+          while (set.size < 4) set.add(ans + set.size * 3);
+          this.choices = Array.from(set).sort(() => Math.random() - 0.5);
+
+          const svgWrap = document.getElementById('rkt-svg-wrap');
+          if (svgWrap) svgWrap.classList.remove('rocket-blast');
+          const msg = document.getElementById('rkt-msg');
+          if (msg) msg.textContent = '';
+
+          this.syncUI();
+        },
+
+        syncUI() {
+          const w = WORLDS[State.worldId];
+          document.getElementById('rkt-count').textContent = this.launches;
+          document.getElementById('rkt-order').innerHTML = `Load <span class="text-sky-600">${this.targetRows}</span> rows of <span class="text-pink-600">${this.targetCols}</span> fuel cells! (${this.targetRows} × ${this.targetCols})`;
+
+          const pct = Math.min(100, Math.round((this.loadedRows / this.targetRows) * 100));
+          document.getElementById('rkt-gauge-txt').textContent = `${this.loadedRows} / ${this.targetRows}`;
+          const bar = document.getElementById('rkt-gauge-bar');
+          bar.style.width = `${pct}%`;
+          bar.className = `h-full transition-all duration-200 ${this.loadedRows > this.targetRows ? 'bg-rose-400' : 'bg-emerald-400'}`;
+
+          const tank = document.getElementById('rkt-tank');
+          if (this.loadedRows === 0) {
+            tank.innerHTML = `<div class="text-slate-400 font-display font-bold text-lg">Tank is empty! Tap "➕ Add 1 Row" below!</div>`;
+          } else {
+            tank.innerHTML = Visuals.renderArrayHTML({
+              rows: this.loadedRows,
+              cols: this.targetCols,
+              primaryColor: w.tileColor,
+              showRowTotals: this.showSkipCounts && this.phase === 'stack'
+            });
+          }
+
+          const ctrl = document.getElementById('rkt-controls');
+          if (this.phase === 'stack') {
+            ctrl.innerHTML = `
+              <div class="flex flex-wrap justify-center gap-3">
+                <button type="button" onclick="PracticeArena.RocketGame.addRow(1)" class="comic-btn bg-emerald-400 hover:bg-emerald-300 px-6 py-3 text-lg">
+                  ➕ Add 1 Row of ${this.targetCols}
+                </button>
+                <button type="button" onclick="PracticeArena.RocketGame.addRow(-1)" ${this.loadedRows === 0 ? 'disabled' : ''} class="comic-btn bg-white hover:bg-rose-100 px-4 py-3 text-lg">
+                  ➖ Remove
+                </button>
+                <button type="button" onclick="PracticeArena.RocketGame.checkFuel()" class="comic-btn bg-amber-400 hover:bg-amber-300 px-6 py-3 text-lg">
+                  🔥 Ignite Tank!
+                </button>
+              </div>`;
+          } else if (this.phase === 'confirm') {
+            ctrl.innerHTML = `
+              <div class="font-display font-bold text-lg text-emerald-700">Tank Locked! Tap the total fuel (${this.targetRows} × ${this.targetCols}) to BLAST OFF:</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-lg">
+                ${this.choices.map(ch => `
+                  <button type="button" onclick="PracticeArena.RocketGame.launch(${ch})" class="comic-btn bg-amber-300 hover:bg-amber-200 text-2xl py-3">🚀 ${ch}</button>
+                `).join('')}
+              </div>`;
+          } else {
+            ctrl.innerHTML = `<div class="font-display text-2xl font-bold text-emerald-600 animate-zap">🚀 BLAST OFF!! ${this.targetRows} × ${this.targetCols} = ${this.targetRows * this.targetCols}!</div>`;
+          }
+        },
+
+        addRow(delta) {
+          if (this.phase !== 'stack') return;
+          const next = Math.max(0, Math.min(12, this.loadedRows + delta));
+          if (next === this.loadedRows) return;
+          this.loadedRows = next;
+          if (delta > 0) SoundEngine.playRowNote(this.loadedRows - 1);
+          else SoundEngine.playPop(1);
+          document.getElementById('rkt-msg').textContent = '';
+          this.syncUI();
+        },
+
+        checkFuel() {
+          const msg = document.getElementById('rkt-msg');
+          if (this.loadedRows === this.targetRows) {
+            SoundEngine.playSuccess(1);
+            this.phase = 'confirm';
+            msg.textContent = '';
+            this.syncUI();
+          } else if (this.loadedRows < this.targetRows) {
+            SoundEngine.playSoftTap();
+            msg.className = 'text-base font-extrabold text-center text-amber-700';
+            msg.textContent = `Need ${this.targetRows - this.loadedRows} more row${this.targetRows - this.loadedRows > 1 ? 's' : ''} of ${this.targetCols}!`;
+          } else {
+            SoundEngine.playSoftTap();
+            msg.className = 'text-base font-extrabold text-center text-rose-600';
+            msg.textContent = `Oops! Too much fuel! Tap "➖ Remove" ${this.loadedRows - this.targetRows} time(s)!`;
+          }
+        },
+
+        launch(val) {
+          const ans = this.targetRows * this.targetCols;
+          const msg = document.getElementById('rkt-msg');
+          if (val === ans) {
+            this.phase = 'launching';
+            this.launches += 1;
+            State.streak += 1;
+            State.addStars(10);
+            State.recordFact(this.targetRows, this.targetCols, true, this.showSkipCounts);
+            SoundEngine.playLevelUp();
+            const svgWrap = document.getElementById('rkt-svg-wrap');
+            if (svgWrap) svgWrap.classList.add('rocket-blast');
+            msg.textContent = '';
+            this.syncUI();
+            scheduleTimer(() => this.nextMission(), 1150);
+          } else {
+            State.streak = 0;
+            App.updateStatsBar();
+            State.recordFact(this.targetRows, this.targetCols, false, true);
+            SoundEngine.playSoftTap();
+            msg.className = 'text-base font-extrabold text-center text-amber-800';
+            msg.textContent = `Almost! Count your ${this.targetRows} rows of ${this.targetCols} in the tank above and try again!`;
+          }
+        }
+      },
+
+      /* =====================================================================
+         GAME 3: 🐸 BEAT-HOPPER (Skip-Count Musical Rhythm Track 1× to 12×)
+         ===================================================================== */
+      HopperGame: {
+        table: 5,
+        step: 1, // current multiplier 1..12
+        choices: [],
+
+        mount() {
+          clearTimers();
+          const tables = PracticeArena.getActiveTables();
+          this.table = tables[Math.floor(Math.random() * tables.length)];
+          this.step = 1;
+
+          document.getElementById('arcade-stage').innerHTML = `
+            <div class="comic-card p-4 sm:p-6 bg-white">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <span class="comic-pill bg-emerald-200 px-3.5 py-1 text-base font-bold">🐸 Skip-Count Beat: ×<span id="hop-table-num">${this.table}</span></span>
+                </div>
+                <button type="button" onclick="PracticeArena.HopperGame.pickNewTable()" class="comic-pill bg-amber-100 hover:bg-amber-200 px-3.5 py-1.5 text-sm font-bold">
+                  🔀 Switch Table
+                </button>
+              </div>
+
+              <!-- 12 Musical Stepping Stones -->
+              <div id="hop-stones" class="flex flex-wrap justify-center gap-2 mb-5"></div>
+
+              <!-- Active Equation + Live Growing Array -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                <div class="lg:col-span-6 flex flex-col items-center gap-4">
+                  <div id="hop-prompt" class="font-display text-3xl sm:text-4xl font-bold text-center bg-emerald-50 border-[3px] border-slate-800 rounded-2xl px-6 py-4 w-full"></div>
+                  <div id="hop-pads" class="grid grid-cols-2 gap-3 w-full"></div>
+                  <div id="hop-msg" class="text-base font-extrabold text-center min-h-[24px]"></div>
+                </div>
+                <div id="hop-visual" class="lg:col-span-6 comic-card-sm bg-[#FFFDF5] p-4 flex flex-col items-center justify-center min-h-[180px] overflow-x-auto"></div>
+              </div>
+            </div>`;
+
+          this.prepareStep();
+        },
+
+        pickNewTable() {
+          const tables = PracticeArena.getActiveTables();
+          const idx = tables.indexOf(this.table);
+          this.table = tables[(idx + 1) % tables.length];
+          this.step = 1;
+          SoundEngine.playPop(4);
+          this.prepareStep();
+        },
+
+        prepareStep() {
+          const ans = this.step * this.table;
+          const set = new Set([ans]);
+          [ans + this.table, Math.max(1, ans - this.table), ans + 2, Math.max(1, ans - 1), ans + 10].forEach(c => {
+            if (set.size < 4 && c > 0) set.add(c);
+          });
+          while (set.size < 4) set.add(ans + set.size * 2);
+          this.choices = Array.from(set).sort(() => Math.random() - 0.5);
+          this.syncUI();
+        },
+
+        syncUI() {
+          const w = WORLDS[State.worldId];
+          document.getElementById('hop-table-num').textContent = this.table;
+
+          // Render 12 stepping stones cleanly
+          document.getElementById('hop-stones').innerHTML = Array.from({ length: 12 }, (_, i) => {
+            const mult = i + 1;
+            const done = mult < this.step;
+            const curr = mult === this.step;
+            return `
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border-[2.5px] border-slate-800 flex flex-col items-center justify-center font-display font-bold transition-all ${done ? 'bg-emerald-300 text-slate-900' : (curr ? 'bg-amber-300 scale-110 ring-4 ring-amber-200' : 'bg-slate-100 text-slate-400')}">
+                <span class="text-[10px] leading-none opacity-70">×${mult}</span>
+                <span class="text-base sm:text-lg leading-tight">${done ? mult * this.table : (curr ? '🐸' : '?')}</span>
+              </div>`;
+          }).join('');
+
+          const promptEl = document.getElementById('hop-prompt');
+          const padsEl = document.getElementById('hop-pads');
+
+          if (this.step > 12) {
+            promptEl.innerHTML = `🏆 Full ×${this.table} Track Cleared!`;
+            padsEl.innerHTML = `
+              <button type="button" onclick="PracticeArena.HopperGame.pickNewTable()" class="comic-btn bg-emerald-400 hover:bg-emerald-300 col-span-2 py-3 text-xl">
+                Hop Next Table →
+              </button>`;
+          } else {
+            promptEl.innerHTML = `${this.step} <span class="text-emerald-600">×</span> ${this.table} <span class="text-slate-400">=</span> <span class="text-amber-500">?</span>`;
+            padsEl.innerHTML = this.choices.map(ch => `
+              <button type="button" onclick="PracticeArena.HopperGame.tapPad(${ch})"
+                class="comic-btn bg-white hover:bg-emerald-100 text-2xl sm:text-3xl py-4">
+                🎵 ${ch}
+              </button>`).join('');
+          }
+
+          // Live growing visual array (shows completed rows + pulsing new row!)
+          const vis = document.getElementById('hop-visual');
+          const rowsToShow = Math.min(12, this.step);
+          vis.innerHTML = `
+            <div class="text-xs font-extrabold text-slate-500 mb-2">
+              ${this.step > 12 ? `All 12 rows of ${this.table} = ${12 * this.table}!` : `Add row #${this.step} (+${this.table}) to ${(this.step - 1) * this.table}!`}
+            </div>
+            ${Visuals.renderArrayHTML({
+              rows: rowsToShow,
+              cols: this.table,
+              primaryColor: w.tileColor,
+              highlightUpToRow: this.step > 12 ? -1 : this.step - 1,
+              pulseRow: this.step > 12 ? -1 : this.step - 1,
+              showRowTotals: false
+            })}`;
+        },
+
+        tapPad(val) {
+          const ans = this.step * this.table;
+          const msg = document.getElementById('hop-msg');
+          if (val === ans) {
+            SoundEngine.playRowNote(this.step - 1);
+            State.streak += 1;
+            State.addStars(5);
+            State.recordFact(this.step, this.table, true, true);
+            msg.className = 'text-base font-extrabold text-center text-emerald-700';
+            msg.textContent = `✨ Hop! ${this.step} × ${this.table} = ${ans}!`;
+            this.step += 1;
+            if (this.step > 12) {
+              State.addStars(25);
+              SoundEngine.playLevelUp();
+              App.spawnConfetti();
+              this.syncUI();
+            } else {
+              this.prepareStep();
+            }
+          } else {
+            State.streak = 0;
+            App.updateStatsBar();
+            State.recordFact(this.step, this.table, false, true);
+            SoundEngine.playSoftTap();
+            msg.className = 'text-base font-extrabold text-center text-amber-800';
+            msg.textContent = `💡 Start at ${(this.step - 1) * this.table} and add ${this.table} more!`;
+          }
+        }
+      },
+
+      /* =====================================================================
+         GAME 4: 🧩 QUEST MIX (18-Question Easy/Med/Hard Ramp — Zero Refresh!)
+         ===================================================================== */
+      QuestMix: {
+        difficulty: 'all',
+        questions: [],
+        qIndex: 0,
+        answered: false,
+        usedVisual: false,
+        peekOpen: false,
+        feedback: null,
+        buildRows: 2,
+        buildCols: 2,
+        sliceInput1: '',
+        sliceInput2: '',
+        sliceInputTotal: '',
+        sortSelected: {},
+
+        start(diff = 'all') {
+          clearTimers();
+          this.difficulty = diff;
+          const tables = PracticeArena.getActiveTables();
+          const w = WORLDS[State.worldId];
+          this.questions = [];
+
+          const makeQ = (tier, forcedType) => {
+            const table = tables[Math.floor(Math.random() * tables.length)];
+            const other = Math.floor(Math.random() * 11) + 2;
+            const swap = Math.random() > 0.5;
+            const a = swap ? other : table;
+            const b = swap ? table : other;
+            const ans = a * b;
+
+            const makeChoices = (correct, stepA, stepB) => {
+              const set = new Set([correct]);
+              [correct + stepB, Math.max(1, correct - stepB), correct + stepA, Math.max(1, correct - stepA), correct + 2, correct + 10]
+                .filter(v => v > 0 && v !== correct)
+                .forEach(c => { if (set.size < 4) set.add(c); });
+              while (set.size < 4) set.add(correct + set.size * 3);
+              return Array.from(set).sort(() => Math.random() - 0.5);
+            };
+
+            if (tier === 'easy') {
+              const types = ['buildArray', 'skipCount', 'visualMatch'];
+              const type = forcedType || types[Math.floor(Math.random() * types.length)];
+              if (type === 'buildArray') {
+                const r = Math.min(a, 8), c = Math.min(b, 10);
+                return { tier, type, a: r, b: c, ans: r * c, prompt: `Build an array for ${r} × ${c}!` };
+              }
+              if (type === 'skipCount') {
+                const step = table, startIdx = Math.floor(Math.random() * 4) + 1, missingPos = Math.floor(Math.random() * 3) + 1;
+                const seq = [0, 1, 2, 3, 4].map(k => (startIdx + k) * step);
+                const targetVal = seq[missingPos];
+                return {
+                  tier, type, a: startIdx + missingPos, b: step, ans: targetVal,
+                  seq, missingPos, step,
+                  choices: makeChoices(targetVal, step, Math.max(2, step - 1)),
+                  prompt: `Tap the missing beat on the ×${step} track!`
+                };
+              }
+              const r = Math.min(a, 6), c = Math.min(b, 8);
+              const eqCorrect = `${r} × ${c} = ${r * c}`;
+              return {
+                tier, type, a: r, b: c, ans: eqCorrect,
+                choices: [eqCorrect, `${r} × ${c + 1} = ${r * (c + 1)}`, `${r + 1} × ${c} = ${(r + 1) * c}`, `${r} + ${c} = ${r + c}`].sort(() => Math.random() - 0.5),
+                prompt: `Which equation matches these crates?`
+              };
+            }
+
+            if (tier === 'medium') {
+              const types = ['missingFactor', 'twinMatch', 'factSort'];
+              const type = forcedType || types[Math.floor(Math.random() * types.length)];
+              if (type === 'missingFactor') {
+                return { tier, type, a, b, ans: b, choices: makeChoices(b, 1, 2), prompt: `Missing Factor Mystery! Find the secret number:` };
+              }
+              if (type === 'twinMatch') {
+                const r = Math.min(a, 9), c = Math.min(b === r ? (r % 9) + 2 : b, 10);
+                const correctTwin = `${c} × ${r}`;
+                return {
+                  tier, type, a: r, b: c, ans: correctTwin,
+                  choices: [correctTwin, `${c} × ${r + 1}`, `${Math.max(1, c - 1)} × ${r}`, `${c + 1} × ${Math.max(1, r - 1)}`].sort(() => Math.random() - 0.5),
+                  prompt: `Spot the Commutative Twin! Which card has the exact same blocks as ${r} × ${c}?`
+                };
+              }
+              const t = table === 1 ? 2 : table;
+              const mult1 = t * (Math.floor(Math.random() * 5) + 2);
+              const mult2 = t * (Math.floor(Math.random() * 5) + 7);
+              const cards = [
+                { val: mult1, isMult: true }, { val: mult2, isMult: true },
+                { val: mult1 + 1, isMult: false }, { val: mult2 - 1, isMult: false }
+              ].sort(() => Math.random() - 0.5);
+              return { tier, type, a: t, b: mult1 / t, ans: [mult1, mult2], targetTable: t, cards, prompt: `Fact Factory! Tap ALL multiples of ${t}:` };
+            }
+
+            const types = ['sliceSolve', 'debugRobot', 'storyProblem'];
+            const type = forcedType || types[Math.floor(Math.random() * types.length)];
+            if (type === 'sliceSolve') {
+              const bigCol = [7, 8, 9, 11, 12][Math.floor(Math.random() * 5)];
+              const row = tables.includes(bigCol) ? (Math.floor(Math.random() * 7) + 3) : Math.max(3, Math.min(9, table));
+              const sliceAt = bigCol >= 11 ? 10 : 5;
+              return { tier, type, a: row, b: bigCol, sliceAt, part1: row * sliceAt, part2: row * (bigCol - sliceAt), ans: row * bigCol, prompt: `Laser Slice & Solve ${row} × ${bigCol} in two easy pieces!` };
+            }
+            if (type === 'debugRobot') {
+              const r = Math.max(3, Math.min(9, a)), c = Math.max(3, Math.min(10, b)), realAns = r * c;
+              return { tier, type, a: r, b: c, ans: realAns, robotClaim: realAns - c, choices: makeChoices(realAns, c, r), prompt: `Debug the Robot! Fix Glitch-Bot’s mistake!` };
+            }
+            const tpl = w.storyTemplates[Math.floor(Math.random() * w.storyTemplates.length)];
+            const r = Math.min(a, 10), c = Math.min(b, 12);
+            return { tier, type, a: r, b: c, ans: r * c, emoji: tpl.emoji, story: tpl.text.replace('{a}', r).replace('{b}', c), choices: makeChoices(r * c, c, r), prompt: `Comic Story Challenge!` };
+          };
+
+          if (diff === 'all') {
+            ['buildArray', 'skipCount', 'visualMatch', 'skipCount', 'buildArray', 'visualMatch'].forEach(t => this.questions.push(makeQ('easy', t)));
+            ['missingFactor', 'twinMatch', 'factSort', 'missingFactor', 'twinMatch', 'factSort'].forEach(t => this.questions.push(makeQ('medium', t)));
+            ['sliceSolve', 'debugRobot', 'storyProblem', 'sliceSolve', 'debugRobot', 'storyProblem'].forEach(t => this.questions.push(makeQ('hard', t)));
+          } else {
+            for (let i = 0; i < 6; i++) this.questions.push(makeQ(diff));
+          }
+
+          this.qIndex = 0;
+          this.resetQuestionState();
+          this.mountShell();
+          this.renderQuestion();
+        },
+
+        resetQuestionState() {
+          this.answered = false;
+          this.usedVisual = false;
+          this.peekOpen = false;
+          this.feedback = null;
+          this.buildRows = 2;
+          this.buildCols = 2;
+          this.sliceInput1 = '';
+          this.sliceInput2 = '';
+          this.sliceInputTotal = '';
+          this.sortSelected = {};
+        },
+
+        /** Mounts the Quest Mix card ONCE so interactions never refresh the card */
+        mountShell() {
+          const stage = document.getElementById('arcade-stage');
+          if (!stage) return;
+          stage.innerHTML = `
+            <div class="comic-card p-4 sm:p-7 bg-white">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span id="qm-tier-badge" class="comic-pill px-3.5 py-1 text-sm"></span>
+                  <span id="qm-counter" class="font-display font-bold text-slate-600 text-base"></span>
+                </div>
+                <div id="qm-diff-btns" class="hide-in-focus flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <div class="w-full h-3.5 bg-slate-200 border-2 border-slate-800 rounded-full overflow-hidden mb-5">
+                <div id="qm-progress" class="h-full bg-emerald-400 transition-all duration-300" style="width:0%"></div>
+              </div>
+
+              <div id="qm-body"></div>
+              <div id="qm-feedback"></div>
+            </div>`;
+        },
+
+        renderQuestion() {
+          const bodyEl = document.getElementById('qm-body');
+          const fbEl = document.getElementById('qm-feedback');
+          if (!bodyEl) return;
+
+          const w = WORLDS[State.worldId];
+
+          // Update difficulty pills
+          document.getElementById('qm-diff-btns').innerHTML = [
+            { id: 'all', label: 'Full Ramp (18)' },
+            { id: 'easy', label: 'Easy' },
+            { id: 'medium', label: 'Medium' },
+            { id: 'hard', label: 'Hard' }
+          ].map(d => `
+            <button type="button" onclick="PracticeArena.QuestMix.start('${d.id}')"
+              class="comic-pill px-3 py-1 text-xs sm:text-sm ${this.difficulty === d.id ? 'bg-slate-800 text-white' : 'bg-white'}">
+              ${d.label}
+            </button>`).join('');
+
+          if (this.qIndex >= this.questions.length) {
+            document.getElementById('qm-progress').style.width = '100%';
+            fbEl.innerHTML = '';
+            bodyEl.innerHTML = `
+              <div class="py-6 text-center">
+                <div class="text-6xl mb-3">🏆</div>
+                <h3 class="font-display text-4xl font-bold mb-2">Quest Mix Smashed!</h3>
+                <p class="text-lg font-bold text-slate-600 mb-6">You completed all ${this.questions.length} challenges!</p>
+                <div class="flex flex-wrap justify-center gap-3">
+                  ${State.customTables
+                    ? `<button onclick="ParentPortal.exitCustomSession()" class="comic-btn bg-sky-300 px-6 py-3 text-lg">Back to Worlds</button>`
+                    : `<button onclick="App.setStage(4)" class="comic-btn bg-rose-400 hover:bg-rose-300 text-white px-7 py-3 text-xl">👾 Challenge ${w.bossName} →</button>`
+                  }
+                  <button onclick="PracticeArena.QuestMix.start(PracticeArena.QuestMix.difficulty)" class="comic-btn bg-amber-300 px-6 py-3 text-lg">Play Another Round</button>
+                </div>
+              </div>`;
+            return;
+          }
+
+          const q = this.questions[this.qIndex];
+          const tierMeta = {
+            easy: { label: 'Easy • Foundation', bg: 'bg-emerald-200' },
+            medium: { label: 'Medium • Fluency', bg: 'bg-sky-200' },
+            hard: { label: 'Hard • Mastery', bg: 'bg-purple-200' }
+          }[q.tier];
+
+          const badge = document.getElementById('qm-tier-badge');
+          badge.className = `comic-pill ${tierMeta.bg} px-3.5 py-1 text-sm`;
+          badge.textContent = tierMeta.label;
+          document.getElementById('qm-counter').textContent = `Question ${this.qIndex + 1} / ${this.questions.length}`;
+          document.getElementById('qm-progress').style.width = `${Math.round((this.qIndex / this.questions.length) * 100)}%`;
+
+          let inner = `<h3 class="font-display text-2xl sm:text-3xl font-bold text-center text-slate-900 mb-5">${q.prompt}</h3>`;
+
+          if (q.type === 'buildArray') {
+            inner += `
+              <div class="flex flex-col items-center gap-4">
+                <div class="font-display text-3xl sm:text-4xl font-bold bg-amber-100 border-[3px] border-slate-800 rounded-2xl px-6 py-2">
+                  Target: ${q.a} × ${q.b}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-lg bg-slate-50 border-2 border-slate-800 rounded-2xl p-3.5">
+                  <div>
+                    <div id="qm-lbl-r" class="font-display font-bold text-sky-700 mb-1">Rows: ${this.buildRows}</div>
+                    <input id="qm-sld-r" type="range" min="1" max="10" value="${this.buildRows}" oninput="PracticeArena.QuestMix.setBuild(parseInt(this.value), PracticeArena.QuestMix.buildCols)" class="kid-slider w-full" />
+                  </div>
+                  <div>
+                    <div id="qm-lbl-c" class="font-display font-bold text-pink-700 mb-1">Columns: ${this.buildCols}</div>
+                    <input id="qm-sld-c" type="range" min="1" max="10" value="${this.buildCols}" oninput="PracticeArena.QuestMix.setBuild(PracticeArena.QuestMix.buildRows, parseInt(this.value))" class="kid-slider w-full" />
+                  </div>
+                </div>
+                <div class="comic-card-sm bg-[#FFFDF5] p-4 w-full flex flex-col items-center overflow-x-auto">
+                  <div id="qm-arr-title" class="font-display font-bold text-xl mb-2">Your Array: ${this.buildRows} × ${this.buildCols} = ${this.buildRows * this.buildCols}</div>
+                  <div id="qm-arr-grid">${Visuals.renderArrayHTML({ rows: this.buildRows, cols: this.buildCols, primaryColor: w.tileColor, showRowTotals: true })}</div>
+                </div>
+                <button type="button" id="qm-btn-check" onclick="PracticeArena.QuestMix.checkBuildArray()" class="comic-btn bg-emerald-400 hover:bg-emerald-300 px-8 py-3 text-xl">Check My Array ✓</button>
+              </div>`;
+          } else if (q.type === 'skipCount') {
+            inner += `
+              <div class="flex flex-col items-center gap-5">
+                <div id="qm-skip-seq" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 py-2">
+                  ${q.seq.map((val, idx) => {
+                    const isMissing = idx === q.missingPos;
+                    return `
+                      <div class="flex items-center gap-2">
+                        <button type="button" onclick="SoundEngine.playRowNote(${idx})" class="comic-card-sm w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center font-display text-2xl sm:text-3xl font-bold ${isMissing ? 'bg-amber-300' : 'bg-white'}">
+                          ${isMissing ? '?' : val}
+                        </button>
+                        ${idx < q.seq.length - 1 ? `<span class="font-display font-bold text-slate-400">+${q.step}→</span>` : ''}
+                      </div>`;
+                  }).join('')}
+                </div>
+                <div id="qm-choices" class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-xl">
+                  ${q.choices.map(ch => `<button type="button" onclick="PracticeArena.QuestMix.checkChoice(${ch})" class="comic-btn bg-white hover:bg-amber-100 text-2xl py-3">${ch}</button>`).join('')}
+                </div>
+              </div>`;
+          } else if (q.type === 'visualMatch') {
+            inner += `
+              <div class="flex flex-col items-center gap-5">
+                ${Visuals.renderEqualGroupsHTML({ groups: q.a, perGroup: q.b, emoji: '⭐' })}
+                <div id="qm-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl">
+                  ${q.choices.map(ch => `<button type="button" onclick="PracticeArena.QuestMix.checkChoice('${ch}')" class="comic-btn bg-white hover:bg-sky-100 text-xl py-3">${ch}</button>`).join('')}
+                </div>
+              </div>`;
+          } else if (q.type === 'missingFactor') {
+            inner += `
+              <div class="flex flex-col items-center gap-4">
+                <div class="font-display text-4xl sm:text-5xl font-bold bg-sky-50 border-[3px] border-slate-800 rounded-2xl px-8 py-4">
+                  ${q.a} × <span id="qm-missing-slot" class="inline-block px-4 py-0.5 rounded-xl bg-amber-300 border-2 border-slate-800">?</span> = ${q.a * q.b}
+                </div>
+                <div id="qm-peek-wrap" class="w-full flex justify-center">
+                  <button type="button" onclick="PracticeArena.QuestMix.openPeek()" class="comic-pill bg-amber-100 hover:bg-amber-200 px-4 py-1.5 text-base">
+                    👀 Peek Visually (Show Array Helper)
+                  </button>
+                </div>
+                <div id="qm-choices" class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-xl mt-2">
+                  ${q.choices.map(ch => `<button type="button" onclick="PracticeArena.QuestMix.checkChoice(${ch})" class="comic-btn bg-white hover:bg-amber-100 text-2xl py-3">${ch}</button>`).join('')}
+                </div>
+              </div>`;
+          } else if (q.type === 'twinMatch') {
+            inner += `
+              <div class="flex flex-col items-center gap-4">
+                <div class="comic-card-sm bg-[#FFFDF5] p-4 flex flex-col items-center overflow-x-auto">
+                  <div class="font-display font-bold text-xl mb-2">${q.a} × ${q.b} (Flip it 90° in your head!)</div>
+                  ${Visuals.renderArrayHTML({ rows: q.a, cols: q.b, primaryColor: w.tileColor })}
+                </div>
+                <div id="qm-choices" class="grid grid-cols-2 gap-3 w-full max-w-md">
+                  ${q.choices.map(ch => `<button type="button" onclick="PracticeArena.QuestMix.checkChoice('${ch}')" class="comic-btn bg-white hover:bg-pink-100 text-2xl py-3">${ch}</button>`).join('')}
+                </div>
+              </div>`;
+          } else if (q.type === 'factSort') {
+            inner += `
+              <div class="flex flex-col items-center gap-4">
+                <div class="comic-pill bg-indigo-100 px-5 py-2 text-lg font-bold">Bucket: Multiples of ${q.targetTable}</div>
+                <div id="qm-sort-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-xl">
+                  ${q.cards.map(card => `
+                    <button type="button" id="sort-card-${card.val}" onclick="PracticeArena.QuestMix.toggleSort(${card.val})"
+                      class="comic-btn text-2xl py-4 bg-white hover:bg-slate-50">${card.val}</button>
+                  `).join('')}
+                </div>
+                <button type="button" id="qm-btn-check" onclick="PracticeArena.QuestMix.checkFactSort()" class="comic-btn bg-amber-400 hover:bg-amber-300 px-8 py-3 text-xl">Drop Into Bucket ✓</button>
+              </div>`;
+          } else if (q.type === 'sliceSolve') {
+            const leftCols = q.sliceAt, rightCols = q.b - q.sliceAt;
+            inner += `
+              <div class="flex flex-col items-center gap-4 w-full">
+                <div class="font-display text-3xl sm:text-4xl font-bold">${q.a} × ${q.b} = (${q.a} × ${leftCols}) + (${q.a} × ${rightCols})</div>
+                <div class="comic-card-sm bg-[#FFFDF5] p-3 w-full flex justify-center overflow-x-auto">
+                  ${Visuals.renderArrayHTML({ rows: q.a, cols: q.b, sliceCol: q.sliceAt, primaryColor: '#38BDF8', altColor: '#FB7185' })}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-2xl items-end">
+                  <div class="comic-card-sm bg-sky-50 p-3 text-center">
+                    <label class="block font-display font-bold text-sm text-sky-900 mb-1">Step 1A: ${q.a} × ${leftCols} =</label>
+                    <input id="inp-slice-1" type="number" inputmode="numeric" oninput="PracticeArena.QuestMix.sliceInput1 = this.value" placeholder="?" class="w-full text-center font-display text-2xl font-bold border-2 border-slate-800 rounded-xl py-2 bg-white" />
+                  </div>
+                  <div class="comic-card-sm bg-rose-50 p-3 text-center">
+                    <label class="block font-display font-bold text-sm text-rose-900 mb-1">Step 1B: ${q.a} × ${rightCols} =</label>
+                    <input id="inp-slice-2" type="number" inputmode="numeric" oninput="PracticeArena.QuestMix.sliceInput2 = this.value" placeholder="?" class="w-full text-center font-display text-2xl font-bold border-2 border-slate-800 rounded-xl py-2 bg-white" />
+                  </div>
+                  <div class="comic-card-sm bg-emerald-50 p-3 text-center">
+                    <label class="block font-display font-bold text-sm text-emerald-900 mb-1">Step 2: Add Both =</label>
+                    <input id="inp-slice-tot" type="number" inputmode="numeric" oninput="PracticeArena.QuestMix.sliceInputTotal = this.value" placeholder="Total" class="w-full text-center font-display text-2xl font-bold border-2 border-slate-800 rounded-xl py-2 bg-white" />
+                  </div>
+                </div>
+                <button type="button" id="qm-btn-check" onclick="PracticeArena.QuestMix.checkSliceSolve()" class="comic-btn bg-emerald-400 hover:bg-emerald-300 px-8 py-3 text-xl">Check Both Steps ✓</button>
+              </div>`;
+          } else if (q.type === 'debugRobot') {
+            inner += `
+              <div class="flex flex-col items-center gap-4">
+                <div class="flex items-center gap-3 bg-rose-50 border-2 border-slate-800 rounded-2xl p-4 max-w-xl w-full">
+                  <div class="shrink-0">${Art.boss(w.bossId, 68)}</div>
+                  <div>
+                    <div class="font-display font-bold text-rose-700 text-sm">🤖 GLITCHY CLAIM:</div>
+                    <div class="font-display text-2xl font-bold text-slate-900">"Beep boop! ${q.a} × ${q.b} = ${q.robotClaim}!"</div>
+                  </div>
+                </div>
+                <div class="comic-card-sm bg-[#FFFDF5] p-3 flex flex-col items-center overflow-x-auto">
+                  <div class="text-xs font-extrabold text-slate-500 mb-1.5">Inspect the real ${q.a} × ${q.b} grid (the missed row is pulsing!):</div>
+                  ${Visuals.renderArrayHTML({ rows: q.a, cols: q.b, highlightUpToRow: q.a - 1, pulseRow: q.a - 1 })}
+                </div>
+                <div id="qm-choices" class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-xl">
+                  ${q.choices.map(ch => `<button type="button" onclick="PracticeArena.QuestMix.checkChoice(${ch})" class="comic-btn bg-white hover:bg-emerald-100 text-2xl py-3">${ch}</button>`).join('')}
+                </div>
+              </div>`;
+          } else {
+            inner += `
+              <div class="flex flex-col items-center gap-4">
+                <div class="speech-bubble p-5 max-w-2xl w-full text-center">
+                  <div class="text-4xl mb-2">${q.emoji}</div>
+                  <p class="font-display text-xl sm:text-2xl font-bold text-slate-900">${q.story}</p>
+                </div>
+                <div id="qm-peek-wrap" class="w-full flex justify-center">
+                  <button type="button" onclick="PracticeArena.QuestMix.openPeek()" class="comic-pill bg-amber-100 hover:bg-amber-200 px-4 py-1.5 text-base">
+                    📝 Open Visual Scratchpad Grid
+                  </button>
+                </div>
+                <div id="qm-choices" class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-xl">
+                  ${q.choices.map(ch => `<button type="button" onclick="PracticeArena.QuestMix.checkChoice(${ch})" class="comic-btn bg-white hover:bg-amber-100 text-2xl py-3">${ch}</button>`).join('')}
+                </div>
+              </div>`;
+          }
+
+          bodyEl.innerHTML = inner;
+          fbEl.innerHTML = '';
+        },
+
+        /** Surgical slider update for Build Array question — zero screen flicker! */
+        setBuild(r, c) {
+          if (this.answered) return;
+          this.buildRows = r;
+          this.buildCols = c;
+          SoundEngine.playPop((r + c) % 10);
+          const w = WORLDS[State.worldId];
+          document.getElementById('qm-lbl-r').textContent = `Rows: ${r}`;
+          document.getElementById('qm-lbl-c').textContent = `Columns: ${c}`;
+          document.getElementById('qm-arr-title').textContent = `Your Array: ${r} × ${c} = ${r * c}`;
+          document.getElementById('qm-arr-grid').innerHTML = Visuals.renderArrayHTML({ rows: r, cols: c, primaryColor: w.tileColor, showRowTotals: true });
+        },
+
+        openPeek() {
+          const q = this.questions[this.qIndex];
+          const w = WORLDS[State.worldId];
+          this.peekOpen = true;
+          this.usedVisual = true;
+          SoundEngine.playPop(4);
+          const wrap = document.getElementById('qm-peek-wrap');
+          if (wrap) {
+            wrap.innerHTML = `
+              <div class="comic-card-sm bg-[#FFFDF5] p-3 flex flex-col items-center overflow-x-auto tile-snap">
+                <div class="text-xs font-bold text-slate-500 mb-1">Visual Grid: ${q.a} rows of ${q.b}</div>
+                ${Visuals.renderArrayHTML({ rows: q.a, cols: q.b, primaryColor: w.tileColor, showRowTotals: q.type === 'missingFactor' })}
+              </div>`;
+          }
+        },
+
+        toggleSort(val) {
+          if (this.answered) return;
+          this.sortSelected[val] = !this.sortSelected[val];
+          SoundEngine.playPop(3);
+          const btn = document.getElementById(`sort-card-${val}`);
+          if (btn) {
+            const on = !!this.sortSelected[val];
+            btn.className = `comic-btn text-2xl py-4 ${on ? 'bg-emerald-300 ring-4 ring-emerald-400/50' : 'bg-white hover:bg-slate-50'}`;
+            btn.textContent = on ? `✓ ${val}` : `${val}`;
+          }
+        },
+
+        renderFeedback() {
+          const q = this.questions[this.qIndex];
+          const fbEl = document.getElementById('qm-feedback');
+          if (!fbEl || !this.feedback) return;
+
+          fbEl.innerHTML = `
+            <div class="mt-5 comic-card-sm p-4 tile-snap ${this.feedback.ok ? 'bg-emerald-100' : 'bg-amber-50'}">
+              <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="text-base sm:text-lg font-extrabold ${this.feedback.ok ? 'text-emerald-900' : 'text-amber-900'}">
+                  ${this.feedback.ok ? '🌟 ' : '💡 '}${this.feedback.msg}
+                </div>
+                ${this.answered ? `
+                  <button type="button" onclick="PracticeArena.QuestMix.next()" class="comic-btn bg-amber-400 hover:bg-amber-300 px-6 py-2 text-lg shrink-0 w-full sm:w-auto">
+                    ${this.qIndex + 1 >= this.questions.length ? 'Finish Round →' : 'Next Question →'}
+                  </button>` : ''}
+              </div>
+              ${this.feedback.showDiagnostic ? `
+                <div class="mt-3 pt-3 border-t-2 border-dashed border-amber-300 flex flex-col items-center overflow-x-auto">
+                  <div class="text-xs font-bold text-amber-900 mb-2">Look at the pulsing row to see why!</div>
+                  ${Visuals.renderArrayHTML({ rows: q.a, cols: q.b, highlightUpToRow: Math.max(1, q.a - 1), pulseRow: q.a - 1, showRowTotals: true })}
+                </div>` : ''}
+            </div>`;
+        },
+
+        lockInputs() {
+          document.querySelectorAll('#qm-choices button, #qm-btn-check, #qm-sld-r, #qm-sld-c, #inp-slice-1, #inp-slice-2, #inp-slice-tot').forEach(el => {
+            el.disabled = true;
+          });
+        },
+
+        handleCorrect(msg) {
+          const q = this.questions[this.qIndex];
+          this.answered = true;
+          State.streak += 1;
+          if (State.streak > State.bestStreak) State.bestStreak = State.streak;
+          State.addStars(q.tier === 'hard' ? 15 : (q.tier === 'medium' ? 10 : 5));
+          State.recordFact(q.a, q.b, true, this.usedVisual);
+          SoundEngine.playSuccess(State.streak);
+          this.lockInputs();
+          const slot = document.getElementById('qm-missing-slot');
+          if (slot) slot.textContent = q.ans;
+          this.feedback = { ok: true, msg, showDiagnostic: false };
+          this.renderFeedback();
+        },
+
+        handleGentleHint(msg, showDiagnostic = true) {
+          const q = this.questions[this.qIndex];
+          State.streak = 0;
+          State.save();
+          App.updateStatsBar();
+          State.recordFact(q.a, q.b, false, this.usedVisual);
+          SoundEngine.playSoftTap();
+          this.usedVisual = true;
+          this.feedback = { ok: false, msg, showDiagnostic };
+          this.renderFeedback();
+        },
+
+        checkBuildArray() {
+          const q = this.questions[this.qIndex];
+          const exact = (this.buildRows === q.a && this.buildCols === q.b) || (this.buildRows === q.b && this.buildCols === q.a);
+          if (exact) this.handleCorrect(`Spot on! ${this.buildRows} × ${this.buildCols} = ${q.ans} blocks!`);
+          else this.handleGentleHint(`Almost! Your array is ${this.buildRows} × ${this.buildCols}. Try adjusting to ${q.a} rows and ${q.b} columns!`, false);
+        },
+
+        checkChoice(val) {
+          if (this.answered) return;
+          const q = this.questions[this.qIndex];
+          if (val == q.ans) {
+            this.handleCorrect(`Boom! ${q.a} × ${q.b} = ${q.a * q.b}! Awesome thinking!`);
+          } else {
+            let hint = `Not quite ${val}! Let’s look at the visual blocks and try again.`;
+            if (q.type === 'debugRobot' || q.type === 'storyProblem') {
+              hint = `Good try! ${q.a - 1} rows of ${q.b} is ${(q.a - 1) * q.b}. Add 1 more pulsing row of ${q.b}!`;
+            } else if (q.type === 'missingFactor') {
+              hint = `Count how many ${q.a}s fit into ${q.a * q.b}! Tap "Peek Visually" for a grid clue.`;
+            }
+            this.handleGentleHint(hint, q.type !== 'visualMatch' && q.type !== 'twinMatch');
+          }
+        },
+
+        checkFactSort() {
+          const q = this.questions[this.qIndex];
+          const picked = Object.keys(this.sortSelected).filter(k => this.sortSelected[k]).map(Number).sort((a, b) => a - b);
+          const expected = [...q.ans].sort((a, b) => a - b);
+          if (JSON.stringify(picked) === JSON.stringify(expected)) {
+            this.handleCorrect(`Super sorter! ${expected.join(' and ')} are both multiples of ${q.targetTable}!`);
+          } else {
+            this.handleGentleHint(`Close! Multiples of ${q.targetTable} are numbers you land on when skip-counting by ${q.targetTable}s. Try again!`, false);
+          }
+        },
+
+        checkSliceSolve() {
+          const q = this.questions[this.qIndex];
+          const p1 = parseInt(this.sliceInput1, 10);
+          const p2 = parseInt(this.sliceInput2, 10);
+          const tot = parseInt(this.sliceInputTotal, 10);
+          if (p1 === q.part1 && p2 === q.part2 && tot === q.ans) {
+            this.handleCorrect(`Laser Master! ${q.part1} + ${q.part2} = ${q.ans}!`);
+          } else if (p1 !== q.part1) {
+            this.handleGentleHint(`Check Step 1A (blue box): what is ${q.a} × ${q.sliceAt}?`, false);
+          } else if (p2 !== q.part2) {
+            this.handleGentleHint(`Blue box (${q.part1}) is right! Now check Step 1B (pink box): what is ${q.a} × ${q.b - q.sliceAt}?`, false);
+          } else {
+            this.handleGentleHint(`Both boxes are right (${q.part1} and ${q.part2})! Now add them for the final total!`, false);
+          }
+        },
+
+        next() {
+          SoundEngine.playPop(5);
+          this.qIndex += 1;
+          this.resetQuestionState();
+          this.renderQuestion();
+        }
+      }
+    };
+
+    /* ----- STAGE 4: BOSS SHOWDOWN (In-place updates, zero screen flicker!) ----- */
+    const BossStage = {
+      maxHp: 6,
+      bossHp: 6,
+      currentQ: null,
+      bossMood: 'ready',
+      hintVisible: false,
+
+      init() {
+        clearTimers();
+        this.bossHp = this.maxHp;
+        this.bossMood = 'ready';
+        this.hintVisible = false;
+        this.mountShell();
+        this.nextQuestion();
+      },
+
+      mountShell() {
+        const w = WORLDS[State.worldId];
+        document.getElementById('stage-content').innerHTML = `
+          <div class="comic-card p-5 sm:p-7 animate-pop bg-gradient-to-b from-white to-amber-50/40">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <span class="comic-pill bg-rose-200 px-4 py-1 text-sm sm:text-base">👾 Stage 5: Boss Showdown!</span>
+              <span id="boss-review-badge" class="hidden comic-pill bg-sky-200 px-3 py-1 text-xs sm:text-sm">🔄 Bonus Review Fact!</span>
+            </div>
+
+            <div class="comic-card-sm bg-slate-900 text-white p-5 mb-5 flex flex-col sm:flex-row items-center justify-between gap-5 relative overflow-hidden">
+              <div class="flex items-center gap-4">
+                <div id="boss-svg-wrap" class="animate-float">${Art.boss(w.bossId, 108)}</div>
+                <div>
+                  <h2 class="font-display text-2xl sm:text-3xl font-bold text-amber-300">${w.bossName}</h2>
+                  <p id="boss-speech" class="text-sm sm:text-base font-bold text-slate-200 mt-1"></p>
+                </div>
+              </div>
+
+              <div class="flex flex-col items-center sm:items-end gap-1.5 shrink-0">
+                <span class="text-xs font-display font-bold uppercase tracking-wider text-rose-300">Boss Shields</span>
+                <div id="boss-shields" class="flex gap-1.5"></div>
+              </div>
+
+              <div id="boss-pow" class="hidden absolute top-3 right-1/3 comic-pill bg-amber-300 text-slate-900 px-4 py-1 text-xl font-black animate-zap pointer-events-none">
+                💥 POW!
+              </div>
+            </div>
+
+            <div class="text-center mb-5">
+              <div id="boss-eq" class="inline-block comic-card bg-white px-8 py-4 font-display text-4xl sm:text-6xl font-bold text-slate-900"></div>
+            </div>
+
+            <div id="boss-choices" class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto"></div>
+            <div id="boss-hint-wrap" class="mt-5 text-center"></div>
+          </div>`;
+      },
+
+      nextQuestion() {
+        const w = WORLDS[State.worldId];
+        const useReview = State.worldId > 0 && (this.bossHp === 3 || this.bossHp === 5);
+        const pool = useReview ? WORLDS[State.worldId - 1].tables : w.tables;
+
+        const table = pool[Math.floor(Math.random() * pool.length)];
+        const other = Math.floor(Math.random() * 11) + 2;
+        const a = Math.random() > 0.5 ? table : other;
+        const b = a === table ? other : table;
+        const ans = a * b;
+
+        const set = new Set([ans]);
+        [ans + b, Math.max(1, ans - b), ans + a, Math.max(1, ans - a), ans + 2].forEach(c => {
+          if (set.size < 4 && c > 0) set.add(c);
+        });
+        while (set.size < 4) set.add(ans + set.size * 3);
+
+        this.currentQ = { a, b, ans, isReview: useReview, choices: Array.from(set).sort(() => Math.random() - 0.5) };
+        this.hintVisible = false;
+        this.syncUI();
+      },
+
+      render() {
+        if (!document.getElementById('boss-eq')) this.init();
+        else this.syncUI();
+      },
+
+      syncUI() {
+        const q = this.currentQ;
+        if (!q || !document.getElementById('boss-eq')) return;
+
+        document.getElementById('boss-review-badge').classList.toggle('hidden', !q.isReview);
+        const svgWrap = document.getElementById('boss-svg-wrap');
+        svgWrap.className = this.bossMood === 'hit' ? 'animate-shake' : 'animate-float';
+
+        const pow = document.getElementById('boss-pow');
+        pow.classList.toggle('hidden', this.bossMood !== 'hit');
+
+        const speechMap = {
+          ready: `"Mwahaha! Can you beat ${q.a} × ${q.b}?"`,
+          hit: `"WHOA!! Direct hit! My circuits are buzzing!"`,
+          giggle: `"Hehe, almost! Peek at the visual shield below and zap me again!"`
+        };
+        document.getElementById('boss-speech').textContent = speechMap[this.bossMood];
+
+        document.getElementById('boss-shields').innerHTML = Array.from({ length: this.maxHp }).map((_, i) => `
+          <span class="text-2xl transition-all ${i < this.bossHp ? 'scale-100 opacity-100' : 'scale-75 opacity-25 grayscale'}">🛡️</span>
+        `).join('');
+
+        document.getElementById('boss-eq').innerHTML = `${q.a} <span class="text-rose-500">×</span> ${q.b} <span class="text-slate-400">=</span> <span class="text-amber-500">?</span>`;
+
+        document.getElementById('boss-choices').innerHTML = q.choices.map(ch => `
+          <button type="button" onclick="BossStage.attack(${ch})"
+            class="comic-btn bg-white hover:bg-amber-200 text-2xl sm:text-3xl py-4">
+            ⚡ ${ch}
+          </button>`).join('');
+
+        document.getElementById('boss-hint-wrap').innerHTML = !this.hintVisible
+          ? `<button type="button" onclick="BossStage.showHint()" class="comic-pill bg-sky-100 hover:bg-sky-200 px-4 py-1.5 text-sm sm:text-base">👀 Activate Visual Shield Helper</button>`
+          : `<div class="comic-card-sm bg-[#FFFDF5] p-4 inline-flex flex-col items-center max-w-full overflow-x-auto tile-snap">
+              <div class="text-sm font-bold text-slate-700 mb-2">Count ${q.a} rows of ${q.b} (last row pulsing!):</div>
+              ${Visuals.renderArrayHTML({ rows: q.a, cols: q.b, highlightUpToRow: Math.max(1, q.a - 1), pulseRow: q.a - 1 })}
+            </div>`;
+      },
+
+      showHint() {
+        this.hintVisible = true;
+        SoundEngine.playPop(4);
+        this.syncUI();
+      },
+
+      attack(val) {
+        const q = this.currentQ;
+        if (val === q.ans) {
+          this.bossHp -= 1;
+          this.bossMood = 'hit';
+          State.streak += 1;
+          State.addStars(15);
+          State.recordFact(q.a, q.b, true, this.hintVisible);
+          SoundEngine.playSuccess(State.streak + 1);
+          this.syncUI();
+
+          if (this.bossHp <= 0) {
+            scheduleTimer(() => App.triggerWorldClear(), 650);
+          } else {
+            scheduleTimer(() => {
+              this.bossMood = 'ready';
+              this.nextQuestion();
+            }, 750);
+          }
+        } else {
+          this.bossMood = 'giggle';
+          this.hintVisible = true;
+          State.streak = 0;
+          State.recordFact(q.a, q.b, false, true);
+          App.updateStatsBar();
+          SoundEngine.playSoftTap();
+          this.syncUI();
+        }
+      }
+    };
+
+    /* =========================================================================
+       7. PARENT & TEACHER PORTAL (PIN Gate, 12x12 Heatmap, Custom Launcher, Key)
+       ========================================================================= */
+    const ParentPortal = {
+      pinInput: '',
+      activeTab: 'heatmap',
+      selectedCell: { a: 7, b: 8 },
+      customSelection: new Set([6, 7, 8]),
+      customDiff: 'all',
+      confirmResetStep: false,
+
+      openPinModal() {
+        this.pinInput = '';
+        this.updatePinUI();
+        document.getElementById('pin-error').textContent = '';
+        const modal = document.getElementById('pin-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      },
+
+      tapPin(digit) {
+        if (this.pinInput.length >= 4) return;
+        SoundEngine.playPop(parseInt(digit, 10) % 8);
+        this.pinInput += digit;
+        this.updatePinUI();
+        if (this.pinInput.length === 4) {
+          if (this.pinInput === '1234') {
+            this.openDashboard();
+          } else {
+            SoundEngine.playSoftTap();
+            document.getElementById('pin-error').textContent = 'Oops! Try PIN 1234 (or tap Auto).';
+            this.pinInput = '';
+            setTimeout(() => this.updatePinUI(), 260);
+          }
+        }
+      },
+
+      clearPin() {
+        this.pinInput = '';
+        document.getElementById('pin-error').textContent = '';
+        this.updatePinUI();
+      },
+
+      quickDemoUnlock() {
+        this.pinInput = '1234';
+        this.openDashboard();
+      },
+
+      updatePinUI() {
+        const dots = document.getElementById('pin-dots').children;
+        for (let i = 0; i < 4; i++) {
+          dots[i].textContent = this.pinInput[i] ? '●' : '';
+        }
+      },
+
+      openDashboard() {
+        document.getElementById('pin-modal').classList.add('hidden');
+        document.getElementById('pin-modal').classList.remove('flex');
+        const pm = document.getElementById('parent-modal');
+        pm.classList.remove('hidden');
+        pm.classList.add('flex');
+        this.confirmResetStep = false;
+        this.renderTab();
+      },
+
+      closeAll() {
+        ['pin-modal', 'parent-modal'].forEach(id => {
+          const el = document.getElementById(id);
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        });
+      },
+
+      switchTab(tab) {
+        SoundEngine.playPop(2);
+        this.activeTab = tab;
+        ['heatmap', 'custom', 'guide', 'audio'].forEach(t => {
+          const btn = document.getElementById(`ptab-${t}`);
+          if (btn) {
+            btn.classList.toggle('bg-sky-200', t === tab);
+            btn.classList.toggle('bg-white', t !== tab);
+          }
+        });
+        this.renderTab();
+      },
+
+      getStrategyNote(a, b) {
+        const hi = Math.max(a, b), lo = Math.min(a, b);
+        if (lo === 1) return `Identity rule: ×1 keeps the number identical (${hi}).`;
+        if (lo === 2) return `Doubling: ${hi} + ${hi} = ${a * b}.`;
+        if (lo === 5 || hi === 5) return `Skip-count by 5s (ends in 5 or 0): half of ×10!`;
+        if (lo === 10 || hi === 10) return `Tens shift: place a zero after the other factor → ${a * b}.`;
+        if (lo === 4) return `Double-Double: 2 × ${hi} = ${2 * hi}, doubled again = ${a * b}.`;
+        if (lo === 8 || hi === 8) return `Triple-Double: 4 × ${lo === 8 ? hi : lo} = ${4 * (lo === 8 ? hi : lo)}, doubled = ${a * b}.`;
+        if (lo === 9 || hi === 9) {
+          const other = lo === 9 ? hi : lo;
+          return `9s Shortcut: (10 × ${other}) − ${other} = ${10 * other} − ${other} = ${a * b}.`;
+        }
+        if (hi === 12) return `Laser Split 12 = 10 + 2: (${lo} × 10) + (${lo} × 2) = ${lo * 10} + ${lo * 2} = ${a * b}.`;
+        if (hi === 11) return `Laser Split 11 = 10 + 1: (${lo} × 10) + ${lo} = ${a * b}.`;
+        if (lo === 7 || hi === 7) {
+          const other = lo === 7 ? hi : lo;
+          return `Slice 7 = 5 + 2: (${other} × 5) + (${other} × 2) = ${other * 5} + ${other * 2} = ${a * b}.`;
+        }
+        return `Break apart into friendly groups: (${lo} × ${Math.floor(hi / 2)}) + (${lo} × ${Math.ceil(hi / 2)}) = ${a * b}.`;
+      },
+
+      selectHeatmapCell(a, b) {
+        this.selectedCell = { a, b };
+        SoundEngine.playPop((a + b) % 10);
+        this.renderTab();
+      },
+
+      renderTab() {
+        const body = document.getElementById('parent-body');
+
+        if (this.activeTab === 'heatmap') {
+          let masteredCount = 0, visualCount = 0, helpCount = 0;
+          let rowsHTML = '';
+
+          // Header row 1..12
+          rowsHTML += `<tr><th class="p-1.5 text-xs font-display bg-slate-800 text-white rounded-tl-lg">×</th>`;
+          for (let c = 1; c <= 12; c++) {
+            rowsHTML += `<th class="p-1.5 text-xs font-display bg-slate-800 text-white">${c}</th>`;
+          }
+          rowsHTML += `</tr>`;
+
+          for (let r = 1; r <= 12; r++) {
+            rowsHTML += `<tr><th class="p-1.5 text-xs font-display bg-slate-800 text-white">${r}</th>`;
+            for (let c = 1; c <= 12; c++) {
+              const st = State.getFactStatus(r, c);
+              if (st === 'mastered') masteredCount++;
+              else if (st === 'visual') visualCount++;
+              else if (st === 'needsHelp') helpCount++;
+
+              const colorMap = {
+                mastered: 'bg-emerald-300 text-emerald-950',
+                visual: 'bg-sky-200 text-sky-950',
+                needsHelp: 'bg-amber-300 text-amber-950',
+                untested: 'bg-slate-100 text-slate-500'
+              };
+              const isSel = this.selectedCell.a === r && this.selectedCell.b === c;
+
+              rowsHTML += `
+                <td class="p-0.5">
+                  <button onclick="ParentPortal.selectHeatmapCell(${r}, ${c})"
+                    class="w-full h-8 sm:h-9 rounded-md font-display text-xs sm:text-sm font-bold border ${isSel ? 'border-slate-900 ring-2 ring-rose-500 scale-105' : 'border-slate-300'} ${colorMap[st]} transition-transform">
+                    ${r * c}
+                  </button>
+                </td>`;
+            }
+            rowsHTML += `</tr>`;
+          }
+
+          const { a, b } = this.selectedCell;
+          const stats = State.mastery[`${a}x${b}`];
+
+          body.innerHTML = `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div class="lg:col-span-8">
+                <div class="flex flex-wrap items-center gap-3 mb-3 text-xs sm:text-sm font-bold">
+                  <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-emerald-300 border border-slate-700 inline-block"></span> Mastered (${masteredCount})</span>
+                  <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-sky-200 border border-slate-700 inline-block"></span> Visual Support (${visualCount})</span>
+                  <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-amber-300 border border-slate-700 inline-block"></span> Needs Practice (${helpCount})</span>
+                  <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-slate-100 border border-slate-400 inline-block"></span> Untested</span>
+                </div>
+                <div class="overflow-x-auto comic-card-sm p-2 bg-white">
+                  <table class="w-full border-collapse min-w-[420px]">${rowsHTML}</table>
+                </div>
+              </div>
+
+              <!-- Selected Fact Inspector -->
+              <div class="lg:col-span-4 comic-card-sm p-4 bg-white flex flex-col justify-between">
+                <div>
+                  <span class="text-xs font-extrabold uppercase text-slate-400">Fact Inspector (Click any cell)</span>
+                  <div class="font-display text-3xl font-bold text-slate-900 mt-1">${a} × ${b} = ${a * b}</div>
+                  <div class="text-sm font-bold text-slate-600 mt-2">
+                    ${stats ? `Attempts: ${stats.attempts} • Correct: ${stats.correct} (${Math.round((stats.correct / stats.attempts) * 100)}%)` : 'Not practiced yet.'}
+                  </div>
+                  <div class="mt-3 p-3 rounded-xl bg-amber-50 border-2 border-amber-300 text-sm font-bold text-slate-800">
+                    💡 <strong>Teaching Script:</strong><br/>${this.getStrategyNote(a, b)}
+                  </div>
+                </div>
+                <button onclick="ParentPortal.launchSingleTable(${a})" class="comic-btn bg-emerald-400 hover:bg-emerald-300 w-full mt-4 py-2 text-base">
+                  Practice ×${a} Table Now →
+                </button>
+              </div>
+            </div>`;
+        } else if (this.activeTab === 'custom') {
+          body.innerHTML = `
+            <div class="max-w-2xl mx-auto">
+              <h3 class="font-display text-2xl font-bold mb-1">🎯 Assign Custom Focus Tables</h3>
+              <p class="text-slate-600 font-bold text-base mb-4">Select the exact tables you want your child to practice today (e.g., tricky 6s, 7s, and 8s).</p>
+
+              <div class="grid grid-cols-4 sm:grid-cols-6 gap-2.5 mb-5">
+                ${Array.from({ length: 12 }, (_, i) => i + 1).map(n => {
+                  const sel = this.customSelection.has(n);
+                  return `
+                    <button onclick="ParentPortal.toggleCustomTable(${n})"
+                      class="comic-btn text-xl ${sel ? 'bg-indigo-400 text-white' : 'bg-white text-slate-800'}">
+                      ×${n}
+                    </button>`;
+                }).join('')}
+              </div>
+
+              <div class="mb-5">
+                <label class="block font-display font-bold text-base mb-2">Practice Difficulty:</label>
+                <div class="flex flex-wrap gap-2">
+                  ${[
+                    { id: 'all', label: 'Full Adaptive Ramp (18 Qs)' },
+                    { id: 'easy', label: 'Easy (Visual Models)' },
+                    { id: 'medium', label: 'Medium (Fluency)' },
+                    { id: 'hard', label: 'Hard (Slice & Word Problems)' }
+                  ].map(d => `
+                    <button onclick="ParentPortal.customDiff='${d.id}'; ParentPortal.renderTab();"
+                      class="comic-pill px-4 py-1.5 text-sm ${this.customDiff === d.id ? 'bg-amber-300' : 'bg-white'}">
+                      ${d.label}
+                    </button>`).join('')}
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-3">
+                <button onclick="ParentPortal.launchCustomSession()" class="comic-btn bg-emerald-400 hover:bg-emerald-300 px-6 py-3 text-lg">
+                  🚀 Launch Custom Practice →
+                </button>
+                ${State.customTables ? `
+                  <button onclick="ParentPortal.exitCustomSession()" class="comic-btn bg-rose-200 px-5 py-3 text-base">
+                    Exit Custom Focus Mode
+                  </button>` : ''}
+              </div>
+            </div>`;
+        } else if (this.activeTab === 'guide') {
+          body.innerHTML = `
+            <div class="space-y-4">
+              <h3 class="font-display text-2xl font-bold">📖 World Strategy Scripts & Answer Key Guide</h3>
+              <p class="text-slate-600 font-bold text-base">Use these visual prompts when sitting alongside your 8-year-old so math feels like patterns instead of rote drills.</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${WORLDS.map(w => `
+                  <div class="comic-card-sm p-4 bg-white">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="comic-pill ${w.colorBg} px-3 py-0.5 text-sm">${w.badge}: ${w.name}</span>
+                      <span class="font-display font-bold text-sm text-slate-500">Tables: ${w.tables.join(', ')}</span>
+                    </div>
+                    <h4 class="font-display text-lg font-bold text-slate-900 mb-1">${w.strategyTitle}</h4>
+                    <p class="text-sm font-bold text-slate-600 mb-2">${w.strategyDesc}</p>
+                    <ul class="text-xs font-bold text-slate-700 space-y-1 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                      ${w.discoveryDemos.map(d => `<li>• <strong>${d.label} (${d.a}×${d.b}=${d.a * d.b}):</strong> ${d.tip}</li>`).join('')}
+                    </ul>
+                  </div>`).join('')}
+              </div>
+            </div>`;
+        } else if (this.activeTab === 'audio') {
+          body.innerHTML = `
+            <div class="max-w-lg mx-auto space-y-5">
+              <div class="comic-card-sm p-4 bg-white">
+                <h3 class="font-display text-xl font-bold mb-2">🔊 Audio & Sensory Volume</h3>
+                <label class="block text-sm font-bold text-slate-600 mb-2">Master Volume: ${Math.round(SoundEngine.volume * 100)}%</label>
+                <input type="range" min="0" max="1" step="0.05" value="${SoundEngine.volume}"
+                  oninput="SoundEngine.setVolume(this.value); ParentPortal.renderTab();" class="kid-slider w-full" />
+              </div>
+
+              <div class="comic-card-sm p-4 bg-white space-y-3">
+                <h3 class="font-display text-xl font-bold">🧪 Progress Controls</h3>
+                <div class="flex flex-wrap gap-3">
+                  <button onclick="ParentPortal.seedSampleProgress()" class="comic-btn bg-sky-200 hover:bg-sky-300 px-4 py-2 text-base">
+                    ✨ Load Sample Heatmap Data
+                  </button>
+                  ${!this.confirmResetStep ? `
+                    <button onclick="ParentPortal.confirmResetStep = true; ParentPortal.renderTab();" class="comic-btn bg-rose-100 hover:bg-rose-200 px-4 py-2 text-base">
+                      🗑️ Reset All Progress
+                    </button>` : `
+                    <button onclick="ParentPortal.resetAllProgress()" class="comic-btn bg-rose-500 text-white px-4 py-2 text-base">
+                      Confirm Clear Everything?
+                    </button>`}
+                </div>
+              </div>
+            </div>`;
+        }
+      },
+
+      toggleCustomTable(n) {
+        if (this.customSelection.has(n)) {
+          if (this.customSelection.size > 1) this.customSelection.delete(n);
+        } else {
+          this.customSelection.add(n);
+        }
+        SoundEngine.playPop(n % 8);
+        this.renderTab();
+      },
+
+      launchCustomSession() {
+        State.customTables = Array.from(this.customSelection).sort((a, b) => a - b);
+        State.customDifficulty = this.customDiff;
+        this.closeAll();
+        document.getElementById('custom-mode-badge').classList.remove('hidden');
+        document.getElementById('custom-mode-badge').textContent = `🎯 Focus: ×${State.customTables.join(', ×')}`;
+        State.stageId = 3;
+        App.updateChrome();
+        PracticeArena.start(this.customDiff);
+        App.toast(`Custom Practice: Tables ${State.customTables.join(', ')}`, '🎯');
+      },
+
+      launchSingleTable(t) {
+        this.customSelection = new Set([t]);
+        this.customDiff = 'all';
+        this.launchCustomSession();
+      },
+
+      exitCustomSession() {
+        State.customTables = null;
+        document.getElementById('custom-mode-badge').classList.add('hidden');
+        this.closeAll();
+        App.setStage(3);
+      },
+
+      seedSampleProgress() {
+        // Populate realistic demo mastery for parents previewing the heatmap
+        [1, 2, 5, 10].forEach(a => {
+          for (let b = 1; b <= 12; b++) {
+            State.mastery[`${a}x${b}`] = { attempts: 3, correct: 3, visualCount: 0, lastResult: 'mastered' };
+          }
+        });
+        [4, 8].forEach(a => {
+          for (let b = 1; b <= 8; b++) {
+            State.mastery[`${a}x${b}`] = { attempts: 2, correct: 2, visualCount: b > 5 ? 1 : 0, lastResult: b > 5 ? 'visual' : 'mastered' };
+          }
+        });
+        State.mastery['7x8'] = { attempts: 3, correct: 1, visualCount: 1, lastResult: 'needsHelp' };
+        State.mastery['6x9'] = { attempts: 2, correct: 1, visualCount: 1, lastResult: 'needsHelp' };
+        State.mastery['7x12'] = { attempts: 2, correct: 1, visualCount: 1, lastResult: 'needsHelp' };
+        State.save();
+        SoundEngine.playSuccess(2);
+        this.switchTab('heatmap');
+        App.toast('Loaded sample 12×12 mastery data!', '📊');
+      },
+
+      resetAllProgress() {
+        State.mastery = {};
+        State.stars = 0;
+        State.streak = 0;
+        State.worldsCleared = [false, false, false, false];
+        State.customTables = null;
+        State.save();
+        this.confirmResetStep = false;
+        App.updateStatsBar();
+        App.renderWorldDrawer();
+        this.switchTab('heatmap');
+        App.toast('All progress reset cleanly.', '✨');
+      }
+    };
+
+    /* =========================================================================
+       8. MAIN APP SHELL & NAVIGATION CONTROLLER
+       ========================================================================= */
+    const App = {
+      toastTimer: null,
+
+      init() {
+        State.load();
+        BuildLab.initForWorld(State.worldId);
+        this.updateStatsBar();
+        this.renderWorldDrawer();
+        this.updateChrome();
+        this.renderCurrentStage();
+      },
+
+      updateStatsBar() {
+        document.getElementById('stat-stars').textContent = State.stars;
+        document.getElementById('stat-streak').textContent = State.streak;
+      },
+
+      toggleWorldDrawer(force) {
+        const el = document.getElementById('world-drawer');
+        const show = typeof force === 'boolean' ? force : el.classList.contains('hidden');
+        el.classList.toggle('hidden', !show);
+        if (show) {
+          this.renderWorldDrawer();
+          SoundEngine.playPop(3);
+        }
+      },
+
+      renderWorldDrawer() {
+        const grid = document.getElementById('world-drawer-grid');
+        grid.innerHTML = WORLDS.map(w => {
+          const active = w.id === State.worldId;
+          const cleared = State.worldsCleared[w.id];
+          return `
+            <button onclick="App.selectWorld(${w.id})"
+              class="comic-card-sm p-3 text-left flex items-center gap-3 transition-transform hover:-translate-y-0.5 ${active ? 'bg-amber-100 ring-2 ring-amber-400' : 'bg-white'}">
+              <div class="shrink-0">${Art.mascot(w.mascotId, 52)}</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-display font-bold px-2 py-0.5 rounded-full border border-slate-800 ${w.colorBg}">${w.badge}</span>
+                  ${cleared ? `<span class="text-sm" title="Cleared!">🏆</span>` : ''}
+                </div>
+                <div class="font-display font-bold text-base truncate mt-0.5">${w.name}</div>
+                <div class="text-xs font-bold text-slate-500">Tables: ${w.tables.join(', ')}</div>
+              </div>
+            </button>`;
+        }).join('');
+      },
+
+      selectWorld(worldId) {
+        State.worldId = worldId;
+        State.stageId = 0;
+        State.customTables = null;
+        document.getElementById('custom-mode-badge').classList.add('hidden');
+        State.save();
+        ComicStage.panelIndex = 0;
+        DiscoveryStage.demoIdx = 0;
+        DiscoveryStage.flipped = false;
+        BuildLab.initForWorld(worldId);
+        PracticeArena.questions = [];
+        BossStage.currentQ = null;
+        this.toggleWorldDrawer(false);
+        this.updateChrome();
+        this.renderCurrentStage();
+        SoundEngine.playSuccess(1);
+      },
+
+      setStage(stageId) {
+        clearTimers();
+        State.stageId = stageId;
+        State.save();
+        if (stageId === 0) ComicStage.panelIndex = 0;
+        if (stageId === 1) { DiscoveryStage.activeRow = -1; DiscoveryStage.activeHop = -1; }
+        this.updateChrome();
+        this.renderCurrentStage();
+        SoundEngine.playPop(stageId + 2);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      /** Direct shortcut from header to jump straight into the Fun Practice Arcade */
+      openPracticeArcade() {
+        clearTimers();
+        State.stageId = 3;
+        State.save();
+        this.toggleWorldDrawer(false);
+        this.updateChrome();
+        PracticeArena.render();
+        SoundEngine.playSuccess(1);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      updateChrome() {
+        const w = WORLDS[State.worldId];
+        const badge = document.getElementById('header-world-badge');
+        badge.className = `font-display font-bold text-sm px-3 py-1 rounded-full border-2 border-slate-800 ${w.colorBg}`;
+        badge.textContent = w.badge;
+        document.getElementById('header-world-title').textContent = w.name;
+        document.getElementById('header-world-tables').textContent = `Tables: ${w.tables.join(', ')} • Tool: ${w.toolName}`;
+
+        const pills = document.getElementById('stage-pills');
+        pills.innerHTML = STAGE_NAMES.map(st => {
+          const isCurrent = st.id === State.stageId;
+          return `
+            <button onclick="App.setStage(${st.id})"
+              class="comic-pill px-3 py-1.5 text-xs sm:text-sm whitespace-nowrap flex items-center gap-1 ${isCurrent ? 'bg-amber-300 text-slate-900 scale-105' : 'bg-white text-slate-600 hover:bg-slate-50'}">
+              <span>${st.icon}</span>
+              <span>${st.id + 1}. ${st.short}</span>
+            </button>`;
+        }).join('');
+      },
+
+      renderCurrentStage() {
+        if (State.stageId === 0) ComicStage.render();
+        else if (State.stageId === 1) DiscoveryStage.render();
+        else if (State.stageId === 2) BuildLab.render();
+        else if (State.stageId === 3) PracticeArena.render();
+        else if (State.stageId === 4) BossStage.init();
+      },
+
+      toggleFocusMode() {
+        State.focusMode = !State.focusMode;
+        document.body.classList.toggle('focus-mode', State.focusMode);
+        document.getElementById('focus-label').textContent = State.focusMode ? 'Exit Focus' : 'Focus';
+        document.getElementById('btn-focus').classList.toggle('bg-purple-200', State.focusMode);
+        document.getElementById('btn-focus').classList.toggle('bg-white', !State.focusMode);
+        SoundEngine.playPop(5);
+        this.toast(State.focusMode ? 'Focus Mode On — Distractions Hidden!' : 'Focus Mode Off', '🎯');
+      },
+
+      triggerWorldClear() {
+        const w = WORLDS[State.worldId];
+        State.worldsCleared[State.worldId] = true;
+        State.addStars(50);
+        SoundEngine.playLevelUp();
+        this.spawnConfetti();
+
+        const isLast = State.worldId >= WORLDS.length - 1;
+        document.getElementById('levelup-title').textContent = isLast ? 'ALL 12 TABLES MASTERED!' : 'LEVEL UP!';
+        document.getElementById('levelup-desc').textContent = isLast
+          ? `Incredible!! You defeated ${w.bossName} and conquered all 4 Worlds from 1×1 to 12×12!`
+          : `You defeated ${w.bossName} and mastered ${w.name} (${w.tables.join(', ')} tables)!`;
+        document.getElementById('levelup-mascot').innerHTML = Art.mascot(w.mascotId, 110);
+        document.getElementById('btn-levelup-next').textContent = isLast
+          ? 'Open 12×12 Trophy Map →'
+          : `Next: ${WORLDS[State.worldId + 1].name} →`;
+
+        const modal = document.getElementById('levelup-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      },
+
+      goToNextWorld() {
+        this.closeLevelUp();
+        if (State.worldId < WORLDS.length - 1) {
+          this.selectWorld(State.worldId + 1);
+        } else {
+          ParentPortal.openDashboard();
+          ParentPortal.switchTab('heatmap');
+        }
+      },
+
+      closeLevelUp() {
+        const modal = document.getElementById('levelup-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      },
+
+      spawnConfetti() {
+        const colors = ['#F59E0B', '#38BDF8', '#EC4899', '#10B981', '#818CF8', '#F43F5E'];
+        for (let i = 0; i < 42; i++) {
+          const piece = document.createElement('div');
+          piece.className = 'confetti-piece';
+          piece.style.left = Math.random() * 100 + 'vw';
+          piece.style.backgroundColor = colors[i % colors.length];
+          piece.style.animationDuration = (1.6 + Math.random() * 1.6) + 's';
+          piece.style.animationDelay = (Math.random() * 0.4) + 's';
+          document.body.appendChild(piece);
+          setTimeout(() => piece.remove(), 3600);
+        }
+      },
+
+      toast(msg, emoji = '✨') {
+        clearTimeout(this.toastTimer);
+        document.getElementById('toast-msg').textContent = msg;
+        document.getElementById('toast-emoji').textContent = emoji;
+        const box = document.getElementById('toast-box');
+        box.classList.remove('opacity-0', 'translate-y-3');
+        box.classList.add('opacity-100', 'translate-y-0');
+        this.toastTimer = setTimeout(() => {
+          box.classList.add('opacity-0', 'translate-y-3');
+          box.classList.remove('opacity-100', 'translate-y-0');
+        }, 2300);
+      }
+    };
+
+    // Boot cleanly on window load
+    window.addEventListener('load', () => {
+      App.init();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lumi's Base-10 Foundry | LearnFun</title><meta name="description" content="Fuse crystals into tens and hundreds, then build the number in each recipe."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+  <!-- Tailwind CSS for responsive layout & clean design tokens -->
+  <script src="../lib/tailwind.js"></script>
+  <!-- Tone.js for procedural low-music Future Bass & interactive tactile SFX -->
+  <script src="../lib/tone.js"></script>
+  <!-- Toon-friendly rounded display font + legible numeral font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       TOON SKY-FOUNDRY DESIGN TOKENS & TACTILE ANIMATIONS
+       ========================================================================= */
+    :root {
+      --sky-top: #18254d;
+      --sky-mid: #2c4a82;
+      --sky-horizon: #f3a469;
+      --cream-card: #fffaf0;
+      --cream-edge: #f3dfbe;
+      --brass-dark: #8c5a20;
+      --brass-light: #ffd166;
+      --hundreds-main: #f59e0b;
+      --hundreds-glow: #fde68a;
+      --tens-main: #0ea5e9;
+      --tens-glow: #7dd3fc;
+      --ones-main: #f43f5e;
+      --ones-glow: #fda4af;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(175deg, var(--sky-top) 0%, var(--sky-mid) 52%, #5c76a8 78%, var(--sky-horizon) 100%);
+      background-attachment: fixed;
+      color: #24293d;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    /* Fullscreen golden-hour bokeh & drifting cloud canvas */
+    #sky-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Ceramic tactile cards with soft warm Toon lighting */
+    .ceramic-panel {
+      background: linear-gradient(180deg, #fffdf8 0%, #fff4e0 100%);
+      border: 3px solid rgba(255, 232, 195, 0.95);
+      box-shadow:
+        0 18px 40px -12px rgba(17, 25, 58, 0.45),
+        inset 0 2px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -4px 0 rgba(219, 184, 134, 0.35);
+    }
+
+    .glass-pill {
+      background: rgba(255, 250, 240, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 8px 20px rgba(13, 21, 52, 0.22);
+    }
+
+    /* Tactile 3D push buttons */
+    .btn-brass {
+      background: linear-gradient(180deg, #ffd875 0%, #f59e0b 100%);
+      color: #422006;
+      border: 2px solid #fff3c4;
+      box-shadow: 0 5px 0 #b45309, 0 10px 20px rgba(180, 83, 9, 0.35);
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .btn-brass:hover:not(:disabled) { filter: brightness(1.05); transform: translateY(-1px); }
+    .btn-brass:active:not(:disabled) { transform: translateY(4px) scale(0.98); box-shadow: 0 1px 0 #b45309, 0 3px 8px rgba(180, 83, 9, 0.3); }
+
+    .btn-sky {
+      background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%);
+      color: #ffffff;
+      border: 2px solid #e0f2fe;
+      box-shadow: 0 5px 0 #075985, 0 10px 20px rgba(7, 89, 133, 0.3);
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+    }
+    .btn-sky:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-sky:active:not(:disabled) { transform: translateY(4px) scale(0.98); box-shadow: 0 1px 0 #075985; }
+
+    .btn-coral {
+      background: linear-gradient(180deg, #fda4af 0%, #e11d48 100%);
+      color: #ffffff;
+      border: 2px solid #ffe4e6;
+      box-shadow: 0 5px 0 #9f1239, 0 10px 20px rgba(159, 18, 57, 0.28);
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+    }
+    .btn-coral:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-coral:active:not(:disabled) { transform: translateY(4px) scale(0.98); box-shadow: 0 1px 0 #9f1239; }
+
+    .btn-mint {
+      background: linear-gradient(180deg, #6ee7b7 0%, #059669 100%);
+      color: #ffffff;
+      border: 2px solid #d1fae5;
+      box-shadow: 0 5px 0 #065f46, 0 10px 20px rgba(6, 95, 70, 0.3);
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+    }
+    .btn-mint:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-mint:active:not(:disabled) { transform: translateY(4px) scale(0.98); box-shadow: 0 1px 0 #065f46; }
+
+    .btn-cream {
+      background: linear-gradient(180deg, #ffffff 0%, #f3e8d2 100%);
+      color: #3f362b;
+      border: 2px solid #e5d5b7;
+      box-shadow: 0 4px 0 #cbb590;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+    }
+    .btn-cream:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #cbb590; }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.25);
+    }
+
+    /* =========================================================================
+       BASE-10 CRYSTAL BLOCK VISUALS (100-FLATS, 10-RODS, 1-CUBES)
+       ========================================================================= */
+    .chamber-box {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(250, 241, 224, 0.92) 100%);
+      border-radius: 1.5rem;
+      box-shadow: inset 0 4px 12px rgba(45, 35, 20, 0.08);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* Glowing 100-Flat (golden 10x10 waffle crystal) */
+    .block-100 {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      background-color: #f59e0b;
+      background-image:
+        linear-gradient(to right, rgba(255, 251, 235, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 251, 235, 0.45) 1px, transparent 1px),
+        radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.55), transparent 62%);
+      background-size: 5.6px 5.6px, 5.6px 5.6px, 100% 100%;
+      border: 2px solid #fef3c7;
+      box-shadow: 0 4px 0 #b45309, 0 8px 14px rgba(245, 158, 11, 0.35);
+      animation: popSpring 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      cursor: pointer;
+    }
+
+    /* Glowing 10-Rod (teal vertical 10-segment crystal bar) */
+    .block-10 {
+      width: 15px;
+      height: 56px;
+      border-radius: 6px;
+      background-color: #0ea5e9;
+      background-image:
+        linear-gradient(to bottom, rgba(224, 242, 254, 0.55) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.45) 0%, transparent 45%);
+      background-size: 100% 5.6px, 100% 100%;
+      border: 1.5px solid #e0f2fe;
+      box-shadow: 0 3px 0 #0369a1, 0 6px 10px rgba(14, 165, 233, 0.3);
+      animation: popSpring 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+
+    /* Glowing 1-Cube (coral/rose crystal gem) */
+    .block-1 {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: radial-gradient(circle at 30% 30%, #ffe4e6 0%, #fb7185 38%, #e11d48 100%);
+      border: 1.5px solid #fff1f2;
+      box-shadow: 0 2.5px 0 #9f1239, 0 4px 8px rgba(225, 29, 72, 0.3);
+      animation: popSpring 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+
+    /* Highlight ring when column has >= 10 blocks ready to fuse */
+    .overloaded-pulse {
+      animation: overloadGlow 1.5s infinite ease-in-out;
+    }
+
+    @keyframes overloadGlow {
+      0%, 100% { box-shadow: inset 0 4px 12px rgba(45, 35, 20, 0.08), 0 0 0 3px rgba(245, 158, 11, 0.35); }
+      50% { box-shadow: inset 0 4px 12px rgba(45, 35, 20, 0.08), 0 0 0 6px rgba(245, 158, 11, 0.78); }
+    }
+
+    @keyframes popSpring {
+      0% { transform: scale(0.35) translateY(8px); opacity: 0; }
+      65% { transform: scale(1.12, 0.92) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1, 1) translateY(0); opacity: 1; }
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+
+    @keyframes lumiCelebrate {
+      0% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+      20% { transform: translateY(6px) scale(1.14, 0.86) rotate(-4deg); }
+      55% { transform: translateY(-20px) scale(0.92, 1.1) rotate(12deg); }
+      80% { transform: translateY(-4px) scale(1.04, 0.96) rotate(-4deg); }
+      100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+    }
+
+    @keyframes lumiWobble {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-11deg) translateX(-4px); }
+      75% { transform: rotate(9deg) translateX(4px); }
+    }
+
+    .lumi-float { animation: floatBob 3.4s ease-in-out infinite; }
+    .lumi-celebrate { animation: lumiCelebrate 0.75s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .lumi-wobble { animation: lumiWobble 0.55s ease-in-out; }
+
+    /* Digit cards & Abacus beads */
+    .digit-tile {
+      background: linear-gradient(180deg, #ffffff 0%, #fef3c7 100%);
+      border: 3px solid #f59e0b;
+      box-shadow: 0 6px 0 #b45309, 0 12px 20px rgba(180, 83, 9, 0.25);
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+    }
+    .digit-tile:hover { transform: translateY(-3px) scale(1.04); }
+    .digit-tile.selected {
+      background: linear-gradient(180deg, #fef08a 0%, #fbbf24 100%);
+      border-color: #ffffff;
+      transform: translateY(-5px) scale(1.08);
+      box-shadow: 0 10px 0 #b45309, 0 0 22px rgba(251, 191, 36, 0.85);
+    }
+
+    .abacus-bead {
+      width: 44px;
+      height: 22px;
+      border-radius: 999px;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+    .abacus-bead:hover { transform: scale(1.12); }
+    .abacus-bead.picked {
+      transform: scale(1.22) translateY(-4px);
+      box-shadow: 0 0 0 4px #fff, 0 0 22px #fde047 !important;
+    }
+
+    /* Sparkle particles for fuse/split feedback */
+    .spark-dot {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 90;
+      animation: sparkFly 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes sparkFly {
+      0% { transform: translate(0, 0) scale(1.2); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0.1); opacity: 0; }
+    }
+
+    /* Custom subtle scrollbar for block trays */
+    .tray-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .tray-scroll::-webkit-scrollbar-thumb { background: rgba(140, 90, 32, 0.25); border-radius: 999px; }
+  </style>
+</head>
+<body class="relative min-h-screen flex flex-col">
+  <!-- Ambient Toon Golden-Hour Sky & Bokeh Canvas -->
+  <canvas id="sky-canvas"></canvas>
+
+  <!-- Toast Notification Banner (Replaces alert() cleanly) -->
+  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] pointer-events-none opacity-0 transition-all duration-300 translate-y-[-12px]">
+    <div id="toast-inner" class="px-5 py-2.5 rounded-full bg-slate-900/92 text-amber-100 font-bold text-sm shadow-xl border border-amber-300/40 flex items-center gap-2">
+      <span id="toast-icon">✨</span>
+      <span id="toast-text">Ready!</span>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       START / WELCOME OVERLAY (Also unlocks Tone.js AudioContext cleanly)
+       ========================================================================= -->
+  <div id="welcome-overlay" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-md">
+    <div class="ceramic-panel max-w-lg w-full rounded-[2rem] p-6 sm:p-8 text-center relative overflow-hidden">
+      <div class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-amber-300/30 blur-2xl pointer-events-none"></div>
+      <div class="absolute -bottom-12 -left-12 w-36 h-36 rounded-full bg-sky-300/25 blur-2xl pointer-events-none"></div>
+
+      <!-- Mini Lumi Hero -->
+      <div class="mx-auto w-28 h-28 mb-3 flex items-center justify-center lumi-float">
+        <svg viewBox="0 0 140 140" class="w-full h-full drop-shadow-xl" aria-hidden="true">
+          <defs>
+            <radialGradient id="introCore" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#fffbeb" />
+              <stop offset="55%" stop-color="#fcd34d" />
+              <stop offset="100%" stop-color="#d97706" />
+            </radialGradient>
+            <linearGradient id="introShell" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fffaf0" />
+              <stop offset="100%" stop-color="#e7d3b0" />
+            </linearGradient>
+          </defs>
+          <!-- Antennae -->
+          <path d="M52 38 Q42 18 32 22" fill="none" stroke="#92400e" stroke-width="4" stroke-linecap="round" />
+          <circle cx="31" cy="22" r="6" fill="#38bdf8" stroke="#fff" stroke-width="2" />
+          <path d="M88 38 Q98 18 108 22" fill="none" stroke="#92400e" stroke-width="4" stroke-linecap="round" />
+          <circle cx="109" cy="22" r="6" fill="#fb7185" stroke="#fff" stroke-width="2" />
+          <!-- Wings -->
+          <ellipse cx="26" cy="76" rx="16" ry="9" transform="rotate(-18 26 76)" fill="rgba(186,230,253,0.85)" stroke="#fff" stroke-width="2" />
+          <ellipse cx="114" cy="76" rx="16" ry="9" transform="rotate(18 114 76)" fill="rgba(186,230,253,0.85)" stroke="#fff" stroke-width="2" />
+          <!-- Body -->
+          <ellipse cx="70" cy="78" rx="42" ry="38" fill="url(#introShell)" stroke="#b45309" stroke-width="3.5" />
+          <!-- Warm Glowing Belly Core -->
+          <circle cx="70" cy="96" r="13" fill="url(#introCore)" stroke="#fff7ed" stroke-width="2" />
+          <!-- Visor Face -->
+          <rect x="40" y="54" width="60" height="30" rx="15" fill="#1e293b" stroke="#d97706" stroke-width="2.5" />
+          <!-- Glossy Eyes -->
+          <circle cx="56" cy="69" r="7.5" fill="#38bdf8" />
+          <circle cx="54" cy="66.5" r="2.6" fill="#ffffff" />
+          <circle cx="84" cy="69" r="7.5" fill="#38bdf8" />
+          <circle cx="82" cy="66.5" r="2.6" fill="#ffffff" />
+          <!-- Happy smile -->
+          <path d="M64 76 Q70 81 76 76" fill="none" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <span class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 font-extrabold text-xs uppercase tracking-wider border border-amber-300 mb-2">
+        Class 2 • Place Value Adventure
+      </span>
+      <h1 class="font-display text-3xl sm:text-4xl font-bold text-slate-900 leading-tight mb-2">
+        Lumi’s Base-10 Foundry
+      </h1>
+      <p class="text-slate-600 text-sm sm:text-base font-semibold mb-5 leading-relaxed">
+        Fuse crystals, unlock secret number recipes, and master Hundreds, Tens, and Ones beyond 100!
+      </p>
+
+      <!-- Audio notice showing Low Music default -->
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 text-xs font-bold mb-6">
+        <span>🎵</span>
+        <span>Low Chill Future Bass Music (Voice-Friendly) • Tutor Tools: <kbd class="px-1.5 py-0.5 bg-white rounded border border-sky-300">Shift+T</kbd></span>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button id="btn-start-standard" class="btn-brass px-7 py-3.5 rounded-2xl font-display font-bold text-lg flex-1">
+          🚀 Start Foundry
+        </button>
+        <button id="btn-start-stretch" class="btn-sky px-5 py-3.5 rounded-2xl font-display font-bold text-base">
+          ⚡ Stretch (Up to 1000)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       TOP HEADER BAR (Act Navigation, Low Music Control, Voice Duck, Tutor Gear)
+       ========================================================================= -->
+  <header class="relative z-20 w-full max-w-6xl mx-auto px-3 sm:px-5 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2">
+    <!-- Brand & Class Pill -->
+    <div class="flex items-center gap-2.5">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-600 border-2 border-amber-100 shadow-lg flex items-center justify-center text-xl">
+        ⚙️
+      </div>
+      <div>
+        <div class="font-display text-white font-bold text-base sm:text-lg leading-none drop-shadow">
+          Lumi’s Base-10 Foundry
+        </div>
+        <div class="text-amber-200/90 text-[11px] font-bold tracking-wide">
+          Class 2 • Place Value <span id="mode-badge" class="ml-1 px-1.5 py-0.5 rounded bg-white/15 text-white">Standard</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-Act Progress Stepper -->
+    <nav aria-label="Acts" class="glass-pill rounded-full p-1 flex items-center gap-1 order-3 sm:order-2 w-full sm:w-auto justify-center">
+      <button data-act="1" class="act-tab px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition-all">1. Pack</button>
+      <button data-act="2" class="act-tab px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition-all">2. Recipes</button>
+      <button data-act="3" class="act-tab px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition-all">3. Digits</button>
+      <button data-act="4" class="act-tab px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition-all">4. Master</button>
+    </nav>
+
+    <!-- Quick Audio & Tutor Controls -->
+    <div class="flex items-center gap-1.5 order-2 sm:order-3">
+      <!-- Low Music Cycle Pill (Low / Off / Mid) -->
+      <button id="btn-music-cycle" title="Toggle Low Background Music" class="glass-pill text-white hover:bg-white/25 px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition">
+        <span id="music-icon">🎵</span>
+        <span id="music-label" class="hidden sm:inline">Low Music</span>
+      </button>
+
+      <!-- Voice-Over Duck (-12dB) for Arjun explaining aloud -->
+      <button id="btn-voice-duck" title="Duck music while Arjun talks" class="glass-pill text-white hover:bg-white/25 px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition">
+        <span>🎙️</span>
+        <span class="hidden md:inline">Talk</span>
+      </button>
+
+      <!-- Tutor Console Toggle -->
+      <button id="btn-tutor-open" title="Tutor Console (Shift + T)" class="glass-pill text-amber-200 hover:bg-white/25 px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1 transition">
+        <span>🛠️</span>
+        <span class="hidden sm:inline">Tutor</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN STAGE (Lumi Companion Strip + Dynamic Act Workspace)
+       ========================================================================= -->
+  <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-3 sm:px-5 pb-8 pt-1 flex flex-col gap-3">
+
+    <!-- Lumi Companion & Prompt Strip -->
+    <section class="ceramic-panel rounded-3xl px-4 py-3 flex items-center gap-3 sm:gap-4">
+      <!-- Expressive Eye-Tracking Lumi SVG -->
+      <div id="lumi-wrapper" class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 lumi-float cursor-pointer" title="Tap Lumi!">
+        <svg id="lumi-svg" viewBox="0 0 140 140" class="w-full h-full drop-shadow-md" aria-label="Lumi the Firefly-Bot">
+          <defs>
+            <radialGradient id="lumiCoreGrad" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#fffbeb" />
+              <stop offset="55%" stop-color="#fcd34d" />
+              <stop offset="100%" stop-color="#d97706" />
+            </radialGradient>
+            <linearGradient id="lumiBodyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fffdf7" />
+              <stop offset="100%" stop-color="#e7d3b0" />
+            </linearGradient>
+          </defs>
+          <!-- Antennae -->
+          <path d="M52 38 Q42 18 32 22" fill="none" stroke="#92400e" stroke-width="4" stroke-linecap="round" />
+          <circle id="ant-left" cx="31" cy="22" r="6" fill="#38bdf8" stroke="#fff" stroke-width="2" />
+          <path d="M88 38 Q98 18 108 22" fill="none" stroke="#92400e" stroke-width="4" stroke-linecap="round" />
+          <circle id="ant-right" cx="109" cy="22" r="6" fill="#fb7185" stroke="#fff" stroke-width="2" />
+          <!-- Wings -->
+          <ellipse cx="24" cy="76" rx="16" ry="9" transform="rotate(-18 24 76)" fill="rgba(186,230,253,0.85)" stroke="#fff" stroke-width="2" />
+          <ellipse cx="116" cy="76" rx="16" ry="9" transform="rotate(18 116 76)" fill="rgba(186,230,253,0.85)" stroke="#fff" stroke-width="2" />
+          <!-- Shell -->
+          <ellipse cx="70" cy="78" rx="42" ry="38" fill="url(#lumiBodyGrad)" stroke="#b45309" stroke-width="3.5" />
+          <!-- Belly Core -->
+          <circle id="lumi-core" cx="70" cy="96" r="13" fill="url(#lumiCoreGrad)" stroke="#fff7ed" stroke-width="2" />
+          <!-- Face Visor -->
+          <rect x="38" y="52" width="64" height="32" rx="16" fill="#1e293b" stroke="#d97706" stroke-width="2.5" />
+          <!-- Tracking Pupils Group -->
+          <g id="lumi-eyes">
+            <circle cx="55" cy="68" r="7.5" fill="#38bdf8" />
+            <circle cx="53" cy="65.5" r="2.6" fill="#ffffff" />
+            <circle cx="85" cy="68" r="7.5" fill="#38bdf8" />
+            <circle cx="83" cy="65.5" r="2.6" fill="#ffffff" />
+          </g>
+          <!-- Dynamic Mouth -->
+          <path id="lumi-mouth" d="M63 76 Q70 81 77 76" fill="none" stroke="#fde68a" stroke-width="2.6" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <!-- Speech & Mission Header -->
+      <div class="flex-1 min-w-0">
+        <div class="flex flex-wrap items-center gap-2 mb-0.5">
+          <span id="act-kicker" class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+            Act 1 • Forge Packer
+          </span>
+          <span id="puzzle-progress" class="text-xs font-extrabold text-slate-500">
+            Puzzle 1 of 4
+          </span>
+        </div>
+        <h2 id="prompt-title" class="font-display text-lg sm:text-2xl font-bold text-slate-900 leading-snug">
+          Loading Foundry...
+        </h2>
+        <p id="lumi-speech" class="text-xs sm:text-sm font-bold text-slate-600 mt-0.5">
+          Tap the glowing crystal controls to build the target!
+        </p>
+      </div>
+
+      <!-- Score / Stars Pill -->
+      <div class="hidden sm:flex flex-col items-end shrink-0">
+        <div class="px-3.5 py-1.5 rounded-2xl bg-amber-50 border-2 border-amber-200 flex items-center gap-1.5">
+          <span class="text-lg">⭐</span>
+          <span id="star-count" class="font-display font-bold text-xl text-amber-900">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic Interactive Act Container -->
+    <section id="stage-container" class="ceramic-panel rounded-[2rem] p-4 sm:p-6 flex-1 flex flex-col justify-between min-h-[430px] relative overflow-hidden">
+      <!-- Populated dynamically per Act -->
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       TUTOR CONSOLE DRAWER (Shift + T or ⚙️ Button)
+       ========================================================================= -->
+  <aside id="tutor-drawer" class="fixed top-0 right-0 h-full w-full max-w-sm bg-slate-950/95 text-slate-100 z-[110] shadow-2xl border-l border-amber-300/25 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-4 border-b border-white/10 flex items-center justify-between">
+      <div>
+        <h3 class="font-display text-lg font-bold text-amber-300">🛠️ Tutor Console</h3>
+        <p class="text-[11px] text-slate-400 font-semibold">Class 2: Place Value • Arjun</p>
+      </div>
+      <button id="btn-tutor-close" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
+    </div>
+
+    <div class="p-4 space-y-5 overflow-y-auto flex-1 text-sm">
+      <!-- Live Difficulty Dial -->
+      <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
+        <div class="text-xs uppercase tracking-wider font-extrabold text-amber-300 mb-2">Difficulty Mode</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="tutor-mode-std" class="py-2 rounded-xl font-extrabold text-xs border transition">Standard (≤ 450)</button>
+          <button id="tutor-mode-str" class="py-2 rounded-xl font-extrabold text-xs border transition">Stretch (≤ 1000)</button>
+        </div>
+      </div>
+
+      <!-- Audio Mix (Low Music Default!) -->
+      <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs uppercase tracking-wider font-extrabold text-sky-300">Audio Mix (Low Music)</span>
+          <button id="tutor-duck-btn" class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-bold">
+            🎙️ Voice Duck: OFF
+          </button>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1">
+            <span>Future Bass Music</span>
+            <span id="val-music-vol" class="text-amber-300">14%</span>
+          </div>
+          <input id="slider-music" type="range" min="0" max="100" value="14" class="w-full accent-amber-400" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1">
+            <span>Interactive SFX</span>
+            <span id="val-sfx-vol" class="text-sky-300">55%</span>
+          </div>
+          <input id="slider-sfx" type="range" min="0" max="100" value="55" class="w-full accent-sky-400" />
+        </div>
+      </div>
+
+      <!-- Act Quick Jump -->
+      <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
+        <div class="text-xs uppercase tracking-wider font-extrabold text-emerald-300 mb-2">Jump to Act</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button data-jump="1" class="tutor-jump py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-left">1. Forge Packer</button>
+          <button data-jump="2" class="tutor-jump py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-left">2. Secret Recipes</button>
+          <button data-jump="3" class="tutor-jump py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-left">3. Digit Architects</button>
+          <button data-jump="4" class="tutor-jump py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-left">4. Master Check</button>
+        </div>
+      </div>
+
+      <!-- Live Silent Diagnostic Readout -->
+      <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10 space-y-2">
+        <div class="text-xs uppercase tracking-wider font-extrabold text-rose-300">Silent Class 2 Diagnostics</div>
+        <div id="diag-summary" class="text-xs text-slate-300 space-y-1.5 font-semibold leading-relaxed">
+          Loading telemetry...
+        </div>
+        <button id="btn-copy-diag" class="mt-2 w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition">
+          📋 Copy Class 2 Snapshot
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Hidden textarea fallback for reliable iframe clipboard copying -->
+  <textarea id="clipboard-buffer" class="sr-only" aria-hidden="true"></textarea>
+
+  <script>
+    /* =========================================================================
+       1. AMBIENT GOLDEN-HOUR BOKEH SKY CANVAS
+       ========================================================================= */
+    const skyCanvas = document.getElementById('sky-canvas');
+    const skyCtx = skyCanvas.getContext('2d');
+    const skyOrbs = [];
+    const skyClouds = [];
+
+    function resizeSkyCanvas() {
+      skyCanvas.width = window.innerWidth;
+      skyCanvas.height = window.innerHeight;
+    }
+
+    function initSkyEntities() {
+      skyOrbs.length = 0;
+      skyClouds.length = 0;
+      const orbColors = ['rgba(255, 224, 150, 0.24)', 'rgba(125, 211, 252, 0.2)', 'rgba(253, 164, 175, 0.18)', 'rgba(255, 255, 255, 0.22)'];
+      for (let i = 0; i < 24; i++) {
+        skyOrbs.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          r: 10 + Math.random() * 44,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: -0.12 - Math.random() * 0.28,
+          color: orbColors[i % orbColors.length]
+        });
+      }
+      for (let c = 0; c < 5; c++) {
+        skyClouds.push({
+          x: Math.random() * window.innerWidth,
+          y: window.innerHeight * (0.14 + c * 0.16),
+          w: 160 + Math.random() * 200,
+          h: 44 + Math.random() * 28,
+          speed: 0.12 + Math.random() * 0.18,
+          alpha: 0.08 + Math.random() * 0.08
+        });
+      }
+    }
+
+    function animateSky() {
+      try {
+        skyCtx.clearRect(0, 0, skyCanvas.width, skyCanvas.height);
+
+        // Soft drifting clouds
+        skyClouds.forEach(cl => {
+          cl.x += cl.speed;
+          if (cl.x - cl.w > skyCanvas.width) cl.x = -cl.w;
+          skyCtx.fillStyle = `rgba(255, 245, 232, ${cl.alpha})`;
+          skyCtx.beginPath();
+          skyCtx.ellipse(cl.x, cl.y, cl.w * 0.5, cl.h * 0.5, 0, 0, Math.PI * 2);
+          skyCtx.ellipse(cl.x - cl.w * 0.25, cl.y + 8, cl.w * 0.34, cl.h * 0.4, 0, 0, Math.PI * 2);
+          skyCtx.ellipse(cl.x + cl.w * 0.26, cl.y + 6, cl.w * 0.36, cl.h * 0.42, 0, 0, Math.PI * 2);
+          skyCtx.fill();
+        });
+
+        // Rising golden-hour bokeh orbs
+        skyOrbs.forEach(o => {
+          o.x += o.vx;
+          o.y += o.vy;
+          if (o.y + o.r < -20) {
+            o.y = skyCanvas.height + o.r + 10;
+            o.x = Math.random() * skyCanvas.width;
+          }
+          const grad = skyCtx.createRadialGradient(o.x, o.y, 1, o.x, o.y, o.r);
+          grad.addColorStop(0, o.color);
+          grad.addColorStop(1, 'rgba(255,255,255,0)');
+          skyCtx.fillStyle = grad;
+          skyCtx.beginPath();
+          skyCtx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+          skyCtx.fill();
+        });
+      } catch (e) {
+        // Silent recovery on canvas draw
+      }
+      requestAnimationFrame(animateSky);
+    }
+
+    /* =========================================================================
+       2. LOW-MUSIC FUTURE BASS AUDIO ENGINE (TONE.JS — F MAJOR / 132 BPM)
+       Designed for gentle voice-friendly background music + crisp tactile SFX
+       ========================================================================= */
+    const AudioEngine = (() => {
+      let initialized = false;
+      let musicGain = null;
+      let sfxGain = null;
+      let padSynth = null;
+      let subSynth = null;
+      let arpSynth = null;
+      let sfxPluck = null;
+      let sfxBell = null;
+      let sfxKick = null;
+      let chordLoop = null;
+      let chordStep = 0;
+
+      // Low Music default: 14% background music, 55% tactile SFX
+      let musicLevel = 0.14;
+      let sfxLevel = 0.55;
+      let voiceDuck = false;
+      let musicPreset = 'low'; // 'low' | 'off' | 'mid'
+
+      // Monotonic scheduling guard so Tone.js NEVER throws start-time errors
+      let lastTriggerTime = 0;
+      function getSafeTime(offset = 0.01) {
+        const now = Tone.now() + offset;
+        const safe = Math.max(now, lastTriggerTime + 0.015);
+        lastTriggerTime = safe;
+        return safe;
+      }
+
+      // Warm F Major Future Bass progression: BbMaj9 -> C6 -> Am7 -> Dm9
+      const chords = [
+        { notes: ['Bb3', 'D4', 'F4', 'A4', 'C5'], bass: 'Bb1' },
+        { notes: ['C4', 'E4', 'G4', 'A4', 'D5'], bass: 'C2' },
+        { notes: ['A3', 'C4', 'E4', 'G4', 'B4'], bass: 'A1' },
+        { notes: ['D4', 'F4', 'A4', 'C5', 'E5'], bass: 'D2' }
+      ];
+      const pentatonic = ['F4', 'G4', 'A4', 'C5', 'D5', 'F5', 'G5', 'A5'];
+
+      function applyVolumes() {
+        if (!initialized) return;
+        try {
+          const duckFactor = voiceDuck ? 0.25 : 1.0; // -12dB gentle duck when Arjun talks
+          // Music bus scales softly (max ~0.35 gain even at 100% slider to stay voice-friendly)
+          const effectiveMusic = musicLevel * 0.34 * duckFactor;
+          musicGain.gain.rampTo(effectiveMusic, 0.18);
+          sfxGain.gain.rampTo(sfxLevel * 0.72, 0.08);
+        } catch (e) {}
+      }
+
+      async function start() {
+        if (initialized) {
+          if (Tone.context.state !== 'running') {
+            try { await Tone.start(); } catch (e) {}
+          }
+          return;
+        }
+        try {
+          await Tone.start();
+          Tone.Transport.bpm.value = 132;
+
+          // Master buses
+          musicGain = new Tone.Gain(musicLevel * 0.34).toDestination();
+          sfxGain = new Tone.Gain(sfxLevel * 0.72).toDestination();
+
+          // Warm Future Bass gentle wobbling supersaw filter
+          const padFilter = new Tone.Filter({ frequency: 900, type: 'lowpass', rolloff: -24 }).connect(musicGain);
+          const lfo = new Tone.LFO({ frequency: '4n', min: 420, max: 1350 }).start();
+          lfo.connect(padFilter.frequency);
+
+          const reverb = new Tone.Reverb({ decay: 2.4, wet: 0.35 }).connect(padFilter);
+
+          padSynth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'fatsawtooth', count: 3, spread: 24 },
+            envelope: { attack: 0.22, decay: 0.6, sustain: 0.55, release: 1.4 }
+          }).connect(reverb);
+          padSynth.volume.value = -10;
+
+          subSynth = new Tone.MonoSynth({
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.08, decay: 0.3, sustain: 0.7, release: 0.9 }
+          }).connect(musicGain);
+          subSynth.volume.value = -12;
+
+          arpSynth = new Tone.PolySynth(Tone.FMSynth, {
+            harmonicity: 2,
+            modulationIndex: 1.8,
+            envelope: { attack: 0.01, decay: 0.22, sustain: 0.05, release: 0.45 }
+          }).connect(reverb);
+          arpSynth.volume.value = -14;
+
+          // Separate dedicated SFX synths (never collide with background loop)
+          const sfxDelay = new Tone.PingPongDelay('8n.', 0.16).connect(sfxGain);
+          sfxPluck = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.008, decay: 0.16, sustain: 0.05, release: 0.28 }
+          }).connect(sfxDelay);
+
+          sfxBell = new Tone.PolySynth(Tone.FMSynth, {
+            harmonicity: 3,
+            modulationIndex: 2.2,
+            envelope: { attack: 0.01, decay: 0.35, sustain: 0.08, release: 0.7 }
+          }).connect(sfxDelay);
+
+          sfxKick = new Tone.MembraneSynth({
+            pitchDecay: 0.04,
+            octaves: 5,
+            envelope: { attack: 0.004, decay: 0.2, sustain: 0.01, release: 0.2 }
+          }).connect(sfxGain);
+
+          // Gentle low-music chord loop every 2 measures
+          chordLoop = new Tone.Loop((time) => {
+            try {
+              const ch = chords[chordStep % chords.length];
+              padSynth.triggerAttackRelease(ch.notes, '1m', time, 0.36);
+              subSynth.triggerAttackRelease(ch.bass, '1m', time, 0.42);
+              // Delicate soft kawaii bell sparkle on beat 3
+              const sparkle = pentatonic[(chordStep * 2) % pentatonic.length];
+              arpSynth.triggerAttackRelease(sparkle, '8n', time + Tone.Time('2n').toSeconds(), 0.24);
+              chordStep++;
+            } catch (err) {}
+          }, '2m').start(0);
+
+          Tone.Transport.start();
+          initialized = true;
+          applyVolumes();
+        } catch (e) {
+          // Graceful fallback if audio blocked
+        }
+      }
+
+      function playBlockTap(columnType = 'O') {
+        if (!initialized) return;
+        try {
+          const noteMap = { H: 'F4', T: 'A4', O: 'C5' };
+          sfxPluck.triggerAttackRelease(noteMap[columnType] || 'C5', '16n', getSafeTime(), 0.55);
+        } catch (e) {}
+      }
+
+      function playFuse() {
+        if (!initialized) return;
+        try {
+          const t = getSafeTime();
+          sfxKick.triggerAttackRelease('F1', '8n', t, 0.55);
+          sfxBell.triggerAttackRelease(['F4', 'A4', 'C5', 'F5'], '8n', t + 0.04, 0.55);
+        } catch (e) {}
+      }
+
+      function playSplit() {
+        if (!initialized) return;
+        try {
+          const t = getSafeTime();
+          ['F5', 'D5', 'C5', 'A4'].forEach((n, idx) => {
+            sfxPluck.triggerAttackRelease(n, '16n', t + idx * 0.045, 0.45);
+          });
+        } catch (e) {}
+      }
+
+      function playGentleOops() {
+        if (!initialized) return;
+        try {
+          const t = getSafeTime();
+          sfxPluck.triggerAttackRelease('G4', '16n', t, 0.35);
+          sfxPluck.triggerAttackRelease('F4', '8n', t + 0.09, 0.3);
+        } catch (e) {}
+      }
+
+      function playSuccess() {
+        if (!initialized) return;
+        try {
+          const t = getSafeTime();
+          ['F4', 'A4', 'C5', 'F5', 'G5'].forEach((n, i) => {
+            sfxBell.triggerAttackRelease(n, '8n', t + i * 0.065, 0.52);
+          });
+        } catch (e) {}
+      }
+
+      function playVictoryFanfare() {
+        if (!initialized) return;
+        try {
+          const t = getSafeTime();
+          sfxKick.triggerAttackRelease('F1', '8n', t, 0.65);
+          sfxBell.triggerAttackRelease(['Bb4', 'D5', 'F5', 'A5'], '4n', t + 0.02, 0.6);
+          sfxBell.triggerAttackRelease(['C5', 'E5', 'G5', 'A5'], '4n', t + 0.34, 0.62);
+          sfxBell.triggerAttackRelease(['F4', 'A4', 'C5', 'F5', 'A5'], '2n', t + 0.68, 0.7);
+        } catch (e) {}
+      }
+
+      function setMusicPercent(pct) {
+        musicLevel = Math.max(0, Math.min(1, pct / 100));
+        if (pct === 0) musicPreset = 'off';
+        else if (pct <= 20) musicPreset = 'low';
+        else musicPreset = 'mid';
+        applyVolumes();
+        syncMusicUI();
+      }
+
+      function setSfxPercent(pct) {
+        sfxLevel = Math.max(0, Math.min(1, pct / 100));
+        applyVolumes();
+      }
+
+      function toggleDuck() {
+        voiceDuck = !voiceDuck;
+        applyVolumes();
+        return voiceDuck;
+      }
+
+      function cycleMusicPreset() {
+        if (musicPreset === 'low') {
+          setMusicPercent(0);
+          return 'Music Off';
+        } else if (musicPreset === 'off') {
+          setMusicPercent(32);
+          return 'Medium Music';
+        } else {
+          setMusicPercent(14);
+          return 'Low Music';
+        }
+      }
+
+      function syncMusicUI() {
+        const icon = document.getElementById('music-icon');
+        const label = document.getElementById('music-label');
+        const slider = document.getElementById('slider-music');
+        const valText = document.getElementById('val-music-vol');
+        const pct = Math.round(musicLevel * 100);
+        if (slider) slider.value = pct;
+        if (valText) valText.textContent = `${pct}%`;
+        if (icon && label) {
+          if (pct === 0) {
+            icon.textContent = '🔇';
+            label.textContent = 'Music Off';
+          } else if (pct <= 20) {
+            icon.textContent = '🎵';
+            label.textContent = 'Low Music';
+          } else {
+            icon.textContent = '🎶';
+            label.textContent = 'Med Music';
+          }
+        }
+      }
+
+      return {
+        start,
+        playBlockTap,
+        playFuse,
+        playSplit,
+        playGentleOops,
+        playSuccess,
+        playVictoryFanfare,
+        setMusicPercent,
+        setSfxPercent,
+        toggleDuck,
+        cycleMusicPreset,
+        syncMusicUI
+      };
+    })();
+
+    /* =========================================================================
+       3. CURRICULUM PUZZLE BANKS (STANDARD ≤450 & STRETCH ≤1000)
+       ========================================================================= */
+    const PUZZLE_BANKS = {
+      standard: {
+        act1: [
+          {
+            type: 'build',
+            target: 125,
+            start: { H: 0, T: 0, O: 0 },
+            title: 'Forge 125 using Hundreds, Tens & Ones!',
+            speech: 'Pack clean crystals: each 100-Flat is 100, each Rod is 10, each Cube is 1.'
+          },
+          {
+            type: 'build',
+            target: 208,
+            start: { H: 0, T: 0, O: 0 },
+            title: 'Watch the Zero! Forge 208.',
+            speech: 'Notice that 0 in the middle — what stays empty in the Tens chamber?'
+          },
+          {
+            type: 'pack',
+            target: 147,
+            start: { H: 0, T: 14, O: 7 },
+            title: 'Overloaded Forge! Fuse the extra Tens.',
+            speech: 'Whoa! 14 Tens is too crowded! Tap Fuse (10 → 1) to discover the real number.'
+          },
+          {
+            type: 'pack',
+            target: 235,
+            start: { H: 1, T: 12, O: 15 },
+            title: 'Double Overload! Pack Ones & Tens cleanly.',
+            speech: 'Both Ones and Tens have 10 or more! Fuse them step by step.'
+          }
+        ],
+        act2: [
+          {
+            target: 72,
+            start: { H: 0, T: 7, O: 2 },
+            ruleText: 'Keep the total at 72, but use EXACTLY 5 Tens!',
+            speech: 'Try tapping Split (1 Ten → 10 Ones) so 72 stays 72 in a new disguise!',
+            validate: (h, t, o) => (h * 100 + t * 10 + o === 72) && h === 0 && t === 5,
+            hintAction: 'splitT'
+          },
+          {
+            target: 134,
+            start: { H: 1, T: 3, O: 4 },
+            ruleText: 'Keep the total at 134, using 0 Hundreds & 4 Ones!',
+            speech: 'Can you shatter a Hundred-Flat into 10 Teal Rods?',
+            validate: (h, t, o) => (h * 100 + t * 10 + o === 134) && h === 0 && o === 4,
+            hintAction: 'splitH'
+          },
+          {
+            target: 215,
+            start: { H: 0, T: 0, O: 0 },
+            ruleText: 'Build 215 using ONLY 1 Hundred and 5 Ones!',
+            speech: 'If you only have 1 Hundred-Flat, how many Tens Rods fill the rest?',
+            validate: (h, t, o) => (h * 100 + t * 10 + o === 215) && h === 1 && o === 5,
+            hintAction: 'hint215'
+          }
+        ],
+        act3: [
+          {
+            mode: 'cards',
+            cards: [3, 8, 1],
+            answer: '831',
+            title: 'Build the LARGEST 3-digit number!',
+            speech: 'Where should your biggest digit live to gain the most power?'
+          },
+          {
+            mode: 'cards',
+            cards: [2, 5, 9],
+            answer: '529',
+            title: 'Build the number CLOSEST to 500!',
+            speech: 'Careful! Compare 529, 592, and 295 — which one sits nearest to 500?'
+          },
+          {
+            mode: 'cards',
+            cards: [3, 5, 6, 8],
+            answer: '365',
+            title: 'Digit Detective: Pick 3 cards!',
+            clues: [
+              'The Tens digit is worth 60.',
+              'The Hundreds digit is half of 6.',
+              'All three digits add up to 14.'
+            ],
+            speech: 'Check each clue one by one and lock in the secret 3-digit code!'
+          },
+          {
+            mode: 'bead',
+            start: { H: 2, T: 4, O: 5 },
+            targetDelta: 90,
+            title: 'Bead Jumper: Move JUST 1 bead to add +90!',
+            speech: 'Tap a bead to pick it up, then tap another column to drop it. Watch the difference!'
+          }
+        ],
+        act4: [
+          {
+            question: 'What number is 3 Hundreds + 14 Tens + 6 Ones?',
+            sub: 'Hint-free check • Bundle the 14 Tens in your head!',
+            answer: '446'
+          },
+          {
+            question: 'Type the number: Four hundred and seven.',
+            sub: 'Don’t let the invisible Zero disappear!',
+            answer: '407'
+          },
+          {
+            question: 'Start with 263. Trade 1 Hundred for 10 Tens. How many Tens are in the Tens box now?',
+            sub: 'Think about the 6 Tens already there + 10 new Tens!',
+            answer: '16'
+          }
+        ]
+      },
+      stretch: {
+        act1: [
+          {
+            type: 'build',
+            target: 346,
+            start: { H: 0, T: 0, O: 0 },
+            title: 'Stretch Forge: Build 346!',
+            speech: 'Pack 3 Hundreds, 4 Tens, and 6 Ones cleanly.'
+          },
+          {
+            type: 'build',
+            target: 409,
+            start: { H: 0, T: 0, O: 0 },
+            title: 'Zero Placeholder Check: Build 409!',
+            speech: 'Watch that Tens column carefully!'
+          },
+          {
+            type: 'pack',
+            target: 358,
+            start: { H: 2, T: 15, O: 8 },
+            title: 'Overloaded Forge! Fuse the 15 Tens.',
+            speech: 'Trade 10 Tens for 1 golden Hundred-Flat to see the clean number!'
+          },
+          {
+            type: 'pack',
+            target: 504,
+            start: { H: 3, T: 19, O: 14 },
+            title: 'Chain-Reaction Overload! Pack it all!',
+            speech: 'Watch what happens to the Tens place after you fuse Ones and Tens!'
+          }
+        ],
+        act2: [
+          {
+            target: 143,
+            start: { H: 1, T: 4, O: 3 },
+            ruleText: 'Keep 143, using 1 Hundred and EXACTLY 2 Tens!',
+            speech: 'Split Tens into Ones without changing the total 143!',
+            validate: (h, t, o) => (h * 100 + t * 10 + o === 143) && h === 1 && t === 2,
+            hintAction: 'splitT'
+          },
+          {
+            target: 306,
+            start: { H: 3, T: 0, O: 6 },
+            ruleText: 'Keep 306, using 2 Hundreds and 9 Tens!',
+            speech: 'Double-split challenge! Split a Hundred first, then split a Ten!',
+            validate: (h, t, o) => (h * 100 + t * 10 + o === 306) && h === 2 && t === 9,
+            hintAction: 'splitH'
+          },
+          {
+            target: 420,
+            start: { H: 0, T: 0, O: 0 },
+            ruleText: 'Build 420 using 2 Hundreds and 0 Ones!',
+            speech: 'How many Tens Rods equal the remaining 220?',
+            validate: (h, t, o) => (h * 100 + t * 10 + o === 420) && h === 2 && o === 0,
+            hintAction: 'hint420'
+          }
+        ],
+        act3: [
+          {
+            mode: 'cards',
+            cards: [0, 4, 7],
+            answer: '407',
+            title: 'Build the SMALLEST true 3-digit number!',
+            speech: 'Careful! A true 3-digit number cannot put 0 in the Hundreds place!'
+          },
+          {
+            mode: 'cards',
+            cards: [1, 6, 8],
+            answer: '681',
+            title: 'Build the number CLOSEST to 700!',
+            speech: 'Is 681 closer to 700, or is 816 closer? Calculate both gaps!'
+          },
+          {
+            mode: 'cards',
+            cards: [2, 4, 7, 9],
+            answer: '729',
+            title: 'Stretch Digit Detective: Pick 3 cards!',
+            clues: [
+              'The Hundreds digit is worth 700.',
+              'The Ones digit is 2 more than 7.',
+              'The Tens digit is half of 4.'
+            ],
+            speech: 'Decode all three place-value clues!'
+          },
+          {
+            mode: 'bead',
+            start: { H: 3, T: 5, O: 2 },
+            targetDelta: 99,
+            title: 'Bead Jumper: Move JUST 1 bead to add +99!',
+            speech: 'Which single jump loses 1 and gains 100 at the exact same time?'
+          }
+        ],
+        act4: [
+          {
+            question: 'What number is 5 Hundreds + 18 Tens + 12 Ones?',
+            sub: 'Stretch check • Mental regrouping across both places!',
+            answer: '692'
+          },
+          {
+            question: 'Type the number: Eight hundred and nine.',
+            sub: 'Keep that middle placeholder safe!',
+            answer: '809'
+          },
+          {
+            question: 'Start with 405. Trade 1 Hundred for 10 Tens, then trade 1 Ten for 10 Ones. How many Tens are left?',
+            sub: 'Double-regrouping visualization!',
+            answer: '9'
+          }
+        ]
+      }
+    };
+
+    /* =========================================================================
+       4. APPLICATION STATE & SILENT DIAGNOSTIC TELEMETRY
+       ========================================================================= */
+    const state = {
+      difficulty: 'standard', // 'standard' | 'stretch'
+      act: 1,
+      puzzleIndex: 0,
+      stars: 0,
+      // Workbench blocks (Acts 1 & 2)
+      blocks: { H: 0, T: 0, O: 0 },
+      // Act 3 cards state
+      slots: [null, null, null], // [H, T, O] holds { val, cardIdx }
+      selectedCardIdx: null,
+      // Act 3 bead jumper state
+      beads: { H: 0, T: 0, O: 0 },
+      beadStartTotal: 0,
+      pickedBeadCol: null,
+      beadMoved: false,
+      // Act 4 keypad state
+      keypadInput: '',
+      act4Phase: 'questions', // 'questions' | 'verbal' | 'finale'
+      // Silent diagnostics for Tutor Drawer
+      diag: {
+        act1Solved: 0,
+        act1Attempts: 0,
+        fusesUsed: 0,
+        act2Solved: 0,
+        act2Hints: 0,
+        splitsUsed: 0,
+        act3Solved: 0,
+        act3Misses: 0,
+        beadJumpFirstTry: null,
+        act4Correct: 0,
+        act4Total: 0
+      }
+    };
+
+    /* =========================================================================
+       5. UI HELPERS: TOAST, LUMI ACTING, SPARKLE PARTICLES
+       ========================================================================= */
+    let toastTimer = null;
+    function showToast(text, icon = '✨') {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-icon').textContent = icon;
+      box.classList.remove('opacity-0', 'translate-y-[-12px]');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-[-12px]');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function setLumiMood(mood, speechText) {
+      const wrap = document.getElementById('lumi-wrapper');
+      const mouth = document.getElementById('lumi-mouth');
+      const speechEl = document.getElementById('lumi-speech');
+      if (speechText && speechEl) speechEl.textContent = speechText;
+
+      wrap.classList.remove('lumi-celebrate', 'lumi-wobble');
+      void wrap.offsetWidth; // Reflow to retrigger animation
+
+      if (mood === 'celebrate') {
+        wrap.classList.add('lumi-celebrate');
+        mouth.setAttribute('d', 'M60 74 Q70 84 80 74');
+      } else if (mood === 'oops') {
+        wrap.classList.add('lumi-wobble');
+        mouth.setAttribute('d', 'M64 79 Q70 74 76 79');
+      } else {
+        mouth.setAttribute('d', 'M63 76 Q70 81 77 76');
+      }
+    }
+
+    function spawnSparks(x, y, color = '#fbbf24', count = 14) {
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'spark-dot';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 35 + Math.random() * 65;
+        dot.style.left = `${x}px`;
+        dot.style.top = `${y}px`;
+        dot.style.background = color;
+        dot.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        dot.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 750);
+      }
+    }
+
+    function awardStar(count = 1) {
+      state.stars += count;
+      document.getElementById('star-count').textContent = state.stars;
+    }
+
+    function updateHeaderTabs() {
+      document.querySelectorAll('.act-tab').forEach(btn => {
+        const a = Number(btn.dataset.act);
+        if (a === state.act) {
+          btn.className = 'act-tab px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-amber-400 text-slate-950 shadow-md transition-all';
+        } else {
+          btn.className = 'act-tab px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold text-white/85 hover:bg-white/15 transition-all';
+        }
+      });
+      document.getElementById('mode-badge').textContent = state.difficulty === 'stretch' ? 'Stretch' : 'Standard';
+      updateTutorDrawerUI();
+    }
+
+    /* =========================================================================
+       6. ACT LOADER & STATE RESET
+       ========================================================================= */
+    function loadAct(actNum, puzzleIdx = 0) {
+      state.act = actNum;
+      state.puzzleIndex = puzzleIdx;
+      state.act4Phase = 'questions';
+      state.keypadInput = '';
+      updateHeaderTabs();
+
+      const bank = PUZZLE_BANKS[state.difficulty];
+      if (actNum === 1) {
+        const p = bank.act1[puzzleIdx];
+        state.blocks = { ...p.start };
+        renderAct1or2(1, p);
+      } else if (actNum === 2) {
+        const p = bank.act2[puzzleIdx];
+        state.blocks = { ...p.start };
+        renderAct1or2(2, p);
+      } else if (actNum === 3) {
+        const p = bank.act3[puzzleIdx];
+        state.slots = [null, null, null];
+        state.selectedCardIdx = null;
+        if (p.mode === 'bead') {
+          state.beads = { ...p.start };
+          state.beadStartTotal = p.start.H * 100 + p.start.T * 10 + p.start.O;
+          state.pickedBeadCol = null;
+          state.beadMoved = false;
+        }
+        renderAct3(p);
+      } else if (actNum === 4) {
+        renderAct4();
+      }
+    }
+
+    function advancePuzzle() {
+      const bank = PUZZLE_BANKS[state.difficulty];
+      if (state.act === 1) {
+        if (state.puzzleIndex + 1 < bank.act1.length) loadAct(1, state.puzzleIndex + 1);
+        else { showToast('Act 1 Complete! Entering Secret Recipes!', '🏆'); loadAct(2, 0); }
+      } else if (state.act === 2) {
+        if (state.puzzleIndex + 1 < bank.act2.length) loadAct(2, state.puzzleIndex + 1);
+        else { showToast('Act 2 Complete! Entering Digit Architects!', '🏆'); loadAct(3, 0); }
+      } else if (state.act === 3) {
+        if (state.puzzleIndex + 1 < bank.act3.length) loadAct(3, state.puzzleIndex + 1);
+        else { showToast('Act 3 Complete! Final Master Calibration!', '🏆'); loadAct(4, 0); }
+      } else if (state.act === 4) {
+        if (state.puzzleIndex + 1 < bank.act4.length) {
+          state.puzzleIndex++;
+          state.keypadInput = '';
+          renderAct4();
+        } else {
+          state.act4Phase = 'verbal';
+          AudioEngine.playVictoryFanfare();
+          renderAct4();
+        }
+      }
+    }
+
+    /* =========================================================================
+       7. ACTS 1 & 2: INTERACTIVE BASE-10 CRYSTAL WORKBENCH
+       Supports Adding, Removing, Fusing (10->1), and Splitting (1->10)
+       ========================================================================= */
+    function renderAct1or2(actNum, puzzle) {
+      const bank = PUZZLE_BANKS[state.difficulty];
+      const list = actNum === 1 ? bank.act1 : bank.act2;
+      const kicker = actNum === 1 ? 'Act 1 • Forge Packer' : 'Act 2 • Secret Recipes';
+
+      document.getElementById('act-kicker').textContent = kicker;
+      document.getElementById('puzzle-progress').textContent = `Puzzle ${state.puzzleIndex + 1} of ${list.length}`;
+      document.getElementById('prompt-title').textContent = actNum === 1 ? puzzle.title : puzzle.ruleText;
+      setLumiMood('idle', puzzle.speech);
+
+      const { H, T, O } = state.blocks;
+      const total = H * 100 + T * 10 + O;
+      const isOverloadedT = T >= 10;
+      const isOverloadedO = O >= 10;
+
+      // Render crystal SVGs/elements inside each chamber (cap visual DOM items neatly with counter badge if > 25)
+      function renderBlocksHTML(type, count) {
+        if (count === 0) {
+          return `<div class="text-xs font-extrabold text-slate-400/80 italic py-4">Empty (0)</div>`;
+        }
+        const cls = type === 'H' ? 'block-100' : type === 'T' ? 'block-10' : 'block-1';
+        const showCount = Math.min(count, type === 'O' ? 30 : 24);
+        let html = '';
+        for (let i = 0; i < showCount; i++) {
+          html += `<div class="${cls}" data-remove="${type}" title="Tap to remove 1"></div>`;
+        }
+        if (count > showCount) {
+          html += `<span class="px-2 py-1 rounded-lg bg-slate-800 text-white text-xs font-black">+${count - showCount}</span>`;
+        }
+        return html;
+      }
+
+      const stage = document.getElementById('stage-container');
+      stage.innerHTML = `
+        <!-- Top Target & Live Expanded Equation Banner -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b-2 border-amber-200/70">
+          <div class="flex items-center gap-3">
+            <div class="px-4 py-2 rounded-2xl bg-slate-900 text-amber-300 shadow-inner flex items-center gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Target</span>
+              <span class="font-display text-2xl sm:text-3xl font-bold">${puzzle.target}</span>
+            </div>
+            <div class="px-4 py-2 rounded-2xl ${total === puzzle.target ? 'bg-emerald-100 border-emerald-400 text-emerald-900' : 'bg-amber-50 border-amber-200 text-slate-800'} border-2 flex items-center gap-2 transition-colors">
+              <span class="text-xs font-extrabold uppercase tracking-wider opacity-70">Forge Total</span>
+              <span class="font-display text-2xl sm:text-3xl font-bold">${total}</span>
+            </div>
+          </div>
+
+          <!-- Live Expanded Form Readout -->
+          <div class="flex items-center gap-1.5 text-sm sm:text-base font-black bg-white/80 px-3.5 py-2 rounded-2xl border border-amber-200">
+            <span class="text-amber-600">${H * 100}</span>
+            <span class="text-slate-400">+</span>
+            <span class="text-sky-600">${T * 10}</span>
+            <span class="text-slate-400">+</span>
+            <span class="text-rose-600">${O}</span>
+            <span class="text-slate-400">=</span>
+            <span class="text-slate-900">${total}</span>
+          </div>
+        </div>
+
+        <!-- 3 Place-Value Crystal Chambers -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 flex-1">
+          <!-- HUNDREDS CHAMBER -->
+          <div class="chamber-box border-2 border-amber-300 p-3 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <div class="font-display font-bold text-amber-800 text-base">Hundreds (100)</div>
+                <div class="text-xs font-extrabold text-amber-600">${H} flat${H === 1 ? '' : 's'} = ${H * 100}</div>
+              </div>
+              <span class="w-10 h-10 rounded-xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center font-display text-xl font-bold text-amber-900">${H}</span>
+            </div>
+
+            <div class="tray-scroll flex flex-wrap content-start items-center justify-center gap-2 min-h-[128px] max-h-[175px] overflow-y-auto p-2 rounded-2xl bg-amber-50/60 border border-amber-200/70">
+              ${renderBlocksHTML('H', H)}
+            </div>
+
+            <div class="mt-3 space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <button id="add-H" class="btn-brass py-2 rounded-xl font-extrabold text-sm">+ 100</button>
+                <button id="sub-H" class="btn-cream py-2 rounded-xl font-extrabold text-sm" ${H === 0 ? 'disabled' : ''}>− 100</button>
+              </div>
+              <button id="split-H" class="w-full py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 text-amber-900 font-extrabold text-xs transition" ${H === 0 ? 'disabled' : ''}>
+                ⚡ Split 1 Hundred → 10 Tens
+              </button>
+            </div>
+          </div>
+
+          <!-- TENS CHAMBER -->
+          <div class="chamber-box border-2 ${isOverloadedT && actNum === 1 ? 'border-amber-500 overloaded-pulse' : 'border-sky-300'} p-3 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <div class="font-display font-bold text-sky-800 text-base">Tens (10)</div>
+                <div class="text-xs font-extrabold text-sky-600">${T} rod${T === 1 ? '' : 's'} = ${T * 10}</div>
+              </div>
+              <span class="w-10 h-10 rounded-xl ${isOverloadedT ? 'bg-amber-200 border-amber-500 text-amber-950' : 'bg-sky-100 border-sky-300 text-sky-900'} border-2 flex items-center justify-center font-display text-xl font-bold">${T}</span>
+            </div>
+
+            <div class="tray-scroll flex flex-wrap content-start items-end justify-center gap-1.5 min-h-[128px] max-h-[175px] overflow-y-auto p-2 rounded-2xl bg-sky-50/60 border border-sky-200/70">
+              ${renderBlocksHTML('T', T)}
+            </div>
+
+            <div class="mt-3 space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <button id="add-T" class="btn-sky py-2 rounded-xl font-extrabold text-sm">+ 10</button>
+                <button id="sub-T" class="btn-cream py-2 rounded-xl font-extrabold text-sm" ${T === 0 ? 'disabled' : ''}>− 10</button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="fuse-T" class="py-2 rounded-xl ${isOverloadedT ? 'bg-amber-400 text-slate-950 border-amber-600 animate-pulse' : 'bg-sky-100 text-sky-900 border-sky-300'} border-2 font-extrabold text-[11px] transition" ${T < 10 ? 'disabled' : ''}>
+                  🔥 Fuse 10→100
+                </button>
+                <button id="split-T" class="py-2 rounded-xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-sky-900 font-extrabold text-[11px] transition" ${T === 0 ? 'disabled' : ''}>
+                  ⚡ Split 1→10 Ones
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ONES CHAMBER -->
+          <div class="chamber-box border-2 ${isOverloadedO && actNum === 1 ? 'border-amber-500 overloaded-pulse' : 'border-rose-300'} p-3 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <div class="font-display font-bold text-rose-800 text-base">Ones (1)</div>
+                <div class="text-xs font-extrabold text-rose-600">${O} cube${O === 1 ? '' : 's'} = ${O}</div>
+              </div>
+              <span class="w-10 h-10 rounded-xl ${isOverloadedO ? 'bg-amber-200 border-amber-500 text-amber-950' : 'bg-rose-100 border-rose-300 text-rose-900'} border-2 flex items-center justify-center font-display text-xl font-bold">${O}</span>
+            </div>
+
+            <div class="tray-scroll flex flex-wrap content-start items-center justify-center gap-1.5 min-h-[128px] max-h-[175px] overflow-y-auto p-2 rounded-2xl bg-rose-50/60 border border-rose-200/70">
+              ${renderBlocksHTML('O', O)}
+            </div>
+
+            <div class="mt-3 space-y-2">
+              <div class="grid grid-cols-3 gap-1.5">
+                <button id="add-O" class="btn-coral py-2 rounded-xl font-extrabold text-sm">+ 1</button>
+                <button id="add-O5" class="btn-coral py-2 rounded-xl font-extrabold text-sm">+ 5</button>
+                <button id="sub-O" class="btn-cream py-2 rounded-xl font-extrabold text-sm" ${O === 0 ? 'disabled' : ''}>− 1</button>
+              </div>
+              <button id="fuse-O" class="w-full py-2 rounded-xl ${isOverloadedO ? 'bg-amber-400 text-slate-950 border-amber-600 animate-pulse' : 'bg-rose-100 text-rose-900 border-rose-300'} border-2 font-extrabold text-xs transition" ${O < 10 ? 'disabled' : ''}>
+                🔥 Fuse 10 Ones → 1 Ten
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="mt-4 pt-3 border-t-2 border-amber-200/70 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="btn-reset-forge" class="btn-cream px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm">
+              ↺ Reset
+            </button>
+            ${actNum === 2 ? `
+              <button id="btn-show-trick" class="px-4 py-2.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 border-2 border-indigo-300 text-indigo-900 font-extrabold text-xs sm:text-sm transition">
+                💡 Show Split Trick
+              </button>
+            ` : ''}
+          </div>
+          <button id="btn-check-forge" class="btn-mint px-7 py-3 rounded-2xl font-display font-bold text-base sm:text-lg">
+            ✨ Check My Forge!
+          </button>
+        </div>
+      `;
+
+      // Wire chamber buttons
+      const modify = (col, delta, evt) => {
+        const nextVal = Math.max(0, Math.min(35, state.blocks[col] + delta));
+        if (nextVal !== state.blocks[col]) {
+          state.blocks[col] = nextVal;
+          AudioEngine.playBlockTap(col);
+          if (evt) spawnSparks(evt.clientX, evt.clientY, col === 'H' ? '#f59e0b' : col === 'T' ? '#0ea5e9' : '#f43f5e', 6);
+          renderAct1or2(actNum, puzzle);
+        }
+      };
+
+      stage.querySelector('#add-H').onclick = (e) => modify('H', 1, e);
+      stage.querySelector('#sub-H').onclick = (e) => modify('H', -1, e);
+      stage.querySelector('#add-T').onclick = (e) => modify('T', 1, e);
+      stage.querySelector('#sub-T').onclick = (e) => modify('T', -1, e);
+      stage.querySelector('#add-O').onclick = (e) => modify('O', 1, e);
+      stage.querySelector('#add-O5').onclick = (e) => modify('O', 5, e);
+      stage.querySelector('#sub-O').onclick = (e) => modify('O', -1, e);
+
+      // Tap any crystal inside a tray to remove 1
+      stage.querySelectorAll('[data-remove]').forEach(el => {
+        el.onclick = (e) => modify(el.dataset.remove, -1, e);
+      });
+
+      // Fuse 10 Ones -> 1 Ten
+      stage.querySelector('#fuse-O').onclick = (e) => {
+        if (state.blocks.O >= 10) {
+          state.blocks.O -= 10;
+          state.blocks.T += 1;
+          state.diag.fusesUsed++;
+          AudioEngine.playFuse();
+          spawnSparks(e.clientX, e.clientY, '#38bdf8', 16);
+          setLumiMood('celebrate', 'Whoosh! 10 Coral Cubes fused into 1 Teal Ten-Rod!');
+          renderAct1or2(actNum, puzzle);
+        }
+      };
+
+      // Fuse 10 Tens -> 1 Hundred
+      stage.querySelector('#fuse-T').onclick = (e) => {
+        if (state.blocks.T >= 10) {
+          state.blocks.T -= 10;
+          state.blocks.H += 1;
+          state.diag.fusesUsed++;
+          AudioEngine.playFuse();
+          spawnSparks(e.clientX, e.clientY, '#fbbf24', 18);
+          setLumiMood('celebrate', 'Boom! 10 Teal Rods fused into 1 Golden Hundred-Flat!');
+          renderAct1or2(actNum, puzzle);
+        }
+      };
+
+      // Split 1 Hundred -> 10 Tens
+      stage.querySelector('#split-H').onclick = (e) => {
+        if (state.blocks.H >= 1) {
+          state.blocks.H -= 1;
+          state.blocks.T += 10;
+          state.diag.splitsUsed++;
+          AudioEngine.playSplit();
+          spawnSparks(e.clientX, e.clientY, '#7dd3fc', 16);
+          setLumiMood('idle', '1 Hundred unbundled into 10 Tens — same total, new disguise!');
+          renderAct1or2(actNum, puzzle);
+        }
+      };
+
+      // Split 1 Ten -> 10 Ones
+      stage.querySelector('#split-T').onclick = (e) => {
+        if (state.blocks.T >= 1) {
+          state.blocks.T -= 1;
+          state.blocks.O += 10;
+          state.diag.splitsUsed++;
+          AudioEngine.playSplit();
+          spawnSparks(e.clientX, e.clientY, '#fda4af', 16);
+          setLumiMood('idle', '1 Ten unbundled into 10 Ones — the total stayed the exact same!');
+          renderAct1or2(actNum, puzzle);
+        }
+      };
+
+      stage.querySelector('#btn-reset-forge').onclick = () => {
+        state.blocks = { ...puzzle.start };
+        AudioEngine.playBlockTap('O');
+        renderAct1or2(actNum, puzzle);
+      };
+
+      const trickBtn = stage.querySelector('#btn-show-trick');
+      if (trickBtn) {
+        trickBtn.onclick = (e) => {
+          state.diag.act2Hints++;
+          if (puzzle.hintAction === 'splitT' && state.blocks.T > 0) {
+            state.blocks.T -= 1;
+            state.blocks.O += 10;
+            AudioEngine.playSplit();
+            spawnSparks(e.clientX, e.clientY, '#fda4af', 16);
+            setLumiMood('idle', 'See? Splitting 1 Ten into 10 Ones keeps the total unchanged!');
+            renderAct1or2(actNum, puzzle);
+          } else if (puzzle.hintAction === 'splitH' && state.blocks.H > 0) {
+            state.blocks.H -= 1;
+            state.blocks.T += 10;
+            AudioEngine.playSplit();
+            spawnSparks(e.clientX, e.clientY, '#7dd3fc', 16);
+            setLumiMood('idle', 'Splitting 1 Hundred gives you 10 extra Tens right away!');
+            renderAct1or2(actNum, puzzle);
+          } else {
+            showToast('Build the clean number first, then Split a Hundred!', '💡');
+            setLumiMood('idle', `Tip: First build ${puzzle.target} cleanly, then tap Split!`);
+          }
+          updateTutorDrawerUI();
+        };
+      }
+
+      stage.querySelector('#btn-check-forge').onclick = (e) => {
+        const curH = state.blocks.H;
+        const curT = state.blocks.T;
+        const curO = state.blocks.O;
+        const curTotal = curH * 100 + curT * 10 + curO;
+
+        if (actNum === 1) {
+          state.diag.act1Attempts++;
+          const clean = curT < 10 && curO < 10;
+          if (curTotal === puzzle.target && clean) {
+            state.diag.act1Solved++;
+            awardStar(1);
+            AudioEngine.playSuccess();
+            spawnSparks(e.clientX, e.clientY, '#34d399', 22);
+            setLumiMood('celebrate', `Spot on! ${curH}H + ${curT}T + ${curO}O = ${curTotal}!`);
+            showToast(`Clean Forge: ${curTotal}!`, '🌟');
+            setTimeout(() => advancePuzzle(), 1100);
+          } else if (curTotal === puzzle.target && !clean) {
+            AudioEngine.playGentleOops();
+            setLumiMood('oops', 'Your total matches, but a chamber has 10 or more! Tap Fuse (10 → 1) to pack it cleanly!');
+          } else {
+            AudioEngine.playGentleOops();
+            const diff = puzzle.target - curTotal;
+            setLumiMood('oops', diff > 0
+              ? `You are at ${curTotal} — you need ${diff} more to reach ${puzzle.target}!`
+              : `You are at ${curTotal} — that’s ${Math.abs(diff)} above ${puzzle.target}!`);
+          }
+        } else {
+          // Act 2: Flexible non-standard validation
+          if (puzzle.validate(curH, curT, curO)) {
+            state.diag.act2Solved++;
+            awardStar(2);
+            AudioEngine.playSuccess();
+            spawnSparks(e.clientX, e.clientY, '#fbbf24', 24);
+            setLumiMood('celebrate', `Genius recipe! ${curH}H + ${curT}T + ${curO}O STILL equals ${curTotal}!`);
+            showToast('Secret Recipe Unlocked!', '✨');
+            setTimeout(() => advancePuzzle(), 1250);
+          } else if (curTotal !== puzzle.target) {
+            AudioEngine.playGentleOops();
+            setLumiMood('oops', `Right now your total is ${curTotal}, not ${puzzle.target}. Adjust your crystals!`);
+          } else {
+            AudioEngine.playGentleOops();
+            setLumiMood('oops', `Awesome — your total is ${puzzle.target}! Now check the secret recipe rule and use Split!`);
+          }
+        }
+        updateTutorDrawerUI();
+      };
+    }
+
+    /* =========================================================================
+       8. ACT 3: DIGIT ARCHITECTS (CARD SLOTS & BEAD JUMPER)
+       ========================================================================= */
+    function renderAct3(puzzle) {
+      const bank = PUZZLE_BANKS[state.difficulty];
+      document.getElementById('act-kicker').textContent = 'Act 3 • Digit Architects';
+      document.getElementById('puzzle-progress').textContent = `Challenge ${state.puzzleIndex + 1} of ${bank.act3.length}`;
+      document.getElementById('prompt-title').textContent = puzzle.title;
+      setLumiMood('idle', puzzle.speech);
+
+      if (puzzle.mode === 'cards') {
+        renderDigitCardsPuzzle(puzzle);
+      } else {
+        renderBeadJumperPuzzle(puzzle);
+      }
+    }
+
+    function renderDigitCardsPuzzle(puzzle) {
+      const stage = document.getElementById('stage-container');
+      const usedCardIndices = new Set(state.slots.filter(Boolean).map(s => s.cardIdx));
+      const slotLabels = [
+        { name: 'Hundreds', mult: 100, color: 'border-amber-400 bg-amber-50 text-amber-800' },
+        { name: 'Tens', mult: 10, color: 'border-sky-400 bg-sky-50 text-sky-800' },
+        { name: 'Ones', mult: 1, color: 'border-rose-400 bg-rose-50 text-rose-800' }
+      ];
+
+      const hVal = state.slots[0] ? state.slots[0].val * 100 : 0;
+      const tVal = state.slots[1] ? state.slots[1].val * 10 : 0;
+      const oVal = state.slots[2] ? state.slots[2].val : 0;
+      const allFilled = state.slots.every(s => s !== null);
+
+      stage.innerHTML = `
+        <div class="flex-1 flex flex-col items-center justify-center gap-5">
+          ${puzzle.clues ? `
+            <div class="w-full max-w-xl bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-1.5 shadow-inner">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mb-1">🔍 Detective Clues</div>
+              ${puzzle.clues.map((c, idx) => `
+                <div class="flex items-start gap-2 text-sm sm:text-base font-bold text-slate-800">
+                  <span class="w-5 h-5 rounded-full bg-amber-400 text-slate-950 text-xs font-black flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                  <span>${c}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <!-- 3 Place-Value Slots -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-5 w-full max-w-lg">
+            ${slotLabels.map((sl, idx) => {
+              const placed = state.slots[idx];
+              return `
+                <button data-slot="${idx}" class="slot-btn flex flex-col items-center p-3 sm:p-4 rounded-3xl border-[3px] ${sl.color} shadow-md hover:scale-[1.02] transition active:scale-95">
+                  <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-2">${sl.name}</span>
+                  <div class="w-16 h-20 sm:w-20 sm:h-24 rounded-2xl flex items-center justify-center font-display text-4xl sm:text-5xl font-bold ${placed ? 'bg-white text-slate-900 shadow-inner border-2 border-slate-200' : 'bg-white/50 border-2 border-dashed border-slate-400/60 text-slate-400'}">
+                    ${placed ? placed.val : '?'}
+                  </div>
+                  <span class="mt-2 px-2.5 py-0.5 rounded-full bg-white/90 text-xs sm:text-sm font-black">
+                    ${placed ? `Worth ${placed.val * sl.mult}` : `× ${sl.mult}`}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Expanded Live Preview -->
+          <div class="text-sm sm:text-base font-black text-slate-700 bg-white/80 px-4 py-1.5 rounded-full border border-amber-200">
+            Expanded Value: <span class="text-amber-600">${hVal}</span> + <span class="text-sky-600">${tVal}</span> + <span class="text-rose-600">${oVal}</span> = <span class="text-slate-900">${hVal + tVal + oVal}</span>
+          </div>
+
+          <!-- Draggable / Tappable Ceramic Digit Cards -->
+          <div class="w-full max-w-lg bg-slate-900/5 rounded-3xl p-4 border-2 border-amber-200/80 text-center">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">
+              Tap a digit card, then tap a place-value slot (or tap a placed card to pull it back)
+            </div>
+            <div class="flex items-center justify-center gap-3 sm:gap-4 flex-wrap">
+              ${puzzle.cards.map((digit, cIdx) => {
+                const used = usedCardIndices.has(cIdx);
+                const selected = state.selectedCardIdx === cIdx;
+                return `
+                  <button data-card="${cIdx}" class="digit-tile w-16 h-20 sm:w-20 sm:h-24 rounded-2xl font-display text-4xl sm:text-5xl font-bold text-slate-900 ${selected ? 'selected' : ''} ${used ? 'opacity-25 pointer-events-none scale-90' : ''}">
+                    ${digit}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t-2 border-amber-200/70 flex items-center justify-between gap-2">
+          <button id="btn-clear-slots" class="btn-cream px-4 py-2.5 rounded-xl font-extrabold text-sm">↺ Clear Slots</button>
+          <button id="btn-check-cards" class="btn-mint px-7 py-3 rounded-2xl font-display font-bold text-base sm:text-lg" ${allFilled ? '' : 'disabled'}>
+            🔓 Unlock Code
+          </button>
+        </div>
+      `;
+
+      // Card tap: select or auto-fill next empty slot if double-tapped / convenient flow
+      stage.querySelectorAll('[data-card]').forEach(btn => {
+        btn.onclick = () => {
+          const cIdx = Number(btn.dataset.card);
+          AudioEngine.playBlockTap('T');
+          if (state.selectedCardIdx === cIdx) {
+            // Auto-place into first empty slot on second tap
+            const emptySlot = state.slots.findIndex(s => s === null);
+            if (emptySlot !== -1) {
+              state.slots[emptySlot] = { val: puzzle.cards[cIdx], cardIdx: cIdx };
+              state.selectedCardIdx = null;
+            }
+          } else {
+            state.selectedCardIdx = cIdx;
+          }
+          renderDigitCardsPuzzle(puzzle);
+        };
+      });
+
+      // Slot tap: place selected card OR return placed card
+      stage.querySelectorAll('[data-slot]').forEach(btn => {
+        btn.onclick = (e) => {
+          const sIdx = Number(btn.dataset.slot);
+          if (state.selectedCardIdx !== null) {
+            state.slots[sIdx] = { val: puzzle.cards[state.selectedCardIdx], cardIdx: state.selectedCardIdx };
+            state.selectedCardIdx = null;
+            AudioEngine.playBlockTap(sIdx === 0 ? 'H' : sIdx === 1 ? 'T' : 'O');
+            spawnSparks(e.clientX, e.clientY, '#fbbf24', 8);
+          } else if (state.slots[sIdx] !== null) {
+            state.slots[sIdx] = null;
+            AudioEngine.playBlockTap('O');
+          } else {
+            // If no card selected yet, pick first unused card automatically for effortless touch
+            const firstUnused = puzzle.cards.findIndex((_, idx) => !usedCardIndices.has(idx));
+            if (firstUnused !== -1) {
+              state.slots[sIdx] = { val: puzzle.cards[firstUnused], cardIdx: firstUnused };
+              AudioEngine.playBlockTap('T');
+            }
+          }
+          renderDigitCardsPuzzle(puzzle);
+        };
+      });
+
+      stage.querySelector('#btn-clear-slots').onclick = () => {
+        state.slots = [null, null, null];
+        state.selectedCardIdx = null;
+        AudioEngine.playBlockTap('O');
+        renderDigitCardsPuzzle(puzzle);
+      };
+
+      stage.querySelector('#btn-check-cards').onclick = (e) => {
+        const built = state.slots.map(s => s.val).join('');
+        if (built === puzzle.answer) {
+          state.diag.act3Solved++;
+          awardStar(2);
+          AudioEngine.playSuccess();
+          spawnSparks(e.clientX, e.clientY, '#34d399', 24);
+          setLumiMood('celebrate', `Boom! ${built} is the exact master code!`);
+          showToast(`Unlocked ${built}!`, '🔓');
+          setTimeout(() => advancePuzzle(), 1150);
+        } else {
+          state.diag.act3Misses++;
+          AudioEngine.playGentleOops();
+          if (puzzle.title.includes('SMALLEST') && built.startsWith('0')) {
+            setLumiMood('oops', `${built} starts with 0, so it’s only a 2-digit number! Put 0 in the Tens place instead.`);
+          } else if (puzzle.title.includes('CLOSEST')) {
+            const targetApprox = puzzle.title.includes('500') ? 500 : 700;
+            const gap = Math.abs(Number(built) - targetApprox);
+            setLumiMood('oops', `${built} is ${gap} away from ${targetApprox}. Can you arrange the digits even closer?`);
+          } else {
+            setLumiMood('oops', `${built} doesn’t match every clue yet — check the value of each place!`);
+          }
+        }
+        updateTutorDrawerUI();
+      };
+    }
+
+    function renderBeadJumperPuzzle(puzzle) {
+      const stage = document.getElementById('stage-container');
+      const { H, T, O } = state.beads;
+      const curTotal = H * 100 + T * 10 + O;
+      const delta = curTotal - state.beadStartTotal;
+      const deltaLabel = delta === 0 ? '±0' : delta > 0 ? `+${delta}` : `${delta}`;
+
+      const cols = [
+        { key: 'H', label: 'Hundreds', mult: 100, count: H, beadBg: 'bg-gradient-to-b from-amber-300 to-amber-500 border-amber-100 shadow-amber-700/40', rodBg: 'bg-amber-200' },
+        { key: 'T', label: 'Tens', mult: 10, count: T, beadBg: 'bg-gradient-to-b from-sky-300 to-sky-500 border-sky-100 shadow-sky-700/40', rodBg: 'bg-sky-200' },
+        { key: 'O', label: 'Ones', mult: 1, count: O, beadBg: 'bg-gradient-to-b from-rose-300 to-rose-500 border-rose-100 shadow-rose-700/40', rodBg: 'bg-rose-200' }
+      ];
+
+      stage.innerHTML = `
+        <div class="flex-1 flex flex-col items-center justify-center gap-4">
+          <!-- Delta Feedback Strip -->
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <div class="px-4 py-2 rounded-2xl bg-slate-100 border-2 border-slate-300 font-extrabold text-slate-700 text-sm sm:text-base">
+              Start: <span class="font-display text-xl text-slate-900">${state.beadStartTotal}</span>
+            </div>
+            <div class="text-xl font-black text-amber-500">→</div>
+            <div class="px-4 py-2 rounded-2xl bg-slate-900 text-white font-extrabold text-sm sm:text-base flex items-center gap-2">
+              Now: <span class="font-display text-2xl text-amber-300">${curTotal}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-black ${delta === puzzle.targetDelta ? 'bg-emerald-400 text-slate-950' : delta === 0 ? 'bg-white/15 text-slate-300' : 'bg-amber-400/25 text-amber-200'}">
+                ${deltaLabel}
+              </span>
+            </div>
+            <div class="px-4 py-2 rounded-2xl bg-emerald-100 border-2 border-emerald-400 font-extrabold text-emerald-900 text-sm sm:text-base">
+              Goal: <span class="font-display text-xl">+${puzzle.targetDelta}</span>
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm font-extrabold text-slate-600 text-center">
+            ${state.pickedBeadCol
+              ? `✨ Holding 1 bead from <span class="text-amber-700">${state.pickedBeadCol === 'H' ? 'Hundreds' : state.pickedBeadCol === 'T' ? 'Tens' : 'Ones'}</span> — tap another column to drop it!`
+              : state.beadMoved
+                ? 'Tap Reset Bead to try a different jump!'
+                : 'Step 1: Tap any column to lift 1 glowing bead!'}
+          </p>
+
+          <!-- Abacus Frame -->
+          <div class="grid grid-cols-3 gap-4 sm:gap-8 w-full max-w-xl bg-gradient-to-b from-amber-50 to-orange-50/80 border-[3px] border-amber-300 rounded-[2rem] p-5 shadow-inner">
+            ${cols.map(col => {
+              const isPicked = state.pickedBeadCol === col.key;
+              const isDropTarget = state.pickedBeadCol && state.pickedBeadCol !== col.key;
+              let beadsHtml = '';
+              for (let i = 0; i < col.count; i++) {
+                const topBeadPicked = isPicked && i === 0;
+                beadsHtml += `<div class="abacus-bead ${col.beadBg} border-2 shadow-md ${topBeadPicked ? 'picked' : ''}"></div>`;
+              }
+              return `
+                <button data-beadcol="${col.key}" class="flex flex-col items-center p-2 rounded-2xl transition ${isDropTarget ? 'ring-4 ring-emerald-400/70 bg-emerald-50/60 cursor-pointer' : 'hover:bg-white/60'}">
+                  <span class="font-display font-bold text-slate-800 text-sm sm:text-base mb-2">${col.label}</span>
+                  <div class="relative w-16 h-48 flex flex-col justify-end items-center gap-1 pb-2">
+                    <!-- Vertical Brass Rod -->
+                    <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-2.5 rounded-full ${col.rodBg} border border-black/10 z-0"></div>
+                    <div class="relative z-10 flex flex-col items-center gap-1">
+                      ${beadsHtml}
+                    </div>
+                  </div>
+                  <div class="mt-2 w-12 h-10 rounded-xl bg-white border-2 border-amber-300 flex items-center justify-center font-display text-2xl font-bold text-slate-900">
+                    ${col.count}
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t-2 border-amber-200/70 flex items-center justify-between">
+          <button id="btn-reset-bead" class="btn-cream px-5 py-2.5 rounded-xl font-extrabold text-sm">↺ Reset Bead</button>
+          <div class="text-xs font-extrabold text-slate-500">1-Bead Discovery Puzzle</div>
+        </div>
+      `;
+
+      stage.querySelectorAll('[data-beadcol]').forEach(btn => {
+        btn.onclick = (e) => {
+          const col = btn.dataset.beadcol;
+          if (state.beadMoved) {
+            showToast('Tap Reset Bead to try another move!', '↺');
+            return;
+          }
+          if (!state.pickedBeadCol) {
+            if (state.beads[col] > 0) {
+              state.pickedBeadCol = col;
+              AudioEngine.playBlockTap(col);
+              renderBeadJumperPuzzle(puzzle);
+            }
+          } else if (state.pickedBeadCol === col) {
+            state.pickedBeadCol = null;
+            AudioEngine.playBlockTap('O');
+            renderBeadJumperPuzzle(puzzle);
+          } else {
+            // Execute the 1-bead jump!
+            state.beads[state.pickedBeadCol] -= 1;
+            state.beads[col] += 1;
+            state.pickedBeadCol = null;
+            state.beadMoved = true;
+
+            const newTotal = state.beads.H * 100 + state.beads.T * 10 + state.beads.O;
+            const newDelta = newTotal - state.beadStartTotal;
+
+            if (newDelta === puzzle.targetDelta) {
+              if (state.diag.beadJumpFirstTry === null) state.diag.beadJumpFirstTry = true;
+              state.diag.act3Solved++;
+              awardStar(3);
+              AudioEngine.playSuccess();
+              spawnSparks(e.clientX, e.clientY, '#34d399', 26);
+              renderBeadJumperPuzzle(puzzle);
+              setLumiMood('celebrate', `WHOA! Moving 1 bead created +${newDelta} (${state.beadStartTotal} → ${newTotal})!`);
+              showToast(`Brilliant +${newDelta} Jump!`, '🌟');
+              setTimeout(() => advancePuzzle(), 1500);
+            } else {
+              if (state.diag.beadJumpFirstTry === null) state.diag.beadJumpFirstTry = false;
+              state.diag.act3Misses++;
+              AudioEngine.playGentleOops();
+              renderBeadJumperPuzzle(puzzle);
+              setLumiMood('oops', `Cool discovery! That jump changed the number by ${newDelta > 0 ? '+' + newDelta : newDelta}. Reset and aim for +${puzzle.targetDelta}!`);
+            }
+            updateTutorDrawerUI();
+          }
+        };
+      });
+
+      stage.querySelector('#btn-reset-bead').onclick = () => {
+        state.beads = { ...puzzle.start };
+        state.pickedBeadCol = null;
+        state.beadMoved = false;
+        AudioEngine.playBlockTap('O');
+        renderBeadJumperPuzzle(puzzle);
+      };
+    }
+
+    /* =========================================================================
+       9. ACT 4: MASTER CALIBRATION (ZERO-HINT CHECK + VERBAL MEGAPHONE GATE)
+       ========================================================================= */
+    function renderAct4() {
+      const bank = PUZZLE_BANKS[state.difficulty];
+      const stage = document.getElementById('stage-container');
+      document.getElementById('act-kicker').textContent = 'Act 4 • Master Calibration';
+
+      if (state.act4Phase === 'verbal') {
+        document.getElementById('puzzle-progress').textContent = 'Verbal Reasoning Gate';
+        document.getElementById('prompt-title').textContent = 'Tell Lumi Your Trick!';
+        setLumiMood('celebrate', 'Before we launch the Foundry Fireworks, explain ONE trick aloud to your tutor!');
+
+        stage.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center text-center gap-5 py-4">
+            <div class="w-24 h-24 rounded-full bg-gradient-to-br from-amber-300 to-orange-500 border-4 border-white shadow-xl flex items-center justify-center text-5xl animate-bounce">
+              📣
+            </div>
+            <div class="max-w-lg space-y-3">
+              <h3 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+                Explain Your Place-Value Superpower!
+              </h3>
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 text-left space-y-2 text-sm sm:text-base font-bold text-slate-700">
+                <div>1. How did you solve <strong>${bank.act4[0].question.replace('What number is ', '')}</strong> in your head?</div>
+                <div>2. Why does moving 1 bead from <strong>${state.difficulty === 'stretch' ? 'Ones to Hundreds add +99' : 'Tens to Hundreds add +90'}</strong>?</div>
+              </div>
+            </div>
+            <button id="btn-launch-finale" class="btn-brass px-8 py-4 rounded-2xl font-display font-bold text-xl">
+              🚀 Launch Sky-Foundry Fireworks!
+            </button>
+          </div>
+        `;
+
+        stage.querySelector('#btn-launch-finale').onclick = (e) => {
+          state.act4Phase = 'finale';
+          awardStar(5);
+          AudioEngine.playVictoryFanfare();
+          for (let k = 0; k < 5; k++) {
+            setTimeout(() => {
+              spawnSparks(
+                window.innerWidth * (0.2 + Math.random() * 0.6),
+                window.innerHeight * (0.25 + Math.random() * 0.35),
+                ['#fbbf24', '#38bdf8', '#fb7185', '#34d399'][k % 4],
+                20
+              );
+            }, k * 240);
+          }
+          renderAct4();
+        };
+        return;
+      }
+
+      if (state.act4Phase === 'finale') {
+        document.getElementById('puzzle-progress').textContent = 'Class 2 Complete!';
+        document.getElementById('prompt-title').textContent = 'Master Place-Value Architect!';
+        setLumiMood('celebrate', 'Incredible work, Arjun! You conquered Hundreds, Tens, Ones & Flexible Regrouping!');
+
+        stage.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center text-center gap-4 py-4">
+            <div class="text-6xl">🏆✨🎇</div>
+            <h3 class="font-display text-3xl sm:text-4xl font-bold text-slate-900">
+              Foundry Mastered!
+            </h3>
+            <p class="text-slate-600 font-bold max-w-md">
+              You earned <span class="text-amber-600 font-black">${state.stars} Stars</span> across all four acts of Class 2: Place Value.
+            </p>
+            <div class="flex flex-wrap gap-3 justify-center mt-2">
+              <button id="btn-play-stretch" class="btn-sky px-6 py-3 rounded-2xl font-display font-bold text-base">
+                ⚡ Try ${state.difficulty === 'standard' ? 'Stretch Mode (≤1000)' : 'Standard Mode'}
+              </button>
+              <button id="btn-open-report" class="btn-brass px-6 py-3 rounded-2xl font-display font-bold text-base">
+                📋 View Tutor Snapshot
+              </button>
+            </div>
+          </div>
+        `;
+
+        stage.querySelector('#btn-play-stretch').onclick = () => {
+          setDifficulty(state.difficulty === 'standard' ? 'stretch' : 'standard');
+        };
+        stage.querySelector('#btn-open-report').onclick = () => {
+          toggleTutorDrawer(true);
+        };
+        return;
+      }
+
+      // Questions phase
+      const q = bank.act4[state.puzzleIndex];
+      document.getElementById('puzzle-progress').textContent = `Check ${state.puzzleIndex + 1} of ${bank.act4.length}`;
+      document.getElementById('prompt-title').textContent = q.question;
+      setLumiMood('idle', q.sub);
+
+      stage.innerHTML = `
+        <div class="flex-1 flex flex-col items-center justify-center gap-5">
+          <!-- Glowing Answer Readout -->
+          <div class="w-full max-w-xs h-20 rounded-3xl bg-slate-900 border-4 border-amber-300 shadow-inner flex items-center justify-center font-display text-4xl sm:text-5xl font-bold text-amber-300 tracking-widest">
+            ${state.keypadInput || '<span class="text-slate-600">?</span>'}
+          </div>
+
+          <!-- Tactile Number Pad -->
+          <div class="grid grid-cols-3 gap-2.5 w-full max-w-xs">
+            ${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k => {
+              const cls = k === '✓' ? 'btn-mint text-xl' : k === '⌫' ? 'btn-coral text-lg' : 'btn-cream text-2xl';
+              return `<button data-key="${k}" class="${cls} h-14 rounded-2xl font-display font-bold">${k}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      const submitAnswer = (evt) => {
+        if (!state.keypadInput) return;
+        state.diag.act4Total++;
+        if (state.keypadInput === q.answer) {
+          state.diag.act4Correct++;
+          awardStar(2);
+          AudioEngine.playSuccess();
+          if (evt) spawnSparks(evt.clientX, evt.clientY, '#34d399', 22);
+          setLumiMood('celebrate', `Nailed it! The answer is ${q.answer}!`);
+          showToast(`Correct: ${q.answer}!`, '⭐');
+          setTimeout(() => advancePuzzle(), 950);
+        } else {
+          AudioEngine.playGentleOops();
+          setLumiMood('oops', `Not quite ${state.keypadInput} — picture the Hundreds, Tens, and Ones boxes and try again!`);
+          state.keypadInput = '';
+          renderAct4();
+        }
+        updateTutorDrawerUI();
+      };
+
+      stage.querySelectorAll('[data-key]').forEach(btn => {
+        btn.onclick = (e) => {
+          const k = btn.dataset.key;
+          if (k === '⌫') {
+            state.keypadInput = state.keypadInput.slice(0, -1);
+            AudioEngine.playBlockTap('O');
+            renderAct4();
+          } else if (k === '✓') {
+            submitAnswer(e);
+          } else if (state.keypadInput.length < 4) {
+            state.keypadInput += k;
+            AudioEngine.playBlockTap('T');
+            renderAct4();
+          }
+        };
+      });
+    }
+
+    /* =========================================================================
+       10. TUTOR CONSOLE & DIAGNOSTIC SNAPSHOT
+       ========================================================================= */
+    function toggleTutorDrawer(forceState) {
+      const drawer = document.getElementById('tutor-drawer');
+      const isClosed = drawer.classList.contains('translate-x-full');
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : isClosed;
+      drawer.classList.toggle('translate-x-full', !shouldOpen);
+      if (shouldOpen) updateTutorDrawerUI();
+    }
+
+    function setDifficulty(mode) {
+      state.difficulty = mode;
+      showToast(`Switched to ${mode === 'stretch' ? 'Stretch (≤1000)' : 'Standard (≤450)'}`, '⚡');
+      loadAct(state.act, 0);
+    }
+
+    function buildDiagnosticText() {
+      const d = state.diag;
+      const beadNote = d.beadJumpFirstTry === null ? 'Not reached yet' : d.beadJumpFirstTry ? 'Solved 1st try (Strong positional insight)' : 'Discovered via exploration';
+      return [
+        `CLASS 2 DIAGNOSTIC SNAPSHOT — PLACE VALUE (${state.difficulty.toUpperCase()})`,
+        `• Stars Earned: ${state.stars}`,
+        `• Act 1 (Bundling & Zero Placeholder): ${d.act1Solved} solved / ${d.act1Attempts} checks | Fuses: ${d.fusesUsed}`,
+        `• Act 2 (Flexible Regrouping): ${d.act2Solved} solved | Splits used: ${d.splitsUsed} | Hints: ${d.act2Hints}`,
+        `• Act 3 (Digit Architects & Bead Jump): ${d.act3Solved} solved (${d.act3Misses} retries) | +90/+99 Jump: ${beadNote}`,
+        `• Act 4 (Zero-Hint Beyond-100 Check): ${d.act4Correct}/${d.act4Total} accurate`
+      ].join('\n');
+    }
+
+    function updateTutorDrawerUI() {
+      const stdBtn = document.getElementById('tutor-mode-std');
+      const strBtn = document.getElementById('tutor-mode-str');
+      if (stdBtn && strBtn) {
+        stdBtn.className = state.difficulty === 'standard'
+          ? 'py-2 rounded-xl font-extrabold text-xs border bg-amber-400 text-slate-950 border-amber-200'
+          : 'py-2 rounded-xl font-extrabold text-xs border bg-white/5 text-slate-300 border-white/15';
+        strBtn.className = state.difficulty === 'stretch'
+          ? 'py-2 rounded-xl font-extrabold text-xs border bg-sky-400 text-slate-950 border-sky-200'
+          : 'py-2 rounded-xl font-extrabold text-xs border bg-white/5 text-slate-300 border-white/15';
+      }
+      const sumEl = document.getElementById('diag-summary');
+      if (sumEl) {
+        sumEl.innerHTML = buildDiagnosticText()
+          .split('\n')
+          .slice(1)
+          .map(line => `<div>${line}</div>`)
+          .join('');
+      }
+    }
+
+    function copySnapshotToClipboard() {
+      try {
+        const buffer = document.getElementById('clipboard-buffer');
+        buffer.value = buildDiagnosticText();
+        buffer.select();
+        document.execCommand('copy');
+        showToast('Class 2 Diagnostic Snapshot Copied!', '📋');
+      } catch (e) {
+        showToast('Snapshot ready in Tutor Console', '📋');
+      }
+    }
+
+    /* =========================================================================
+       11. GLOBAL EVENTS, EYE TRACKING & BOOTSTRAP
+       ========================================================================= */
+    function initGlobalListeners() {
+      // Welcome Start Buttons
+      const startApp = async (mode) => {
+        state.difficulty = mode;
+        document.getElementById('welcome-overlay').style.display = 'none';
+        await AudioEngine.start();
+        AudioEngine.syncMusicUI();
+        AudioEngine.playSuccess();
+        loadAct(1, 0);
+      };
+
+      document.getElementById('btn-start-standard').onclick = () => startApp('standard');
+      document.getElementById('btn-start-stretch').onclick = () => startApp('stretch');
+
+      // Header Act Tabs
+      document.querySelectorAll('.act-tab').forEach(btn => {
+        btn.onclick = () => {
+          AudioEngine.start();
+          AudioEngine.playBlockTap('T');
+          loadAct(Number(btn.dataset.act), 0);
+        };
+      });
+
+      // Header Low-Music Cycle Pill
+      document.getElementById('btn-music-cycle').onclick = async () => {
+        await AudioEngine.start();
+        const label = AudioEngine.cycleMusicPreset();
+        showToast(label, '🎵');
+      };
+
+      // Voice-Over Duck Toggle (Header + Tutor Drawer synced)
+      const handleDuckToggle = async () => {
+        await AudioEngine.start();
+        const isDucked = AudioEngine.toggleDuck();
+        const hdrBtn = document.getElementById('btn-voice-duck');
+        const tutBtn = document.getElementById('tutor-duck-btn');
+        hdrBtn.classList.toggle('bg-amber-400', isDucked);
+        hdrBtn.classList.toggle('text-slate-950', isDucked);
+        tutBtn.textContent = isDucked ? '🎙️ Voice Duck: ON (-12dB)' : '🎙️ Voice Duck: OFF';
+        showToast(isDucked ? 'Voice-Over Duck ON (-12dB)' : 'Voice-Over Duck OFF', '🎙️');
+      };
+      document.getElementById('btn-voice-duck').onclick = handleDuckToggle;
+      document.getElementById('tutor-duck-btn').onclick = handleDuckToggle;
+
+      // Tutor Console Drawer Controls
+      document.getElementById('btn-tutor-open').onclick = () => toggleTutorDrawer(true);
+      document.getElementById('btn-tutor-close').onclick = () => toggleTutorDrawer(false);
+      document.getElementById('tutor-mode-std').onclick = () => setDifficulty('standard');
+      document.getElementById('tutor-mode-str').onclick = () => setDifficulty('stretch');
+      document.getElementById('btn-copy-diag').onclick = copySnapshotToClipboard;
+
+      document.querySelectorAll('.tutor-jump').forEach(btn => {
+        btn.onclick = () => {
+          loadAct(Number(btn.dataset.jump), 0);
+          toggleTutorDrawer(false);
+        };
+      });
+
+      // Audio Sliders
+      document.getElementById('slider-music').oninput = (e) => {
+        AudioEngine.setMusicPercent(Number(e.target.value));
+      };
+      document.getElementById('slider-sfx').oninput = (e) => {
+        const val = Number(e.target.value);
+        document.getElementById('val-sfx-vol').textContent = `${val}%`;
+        AudioEngine.setSfxPercent(val);
+      };
+
+      // Tap Lumi for a playful sparkle & giggle chime
+      document.getElementById('lumi-wrapper').onclick = (e) => {
+        AudioEngine.playBlockTap('O');
+        spawnSparks(e.clientX, e.clientY, '#fde047', 12);
+        setLumiMood('celebrate', 'Hee-hee! Ready to forge some brilliant numbers, Arjun?');
+      };
+
+      // Subtle Toon Eye-Tracking for Lumi
+      window.addEventListener('pointermove', (e) => {
+        const eyes = document.getElementById('lumi-eyes');
+        if (!eyes) return;
+        const dx = ((e.clientX / window.innerWidth) - 0.5) * 6;
+        const dy = ((e.clientY / window.innerHeight) - 0.5) * 4;
+        eyes.setAttribute('transform', `translate(${dx.toFixed(1)}, ${dy.toFixed(1)})`);
+      });
+
+      // Keyboard Shortcuts: Shift+T for Tutor Drawer, Physical Numbers in Act 4
+      window.addEventListener('keydown', (e) => {
+        if (e.shiftKey && (e.key === 'T' || e.key === 't')) {
+          e.preventDefault();
+          toggleTutorDrawer();
+          return;
+        }
+        if (state.act === 4 && state.act4Phase === 'questions') {
+          if (/^[0-9]$/.test(e.key) && state.keypadInput.length < 4) {
+            state.keypadInput += e.key;
+            AudioEngine.playBlockTap('T');
+            renderAct4();
+          } else if (e.key === 'Backspace') {
+            state.keypadInput = state.keypadInput.slice(0, -1);
+            AudioEngine.playBlockTap('O');
+            renderAct4();
+          } else if (e.key === 'Enter') {
+            const checkBtn = document.querySelector('[data-key="✓"]');
+            if (checkBtn) checkBtn.click();
+          }
+        }
+      });
+
+      window.addEventListener('resize', resizeSkyCanvas);
+    }
+
+    // Start ambient canvas & UI cleanly on window load
+    window.onload = function () {
+      resizeSkyCanvas();
+      initSkyEntities();
+      animateSky();
+      initGlobalListeners();
+      AudioEngine.syncMusicUI();
+      loadAct(1, 0);
+    };
+  </script>
+</body>
+</html>

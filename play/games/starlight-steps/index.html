@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pip's Starlight Steps | LearnFun</title><meta name="description" content="Plan a path with command tiles, then reuse steps in a spell."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+
+  <!-- Google Fonts: Baloo 2 (Toon Display), Fredoka (Playful UI), Nunito (Warm Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="../lib/tailwind.js"></script>
+
+  <!-- Tone.js CDN for Whimsical Celesta, Pop & Fanfare Audio -->
+  <script src="../lib/tone.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            toon: ['"Baloo 2"', 'cursive'],
+            display: ['Fredoka', 'sans-serif'],
+            body: ['Nunito', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ============================================================
+       STORYBOOK TOON 3D CLAYMORPHIC GAME DESIGN SYSTEM
+       ============================================================ */
+    :root {
+      --midnight: #1E1B4B;
+      --sky-top: #D8F1FF;
+      --lavender-mid: #F0E6FF;
+      --peach-bot: #FFF1E6;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      color: var(--midnight);
+      background: linear-gradient(155deg, var(--sky-top) 0%, var(--lavender-mid) 52%, var(--peach-bot) 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Dreamy Floating Bokeh Orbs */
+    .bokeh-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bokeh-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(26px);
+      opacity: 0.45;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(22px, -28px) scale(1.08); }
+      100% { transform: translate(-18px, 16px) scale(0.95); }
+    }
+
+    /* Toon Soft-3D Claymorphic Panel */
+    .toon-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 28px;
+      border: 2px solid rgba(255, 255, 255, 0.96);
+      box-shadow:
+        0 18px 40px -12px rgba(59, 53, 104, 0.17),
+        0 6px 14px -4px rgba(59, 53, 104, 0.08),
+        inset 0 3px 6px rgba(255, 255, 255, 1),
+        inset 0 -5px 12px rgba(99, 102, 241, 0.06);
+    }
+
+    .toon-subcard {
+      background: rgba(248, 250, 255, 0.85);
+      border-radius: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        inset 0 3px 8px rgba(79, 70, 229, 0.07),
+        0 4px 12px rgba(59, 53, 104, 0.06);
+    }
+
+    /* Glossy 3D Toon Toy Buttons */
+    .toon-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 46px;
+      min-width: 46px;
+      padding: 0.55rem 1.05rem;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border-radius: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.72);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, filter 0.18s ease;
+      overflow: hidden;
+    }
+
+    .toon-btn::before {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 10%;
+      right: 10%;
+      height: 36%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+    }
+
+    .toon-btn:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.03);
+      filter: brightness(1.04);
+    }
+
+    .toon-btn:active:not(:disabled) {
+      transform: translateY(3px) scale(0.97);
+    }
+
+    .toon-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      transform: none;
+      filter: grayscale(0.25);
+    }
+
+    /* Button Color Variants */
+    .btn-emerald {
+      background: linear-gradient(180deg, #34D399 0%, #059669 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #047857, 0 10px 18px -4px rgba(16, 185, 129, 0.42);
+    }
+    .btn-emerald:active:not(:disabled) { box-shadow: 0 2px 0 #047857; }
+
+    .btn-sky {
+      background: linear-gradient(180deg, #60A5FA 0%, #2563EB 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #1D4ED8, 0 10px 18px -4px rgba(37, 99, 235, 0.38);
+    }
+    .btn-sky:active:not(:disabled) { box-shadow: 0 2px 0 #1D4ED8; }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #FDE047 0%, #F59E0B 100%);
+      color: #451A03;
+      box-shadow: 0 5px 0 #B45309, 0 10px 18px -4px rgba(245, 158, 11, 0.4);
+    }
+    .btn-gold:active:not(:disabled) { box-shadow: 0 2px 0 #B45309; }
+
+    .btn-coral {
+      background: linear-gradient(180deg, #FF7CA8 0%, #EC4899 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #BE185D, 0 10px 18px -4px rgba(236, 72, 153, 0.4);
+    }
+    .btn-coral:active:not(:disabled) { box-shadow: 0 2px 0 #BE185D; }
+
+    .btn-violet {
+      background: linear-gradient(180deg, #A78BFA 0%, #7C3AED 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #5B21B6, 0 10px 18px -4px rgba(124, 58, 237, 0.4);
+    }
+    .btn-violet:active:not(:disabled) { box-shadow: 0 2px 0 #5B21B6; }
+
+    .btn-teal {
+      background: linear-gradient(180deg, #2DD4BF 0%, #0D9488 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #0F766E, 0 10px 18px -4px rgba(13, 148, 136, 0.4);
+    }
+    .btn-teal:active:not(:disabled) { box-shadow: 0 2px 0 #0F766E; }
+
+    .btn-cloud {
+      background: linear-gradient(180deg, #FFFFFF 0%, #EEF2FF 100%);
+      color: #312E81;
+      border-color: #E0E7FF;
+      box-shadow: 0 4px 0 #C7D2FE, 0 8px 14px -4px rgba(99, 102, 241, 0.18);
+    }
+    .btn-cloud:active:not(:disabled) { box-shadow: 0 1px 0 #C7D2FE; }
+
+    /* Responsive Game Canvas Container */
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 11;
+      min-height: 290px;
+      max-height: 500px;
+      border-radius: 26px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 20%, #312E81 0%, #1E1B4B 58%, #0F172A 100%);
+      border: 3px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 20px 44px -10px rgba(30, 27, 75, 0.35),
+        inset 0 0 36px rgba(139, 92, 246, 0.32);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Program Slot Chip */
+    .cmd-chip {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 0.72rem;
+      line-height: 1.05;
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .cmd-chip:hover {
+      transform: translateY(-2px) scale(1.06);
+    }
+
+    .cmd-chip.executing {
+      transform: scale(1.16) translateY(-3px);
+      outline: 4px solid #FDE047;
+      box-shadow: 0 0 22px rgba(253, 224, 71, 0.85) !important;
+      z-index: 5;
+    }
+
+    .slot-empty {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      border: 2px dashed rgba(99, 102, 241, 0.28);
+      background: rgba(255, 255, 255, 0.55);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(99, 102, 241, 0.3);
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .queue-box {
+      border-radius: 22px;
+      border: 3px solid transparent;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      cursor: pointer;
+    }
+
+    .queue-box.active-queue {
+      border-color: #8B5CF6;
+      background: rgba(245, 243, 255, 0.95);
+      box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.18), inset 0 2px 6px rgba(255, 255, 255, 0.9);
+    }
+
+    /* Floating Celebration Pop-up */
+    @keyframes floatPop {
+      0% { transform: translate(-50%, 10px) scale(0.45); opacity: 0; }
+      25% { transform: translate(-50%, -8px) scale(1.1); opacity: 1; }
+      70% { transform: translate(-50%, -22px) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -48px) scale(0.9); opacity: 0; }
+    }
+
+    .magic-toast {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800;
+      font-size: 1.55rem;
+      color: #FFFFFF;
+      padding: 0.4rem 1.3rem;
+      border-radius: 999px;
+      border: 3px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 12px 28px rgba(79, 70, 229, 0.35);
+      animation: floatPop 1.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+  </style>
+</head>
+<body class="relative flex flex-col">
+
+  <!-- Dreamy Background Bokeh Orbs -->
+  <div class="bokeh-layer" aria-hidden="true">
+    <div class="bokeh-orb w-72 h-72 bg-sky-300 -top-12 -left-12"></div>
+    <div class="bokeh-orb w-80 h-80 bg-pink-300 top-1/4 -right-16" style="animation-delay: -4s;"></div>
+    <div class="bokeh-orb w-96 h-96 bg-amber-200 -bottom-20 left-1/4" style="animation-delay: -8s;"></div>
+  </div>
+
+  <!-- ============================================================
+       TOP TOON STUDIO HEADER
+       ============================================================ -->
+  <header class="relative z-20 px-3 sm:px-6 pt-3 pb-2">
+    <div class="max-w-6xl mx-auto toon-card px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Game Title & Mini Pip Emblem -->
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 via-indigo-500 to-purple-600 border-2 border-white shadow-lg flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 48 48" class="w-9 h-9" fill="none">
+            <circle cx="24" cy="26" r="14" fill="#FFFFFF" />
+            <rect x="13" y="19" width="22" height="12" rx="6" fill="#1E1B4B" />
+            <circle cx="19.5" cy="25" r="2.7" fill="#38BDF8" />
+            <circle cx="28.5" cy="25" r="2.7" fill="#38BDF8" />
+            <circle cx="18.7" cy="24" r="1" fill="#FFFFFF" />
+            <circle cx="27.7" cy="24" r="1" fill="#FFFFFF" />
+            <path d="M24 12V7" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round" />
+            <circle cx="24" cy="6" r="3" fill="#FDE047" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-toon text-xl sm:text-3xl font-extrabold leading-none text-indigo-950">
+            Pip's <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500">Starlight Logic Quest</span>
+          </h1>
+          <p class="text-xs sm:text-sm font-bold text-indigo-900/65">
+            Light every Starlight Crystal using pure coding logic!
+          </p>
+        </div>
+      </div>
+
+      <!-- Player Stats & Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl px-3.5 py-1.5 font-display font-bold text-sm text-amber-900 shadow-inner flex items-center gap-1.5">
+          <span>⭐</span> <span id="total-stars">0</span> / 24
+        </div>
+
+        <button onclick="openLevelModal(true)" class="toon-btn btn-cloud text-sm px-3.5 py-2">
+          🗺️ Levels (<span id="hdr-lvl-num">1</span>/8)
+        </button>
+
+        <button id="btn-music" onclick="toggleMusic()" class="toon-btn btn-sky text-sm px-3 py-2" title="Toggle Dreamy Music">
+          🎵 <span class="hidden sm:inline" id="music-status">OFF</span>
+        </button>
+
+        <button id="btn-sfx" onclick="toggleSfx()" class="toon-btn btn-emerald text-sm px-3 py-2" title="Toggle Sound Effects">
+          <span id="sfx-icon">✨</span>
+        </button>
+
+        <button onclick="openHelpModal(true)" class="toon-btn btn-violet text-sm px-3 py-2" title="How to Play">
+          ❓ <span class="hidden sm:inline">Guide</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       MAIN RESPONSIVE GAME LAYOUT
+       ============================================================ -->
+  <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-5">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT COLUMN: 2.5D ISOMETRIC GAME CANVAS + PLAYBACK CONTROLS -->
+      <div class="lg:col-span-7 space-y-4">
+        <!-- Mission Header Strip -->
+        <div class="toon-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="lvl-badge" class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-xs font-display font-bold px-3 py-0.5 rounded-full shadow">LEVEL 1</span>
+              <span id="lvl-concept" class="bg-pink-100 text-pink-700 text-xs font-display font-bold px-3 py-0.5 rounded-full">SEQUENCE</span>
+            </div>
+            <h2 id="lvl-title" class="font-toon text-2xl sm:text-3xl font-extrabold text-indigo-950 mt-0.5">First Spark</h2>
+          </div>
+
+          <div class="text-right">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-indigo-900/55">3-Star Genius Par</p>
+            <p class="font-display font-bold text-base text-purple-700">≤ <span id="lvl-par">4</span> blocks ⭐</p>
+          </div>
+        </div>
+
+        <!-- 2.5D Isometric Toon Canvas -->
+        <div class="canvas-stage" id="canvas-container">
+          <canvas id="game-canvas"></canvas>
+
+          <!-- Top-Left Canvas HUD Pill -->
+          <div class="absolute top-3 left-3 bg-indigo-950/75 backdrop-blur-md border border-white/30 rounded-2xl px-3.5 py-1.5 text-white font-display font-bold text-xs sm:text-sm flex items-center gap-2 pointer-events-none">
+            <span>💎 Crystals:</span>
+            <span id="hud-crystals" class="text-amber-300">0 / 1</span>
+          </div>
+
+          <!-- Top-Right Direction Legend Pill -->
+          <div class="absolute top-3 right-3 bg-indigo-950/75 backdrop-blur-md border border-white/30 rounded-2xl px-3 py-1.5 text-sky-200 font-display font-bold text-xs pointer-events-none">
+            Facing: <span id="hud-facing" class="text-white">East ↘</span>
+          </div>
+        </div>
+
+        <!-- Pip Live Feedback Speech Bar -->
+        <div class="toon-card px-5 py-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span id="pip-mood" class="text-3xl shrink-0">🤖</span>
+            <p id="pip-message" class="font-display font-bold text-sm sm:text-base text-indigo-950 leading-snug">
+              Tap the colorful command blocks to guide Pip onto the glowing Starlight Crystal, then tap 💡 Spark!
+            </p>
+          </div>
+          <button onclick="showLevelHint()" class="toon-btn btn-gold text-xs sm:text-sm px-3.5 py-2 shrink-0">
+            💡 Hint
+          </button>
+        </div>
+
+        <!-- Playback Action Row (Outside Canvas, Centered & Tactile) -->
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button id="btn-run" onclick="runProgram()" class="toon-btn btn-emerald text-base sm:text-lg px-7 py-3">
+            ▶ Run Quest
+          </button>
+          <button id="btn-step" onclick="stepProgram()" class="toon-btn btn-sky text-base px-5 py-3">
+            ⏭ Step
+          </button>
+          <button id="btn-reset" onclick="resetLevelRun()" class="toon-btn btn-gold text-base px-5 py-3">
+            ↺ Reset Pip
+          </button>
+          <button id="btn-speed" onclick="toggleSpeed()" class="toon-btn btn-cloud text-sm px-4 py-3">
+            ⚡ <span id="speed-label">1x</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: COMMAND PALETTE + MAIN & PROC 1 LOGIC WORKSPACE -->
+      <div class="lg:col-span-5 space-y-4">
+
+        <!-- 1. Command Palette -->
+        <div class="toon-card p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-toon text-xl font-extrabold text-indigo-950">🎮 1. Tap Commands to Add</h3>
+            <span id="target-indicator" class="text-xs font-display font-bold bg-purple-100 text-purple-800 px-3 py-1 rounded-full">
+              Adding to: MAIN
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <button onclick="addCommand('WALK')" class="toon-btn btn-sky flex-col py-2.5 h-auto gap-0.5">
+              <span class="text-xl leading-none">⬆️</span>
+              <span class="text-xs">Walk</span>
+            </button>
+            <button onclick="addCommand('JUMP')" id="cmd-jump" class="toon-btn btn-teal flex-col py-2.5 h-auto gap-0.5">
+              <span class="text-xl leading-none">🦘</span>
+              <span class="text-xs">Jump</span>
+            </button>
+            <button onclick="addCommand('SPARK')" class="toon-btn btn-gold flex-col py-2.5 h-auto gap-0.5">
+              <span class="text-xl leading-none">💡</span>
+              <span class="text-xs">Spark</span>
+            </button>
+            <button onclick="addCommand('LEFT')" class="toon-btn btn-coral flex-col py-2.5 h-auto gap-0.5">
+              <span class="text-xl leading-none">↩️</span>
+              <span class="text-xs">Turn L</span>
+            </button>
+            <button onclick="addCommand('RIGHT')" class="toon-btn btn-coral flex-col py-2.5 h-auto gap-0.5">
+              <span class="text-xl leading-none">↪️</span>
+              <span class="text-xs">Turn R</span>
+            </button>
+            <button onclick="addCommand('P1')" id="cmd-p1" class="toon-btn btn-violet flex-col py-2.5 h-auto gap-0.5">
+              <span class="text-xl leading-none">🔮</span>
+              <span class="text-xs">Spell P1</span>
+            </button>
+          </div>
+          <p class="text-xs font-bold text-indigo-900/60 text-center">
+            Tip: Tap any placed block below to remove it! Use <strong>🦘 Jump</strong> to hop up or down 1 step.
+          </p>
+        </div>
+
+        <!-- 2. MAIN Program Queue -->
+        <div id="box-main" onclick="selectQueue('main')" class="toon-card queue-box active-queue p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white font-display font-bold text-xs flex items-center justify-center shadow">▶</span>
+              <h3 class="font-toon text-xl font-extrabold text-indigo-950">MAIN Program</h3>
+              <span id="main-count" class="text-xs font-extrabold text-indigo-700/70">(0/16)</span>
+            </div>
+            <button onclick="event.stopPropagation(); clearQueue('main')" class="text-xs font-extrabold text-pink-600 hover:underline px-2 py-1">
+              Clear
+            </button>
+          </div>
+
+          <div id="queue-main" class="flex flex-wrap gap-2">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- 3. PROC 1 Reusable Function Spell (Unlocks at Level 4+) -->
+        <div id="box-p1" onclick="selectQueue('p1')" class="toon-card queue-box p-5 space-y-3 hidden">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-xl bg-gradient-to-br from-violet-500 to-pink-500 text-white font-display font-bold text-xs flex items-center justify-center shadow">🔮</span>
+              <h3 class="font-toon text-xl font-extrabold text-purple-900">PROC 1 (Magic Spell)</h3>
+              <span id="p1-count" class="text-xs font-extrabold text-purple-700/70">(0/8)</span>
+            </div>
+            <button onclick="event.stopPropagation(); clearQueue('p1')" class="text-xs font-extrabold text-pink-600 hover:underline px-2 py-1">
+              Clear
+            </button>
+          </div>
+          <p class="text-xs font-bold text-purple-900/70">
+            Save a repeating pattern here! Tap <strong>🔮 Spell P1</strong> inside MAIN to cast all these steps at once.
+          </p>
+
+          <div id="queue-p1" class="flex flex-wrap gap-2">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ============================================================
+       LEVEL COMPLETE CELEBRATION MODAL
+       ============================================================ -->
+  <div id="win-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-indigo-950/55 backdrop-blur-sm"></div>
+    <div class="relative z-10 w-full max-w-md toon-card bg-gradient-to-b from-white to-amber-50 p-7 text-center space-y-4">
+      <div id="win-stars" class="text-5xl tracking-widest drop-shadow">⭐⭐⭐</div>
+      <h2 id="win-title" class="font-toon text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-pink-500 to-indigo-600">
+        Starlight Restored!
+      </h2>
+      <p id="win-subtitle" class="font-display font-bold text-base text-indigo-950/80">
+        You solved Level 1 in 4 blocks!
+      </p>
+      <div id="win-tip" class="toon-subcard p-3.5 text-sm font-bold text-purple-800">
+        🌟 Logic Genius! You beat the 3-Star Par!
+      </div>
+      <div class="flex flex-wrap justify-center gap-3 pt-2">
+        <button onclick="replayCurrentLevel()" class="toon-btn btn-cloud">↺ Replay</button>
+        <button id="btn-next-lvl" onclick="goNextLevel()" class="toon-btn btn-emerald text-lg px-7">
+          Next Level →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       LEVEL SELECTOR MODAL
+       ============================================================ -->
+  <div id="level-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-indigo-950/55 backdrop-blur-sm" onclick="openLevelModal(false)"></div>
+    <div class="relative z-10 w-full max-w-2xl max-h-[88vh] overflow-y-auto toon-card bg-white p-6 sm:p-7 space-y-5">
+      <div class="flex items-center justify-between border-b border-indigo-100 pb-3">
+        <div>
+          <h2 class="font-toon text-3xl font-extrabold text-indigo-950">🗺️ Starlight Quest Map</h2>
+          <p class="text-sm font-bold text-indigo-900/65">Pick any island to play or earn all 3 Stars!</p>
+        </div>
+        <button onclick="openLevelModal(false)" class="toon-btn btn-gold">✕</button>
+      </div>
+      <div id="level-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       HOW TO PLAY / LOGIC GUIDE MODAL
+       ============================================================ -->
+  <div id="help-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-indigo-950/55 backdrop-blur-sm" onclick="openHelpModal(false)"></div>
+    <div class="relative z-10 w-full max-w-xl max-h-[88vh] overflow-y-auto toon-card bg-white p-6 sm:p-7 space-y-4">
+      <div class="flex items-center justify-between border-b border-indigo-100 pb-3">
+        <h2 class="font-toon text-3xl font-extrabold text-indigo-950">✨ How to Play</h2>
+        <button onclick="openHelpModal(false)" class="toon-btn btn-gold">✕</button>
+      </div>
+      <div class="space-y-3 text-sm sm:text-base font-bold text-indigo-950/85">
+        <div class="toon-subcard p-3.5">
+          <p class="text-indigo-900">💎 <strong>Goal:</strong> Guide Pip onto every dark blue <strong>Starlight Crystal</strong> and use <strong>💡 Spark</strong> to light it golden!</p>
+        </div>
+        <div class="toon-subcard p-3.5">
+          <p class="text-teal-900">🦘 <strong>Walk vs. Jump:</strong> Use <strong>⬆️ Walk</strong> on flat ground. Use <strong>🦘 Jump</strong> whenever hopping <strong>UP 1 step</strong> or <strong>DOWN 1 step</strong>.</p>
+        </div>
+        <div class="toon-subcard p-3.5">
+          <p class="text-amber-900">🔑 <strong>Magic Switches & Gates:</strong> Stand on a pink/gold Switch tile and tap <strong>💡 Spark</strong> to unlock glowing Laser Gates!</p>
+        </div>
+        <div class="toon-subcard p-3.5">
+          <p class="text-purple-900">🔮 <strong>PROC 1 (Functions — Level 4+):</strong> Spot a repeating pattern? Put it inside <strong>PROC 1</strong>, then call <strong>🔮 Spell P1</strong> in MAIN to earn 3-Star Logic Genius badges!</p>
+        </div>
+      </div>
+      <div class="pt-2 flex justify-end">
+        <button onclick="openHelpModal(false)" class="toon-btn btn-emerald px-7">Got It! Let's Play 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       GAME ENGINE, 8 VERIFIED LOGIC LEVELS, CANVAS & TONE.JS AUDIO
+       ============================================================ -->
+  <script>
+    /* ============================================================
+       1. COMMAND METADATA & 8 VERIFIED LOGIC PUZZLE LEVELS
+       ============================================================ */
+    const CMD_INFO = {
+      WALK:  { icon: '⬆️', label: 'Walk',   cls: 'btn-sky' },
+      JUMP:  { icon: '🦘', label: 'Jump',   cls: 'btn-teal' },
+      SPARK: { icon: '💡', label: 'Spark',  cls: 'btn-gold' },
+      LEFT:  { icon: '↩️', label: 'Left',   cls: 'btn-coral' },
+      RIGHT: { icon: '↪️', label: 'Right',  cls: 'btn-coral' },
+      P1:    { icon: '🔮', label: 'P1',     cls: 'btn-violet' },
+    };
+
+    // Direction vectors on 5x5 grid: 0=North(-r), 1=East(+c), 2=South(+r), 3=West(-c)
+    const DIRS = [
+      { dr: -1, dc: 0, name: 'North ↗' },
+      { dr: 0,  dc: 1, name: 'East ↘'  },
+      { dr: 1,  dc: 0, name: 'South ↙' },
+      { dr: 0,  dc: -1, name: 'West ↖' },
+    ];
+
+    // All 8 Levels mathematically verified for 100% solvability & zero isometric occlusion
+    const LEVELS = [
+      {
+        id: 1,
+        title: 'First Spark',
+        concept: 'SEQUENCE',
+        par: 4,
+        allowP1: false,
+        allowJump: false,
+        start: { r: 2, c: 0, dir: 1 },
+        intro: 'Welcome! Tap ⬆️ Walk three times, then 💡 Spark to light up the Starlight Crystal!',
+        hint: 'Pip starts facing East (↘). Count the 3 steps forward to the crystal, then add 💡 Spark at the end!',
+        tiles: [
+          { r: 2, c: 0, h: 0, type: 'normal' },
+          { r: 2, c: 1, h: 0, type: 'normal' },
+          { r: 2, c: 2, h: 0, type: 'normal' },
+          { r: 2, c: 3, h: 0, type: 'star' },
+        ],
+      },
+      {
+        id: 2,
+        title: 'Starlight Corner',
+        concept: 'TURNS & ORDER',
+        par: 7,
+        allowP1: false,
+        allowJump: false,
+        start: { r: 3, c: 1, dir: 1 },
+        intro: 'Two crystals! Walk to the first crystal, Spark it, then Turn Left to reach the second!',
+        hint: 'Try: Walk, Walk, Spark, Turn L (to face North ↗), Walk, Walk, Spark!',
+        tiles: [
+          { r: 3, c: 1, h: 0, type: 'normal' },
+          { r: 3, c: 2, h: 0, type: 'normal' },
+          { r: 3, c: 3, h: 0, type: 'star' },
+          { r: 2, c: 3, h: 0, type: 'normal' },
+          { r: 1, c: 3, h: 0, type: 'star' },
+        ],
+      },
+      {
+        id: 3,
+        title: 'Sky Steps',
+        concept: 'HEIGHT & JUMP',
+        par: 6,
+        allowP1: false,
+        allowJump: true,
+        start: { r: 2, c: 0, dir: 1 },
+        intro: 'New Skill Unlocked: 🦘 Jump! Use Jump to hop UP or DOWN 1 step at a time.',
+        hint: 'Every tile here changes height by 1! Try: Jump, Jump, Spark, Jump, Jump, Spark!',
+        tiles: [
+          { r: 2, c: 0, h: 0, type: 'normal' },
+          { r: 2, c: 1, h: 1, type: 'normal' },
+          { r: 2, c: 2, h: 2, type: 'star' },
+          { r: 2, c: 3, h: 1, type: 'normal' },
+          { r: 2, c: 4, h: 0, type: 'star' },
+        ],
+      },
+      {
+        id: 4,
+        title: 'Magic Spell (PROC 1)',
+        concept: 'PATTERNS & FUNCTIONS',
+        par: 7,
+        allowP1: true,
+        allowJump: true,
+        start: { r: 3, c: 0, dir: 1 },
+        intro: 'New Power Unlocked: 🔮 PROC 1! Spot the repeating 3-sided path and save it as a Magic Spell!',
+        hint: 'Click the PROC 1 box and put: Walk, Walk, Spark, Turn L. Then click MAIN and cast 🔮 P1 three times!',
+        tiles: [
+          { r: 3, c: 0, h: 0, type: 'normal' },
+          { r: 3, c: 1, h: 0, type: 'normal' },
+          { r: 3, c: 2, h: 0, type: 'star' },
+          { r: 2, c: 2, h: 0, type: 'normal' },
+          { r: 1, c: 2, h: 0, type: 'star' },
+          { r: 1, c: 1, h: 0, type: 'normal' },
+          { r: 1, c: 0, h: 0, type: 'star' },
+        ],
+      },
+      {
+        id: 5,
+        title: 'The Crystal Gate',
+        concept: 'CAUSE & EFFECT',
+        par: 10,
+        allowP1: true,
+        allowJump: true,
+        start: { r: 3, c: 1, dir: 0 },
+        intro: 'A glowing Laser Gate blocks the path! Spark the pink Switch tile 🔑 first to unlock it.',
+        hint: 'Walk forward, Turn L to the Switch, Spark it, turn around (Right, Right), walk across the open gate, Jump up & Spark!',
+        tiles: [
+          { r: 3, c: 1, h: 0, type: 'normal' },
+          { r: 2, c: 1, h: 0, type: 'normal' },
+          { r: 2, c: 0, h: 0, type: 'switch' },
+          { r: 2, c: 2, h: 0, type: 'gate' },
+          { r: 2, c: 3, h: 1, type: 'star' },
+        ],
+      },
+      {
+        id: 6,
+        title: 'Courtyard Towers',
+        concept: 'LOOP ABSTRACTION',
+        par: 9,
+        allowP1: true,
+        allowJump: true,
+        start: { r: 4, c: 1, dir: 0 },
+        intro: 'Four glowing towers form a giant square! Can you light ALL 4 towers using just 1 smart PROC 1 spell?',
+        hint: 'Inside PROC 1 try: Jump (down), Walk, Jump (up), Spark, Turn R! Then cast 🔮 P1 four times in MAIN!',
+        tiles: [
+          { r: 4, c: 1, h: 1, type: 'star' },
+          { r: 3, c: 1, h: 0, type: 'normal' },
+          { r: 2, c: 1, h: 0, type: 'normal' },
+          { r: 1, c: 1, h: 1, type: 'star' },
+          { r: 1, c: 2, h: 0, type: 'normal' },
+          { r: 1, c: 3, h: 0, type: 'normal' },
+          { r: 1, c: 4, h: 1, type: 'star' },
+          { r: 2, c: 4, h: 0, type: 'normal' },
+          { r: 3, c: 4, h: 0, type: 'normal' },
+          { r: 4, c: 4, h: 1, type: 'star' },
+          { r: 4, c: 3, h: 0, type: 'normal' },
+          { r: 4, c: 2, h: 0, type: 'normal' },
+        ],
+      },
+      {
+        id: 7,
+        title: 'Twin Crystal Wings',
+        concept: 'SYMMETRY & LOGIC',
+        par: 13,
+        allowP1: true,
+        allowJump: true,
+        start: { r: 4, c: 2, dir: 0 },
+        intro: 'Both side wings look identical! Program a "Go Up, Spark, Turn Around, Hop Back" spell in PROC 1!',
+        hint: 'PROC 1: Jump, Spark, Turn R, Turn R, Jump! In MAIN: Walk, Turn L, P1, P1, Turn R, Walk, Jump, Spark!',
+        tiles: [
+          { r: 4, c: 2, h: 0, type: 'normal' },
+          { r: 3, c: 2, h: 0, type: 'normal' },
+          { r: 3, c: 1, h: 1, type: 'switch' },
+          { r: 3, c: 3, h: 1, type: 'star' },
+          { r: 2, c: 2, h: 0, type: 'gate' },
+          { r: 1, c: 2, h: 1, type: 'star' },
+        ],
+      },
+      {
+        id: 8,
+        title: 'The Starlight Citadel',
+        concept: 'GRAND LOGIC FINALE',
+        par: 12,
+        allowP1: true,
+        allowJump: true,
+        start: { r: 4, c: 0, dir: 1 },
+        intro: 'The Grand Finale! Climb the 3-tier spiral tower with PROC 1, unlock the high gate, and light the Summit Crystal!',
+        hint: 'PROC 1: Walk, Jump, Spark, Turn L! Cast P1 three times in MAIN, then Turn R, Turn R, Walk, Walk, Spark!',
+        tiles: [
+          { r: 4, c: 0, h: 0, type: 'normal' },
+          { r: 4, c: 1, h: 0, type: 'normal' },
+          { r: 4, c: 2, h: 1, type: 'star' },
+          { r: 3, c: 2, h: 1, type: 'normal' },
+          { r: 2, c: 2, h: 2, type: 'star' },
+          { r: 2, c: 1, h: 2, type: 'normal' },
+          { r: 2, c: 0, h: 3, type: 'switch' },
+          { r: 1, c: 0, h: 3, type: 'gate' },
+          { r: 0, c: 0, h: 3, type: 'star' },
+        ],
+      },
+    ];
+
+    /* ============================================================
+       2. GLOBAL GAME STATE
+       ============================================================ */
+    const state = {
+      levelIdx: 0,
+      mainQueue: [],
+      p1Queue: [],
+      activeQueue: 'main',
+      starsEarned: {}, // { levelId: 1..3 }
+      isRunning: false,
+      speedMult: 1,
+      sfxEnabled: true,
+      musicEnabled: false,
+      audioReady: false,
+
+      // Live Simulation State
+      pip: { r: 2, c: 0, h: 0, dir: 1, drawR: 2, drawC: 0, drawH: 0, hopArc: 0, scaleY: 1 },
+      litStars: new Set(),
+      gatesOpen: false,
+      activeExec: null, // { queue: 'main'|'p1', idx: number }
+      stepPlan: [],
+      stepCursor: 0,
+
+      // Particles & Stars in Sky
+      particles: [],
+      bgStars: Array.from({ length: 48 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: Math.random() * 1.8 + 0.6,
+        phase: Math.random() * Math.PI * 2,
+      })),
+    };
+
+    /* ============================================================
+       3. TONE.JS WHIMSICAL TOON AUDIO ENGINE
+       ============================================================ */
+    let masterVol, celesta, popSynth, sparkSynth, boingSynth, padSynth, padLoop;
+
+    async function initAudio() {
+      if (state.audioReady || typeof Tone === 'undefined') return;
+      try {
+        await Tone.start();
+        masterVol = new Tone.Volume(-10).toDestination();
+
+        celesta = new Tone.Synth({
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.005, decay: 0.28, sustain: 0.03, release: 0.4 },
+        }).connect(masterVol);
+
+        popSynth = new Tone.MembraneSynth({
+          pitchDecay: 0.02,
+          octaves: 3,
+          envelope: { attack: 0.002, decay: 0.08, sustain: 0 },
+        }).connect(masterVol);
+
+        sparkSynth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'triangle' },
+          envelope: { attack: 0.01, decay: 0.35, sustain: 0.08, release: 0.55 },
+        }).connect(masterVol);
+
+        boingSynth = new Tone.Synth({
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.01, decay: 0.24, sustain: 0, release: 0.2 },
+        }).connect(masterVol);
+
+        padSynth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.5, decay: 0.7, sustain: 0.35, release: 1.4 },
+        }).connect(new Tone.Volume(-20).connect(masterVol));
+
+        const chords = [
+          ['C4', 'E4', 'G4', 'B4'],
+          ['A3', 'C4', 'E4', 'G4'],
+          ['F3', 'A3', 'C4', 'E4'],
+          ['G3', 'B3', 'D4', 'G4'],
+        ];
+        let cIdx = 0;
+        padLoop = new Tone.Loop((t) => {
+          padSynth.triggerAttackRelease(chords[cIdx % chords.length], '2n', t);
+          cIdx++;
+        }, '1m');
+
+        Tone.Transport.bpm.value = 76;
+        state.audioReady = true;
+      } catch (err) {
+        console.warn('Audio init skipped:', err);
+      }
+    }
+
+    document.addEventListener('pointerdown', () => {
+      if (!state.audioReady) initAudio();
+    }, { once: true });
+
+    function playSound(type) {
+      if (!state.sfxEnabled || !state.audioReady) return;
+      try {
+        const now = Tone.now();
+        if (type === 'click') popSynth.triggerAttackRelease('A4', '32n', now);
+        else if (type === 'walk') popSynth.triggerAttackRelease('C4', '32n', now);
+        else if (type === 'jump') {
+          boingSynth.triggerAttackRelease('D4', '16n', now);
+          boingSynth.frequency.rampTo('A4', 0.12, now);
+        } else if (type === 'turn') celesta.triggerAttackRelease('E5', '32n', now);
+        else if (type === 'spark') {
+          sparkSynth.triggerAttackRelease('C5', '16n', now);
+          sparkSynth.triggerAttackRelease('G5', '16n', now + 0.06);
+          sparkSynth.triggerAttackRelease('C6', '8n', now + 0.12);
+        } else if (type === 'switch') {
+          sparkSynth.triggerAttackRelease('E5', '16n', now);
+          sparkSynth.triggerAttackRelease('B5', '16n', now + 0.07);
+          sparkSynth.triggerAttackRelease('E6', '8n', now + 0.14);
+        } else if (type === 'boing') {
+          boingSynth.triggerAttackRelease('E3', '8n', now);
+          boingSynth.frequency.rampTo('C3', 0.16, now);
+        } else if (type === 'win') {
+          ['C5', 'E5', 'G5', 'B5', 'C6'].forEach((n, i) => {
+            sparkSynth.triggerAttackRelease(n, '8n', now + i * 0.085);
+          });
+        }
+      } catch (e) {}
+    }
+
+    async function toggleMusic() {
+      await initAudio();
+      state.musicEnabled = !state.musicEnabled;
+      document.getElementById('music-status').textContent = state.musicEnabled ? 'ON' : 'OFF';
+      if (state.musicEnabled && padLoop) {
+        padLoop.start(0);
+        Tone.Transport.start();
+        showToast('🎵 Starlight Music ON!', 'linear-gradient(135deg,#60A5FA,#6366F1)');
+      } else if (padLoop) {
+        padLoop.stop();
+      }
+      playSound('click');
+    }
+
+    function toggleSfx() {
+      state.sfxEnabled = !state.sfxEnabled;
+      document.getElementById('sfx-icon').textContent = state.sfxEnabled ? '✨' : '🔇';
+      if (state.sfxEnabled) playSound('spark');
+    }
+
+    /* ============================================================
+       4. LEVEL MANAGEMENT & WORKSPACE UI
+       ============================================================ */
+    function getLevel() {
+      return LEVELS[state.levelIdx];
+    }
+
+    function getTileAt(r, c) {
+      return getLevel().tiles.find((t) => t.r === r && t.c === c) || null;
+    }
+
+    function loadLevel(idx, keepCode = false) {
+      stopExecution();
+      state.levelIdx = idx;
+      const lvl = getLevel();
+
+      if (!keepCode) {
+        state.mainQueue = [];
+        state.p1Queue = [];
+      }
+      state.activeQueue = 'main';
+
+      // Update Header & Mission UI
+      document.getElementById('hdr-lvl-num').textContent = lvl.id;
+      document.getElementById('lvl-badge').textContent = `LEVEL ${lvl.id}`;
+      document.getElementById('lvl-concept').textContent = lvl.concept;
+      document.getElementById('lvl-title').textContent = lvl.title;
+      document.getElementById('lvl-par').textContent = lvl.par;
+
+      // Unlock Jump & PROC 1 progressively
+      document.getElementById('cmd-jump').disabled = !lvl.allowJump;
+      document.getElementById('cmd-p1').disabled = !lvl.allowP1;
+      document.getElementById('box-p1').classList.toggle('hidden', !lvl.allowP1);
+
+      resetLevelRun(true);
+      setPipMessage('🤖', lvl.intro);
+      selectQueue('main');
+      renderQueues();
+      updateTotalStars();
+    }
+
+    function resetLevelRun(silent = false) {
+      stopExecution();
+      const lvl = getLevel();
+      const startTile = getTileAt(lvl.start.r, lvl.start.c);
+      const startH = startTile ? startTile.h : 0;
+
+      state.pip = {
+        r: lvl.start.r,
+        c: lvl.start.c,
+        h: startH,
+        dir: lvl.start.dir,
+        drawR: lvl.start.r,
+        drawC: lvl.start.c,
+        drawH: startH,
+        hopArc: 0,
+        scaleY: 1,
+      };
+      state.litStars = new Set();
+      state.gatesOpen = false;
+      state.activeExec = null;
+      state.stepPlan = [];
+      state.stepCursor = 0;
+
+      updateHud();
+      renderQueues();
+      if (!silent) {
+        playSound('click');
+        setPipMessage('🤖', 'Pip is back at the starting tile—ready to run!');
+      }
+    }
+
+    function stopExecution() {
+      state.isRunning = false;
+      state.activeExec = null;
+      setControlsDisabled(false);
+    }
+
+    function setControlsDisabled(disabled) {
+      document.getElementById('btn-run').disabled = disabled;
+      document.getElementById('btn-step').disabled = disabled;
+    }
+
+    function selectQueue(qName) {
+      const lvl = getLevel();
+      if (qName === 'p1' && !lvl.allowP1) return;
+      state.activeQueue = qName;
+      document.getElementById('box-main').classList.toggle('active-queue', qName === 'main');
+      document.getElementById('box-p1').classList.toggle('active-queue', qName === 'p1');
+      document.getElementById('target-indicator').textContent =
+        qName === 'main' ? 'Adding to: MAIN' : 'Adding to: PROC 1 🔮';
+
+      // Prevent self-recursion inside PROC 1
+      document.getElementById('cmd-p1').disabled = !lvl.allowP1 || qName === 'p1';
+      playSound('click');
+    }
+
+    function addCommand(cmd) {
+      if (state.isRunning) return;
+      const maxLen = state.activeQueue === 'main' ? 16 : 8;
+      const arr = state.activeQueue === 'main' ? state.mainQueue : state.p1Queue;
+
+      if (arr.length >= maxLen) {
+        playSound('boing');
+        showToast('Workspace Full! Try PROC 1 🔮', 'linear-gradient(135deg,#F59E0B,#EC4899)');
+        return;
+      }
+      arr.push(cmd);
+      playSound('click');
+      renderQueues();
+    }
+
+    function removeCommand(qName, idx) {
+      if (state.isRunning) return;
+      const arr = qName === 'main' ? state.mainQueue : state.p1Queue;
+      arr.splice(idx, 1);
+      playSound('click');
+      renderQueues();
+    }
+
+    function clearQueue(qName) {
+      if (state.isRunning) return;
+      if (qName === 'main') state.mainQueue = [];
+      else state.p1Queue = [];
+      playSound('click');
+      renderQueues();
+    }
+
+    function renderQueues() {
+      renderSingleQueue('main', state.mainQueue, 16);
+      renderSingleQueue('p1', state.p1Queue, 8);
+      document.getElementById('main-count').textContent = `(${state.mainQueue.length}/16)`;
+      document.getElementById('p1-count').textContent = `(${state.p1Queue.length}/8)`;
+    }
+
+    function renderSingleQueue(qName, arr, maxSlots) {
+      const container = document.getElementById(`queue-${qName}`);
+      container.innerHTML = '';
+
+      const visibleSlots = Math.max(qName === 'main' ? 12 : 6, Math.min(maxSlots, arr.length + 1));
+      for (let i = 0; i < visibleSlots; i++) {
+        if (i < arr.length) {
+          const cmd = arr[i];
+          const info = CMD_INFO[cmd];
+          const isExec = state.activeExec && state.activeExec.queue === qName && state.activeExec.idx === i;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `cmd-chip ${info.cls} ${isExec ? 'executing' : ''}`;
+          btn.title = 'Tap to remove';
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            removeCommand(qName, i);
+          };
+          btn.innerHTML = `<span class="text-lg leading-none">${info.icon}</span><span class="mt-0.5">${info.label}</span>`;
+          container.appendChild(btn);
+        } else {
+          const slot = document.createElement('div');
+          slot.className = 'slot-empty';
+          slot.textContent = i + 1;
+          container.appendChild(slot);
+        }
+      }
+    }
+
+    /* ============================================================
+       5. LOGIC EXECUTION ENGINE (RUN & STEP DEBUGGER)
+       ============================================================ */
+    function buildExecutionPlan() {
+      const plan = [];
+      state.mainQueue.forEach((cmd, idx) => {
+        if (cmd === 'P1') {
+          if (state.p1Queue.length === 0) {
+            plan.push({ cmd: 'EMPTY_P1', queue: 'main', idx });
+          } else {
+            state.p1Queue.forEach((pCmd, pIdx) => {
+              plan.push({ cmd: pCmd, queue: 'p1', idx: pIdx });
+            });
+          }
+        } else {
+          plan.push({ cmd, queue: 'main', idx });
+        }
+      });
+      return plan;
+    }
+
+    async function runProgram() {
+      if (state.isRunning) return;
+      const plan = buildExecutionPlan();
+      if (plan.length === 0) {
+        playSound('boing');
+        setPipMessage('🤔', 'Snap at least one command block into MAIN before running!');
+        return;
+      }
+
+      resetLevelRun(true);
+      state.isRunning = true;
+      setControlsDisabled(true);
+
+      for (let i = 0; i < plan.length; i++) {
+        if (!state.isRunning) return;
+        const step = plan[i];
+        state.activeExec = { queue: step.queue, idx: step.idx };
+        renderQueues();
+
+        const ok = await executeCommandAnimated(step.cmd);
+        if (!ok) {
+          stopExecution();
+          renderQueues();
+          return;
+        }
+        if (checkVictory()) {
+          stopExecution();
+          renderQueues();
+          triggerWinCelebration();
+          return;
+        }
+      }
+
+      stopExecution();
+      renderQueues();
+      playSound('boing');
+      const totalStars = getLevel().tiles.filter((t) => t.type === 'star').length;
+      setPipMessage('✨', `Almost! ${state.litStars.size} of ${totalStars} Starlight Crystals are lit. Add a few more commands!`);
+    }
+
+    async function stepProgram() {
+      if (state.isRunning) return;
+      if (state.stepCursor === 0) {
+        state.stepPlan = buildExecutionPlan();
+        if (state.stepPlan.length === 0) {
+          playSound('boing');
+          setPipMessage('🤔', 'Add commands to MAIN first, then tap Step to watch one move at a time!');
+          return;
+        }
+        resetLevelRun(true);
+        state.stepPlan = buildExecutionPlan();
+      }
+      if (state.stepCursor >= state.stepPlan.length) {
+        resetLevelRun(true);
+        setPipMessage('↺', 'Reached end of program—Pip reset to start!');
+        return;
+      }
+
+      state.isRunning = true;
+      setControlsDisabled(true);
+      const step = state.stepPlan[state.stepCursor];
+      state.activeExec = { queue: step.queue, idx: step.idx };
+      renderQueues();
+
+      const ok = await executeCommandAnimated(step.cmd);
+      state.stepCursor++;
+      state.isRunning = false;
+      setControlsDisabled(false);
+
+      if (!ok) {
+        state.stepCursor = 0;
+        return;
+      }
+      if (checkVictory()) {
+        state.stepCursor = 0;
+        triggerWinCelebration();
+      }
+    }
+
+    async function executeCommandAnimated(cmd) {
+      const stepMs = 420 / state.speedMult;
+
+      if (cmd === 'EMPTY_P1') {
+        playSound('boing');
+        setPipMessage('🔮', 'Your PROC 1 Magic Spell is empty! Tap the PROC 1 box and add blocks inside it.');
+        return false;
+      }
+
+      if (cmd === 'LEFT') {
+        state.pip.dir = (state.pip.dir + 3) % 4;
+        playSound('turn');
+        updateHud();
+        await sleep(stepMs * 0.65);
+        return true;
+      }
+
+      if (cmd === 'RIGHT') {
+        state.pip.dir = (state.pip.dir + 1) % 4;
+        playSound('turn');
+        updateHud();
+        await sleep(stepMs * 0.65);
+        return true;
+      }
+
+      if (cmd === 'SPARK') {
+        const tile = getTileAt(state.pip.r, state.pip.c);
+        state.pip.scaleY = 1.25;
+        if (tile && tile.type === 'star') {
+          state.litStars.add(`${tile.r},${tile.c}`);
+          playSound('spark');
+          spawnBurst(tile.r, tile.c, tile.h, '#FDE047', 22);
+          setPipMessage('🌟', 'Starlight Crystal LIT! Amazing!');
+        } else if (tile && tile.type === 'switch') {
+          state.gatesOpen = true;
+          playSound('switch');
+          spawnBurst(tile.r, tile.c, tile.h, '#FF7CA8', 24);
+          getLevel().tiles.filter((t) => t.type === 'gate').forEach((g) => {
+            spawnBurst(g.r, g.c, g.h, '#38BDF8', 18);
+          });
+          setPipMessage('🔓', 'Click! The Magic Switch unlocked the Crystal Gate!');
+        } else {
+          playSound('turn');
+          spawnBurst(state.pip.r, state.pip.c, state.pip.h, '#A78BFA', 8);
+          setPipMessage('✨', 'Tiny spark! Stand on a dark Crystal or Switch tile when using 💡 Spark.');
+        }
+        updateHud();
+        await sleep(stepMs * 0.85);
+        state.pip.scaleY = 1;
+        return true;
+      }
+
+      if (cmd === 'WALK' || cmd === 'JUMP') {
+        const d = DIRS[state.pip.dir];
+        const nr = state.pip.r + d.dr;
+        const nc = state.pip.c + d.dc;
+        const nextTile = getTileAt(nr, nc);
+
+        if (!nextTile) {
+          playSound('boing');
+          setPipMessage('🫧', 'Whoa, sky edge! Pip stopped safely. Try turning before walking off!');
+          await bumpAnimation(d.dr, d.dc, stepMs * 0.6);
+          return false;
+        }
+
+        if (nextTile.type === 'gate' && !state.gatesOpen) {
+          playSound('boing');
+          setPipMessage('🚧', 'Locked Laser Gate! Guide Pip to Spark the pink Switch 🔑 first.');
+          await bumpAnimation(d.dr, d.dc, stepMs * 0.6);
+          return false;
+        }
+
+        const heightDiff = Math.abs(nextTile.h - state.pip.h);
+        if (cmd === 'WALK' && heightDiff > 0) {
+          playSound('boing');
+          setPipMessage('🦘', 'That tile is on a different height! Use 🦘 Jump instead of ⬆️ Walk.');
+          await bumpAnimation(d.dr, d.dc, stepMs * 0.6);
+          return false;
+        }
+
+        if (cmd === 'JUMP' && heightDiff !== 1) {
+          playSound('boing');
+          setPipMessage('⬆️', 'Use 🦘 Jump to hop UP or DOWN 1 step! Use ⬆️ Walk on flat ground.');
+          await bumpAnimation(d.dr, d.dc, stepMs * 0.6);
+          return false;
+        }
+
+        // Smooth animated move / jump arc
+        playSound(cmd === 'JUMP' ? 'jump' : 'walk');
+        await animatePipMove(state.pip.r, state.pip.c, state.pip.h, nr, nc, nextTile.h, cmd === 'JUMP', stepMs);
+        state.pip.r = nr;
+        state.pip.c = nc;
+        state.pip.h = nextTile.h;
+        return true;
+      }
+      return true;
+    }
+
+    function animatePipMove(r0, c0, h0, r1, c1, h1, isJump, duration) {
+      return new Promise((resolve) => {
+        const start = performance.now();
+        function frame(now) {
+          const t = Math.min(1, (now - start) / duration);
+          const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+          state.pip.drawR = r0 + (r1 - r0) * ease;
+          state.pip.drawC = c0 + (c1 - c0) * ease;
+          state.pip.drawH = h0 + (h1 - h0) * ease;
+          state.pip.hopArc = Math.sin(t * Math.PI) * (isJump ? 42 : 12);
+          if (t < 1) requestAnimationFrame(frame);
+          else {
+            state.pip.drawR = r1;
+            state.pip.drawC = c1;
+            state.pip.drawH = h1;
+            state.pip.hopArc = 0;
+            resolve();
+          }
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+
+    function bumpAnimation(dr, dc, duration) {
+      return new Promise((resolve) => {
+        const r0 = state.pip.r, c0 = state.pip.c;
+        const start = performance.now();
+        function frame(now) {
+          const t = Math.min(1, (now - start) / duration);
+          const offset = Math.sin(t * Math.PI) * 0.22;
+          state.pip.drawR = r0 + dr * offset;
+          state.pip.drawC = c0 + dc * offset;
+          if (t < 1) requestAnimationFrame(frame);
+          else {
+            state.pip.drawR = r0;
+            state.pip.drawC = c0;
+            resolve();
+          }
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+
+    function checkVictory() {
+      const stars = getLevel().tiles.filter((t) => t.type === 'star');
+      return stars.every((s) => state.litStars.has(`${s.r},${s.c}`));
+    }
+
+    function triggerWinCelebration() {
+      playSound('win');
+      const lvl = getLevel();
+      const totalUsed = state.mainQueue.length + state.p1Queue.length;
+      const earned = totalUsed <= lvl.par ? 3 : totalUsed <= lvl.par + 3 ? 2 : 1;
+
+      state.starsEarned[lvl.id] = Math.max(state.starsEarned[lvl.id] || 0, earned);
+      updateTotalStars();
+
+      // Big celebratory particle shower
+      lvl.tiles.filter((t) => t.type === 'star').forEach((s) => {
+        spawnBurst(s.r, s.c, s.h + 0.5, '#FDE047', 26);
+        spawnBurst(s.r, s.c, s.h + 0.5, '#FF7CA8', 14);
+      });
+
+      document.getElementById('win-stars').textContent = '⭐'.repeat(earned) + '☆'.repeat(3 - earned);
+      document.getElementById('win-title').textContent =
+        lvl.id === LEVELS.length ? 'Grand Quest Complete!' : 'Starlight Restored!';
+      document.getElementById('win-subtitle').textContent =
+        `You cleared "${lvl.title}" using ${totalUsed} logic block${totalUsed === 1 ? '' : 's'}!`;
+
+      const tipEl = document.getElementById('win-tip');
+      if (earned === 3) {
+        tipEl.textContent = '🏆 3-Star Logic Genius! You matched or beat the master Par!';
+      } else {
+        tipEl.textContent = `💡 Clever! Try solving in ≤ ${lvl.par} blocks${lvl.allowP1 ? ' (using PROC 1!)' : ''} for 3 Stars!`;
+      }
+
+      const nextBtn = document.getElementById('btn-next-lvl');
+      nextBtn.textContent = lvl.id === LEVELS.length ? '🗺️ View All Levels' : `Level ${lvl.id + 1} →`;
+      document.getElementById('win-modal').classList.remove('hidden');
+      showToast('✨ Brilliant Logic!', 'linear-gradient(135deg,#34D399,#059669)');
+    }
+
+    function goNextLevel() {
+      playSound('click');
+      document.getElementById('win-modal').classList.add('hidden');
+      if (state.levelIdx < LEVELS.length - 1) {
+        loadLevel(state.levelIdx + 1);
+      } else {
+        openLevelModal(true);
+      }
+    }
+
+    function replayCurrentLevel() {
+      playSound('click');
+      document.getElementById('win-modal').classList.add('hidden');
+      resetLevelRun();
+    }
+
+    function toggleSpeed() {
+      playSound('click');
+      state.speedMult = state.speedMult === 1 ? 2 : 1;
+      document.getElementById('speed-label').textContent = `${state.speedMult}x`;
+    }
+
+    function showLevelHint() {
+      playSound('spark');
+      setPipMessage('💡', `Pip's Hint: ${getLevel().hint}`);
+      showToast('💡 Hint Unlocked!', 'linear-gradient(135deg,#FBBF24,#F59E0B)');
+    }
+
+    function setPipMessage(emoji, text) {
+      document.getElementById('pip-mood').textContent = emoji;
+      document.getElementById('pip-message').textContent = text;
+    }
+
+    function updateHud() {
+      const total = getLevel().tiles.filter((t) => t.type === 'star').length;
+      document.getElementById('hud-crystals').textContent = `${state.litStars.size} / ${total}`;
+      document.getElementById('hud-facing').textContent = DIRS[state.pip.dir].name;
+    }
+
+    function updateTotalStars() {
+      const sum = Object.values(state.starsEarned).reduce((a, b) => a + b, 0);
+      document.getElementById('total-stars').textContent = sum;
+    }
+
+    function openLevelModal(open) {
+      playSound('click');
+      const modal = document.getElementById('level-modal');
+      modal.classList.toggle('hidden', !open);
+      if (open) {
+        const grid = document.getElementById('level-grid');
+        grid.innerHTML = '';
+        LEVELS.forEach((lvl, idx) => {
+          const stars = state.starsEarned[lvl.id] || 0;
+          const isCur = idx === state.levelIdx;
+          const btn = document.createElement('button');
+          btn.onclick = () => {
+            openLevelModal(false);
+            loadLevel(idx);
+          };
+          btn.className = `toon-btn text-left justify-between px-4 py-3.5 h-auto ${
+            isCur ? 'btn-violet' : 'btn-cloud'
+          }`;
+          btn.innerHTML = `
+            <div>
+              <div class="text-[11px] uppercase opacity-80">Level ${lvl.id} • ${lvl.concept}</div>
+              <div class="text-base font-extrabold">${lvl.title}</div>
+            </div>
+            <div class="text-lg shrink-0">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+          `;
+          grid.appendChild(btn);
+        });
+      }
+    }
+
+    function openHelpModal(open) {
+      playSound('click');
+      document.getElementById('help-modal').classList.toggle('hidden', !open);
+    }
+
+    function showToast(text, bg) {
+      const el = document.createElement('div');
+      el.className = 'magic-toast';
+      el.textContent = text;
+      el.style.background = bg;
+      el.style.left = '50%';
+      el.style.top = '22%';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1450);
+    }
+
+    function sleep(ms) {
+      return new Promise((r) => setTimeout(r, ms));
+    }
+
+    /* ============================================================
+       6. RESPONSIVE 2.5D ISOMETRIC TOON CANVAS RENDERER
+       ============================================================ */
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    let canvasW = 640, canvasH = 440;
+
+    function resizeCanvas() {
+      const box = document.getElementById('canvas-container');
+      const rect = box.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvasW = rect.width;
+      canvasH = rect.height;
+      canvas.width = Math.round(canvasW * dpr);
+      canvas.height = Math.round(canvasH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // Compute dynamic isometric scaling so every level fits centered & crisp
+    function getIsoMetrics() {
+      const tileW = Math.min(canvasW / 5.4, canvasH / 3.4, 112);
+      const tileH = tileW * 0.52;
+      const elevH = tileW * 0.28;
+      const originX = canvasW * 0.5;
+      const originY = canvasH * 0.29;
+      return { tileW, tileH, elevH, originX, originY };
+    }
+
+    function isoProject(r, c, h, m) {
+      // Center 5x5 grid around (2, 2)
+      const rc = r - 2;
+      const cc = c - 2;
+      const x = m.originX + (cc - rc) * (m.tileW * 0.5);
+      const y = m.originY + (cc + rc) * (m.tileH * 0.5) - h * m.elevH + m.tileH * 1.4;
+      return { x, y };
+    }
+
+    function spawnBurst(r, c, h, color, count) {
+      const m = getIsoMetrics();
+      const p = isoProject(r, c, h, m);
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.2 + Math.random() * 3.4;
+        state.particles.push({
+          x: p.x,
+          y: p.y - 12,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.8,
+          life: 1,
+          size: 2.5 + Math.random() * 4,
+          color,
+        });
+      }
+    }
+
+    function drawIsoTile(tile, m, time) {
+      const p = isoProject(tile.r, tile.c, tile.h, m);
+      const hw = m.tileW * 0.48;
+      const hh = m.tileH * 0.48;
+      const depth = m.elevH * (tile.h + 1) + 14;
+
+      const isStar = tile.type === 'star';
+      const isLit = isStar && state.litStars.has(`${tile.r},${tile.c}`);
+      const isSwitch = tile.type === 'switch';
+      const isGate = tile.type === 'gate';
+
+      // Choose Toon pastel/glowing block palette
+      let topCol = '#E0F2FE', topCol2 = '#BAE6FD';
+      let leftCol = '#818CF8', rightCol = '#6366F1';
+
+      if (isStar && !isLit) {
+        topCol = '#38BDF8'; topCol2 = '#2563EB';
+        leftCol = '#1D4ED8'; rightCol = '#1E3A8A';
+      } else if (isLit) {
+        topCol = '#FEF08A'; topCol2 = '#F59E0B';
+        leftCol = '#D97706'; rightCol = '#B45309';
+      } else if (isSwitch) {
+        topCol = state.gatesOpen ? '#6EE7B7' : '#F9A8D4';
+        topCol2 = state.gatesOpen ? '#10B981' : '#EC4899';
+        leftCol = state.gatesOpen ? '#059669' : '#BE185D';
+        rightCol = state.gatesOpen ? '#047857' : '#9D174D';
+      } else if (isGate) {
+        topCol = state.gatesOpen ? '#D1FAE5' : '#C4B5FD';
+        topCol2 = state.gatesOpen ? '#6EE7B7' : '#8B5CF6';
+        leftCol = '#5B21B6'; rightCol = '#4C1D95';
+      }
+
+      // Left Side Face
+      ctx.beginPath();
+      ctx.moveTo(p.x - hw, p.y);
+      ctx.lineTo(p.x, p.y + hh);
+      ctx.lineTo(p.x, p.y + hh + depth);
+      ctx.lineTo(p.x - hw, p.y + depth);
+      ctx.closePath();
+      ctx.fillStyle = leftCol;
+      ctx.fill();
+
+      // Right Side Face
+      ctx.beginPath();
+      ctx.moveTo(p.x + hw, p.y);
+      ctx.lineTo(p.x, p.y + hh);
+      ctx.lineTo(p.x, p.y + hh + depth);
+      ctx.lineTo(p.x + hw, p.y + depth);
+      ctx.closePath();
+      ctx.fillStyle = rightCol;
+      ctx.fill();
+
+      // Glossy Top Diamond Face
+      const topGrad = ctx.createLinearGradient(p.x - hw, p.y - hh, p.x + hw, p.y + hh);
+      topGrad.addColorStop(0, topCol);
+      topGrad.addColorStop(1, topCol2);
+
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y - hh);
+      ctx.lineTo(p.x + hw, p.y);
+      ctx.lineTo(p.x, p.y + hh);
+      ctx.lineTo(p.x - hw, p.y);
+      ctx.closePath();
+      ctx.fillStyle = topGrad;
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.stroke();
+
+      // Tile Icons & Magical Details
+      if (isStar) {
+        const pulse = 0.85 + Math.sin(time * 0.005 + tile.r + tile.c) * 0.15;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.scale(pulse, pulse);
+        drawStarShape(0, 0, 5, m.tileW * 0.16, m.tileW * 0.075, isLit ? '#FFFFFF' : '#E0F2FE');
+        ctx.restore();
+
+        if (isLit) {
+          const glow = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, m.tileW * 0.45);
+          glow.addColorStop(0, 'rgba(253,224,71,0.55)');
+          glow.addColorStop(1, 'rgba(253,224,71,0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, m.tileW * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      if (isSwitch) {
+        // Raised Glossy Toon Switch Button
+        ctx.fillStyle = state.gatesOpen ? '#ECFDF5' : '#FDF2F8';
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y - 2, m.tileW * 0.18, m.tileH * 0.18, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      if (isGate && !state.gatesOpen) {
+        // Glowing Purple Crystal Laser Barrier
+        const barH = m.tileW * 0.42;
+        const barGrad = ctx.createLinearGradient(p.x, p.y - barH, p.x, p.y);
+        barGrad.addColorStop(0, 'rgba(244, 114, 182, 0.92)');
+        barGrad.addColorStop(1, 'rgba(139, 92, 246, 0.78)');
+        ctx.fillStyle = barGrad;
+        ctx.beginPath();
+        ctx.roundRect(p.x - hw * 0.55, p.y - barH, hw * 1.1, barH, 10);
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Lock Emblem
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `bold ${Math.round(m.tileW * 0.19)}px Fredoka`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🔒', p.x, p.y - barH * 0.5);
+      }
+    }
+
+    function drawStarShape(cx, cy, spikes, outerR, innerR, color) {
+      let rot = (Math.PI / 2) * 3;
+      const step = Math.PI / spikes;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function drawPip(m, time) {
+      const pip = state.pip;
+      const base = isoProject(pip.drawR, pip.drawC, pip.drawH, m);
+      const bob = Math.sin(time * 0.0055) * 3.5;
+      const size = m.tileW * 0.31;
+
+      // Ground Hover Shadow
+      const shadowScale = Math.max(0.45, 1 - pip.hopArc / 70);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
+      ctx.beginPath();
+      ctx.ellipse(base.x, base.y + 2, size * 0.78 * shadowScale, size * 0.38 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Clear Glowing Direction Arrow on the Ground in Front of Pip!
+      const d = DIRS[pip.dir];
+      const ahead = isoProject(pip.drawR + d.dr * 0.45, pip.drawC + d.dc * 0.45, pip.drawH, m);
+      const ang = Math.atan2(ahead.y - base.y, ahead.x - base.x);
+      ctx.save();
+      ctx.translate(ahead.x, ahead.y);
+      ctx.rotate(ang);
+      ctx.fillStyle = '#FDE047';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(9, 0);
+      ctx.lineTo(-5, -6);
+      ctx.lineTo(-2, 0);
+      ctx.lineTo(-5, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Pip's Toon 3D Rounded Body
+      const py = base.y - size * 1.15 - pip.hopArc + bob;
+      ctx.save();
+      ctx.translate(base.x, py);
+      ctx.scale(1 / Math.sqrt(pip.scaleY), pip.scaleY);
+
+      // Glowing Golden Antenna
+      ctx.strokeStyle = '#A78BFA';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, -size * 0.85);
+      ctx.lineTo(0, -size * 1.32);
+      ctx.stroke();
+
+      ctx.fillStyle = '#FDE047';
+      ctx.beginPath();
+      ctx.arc(0, -size * 1.4, size * 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Soft Pearlescent Spherical Head/Body
+      const bodyGrad = ctx.createRadialGradient(-size * 0.3, -size * 0.35, 2, 0, 0, size * 1.15);
+      bodyGrad.addColorStop(0, '#FFFFFF');
+      bodyGrad.addColorStop(0.6, '#E0F2FE');
+      bodyGrad.addColorStop(1, '#93C5FD');
+
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.roundRect(-size * 0.92, -size * 0.88, size * 1.84, size * 1.72, size * 0.72);
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Face Offset based on Direction (Subtle Toon 3D Head Turn!)
+      const faceShiftX = pip.dir === 1 || pip.dir === 0 ? size * 0.16 : -size * 0.16;
+      const faceShiftY = pip.dir === 0 || pip.dir === 3 ? -size * 0.12 : size * 0.08;
+
+      // Glossy Dark Visor
+      ctx.fillStyle = '#1E1B4B';
+      ctx.beginPath();
+      ctx.roundRect(-size * 0.62 + faceShiftX, -size * 0.42 + faceShiftY, size * 1.24, size * 0.72, size * 0.34);
+      ctx.fill();
+
+      // Expressive Blinking Toon Blue Eyes
+      const blink = Math.sin(time * 0.0022) > 0.97 ? 0.15 : 1;
+      ctx.fillStyle = '#38BDF8';
+      ctx.beginPath();
+      ctx.ellipse(-size * 0.24 + faceShiftX, -size * 0.07 + faceShiftY, size * 0.15, size * 0.18 * blink, 0, 0, Math.PI * 2);
+      ctx.ellipse(size * 0.24 + faceShiftX, -size * 0.07 + faceShiftY, size * 0.15, size * 0.18 * blink, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (blink > 0.5) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(-size * 0.28 + faceShiftX, -size * 0.13 + faceShiftY, size * 0.06, 0, Math.PI * 2);
+        ctx.arc(size * 0.20 + faceShiftX, -size * 0.13 + faceShiftY, size * 0.06, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Cute Rosy Cheeks
+      ctx.fillStyle = 'rgba(255, 124, 168, 0.65)';
+      ctx.beginPath();
+      ctx.ellipse(-size * 0.44 + faceShiftX, size * 0.12 + faceShiftY, size * 0.1, size * 0.055, 0, 0, Math.PI * 2);
+      ctx.ellipse(size * 0.44 + faceShiftX, size * 0.12 + faceShiftY, size * 0.1, size * 0.055, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function animate(time) {
+      ctx.clearRect(0, 0, canvasW, canvasH);
+
+      // 1. Twinkling Starry Toon Sky
+      state.bgStars.forEach((s) => {
+        const alpha = 0.28 + 0.55 * (0.5 + 0.5 * Math.sin(time * 0.0025 + s.phase));
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x * canvasW, s.y * canvasH, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const m = getIsoMetrics();
+      const lvl = getLevel();
+
+      // 2. Painter's Algorithm Sort (Back-to-front by r + c)
+      const sortedTiles = [...lvl.tiles].sort((a, b) => (a.r + a.c) - (b.r + b.c));
+      const pipDepth = state.pip.drawR + state.pip.drawC + 0.15;
+      let pipDrawn = false;
+
+      sortedTiles.forEach((tile) => {
+        if (!pipDrawn && (tile.r + tile.c) > pipDepth) {
+          drawPip(m, time);
+          pipDrawn = true;
+        }
+        drawIsoTile(tile, m, time);
+      });
+      if (!pipDrawn) drawPip(m, time);
+
+      // 3. Update & Draw Magical Particles
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += 0.08;
+        pt.life -= 0.025;
+        if (pt.life <= 0) {
+          state.particles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = pt.life;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size * pt.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    /* ============================================================
+       7. START GAME ON WINDOW LOAD
+       ============================================================ */
+    window.onload = function () {
+      resizeCanvas();
+      loadLevel(0);
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>

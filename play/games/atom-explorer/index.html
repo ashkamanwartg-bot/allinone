@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atom Explorer | LearnFun</title><meta name="description" content="Build a 3D atom of each element and count its protons, neutrons and electrons."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+    
+    
+    
+    <script src="../lib/tailwind.js"></script>
+    <script src="../lib/matter.js"></script>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #050510; color: white; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        #canvas-container { width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; z-index: 1; }
+        #ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; display: flex; }
+        .pointer-events-auto { pointer-events: auto; }
+        
+        /* Custom Scrollbar for element list */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.4); }
+    </style>
+</head>
+<body>
+
+    <!-- 3D Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <!-- UI Overlay -->
+    <div id="ui-layer" class="p-4 md:p-8 flex flex-col md:flex-row justify-between items-start gap-6">
+        
+        <!-- Left Panel: Info & Selection -->
+        <div class="pointer-events-auto w-full md:w-80 flex flex-col gap-4">
+            
+            <!-- Header -->
+            <div class="bg-gray-900/80 backdrop-blur-md border border-gray-700 p-6 rounded-2xl shadow-2xl">
+                <h1 class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500 mb-2">Atom Explorer</h1>
+                <p class="text-sm text-gray-400">Interactive Bohr models for learning atomic structure.</p>
+            </div>
+
+            <!-- Current Element Info -->
+            <div class="bg-gray-900/80 backdrop-blur-md border border-gray-700 p-6 rounded-2xl shadow-2xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-blue-500/10 rounded-bl-full -mr-4 -mt-4"></div>
+                
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h2 id="el-name" class="text-3xl font-bold">Carbon</h2>
+                        <div class="text-sm text-gray-400 mt-1">Atomic Number: <span id="el-num" class="text-white font-mono">6</span></div>
+                    </div>
+                    <div id="el-symbol" class="text-5xl font-black text-gray-700">C</div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4 mt-6">
+                    <div class="bg-gray-800/50 p-3 rounded-xl border border-gray-700/50">
+                        <div class="text-xs text-gray-400 mb-1">Atomic Mass</div>
+                        <div id="el-mass" class="font-mono text-lg text-blue-300">12.011</div>
+                    </div>
+                    <div class="bg-gray-800/50 p-3 rounded-xl border border-gray-700/50">
+                        <div class="text-xs text-gray-400 mb-1">Electrons</div>
+                        <div id="el-electrons" class="font-mono text-lg text-yellow-300">6</div>
+                    </div>
+                    <div class="bg-gray-800/50 p-3 rounded-xl border border-gray-700/50">
+                        <div class="text-xs text-gray-400 mb-1">Protons</div>
+                        <div id="el-protons" class="font-mono text-lg text-red-400">6</div>
+                    </div>
+                    <div class="bg-gray-800/50 p-3 rounded-xl border border-gray-700/50">
+                        <div class="text-xs text-gray-400 mb-1">Neutrons</div>
+                        <div id="el-neutrons" class="font-mono text-lg text-blue-400">6</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="bg-gray-900/80 backdrop-blur-md border border-gray-700 p-4 rounded-2xl shadow-2xl flex justify-around text-xs">
+                <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-red-500"></div>Proton</div>
+                <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-blue-500"></div>Neutron</div>
+                <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-yellow-400 shadow-[0_0_8px_rgba(250,204,21,0.8)]"></div>Electron</div>
+            </div>
+
+            <!-- Physics Interaction -->
+            <button id="fission-btn" class="w-full mt-2 bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-500 hover:to-orange-400 text-white font-bold py-3 px-4 rounded-xl shadow-[0_0_15px_rgba(239,68,68,0.4)] transition-all transform hover:scale-[1.02] active:scale-[0.98]">
+                💥 Fission (Explode Nucleus)
+            </button>
+        </div>
+
+        <!-- Right Panel: Element List -->
+        <div class="pointer-events-auto w-full md:w-64 bg-gray-900/80 backdrop-blur-md border border-gray-700 rounded-2xl shadow-2xl flex flex-col h-64 md:h-[calc(100vh-4rem)] max-h-[800px]">
+            <div class="p-4 border-b border-gray-700 font-semibold text-gray-300 flex justify-between items-center">
+                <span>Select Element</span>
+                <span class="text-xs bg-gray-800 px-2 py-1 rounded-md text-gray-400">Top 20</span>
+            </div>
+            <div id="element-list" class="overflow-y-auto p-2 flex-1 flex flex-col gap-1">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- Instruction Overlay -->
+    <div class="absolute bottom-4 left-1/2 -translate-x-1/2 text-gray-400/60 text-sm pointer-events-none z-0">
+        Left Click: Rotate • Right Click: Pan • Scroll: Zoom
+    </div>
+
+    <!-- Application Logic and 3D Rendering -->
+    
+<script src="../lib/react.js"></script><script src="../lib/three.js"></script><script>(function(){const module={exports:{}},exports=module.exports,require=window.arcadeRequire;const React=require("react"),ReactDOM=window.ReactDOM;
+(function(module,exports,require){
+var Q=Object.create;var G=Object.defineProperty;var _=Object.getOwnPropertyDescriptor;var ee=Object.getOwnPropertyNames;var te=Object.getPrototypeOf,ne=Object.prototype.hasOwnProperty;var oe=(e,t,n,s)=>{if(t&&typeof t=="object"||typeof t=="function")for(let a of ee(t))!ne.call(e,a)&&a!==n&&G(e,a,{get:()=>t[a],enumerable:!(s=_(t,a))||s.enumerable});return e};var se=(e,t,n)=>(n=e!=null?Q(te(e)):{},oe(t||!e||!e.__esModule?G(n,"default",{value:e,enumerable:!0}):n,e));var o=se(require("three")),K=require("three/addons/controls/OrbitControls.js");const ae=window.Matter.Engine,H=window.Matter.Runner,re=window.Matter.Bodies,z=window.Matter.Composite,ie=window.Matter.Events,F=window.Matter.Body,y=ae.create();y.world.gravity.y=0;const le=H.create();H.run(le,y);let g=[];ie.on(y,"beforeUpdate",()=>{g.forEach(e=>{const t=e.body.position,n=15e-5*e.body.mass;F.applyForce(e.body,t,{x:-t.x*n,y:-t.y*n})})}),document.getElementById("fission-btn").addEventListener("click",()=>{g.forEach(e=>{const t=Math.random()*Math.PI*2,n=.15*e.body.mass+Math.random()*.05;F.applyForce(e.body,e.body.position,{x:Math.cos(t)*n,y:Math.sin(t)*n})})});const N=[{name:"Hydrogen",symbol:"H",num:1,mass:1.008,color:16777215},{name:"Helium",symbol:"He",num:2,mass:4.0026,color:14286847},{name:"Lithium",symbol:"Li",num:3,mass:6.94,color:13402367},{name:"Beryllium",symbol:"Be",num:4,mass:9.0122,color:12779264},{name:"Boron",symbol:"B",num:5,mass:10.81,color:16758197},{name:"Carbon",symbol:"C",num:6,mass:12.011,color:9474192},{name:"Nitrogen",symbol:"N",num:7,mass:14.007,color:3166456},{name:"Oxygen",symbol:"O",num:8,mass:15.999,color:16715021},{name:"Fluorine",symbol:"F",num:9,mass:18.998,color:10375464},{name:"Neon",symbol:"Ne",num:10,mass:20.18,color:11789301},{name:"Sodium",symbol:"Na",num:11,mass:22.99,color:11230450},{name:"Magnesium",symbol:"Mg",num:12,mass:24.305,color:9109248},{name:"Aluminum",symbol:"Al",num:13,mass:26.982,color:12560038},{name:"Silicon",symbol:"Si",num:14,mass:28.085,color:1578e4},{name:"Phosphorus",symbol:"P",num:15,mass:30.974,color:16744448},{name:"Sulfur",symbol:"S",num:16,mass:32.06,color:16777008},{name:"Chlorine",symbol:"Cl",num:17,mass:35.45,color:2093087},{name:"Argon",symbol:"Ar",num:18,mass:39.948,color:8442339},{name:"Potassium",symbol:"K",num:19,mass:39.098,color:9388244},{name:"Calcium",symbol:"Ca",num:20,mass:40.078,color:4062976}];let C=5;const ce=document.getElementById("canvas-container"),d=new o.Scene;d.fog=new o.FogExp2(328976,.015);const u=new o.PerspectiveCamera(45,window.innerWidth/window.innerHeight,.1,1e3);u.position.set(0,15,40);const f=new o.WebGLRenderer({antialias:!0,alpha:!0});f.setSize(window.innerWidth,window.innerHeight),f.setPixelRatio(window.devicePixelRatio),ce.appendChild(f.domElement);const b=new K.OrbitControls(u,f.domElement);b.enableDamping=!0,b.dampingFactor=.05,b.minDistance=5,b.maxDistance=150;const me=new o.AmbientLight(16777215,.3);d.add(me);const O=new o.PointLight(16777215,1);O.position.set(20,20,20),d.add(O);const W=new o.PointLight(4474111,.8);W.position.set(-20,-20,-20),d.add(W);const i=new o.Group;d.add(i);let p=[],$=[],E=[],v=[];const de=new o.MeshPhongMaterial({color:15680580,shininess:80}),ue=new o.MeshPhongMaterial({color:3900150,shininess:80}),he=new o.MeshBasicMaterial({color:16436245}),fe=new o.LineBasicMaterial({color:4937059,transparent:!0,opacity:.4}),pe=new o.SphereGeometry(.6,32,32),ye=new o.SphereGeometry(.3,16,16);function ge(e){let t=e;const n=[],s=[2,8,18,32,32,18,8];for(let a=0;a<s.length&&!(t<=0);a++){const w=Math.min(t,s[a]);n.push(w),t-=w}return n}function be(e){for(;i.children.length>0;){const r=i.children[0];i.remove(r)}z.clear(y.world),g=[],p=[],$=[],E=[],v=[];const t=e.num,n=Math.round(e.mass)-t,s=new o.Group,a=[],w=t+n,P=Math.max(.5,Math.cbrt(w)*.4);for(let r=0;r<t;r++)a.push({type:"proton"});for(let r=0;r<n;r++)a.push({type:"neutron"});a.sort(()=>Math.random()-.5),a.forEach((r,R)=>{const l=new o.Mesh(pe,r.type==="proton"?de:ue),x=(Math.random()-.5)*150,M=(Math.random()-.5)*150,c=re.circle(x,M,6,{frictionAir:.08,restitution:.8,density:.05});z.add(y.world,c),g.push({mesh:l,body:c,zOffset:(Math.random()-.5)*P*1.5}),s.add(l)}),i.add(s);const S=ge(t),A=Math.max(6,P+3),I=3;S.forEach((r,R)=>{const l=A+R*I,x=new o.BufferGeometry,M=[],B=64;for(let m=0;m<=B;m++){const h=m/B*Math.PI*2;M.push(new o.Vector3(Math.cos(h)*l,0,Math.sin(h)*l))}x.setFromPoints(M);const c=new o.Line(x,fe),V=(Math.random()-.5)*Math.PI*.5,Y=(Math.random()-.5)*Math.PI*.5;c.rotation.set(V,0,Y),i.add(c),$.push(c);for(let m=0;m<r;m++){const h=new o.Mesh(ye,he),Z=new o.PointLight(16436245,.5,3);h.add(Z),c.add(h);const J=m/r*Math.PI*2;p.push({mesh:h,radius:l}),E.push(J),v.push((.02+Math.random()*.01)*(15/l))}});const U=Math.max(25,A+S.length*I+10);we(U)}let L=40;function we(e){L=e}function xe(){const e=u.position.length();if(Math.abs(e-L)>.1){const t=L-e;u.position.normalize().multiplyScalar(e+t*.05)}}function D(e){C=e;const t=N[e];document.getElementById("el-name").textContent=t.name,document.getElementById("el-num").textContent=t.num,document.getElementById("el-symbol").textContent=t.symbol,document.getElementById("el-mass").textContent=t.mass,document.getElementById("el-protons").textContent=t.num,document.getElementById("el-electrons").textContent=t.num,document.getElementById("el-neutrons").textContent=Math.round(t.mass)-t.num,document.querySelectorAll(".element-btn").forEach((n,s)=>{s===e?(n.classList.add("bg-blue-600/40","border-blue-500"),n.classList.remove("border-transparent","hover:bg-gray-800/60")):(n.classList.remove("bg-blue-600/40","border-blue-500"),n.classList.add("border-transparent","hover:bg-gray-800/60"))}),be(t)}function Me(){const e=document.getElementById("element-list");N.forEach((t,n)=>{const s=document.createElement("button");s.className=`element-btn w-full text-left px-4 py-3 rounded-xl border transition-all duration-200 flex items-center gap-3 ${n===C?"bg-blue-600/40 border-blue-500":"border-transparent hover:bg-gray-800/60"}`,s.innerHTML=`
+                    <div class="w-10 h-10 rounded-lg flex items-center justify-center font-bold text-lg bg-gray-900 shadow-inner" style="color: #${t.color.toString(16).padStart(6,"0")}">${t.symbol}</div>
+                    <div>
+                        <div class="font-semibold text-gray-100">${t.name}</div>
+                        <div class="text-xs text-gray-400">Atomic No. ${t.num}</div>
+                    </div>
+                `,s.addEventListener("click",()=>D(n)),e.appendChild(s)})}Me(),D(C);const k=new o.BufferGeometry,j=1e3,q=new Float32Array(j*3);for(let e=0;e<j*3;e++)q[e]=(Math.random()-.5)*400;k.setAttribute("position",new o.BufferAttribute(q,3));const Ee=new o.PointsMaterial({size:.5,color:16777215,transparent:!0,opacity:.6}),T=new o.Points(k,Ee);d.add(T);function X(){requestAnimationFrame(X),i.rotation.y+=.001,i.rotation.x+=5e-4,g.forEach(e=>{e.mesh.position.x=e.body.position.x/10,e.mesh.position.y=e.body.position.y/10,e.mesh.position.z=e.zOffset});for(let e=0;e<p.length;e++){E[e]+=v[e];const t=E[e],n=p[e].radius;p[e].mesh.position.x=Math.cos(t)*n,p[e].mesh.position.z=Math.sin(t)*n}T.rotation.y-=2e-4,xe(),b.update(),f.render(d,u)}X(),window.addEventListener("resize",()=>{u.aspect=window.innerWidth/window.innerHeight,u.updateProjectionMatrix(),f.setSize(window.innerWidth,window.innerHeight)});
+
+})(module,exports,require);
+})();</script></body>
+</html>

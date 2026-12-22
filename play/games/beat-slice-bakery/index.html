@@ -1,0 +1,2693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Beat-Slice Bakery | LearnFun</title><meta name="description" content="Slice waffles and pies into equal amounts to make equivalent fractions."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+  <!-- Tailwind CSS for responsive layout utilities -->
+  <script src="../lib/tailwind.js"></script>
+  <!-- Tone.js for real-time synthesized musical feedback (zero external audio URLs) -->
+  <script src="../lib/tone.js"></script>
+  <!-- Playful, Toon/Comic-friendly legible fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & TOON / COMIC-BOOK 2.5D VISUAL SYSTEM
+       ===================================================================== */
+    :root {
+      --ink: #1E293B;
+      --cream-bg: #FFF9F0;
+      --cream-card: #FFFFFF;
+      --berry: #FF5E6C;
+      --berry-dark: #D6394A;
+      --berry-light: #FF949E;
+      --teal: #14B8A6;
+      --teal-dark: #0D8A7C;
+      --teal-light: #5EEAD4;
+      --butter: #FBBF24;
+      --butter-dark: #D97706;
+      --plum: #6366F1;
+      --plum-dark: #4338CA;
+      --crust: #F59E0B;
+      --crust-dark: #B45309;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--cream-bg);
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(255, 214, 153, 0.35) 0%, transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(94, 234, 212, 0.28) 0%, transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(255, 148, 158, 0.22) 0%, transparent 45%);
+      color: var(--ink);
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      font-size: 18px;
+      line-height: 1.45;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    /* Tactile 2.5D Comic-Toon Card Surface */
+    .toon-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFFBF5 100%);
+      border: 3.5px solid var(--ink);
+      border-radius: 28px;
+      box-shadow:
+        0 8px 0 var(--ink),
+        0 14px 28px rgba(30, 41, 59, 0.12),
+        inset 0 4px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* Tactile 3D Chunky Push Buttons */
+    .btn-3d {
+      font-family: 'Fredoka', sans-serif;
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      min-height: 50px;
+      min-width: 50px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      user-select: none;
+      text-shadow: 0 1px 0 rgba(0,0,0,0.12);
+    }
+    .btn-3d::before {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 10px;
+      right: 10px;
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.42);
+      pointer-events: none;
+    }
+    .btn-3d:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.04);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+    }
+    .btn-3d:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      filter: grayscale(0.25);
+    }
+
+    .btn-berry {
+      background: linear-gradient(180deg, #FF7582 0%, var(--berry) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 var(--berry-dark), 0 6px 0 var(--ink);
+    }
+    .btn-berry:active:not(:disabled) {
+      box-shadow: 0 1px 0 var(--berry-dark), 0 2px 0 var(--ink);
+    }
+
+    .btn-teal {
+      background: linear-gradient(180deg, #2DD4BF 0%, var(--teal) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 var(--teal-dark), 0 6px 0 var(--ink);
+    }
+    .btn-teal:active:not(:disabled) {
+      box-shadow: 0 1px 0 var(--teal-dark), 0 2px 0 var(--ink);
+    }
+
+    .btn-butter {
+      background: linear-gradient(180deg, #FCD34D 0%, var(--butter) 100%);
+      color: var(--ink);
+      text-shadow: none;
+      box-shadow: 0 5px 0 var(--butter-dark), 0 6px 0 var(--ink);
+    }
+    .btn-butter:active:not(:disabled) {
+      box-shadow: 0 1px 0 var(--butter-dark), 0 2px 0 var(--ink);
+    }
+
+    .btn-plum {
+      background: linear-gradient(180deg, #818CF8 0%, var(--plum) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 var(--plum-dark), 0 6px 0 var(--ink);
+    }
+    .btn-plum:active:not(:disabled) {
+      box-shadow: 0 1px 0 var(--plum-dark), 0 2px 0 var(--ink);
+    }
+
+    .btn-cream {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+      color: var(--ink);
+      text-shadow: none;
+      box-shadow: 0 4px 0 #CBD5E1, 0 5px 0 var(--ink);
+    }
+    .btn-cream:active:not(:disabled) {
+      box-shadow: 0 1px 0 #CBD5E1, 0 2px 0 var(--ink);
+    }
+
+    /* Waffle Bar Container & Slices */
+    .waffle-tray {
+      background: linear-gradient(180deg, #FEF3C7 0%, #FDE68A 100%);
+      border: 3.5px solid var(--ink);
+      border-radius: 20px;
+      padding: 6px;
+      box-shadow: inset 0 4px 8px rgba(180, 83, 9, 0.2), 0 5px 0 var(--ink);
+      position: relative;
+    }
+
+    .waffle-inner {
+      display: flex;
+      width: 100%;
+      height: 74px;
+      border-radius: 13px;
+      overflow: hidden;
+      background: #FFFBEB;
+      position: relative;
+    }
+
+    .waffle-slice {
+      flex: 1;
+      height: 100%;
+      position: relative;
+      cursor: pointer;
+      border-right: 2.5px solid rgba(30, 41, 59, 0.72);
+      background-color: #FFFDF5;
+      background-image:
+        linear-gradient(90deg, rgba(217, 119, 6, 0.09) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(217, 119, 6, 0.09) 1px, transparent 1px);
+      background-size: 14px 14px;
+      transition: background-color 0.2s ease, transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .waffle-slice:last-child {
+      border-right: none;
+    }
+
+    .waffle-slice.filled-berry {
+      background-color: var(--berry);
+      background-image:
+        linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 36%),
+        radial-gradient(circle at 25% 65%, rgba(255,255,255,0.22) 2px, transparent 3px),
+        linear-gradient(90deg, rgba(136, 19, 55, 0.14) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(136, 19, 55, 0.14) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px, 14px 14px, 14px 14px;
+      box-shadow: inset 0 -5px 0 rgba(190, 18, 60, 0.35);
+    }
+
+    .waffle-slice.filled-teal {
+      background-color: var(--teal);
+      background-image:
+        linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 36%),
+        radial-gradient(circle at 30% 60%, rgba(255,255,255,0.25) 2px, transparent 3px),
+        linear-gradient(90deg, rgba(15, 118, 110, 0.14) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(15, 118, 110, 0.14) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px, 14px 14px, 14px 14px;
+      box-shadow: inset 0 -5px 0 rgba(13, 148, 136, 0.38);
+    }
+
+    .waffle-slice.filled-plum {
+      background-color: var(--plum);
+      background-image:
+        linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 36%),
+        linear-gradient(90deg, rgba(49, 46, 129, 0.14) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(49, 46, 129, 0.14) 1px, transparent 1px);
+      background-size: 100% 100%, 14px 14px, 14px 14px;
+      box-shadow: inset 0 -5px 0 rgba(67, 56, 202, 0.38);
+    }
+
+    .waffle-slice.filled-butter {
+      background-color: var(--butter);
+      background-image:
+        linear-gradient(180deg, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0) 36%),
+        linear-gradient(90deg, rgba(180, 83, 9, 0.12) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(180, 83, 9, 0.12) 1px, transparent 1px);
+      background-size: 100% 100%, 14px 14px, 14px 14px;
+      box-shadow: inset 0 -5px 0 rgba(217, 119, 6, 0.35);
+    }
+
+    .waffle-slice.group-highlight {
+      box-shadow: inset 0 0 0 4px #FACC15, 0 0 14px rgba(250, 204, 21, 0.85) !important;
+      z-index: 5;
+      filter: brightness(1.08);
+    }
+
+    .waffle-slice.ghost-hint {
+      background-color: rgba(20, 184, 166, 0.25) !important;
+      animation: ghostPulse 1.1s ease-in-out infinite;
+    }
+
+    .waffle-slice.pulse-beat {
+      transform: scaleY(1.08);
+      filter: brightness(1.22);
+      box-shadow: inset 0 0 0 4px #FFFFFF;
+      z-index: 6;
+    }
+
+    /* Fraction Stacked Display */
+    .frac-badge {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      line-height: 1;
+      min-width: 58px;
+      padding: 6px 12px;
+      border-radius: 16px;
+      border: 3px solid var(--ink);
+      background: #FFFFFF;
+      box-shadow: 0 4px 0 var(--ink);
+    }
+    .frac-bar {
+      width: 100%;
+      min-width: 30px;
+      height: 3.5px;
+      background: var(--ink);
+      border-radius: 99px;
+      margin: 4px 0;
+    }
+
+    /* Inline mini fraction for text */
+    .inline-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      line-height: 0.95;
+      margin: 0 3px;
+      font-size: 0.95em;
+    }
+    .inline-frac span:first-child {
+      border-bottom: 2.5px solid currentColor;
+      padding: 0 3px 1px;
+    }
+    .inline-frac span:last-child {
+      padding: 1px 3px 0;
+    }
+
+    /* Laser Sweep Animation */
+    .laser-beam {
+      position: absolute;
+      top: -8px;
+      bottom: -8px;
+      width: 10px;
+      background: linear-gradient(90deg, transparent, #FDE047, #FFFFFF, #FDE047, transparent);
+      box-shadow: 0 0 18px 6px rgba(250, 204, 21, 0.85);
+      pointer-events: none;
+      z-index: 20;
+      left: -12px;
+      opacity: 0;
+    }
+    .laser-beam.sweeping {
+      animation: laserSweep 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes laserSweep {
+      0% { left: -2%; opacity: 1; }
+      85% { opacity: 1; }
+      100% { left: 102%; opacity: 0; }
+    }
+
+    /* Comic Action Pop-Up Badge */
+    .comic-pop {
+      position: fixed;
+      top: 18%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.3) rotate(-8deg);
+      z-index: 100;
+      pointer-events: none;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      color: #FEF08A;
+      -webkit-text-stroke: 2.5px var(--ink);
+      text-shadow: 0 6px 0 var(--ink), 0 12px 24px rgba(0,0,0,0.22);
+      opacity: 0;
+    }
+    .comic-pop.show {
+      animation: comicPopAnim 1.15s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes comicPopAnim {
+      0% { opacity: 0; transform: translate(-50%, -20%) scale(0.3) rotate(-10deg); }
+      25% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(3deg); }
+      70% { opacity: 1; transform: translate(-50%, -55%) scale(1.0) rotate(-2deg); }
+      100% { opacity: 0; transform: translate(-50%, -85%) scale(0.85) rotate(2deg); }
+    }
+
+    /* Gentle Shake for Non-Punitive Retry */
+    @keyframes gentleNudge {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      55% { transform: translateX(6px); }
+      80% { transform: translateX(-3px); }
+    }
+    .nudge-shake {
+      animation: gentleNudge 0.38s ease;
+    }
+
+    @keyframes ghostPulse {
+      0%, 100% { box-shadow: inset 0 0 0 3px rgba(20, 184, 166, 0.45); }
+      50% { box-shadow: inset 0 0 0 4px rgba(20, 184, 166, 0.95); }
+    }
+
+    @keyframes pipBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .pip-bob {
+      animation: pipBob 2.6s ease-in-out infinite;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Focus Mode hides distractions cleanly */
+    body.focus-mode .focus-hide {
+      display: none !important;
+    }
+    body.focus-mode main {
+      max-width: 900px;
+      padding-top: 0.75rem;
+    }
+
+    /* Draggable Laser Handle for Stage 1 */
+    .drag-handle {
+      position: absolute;
+      top: -12px;
+      bottom: -12px;
+      width: 44px;
+      transform: translateX(-50%);
+      cursor: ew-resize;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    .drag-laser-line {
+      width: 6px;
+      height: 100%;
+      background: linear-gradient(180deg, #FDE047, #F97316, #FDE047);
+      border: 2px solid var(--ink);
+      border-radius: 99px;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.85);
+    }
+    .drag-knob {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #FEF08A 0%, #F59E0B 100%);
+      border: 3px solid var(--ink);
+      box-shadow: 0 4px 0 var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--ink);
+      position: absolute;
+      top: -16px;
+    }
+
+    /* Alignment Rail Overlay */
+    .align-rail {
+      position: absolute;
+      top: -14px;
+      bottom: -14px;
+      width: 0;
+      border-left: 4px dashed #F59E0B;
+      pointer-events: none;
+      z-index: 18;
+      filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.9));
+      transition: left 0.25s ease;
+    }
+
+    /* Circular Pie SVG Interactivity */
+    .pie-slice-path {
+      cursor: pointer;
+      transition: filter 0.16s ease, transform 0.16s ease;
+      transform-origin: 110px 110px;
+    }
+    .pie-slice-path:hover {
+      filter: brightness(1.08);
+    }
+    .pie-slice-path.group-highlight {
+      filter: drop-shadow(0 0 7px #FACC15) brightness(1.12);
+      stroke: #FACC15 !important;
+      stroke-width: 4.5px !important;
+    }
+
+    /* Rhythm Playhead */
+    .rhythm-playhead {
+      position: absolute;
+      top: -6px;
+      bottom: -6px;
+      width: 6px;
+      background: #6366F1;
+      border-radius: 99px;
+      box-shadow: 0 0 12px #6366F1;
+      pointer-events: none;
+      z-index: 25;
+      left: 0%;
+      opacity: 0;
+    }
+
+    /* Custom Scrollbar for Modals */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #FEF3C7; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb { background: #F59E0B; border-radius: 99px; }
+  </style>
+</head>
+<body class="pb-12">
+
+  <!-- Confetti Layer -->
+  <div id="confetti-layer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+  <!-- Comic Action Pop-Up -->
+  <div id="comic-pop" class="comic-pop">HARMONY!</div>
+
+  <!-- =====================================================================
+       TOP STUDIO HEADER BAR
+       ===================================================================== -->
+  <header class="w-full max-w-5xl mx-auto px-3 sm:px-5 pt-3 pb-2">
+    <div class="flex flex-wrap items-center justify-between gap-2 bg-white/90 backdrop-blur border-[3px] border-slate-800 rounded-2xl px-3 sm:px-4 py-2 shadow-[0_4px_0_#1E293B]">
+      <!-- Brand + Stage Indicator -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-400 to-amber-400 border-2 border-slate-800 flex items-center justify-center shadow-[0_2px_0_#1E293B] text-xl select-none" aria-hidden="true">
+          🧇
+        </div>
+        <div>
+          <div class="font-display font-bold text-lg sm:text-xl leading-none text-slate-800">
+            Beat-Slice Bakery
+          </div>
+          <div id="header-stage-label" class="text-xs sm:text-sm font-extrabold text-teal-700 leading-tight mt-0.5">
+            Stage 1 • The Laser Slicer
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Pill & Harmonic Streak (Hidden in Focus Mode) -->
+      <div class="focus-hide flex items-center gap-2 order-3 sm:order-2 w-full sm:w-auto justify-center">
+        <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-slate-800 rounded-xl px-3 py-1 text-sm font-extrabold">
+          <span>🎵</span>
+          <span id="streak-text">Harmonic Streak: 0</span>
+        </div>
+        <div class="flex items-center gap-1.5 bg-indigo-50 border-2 border-slate-800 rounded-xl px-3 py-1 text-sm font-extrabold text-indigo-900">
+          <span id="puzzle-counter">1 / 17</span>
+        </div>
+      </div>
+
+      <!-- Utility Controls: Audio, Focus Mode, Map, Teacher Key -->
+      <div class="flex items-center gap-1.5 sm:gap-2 order-2 sm:order-3">
+        <!-- Ambient Groove Toggle -->
+        <button id="btn-groove" title="Toggle Studio Lo-Fi Groove"
+          class="focus-hide px-2.5 py-1.5 rounded-xl border-2 border-slate-800 bg-slate-100 hover:bg-amber-100 font-bold text-sm transition flex items-center gap-1 cursor-pointer">
+          <span id="groove-icon">🎧</span>
+          <span class="hidden md:inline">Groove</span>
+        </button>
+
+        <!-- Sound Mute / Unmute -->
+        <button id="btn-mute" title="Toggle Sound Effects"
+          class="px-2.5 py-1.5 rounded-xl border-2 border-slate-800 bg-emerald-100 hover:bg-emerald-200 font-bold text-sm transition flex items-center gap-1 cursor-pointer">
+          <span id="mute-icon">🔊</span>
+        </button>
+
+        <!-- Focus Mode Toggle -->
+        <button id="btn-focus" title="Focus Mode (Hide menus & scores)"
+          class="px-2.5 py-1.5 rounded-xl border-2 border-slate-800 bg-sky-100 hover:bg-sky-200 font-bold text-sm transition flex items-center gap-1 cursor-pointer">
+          <span>🎯</span>
+          <span id="focus-label" class="hidden sm:inline">Focus</span>
+        </button>
+
+        <!-- Stage Map Drawer Button -->
+        <button id="btn-map" title="Open Session Map"
+          class="focus-hide px-2.5 py-1.5 rounded-xl border-2 border-slate-800 bg-amber-100 hover:bg-amber-200 font-bold text-sm transition flex items-center gap-1 cursor-pointer">
+          <span>🗺️</span>
+          <span class="hidden sm:inline">Map</span>
+        </button>
+
+        <!-- Separated Teacher Key Button -->
+        <button id="btn-teacher" title="Open Teacher Key & Pedagogy Notes"
+          class="focus-hide px-2.5 py-1.5 rounded-xl border-2 border-slate-800 bg-indigo-100 hover:bg-indigo-200 font-bold text-sm transition flex items-center gap-1 cursor-pointer">
+          <span>📋</span>
+          <span class="hidden md:inline">Teacher</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Smooth Stage Progress Strip (Hidden in Focus Mode) -->
+    <div class="focus-hide mt-2.5 px-1">
+      <div class="grid grid-cols-4 gap-2">
+        <button data-jump-stage="1" class="stage-pill text-left px-2.5 py-1.5 rounded-xl border-2 border-slate-800 bg-white text-xs sm:text-sm font-extrabold transition cursor-pointer">
+          <span class="block text-[11px] uppercase tracking-wider opacity-70">0–2m</span>
+          1. Laser Slicer
+        </button>
+        <button data-jump-stage="2" class="stage-pill text-left px-2.5 py-1.5 rounded-xl border-2 border-slate-800 bg-white text-xs sm:text-sm font-extrabold transition cursor-pointer">
+          <span class="block text-[11px] uppercase tracking-wider opacity-70">2–6m</span>
+          2. Stack & Match
+        </button>
+        <button data-jump-stage="3" class="stage-pill text-left px-2.5 py-1.5 rounded-xl border-2 border-slate-800 bg-white text-xs sm:text-sm font-extrabold transition cursor-pointer">
+          <span class="block text-[11px] uppercase tracking-wider opacity-70">6–12m</span>
+          3. Remix Orders
+        </button>
+        <button data-jump-stage="4" class="stage-pill text-left px-2.5 py-1.5 rounded-xl border-2 border-slate-800 bg-white text-xs sm:text-sm font-extrabold transition cursor-pointer">
+          <span class="block text-[11px] uppercase tracking-wider opacity-70">12–15m</span>
+          4. Mega-Chord
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN INTERACTIVE PUZZLE STAGE
+       ===================================================================== -->
+  <main class="w-full max-w-5xl mx-auto px-3 sm:px-5 mt-2">
+    <section class="toon-card p-4 sm:p-6 md:p-7 relative overflow-hidden">
+
+      <!-- Character Mascot + Speech Prompt Row -->
+      <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 mb-5">
+        <!-- Toon-style Inline SVG Mascot (Chef Pip / DJ Crumb) -->
+        <div id="mascot-container" class="shrink-0 w-24 h-24 sm:w-28 sm:h-28 pip-bob select-none">
+          <!-- Rendered dynamically by renderMascot() -->
+        </div>
+
+        <!-- Speech Bubble -->
+        <div class="flex-1 w-full bg-amber-50 border-[3px] border-slate-800 rounded-2xl p-3.5 sm:p-4 relative shadow-[0_4px_0_#1E293B]">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+            <span id="puzzle-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-rose-500 text-white border-2 border-slate-800 font-display text-xs sm:text-sm tracking-wide">
+              STAGE 1 • WARM-UP
+            </span>
+            <span id="puzzle-difficulty" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+              No Timers • Explore & Listen
+            </span>
+          </div>
+          <h1 id="puzzle-title" class="font-display font-bold text-xl sm:text-2xl text-slate-900">
+            Loading Bakery...
+          </h1>
+          <p id="puzzle-prompt" class="text-slate-700 font-bold text-base sm:text-lg mt-1">
+            Warming up the waffle irons!
+          </p>
+        </div>
+      </div>
+
+      <!-- Dynamic Interactive Workspace -->
+      <div id="workspace" class="w-full">
+        <!-- Rendered dynamically per puzzle -->
+      </div>
+
+      <!-- 3-Tier Non-Punitive Hint / Feedback Banner -->
+      <div id="feedback-box" class="hidden mt-5 rounded-2xl border-[3px] border-slate-800 p-3.5 sm:p-4 font-bold text-base sm:text-lg flex items-start gap-3 transition-all">
+        <span id="feedback-icon" class="text-2xl shrink-0">💡</span>
+        <div id="feedback-text" class="flex-1"></div>
+      </div>
+
+      <!-- Bottom Action Controls Row -->
+      <div class="mt-6 pt-4 border-t-2 border-dashed border-slate-300 flex flex-wrap items-center justify-between gap-3">
+        <!-- Left: Hint & Reset -->
+        <div class="flex items-center gap-2.5">
+          <button id="btn-hint" class="btn-3d btn-cream px-4 py-2 text-base">
+            <span>💡</span>
+            <span>Hint</span>
+          </button>
+          <button id="btn-reset" class="btn-3d btn-cream px-3.5 py-2 text-base" title="Reset this puzzle">
+            <span>↺</span>
+            <span class="hidden sm:inline">Reset</span>
+          </button>
+        </div>
+
+        <!-- Right: Check / Next Puzzle / Next Stage -->
+        <div class="flex items-center gap-3 ml-auto">
+          <button id="btn-check" class="btn-3d btn-berry px-6 sm:px-8 py-2.5 text-lg sm:text-xl">
+            <span>✨</span>
+            <span id="btn-check-label">Check Slice!</span>
+          </button>
+          <button id="btn-next" class="hidden btn-3d btn-teal px-6 sm:px-8 py-2.5 text-lg sm:text-xl">
+            <span id="btn-next-label">Next Puzzle</span>
+            <span>➜</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Concept-First Discovery Banner (Appears after Stage 2 completion) -->
+    <div id="aha-banner" class="hidden mt-4 toon-card bg-gradient-to-r from-amber-50 via-yellow-50 to-teal-50 p-5 border-amber-500">
+      <div class="flex flex-col sm:flex-row items-center gap-4">
+        <div class="text-4xl">🌟</div>
+        <div>
+          <h3 class="font-display font-bold text-xl text-slate-900">Chef Pip's Big Fraction Discovery!</h3>
+          <p class="font-bold text-slate-700 mt-1">
+            Same waffle length! Multiplying (or dividing) the <strong>top</strong> and <strong>bottom</strong> by the <strong>same number</strong> changes the <em>size of the slices</em>, NOT the total amount of waffle!
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       MODAL: SESSION MAP
+       ===================================================================== -->
+  <div id="modal-map" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="toon-card w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 bg-amber-100 border-b-[3px] border-slate-800">
+        <h2 class="font-display font-bold text-2xl">🗺️ 15-Minute Bakery Map</h2>
+        <button data-close-modal="modal-map" class="btn-3d btn-cream px-3 py-1 text-base min-h-[42px]">✕</button>
+      </div>
+      <div id="map-content" class="p-5 overflow-y-auto space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: SEPARATED TEACHER KEY & PEDAGOGY PANEL
+       ===================================================================== -->
+  <div id="modal-teacher" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="toon-card w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 bg-indigo-100 border-b-[3px] border-slate-800">
+        <div>
+          <h2 class="font-display font-bold text-2xl text-indigo-950">📋 Teacher Key & Coaching Guide</h2>
+          <p class="text-sm font-bold text-indigo-800">Grade 4 • Standards 4.NF.A.1 & 4.NF.A.2 • 15-Min CPA Warm-Up</p>
+        </div>
+        <button data-close-modal="modal-teacher" class="btn-3d btn-cream px-3 py-1 text-base min-h-[42px]">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-5 text-base">
+        <!-- Volume control inside Teacher Panel too -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border-2 border-slate-800 rounded-2xl p-3.5">
+          <div class="font-extrabold text-slate-800">🔊 Studio Master Volume</div>
+          <input id="volume-slider" type="range" min="-24" max="0" value="-6" class="w-48 accent-teal-600 cursor-pointer" />
+        </div>
+
+        <!-- Misconceptions Box -->
+        <div class="bg-rose-50 border-2 border-slate-800 rounded-2xl p-4">
+          <h3 class="font-display font-bold text-lg text-rose-900 mb-2">🧠 Key Grade 4 Misconceptions to Watch For</h3>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm sm:text-base font-bold text-slate-800">
+            <li><strong>"Bigger Denominator = Bigger Piece" Fallacy:</strong> Ask: <em>"If we share 1 waffle with 8 friends instead of 4, do the pieces get bigger or smaller?"</em></li>
+            <li><strong>Additive Trap (thinking 1/2 = 2/3 by adding +1 to top & bottom):</strong> Use Stage 2's alignment rails to show that adding +1 shifts the shaded edge—only <em>multiplying</em> splits every piece fairly.</li>
+            <li><strong>Ignoring Whole Size:</strong> Point out how the top and bottom waffle pans are always identical in total length.</li>
+          </ul>
+        </div>
+
+        <!-- Complete 17-Puzzle Answer Key -->
+        <div>
+          <h3 class="font-display font-bold text-lg text-slate-900 mb-2">✅ All 17 Puzzle Answer Keys (Click any row to jump)</h3>
+          <div id="teacher-key-list" class="space-y-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Closing Verbal Check Prompt -->
+        <div class="bg-emerald-50 border-2 border-slate-800 rounded-2xl p-4">
+          <h3 class="font-display font-bold text-lg text-emerald-900 mb-1">🗣️ Final 1-Minute Speak-Out-Loud Prompt</h3>
+          <p class="font-bold text-slate-800">
+            "How can <strong>3/6</strong> and <strong>1/2</strong> be the exact same amount of waffle when 6 is bigger than 2?"
+          </p>
+          <p class="text-sm font-bold text-emerald-800 mt-1">
+            Look for: "There are twice as many slices, so each slice is half as big—3 smaller pieces take up the exact same space as 1 big half."
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT ENGINE
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+         1. SOUND & MUSIC ENGINE (Tone.js — Pure Synthesis, No External URLs)
+         ------------------------------------------------------------------- */
+      const Sound = {
+        initialized: false,
+        muted: false,
+        grooveOn: false,
+        volumeDb: -6,
+        marimba: null,
+        kalimba: null,
+        rhodes: null,
+        bass: null,
+        woodTap: null,
+        laser: null,
+        grooveLoop: null,
+        bossLoop: null,
+        bossTracks: { bass: false, kalimba: false, rhodes: false },
+        pentatonic: ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5', 'G5', 'A5'],
+
+        async init() {
+          if (this.initialized || typeof Tone === 'undefined') return;
+          try {
+            await Tone.start();
+            Tone.Destination.volume.value = this.volumeDb;
+
+            // Warm Marimba Synth for waffle slices
+            this.marimba = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.008, decay: 0.25, sustain: 0.05, release: 0.45 }
+            }).toDestination();
+
+            // Crisp Kalimba Pluck for subdivided notes & arpeggios
+            this.kalimba = new Tone.PolySynth(Tone.TriangleSynth || Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.005, decay: 0.18, sustain: 0.02, release: 0.3 }
+            }).toDestination();
+            this.kalimba.volume.value = -4;
+
+            // Lush Rhodes Electric Piano for Harmonic Equivalence Chords
+            this.rhodes = new Tone.PolySynth(Tone.FMSynth, {
+              harmonicity: 2,
+              modulationIndex: 1.8,
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.02, decay: 0.45, sustain: 0.35, release: 1.2 },
+              modulation: { type: 'sine' },
+              modulationEnvelope: { attack: 0.02, decay: 0.2, sustain: 0.1, release: 0.5 }
+            }).toDestination();
+            this.rhodes.volume.value = -5;
+
+            // Warm Synth Bass for Boss Groove & Lo-Fi Pulse
+            this.bass = new Tone.MonoSynth({
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.02, decay: 0.3, sustain: 0.25, release: 0.4 },
+              filterEnvelope: { attack: 0.01, decay: 0.2, sustain: 0.2, baseFrequency: 180, octaves: 2 }
+            }).toDestination();
+            this.bass.volume.value = -6;
+
+            // Gentle Wooden Tap (Non-punitive retry feedback)
+            this.woodTap = new Tone.MembraneSynth({
+              pitchDecay: 0.03,
+              octaves: 2,
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.002, decay: 0.09, sustain: 0, release: 0.08 }
+            }).toDestination();
+            this.woodTap.volume.value = -6;
+
+            // Fun Laser Slice Swoosh
+            this.laser = new Tone.Synth({
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.01, decay: 0.16, sustain: 0, release: 0.1 }
+            }).toDestination();
+            this.laser.volume.value = -10;
+
+            this.initialized = true;
+          } catch (err) {
+            console.warn('Audio init skipped:', err);
+          }
+        },
+
+        async playSliceNote(index, isSubdivided = false) {
+          if (this.muted) return;
+          await this.init();
+          try {
+            const note = this.pentatonic[index % this.pentatonic.length];
+            if (isSubdivided && this.kalimba) {
+              this.kalimba.triggerAttackRelease(note, '8n');
+            } else if (this.marimba) {
+              this.marimba.triggerAttackRelease(note, '8n');
+            }
+          } catch (e) {}
+        },
+
+        async playLaser(direction = 'split') {
+          if (this.muted) return;
+          await this.init();
+          try {
+            if (!this.laser) return;
+            const now = Tone.now();
+            const startFreq = direction === 'split' ? 320 : 780;
+            const endFreq = direction === 'split' ? 880 : 340;
+            this.laser.frequency.setValueAtTime(startFreq, now);
+            this.laser.frequency.exponentialRampToValueAtTime(endFreq, now + 0.16);
+            this.laser.triggerAttackRelease(startFreq, 0.16, now);
+          } catch (e) {}
+        },
+
+        async playWoodTap() {
+          if (this.muted) return;
+          await this.init();
+          try {
+            if (this.woodTap) this.woodTap.triggerAttackRelease('G2', '16n');
+          } catch (e) {}
+        },
+
+        async playHarmonyChord(streak = 0) {
+          if (this.muted) return;
+          await this.init();
+          try {
+            if (!this.rhodes) return;
+            // Ascending harmonic voicings as streak grows!
+            const voicings = [
+              ['C4', 'E4', 'G4', 'B4'],
+              ['D4', 'F#4', 'A4', 'C#5'],
+              ['E4', 'G#4', 'B4', 'D#5'],
+              ['F4', 'A4', 'C5', 'E5'],
+              ['G4', 'B4', 'D5', 'F#5'],
+              ['C5', 'E5', 'G5', 'B5']
+            ];
+            const chord = voicings[Math.min(streak, voicings.length - 1)];
+            const now = Tone.now();
+            chord.forEach((n, idx) => {
+              this.rhodes.triggerAttackRelease(n, '2n', now + idx * 0.055);
+            });
+          } catch (e) {}
+        },
+
+        async toggleGroove() {
+          await this.init();
+          this.grooveOn = !this.grooveOn;
+          const btn = document.getElementById('btn-groove');
+          if (this.grooveOn) {
+            btn.classList.add('bg-amber-200');
+            btn.classList.remove('bg-slate-100');
+            this.startAmbientGroove();
+          } else {
+            btn.classList.remove('bg-amber-200');
+            btn.classList.add('bg-slate-100');
+            this.stopAmbientGroove();
+          }
+        },
+
+        startAmbientGroove() {
+          if (!this.initialized || this.muted) return;
+          try {
+            this.stopAmbientGroove();
+            Tone.Transport.bpm.value = 92;
+            let step = 0;
+            const notes = ['C3', null, 'G2', null, 'A2', null, 'F2', 'G2'];
+            this.grooveLoop = new Tone.Loop((time) => {
+              if (this.muted || !this.grooveOn) return;
+              const n = notes[step % notes.length];
+              if (n && this.bass) this.bass.triggerAttackRelease(n, '8n', time, 0.35);
+              if (step % 4 === 2 && this.kalimba) {
+                this.kalimba.triggerAttackRelease('E5', '16n', time, 0.2);
+              }
+              step++;
+            }, '4n').start(0);
+            if (Tone.Transport.state !== 'started') Tone.Transport.start();
+          } catch (e) {}
+        },
+
+        stopAmbientGroove() {
+          try {
+            if (this.grooveLoop) {
+              this.grooveLoop.stop();
+              this.grooveLoop.dispose();
+              this.grooveLoop = null;
+            }
+          } catch (e) {}
+        },
+
+        async updateBossJam(bassOn, kalimbaOn, rhodesOn) {
+          this.bossTracks = { bass: bassOn, kalimba: kalimbaOn, rhodes: rhodesOn };
+          if (this.muted) return;
+          await this.init();
+          try {
+            if (!bassOn && !kalimbaOn && !rhodesOn) {
+              this.stopBossJam();
+              return;
+            }
+            if (!this.bossLoop) {
+              Tone.Transport.bpm.value = 104;
+              let step = 0;
+              const bassLine = ['C2', 'C2', 'G2', 'A2', 'F2', 'F2', 'G2', 'G2'];
+              const arp = ['E4', 'G4', 'C5', 'G4', 'A4', 'C5', 'D5', 'B4'];
+              this.bossLoop = new Tone.Loop((time) => {
+                if (this.muted) return;
+                if (this.bossTracks.bass && this.bass) {
+                  this.bass.triggerAttackRelease(bassLine[step % bassLine.length], '8n', time, 0.55);
+                }
+                if (this.bossTracks.kalimba && this.kalimba) {
+                  this.kalimba.triggerAttackRelease(arp[step % arp.length], '16n', time, 0.45);
+                }
+                if (this.bossTracks.rhodes && step % 4 === 0 && this.rhodes) {
+                  const ch = step % 8 === 0 ? ['C4', 'E4', 'G4', 'B4'] : ['F4', 'A4', 'C5', 'E5'];
+                  this.rhodes.triggerAttackRelease(ch, '2n', time, 0.4);
+                }
+                step++;
+              }, '8n').start(0);
+              if (Tone.Transport.state !== 'started') Tone.Transport.start();
+            }
+          } catch (e) {}
+        },
+
+        stopBossJam() {
+          try {
+            if (this.bossLoop) {
+              this.bossLoop.stop();
+              this.bossLoop.dispose();
+              this.bossLoop = null;
+            }
+            this.bossTracks = { bass: false, kalimba: false, rhodes: false };
+          } catch (e) {}
+        },
+
+        setMuted(val) {
+          this.muted = val;
+          try {
+            if (typeof Tone !== 'undefined') Tone.Destination.mute = val;
+          } catch (e) {}
+          document.getElementById('mute-icon').textContent = val ? '🔇' : '🔊';
+          const btn = document.getElementById('btn-mute');
+          btn.classList.toggle('bg-rose-100', val);
+          btn.classList.toggle('bg-emerald-100', !val);
+        },
+
+        setVolume(db) {
+          this.volumeDb = Number(db);
+          try {
+            if (typeof Tone !== 'undefined') Tone.Destination.volume.value = this.volumeDb;
+          } catch (e) {}
+        }
+      };
+
+      /* -------------------------------------------------------------------
+         2. TOON-INSPIRED SVG MASCOTS (Chef Pip & DJ Crumb)
+         ------------------------------------------------------------------- */
+      function renderMascot(character = 'pip', mood = 'happy') {
+        const container = document.getElementById('mascot-container');
+        if (character === 'dj') {
+          // DJ Crumb: Groovy Musical Cupcake-Bot for Stage 4
+          container.innerHTML = `
+            <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md" aria-label="DJ Crumb">
+              <!-- Headphones band -->
+              <path d="M22 58 C22 18, 98 18, 98 58" fill="none" stroke="#1E293B" stroke-width="8" stroke-linecap="round"/>
+              <path d="M22 58 C22 20, 98 20, 98 58" fill="none" stroke="#6366F1" stroke-width="4" stroke-linecap="round"/>
+              <!-- Ear cups -->
+              <rect x="10" y="48" width="16" height="28" rx="8" fill="#14B8A6" stroke="#1E293B" stroke-width="3.5"/>
+              <rect x="94" y="48" width="16" height="28" rx="8" fill="#14B8A6" stroke="#1E293B" stroke-width="3.5"/>
+              <!-- Cupcake Wrapper Body -->
+              <path d="M30 68 L90 68 L82 106 C81 110, 77 112, 72 112 L48 112 C43 112, 39 110, 38 106 Z" fill="#FBBF24" stroke="#1E293B" stroke-width="3.5"/>
+              <line x1="46" y1="70" x2="49" y2="110" stroke="#D97706" stroke-width="3"/>
+              <line x1="60" y1="70" x2="60" y2="110" stroke="#D97706" stroke-width="3"/>
+              <line x1="74" y1="70" x2="71" y2="110" stroke="#D97706" stroke-width="3"/>
+              <!-- Frosting Head -->
+              <path d="M24 68 C20 50, 36 32, 60 32 C84 32, 100 50, 96 68 Z" fill="#FF5E6C" stroke="#1E293B" stroke-width="3.5"/>
+              <path d="M36 42 C46 35, 62 35, 72 40" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+              <!-- Cool Star Shades -->
+              <rect x="34" y="48" width="22" height="13" rx="5" fill="#1E293B"/>
+              <rect x="64" y="48" width="22" height="13" rx="5" fill="#1E293B"/>
+              <line x1="56" y1="54" x2="64" y2="54" stroke="#1E293B" stroke-width="3.5"/>
+              <circle cx="42" cy="53" r="3" fill="#5EEAD4"/>
+              <circle cx="72" cy="53" r="3" fill="#5EEAD4"/>
+              <!-- Big Smile -->
+              <path d="M50 64 Q60 72 70 64" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+              <!-- Cherry Antenna -->
+              <circle cx="60" cy="24" r="7" fill="#F43F5E" stroke="#1E293B" stroke-width="3"/>
+              <circle cx="58" cy="22" r="2" fill="#FFFFFF"/>
+            </svg>`;
+          return;
+        }
+
+        // Chef Pip: Expressive Bouncy Toaster-Robot
+        const eyeExpr = mood === 'celebrate'
+          ? `<path d="M38 56 Q44 48 50 56" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+             <path d="M70 56 Q76 48 82 56" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>`
+          : mood === 'thinking'
+          ? `<circle cx="44" cy="54" r="6.5" fill="#1E293B"/><circle cx="46" cy="51" r="2.2" fill="#FFF"/>
+             <circle cx="76" cy="54" r="6.5" fill="#1E293B"/><circle cx="78" cy="51" r="2.2" fill="#FFF"/>
+             <line x1="36" y1="43" x2="50" y2="45" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>`
+          : `<circle cx="44" cy="55" r="7" fill="#1E293B"/><circle cx="46.5" cy="52.5" r="2.5" fill="#FFF"/>
+             <circle cx="76" cy="55" r="7" fill="#1E293B"/><circle cx="78.5" cy="52.5" r="2.5" fill="#FFF"/>`;
+
+        const mouthExpr = mood === 'celebrate'
+          ? `<path d="M47 68 Q60 82 73 68 Z" fill="#FF5E6C" stroke="#1E293B" stroke-width="3"/>`
+          : mood === 'thinking'
+          ? `<path d="M52 72 Q60 69 68 72" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>`
+          : `<path d="M49 69 Q60 79 71 69" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>`;
+
+        container.innerHTML = `
+          <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md" aria-label="Chef Pip">
+            <!-- Chef Hat -->
+            <path d="M36 34 C28 18, 46 10, 54 16 C60 8, 74 12, 74 20 C88 18, 90 34, 82 36 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+            <rect x="38" y="30" width="44" height="10" rx="4" fill="#F8FAFC" stroke="#1E293B" stroke-width="3"/>
+            <!-- Toaster Lever (Right Side) -->
+            <rect x="97" y="54" width="12" height="8" rx="4" fill="#FBBF24" stroke="#1E293B" stroke-width="3"/>
+            <!-- Main Glossy Toaster-Bot Body -->
+            <rect x="20" y="36" width="80" height="66" rx="22" fill="#2DD4BF" stroke="#1E293B" stroke-width="4"/>
+            <!-- Toon Specular Shine -->
+            <path d="M32 45 L58 45" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+            <!-- Inner Screen Face -->
+            <rect x="29" y="45" width="62" height="44" rx="14" fill="#FFFDF7" stroke="#1E293B" stroke-width="3"/>
+            <!-- Rosy Cheeks -->
+            <ellipse cx="37" cy="66" rx="5" ry="3.2" fill="#FDA4AF" opacity="0.85"/>
+            <ellipse cx="83" cy="66" rx="5" ry="3.2" fill="#FDA4AF" opacity="0.85"/>
+            ${eyeExpr}
+            ${mouthExpr}
+            <!-- Little Feet -->
+            <rect x="34" y="102" width="16" height="9" rx="4.5" fill="#1E293B"/>
+            <rect x="70" y="102" width="16" height="9" rx="4.5" fill="#1E293B"/>
+          </svg>`;
+      }
+
+      /* -------------------------------------------------------------------
+         3. COMPLETE 17-PUZZLE CURRICULUM (CPA PROGRESSION)
+         ------------------------------------------------------------------- */
+      const PUZZLES = [
+        /* ==================== STAGE 1: THE LASER SLICER (0–2 min) ==================== */
+        {
+          id: 's1-p1',
+          stage: 1,
+          stageName: 'Stage 1 • The Laser Slicer',
+          badge: 'STAGE 1 • FAIR CUTS (NO NUMBERS YET!)',
+          difficulty: 'Warm-Up 1 of 3',
+          type: 'fair-cut',
+          title: 'Fix Chef Pip’s Lopsided Waffle!',
+          prompt: 'Oops! Chef Pip cut this waffle unevenly. Drag the glowing laser handle until both pieces are the EXACT same size!',
+          handlesInit: [0.24],
+          targets: [0.5],
+          color: 'berry',
+          answerKey: 'Drag the single divider to 50% (two equal halves).',
+          hints: [
+            'Look at the two piece bars underneath—one piece is much shorter than the other. Slide the laser toward the longer side!',
+            'Watch the dotted golden center target rail appear—aim your laser right onto it!',
+            'Slide the yellow knob straight to the middle so both piece-length bars match identically.'
+          ]
+        },
+        {
+          id: 's1-p2',
+          stage: 1,
+          stageName: 'Stage 1 • The Laser Slicer',
+          badge: 'STAGE 1 • FAIR CUTS',
+          difficulty: 'Warm-Up 2 of 3',
+          type: 'fair-cut',
+          title: 'Three Hungry Friends!',
+          prompt: 'Now we need THREE fair pieces! Drag BOTH laser handles until all three pieces match in length.',
+          handlesInit: [0.16, 0.82],
+          targets: [1 / 3, 2 / 3],
+          color: 'teal',
+          answerKey: 'Drag dividers to 1/3 (~33%) and 2/3 (~67%) so all 3 bars match.',
+          hints: [
+            'Right now the middle piece is giant and the edge pieces are tiny! Pull the two lasers closer to the center.',
+            'Follow the two golden vertical guide rails to space all three pieces equally!',
+            'Align the left knob with the first rail and the right knob with the second rail.'
+          ]
+        },
+        {
+          id: 's1-p3',
+          stage: 1,
+          stageName: 'Stage 1 • The Laser Slicer',
+          badge: 'STAGE 1 • HEAR THE SLICE',
+          difficulty: 'Warm-Up 3 of 3',
+          type: 'rhythm-slice',
+          title: 'Same Beat Bar, More Slices!',
+          prompt: 'Tap "Zap-Split ×2" to slice the bottom waffle into 4 equal beats, then press "Play Rhythm!" to hear how 2 big beats and 4 quick beats fill the exact same bar!',
+          answerKey: 'Click Zap-Split ×2 (2 → 4 parts) and press Play Rhythm to listen.',
+          hints: [
+            'First, click the glowing "Zap-Split ×2" button to cut each piece in half.',
+            'Now tap "▶ Play Rhythm!" to watch the musical playhead sweep both bars together!',
+            'Both bars finish at the exact same instant—more pieces just means smaller, faster beats!'
+          ]
+        },
+
+        /* ==================== STAGE 2: STACK & MATCH (2–6 min) ==================== */
+        {
+          id: 's2-p1',
+          stage: 2,
+          stageName: 'Stage 2 • Stack & Match',
+          badge: 'STAGE 2 • I-DO DEMO',
+          difficulty: 'Guided 1 of 4',
+          type: 'stack-match',
+          model: 'bar',
+          title: 'Watch Half Become Fourths!',
+          prompt: 'The top berry waffle shows 1/2. Tap "Zap-Split ×2" to slice the bottom pan into 4 pieces, then tap slices to match the EXACT same shaded length!',
+          baseNum: 1, baseDen: 2,
+          startDen: 2, targetDen: 4, targetNum: 2,
+          allowedOps: [{ label: '⚡ Zap-Split ×2', mult: 2 }],
+          answerKey: '1/2 = 2/4 (Apply ×2, shade 2 of 4 slices).',
+          hints: [
+            'Look at the glowing edge of the top 1/2 bar. Does your teal shading stop at the exact same spot?',
+            'Follow the golden vertical alignment rail straight down from the top bar!',
+            'After clicking Zap-Split ×2 to make 4 pieces, tap 2 teal slices so 2/4 lines up with 1/2.'
+          ]
+        },
+        {
+          id: 's2-p2',
+          stage: 2,
+          stageName: 'Stage 2 • Stack & Match',
+          badge: 'STAGE 2 • WE-DO MATCH',
+          difficulty: 'Guided 2 of 4',
+          type: 'stack-match',
+          model: 'bar',
+          title: 'Thirds into Sixths!',
+          prompt: 'Match the 1/3 berry bar! Pick the right Zap-Split button to turn 3 slots into 6 slots, then shade slices to match 1/3.',
+          baseNum: 1, baseDen: 3,
+          startDen: 3, targetDen: 6, targetNum: 2,
+          allowedOps: [{ label: '⚡ Zap-Split ×2', mult: 2 }, { label: '⚡ Zap-Split ×3', mult: 3 }],
+          answerKey: '1/3 = 2/6 (Apply ×2, shade 2 of 6 slices).',
+          hints: [
+            'We want 6 total pieces on the bottom bar. What times 3 equals 6? Try ×2!',
+            'Follow the golden alignment rail down from 1/3 to see how many sixths fit underneath.',
+            'Shade 2 of the 6 slices! Notice how 1 big third splits neatly into 2 sixths.'
+          ]
+        },
+        {
+          id: 's2-p3',
+          stage: 2,
+          stageName: 'Stage 2 • Stack & Match',
+          badge: 'STAGE 2 • WE-DO MATCH',
+          difficulty: 'Guided 3 of 4',
+          type: 'stack-match',
+          model: 'bar',
+          title: 'Two-Thirds Groove!',
+          prompt: 'Chef Pip baked 2/3 of a berry waffle! Slice the bottom pan into 6ths and shade the matching amount.',
+          baseNum: 2, baseDen: 3,
+          startDen: 3, targetDen: 6, targetNum: 4,
+          allowedOps: [{ label: '⚡ Zap-Split ×2', mult: 2 }, { label: '⚡ Zap-Split ×3', mult: 3 }],
+          answerKey: '2/3 = 4/6 (Apply ×2, shade 4 of 6 slices).',
+          hints: [
+            'Each of those 2 thirds splits into 2 sixths! First use ×2 to get 6 slices.',
+            'Check the golden alignment line—your teal waffle needs to reach the exact same end line as 2/3.',
+            'Shade 4 slices out of 6. 2 × 2 = 4, and 3 × 2 = 6!'
+          ]
+        },
+        {
+          id: 's2-p4',
+          stage: 2,
+          stageName: 'Stage 2 • Stack & Match',
+          badge: 'STAGE 2 • CONCEPT REVEAL',
+          difficulty: 'Guided 4 of 4',
+          type: 'stack-match',
+          model: 'bar',
+          title: 'Three-Fourths into Eighths!',
+          prompt: 'Final guided jam! Match 3/4 using 8 equal pieces. Watch what happens to BOTH numbers!',
+          baseNum: 3, baseDen: 4,
+          startDen: 4, targetDen: 8, targetNum: 6,
+          allowedOps: [{ label: '⚡ Zap-Split ×2', mult: 2 }, { label: '⚡ Zap-Split ×3', mult: 3 }],
+          revealAha: true,
+          answerKey: '3/4 = 6/8 (Apply ×2, shade 6 of 8 slices). Unlocks multiplication rule.',
+          hints: [
+            'To turn 4ths into 8ths, double the pieces with ×2!',
+            'Follow the vertical alignment rail from 3/4 straight down to the 8ths bar.',
+            'Each of the 3 fourths became 2 eighths—shade 6 out of 8 slices!'
+          ]
+        },
+
+        /* ==================== STAGE 3: REMIX ORDERS (6–12 min) ==================== */
+        // EASY (Orders 1-3: Bars)
+        {
+          id: 's3-p1',
+          stage: 3,
+          stageName: 'Stage 3 • Remix Orders',
+          badge: 'STAGE 3 • EASY ORDER 1/9',
+          difficulty: 'Easy • Bar Model',
+          type: 'stack-match',
+          model: 'bar',
+          title: 'Order #1: Sixths for a Half!',
+          prompt: 'Customer Robot says: "I want the exact same amount as 1/2, but cut into 6 equal waffle bites!"',
+          baseNum: 1, baseDen: 2,
+          startDen: 2, targetDen: 6, targetNum: 3,
+          allowedOps: [{ label: '⚡ ×2', mult: 2 }, { label: '⚡ ×3', mult: 3 }, { label: '⚡ ×4', mult: 4 }],
+          answerKey: '1/2 = 3/6 (Use ×3, shade 3 of 6).',
+          hints: [
+            'How do we slice 2 pieces into 6 pieces? 2 × 3 = 6, so hit ×3!',
+            'Line up the teal waffle with the golden guide rail from 1/2.',
+            'Half of 6 slices is 3 slices! Shade 3/6.'
+          ]
+        },
+        {
+          id: 's3-p2',
+          stage: 3,
+          stageName: 'Stage 3 • Remix Orders',
+          badge: 'STAGE 3 • EASY ORDER 2/9',
+          difficulty: 'Easy • Bar Model',
+          type: 'stack-match',
+          model: 'bar',
+          title: 'Order #2: Tiny Eighth Bites!',
+          prompt: 'Customer says: "Give me the exact same waffle as 1/4, sliced into 8 equal pieces!"',
+          baseNum: 1, baseDen: 4,
+          startDen: 4, targetDen: 8, targetNum: 2,
+          allowedOps: [{ label: '⚡ ×2', mult: 2 }, { label: '⚡ ×3', mult: 3 }],
+          answerKey: '1/4 = 2/8 (Use ×2, shade 2 of 8).',
+          hints: [
+            'Turn 4ths into 8ths using ×2!',
+            'Look at the golden rail dropping from 1/4—just 2 small pieces fit inside 1 fourth.',
+            'Shade 2 out of 8 slices to make 2/8.'
+          ]
+        },
+        {
+          id: 's3-p3',
+          stage: 3,
+          stageName: 'Stage 3 • Remix Orders',
+          badge: 'STAGE 3 • EASY ORDER 3/9',
+          difficulty: 'Easy • Bar Model',
+          type: 'stack-match',
+          model: 'bar',
+          title: 'Order #3: Triple-Fourth Remix!',
+          prompt: 'Customer says: "Match 3/4, sliced into 12 mini party bites!"',
+          baseNum: 3, baseDen: 4,
+          startDen: 4, targetDen: 12, targetNum: 9,
+          allowedOps: [{ label: '⚡ ×2', mult: 2 }, { label: '⚡ ×3', mult: 3 }],
+          answerKey: '3/4 = 9/12 (Use ×3, shade 9 of 12).',
+          hints: [
+            '4 times what equals 12? Hit ×3 to make 12 mini slices!',
+            'Every single 1/4 splits into 3 twelfths. Check the alignment rail!',
+            '3 groups of 3 slices = 9 slices! Shade 9/12.'
+          ]
+        },
+
+        // MEDIUM (Orders 4-6: Pies & Impostor Slice)
+        {
+          id: 's3-p4',
+          stage: 3,
+          stageName: 'Stage 3 • Remix Orders',
+          badge: 'STAGE 3 • MEDIUM ORDER 4/9',
+          difficulty: 'Medium • Circular Pie',
+          type: 'stack-match',
+          model: 'pie',
+          title: 'Order #4: Berry Pizza Pie!',
+          prompt: 'Time for circular pies! Match the 2/3 berry pie on the left by slicing the right pie into 9 equal wedges!',
+          baseNum: 2, baseDen: 3,
+          startDen: 3, targetDen: 9, targetNum: 6,
+          allowedOps: [{ label: '⚡ ×2', mult: 2 }, { label: '⚡ ×3', mult: 3 }],
+          answerKey: '2/3 = 6/9 (Circular pie: use ×3, shade 6 of 9 wedges).',
+          hints: [
+            'To turn 3 big pie slices into 9 wedges, click ×3!',
+            'Hover over a big berry slice on the left pie—watch how 3 wedges glow on the right pie!',
+            'Two big slices × 3 wedges each = 6 wedges! Shade 6/9.'
+          ]
+        },
+        {
+          id: 's3-p5',
+          stage: 3,
+          stageName: 'Stage 3 • Remix Orders',
+          badge: 'STAGE 3 • MEDIUM ORDER 5/9',
+          difficulty: 'Medium • Bar Model',
+          type: 'stack-match',
+          model: 'bar',
+          title: 'Order #5: Fifths to Tenths!',
+          prompt: 'A funky five-beat waffle! Match 2/5 using 10 equal slices.',
+          baseNum: 2, baseDen: 5,
+          startDen: 5, targetDen: 10, targetNum: 4,
+          allowedOps: [{ label: '⚡ ×2', mult: 2 }, { label: '⚡ ×3', mult: 3 }],
+          answerKey: '2/5 = 4/10 (Use ×2, shade 4 of 10).',
+          hints: [
+            'How do we turn 5ths into 10ths? Double the slices with ×2!',
+            'Use the vertical golden guide rail to see where 2/5 ends.',
+            '2 × 2 = 4 slices! Shade 4/10.'
+          ]
+        },
+        {
+          id: 's3-p6',
+          stage: 3,
+          stageName: 'Stage 3 • Remix Orders',
+          badge: 'STAGE 3 • MEDIUM ORDER 6/9',
+          difficulty: 'Medium • Impostor Spotter',
+          type: 'impostor',
+          title: 'Order #6: Spot the Impostor Pie!',
+          prompt: 'Two of these pies equal 1/2—but ONE is a sneaky Impostor! Tap the pie that does NOT equal 1/2.',
+          targetLabel: '1/2',
+          options: [
+            { num: 2, den: 4, isImpostor: false, label: 'Pie A' },
+            { num: 3, den: 8, isImpostor: true, label: 'Pie B' },
+            { num: 3, den: 6, isImpostor: false, label: 'Pie C' }
+          ],
+          answerKey: 'Pie B (3/8) is the impostor! Half of 8 is 4, so 3/8 is less than 1/2.',
+          hints: [
+            'Check which pie fills LESS than half the circle! Look at the straight vertical halfway line.',
+            'Half of 4 is 2 (2/4 = 1/2). Half of 6 is 3 (3/6 = 1/2). What is half of 8?',
+            'Pie B shows 3/8—it is missing 1 slice to reach 4/8 (half)! Tap Pie B.'
+          ]
+        },
+
+        // HARD (Orders 7-9: Un-Slice Simplifying & Benchmark Comparison)
+        {
+          id: 's3-p7',
+          stage: 3,
+          stageName: 'Stage 3 • Remix Orders',
+          badge: 'STAGE 3 • HARD ORDER 7/9',
+          difficulty: 'Hard • Un-Slice (Simplify)',
+          type: 'stack-match',
+          model: 'bar',
+          reverse: true,
+          title: 'Order #7: Un-Slice 6/8 into Fourths!',
+          prompt: 'Reverse magic! The customer has 6/8, but wants FEWER, BIGGER slices (4ths). Hit "🧲 Merge ÷2" to fuse pairs of slices, then shade the matching fourths!',
+          baseNum: 6, baseDen: 8,
+          startDen: 8, targetDen: 4, targetNum: 3,
+          allowedOps: [{ label: '🧲 Merge ÷2', div: 2 }],
+          answerKey: '6/8 = 3/4 (Use Merge ÷2, shade 3 of 4).',
+          hints: [
+            'Click "🧲 Merge ÷2" to fuse every 2 eighths back into 1 bigger fourth!',
+            'Check the golden alignment rail dropping from 6/8 down to your 4ths bar.',
+            '6 ÷ 2 = 3 big slices! Shade 3/4.'
+          ]
+        },
+        {
+          id: 's3-p8',
+          stage: 3,
+          stageName: 'Stage 3 • Remix Orders',
+          badge: 'STAGE 3 • HARD ORDER 8/9',
+          difficulty: 'Hard • Un-Slice Pie',
+          type: 'stack-match',
+          model: 'pie',
+          reverse: true,
+          title: 'Order #8: Un-Slice 4/6 into Thirds!',
+          prompt: 'Merge slices on this berry pie! Use "🧲 Merge ÷2" to turn 6ths into 3rds, then shade the exact same amount as 4/6.',
+          baseNum: 4, baseDen: 6,
+          startDen: 6, targetDen: 3, targetNum: 2,
+          allowedOps: [{ label: '🧲 Merge ÷2', div: 2 }],
+          answerKey: '4/6 = 2/3 (Circular pie: Merge ÷2, shade 2 of 3).',
+          hints: [
+            'Hit "🧲 Merge ÷2" so the 6 smaller wedges fuse into 3 big thirds!',
+            'Compare the shaded pizza angle on both pies—they should cover the exact same wedge.',
+            '4 ÷ 2 = 2 big slices! Shade 2/3.'
+          ]
+        },
+        {
+          id: 's3-p9',
+          stage: 3,
+          stageName: 'Stage 3 • Remix Orders',
+          badge: 'STAGE 3 • HARD ORDER 9/9',
+          difficulty: 'Hard • Benchmark Compare',
+          type: 'compare',
+          title: 'Order #9: Hungry Robot Showdown!',
+          prompt: 'Which tray gives MORE waffle: 3/8 or 2/4? Tap "Drop 1/2 Benchmark Laser" to compare both against ONE HALF, then pick the bigger tray!',
+          leftFrac: { num: 3, den: 8, name: 'Tray A' },
+          rightFrac: { num: 2, den: 4, name: 'Tray B' },
+          winner: 'right',
+          answerKey: 'Tray B (2/4) is bigger! 2/4 equals exactly 1/2, while 3/8 is LESS than 1/2 (4/8).',
+          hints: [
+            'Don’t let the big number 8 trick you! Tap "⚡ Show 1/2 Benchmark" to compare both bars against halfway.',
+            'Look at the golden 1/2 line: Tray B (2/4) reaches the 1/2 line right on the nose, while Tray A (3/8) falls short!',
+            'Tray B (2/4) is longer than Tray A (3/8). Tap Tray B!'
+          ]
+        },
+
+        /* ==================== STAGE 4: DJ CRUMB'S MEGA-CHORD (12–15 min) ==================== */
+        {
+          id: 's4-p1',
+          stage: 4,
+          stageName: 'Stage 4 • DJ Crumb’s Mega-Chord',
+          badge: 'STAGE 4 • FINAL BOSS JAM',
+          difficulty: 'Boss Synthesis • 3-Tier Tower',
+          type: 'boss-chord',
+          title: 'Build DJ Crumb’s 3-Layer Equivalence Tower!',
+          prompt: 'Lock all THREE matching rows to unleash the full Bakery Mega-Chord! Build 2/3 (Bass), 4/6 (Kalimba), and 6/9 (Rhodes Harmony) so all three bars line up!',
+          tiers: [
+            { label: 'Track 1: Bass Groove', instrument: '🎸 Bass', targetNum: 2, targetDen: 3, startDen: 3, color: 'berry', ops: [] },
+            { label: 'Track 2: Kalimba Riff', instrument: '🎹 Kalimba', targetNum: 4, targetDen: 6, startDen: 3, color: 'teal', ops: [{ label: '⚡ ×2', mult: 2 }] },
+            { label: 'Track 3: Rhodes Chord', instrument: '✨ Rhodes', targetNum: 6, targetDen: 9, startDen: 3, color: 'plum', ops: [{ label: '⚡ ×3', mult: 3 }] }
+          ],
+          answerKey: 'Row 1: 2/3, Row 2: 4/6 (×2), Row 3: 6/9 (×3). All three represent the exact same length!',
+          hints: [
+            'Start from the top! Track 1 needs 2 of 3 slices shaded. Then use ×2 on Track 2 and ×3 on Track 3!',
+            'Watch the golden vertical mega-rail—all three colored waffle bars should end at the EXACT same vertical line!',
+            'Shade 2/3 on Track 1, split ×2 and shade 4/6 on Track 2, split ×3 and shade 6/9 on Track 3!'
+          ]
+        }
+      ];
+
+      /* -------------------------------------------------------------------
+         4. GLOBAL APPLICATION STATE
+         ------------------------------------------------------------------- */
+      const State = {
+        index: 0,
+        streak: 0,
+        completedIds: new Set(),
+        missCount: 0, // Drives 3-tier non-punitive hints (0, 1, 2, 3)
+        solvedCurrent: false,
+        focusMode: false,
+
+        // Per-puzzle working values
+        handles: [],
+        rhythmSplitDone: false,
+        rhythmPlayed: false,
+        userDen: 4,
+        userNum: 0,
+        selectedImpostor: null,
+        showBenchmark: false,
+        selectedCompare: null,
+        bossState: [],
+        showRecapScreen: false
+      };
+
+      /* -------------------------------------------------------------------
+         5. UTILITY HELPERS (SVG PIE, CONFETTI, COMIC POP, FRACTION HTML)
+         ------------------------------------------------------------------- */
+      function fracHTML(n, d, colorClass = 'text-slate-900') {
+        return `<span class="inline-frac ${colorClass}"><span>${n}</span><span>${d}</span></span>`;
+      }
+
+      function bigFracBadge(n, d, accentBg = 'bg-white', textColor = 'text-slate-900') {
+        return `
+          <div class="frac-badge ${accentBg} ${textColor}">
+            <span class="text-2xl sm:text-3xl">${n}</span>
+            <span class="frac-bar"></span>
+            <span class="text-2xl sm:text-3xl">${d}</span>
+          </div>`;
+      }
+
+      function triggerComicPop(text) {
+        const el = document.getElementById('comic-pop');
+        el.textContent = text;
+        el.classList.remove('show');
+        void el.offsetWidth; // reflow to restart animation
+        el.classList.add('show');
+      }
+
+      function launchConfetti(count = 32) {
+        const layer = document.getElementById('confetti-layer');
+        const colors = ['#FF5E6C', '#14B8A6', '#FBBF24', '#6366F1', '#FB7185', '#34D399'];
+        for (let i = 0; i < count; i++) {
+          const piece = document.createElement('div');
+          const size = 8 + Math.random() * 10;
+          piece.style.cssText = `
+            position: absolute;
+            top: -20px;
+            left: ${Math.random() * 100}%;
+            width: ${size}px;
+            height: ${size * 0.7}px;
+            background: ${colors[i % colors.length]};
+            border: 2px solid #1E293B;
+            border-radius: 3px;
+            animation: confettiFall ${1.5 + Math.random() * 1.4}s ease-out ${Math.random() * 0.25}s forwards;
+          `;
+          layer.appendChild(piece);
+          setTimeout(() => piece.remove(), 3200);
+        }
+      }
+
+      function triggerLaserSweep(containerId) {
+        const beam = document.querySelector(`#${containerId} .laser-beam`);
+        if (!beam) return;
+        beam.classList.remove('sweeping');
+        void beam.offsetWidth;
+        beam.classList.add('sweeping');
+      }
+
+      /**
+       * Generates an interactive Toon-style Bakery Pie SVG.
+       */
+      function buildPieSVG({ num, den, fillColor = '#FF5E6C', interactive = false, role = 'base', showHalfLine = false }) {
+        const cx = 110, cy = 110, r = 88;
+        const step = (2 * Math.PI) / den;
+        let slicesMarkup = '';
+
+        for (let i = 0; i < den; i++) {
+          const a0 = -Math.PI / 2 + i * step;
+          const a1 = a0 + step;
+          const x1 = cx + r * Math.cos(a0);
+          const y1 = cy + r * Math.sin(a0);
+          const x2 = cx + r * Math.cos(a1);
+          const y2 = cy + r * Math.sin(a1);
+          const largeArc = step > Math.PI ? 1 : 0;
+          const dPath = `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+          const isFilled = i < num;
+          const fill = isFilled ? fillColor : '#FFFBEB';
+
+          slicesMarkup += `
+            <path
+              d="${dPath}"
+              fill="${fill}"
+              stroke="#1E293B"
+              stroke-width="3"
+              stroke-linejoin="round"
+              class="${interactive ? 'pie-slice-path' : ''}"
+              data-pie-role="${role}"
+              data-slice-idx="${i}"
+              data-den="${den}"
+            />`;
+        }
+
+        const halfGuide = showHalfLine
+          ? `<line x1="110" y1="12" x2="110" y2="208" stroke="#F59E0B" stroke-width="4" stroke-dasharray="7 5" />`
+          : '';
+
+        return `
+          <svg viewBox="0 0 220 220" class="w-44 h-44 sm:w-52 sm:h-52 mx-auto select-none drop-shadow-md">
+            <!-- Golden Scalloped Pie Crust -->
+            <circle cx="110" cy="110" r="102" fill="#F59E0B" stroke="#1E293B" stroke-width="4"/>
+            <circle cx="110" cy="110" r="95" fill="#FCD34D" stroke="#D97706" stroke-width="2" stroke-dasharray="10 6"/>
+            ${slicesMarkup}
+            <!-- Glossy Specular Highlight -->
+            <path d="M 54 68 A 66 66 0 0 1 110 38" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity="0.38" pointer-events="none"/>
+            <circle cx="110" cy="110" r="5" fill="#1E293B" pointer-events="none"/>
+            ${halfGuide}
+          </svg>`;
+      }
+
+      /* -------------------------------------------------------------------
+         6. PUZZLE INITIALIZATION & RENDER DISPATCHER
+         ------------------------------------------------------------------- */
+      function loadPuzzle(idx) {
+        Sound.stopBossJam();
+        State.index = Math.max(0, Math.min(PUZZLES.length - 1, idx));
+        State.missCount = 0;
+        State.solvedCurrent = false;
+        State.showRecapScreen = false;
+
+        const p = PUZZLES[State.index];
+
+        // Reset working puzzle state
+        if (p.type === 'fair-cut') {
+          State.handles = [...p.handlesInit];
+        } else if (p.type === 'rhythm-slice') {
+          State.rhythmSplitDone = false;
+          State.rhythmPlayed = false;
+        } else if (p.type === 'stack-match') {
+          State.userDen = p.startDen;
+          State.userNum = 0;
+        } else if (p.type === 'impostor') {
+          State.selectedImpostor = null;
+        } else if (p.type === 'compare') {
+          State.showBenchmark = false;
+          State.selectedCompare = null;
+        } else if (p.type === 'boss-chord') {
+          State.bossState = p.tiers.map(t => ({
+            den: t.startDen,
+            num: 0,
+            locked: false
+          }));
+        }
+
+        // Update Header & Mascot
+        document.getElementById('header-stage-label').textContent = p.stageName;
+        document.getElementById('puzzle-counter').textContent = `${State.index + 1} / ${PUZZLES.length}`;
+        document.getElementById('puzzle-badge').textContent = p.badge;
+        document.getElementById('puzzle-difficulty').textContent = p.difficulty;
+        document.getElementById('puzzle-title').textContent = p.title;
+        document.getElementById('puzzle-prompt').innerHTML = formatPromptFractions(p.prompt);
+
+        renderMascot(p.stage === 4 ? 'dj' : 'pip', 'happy');
+        updateStagePills();
+        hideFeedback();
+        document.getElementById('aha-banner').classList.add('hidden');
+
+        // Configure Check & Next Buttons
+        const btnCheck = document.getElementById('btn-check');
+        const btnNext = document.getElementById('btn-next');
+        btnNext.classList.add('hidden');
+        btnCheck.classList.remove('hidden');
+        document.getElementById('btn-check-label').textContent =
+          p.type === 'rhythm-slice' ? 'I Heard It!' :
+          p.type === 'boss-chord' ? 'Test Mega-Chord!' :
+          p.type === 'fair-cut' ? 'Check Fair Cut!' : 'Check Slice!';
+
+        renderWorkspace();
+      }
+
+      function formatPromptFractions(text) {
+        // Converts simple fractions like 1/2 or 3/8 inside prompts into crisp stacked inline fractions
+        return text.replace(/\b(\d+)\/(\d+)\b/g, (_, a, b) => fracHTML(a, b, 'text-rose-600'));
+      }
+
+      function updateStagePills() {
+        const curStage = PUZZLES[State.index].stage;
+        document.querySelectorAll('.stage-pill').forEach(btn => {
+          const s = Number(btn.dataset.jumpStage);
+          btn.classList.remove('bg-amber-300', 'bg-emerald-100', 'bg-white', 'shadow-[0_3px_0_#1E293B]');
+          if (s === curStage) {
+            btn.classList.add('bg-amber-300', 'shadow-[0_3px_0_#1E293B]');
+          } else if (s < curStage) {
+            btn.classList.add('bg-emerald-100');
+          } else {
+            btn.classList.add('bg-white');
+          }
+        });
+      }
+
+      function renderWorkspace() {
+        const p = PUZZLES[State.index];
+        const ws = document.getElementById('workspace');
+
+        if (State.showRecapScreen) {
+          renderRecapWorkspace(ws);
+          return;
+        }
+
+        switch (p.type) {
+          case 'fair-cut':
+            renderFairCut(ws, p);
+            break;
+          case 'rhythm-slice':
+            renderRhythmSlice(ws, p);
+            break;
+          case 'stack-match':
+            renderStackMatch(ws, p);
+            break;
+          case 'impostor':
+            renderImpostor(ws, p);
+            break;
+          case 'compare':
+            renderCompare(ws, p);
+            break;
+          case 'boss-chord':
+            renderBossChord(ws, p);
+            break;
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         7A. STAGE 1: FAIR-CUT FIXER (DRAGGABLE LASER SLICER — CONCRETE)
+         ------------------------------------------------------------------- */
+      function renderFairCut(ws, p) {
+        const sorted = [...State.handles].sort((a, b) => a - b);
+        const edges = [0, ...sorted, 1];
+        const widths = [];
+        for (let i = 0; i < edges.length - 1; i++) {
+          widths.push(edges[i + 1] - edges[i]);
+        }
+
+        const isFair = State.handles.every((h, idx) => Math.abs(h - p.targets[idx]) <= 0.045);
+        const showGuideRails = State.missCount >= 2;
+        const fillClass = p.color === 'berry' ? 'filled-berry' : 'filled-teal';
+
+        ws.innerHTML = `
+          <div class="space-y-6">
+            <!-- Interactive Draggable Waffle Bar -->
+            <div class="pt-5 pb-3 px-2">
+              <div class="text-sm font-extrabold uppercase tracking-wider text-slate-500 mb-2 flex justify-between">
+                <span>🧇 Drag the yellow laser knob${State.handles.length > 1 ? 's' : ''} left or right!</span>
+                <span class="${isFair ? 'text-emerald-600' : 'text-amber-700'} font-black">
+                  ${isFair ? '✨ Looks Equal!' : '⚖️ Keep Adjusting...'}
+                </span>
+              </div>
+
+              <div id="fair-cut-tray" class="waffle-tray relative select-none">
+                <div id="fair-cut-track" class="relative w-full h-24 rounded-xl overflow-visible flex">
+                  ${widths.map((w, i) => `
+                    <div class="h-full ${fillClass} border-r-[3px] border-slate-800 last:border-r-0 first:rounded-l-xl last:rounded-r-xl flex items-center justify-center transition-colors"
+                         style="width: ${(w * 100).toFixed(2)}%;">
+                      <span class="bg-white/90 border-2 border-slate-800 rounded-full px-2.5 py-0.5 text-sm font-black text-slate-800 shadow-sm">
+                        Piece ${i + 1}
+                      </span>
+                    </div>
+                  `).join('')}
+
+                  <!-- Optional Tier-2 Alignment Target Rails -->
+                  ${showGuideRails ? p.targets.map(t => `
+                    <div class="align-rail" style="left: ${(t * 100).toFixed(2)}%;"></div>
+                  `).join('') : ''}
+
+                  <!-- Draggable Laser Handles -->
+                  ${State.handles.map((pos, idx) => `
+                    <div class="drag-handle" data-handle-idx="${idx}" style="left: ${(pos * 100).toFixed(2)}%;">
+                      <div class="drag-knob">↔</div>
+                      <div class="drag-laser-line"></div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Concrete Visual Piece-Length Comparator (NO numbers, pure visual equality!) -->
+            <div class="bg-slate-50 border-[3px] border-slate-800 rounded-2xl p-4">
+              <div class="text-sm font-extrabold text-slate-600 mb-2.5">
+                📏 Visual Piece Checker — Are all pieces the same length?
+              </div>
+              <div class="space-y-2.5">
+                ${widths.map((w, i) => `
+                  <div class="flex items-center gap-3">
+                    <span class="w-16 text-sm font-black text-slate-700">Piece ${i + 1}</span>
+                    <div class="flex-1 bg-white border-2 border-slate-300 rounded-full h-7 overflow-hidden p-0.5">
+                      <div class="h-full rounded-full border-2 border-slate-800 transition-all duration-75 ${isFair ? 'bg-emerald-400' : (p.color === 'berry' ? 'bg-rose-400' : 'bg-teal-400')}"
+                           style="width: ${Math.max(4, w * 100).toFixed(1)}%;"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- Accessible Tap Nudge Buttons for Keyboard / Fine Control -->
+              <div class="mt-4 flex flex-wrap items-center gap-3">
+                ${State.handles.map((_, idx) => `
+                  <div class="flex items-center gap-1.5 bg-white border-2 border-slate-800 rounded-xl px-2.5 py-1">
+                    <span class="text-xs font-black text-slate-600">Laser ${idx + 1}:</span>
+                    <button class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 border border-slate-800 font-black text-sm cursor-pointer" data-nudge="${idx}" data-dir="-0.03">◀</button>
+                    <button class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 border border-slate-800 font-black text-sm cursor-pointer" data-nudge="${idx}" data-dir="0.03">▶</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>`;
+
+        attachFairCutDragListeners(p);
+      }
+
+      function attachFairCutDragListeners(p) {
+        const track = document.getElementById('fair-cut-track');
+        if (!track) return;
+
+        // Pointer drag (supports mouse, touch, stylus)
+        track.querySelectorAll('.drag-handle').forEach(handleEl => {
+          const idx = Number(handleEl.dataset.handleIdx);
+          handleEl.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            handleEl.setPointerCapture(e.pointerId);
+            Sound.init();
+
+            const onMove = (ev) => {
+              const rect = track.getBoundingClientRect();
+              let pct = (ev.clientX - rect.left) / rect.width;
+              const minBound = idx === 0 ? 0.1 : State.handles[idx - 1] + 0.12;
+              const maxBound = idx === State.handles.length - 1 ? 0.9 : State.handles[idx + 1] - 0.12;
+              pct = Math.max(minBound, Math.min(maxBound, pct));
+              State.handles[idx] = pct;
+              renderWorkspace();
+            };
+
+            const onUp = () => {
+              handleEl.removeEventListener('pointermove', onMove);
+              handleEl.removeEventListener('pointerup', onUp);
+              // Magnetic snap when close to fair target!
+              if (Math.abs(State.handles[idx] - p.targets[idx]) <= 0.045) {
+                State.handles[idx] = p.targets[idx];
+                Sound.playSliceNote(idx + 3);
+                renderWorkspace();
+              } else {
+                Sound.playSliceNote(0);
+              }
+            };
+
+            handleEl.addEventListener('pointermove', onMove);
+            handleEl.addEventListener('pointerup', onUp);
+          });
+        });
+
+        // Accessible nudge buttons
+        document.querySelectorAll('[data-nudge]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.nudge);
+            const delta = Number(btn.dataset.dir);
+            const minBound = idx === 0 ? 0.1 : State.handles[idx - 1] + 0.12;
+            const maxBound = idx === State.handles.length - 1 ? 0.9 : State.handles[idx + 1] - 0.12;
+            State.handles[idx] = Math.max(minBound, Math.min(maxBound, State.handles[idx] + delta));
+            if (Math.abs(State.handles[idx] - p.targets[idx]) <= 0.035) {
+              State.handles[idx] = p.targets[idx];
+            }
+            Sound.playSliceNote(idx + 2);
+            renderWorkspace();
+          });
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         7B. STAGE 1: HEAR THE SLICE (RHYTHM SUBDIVISION)
+         ------------------------------------------------------------------- */
+      function renderRhythmSlice(ws) {
+        const bottomPieces = State.rhythmSplitDone ? 4 : 2;
+        ws.innerHTML = `
+          <div class="space-y-5">
+            <!-- Top 2-Beat Bar -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-display font-bold text-lg text-rose-700">🥁 Top Waffle: 2 Big Beats</span>
+                <span class="text-sm font-extrabold text-slate-500">Same exact song bar!</span>
+              </div>
+              <div class="waffle-tray">
+                <div class="waffle-inner" id="rhythm-top">
+                  <div class="rhythm-playhead" id="playhead-top"></div>
+                  ${Array.from({ length: 2 }).map((_, i) => `
+                    <div class="waffle-slice filled-berry text-white font-display text-xl font-bold" data-rhythm-top="${i}">
+                      ♩ Beat ${i + 1}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Subdivided Bar -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-display font-bold text-lg text-teal-700">
+                  🎹 Bottom Waffle: ${bottomPieces} ${bottomPieces === 4 ? 'Quick Beats' : 'Big Beats'}
+                </span>
+                <span class="text-sm font-extrabold ${State.rhythmSplitDone ? 'text-emerald-600' : 'text-amber-600'}">
+                  ${State.rhythmSplitDone ? '✨ Split into 4 equal parts!' : 'Tap Zap-Split ×2 below!'}
+                </span>
+              </div>
+              <div class="waffle-tray" id="rhythm-bottom-wrap">
+                <div class="laser-beam"></div>
+                <div class="waffle-inner" id="rhythm-bottom">
+                  <div class="rhythm-playhead" id="playhead-bottom"></div>
+                  ${Array.from({ length: bottomPieces }).map((_, i) => `
+                    <div class="waffle-slice filled-teal text-white font-display text-lg font-bold" data-rhythm-bot="${i}">
+                      ♪ ${i + 1}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button id="btn-rhythm-split" class="btn-3d btn-butter px-6 py-2.5 text-lg" ${State.rhythmSplitDone ? 'disabled' : ''}>
+                ⚡ Zap-Split ×2
+              </button>
+              <button id="btn-rhythm-play" class="btn-3d btn-plum px-6 py-2.5 text-lg">
+                ▶ Play Rhythm Beat!
+              </button>
+            </div>
+          </div>`;
+
+        document.getElementById('btn-rhythm-split')?.addEventListener('click', () => {
+          State.rhythmSplitDone = true;
+          Sound.playLaser('split');
+          renderWorkspace();
+          setTimeout(() => triggerLaserSweep('rhythm-bottom-wrap'), 20);
+        });
+
+        document.getElementById('btn-rhythm-play')?.addEventListener('click', async () => {
+          await playRhythmSweep(bottomPieces);
+        });
+      }
+
+      async function playRhythmSweep(bottomPieces) {
+        await Sound.init();
+        const topHead = document.getElementById('playhead-top');
+        const botHead = document.getElementById('playhead-bottom');
+        if (!topHead || !botHead) return;
+
+        const durationMs = 1600;
+        const start = performance.now();
+        let lastTopBeat = -1;
+        let lastBotBeat = -1;
+
+        topHead.style.opacity = '1';
+        botHead.style.opacity = '1';
+
+        function step(now) {
+          const progress = Math.min(1, (now - start) / durationMs);
+          topHead.style.left = `${progress * 100}%`;
+          botHead.style.left = `${progress * 100}%`;
+
+          const topBeat = Math.min(1, Math.floor(progress * 2));
+          if (topBeat !== lastTopBeat && progress < 1) {
+            lastTopBeat = topBeat;
+            Sound.playSliceNote(topBeat === 0 ? 0 : 3, false);
+            pulseElement(`[data-rhythm-top="${topBeat}"]`);
+          }
+
+          const botBeat = Math.min(bottomPieces - 1, Math.floor(progress * bottomPieces));
+          if (botBeat !== lastBotBeat && progress < 1) {
+            lastBotBeat = botBeat;
+            Sound.playSliceNote(botBeat + 4, true);
+            pulseElement(`[data-rhythm-bot="${botBeat}"]`);
+          }
+
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          } else {
+            topHead.style.opacity = '0';
+            botHead.style.opacity = '0';
+            if (State.rhythmSplitDone) {
+              State.rhythmPlayed = true;
+              showFeedback('success', '🎵 Awesome ear! 2 big beats and 4 quick beats took the EXACT same time and length!');
+            }
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      function pulseElement(selector) {
+        const el = document.querySelector(selector);
+        if (!el) return;
+        el.classList.add('pulse-beat');
+        setTimeout(() => el.classList.remove('pulse-beat'), 260);
+      }
+
+      /* -------------------------------------------------------------------
+         7C. STAGE 2 & 3: STACK & MATCH (BARS & CIRCULAR PIES, SPLIT & MERGE)
+         ------------------------------------------------------------------- */
+      function renderStackMatch(ws, p) {
+        const showRails = State.missCount >= 2 || (p.stage === 2 && State.userDen === p.targetDen);
+        const showGhost = State.missCount >= 3 && State.userDen === p.targetDen;
+        const targetPct = (p.baseNum / p.baseDen) * 100;
+        const userPct = (State.userNum / State.userDen) * 100;
+
+        // Tier-1 length comparison feedback indicator when wrong
+        const showLengthGlow = State.missCount >= 1 && State.userDen === p.targetDen && Math.abs(userPct - targetPct) > 0.5;
+
+        // Operator buttons (Split ×2, ×3 or Merge ÷2)
+        const opsMarkup = p.allowedOps.map((op, i) => {
+          const nextDen = op.mult ? p.startDen * op.mult : Math.round(p.startDen / op.div);
+          const isActive = State.userDen === nextDen;
+          return `
+            <button data-op-idx="${i}" class="btn-3d ${isActive ? 'btn-butter ring-4 ring-amber-300' : 'btn-cream'} px-5 py-2 text-lg">
+              ${op.label}
+              <span class="text-xs font-black bg-white/80 px-2 py-0.5 rounded-full border border-slate-800 ml-1">
+                → ${nextDen} slices
+              </span>
+            </button>`;
+        }).join('');
+
+        if (p.model === 'pie') {
+          ws.innerHTML = `
+            <div class="space-y-5">
+              <!-- Side-by-side Circular Pies -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                <!-- Target Pie -->
+                <div class="bg-rose-50/70 border-[3px] border-slate-800 rounded-2xl p-4 text-center">
+                  <div class="flex items-center justify-center gap-3 mb-2">
+                    <span class="font-display font-bold text-lg text-rose-800">Target Pie</span>
+                    ${bigFracBadge(p.baseNum, p.baseDen, 'bg-rose-100', 'text-rose-900')}
+                  </div>
+                  ${buildPieSVG({ num: p.baseNum, den: p.baseDen, fillColor: '#FF5E6C', interactive: false, role: 'base' })}
+                </div>
+
+                <!-- Interactive Student Pie -->
+                <div class="bg-teal-50/70 border-[3px] border-slate-800 rounded-2xl p-4 text-center relative" id="user-pie-card">
+                  <div class="flex items-center justify-center gap-3 mb-2">
+                    <span class="font-display font-bold text-lg text-teal-800">Your Pie</span>
+                    ${bigFracBadge(State.userNum, State.userDen, 'bg-teal-100', 'text-teal-900')}
+                  </div>
+                  ${buildPieSVG({ num: State.userNum, den: State.userDen, fillColor: '#14B8A6', interactive: true, role: 'user' })}
+                  <div class="mt-2 flex items-center justify-center gap-2">
+                    <button id="btn-slice-minus" class="btn-3d btn-cream px-3 py-1 text-lg min-h-[42px] min-w-[42px]">−</button>
+                    <span class="text-sm font-extrabold text-slate-600 px-2">Tap wedges to fill!</span>
+                    <button id="btn-slice-plus" class="btn-3d btn-cream px-3 py-1 text-lg min-h-[42px] min-w-[42px]">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Splitter / Merger Controls -->
+              <div class="flex flex-wrap items-center justify-center gap-3 bg-amber-50 border-2 border-slate-800 rounded-2xl p-3.5">
+                <span class="font-display font-bold text-base text-slate-700 mr-1">
+                  ${p.reverse ? 'Step 1 — Merge Slices:' : 'Step 1 — Slice Your Pie:'}
+                </span>
+                ${opsMarkup}
+              </div>
+            </div>`;
+        } else {
+          // Stacked Horizontal Waffle Bars (Direct Edge-to-Edge Length Proof!)
+          ws.innerHTML = `
+            <div class="space-y-5">
+              <!-- Stacked Bars Wrapper -->
+              <div class="relative bg-slate-50/90 border-[3px] border-slate-800 rounded-2xl p-4 sm:p-5 space-y-5">
+                <!-- Top Target Bar -->
+                <div class="flex items-center gap-3 sm:gap-4">
+                  <div class="shrink-0">
+                    ${bigFracBadge(p.baseNum, p.baseDen, 'bg-rose-100', 'text-rose-900')}
+                  </div>
+                  <div class="flex-1 relative">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-rose-700 mb-1">
+                      Chef Pip’s Target Waffle (Hover a slice to see its match!)
+                    </div>
+                    <div class="waffle-tray">
+                      <div class="waffle-inner">
+                        ${Array.from({ length: p.baseDen }).map((_, i) => `
+                          <div class="waffle-slice ${i < p.baseNum ? 'filled-berry' : ''}"
+                               data-bar-role="base" data-slice-idx="${i}" data-den="${p.baseDen}">
+                          </div>
+                        `).join('')}
+                        ${showRails ? `<div class="align-rail" style="left: ${targetPct.toFixed(2)}%;"></div>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bottom Interactive Student Bar -->
+                <div class="flex items-center gap-3 sm:gap-4">
+                  <div class="shrink-0">
+                    ${bigFracBadge(State.userNum, State.userDen, 'bg-teal-100', 'text-teal-900')}
+                  </div>
+                  <div class="flex-1 relative">
+                    <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+                      <span class="text-xs font-extrabold uppercase tracking-wider text-teal-800">
+                        Your Waffle — Goal: ${p.targetDen} equal slices (Tap slices to fill!)
+                      </span>
+                      ${showLengthGlow ? `
+                        <span class="text-xs font-black px-2 py-0.5 rounded-full bg-amber-200 border border-slate-800">
+                          ${userPct < targetPct ? '📏 Too short — add more!' : '📏 Too long — take some off!'}
+                        </span>
+                      ` : ''}
+                    </div>
+                    <div class="waffle-tray" id="user-waffle-tray">
+                      <div class="laser-beam"></div>
+                      <div class="waffle-inner">
+                        ${Array.from({ length: State.userDen }).map((_, i) => {
+                          const isFilled = i < State.userNum;
+                          const isGhost = showGhost && !isFilled && i < p.targetNum;
+                          return `
+                            <div class="waffle-slice ${isFilled ? 'filled-teal' : ''} ${isGhost ? 'ghost-hint' : ''}"
+                                 data-bar-role="user" data-slice-idx="${i}" data-den="${State.userDen}">
+                            </div>`;
+                        }).join('')}
+                        ${showRails ? `<div class="align-rail" style="left: ${targetPct.toFixed(2)}%;"></div>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Step 1: Slice Multiplier / Merger + Step 2: Fine Stepper -->
+              <div class="flex flex-wrap items-center justify-between gap-3 bg-amber-50 border-2 border-slate-800 rounded-2xl p-3.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="font-display font-bold text-base text-slate-700">
+                    ${p.reverse ? '1. Un-Slice:' : '1. Laser Cutter:'}
+                  </span>
+                  ${opsMarkup}
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="font-display font-bold text-sm text-slate-600">2. Slices:</span>
+                  <button id="btn-slice-minus" class="btn-3d btn-cream px-3 py-1 text-lg min-h-[44px] min-w-[44px]">−</button>
+                  <button id="btn-slice-plus" class="btn-3d btn-cream px-3 py-1 text-lg min-h-[44px] min-w-[44px]">+</button>
+                </div>
+              </div>
+            </div>`;
+        }
+
+        // Bind Splitter / Merger buttons
+        ws.querySelectorAll('[data-op-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const op = p.allowedOps[Number(btn.dataset.opIdx)];
+            const newDen = op.mult ? p.startDen * op.mult : Math.round(p.startDen / op.div);
+            State.userDen = newDen;
+            State.userNum = Math.min(State.userNum, State.userDen);
+            Sound.playLaser(op.div ? 'merge' : 'split');
+            renderWorkspace();
+            setTimeout(() => triggerLaserSweep('user-waffle-tray'), 20);
+          });
+        });
+
+        // Bind Interactive Slice Clicking (contiguous fill for clean visual alignment)
+        const sliceSelector = p.model === 'pie' ? '[data-pie-role="user"]' : '[data-bar-role="user"]';
+        ws.querySelectorAll(sliceSelector).forEach(el => {
+          el.addEventListener('click', () => {
+            const idx = Number(el.dataset.sliceIdx);
+            if (idx + 1 === State.userNum) {
+              State.userNum = idx; // Toggle off last shaded slice
+            } else {
+              State.userNum = idx + 1;
+            }
+            Sound.playSliceNote(Math.max(0, State.userNum - 1), State.userDen > p.baseDen);
+            renderWorkspace();
+          });
+        });
+
+        // Stepper buttons
+        document.getElementById('btn-slice-minus')?.addEventListener('click', () => {
+          if (State.userNum > 0) {
+            State.userNum--;
+            Sound.playSliceNote(State.userNum, true);
+            renderWorkspace();
+          }
+        });
+        document.getElementById('btn-slice-plus')?.addEventListener('click', () => {
+          if (State.userNum < State.userDen) {
+            State.userNum++;
+            Sound.playSliceNote(State.userNum - 1, true);
+            renderWorkspace();
+          }
+        });
+
+        // Bind Pedagogical Hover Group Linking (hovering 1 big slice highlights its equivalent group!)
+        attachGroupHoverHighlighting(ws, p.model, p.baseDen, State.userDen);
+      }
+
+      function attachGroupHoverHighlighting(ws, model, baseDen, userDen) {
+        const attr = model === 'pie' ? 'data-pie-role' : 'data-bar-role';
+        const baseEls = Array.from(ws.querySelectorAll(`[${attr}="base"]`));
+        const userEls = Array.from(ws.querySelectorAll(`[${attr}="user"]`));
+
+        const clearAll = () => {
+          baseEls.forEach(e => e.classList.remove('group-highlight'));
+          userEls.forEach(e => e.classList.remove('group-highlight'));
+        };
+
+        if (userDen % baseDen === 0) {
+          const factor = userDen / baseDen;
+          baseEls.forEach((el, bIdx) => {
+            el.addEventListener('mouseenter', () => {
+              clearAll();
+              el.classList.add('group-highlight');
+              for (let k = bIdx * factor; k < (bIdx + 1) * factor; k++) {
+                userEls[k]?.classList.add('group-highlight');
+              }
+            });
+            el.addEventListener('mouseleave', clearAll);
+          });
+          userEls.forEach((el, uIdx) => {
+            el.addEventListener('mouseenter', () => {
+              clearAll();
+              const bIdx = Math.floor(uIdx / factor);
+              baseEls[bIdx]?.classList.add('group-highlight');
+              for (let k = bIdx * factor; k < (bIdx + 1) * factor; k++) {
+                userEls[k]?.classList.add('group-highlight');
+              }
+            });
+            el.addEventListener('mouseleave', clearAll);
+          });
+        } else if (baseDen % userDen === 0) {
+          const factor = baseDen / userDen;
+          userEls.forEach((el, uIdx) => {
+            el.addEventListener('mouseenter', () => {
+              clearAll();
+              el.classList.add('group-highlight');
+              for (let k = uIdx * factor; k < (uIdx + 1) * factor; k++) {
+                baseEls[k]?.classList.add('group-highlight');
+              }
+            });
+            el.addEventListener('mouseleave', clearAll);
+          });
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         7D. STAGE 3: IMPOSTOR SLICE SPOTTER
+         ------------------------------------------------------------------- */
+      function renderImpostor(ws, p) {
+        const showHalfLine = State.missCount >= 1;
+        ws.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            ${p.options.map((opt, idx) => {
+              const selected = State.selectedImpostor === idx;
+              return `
+                <button data-impostor-idx="${idx}"
+                  class="text-center p-4 rounded-2xl border-[3.5px] border-slate-800 transition-all cursor-pointer
+                  ${selected ? 'bg-amber-200 -translate-y-1.5 shadow-[0_7px_0_#1E293B] ring-4 ring-amber-400' : 'bg-white hover:bg-amber-50 shadow-[0_5px_0_#1E293B]'}">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="font-display font-bold text-lg text-slate-800">${opt.label}</span>
+                    ${bigFracBadge(opt.num, opt.den, selected ? 'bg-white' : 'bg-rose-50', 'text-slate-900')}
+                  </div>
+                  ${buildPieSVG({ num: opt.num, den: opt.den, fillColor: idx === 1 ? '#6366F1' : (idx === 0 ? '#FF5E6C' : '#14B8A6'), showHalfLine })}
+                  <div class="mt-2 font-display font-bold text-sm ${selected ? 'text-slate-900' : 'text-slate-500'}">
+                    ${selected ? '🕵️ Selected as Impostor!' : 'Tap to Choose'}
+                  </div>
+                </button>`;
+            }).join('')}
+          </div>`;
+
+        ws.querySelectorAll('[data-impostor-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            State.selectedImpostor = Number(btn.dataset.impostorIdx);
+            Sound.playSliceNote(State.selectedImpostor + 2);
+            renderWorkspace();
+          });
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         7E. STAGE 3: HUNGRY ROBOT COMPARISON (1/2 BENCHMARK LASER)
+         ------------------------------------------------------------------- */
+      function renderCompare(ws, p) {
+        const showHalf = State.showBenchmark || State.missCount >= 1;
+        ws.innerHTML = `
+          <div class="space-y-5">
+            <!-- Benchmark Toggle Control -->
+            <div class="flex justify-center">
+              <button id="btn-benchmark" class="btn-3d ${showHalf ? 'btn-butter' : 'btn-plum'} px-6 py-2 text-lg">
+                ⚡ ${showHalf ? '1/2 Benchmark Laser Active!' : 'Drop 1/2 Benchmark Laser!'}
+              </button>
+            </div>
+
+            <!-- Comparison Mat -->
+            <div class="relative bg-slate-50 border-[3px] border-slate-800 rounded-2xl p-4 sm:p-5 space-y-5">
+              ${['left', 'right'].map(side => {
+                const f = side === 'left' ? p.leftFrac : p.rightFrac;
+                const isSelected = State.selectedCompare === side;
+                const fillClass = side === 'left' ? 'filled-berry' : 'filled-teal';
+                return `
+                  <div data-compare-side="${side}"
+                    class="p-3.5 rounded-2xl border-[3px] border-slate-800 cursor-pointer transition-all
+                    ${isSelected ? 'bg-amber-100 shadow-[0_5px_0_#1E293B] ring-4 ring-amber-300' : 'bg-white hover:bg-amber-50/50'}">
+                    <div class="flex items-center gap-3 sm:gap-4">
+                      <div class="shrink-0 text-center">
+                        ${bigFracBadge(f.num, f.den, side === 'left' ? 'bg-rose-100' : 'bg-teal-100')}
+                      </div>
+                      <div class="flex-1">
+                        <div class="flex items-center justify-between mb-1">
+                          <span class="font-display font-bold text-lg text-slate-800">
+                            ${f.name} ${isSelected ? '— 🏆 Picked as BIGGER!' : '(Tap to pick bigger!)'}
+                          </span>
+                        </div>
+                        <div class="waffle-tray">
+                          <div class="waffle-inner">
+                            ${Array.from({ length: f.den }).map((_, i) => `
+                              <div class="waffle-slice ${i < f.num ? fillClass : ''}"></div>
+                            `).join('')}
+                            ${showHalf ? `<div class="align-rail" style="left: 50%;"></div>` : ''}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>`;
+              }).join('')}
+
+              ${showHalf ? `
+                <div class="text-center font-display font-bold text-amber-800 bg-amber-100 border-2 border-amber-500 rounded-xl py-1.5 px-3 text-sm sm:text-base">
+                  ✨ The dashed golden line marks EXACTLY 1/2! Which tray reaches it?
+                </div>
+              ` : ''}
+            </div>
+          </div>`;
+
+        document.getElementById('btn-benchmark')?.addEventListener('click', () => {
+          State.showBenchmark = true;
+          Sound.playLaser('split');
+          renderWorkspace();
+        });
+
+        ws.querySelectorAll('[data-compare-side]').forEach(card => {
+          card.addEventListener('click', () => {
+            State.selectedCompare = card.dataset.compareSide;
+            Sound.playSliceNote(State.selectedCompare === 'left' ? 2 : 5);
+            renderWorkspace();
+          });
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         7F. STAGE 4: DJ CRUMB'S 3-TIER MEGA-CHORD BOSS
+         ------------------------------------------------------------------- */
+      function renderBossChord(ws, p) {
+        const showGuide = State.missCount >= 1;
+        ws.innerHTML = `
+          <div class="space-y-4">
+            <div class="bg-indigo-950 text-white border-[3px] border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-inner">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-sm font-extrabold text-amber-300">
+                <span>🎛️ DJ CRUMB’S EQUIVALENCE MIXER — Match all 3 tracks to 2/3!</span>
+                <span>${State.bossState.filter(t => t.locked).length} / 3 Tracks Locked</span>
+              </div>
+
+              ${p.tiers.map((tier, tIdx) => {
+                const st = State.bossState[tIdx];
+                const isCorrect = st.den === tier.targetDen && st.num === tier.targetNum;
+                const fillClass = tier.color === 'berry' ? 'filled-berry' : tier.color === 'teal' ? 'filled-teal' : 'filled-plum';
+                return `
+                  <div class="bg-slate-900/90 border-2 ${isCorrect ? 'border-emerald-400 ring-2 ring-emerald-400/50' : 'border-slate-700'} rounded-2xl p-3.5 transition-all">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-black ${isCorrect ? 'bg-emerald-400 text-slate-900' : 'bg-slate-700 text-slate-200'}">
+                          ${isCorrect ? '🔊 LOCKED!' : tier.instrument}
+                        </span>
+                        <span class="font-display font-bold text-base text-white">
+                          ${tier.label} — Goal: ${tier.targetNum}/${tier.targetDen}
+                        </span>
+                      </div>
+                      ${tier.ops.length > 0 ? `
+                        <button data-boss-op="${tIdx}" class="px-3 py-1 rounded-xl border-2 border-slate-900 font-display font-bold text-sm cursor-pointer transition ${st.den === tier.targetDen ? 'bg-amber-300 text-slate-900' : 'bg-white text-slate-900 hover:bg-amber-200'}">
+                          ${tier.ops[0].label} (→ ${tier.targetDen} slices)
+                        </button>
+                      ` : ''}
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                      ${bigFracBadge(st.num, st.den, isCorrect ? 'bg-emerald-100' : 'bg-white', 'text-slate-900')}
+                      <div class="flex-1">
+                        <div class="waffle-tray !p-1" id="boss-tray-${tIdx}">
+                          <div class="laser-beam"></div>
+                          <div class="waffle-inner !h-16">
+                            ${Array.from({ length: st.den }).map((_, sIdx) => `
+                              <div class="waffle-slice ${sIdx < st.num ? fillClass : ''}"
+                                   data-boss-tier="${tIdx}" data-boss-slice="${sIdx}">
+                              </div>
+                            `).join('')}
+                            ${showGuide ? `<div class="align-rail" style="left: 66.67%;"></div>` : ''}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+
+        // Bind Boss Op Buttons
+        ws.querySelectorAll('[data-boss-op]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tIdx = Number(btn.dataset.bossOp);
+            const tier = p.tiers[tIdx];
+            State.bossState[tIdx].den = tier.targetDen;
+            State.bossState[tIdx].num = Math.min(State.bossState[tIdx].num, tier.targetDen);
+            Sound.playLaser('split');
+            syncBossAudio(p);
+            renderWorkspace();
+            setTimeout(() => triggerLaserSweep(`boss-tray-${tIdx}`), 20);
+          });
+        });
+
+        // Bind Boss Slice Clicks
+        ws.querySelectorAll('[data-boss-slice]').forEach(el => {
+          el.addEventListener('click', () => {
+            const tIdx = Number(el.dataset.bossTier);
+            const sIdx = Number(el.dataset.bossSlice);
+            const st = State.bossState[tIdx];
+            st.num = (sIdx + 1 === st.num) ? sIdx : (sIdx + 1);
+            Sound.playSliceNote(sIdx + tIdx * 2, tIdx > 0);
+            syncBossAudio(p);
+            renderWorkspace();
+          });
+        });
+      }
+
+      function syncBossAudio(p) {
+        p.tiers.forEach((tier, i) => {
+          const st = State.bossState[i];
+          const wasLocked = st.locked;
+          st.locked = (st.den === tier.targetDen && st.num === tier.targetNum);
+          if (st.locked && !wasLocked) {
+            triggerComicPop(i === 0 ? 'BASS LOCK!' : i === 1 ? 'KALIMBA LOCK!' : 'MEGA-CHORD!');
+          }
+        });
+        Sound.updateBossJam(
+          State.bossState[0].locked,
+          State.bossState[1].locked,
+          State.bossState[2].locked
+        );
+      }
+
+      /* -------------------------------------------------------------------
+         7G. SPEAK-OUT-LOUD RECAP SCREEN (AFTER STAGE 4)
+         ------------------------------------------------------------------- */
+      function renderRecapWorkspace(ws) {
+        renderMascot('pip', 'celebrate');
+        document.getElementById('puzzle-badge').textContent = '🎉 15-MINUTE WARM-UP COMPLETE!';
+        document.getElementById('puzzle-title').textContent = 'You Mastered Equivalent Fractions!';
+        document.getElementById('puzzle-prompt').textContent = 'Time for Chef Pip’s 1-minute Speak-Out-Loud Challenge!';
+        document.getElementById('btn-check').classList.add('hidden');
+        document.getElementById('btn-next').classList.add('hidden');
+
+        ws.innerHTML = `
+          <div class="space-y-5">
+            <div class="bg-gradient-to-br from-amber-50 to-teal-50 border-[3.5px] border-slate-800 rounded-2xl p-6 text-center space-y-4">
+              <div class="text-5xl">🏆🎵🧇</div>
+              <div class="inline-flex items-center gap-3 flex-wrap justify-center">
+                ${bigFracBadge(2, 3, 'bg-rose-100')}
+                <span class="font-display text-3xl font-bold">=</span>
+                ${bigFracBadge(4, 6, 'bg-teal-100')}
+                <span class="font-display text-3xl font-bold">=</span>
+                ${bigFracBadge(6, 9, 'bg-indigo-100')}
+              </div>
+
+              <div class="bg-white border-[3px] border-slate-800 rounded-2xl p-5 max-w-2xl mx-auto text-left shadow-[0_4px_0_#1E293B]">
+                <div class="text-sm font-black uppercase tracking-wider text-rose-600 mb-1">
+                  🗣️ Explain It Out Loud!
+                </div>
+                <p class="font-display font-bold text-xl sm:text-2xl text-slate-900">
+                  "How can ${fracHTML(3, 6, 'text-teal-700')} and ${fracHTML(1, 2, 'text-rose-600')} be the exact same amount of waffle when 6 is bigger than 2?"
+                </p>
+                <p class="text-slate-600 font-bold mt-2 text-base">
+                  Share your explanation with your teacher, parent, or Chef Pip!
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button id="btn-replay-all" class="btn-3d btn-teal px-6 py-3 text-lg">
+                  ↺ Play Again from Stage 1
+                </button>
+                <button id="btn-jam-replay" class="btn-3d btn-butter px-6 py-3 text-lg">
+                  🎵 Play Celebration Chord!
+                </button>
+              </div>
+            </div>
+          </div>`;
+
+        document.getElementById('btn-replay-all')?.addEventListener('click', () => {
+          State.streak = 0;
+          updateStreakUI();
+          loadPuzzle(0);
+        });
+        document.getElementById('btn-jam-replay')?.addEventListener('click', () => {
+          Sound.playHarmonyChord(5);
+          launchConfetti(26);
+          triggerComicPop('GENIUS!');
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         8. CHECK ANSWER & 3-TIER NON-PUNITIVE HINT SYSTEM
+         ------------------------------------------------------------------- */
+      function checkCurrentPuzzle() {
+        const p = PUZZLES[State.index];
+        let isRight = false;
+        let customGentleMsg = '';
+
+        if (p.type === 'fair-cut') {
+          isRight = State.handles.every((h, idx) => Math.abs(h - p.targets[idx]) <= 0.045);
+          if (isRight) {
+            State.handles = [...p.targets];
+            renderWorkspace();
+          }
+        } else if (p.type === 'rhythm-slice') {
+          isRight = State.rhythmSplitDone;
+          if (!isRight) customGentleMsg = 'First tap "⚡ Zap-Split ×2" to slice the bottom waffle into 4 equal beats!';
+        } else if (p.type === 'stack-match') {
+          if (State.userDen !== p.targetDen) {
+            customGentleMsg = `First use the ${p.reverse ? 'Merge' : 'Laser Cutter'} button to get ${p.targetDen} total equal slices!`;
+            isRight = false;
+          } else {
+            isRight = (State.userNum === p.targetNum);
+          }
+        } else if (p.type === 'impostor') {
+          if (State.selectedImpostor === null) {
+            customGentleMsg = 'Tap one of the three pies first to spot the Impostor!';
+          } else {
+            isRight = p.options[State.selectedImpostor].isImpostor === true;
+          }
+        } else if (p.type === 'compare') {
+          if (!State.selectedCompare) {
+            customGentleMsg = 'Tap either Tray A or Tray B to choose which waffle feeds more robots!';
+          } else {
+            isRight = (State.selectedCompare === p.winner);
+          }
+        } else if (p.type === 'boss-chord') {
+          isRight = p.tiers.every((t, i) => State.bossState[i].den === t.targetDen && State.bossState[i].num === t.targetNum);
+        }
+
+        if (isRight) {
+          handleSuccess(p);
+        } else {
+          handleGentleRetry(p, customGentleMsg);
+        }
+      }
+
+      function handleSuccess(p) {
+        State.solvedCurrent = true;
+        State.completedIds.add(p.id);
+        State.streak++;
+        updateStreakUI();
+
+        Sound.playHarmonyChord(State.streak - 1);
+        renderMascot(p.stage === 4 ? 'dj' : 'pip', 'celebrate');
+
+        const pops = ['SLICE!', 'HARMONY!', 'MATCH!', 'SWEET!', 'GROOVY!', 'NAILED IT!'];
+        triggerComicPop(p.stage === 4 ? 'MEGA-CHORD!' : pops[State.index % pops.length]);
+        launchConfetti(p.stage === 4 ? 55 : 24);
+
+        const successMsg =
+          p.type === 'stack-match'
+            ? `✨ Exact match! ${fracHTML(p.baseNum, p.baseDen)} = ${fracHTML(p.targetNum, p.targetDen)} — same total waffle!`
+            : p.type === 'impostor'
+            ? `🕵️ Caught the Impostor! ${fracHTML(3, 8)} is less than ${fracHTML(1, 2)}, while ${fracHTML(2, 4)} and ${fracHTML(3, 6)} both equal ${fracHTML(1, 2)}!`
+            : p.type === 'compare'
+            ? `🏆 Spot on! ${fracHTML(2, 4)} equals ${fracHTML(1, 2)}, while ${fracHTML(3, 8)} is less than ${fracHTML(1, 2)}—so ${fracHTML(2, 4)} is bigger!`
+            : p.type === 'boss-chord'
+            ? `🎉 FULL MEGA-CHORD UNLOCKED! ${fracHTML(2, 3)} = ${fracHTML(4, 6)} = ${fracHTML(6, 9)} all sound in perfect harmony!`
+            : '✨ Fair and equal! Every slice is the exact same size!';
+
+        showFeedback('success', successMsg);
+
+        if (p.revealAha) {
+          document.getElementById('aha-banner').classList.remove('hidden');
+        }
+
+        // Swap Check for Next button (direct Stage-to-Stage flow!)
+        document.getElementById('btn-check').classList.add('hidden');
+        const btnNext = document.getElementById('btn-next');
+        const nextLabel = document.getElementById('btn-next-label');
+        btnNext.classList.remove('hidden');
+
+        const nextPuzzle = PUZZLES[State.index + 1];
+        if (!nextPuzzle) {
+          nextLabel.textContent = 'Finish & Speak Out Loud!';
+        } else if (nextPuzzle.stage !== p.stage) {
+          nextLabel.textContent = `Next Stage: ${nextPuzzle.stageName.split('• ')[1]}`;
+        } else {
+          nextLabel.textContent = 'Next Puzzle';
+        }
+      }
+
+      function handleGentleRetry(p, customMsg) {
+        State.missCount = Math.min(3, State.missCount + 1);
+        Sound.playWoodTap();
+        renderMascot(p.stage === 4 ? 'dj' : 'pip', 'thinking');
+
+        // Gentle non-punitive nudge animation
+        const ws = document.getElementById('workspace');
+        ws.classList.remove('nudge-shake');
+        void ws.offsetWidth;
+        ws.classList.add('nudge-shake');
+
+        // Re-render workspace so Tier 1/2/3 visual scaffolds appear automatically!
+        renderWorkspace();
+
+        const tierIdx = Math.min(State.missCount - 1, p.hints.length - 1);
+        const hintText = customMsg || p.hints[tierIdx];
+        showFeedback('hint', `<strong>Tip (Level ${State.missCount}/3):</strong> ${hintText}`);
+      }
+
+      function triggerManualHint() {
+        const p = PUZZLES[State.index];
+        State.missCount = Math.min(3, State.missCount + 1);
+        Sound.playSliceNote(4, true);
+        renderMascot(p.stage === 4 ? 'dj' : 'pip', 'thinking');
+        renderWorkspace();
+        const tierIdx = Math.min(State.missCount - 1, p.hints.length - 1);
+        showFeedback('hint', `<strong>Chef Pip’s Hint (Level ${State.missCount}/3):</strong> ${p.hints[tierIdx]}`);
+      }
+
+      function showFeedback(kind, html) {
+        const box = document.getElementById('feedback-box');
+        const icon = document.getElementById('feedback-icon');
+        const txt = document.getElementById('feedback-text');
+        box.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-950', 'bg-amber-100', 'text-amber-950');
+        if (kind === 'success') {
+          box.classList.add('bg-emerald-100', 'text-emerald-950');
+          icon.textContent = '🌟';
+        } else {
+          box.classList.add('bg-amber-100', 'text-amber-950');
+          icon.textContent = '💡';
+        }
+        txt.innerHTML = html;
+      }
+
+      function hideFeedback() {
+        document.getElementById('feedback-box').classList.add('hidden');
+      }
+
+      function updateStreakUI() {
+        document.getElementById('streak-text').textContent = `Harmonic Streak: ${State.streak}`;
+      }
+
+      /* -------------------------------------------------------------------
+         9. MODALS: SESSION MAP & SEPARATED TEACHER KEY
+         ------------------------------------------------------------------- */
+      function populateMapAndTeacherKey() {
+        const mapEl = document.getElementById('map-content');
+        const teacherEl = document.getElementById('teacher-key-list');
+        const stages = [
+          { num: 1, title: 'Stage 1: The Laser Slicer (0–2 min)', desc: 'Concrete sense of equal parts & rhythm subdivision (no numbers first).' },
+          { num: 2, title: 'Stage 2: Stack & Match (2–6 min)', desc: 'Guided I-Do → We-Do equivalence discovery with visual alignment.' },
+          { num: 3, title: 'Stage 3: Remix Orders (6–12 min)', desc: '9 progressive challenges: Easy bars, Medium pies/impostor, Hard simplifying & comparison.' },
+          { num: 4, title: 'Stage 4: DJ Crumb’s Mega-Chord (12–15 min)', desc: '3-tier equivalence tower boss + Speak-Out-Loud reflection.' }
+        ];
+
+        mapEl.innerHTML = stages.map(st => {
+          const items = PUZZLES.map((p, i) => ({ p, i })).filter(x => x.p.stage === st.num);
+          return `
+            <div class="bg-slate-50 border-2 border-slate-800 rounded-2xl p-3.5">
+              <div class="font-display font-bold text-lg text-slate-900">${st.title}</div>
+              <div class="text-sm font-bold text-slate-600 mb-2.5">${st.desc}</div>
+              <div class="flex flex-wrap gap-2">
+                ${items.map(({ p, i }) => {
+                  const done = State.completedIds.has(p.id);
+                  const active = State.index === i;
+                  return `
+                    <button data-jump-idx="${i}" class="px-3 py-1.5 rounded-xl border-2 border-slate-800 text-sm font-extrabold cursor-pointer transition
+                      ${active ? 'bg-amber-300' : done ? 'bg-emerald-200' : 'bg-white hover:bg-amber-100'}">
+                      ${done ? '✅' : `${i + 1}.`} ${p.title.slice(0, 22)}${p.title.length > 22 ? '…' : ''}
+                    </button>`;
+                }).join('')}
+              </div>
+            </div>`;
+        }).join('');
+
+        teacherEl.innerHTML = PUZZLES.map((p, i) => `
+          <button data-jump-idx="${i}" class="w-full text-left p-3 rounded-xl border-2 border-slate-800 bg-white hover:bg-indigo-50 transition flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer">
+            <div>
+              <span class="font-display font-bold text-indigo-900">#${i + 1} (${p.stageName.split('•')[0].trim()}): ${p.title}</span>
+              <div class="text-sm font-bold text-slate-700">Answer: ${p.answerKey}</div>
+            </div>
+            <span class="shrink-0 text-xs font-black uppercase bg-indigo-100 border border-slate-800 px-2.5 py-1 rounded-full">
+              Jump ➜
+            </span>
+          </button>`).join('');
+
+        document.querySelectorAll('[data-jump-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            closeAllModals();
+            loadPuzzle(Number(btn.dataset.jumpIdx));
+          });
+        });
+      }
+
+      function closeAllModals() {
+        document.getElementById('modal-map').classList.add('hidden');
+        document.getElementById('modal-teacher').classList.add('hidden');
+      }
+
+      /* -------------------------------------------------------------------
+         10. EVENT BINDINGS & STARTUP
+         ------------------------------------------------------------------- */
+      window.onload = function () {
+        // Core Action Buttons
+        document.getElementById('btn-check').addEventListener('click', checkCurrentPuzzle);
+        document.getElementById('btn-hint').addEventListener('click', triggerManualHint);
+        document.getElementById('btn-reset').addEventListener('click', () => {
+          Sound.playSliceNote(0);
+          loadPuzzle(State.index);
+        });
+        document.getElementById('btn-next').addEventListener('click', () => {
+          if (State.index + 1 < PUZZLES.length) {
+            loadPuzzle(State.index + 1);
+          } else {
+            Sound.stopBossJam();
+            State.showRecapScreen = true;
+            renderWorkspace();
+            Sound.playHarmonyChord(5);
+            launchConfetti(48);
+          }
+        });
+
+        // Stage Jump Pills
+        document.querySelectorAll('[data-jump-stage]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetStage = Number(btn.dataset.jumpStage);
+            const firstIdx = PUZZLES.findIndex(p => p.stage === targetStage);
+            if (firstIdx !== -1) loadPuzzle(firstIdx);
+          });
+        });
+
+        // Header Utility Controls
+        document.getElementById('btn-mute').addEventListener('click', () => Sound.setMuted(!Sound.muted));
+        document.getElementById('btn-groove').addEventListener('click', () => Sound.toggleGroove());
+        document.getElementById('btn-focus').addEventListener('click', () => {
+          State.focusMode = !State.focusMode;
+          document.body.classList.toggle('focus-mode', State.focusMode);
+          document.getElementById('focus-label').textContent = State.focusMode ? 'Exit Focus' : 'Focus';
+        });
+
+        // Modals
+        document.getElementById('btn-map').addEventListener('click', () => {
+          populateMapAndTeacherKey();
+          document.getElementById('modal-map').classList.remove('hidden');
+        });
+        document.getElementById('btn-teacher').addEventListener('click', () => {
+          populateMapAndTeacherKey();
+          document.getElementById('modal-teacher').classList.remove('hidden');
+        });
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', closeAllModals);
+        });
+        document.getElementById('volume-slider').addEventListener('input', (e) => {
+          Sound.setVolume(e.target.value);
+        });
+
+        // Load Stage 1, Puzzle 1 cleanly
+        loadPuzzle(0);
+      };
+    })();
+  </script>
+</body>
+</html>

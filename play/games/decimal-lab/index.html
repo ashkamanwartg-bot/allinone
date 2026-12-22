@@ -1,0 +1,2405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Decimal Lab | LearnFun</title><meta name="description" content="Break wholes into tenths and hundredths to divide a decimal fairly."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+
+  <!-- Crisp, Large-Scale Typography: Outfit (Display), Plus Jakarta Sans (UI), JetBrains Mono (Math) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="../lib/tailwind.js"></script>
+
+  <!-- Tone.js for Procedural Musical Math Sonification -->
+  <script src="../lib/tone.js"></script>
+
+  <style>
+    :root {
+      --ink: #1E293B;
+      --paper: #FFFDF7;
+      --card: #FFFFFF;
+      --whole: #2563EB;      /* Cobalt Blue = 1.00 Whole Flat */
+      --tenth: #F59E0B;      /* Mango Amber = 0.10 Tenth Rod */
+      --hundredth: #10B981;  /* Emerald Green = 0.01 Hundredth Cube */
+      --coral: #F43F5E;
+      --violet: #7C3AED;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      background-color: var(--paper);
+      color: var(--ink);
+      background-image:
+        linear-gradient(to right, rgba(30, 41, 59, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Outfit', sans-serif;
+      letter-spacing: -0.015em;
+    }
+
+    .font-mono-math {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    /* Tactile Pop-Art Cards & 3D Buttons */
+    .lab-card {
+      background: var(--card);
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    .lab-card-sm {
+      background: var(--card);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .btn-pop {
+      border: 2.5px solid var(--ink);
+      border-radius: 13px;
+      box-shadow: 0 4px 0 var(--ink);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 800;
+    }
+    .btn-pop:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 var(--ink);
+    }
+    .btn-pop:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+    .btn-pop:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: 0 2px 0 var(--ink);
+      transform: translateY(2px);
+    }
+
+    /* Base-Ten Tactile Block Graphics */
+    .block-whole {
+      width: 68px;
+      height: 68px;
+      background-color: var(--whole);
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.28) 1px, transparent 1px);
+      background-size: 6.8px 6.8px;
+      border: 2.5px solid var(--ink);
+      border-radius: 8px;
+      box-shadow: 3px 3px 0 var(--ink);
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .block-whole:hover { transform: scale(1.06) rotate(-1.5deg); }
+
+    .block-tenth {
+      width: 17px;
+      height: 68px;
+      background-color: var(--tenth);
+      background-image: linear-gradient(to bottom, rgba(30,41,59,0.28) 1px, transparent 1px);
+      background-size: 100% 6.8px;
+      border: 2px solid var(--ink);
+      border-radius: 5px;
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .block-tenth:hover { transform: translateY(-3px) scale(1.06); }
+
+    .block-hundredth {
+      width: 17px;
+      height: 17px;
+      background-color: var(--hundredth);
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      box-shadow: 1.5px 1.5px 0 var(--ink);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .block-hundredth:hover { transform: scale(1.18); }
+
+    /* Compact blocks inside Sharing Trays */
+    .tray-whole {
+      width: 44px;
+      height: 44px;
+      background-color: var(--whole);
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.28) 1px, transparent 1px);
+      background-size: 4.4px 4.4px;
+      border: 2px solid var(--ink);
+      border-radius: 6px;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .tray-tenth {
+      width: 12px;
+      height: 44px;
+      background-color: var(--tenth);
+      background-image: linear-gradient(to bottom, rgba(30,41,59,0.25) 1px, transparent 1px);
+      background-size: 100% 4.4px;
+      border: 1.75px solid var(--ink);
+      border-radius: 4px;
+      box-shadow: 1.5px 1.5px 0 var(--ink);
+    }
+    .tray-hundredth {
+      width: 13px;
+      height: 13px;
+      background-color: var(--hundredth);
+      border: 1.75px solid var(--ink);
+      border-radius: 3px;
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    /* Animations */
+    @keyframes popIn {
+      0% { transform: scale(0.45); opacity: 0; }
+      75% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .anim-pop {
+      animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes smashFlash {
+      0% { transform: scale(1); filter: brightness(1); }
+      40% { transform: scale(1.15); filter: brightness(1.35); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+    .anim-smash {
+      animation: smashFlash 0.35s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .slide-up {
+      animation: slideUp 0.24s ease-out forwards;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+    }
+    .pulse-ring {
+      animation: pulseRing 1.1s ease-in-out infinite;
+    }
+
+    /* Hundredths Grid SVG hover */
+    .grid-cell {
+      transition: fill 0.08s ease;
+    }
+    .grid-cell.interactive-cell:hover {
+      filter: brightness(0.92);
+      cursor: pointer;
+    }
+
+    /* Clean scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(30, 41, 59, 0.22); border-radius: 999px; }
+
+    /* Desktop Zero-Scroll Architecture */
+    @media (min-width: 1024px) {
+      body {
+        height: 100dvh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      #mainStage {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+    }
+  </style>
+</head>
+<body class="selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- Confetti Overlay -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- ==================== TOP NAVIGATION HEADER ==================== -->
+  <header class="w-full px-3 sm:px-5 py-2.5 bg-[#FFFDF7]/95 border-b-[3px] border-slate-800 flex items-center justify-between gap-2 z-30 shrink-0">
+    <!-- Left: Path Map + Brand + World Pill -->
+    <div class="flex items-center gap-3 min-w-0">
+      <button id="openMapBtn" class="btn-pop bg-blue-600 text-white px-3.5 py-2 flex items-center gap-2 text-sm sm:text-base shrink-0" title="Open 4-World Lab Map">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+        </svg>
+        <span class="hidden sm:inline font-display font-bold">Lab Map</span>
+      </button>
+
+      <div class="min-w-0">
+        <div class="flex items-center gap-2.5">
+          <h1 class="font-display font-extrabold text-xl sm:text-2xl leading-none text-slate-900 truncate">Decimal Lab</h1>
+          <span id="worldBadge" class="text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-full border-2 border-slate-800 bg-amber-300 text-slate-900 shrink-0">
+            World 1
+          </span>
+        </div>
+        <div class="flex items-center gap-2.5 mt-1">
+          <div class="w-28 sm:w-40 h-2.5 bg-slate-200 rounded-full border border-slate-800 overflow-hidden">
+            <div id="globalProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 5%"></div>
+          </div>
+          <span id="progressLabel" class="text-xs sm:text-sm font-bold text-slate-700 font-mono-math">0/20</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center: Always-Visible Place Value Color Key (Desktop) -->
+    <div class="hidden xl:flex items-center gap-3 px-4 py-1.5 rounded-xl bg-white border-2 border-slate-800 text-sm font-bold">
+      <span class="flex items-center gap-1.5 text-blue-700">
+        <span class="inline-block w-4 h-4 rounded bg-blue-600 border border-slate-900"></span>
+        <span>1.0 Whole</span>
+      </span>
+      <span class="text-slate-300">|</span>
+      <span class="flex items-center gap-1.5 text-amber-700">
+        <span class="inline-block w-2 h-4 rounded-sm bg-amber-500 border border-slate-900"></span>
+        <span>0.1 Tenth</span>
+      </span>
+      <span class="text-slate-300">|</span>
+      <span class="flex items-center gap-1.5 text-emerald-700">
+        <span class="inline-block w-3 h-3 rounded-sm bg-emerald-500 border border-slate-900"></span>
+        <span>0.01 Hundredth</span>
+      </span>
+    </div>
+
+    <!-- Right: Stars, Sound, Teacher Studio -->
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 border-2 border-slate-800 font-bold text-base font-mono-math">
+        <span class="text-amber-500 text-lg leading-none">★</span>
+        <span id="starCountDisplay">0</span>
+      </div>
+
+      <button id="muteBtn" class="btn-pop bg-white hover:bg-slate-50 px-3 py-2 text-sm flex items-center" title="Toggle Sound Effects">
+        <svg id="soundOnIcon" class="w-5 h-5 text-slate-800" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+        </svg>
+        <svg id="soundOffIcon" class="w-5 h-5 text-rose-600 hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+        </svg>
+      </button>
+
+      <button id="openTeacherBtn" class="btn-pop bg-violet-600 text-white px-3.5 py-2 text-sm sm:text-base flex items-center gap-1.5" title="Open Teacher & Parent Guide">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span class="hidden sm:inline">Guide</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKBENCH (2-COLUMN DESKTOP) ==================== -->
+  <main id="mainStage" class="w-full max-w-[1440px] mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- LEFT COLUMN (7/12 or 8/12): VISUAL LAB WORKBENCH -->
+    <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3 min-h-0">
+      <div class="lab-card flex-1 flex flex-col overflow-hidden min-h-[400px] lg:min-h-0">
+
+        <!-- Stage Banner -->
+        <div class="px-4 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-slate-900 shrink-0">
+          <div class="flex items-center gap-3 min-w-0">
+            <span id="challengeNumPill" class="px-3 py-0.5 rounded-lg bg-amber-400 text-slate-900 font-display font-extrabold text-sm sm:text-base border-2 border-slate-900 shrink-0">
+              #1 / 20
+            </span>
+            <h2 id="challengeTitle" class="font-display font-bold text-lg sm:text-2xl leading-tight truncate">
+              Share the Tenth Rods
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <span id="modeBadge" class="text-xs sm:text-sm font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-emerald-500/25 text-emerald-100 border border-emerald-400/50">
+              Base-Ten Lab
+            </span>
+            <div class="flex items-center gap-1.5">
+              <button id="prevBtn" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-sm font-bold border border-slate-500" title="Previous Challenge">◀</button>
+              <button id="nextTopBtn" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-sm font-bold border border-slate-500" title="Next Challenge">▶</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Big Focal Equation Ribbon -->
+        <div class="px-4 py-2.5 bg-amber-50 border-b-2 border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div id="focalEquation" class="font-mono-math text-2xl sm:text-3xl font-extrabold text-slate-900 flex items-center gap-2.5">
+            <!-- Populated dynamically -->
+          </div>
+          <div id="placeValueChip" class="text-sm sm:text-base font-bold text-slate-700 bg-white px-3.5 py-1 rounded-xl border-2 border-slate-800">
+            <!-- e.g., "12 tenths split 4 ways" -->
+          </div>
+        </div>
+
+        <!-- Interactive Visual Workbench Canvas (Swaps between Base-Ten Trays & Hundredths Grids) -->
+        <div id="visualWorkbench" class="relative flex-1 overflow-y-auto p-4 sm:p-5 bg-slate-50/70 flex flex-col gap-4">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Chalk Nudge Floating Tip (Non-blocking inside workbench footer) -->
+        <div id="nudgeBar" class="hidden px-4 py-2.5 bg-slate-900 text-amber-100 border-t-2 border-amber-400 text-sm sm:text-base font-semibold slide-up shrink-0">
+        </div>
+
+        <!-- Post-Solve Rule Card (Slides in at bottom of workbench) -->
+        <div id="solvedBanner" class="hidden px-4 py-3.5 bg-emerald-50 border-t-[3px] border-slate-800 slide-up shrink-0">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white font-display font-bold text-xs sm:text-sm border-2 border-slate-900">SOLVED!</span>
+                <span id="solvedRuleTitle" class="font-display font-bold text-emerald-950 text-base sm:text-lg"></span>
+              </div>
+              <p id="solvedRuleText" class="text-sm sm:text-base font-semibold text-slate-800 leading-snug"></p>
+            </div>
+            <button id="continueNextBtn" class="btn-pop bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2.5 text-base sm:text-lg font-display shrink-0 flex items-center justify-center gap-1.5">
+              <span>Next Challenge</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN (5/12 or 4/12): CONTROLS, SMASH TOOLS & ANSWER CHECK -->
+    <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-3 min-h-0">
+      <div class="lab-card flex-1 flex flex-col overflow-y-auto p-4 sm:p-5 gap-4">
+
+        <!-- Milo the Lab Bot + Mission Prompt -->
+        <div class="flex items-start gap-3">
+          <div class="shrink-0 w-14 h-14 rounded-2xl bg-sky-100 border-[2.5px] border-slate-800 shadow-[3px_3px_0_#1E293B] flex items-center justify-center">
+            <svg id="miloSvg" class="w-12 h-12" viewBox="0 0 64 64"></svg>
+          </div>
+          <div class="flex-1 bg-blue-50 border-2 border-slate-800 rounded-2xl px-4 py-3">
+            <div id="missionHeader" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-blue-700 mb-1">Mission</div>
+            <p id="promptText" class="text-[15px] sm:text-[17px] font-semibold text-slate-800 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Misconception Recovery / Feedback Box -->
+        <div id="feedbackBox" class="hidden rounded-2xl border-[2.5px] px-4 py-3 text-sm sm:text-base font-semibold leading-relaxed slide-up">
+        </div>
+
+        <!-- Dynamic Controls Area (Smash/Deal buttons, Grid Brushes, Stamp Button, or Spot-the-Slip Choices) -->
+        <div id="controlsPanel" class="flex-1 flex flex-col gap-3.5">
+        </div>
+
+        <!-- Answer Submission Bar -->
+        <div id="answerSection" class="pt-3 border-t-2 border-dashed border-slate-300 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <label id="answerLabel" for="answerInput" class="text-sm font-extrabold uppercase tracking-wider text-slate-700">
+              Value in Each Tray (Quotient)
+            </label>
+            <span id="answerHelper" class="text-xs sm:text-sm font-bold text-slate-500 font-mono-math"></span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input
+              id="answerInput"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              placeholder="e.g. 0.3"
+              class="flex-1 px-4 py-3 rounded-xl border-[2.5px] border-slate-800 font-mono-math text-2xl font-extrabold bg-white focus:outline-none focus:ring-4 focus:ring-amber-300"
+            />
+            <button id="checkAnswerBtn" class="btn-pop bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-3 text-lg font-display">
+              Check!
+            </button>
+          </div>
+        </div>
+
+        <!-- Utility Row: Reset + Hint -->
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="resetChallengeBtn" class="btn-pop bg-slate-100 hover:bg-slate-200 text-slate-800 px-4 py-2.5 text-sm sm:text-base">
+            ↺ Reset Lab
+          </button>
+          <button id="hintBtn" class="btn-pop bg-amber-300 hover:bg-amber-400 text-slate-900 px-4 py-2.5 text-sm sm:text-base flex items-center gap-1.5">
+            <span>💡</span>
+            <span>Nudge Me</span>
+          </button>
+        </div>
+
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== 4-WORLD LAB MAP DRAWER ==================== -->
+  <div id="mapDrawerOverlay" class="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] z-40 hidden">
+    <div class="absolute left-0 top-0 bottom-0 w-full max-w-xl bg-[#FFFDF7] border-r-[4px] border-slate-900 shadow-2xl flex flex-col">
+      <div class="px-5 py-4 bg-blue-600 text-white border-b-[3px] border-slate-900 flex items-center justify-between">
+        <div>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl leading-tight">4-World Lab Map</h2>
+          <p class="text-sm font-semibold text-blue-100 mt-0.5">Grade 5 • Visual Decimal Models</p>
+        </div>
+        <button id="closeMapBtn" class="btn-pop bg-white text-slate-900 px-3.5 py-1.5 text-base">✕</button>
+      </div>
+      <div id="mapWorldsList" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TEACHER & PARENT STUDIO DRAWER ==================== -->
+  <div id="teacherDrawerOverlay" class="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] z-40 hidden">
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-lg bg-[#FFFDF7] border-l-[4px] border-slate-900 shadow-2xl flex flex-col">
+      <div class="px-5 py-4 bg-violet-600 text-white border-b-[3px] border-slate-900 flex items-center justify-between">
+        <div>
+          <h2 class="font-display font-extrabold text-2xl leading-tight">Parent & Teacher Guide</h2>
+          <p class="text-sm font-semibold text-violet-100 mt-0.5">Visual Reasoning • Misconception Radar • Instant Jump</p>
+        </div>
+        <button id="closeTeacherBtn" class="btn-pop bg-white text-slate-900 px-3.5 py-1.5 text-base">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <!-- Active Challenge Walkthrough -->
+        <div class="lab-card-sm p-4 bg-white">
+          <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-violet-700 mb-1">Active Challenge Visual Strategy</div>
+          <div id="guideProblemTitle" class="font-mono-math font-extrabold text-xl text-slate-900 mb-2"></div>
+          <div id="guideSteps" class="text-sm sm:text-base font-semibold text-slate-800 bg-emerald-50 border-2 border-emerald-300 rounded-xl p-3 mb-3 leading-relaxed"></div>
+          <div id="guidePedagogy" class="text-sm font-semibold text-slate-700 bg-amber-50 border border-amber-300 rounded-xl p-3 leading-relaxed"></div>
+        </div>
+
+        <!-- Misconception Radar -->
+        <div class="lab-card-sm p-4 bg-white">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-rose-700">Misconception Radar</span>
+            <button id="clearStatsBtn" class="text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-900 underline">Clear</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-sm">
+            <div class="p-3 rounded-xl bg-slate-50 border-2 border-slate-200">
+              <div class="font-bold text-slate-600">10× Decimal Slip</div>
+              <div id="statPlaceSlip" class="font-mono-math text-2xl font-extrabold text-amber-600 mt-0.5">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border-2 border-slate-200">
+              <div class="font-bold text-slate-600">Zero Placeholder</div>
+              <div id="statZeroPlace" class="font-mono-math text-2xl font-extrabold text-rose-600 mt-0.5">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border-2 border-slate-200">
+              <div class="font-bold text-slate-600">Unshared Leftover</div>
+              <div id="statLeftover" class="font-mono-math text-2xl font-extrabold text-blue-600 mt-0.5">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border-2 border-slate-200">
+              <div class="font-bold text-slate-600">Unequal Grid Teams</div>
+              <div id="statUnequalGrid" class="font-mono-math text-2xl font-extrabold text-violet-600 mt-0.5">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Instant Jump -->
+        <div class="lab-card-sm p-4 bg-white">
+          <label for="guideJumpSelect" class="block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-700 mb-2">
+            Instant Jump (All 20 Challenges)
+          </label>
+          <select id="guideJumpSelect" class="w-full p-3 rounded-xl border-2 border-slate-800 font-semibold text-base bg-slate-50"></select>
+        </div>
+
+        <!-- Reset Progress -->
+        <div class="pt-1 flex items-center justify-end">
+          <button id="resetProgressBtn" class="btn-pop bg-rose-100 hover:bg-rose-200 text-rose-800 px-4 py-2 text-sm">
+            Reset All Stars & Progress
+          </button>
+        </div>
+        <div id="resetConfirmBox" class="hidden p-3 rounded-xl bg-rose-50 border-2 border-rose-500 flex items-center justify-between gap-2 text-sm font-bold">
+          <span class="text-rose-800">Erase all progress?</span>
+          <div class="flex gap-2">
+            <button id="confirmResetYes" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold">Yes</button>
+            <button id="confirmResetNo" class="px-3 py-1.5 rounded-lg bg-white border border-slate-400 font-bold">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== WORLD CELEBRATION MODAL ==================== -->
+  <div id="worldModalOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4">
+    <div class="lab-card max-w-md w-full p-6 sm:p-7 bg-[#FFFDF7] text-center slide-up">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-amber-300 border-[3px] border-slate-900 shadow-[4px_4px_0_#1E293B] text-3xl mb-3">
+        🎉
+      </div>
+      <h2 id="worldModalTitle" class="font-display font-extrabold text-3xl text-slate-900 mb-2">World Complete!</h2>
+      <p id="worldModalMsg" class="text-base font-semibold text-slate-700 mb-6 leading-relaxed"></p>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button id="worldModalNextBtn" class="btn-pop bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3.5 text-lg font-display">
+          Continue →
+        </button>
+        <button id="worldModalMapBtn" class="btn-pop bg-white hover:bg-slate-50 text-slate-900 px-5 py-3.5 text-base">
+          Open Lab Map
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. AUDIO ENGINE (TONE.JS MUSICAL MATH SONIFICATION)
+      // =======================================================================
+      const Sound = {
+        ready: false,
+        muted: false,
+        marimba: null,
+        pop: null,
+        chime: null,
+
+        async init() {
+          if (this.ready || typeof Tone === 'undefined') return;
+          try {
+            await Tone.start();
+            this.marimba = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.005, decay: 0.22, sustain: 0.06, release: 0.35 }
+            }).toDestination();
+            this.marimba.volume.value = -10;
+
+            this.pop = new Tone.MembraneSynth({
+              pitchDecay: 0.02,
+              octaves: 2.5,
+              envelope: { attack: 0.002, decay: 0.09, sustain: 0, release: 0.05 }
+            }).toDestination();
+            this.pop.volume.value = -14;
+
+            this.chime = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.01, decay: 0.28, sustain: 0.08, release: 0.6 }
+            }).toDestination();
+            this.chime.volume.value = -11;
+
+            this.ready = true;
+          } catch (e) {}
+        },
+
+        // Exciting cascading burst when smashing 1 Whole -> 10 Tenths or 1 Tenth -> 10 Hundredths
+        playSmash(highPitch = false) {
+          if (this.muted) return;
+          this.init().then(() => {
+            if (!this.marimba) return;
+            try {
+              const notes = highPitch
+                ? ['C5', 'E5', 'G5', 'A5', 'C6']
+                : ['C4', 'E4', 'G4', 'A4', 'C5'];
+              const now = Tone.now();
+              notes.forEach((n, i) => {
+                this.marimba.triggerAttackRelease(n, '16n', now + i * 0.045);
+              });
+            } catch (e) {}
+          });
+        },
+
+        playDeal(type) {
+          if (this.muted) return;
+          this.init().then(() => {
+            if (!this.marimba) return;
+            const note = type === 'whole' ? 'C4' : (type === 'tenth' ? 'G4' : 'D5');
+            try { this.marimba.triggerAttackRelease(note, '16n'); } catch (e) {}
+          });
+        },
+
+        playPaint(teamIdx) {
+          if (this.muted) return;
+          this.init().then(() => {
+            if (!this.marimba) return;
+            const scale = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6'];
+            try { this.marimba.triggerAttackRelease(scale[teamIdx % scale.length], '32n'); } catch (e) {}
+          });
+        },
+
+        playKnock() {
+          if (this.muted) return;
+          this.init().then(() => {
+            try { this.pop && this.pop.triggerAttackRelease('C2', '16n'); } catch (e) {}
+          });
+        },
+
+        playSuccess() {
+          if (this.muted) return;
+          this.init().then(() => {
+            if (!this.chime) return;
+            try {
+              const now = Tone.now();
+              this.chime.triggerAttackRelease(['C5', 'E5'], '8n', now);
+              this.chime.triggerAttackRelease(['G5', 'B5'], '8n', now + 0.1);
+              this.chime.triggerAttackRelease(['C6', 'E6', 'G6'], '4n', now + 0.21);
+            } catch (e) {}
+          });
+        }
+      };
+
+      // =======================================================================
+      // 2. CURRICULUM DATA: 4 WORLDS, 20 HAND-CRAFTED VISUAL CHALLENGES
+      // =======================================================================
+      const TEAM_COLORS = [
+        { name: 'Blue',    hex: '#2563EB', light: '#DBEAFE', text: '#1E3A8A' },
+        { name: 'Mango',   hex: '#F59E0B', light: '#FEF3C7', text: '#78350F' },
+        { name: 'Emerald', hex: '#10B981', light: '#D1FAE5', text: '#064E3B' },
+        { name: 'Coral',   hex: '#F43F5E', light: '#FFE4E6', text: '#881337' },
+        { name: 'Violet',  hex: '#7C3AED', light: '#EDE9FE', text: '#4C1D95' },
+        { name: 'Sky',     hex: '#0EA5E9', light: '#E0F2FE', text: '#0C4A6E' }
+      ];
+
+      const WORLDS = [
+        {
+          id: 1,
+          name: 'World 1: Smash & Share Tenths',
+          shortName: 'World 1',
+          badgeColor: 'bg-blue-100 text-blue-900',
+          desc: 'Smash Whole flats into 10 Tenth rods and share them fairly across trays—starting with 1.2 ÷ 4 = 0.3!'
+        },
+        {
+          id: 2,
+          name: 'World 2: Hundredths & Double-Smash',
+          shortName: 'World 2',
+          badgeColor: 'bg-amber-100 text-amber-900',
+          desc: 'Smash leftover Tenths into 10 Hundredth cubes to discover hidden zeros (1.4 ÷ 4 = 0.35) and zero placeholders (0.15 ÷ 3 = 0.05)!'
+        },
+        {
+          id: 3,
+          name: 'World 3: Hundredths Grid Studio',
+          shortName: 'World 3',
+          badgeColor: 'bg-emerald-100 text-emerald-900',
+          desc: 'Paint 10×10 Hundredths Grids into equal color teams using Tenths-column and Hundredths-tile brushes.'
+        },
+        {
+          id: 4,
+          name: 'World 4: Decimal Detective & Stamp Lab',
+          shortName: 'World 4',
+          badgeColor: 'bg-violet-100 text-violet-900',
+          desc: 'Catch sneaky place-value slips, stamp equal decimal groups (1.2 ÷ 0.3 = 4), and conquer the Double-Smash Boss!'
+        }
+      ];
+
+      const CHALLENGES = [
+        // ==================== WORLD 1: SMASH & SHARE TENTHS (5) ====================
+        {
+          id: 1, world: 1, type: 'blocks', title: 'Warm-Up: Share Tenth Rods',
+          dividend: 0.8, divisor: 4, quotient: 0.2,
+          startBlocks: { w: 0, t: 8, h: 0 },
+          unitNote: '8 tenths split 4 ways',
+          prompt: 'You have 8 Tenth rods (0.8) and 4 trays. Deal them evenly into all 4 trays, then enter how much sits in ONE tray!',
+          hints: [
+            'Tap "Deal 1 Tenth to Each Tray" twice to share all 8 mango rods.',
+            'Each tray ends up with 2 Tenth rods, which is written as 0.2!'
+          ],
+          ruleTitle: 'Tenths Share Just Like Whole Numbers!',
+          ruleText: '8 tenths ÷ 4 = 2 tenths, so 0.8 ÷ 4 = 0.2. Keep the decimal point in the tenths place!',
+          walkthrough: 'Deal 4 tenths (1 per tray), then deal the remaining 4 tenths → 2 tenths (0.2) per tray.',
+          pedagogy: 'Builds instant confidence with equal sharing before introducing regrouping (smashing).'
+        },
+        {
+          id: 2, world: 1, type: 'blocks', title: 'Flagship Smash: 1.2 ÷ 4',
+          dividend: 1.2, divisor: 4, quotient: 0.3,
+          startBlocks: { w: 1, t: 2, h: 0 },
+          unitNote: '12 tenths split 4 ways',
+          prompt: '1 Whole flat cannot split across 4 trays—SMASH it into 10 Tenth rods, then share all 12 tenths fairly!',
+          hints: [
+            'Tap the blue Whole flat (or the Hammer button) to smash 1 Whole into 10 Tenth rods!',
+            'Now you have 12 Tenth rods total! Deal 1 Tenth to each of the 4 trays until 0 remain.',
+            'Each tray has 3 Tenth rods → 0.3 (not 3!).'
+          ],
+          ruleTitle: '1 Whole = 10 Tenths!',
+          ruleText: '1.2 is 12 tenths. Splitting 12 tenths into 4 equal groups gives 3 tenths per group: 1.2 ÷ 4 = 0.3!',
+          walkthrough: 'Smash 1 Whole → 10 Tenths (total 12 Tenths) → Deal 3 Tenths to each of the 4 trays → 0.3.',
+          pedagogy: 'Directly teaches the anchor main idea: regrouping 1.2 into 12 tenths makes division concrete.'
+        },
+        {
+          id: 3, world: 1, type: 'blocks', title: 'Three-Tray Tenths Split',
+          dividend: 1.5, divisor: 3, quotient: 0.5,
+          startBlocks: { w: 1, t: 5, h: 0 },
+          unitNote: '15 tenths split 3 ways',
+          prompt: 'Share 1.5 (1 Whole + 5 Tenths) across 3 equal trays. Smash the Whole flat first!',
+          hints: [
+            'Smash 1 Whole into 10 Tenths so you have 15 Tenths total.',
+            '15 tenths ÷ 3 trays = 5 tenths per tray → 0.5!'
+          ],
+          ruleTitle: 'Half a Whole = 5 Tenths (0.5)',
+          ruleText: '1.5 = 15 tenths. Sharing 15 tenths across 3 trays puts 5 tenths (0.5) in every tray!',
+          walkthrough: 'Smash 1 Whole → 15 Tenths → Deal 5 Tenths to each of the 3 trays → 0.5.',
+          pedagogy: 'Reinforces the 1 Whole = 10 Tenths trade with a super-friendly benchmark quotient (0.5).'
+        },
+        {
+          id: 4, world: 1, type: 'blocks', title: 'Double Whole Smash: 2.4 ÷ 6',
+          dividend: 2.4, divisor: 6, quotient: 0.4,
+          startBlocks: { w: 2, t: 4, h: 0 },
+          unitNote: '24 tenths split 6 ways',
+          prompt: '2 Wholes cannot split across 6 trays! Smash BOTH Whole flats into 20 Tenths, then share all 24 tenths evenly.',
+          hints: [
+            'Tap the Smash button twice to trade 2 Wholes into 20 Tenths (24 Tenths total!).',
+            '24 tenths ÷ 6 trays = 4 tenths per tray → 0.4!'
+          ],
+          ruleTitle: 'Trade Multiple Wholes Anytime!',
+          ruleText: '2.4 = 24 tenths. Since 24 ÷ 6 = 4, each tray receives 4 tenths (0.4)!',
+          walkthrough: 'Smash 2 Wholes → 24 Tenths → Deal 4 Tenths to each of the 6 trays → 0.4.',
+          pedagogy: 'Extends regrouping to multi-whole dividends where the quotient is still less than 1.'
+        },
+        {
+          id: 5, world: 1, type: 'blocks', title: 'Smart Architect: Keep Wholes Whole!',
+          dividend: 3.6, divisor: 3, quotient: 1.2,
+          startBlocks: { w: 3, t: 6, h: 0 },
+          unitNote: '3 wholes & 6 tenths split 3 ways',
+          prompt: 'Pause before smashing! You have 3 Wholes and 3 trays—can you deal the Whole flats directly first?',
+          hints: [
+            'Tap "Deal 1 Whole to Each Tray" right away—each tray gets 1 Whole!',
+            'Now deal the 6 Tenth rods: 2 Tenths per tray. Total per tray = 1.2!'
+          ],
+          ruleTitle: 'World 1 Mastered: Only Smash What Won\'t Share!',
+          ruleText: '3.6 ÷ 3 = (3 wholes ÷ 3) + (6 tenths ÷ 3) = 1 whole + 2 tenths = 1.2!',
+          walkthrough: 'Deal 1 Whole to each tray (3 used) + Deal 2 Tenths to each tray (6 used) → 1.2.',
+          pedagogy: 'Prevents blind over-smashing; teaches students to divide the largest place value first.'
+        },
+
+        // ==================== WORLD 2: HUNDREDTHS & DOUBLE-SMASH (5) ====================
+        {
+          id: 6, world: 2, type: 'blocks', title: 'Meet the Hundredths Cubes!',
+          dividend: 0.48, divisor: 4, quotient: 0.12,
+          startBlocks: { w: 0, t: 4, h: 8 },
+          unitNote: '4 tenths & 8 hundredths split 4 ways',
+          prompt: 'Green cubes are Hundredths (0.01)! Deal the 4 Tenth rods and 8 Hundredth cubes evenly into 4 trays.',
+          hints: [
+            'Deal 1 Tenth to each of the 4 trays.',
+            'Deal the 8 Hundredths (2 per tray). Each tray holds 1 Tenth + 2 Hundredths = 0.12!'
+          ],
+          ruleTitle: 'Read Tenths + Hundredths Together',
+          ruleText: '1 tenth (0.1) + 2 hundredths (0.02) = 0.12. Check: 0.12 × 4 = 0.48!',
+          walkthrough: 'Deal 1 Tenth to each tray + Deal 2 Hundredths to each tray → 0.12.',
+          pedagogy: 'Introduces hundredths cubes cleanly without regrouping first.'
+        },
+        {
+          id: 7, world: 2, type: 'blocks', title: 'Double-Smash Magic: 1.35 ÷ 3',
+          dividend: 1.35, divisor: 3, quotient: 0.45,
+          startBlocks: { w: 1, t: 3, h: 5 },
+          unitNote: 'Regroup Whole → Tenths → Hundredths',
+          prompt: 'Step 1: Smash the Whole and deal Tenths. Step 2: Watch what happens to the leftover Tenth—smash it into 10 Hundredths!',
+          hints: [
+            'Smash 1 Whole → 13 Tenths! Deal Tenths 4 times (each tray gets 4 Tenths, leaving 1 Tenth).',
+            'Smash that 1 leftover Tenth into 10 Hundredths → now you have 15 Hundredths!',
+            'Deal 15 Hundredths across 3 trays (5 each). Tray total = 4 Tenths + 5 Hundredths = 0.45!'
+          ],
+          ruleTitle: '1 Tenth = 10 Hundredths!',
+          ruleText: 'Whenever tenths are left over, smashing each tenth into 10 hundredths keeps the sharing going cleanly: 1.35 ÷ 3 = 0.45!',
+          walkthrough: '1W → 13T → 4T/tray (1T left) → Smash 1T → 15H → 5H/tray → 0.45.',
+          pedagogy: 'The centerpiece concrete model for standard multi-place decimal division.'
+        },
+        {
+          id: 8, world: 2, type: 'blocks', title: 'The Hidden Zero: 1.4 ÷ 4',
+          dividend: 1.4, divisor: 4, quotient: 0.35,
+          startBlocks: { w: 1, t: 4, h: 0 },
+          unitNote: '1.4 = 1.40 (140 hundredths)',
+          prompt: 'Wait—there are ZERO green hundredths in 1.4! Smash and share to see where the hundredths magically appear from!',
+          hints: [
+            'Smash 1 Whole → 14 Tenths. Deal 3 Tenths to each of the 4 trays (12 used, 2 Tenths left!).',
+            'Smash BOTH leftover Tenths into 20 Hundredths!',
+            'Share 20 Hundredths across 4 trays (5 each) → 0.35!'
+          ],
+          ruleTitle: 'Why Annexing a Zero Works!',
+          ruleText: 'Writing 1.4 as 1.40 isn\'t a magic trick—it means smashing your 2 leftover tenths into 20 hundredths so 4 trays each get 0.35!',
+          walkthrough: '1W → 14T → 3T/tray (2T left) → Smash 2T → 20H → 5H/tray → 0.35.',
+          pedagogy: 'Eliminates rote memorization of "add a zero at the end" (Topic 6-4) by showing the physical regrouping.'
+        },
+        {
+          id: 9, world: 2, type: 'blocks', title: 'Zero-Placeholder Rescue: 0.15 ÷ 3',
+          dividend: 0.15, divisor: 3, quotient: 0.05,
+          startBlocks: { w: 0, t: 1, h: 5 },
+          unitNote: '15 hundredths split 3 ways',
+          prompt: 'Careful! You have 1 Tenth and 5 Hundredths for 3 trays. Smash the Tenth and look closely at how many Tenths end up in each tray!',
+          hints: [
+            '1 Tenth can\'t split across 3 trays—smash it into 10 Hundredths (15 Hundredths total)!',
+            'Deal 5 Hundredths to each tray. Notice there are ZERO Tenths rods in each tray!',
+            '0 Wholes, 0 Tenths, 5 Hundredths is written 0.05 (NOT 0.5!).'
+          ],
+          ruleTitle: 'The Zero Placeholder Protects Place Value',
+          ruleText: 'Each tray holds 0 tenths and 5 hundredths, so we write 0.05! Without the zero, 0.5 would mean 5 giant tenth rods!',
+          walkthrough: 'Smash 1T → 15H → Deal 5H to each of 3 trays (0 Tenths!) → 0.05.',
+          pedagogy: 'Directly confronts the #1 Topic 6 misconception: dropping the tenths zero placeholder.'
+        },
+        {
+          id: 10, world: 2, type: 'blocks', title: 'Double-Smash Sprint: 2.16 ÷ 4',
+          dividend: 2.16, divisor: 4, quotient: 0.54,
+          startBlocks: { w: 2, t: 1, h: 6 },
+          unitNote: '216 hundredths split 4 ways',
+          prompt: 'Smash 2 Wholes into Tenths, share as many Tenths as you can, then smash the leftover Tenth into Hundredths!',
+          hints: [
+            'Smash both Wholes → 21 Tenths! Deal 5 Tenths to each of the 4 trays (1 Tenth remains).',
+            'Smash the 1 leftover Tenth → 16 Hundredths total!',
+            '16 Hundredths ÷ 4 trays = 4 Hundredths each. Total = 0.54!'
+          ],
+          ruleTitle: 'World 2 Mastered: Regrouping Pro!',
+          ruleText: '2.16 ÷ 4 = 0.54 because 21 tenths split into 5 tenths each (1 leftover) + 16 hundredths split into 4 hundredths each!',
+          walkthrough: '2W → 21T → 5T/tray (1T left) → Smash 1T → 16H → 4H/tray → 0.54.',
+          pedagogy: 'Solidifies full fluency across Wholes → Tenths → Hundredths regrouping.'
+        },
+
+        // ==================== WORLD 3: HUNDREDTHS GRID STUDIO (5) ====================
+        {
+          id: 11, world: 3, type: 'grid', title: 'Grid Flagship: 1.2 ÷ 4',
+          dividend: 1.2, divisor: 4, quotient: 0.3,
+          shadedCells: 120,
+          unitNote: '120 squares (12 columns) → 4 equal teams',
+          prompt: 'See 1.2 ÷ 4 on 10×10 Hundredths Grids! Use the Column Brush (0.10) to paint 4 equal color teams across the 12 shaded columns.',
+          hints: [
+            'There are 12 shaded columns total. 12 ÷ 4 = 3 columns per team!',
+            'Pick Team 1 and click 3 columns, Team 2 for 3 columns, Team 3 for 3 columns, Team 4 for 3 columns.',
+            'Each team owns 3 columns = 30 hundredths = 0.3!'
+          ],
+          ruleTitle: 'Columns = Tenths on a 10×10 Grid!',
+          ruleText: '12 columns partitioned into 4 equal color teams puts 3 columns (0.30 = 0.3) in each team!',
+          walkthrough: 'Paint 4 color teams of 3 full columns (0.30) each across the 1.20 shaded area → 0.3.',
+          pedagogy: 'Connects the exact same flagship problem (1.2 ÷ 4) from Base-Ten Blocks to Hundredths Grids.'
+        },
+        {
+          id: 12, world: 3, type: 'grid', title: 'Five Equal Teams: 0.60 ÷ 5',
+          dividend: 0.6, divisor: 5, quotient: 0.12,
+          shadedCells: 60,
+          unitNote: '60 hundredths → 5 equal teams',
+          prompt: '60 squares (0.60) are shaded. Paint 5 equal color teams! Tip: Give each team 1 full column (0.10) first, then split the last column with the Tile Brush!',
+          hints: [
+            'Use Column Brush (0.10) to give Teams 1–5 one full column each (50 squares used!).',
+            '10 squares remain in column 6! Switch to Tile Brush (0.01) and give each team 2 squares.',
+            'Every team has 12 squares = 0.12!'
+          ],
+          ruleTitle: 'Mix Columns & Squares to Split Cleanly',
+          ruleText: '0.60 ÷ 5 = (0.50 ÷ 5) + (0.10 ÷ 5) = 0.10 + 0.02 = 0.12!',
+          walkthrough: 'Give each of 5 teams 1 column (10 sq) + 2 individual squares = 12 squares = 0.12.',
+          pedagogy: 'Visually mirrors the Distributive Property right inside a single 10×10 grid!'
+        },
+        {
+          id: 13, world: 3, type: 'grid', title: 'Three-Way Mosaic: 0.96 ÷ 3',
+          dividend: 0.96, divisor: 3, quotient: 0.32,
+          shadedCells: 96,
+          unitNote: '96 hundredths → 3 equal teams',
+          prompt: '96 squares (0.96) are ready! Partition them into 3 equal color teams using Column + Tile brushes.',
+          hints: [
+            'Give each of the 3 teams 3 full columns first (9 columns = 90 squares!).',
+            '6 squares remain! Use the Tile Brush to give each team 2 squares.',
+            'Each team has 3 columns + 2 squares = 0.32!'
+          ],
+          ruleTitle: 'Grid Partitioning Shows Every Place Value',
+          ruleText: '96 hundredths ÷ 3 = 32 hundredths = 0.32 per team!',
+          walkthrough: '3 teams × (3 columns + 2 squares) = 32 squares each → 0.32.',
+          pedagogy: 'Shows how 9 tenths + 6 hundredths decompose cleanly on a single grid.'
+        },
+        {
+          id: 14, world: 3, type: 'grid', title: 'Dual-Grid Partition: 1.50 ÷ 5',
+          dividend: 1.5, divisor: 5, quotient: 0.3,
+          shadedCells: 150,
+          unitNote: '15 columns → 5 equal teams',
+          prompt: '1.50 spans 15 full columns across two grids! Paint 5 equal color teams with the Column Brush.',
+          hints: [
+            '15 columns ÷ 5 teams = 3 columns per team!',
+            'Each team gets 3 columns = 30 squares = 0.30 (or 0.3).'
+          ],
+          ruleTitle: '1.50 Split 5 Ways = 0.30 Each',
+          ruleText: 'Notice how Team 4 can cross the border between Grid 1 and Grid 2—3 columns is ALWAYS 0.30!',
+          walkthrough: 'Paint 5 teams of 3 columns each across the 15 shaded columns → 0.3.',
+          pedagogy: 'Shows that a group can bridge across two whole grids without changing its decimal size.'
+        },
+        {
+          id: 15, world: 3, type: 'grid', title: 'Tiny Tiles Precision: 0.28 ÷ 4',
+          dividend: 0.28, divisor: 4, quotient: 0.07,
+          shadedCells: 28,
+          unitNote: '28 hundredths → 4 equal teams',
+          prompt: 'Only 28 tiny hundredth squares (0.28) are shaded! Switch to the Tile Brush (0.01) and paint 4 equal teams.',
+          hints: [
+            '28 squares ÷ 4 teams = 7 tiny squares per team!',
+            '7 hundredths is written 0.07 (less than 1 full column!).'
+          ],
+          ruleTitle: 'World 3 Mastered: Grid Vision Unlocked!',
+          ruleText: '7 single squares out of 100 is 0.07—way smaller than 7 full columns (0.70)!',
+          walkthrough: 'Paint 4 teams of 7 individual squares each → 0.07.',
+          pedagogy: 'Gives an unmistakable visual anchor for why 0.07 ≠ 0.7.'
+        },
+
+        // ==================== WORLD 4: DETECTIVE & STAMP LAB (5) ====================
+        {
+          id: 16, world: 4, type: 'detective', title: 'Decimal Detective: Maya\'s Slip',
+          dividend: 1.2, divisor: 4, quotient: 0.3,
+          trayBlocks: { w: 0, t: 3, h: 0 },
+          studentClaim: 'Maya wrote: 1.2 ÷ 4 = 3',
+          unitNote: 'Spot the 10× place-value slip!',
+          prompt: 'Maya said: "12 ÷ 4 = 3, so 1.2 ÷ 4 = 3!" Look at the 4 finished trays on the left. What is Maya\'s mistake?',
+          choices: [
+            { label: 'Each tray holds 3 TENTHS (mango rods), not 3 Wholes! The true answer is 0.3.', valid: true, why: 'Spot on! 1.2 is 12 tenths, so 12 tenths ÷ 4 = 3 tenths = 0.3!' },
+            { label: 'Maya should have gotten 0.03 (3 hundredths).', valid: false, trap: 'placeSlip', why: 'Look closely at Tray 1: those are mango Tenth rods, not green Hundredth cubes!' },
+            { label: 'Maya is right because 12 ÷ 4 = 3.', valid: false, trap: 'placeSlip', why: 'Check reasonableness: can 4 groups of 3 (total 12) ever come from 1.2?' }
+          ],
+          hints: [
+            'Check the color of the 3 blocks in each tray: mango rods = Tenths (0.1)!',
+            '3 tenths is written 0.3, not 3.'
+          ],
+          ruleTitle: 'Always Check the Unit Name!',
+          ruleText: '12 ÷ 4 = 3 helps with the digits, while the visual blocks tell you the place value: 3 TENTHS = 0.3!',
+          walkthrough: 'Visual model proves each of the 4 trays holds 3 Tenth rods (0.3), not 3 Whole flats (3.0).',
+          pedagogy: 'Builds metacognitive error detection against the classic whole-number transfer mistake.'
+        },
+        {
+          id: 17, world: 4, type: 'detective', title: 'Decimal Detective: Sam\'s Missing Zero',
+          dividend: 0.18, divisor: 3, quotient: 0.06,
+          trayBlocks: { w: 0, t: 0, h: 6 },
+          studentClaim: 'Sam wrote: 0.18 ÷ 3 = 0.6',
+          unitNote: 'Spot the missing zero placeholder!',
+          prompt: 'Sam divided 0.18 by 3 and wrote 0.6! Inspect the 3 finished trays on the left and fix Sam\'s decimal!',
+          choices: [
+            { label: 'Sam forgot the zero in the tenths place! 6 green Hundredth cubes = 0.06.', valid: true, why: 'Brilliant catch! 0.6 × 3 would be 1.8, whereas 0.06 × 3 = 0.18!' },
+            { label: 'Sam should have written 6.0.', valid: false, trap: 'placeSlip', why: '6.0 means 6 giant blue Whole flats! Look at the tiny green cubes in each tray.' },
+            { label: '0.18 ÷ 3 cannot be divided evenly.', valid: false, trap: 'zeroPlace', why: '18 hundredths divides evenly into 3 trays of 6 hundredths (0.06)!' }
+          ],
+          hints: [
+            'Count the mango Tenth rods in Tray 1: there are ZERO! Count the green cubes: 6 Hundredths.',
+            '0 Wholes, 0 Tenths, 6 Hundredths = 0.06!'
+          ],
+          ruleTitle: 'Zero Holds the Empty Tenths Seat!',
+          ruleText: '0.18 is 18 hundredths. 18 hundredths ÷ 3 = 6 hundredths = 0.06!',
+          walkthrough: 'Each tray has 0 Tenths and 6 Hundredths → 0.06 (whereas Sam\'s 0.6 is 10× too big!).',
+          pedagogy: 'Cements why 0.18 ÷ 3 = 0.06 via direct visual comparison against 0.6.'
+        },
+        {
+          id: 18, world: 4, type: 'stamp', title: 'Stamp Lab: 1.2 ÷ 0.3 (Decimal ÷ Decimal!)',
+          dividend: 1.2, divisor: 0.3, quotient: 4,
+          shadedCells: 120, stampCells: 30,
+          unitNote: 'How many 0.3-sized ribbons fit in 1.2?',
+          prompt: 'Instead of 3 trays, we are measuring: how many 0.3-sized ribbons fit inside 1.2? Tap the Stamp button to fill the grid!',
+          hints: [
+            'Each stamp covers 3 full columns (0.30). Tap "Stamp 0.30 Group" until all 1.20 is filled!',
+            'Count your colorful stamps: 4 full groups of 0.3 fit in 1.2, so 1.2 ÷ 0.3 = 4!'
+          ],
+          ruleTitle: 'Dividing by a Decimal < 1 Gives a BIGGER Number!',
+          ruleText: '1.2 ÷ 0.3 asks "How many 0.3s fit in 1.2?" The grid proves 4 whole stamps fit—so 1.2 ÷ 0.3 = 4!',
+          walkthrough: 'Stamp 4 groups of 30 squares (0.30) across 120 squares (1.20) → Quotient = 4.',
+          pedagogy: 'Bridges Topic 6-3 models directly to Topic 6-5/6-6 quotitive (measurement) decimal division.'
+        },
+        {
+          id: 19, world: 4, type: 'stamp', title: 'Quarter-Grid Stamp: 1.5 ÷ 0.25',
+          dividend: 1.5, divisor: 0.25, quotient: 6,
+          shadedCells: 150, stampCells: 25,
+          unitNote: 'How many 0.25 blocks fit in 1.50?',
+          prompt: 'Think of quarters! How many 0.25-sized stamps (25 squares each) fit inside 1.50? Stamp across both grids and count!',
+          hints: [
+            '4 stamps of 0.25 fill the entire first Whole (1.00)!',
+            '2 more stamps fill the remaining 0.50 → 6 stamps total!'
+          ],
+          ruleTitle: 'Four Quarters Make 1.00, Six Make 1.50!',
+          ruleText: '1.50 ÷ 0.25 = 6! Visually seeing 6 quarter-stamps makes dividing by decimals intuitive.',
+          walkthrough: 'Stamp 6 groups of 25 squares (0.25) across 150 squares (1.50) → Quotient = 6.',
+          pedagogy: 'Connects money/quarter intuition directly to 10×10 hundredths grid measurement.'
+        },
+        {
+          id: 20, world: 4, type: 'blocks', title: 'BOSS LAB: Double-Smash 2.76 ÷ 6',
+          dividend: 2.76, divisor: 6, quotient: 0.46,
+          startBlocks: { w: 2, t: 7, h: 6 },
+          unitNote: '276 hundredths split 6 ways',
+          prompt: 'Final Master Challenge! Smash 2 Wholes into Tenths, share across 6 trays, smash the leftover Tenths into Hundredths, and finish strong!',
+          hints: [
+            'Smash both Wholes → 27 Tenths! Deal 4 Tenths to each of the 6 trays (24 used, 3 Tenths remain!).',
+            'Smash all 3 leftover Tenths into 30 Hundredths → 36 Hundredths total!',
+            '36 Hundredths ÷ 6 trays = 6 Hundredths each. Each tray holds 0.46!'
+          ],
+          ruleTitle: 'DECIMAL LAB MASTER CERTIFIED!',
+          ruleText: '2.76 ÷ 6 = 0.46! You mastered regrouping Wholes → Tenths → Hundredths, Hundredths Grids, and Decimal Stamping!',
+          walkthrough: '2W → 27T → 4T/tray (3T left) → Smash 3T → 36H → 6H/tray → 0.46.',
+          pedagogy: 'Culminating multi-regrouping synthesis covering every Topic 6-3 skill.'
+        }
+      ];
+
+      // =======================================================================
+      // 3. STATE & LOCALSTORAGE PERSISTENCE
+      // =======================================================================
+      const STORAGE_KEY = 'decimal_lab_studio_v1';
+
+      const state = {
+        idx: 0,
+        // Base-Ten Blocks Runtime
+        supply: { w: 0, t: 0, h: 0 },
+        tray: { w: 0, t: 0, h: 0 }, // Identical across all 'divisor' trays when fair-dealing!
+        lastSmashType: null,
+        // Hundredths Grid Runtime (World 3)
+        gridCells: [],       // Array of length 100 or 200: null = unshaded, -1 = shaded-unpainted, 0..N = team index
+        activeTeam: 0,
+        brushMode: 'tenth',  // 'tenth' (10-cell column) | 'hundredth' (1 cell)
+        isPainting: false,
+        // Measurement Stamp Runtime (World 4)
+        stampsPlaced: 0,
+        // Shared runtime
+        hintLevel: 0,
+        solved: false,
+        miloMood: 'idle',
+        // Persistent
+        completed: {},       // { id: stars }
+        stats: {
+          placeSlip: 0,
+          zeroPlace: 0,
+          leftover: 0,
+          unequalGrid: 0
+        }
+      };
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved.completed) state.completed = saved.completed;
+          if (saved.stats) state.stats = Object.assign(state.stats, saved.stats);
+          if (typeof saved.idx === 'number' && saved.idx >= 0 && saved.idx < CHALLENGES.length) {
+            state.idx = saved.idx;
+          }
+        } catch (e) {}
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            completed: state.completed,
+            stats: state.stats,
+            idx: state.idx
+          }));
+        } catch (e) {}
+      }
+
+      function currentChallenge() {
+        return CHALLENGES[state.idx];
+      }
+
+      function fmtDecimal(val) {
+        const rounded = Math.round((val + Number.EPSILON) * 100) / 100;
+        return rounded.toString();
+      }
+
+      function fmtDecimal2(val) {
+        return (Math.round((val + Number.EPSILON) * 100) / 100).toFixed(2);
+      }
+
+      function blocksToValue(b) {
+        return Math.round((b.w * 100 + b.t * 10 + b.h)) / 100;
+      }
+
+      function colorizedDecimalHTML(w, t, h) {
+        return `<span class="text-blue-700">${w}</span><span class="text-slate-900">.</span><span class="text-amber-600">${t}</span><span class="text-emerald-600">${h}</span>`;
+      }
+
+      // =======================================================================
+      // 4. DOM REFERENCES
+      // =======================================================================
+      const els = {
+        worldBadge: document.getElementById('worldBadge'),
+        globalProgressBar: document.getElementById('globalProgressBar'),
+        progressLabel: document.getElementById('progressLabel'),
+        starCountDisplay: document.getElementById('starCountDisplay'),
+        challengeNumPill: document.getElementById('challengeNumPill'),
+        challengeTitle: document.getElementById('challengeTitle'),
+        modeBadge: document.getElementById('modeBadge'),
+        focalEquation: document.getElementById('focalEquation'),
+        placeValueChip: document.getElementById('placeValueChip'),
+        visualWorkbench: document.getElementById('visualWorkbench'),
+        nudgeBar: document.getElementById('nudgeBar'),
+        solvedBanner: document.getElementById('solvedBanner'),
+        solvedRuleTitle: document.getElementById('solvedRuleTitle'),
+        solvedRuleText: document.getElementById('solvedRuleText'),
+        continueNextBtn: document.getElementById('continueNextBtn'),
+        miloSvg: document.getElementById('miloSvg'),
+        missionHeader: document.getElementById('missionHeader'),
+        promptText: document.getElementById('promptText'),
+        feedbackBox: document.getElementById('feedbackBox'),
+        controlsPanel: document.getElementById('controlsPanel'),
+        answerSection: document.getElementById('answerSection'),
+        answerLabel: document.getElementById('answerLabel'),
+        answerHelper: document.getElementById('answerHelper'),
+        answerInput: document.getElementById('answerInput'),
+        checkAnswerBtn: document.getElementById('checkAnswerBtn'),
+        resetChallengeBtn: document.getElementById('resetChallengeBtn'),
+        hintBtn: document.getElementById('hintBtn'),
+        soundOnIcon: document.getElementById('soundOnIcon'),
+        soundOffIcon: document.getElementById('soundOffIcon'),
+        mapDrawerOverlay: document.getElementById('mapDrawerOverlay'),
+        mapWorldsList: document.getElementById('mapWorldsList'),
+        teacherDrawerOverlay: document.getElementById('teacherDrawerOverlay'),
+        guideProblemTitle: document.getElementById('guideProblemTitle'),
+        guideSteps: document.getElementById('guideSteps'),
+        guidePedagogy: document.getElementById('guidePedagogy'),
+        guideJumpSelect: document.getElementById('guideJumpSelect'),
+        statPlaceSlip: document.getElementById('statPlaceSlip'),
+        statZeroPlace: document.getElementById('statZeroPlace'),
+        statLeftover: document.getElementById('statLeftover'),
+        statUnequalGrid: document.getElementById('statUnequalGrid'),
+        worldModalOverlay: document.getElementById('worldModalOverlay'),
+        worldModalTitle: document.getElementById('worldModalTitle'),
+        worldModalMsg: document.getElementById('worldModalMsg'),
+        worldModalNextBtn: document.getElementById('worldModalNextBtn'),
+        worldModalMapBtn: document.getElementById('worldModalMapBtn')
+      };
+
+      // =======================================================================
+      // 5. MILO THE LAB BOT SVG MASCOT
+      // =======================================================================
+      function renderMilo(mood) {
+        state.miloMood = mood || 'idle';
+        let eyes = `<circle cx="24" cy="33" r="3.4" fill="#0EA5E9"/><circle cx="40" cy="33" r="3.4" fill="#0EA5E9"/>`;
+        let mouth = `<path d="M25 44 Q32 49 39 44" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>`;
+        let antenna = `#F59E0B`;
+
+        if (mood === 'smash') {
+          eyes = `<path d="M20 33 L27 33 M37 33 L44 33" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round"/>`;
+          mouth = `<rect x="25" y="42" width="14" height="6" rx="3" fill="#F59E0B" stroke="#1E293B" stroke-width="2"/>`;
+          antenna = `#F43F5E`;
+        } else if (mood === 'thinking') {
+          eyes = `<circle cx="24" cy="32" r="3.4" fill="#7C3AED"/><circle cx="40" cy="34" r="3.4" fill="#7C3AED"/>`;
+          mouth = `<line x1="26" y1="45" x2="38" y2="43" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>`;
+        } else if (mood === 'celebrating') {
+          eyes = `<path d="M20 34 Q24 29 28 34 M36 34 Q40 29 44 34" fill="none" stroke="#10B981" stroke-width="3.2" stroke-linecap="round"/>`;
+          mouth = `<path d="M24 41 Q32 51 40 41 Z" fill="#10B981" stroke="#1E293B" stroke-width="2.5"/>`;
+          antenna = `#10B981`;
+        }
+
+        els.miloSvg.innerHTML = `
+          <!-- Antenna -->
+          <line x1="32" y1="15" x2="32" y2="8" stroke="#1E293B" stroke-width="3"/>
+          <circle cx="32" cy="7" r="4" fill="${antenna}" stroke="#1E293B" stroke-width="2.2"/>
+          <!-- Robot Head -->
+          <rect x="12" y="16" width="40" height="38" rx="12" fill="#E0F2FE" stroke="#1E293B" stroke-width="3"/>
+          <!-- Visor Screen -->
+          <rect x="17" y="24" width="30" height="16" rx="6" fill="#1E293B"/>
+          <!-- Side Bolts -->
+          <rect x="7" y="29" width="5" height="10" rx="2" fill="#94A3B8" stroke="#1E293B" stroke-width="2"/>
+          <rect x="52" y="29" width="5" height="10" rx="2" fill="#94A3B8" stroke="#1E293B" stroke-width="2"/>
+          ${eyes}
+          ${mouth}
+        `;
+      }
+
+      // =======================================================================
+      // 6. FEEDBACK & MISCONCEPTION TRACKER
+      // =======================================================================
+      function showFeedback(html, tone = 'info') {
+        const map = {
+          info: 'bg-blue-50 text-blue-950 border-blue-500',
+          warn: 'bg-amber-100 text-amber-950 border-amber-600',
+          success: 'bg-emerald-100 text-emerald-950 border-emerald-600',
+          nudge: 'bg-violet-50 text-violet-950 border-violet-500'
+        };
+        els.feedbackBox.className = `rounded-2xl border-[2.5px] px-4 py-3 text-sm sm:text-base font-semibold leading-relaxed slide-up ${map[tone] || map.info}`;
+        els.feedbackBox.innerHTML = html;
+        els.feedbackBox.classList.remove('hidden');
+      }
+
+      function clearFeedback() {
+        els.feedbackBox.classList.add('hidden');
+        els.feedbackBox.innerHTML = '';
+      }
+
+      function recordStat(key) {
+        if (Object.prototype.hasOwnProperty.call(state.stats, key)) {
+          state.stats[key]++;
+          saveProgress();
+          updateTeacherGuide();
+        }
+      }
+
+      // =======================================================================
+      // 7. VISUAL WORKBENCH RENDERER (BLOCKS, GRIDS, STAMPS, DETECTIVE)
+      // =======================================================================
+      function renderWorkbench() {
+        const ch = currentChallenge();
+        const wb = els.visualWorkbench;
+
+        // Focal Equation Bar
+        const qDisplay = state.solved
+          ? `<span class="px-3 py-0.5 rounded-xl bg-emerald-500 text-white border-2 border-slate-900">${fmtDecimal(ch.quotient)}</span>`
+          : `<span class="px-3 py-0.5 rounded-xl bg-amber-200 text-slate-900 border-2 border-slate-900">?</span>`;
+        els.focalEquation.innerHTML = `<span>${fmtDecimal(ch.dividend)} ÷ ${fmtDecimal(ch.divisor)} =</span> ${qDisplay}`;
+        els.placeValueChip.textContent = ch.unitNote;
+
+        // ---------- TYPE A: BASE-TEN SMASH & SHARE LAB ----------
+        if (ch.type === 'blocks') {
+          const s = state.supply;
+          const t = state.tray;
+          const supplyVal = blocksToValue(s);
+          const trayVal = blocksToValue(t);
+          const allEmpty = (s.w === 0 && s.t === 0 && s.h === 0);
+
+          // Build interactive blocks inside Supply Tray
+          let supplyBlocksHtml = '';
+          for (let i = 0; i < s.w; i++) {
+            const actionTitle = s.w >= ch.divisor ? 'Tap to deal 1 Whole to each tray' : 'Tap to SMASH into 10 Tenths!';
+            supplyBlocksHtml += `<button data-block="w" title="${actionTitle}" class="supply-block block-whole anim-pop" aria-label="Whole flat 1.0"></button>`;
+          }
+          if (s.w > 0 && (s.t > 0 || s.h > 0)) {
+            supplyBlocksHtml += `<div class="w-1 h-12 bg-slate-200 rounded-full mx-1"></div>`;
+          }
+          for (let i = 0; i < s.t; i++) {
+            const actionTitle = s.t >= ch.divisor ? 'Tap to deal 1 Tenth to each tray' : 'Tap to SMASH into 10 Hundredths!';
+            supplyBlocksHtml += `<button data-block="t" title="${actionTitle}" class="supply-block block-tenth ${state.lastSmashType === 'w' ? 'anim-pop' : ''}" aria-label="Tenth rod 0.1"></button>`;
+          }
+          if (s.t > 0 && s.h > 0) {
+            supplyBlocksHtml += `<div class="w-1 h-12 bg-slate-200 rounded-full mx-1"></div>`;
+          }
+          if (s.h > 0) {
+            let cubesHtml = '';
+            for (let i = 0; i < s.h; i++) {
+              cubesHtml += `<button data-block="h" title="Tap to deal 1 Hundredth to each tray" class="supply-block block-hundredth ${state.lastSmashType === 't' ? 'anim-pop' : ''}" aria-label="Hundredth cube 0.01"></button>`;
+            }
+            supplyBlocksHtml += `<div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 items-center">${cubesHtml}</div>`;
+          }
+
+          if (allEmpty) {
+            supplyBlocksHtml = `
+              <div class="w-full py-3 text-center font-display font-bold text-lg sm:text-xl text-emerald-700 flex items-center justify-center gap-2">
+                <span>✨ Supply Tray Empty! Every piece has been shared fairly!</span>
+              </div>
+            `;
+          }
+
+          // Build Sharing Trays Grid (divisor trays)
+          const trayColsClass = ch.divisor <= 3 ? 'grid-cols-1 sm:grid-cols-3' : (ch.divisor === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2 sm:grid-cols-3');
+          let traysHtml = '';
+          for (let idx = 0; idx < ch.divisor; idx++) {
+            let inner = '';
+            for (let i = 0; i < t.w; i++) inner += `<div class="tray-whole anim-pop"></div>`;
+            for (let i = 0; i < t.t; i++) inner += `<div class="tray-tenth anim-pop"></div>`;
+            if (t.h > 0) {
+              let hCubes = '';
+              for (let i = 0; i < t.h; i++) hCubes += `<div class="tray-hundredth anim-pop"></div>`;
+              inner += `<div class="grid grid-cols-3 gap-1">${hCubes}</div>`;
+            }
+            if (!inner) {
+              inner = `<span class="text-sm font-semibold text-slate-400 italic">Empty</span>`;
+            }
+
+            // Show live place-value pills on Tray 1 to bridge blocks -> decimal!
+            const trayReadout = (t.w > 0 || t.t > 0 || t.h > 0)
+              ? `<span class="font-mono-math font-extrabold text-base sm:text-lg">${t.w}W · ${t.t}T · ${t.h}H</span>`
+              : `<span class="font-mono-math text-sm text-slate-400">0</span>`;
+
+            traysHtml += `
+              <div class="rounded-2xl bg-white border-[2.5px] ${allEmpty ? 'border-emerald-600 shadow-[3px_3px_0_#059669]' : 'border-slate-800 shadow-[3px_3px_0_#1E293B]'} p-3 flex flex-col justify-between min-h-[126px]">
+                <div class="flex items-center justify-between gap-1 border-b border-slate-200 pb-1.5 mb-2">
+                  <span class="font-display font-bold text-sm text-slate-700">Tray ${idx + 1}</span>
+                  ${trayReadout}
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-1.5 flex-1 py-1">
+                  ${inner}
+                </div>
+              </div>
+            `;
+          }
+
+          wb.innerHTML = `
+            <!-- SUPPLY TRAY -->
+            <div class="rounded-2xl bg-white border-[2.5px] border-slate-800 p-4 shadow-[3px_3px_0_#1E293B]">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-display font-bold text-sm">SUPPLY TRAY</span>
+                  <span class="text-sm sm:text-base font-bold text-slate-700">Left to share: <strong class="font-mono-math text-slate-900 text-lg">${fmtDecimal2(supplyVal)}</strong></span>
+                </div>
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold font-mono-math">
+                  <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-900 border border-blue-300">${s.w} Wholes</span>
+                  <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300">${s.t} Tenths</span>
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-300">${s.h} Hundredths</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 min-h-[76px] p-2.5 rounded-xl bg-slate-50 border-2 border-dashed border-slate-300">
+                ${supplyBlocksHtml}
+              </div>
+            </div>
+
+            <!-- EQUAL SHARING TRAYS -->
+            <div class="flex-1 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-extrabold uppercase tracking-wider text-slate-700">
+                  ${ch.divisor} Equal Sharing Trays
+                </span>
+                ${allEmpty ? `
+                  <span class="text-sm font-extrabold text-emerald-800 bg-emerald-100 px-3 py-0.5 rounded-full border border-emerald-400">
+                    Each tray: ${t.w} Wholes, ${t.t} Tenths, ${t.h} Hundredths!
+                  </span>
+                ` : `
+                  <span class="text-xs sm:text-sm font-semibold text-slate-500">Tap any block above or use the Lab Controls →</span>
+                `}
+              </div>
+              <div class="grid ${trayColsClass} gap-3">
+                ${traysHtml}
+              </div>
+            </div>
+          `;
+
+          // Direct click on blocks inside Supply Tray (Smart Smash or Deal!)
+          wb.querySelectorAll('.supply-block').forEach((el) => {
+            el.addEventListener('click', () => {
+              if (state.solved) return;
+              const kind = el.getAttribute('data-block');
+              if (kind === 'w') {
+                if (state.supply.w >= ch.divisor) handleDeal('w');
+                else handleSmash('w');
+              } else if (kind === 't') {
+                if (state.supply.t >= ch.divisor) handleDeal('t');
+                else handleSmash('t');
+              } else if (kind === 'h') {
+                handleDeal('h');
+              }
+            });
+          });
+          state.lastSmashType = null;
+          return;
+        }
+
+        // ---------- TYPE B: HUNDREDTHS GRID STUDIO (WORLD 3) ----------
+        if (ch.type === 'grid') {
+          const numGrids = ch.shadedCells > 100 ? 2 : 1;
+          const teamCounts = Array.from({ length: ch.divisor }, () => 0);
+          let unpaintedCount = 0;
+          state.gridCells.forEach((val) => {
+            if (val === -1) unpaintedCount++;
+            else if (typeof val === 'number' && val >= 0) teamCounts[val]++;
+          });
+
+          const targetPerTeam = ch.shadedCells / ch.divisor;
+          const allEqualAndDone = unpaintedCount === 0 && teamCounts.every(c => c === targetPerTeam);
+
+          // Build SVG grids
+          let gridsHtml = '';
+          for (let g = 0; g < numGrids; g++) {
+            let rects = '';
+            for (let col = 0; col < 10; col++) {
+              for (let row = 0; row < 10; row++) {
+                // Column-major indexing so 10 consecutive cells = 1 full Tenth column!
+                const cellIdx = g * 100 + col * 10 + row;
+                const val = state.gridCells[cellIdx];
+                let fill = '#F8FAFC';
+                let cls = 'grid-cell';
+                if (val === -1) {
+                  fill = '#CBD5E1'; // Shaded dividend waiting to be painted!
+                  cls = 'grid-cell interactive-cell';
+                } else if (typeof val === 'number' && val >= 0) {
+                  fill = TEAM_COLORS[val % TEAM_COLORS.length].hex;
+                  cls = 'grid-cell interactive-cell';
+                }
+                rects += `<rect x="${col * 28}" y="${row * 28}" width="28" height="28" fill="${fill}" stroke="#1E293B" stroke-width="1.2" data-cell="${cellIdx}" class="${cls}" />`;
+              }
+            }
+            // Bold column dividers to emphasize Tenths (columns)
+            let colLines = '';
+            for (let c = 1; c < 10; c++) {
+              colLines += `<line x1="${c * 28}" y1="0" x2="${c * 28}" y2="280" stroke="#1E293B" stroke-width="2" pointer-events="none"/>`;
+            }
+
+            gridsHtml += `
+              <div class="flex flex-col items-center gap-1.5">
+                <div class="text-sm font-display font-bold text-slate-700">Whole Grid ${g + 1} (1.00)</div>
+                <svg class="hundredths-svg w-full max-w-[290px] aspect-square rounded-xl border-[3px] border-slate-900 shadow-[4px_4px_0_#1E293B] bg-white touch-none select-none" viewBox="0 0 280 280">
+                  ${rects}
+                  ${colLines}
+                </svg>
+              </div>
+            `;
+          }
+
+          // Team Balance Pills
+          const teamPillsHtml = teamCounts.map((cnt, i) => {
+            const tc = TEAM_COLORS[i % TEAM_COLORS.length];
+            const isTarget = cnt === targetPerTeam && unpaintedCount === 0;
+            return `
+              <div class="px-3 py-2 rounded-xl border-2 border-slate-800 flex items-center justify-between gap-2 text-sm font-bold" style="background:${tc.light}; color:${tc.text}">
+                <span class="flex items-center gap-1.5">
+                  <span class="w-3.5 h-3.5 rounded-full border border-slate-900 inline-block" style="background:${tc.hex}"></span>
+                  <span>Team ${i + 1}</span>
+                </span>
+                <span class="font-mono-math text-base font-extrabold">${(cnt / 100).toFixed(2)} ${isTarget ? '✓' : ''}</span>
+              </div>
+            `;
+          }).join('');
+
+          wb.innerHTML = `
+            <div class="flex flex-col items-center justify-center gap-4 flex-1">
+              <div class="flex flex-wrap items-center justify-center gap-5 w-full">
+                ${gridsHtml}
+              </div>
+
+              <!-- Live Team Balance Strip -->
+              <div class="w-full max-w-2xl bg-white rounded-2xl border-2 border-slate-800 p-3 space-y-2">
+                <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold uppercase tracking-wider">
+                  <span class="text-slate-600">Team Balance Meter</span>
+                  <span class="${unpaintedCount === 0 ? (allEqualAndDone ? 'text-emerald-700' : 'text-rose-600') : 'text-blue-700'}">
+                    ${unpaintedCount > 0 ? `${unpaintedCount} shaded squares left to paint` : (allEqualAndDone ? '🎯 Perfectly Equal Teams! Enter 1 team\'s decimal →' : '⚠ Teams are unequal — repaint to balance!')}
+                  </span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                  ${teamPillsHtml}
+                </div>
+              </div>
+            </div>
+          `;
+
+          // Wire Grid Painting (supports click AND drag painting!)
+          wb.querySelectorAll('.interactive-cell').forEach((cell) => {
+            const paintHandler = () => {
+              if (state.solved) return;
+              const idx = parseInt(cell.getAttribute('data-cell'), 10);
+              paintGridAt(idx);
+            };
+            cell.addEventListener('pointerdown', (e) => {
+              e.preventDefault();
+              state.isPainting = true;
+              paintHandler();
+            });
+            cell.addEventListener('pointerenter', () => {
+              if (state.isPainting && state.brushMode === 'hundredth') {
+                paintHandler();
+              }
+            });
+          });
+          return;
+        }
+
+        // ---------- TYPE C: MEASUREMENT STAMP LAB (WORLD 4: 1.2 ÷ 0.3 & 1.5 ÷ 0.25) ----------
+        if (ch.type === 'stamp') {
+          const numGrids = ch.shadedCells > 100 ? 2 : 1;
+          const totalStampsNeeded = ch.quotient;
+          let gridsHtml = '';
+
+          for (let g = 0; g < numGrids; g++) {
+            let rects = '';
+            for (let col = 0; col < 10; col++) {
+              for (let row = 0; row < 10; row++) {
+                const cellIdx = g * 100 + col * 10 + row;
+                let fill = '#F8FAFC';
+                if (cellIdx < ch.shadedCells) {
+                  const stampGroup = Math.floor(cellIdx / ch.stampCells);
+                  if (stampGroup < state.stampsPlaced) {
+                    fill = TEAM_COLORS[stampGroup % TEAM_COLORS.length].hex;
+                  } else {
+                    fill = '#CBD5E1';
+                  }
+                }
+                rects += `<rect x="${col * 28}" y="${row * 28}" width="28" height="28" fill="${fill}" stroke="#1E293B" stroke-width="1.2"/>`;
+              }
+            }
+
+            // Stamp numbers overlaid nicely
+            let stampLabels = '';
+            for (let s = 0; s < state.stampsPlaced; s++) {
+              const startCell = s * ch.stampCells;
+              const midCell = startCell + Math.floor(ch.stampCells / 2);
+              const targetGrid = Math.floor(midCell / 100);
+              if (targetGrid === g) {
+                const local = midCell % 100;
+                const cx = Math.floor(local / 10) * 28 + 14;
+                const cy = (local % 10) * 28 + 14;
+                stampLabels += `
+                  <g class="anim-pop" pointer-events="none">
+                    <circle cx="${cx}" cy="${cy}" r="18" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+                    <text x="${cx}" y="${cy + 6}" text-anchor="middle" font-family="Outfit, sans-serif" font-weight="800" font-size="18" fill="#1E293B">#${s + 1}</text>
+                  </g>
+                `;
+              }
+            }
+
+            gridsHtml += `
+              <div class="flex flex-col items-center gap-1.5">
+                <div class="text-sm font-display font-bold text-slate-700">Whole Grid ${g + 1} (1.00)</div>
+                <svg class="stamp-svg w-full max-w-[290px] aspect-square rounded-xl border-[3px] border-slate-900 shadow-[4px_4px_0_#1E293B] bg-white cursor-pointer" viewBox="0 0 280 280">
+                  ${rects}
+                  ${stampLabels}
+                </svg>
+              </div>
+            `;
+          }
+
+          wb.innerHTML = `
+            <div class="flex flex-col items-center justify-center gap-4 flex-1">
+              <div class="flex flex-wrap items-center justify-center gap-5 w-full">
+                ${gridsHtml}
+              </div>
+
+              <div class="w-full max-w-xl bg-white rounded-2xl border-2 border-slate-800 px-4 py-3 flex items-center justify-between gap-3">
+                <div class="text-sm sm:text-base font-bold text-slate-700">
+                  Stamps of <span class="font-mono-math text-blue-700">${fmtDecimal2(ch.divisor)}</span> placed:
+                </div>
+                <div class="font-mono-math text-2xl font-extrabold ${state.stampsPlaced === totalStampsNeeded ? 'text-emerald-600' : 'text-slate-900'}">
+                  ${state.stampsPlaced} <span class="text-sm text-slate-500 font-sans font-bold">(${fmtDecimal2(state.stampsPlaced * ch.divisor)} / ${fmtDecimal2(ch.dividend)})</span>
+                </div>
+              </div>
+            </div>
+          `;
+
+          wb.querySelectorAll('.stamp-svg').forEach((svgEl) => {
+            svgEl.addEventListener('click', () => handlePlaceStamp());
+          });
+          return;
+        }
+
+        // ---------- TYPE D: DECIMAL DETECTIVE (SPOT THE SLIP) ----------
+        if (ch.type === 'detective') {
+          const tb = ch.trayBlocks;
+          let traysHtml = '';
+          for (let idx = 0; idx < ch.divisor; idx++) {
+            let inner = '';
+            for (let i = 0; i < tb.w; i++) inner += `<div class="tray-whole"></div>`;
+            for (let i = 0; i < tb.t; i++) inner += `<div class="tray-tenth"></div>`;
+            for (let i = 0; i < tb.h; i++) inner += `<div class="tray-hundredth"></div>`;
+            traysHtml += `
+              <div class="rounded-2xl bg-white border-[2.5px] border-slate-800 shadow-[3px_3px_0_#1E293B] p-3.5 flex flex-col justify-between min-h-[128px]">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-1.5 mb-2">
+                  <span class="font-display font-bold text-sm text-slate-700">Tray ${idx + 1}</span>
+                  <span class="font-mono-math text-sm font-extrabold text-slate-600">${tb.w}W · ${tb.t}T · ${tb.h}H</span>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2 flex-1">
+                  ${inner}
+                </div>
+              </div>
+            `;
+          }
+
+          wb.innerHTML = `
+            <div class="flex flex-col gap-4 flex-1 justify-center">
+              <!-- Buggy Claim Card -->
+              <div class="rounded-2xl bg-rose-50 border-[2.5px] border-rose-500 p-4 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-display font-bold text-sm">CASE FILE</span>
+                  <span class="font-mono-math text-lg sm:text-xl font-extrabold text-rose-900">${ch.studentClaim}</span>
+                </div>
+                <span class="text-sm font-bold text-rose-700">Inspect the actual trays below!</span>
+              </div>
+
+              <!-- Finished Trays Evidence -->
+              <div class="grid ${ch.divisor === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'} gap-3">
+                ${traysHtml}
+              </div>
+
+              <!-- Place Value Microscope on Tray 1 -->
+              <div class="rounded-2xl bg-white border-2 border-slate-800 p-3.5 flex items-center justify-center gap-4 text-center">
+                <div class="px-3.5 py-1.5 rounded-xl bg-blue-50 border border-blue-300">
+                  <div class="text-xs font-extrabold uppercase text-blue-700">Wholes (1)</div>
+                  <div class="font-mono-math text-2xl font-extrabold text-blue-800">${tb.w}</div>
+                </div>
+                <span class="font-mono-math text-3xl font-extrabold text-slate-900">.</span>
+                <div class="px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300">
+                  <div class="text-xs font-extrabold uppercase text-amber-700">Tenths (0.1)</div>
+                  <div class="font-mono-math text-2xl font-extrabold text-amber-700">${tb.t}</div>
+                </div>
+                <div class="px-3.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-300">
+                  <div class="text-xs font-extrabold uppercase text-emerald-700">Hundredths (0.01)</div>
+                  <div class="font-mono-math text-2xl font-extrabold text-emerald-700">${tb.h}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // =======================================================================
+      // 8. RIGHT-COLUMN CONTROLS RENDERER
+      // =======================================================================
+      function renderControls() {
+        const ch = currentChallenge();
+        const panel = els.controlsPanel;
+        panel.innerHTML = '';
+
+        const needsInput = ch.type !== 'detective';
+        els.answerSection.classList.toggle('hidden', !needsInput);
+        els.resetChallengeBtn.classList.toggle('hidden', ch.type === 'detective');
+
+        // Configure answer input labels
+        if (ch.type === 'stamp') {
+          els.answerLabel.textContent = 'How Many Stamps Fit? (Quotient)';
+          els.answerInput.placeholder = 'e.g. 4';
+          els.answerHelper.textContent = `Stamps placed: ${state.stampsPlaced}`;
+        } else if (ch.type === 'grid') {
+          els.answerLabel.textContent = 'Decimal Value of 1 Team';
+          els.answerInput.placeholder = 'e.g. 0.3';
+          els.answerHelper.textContent = '1 col = 0.10, 1 sq = 0.01';
+        } else {
+          els.answerLabel.textContent = 'Decimal Value in ONE Tray';
+          els.answerInput.placeholder = 'e.g. 0.3';
+          const t = state.tray;
+          els.answerHelper.textContent = (t.w || t.t || t.h) ? `Tray 1: ${t.w}W, ${t.t}T, ${t.h}H` : 'Share all blocks first!';
+        }
+
+        // ---------- CONTROLS A: BASE-TEN SMASH & DEAL ----------
+        if (ch.type === 'blocks') {
+          const s = state.supply;
+          const canDealW = s.w >= ch.divisor;
+          const canDealT = s.t >= ch.divisor;
+          const canDealH = s.h >= ch.divisor;
+          const shouldSmashW = s.w > 0 && s.w < ch.divisor;
+          const shouldSmashT = s.t > 0 && s.t < ch.divisor;
+
+          panel.innerHTML = `
+            <div class="space-y-3">
+              <!-- SMASH TOOLS -->
+              <div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-slate-800 space-y-2.5">
+                <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-900">
+                  🔨 Smash & Regroup Tools
+                </div>
+                <div class="grid grid-cols-1 gap-2">
+                  <button id="smashWBtn" class="btn-pop px-4 py-2.5 text-sm sm:text-base flex items-center justify-between ${shouldSmashW ? 'bg-blue-600 text-white pulse-ring' : 'bg-white text-slate-800'}" ${s.w === 0 || state.solved ? 'disabled' : ''}>
+                    <span>🔨 Smash 1 Whole → 10 Tenths</span>
+                    <span class="font-mono-math text-xs sm:text-sm px-2 py-0.5 rounded bg-black/15">${s.w} left</span>
+                  </button>
+                  <button id="smashTBtn" class="btn-pop px-4 py-2.5 text-sm sm:text-base flex items-center justify-between ${shouldSmashT ? 'bg-amber-400 text-slate-900 pulse-ring' : 'bg-white text-slate-800'}" ${s.t === 0 || state.solved ? 'disabled' : ''}>
+                    <span>🔨 Smash 1 Tenth → 10 Hundredths</span>
+                    <span class="font-mono-math text-xs sm:text-sm px-2 py-0.5 rounded bg-black/10">${s.t} left</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- FAIR DEAL TOOLS -->
+              <div class="p-3.5 rounded-2xl bg-emerald-50 border-2 border-slate-800 space-y-2.5">
+                <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-900">
+                  🤝 Fair Deal (1 to Each of ${ch.divisor} Trays)
+                </div>
+                <div class="grid grid-cols-1 gap-2">
+                  <button id="dealWBtn" class="btn-pop px-4 py-2.5 text-sm sm:text-base flex items-center justify-between ${canDealW ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-400'}" ${!canDealW || state.solved ? 'disabled' : ''}>
+                    <span>Deal 1 Whole to Each Tray</span>
+                    <span class="font-mono-math text-xs sm:text-sm">uses ${ch.divisor}</span>
+                  </button>
+                  <button id="dealTBtn" class="btn-pop px-4 py-2.5 text-sm sm:text-base flex items-center justify-between ${canDealT ? 'bg-amber-400 text-slate-900' : 'bg-slate-100 text-slate-400'}" ${!canDealT || state.solved ? 'disabled' : ''}>
+                    <span>Deal 1 Tenth to Each Tray</span>
+                    <span class="font-mono-math text-xs sm:text-sm">uses ${ch.divisor}</span>
+                  </button>
+                  <button id="dealHBtn" class="btn-pop px-4 py-2.5 text-sm sm:text-base flex items-center justify-between ${canDealH ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400'}" ${!canDealH || state.solved ? 'disabled' : ''}>
+                    <span>Deal 1 Hundredth to Each Tray</span>
+                    <span class="font-mono-math text-xs sm:text-sm">uses ${ch.divisor}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          panel.querySelector('#smashWBtn').addEventListener('click', () => handleSmash('w'));
+          panel.querySelector('#smashTBtn').addEventListener('click', () => handleSmash('t'));
+          panel.querySelector('#dealWBtn').addEventListener('click', () => handleDeal('w'));
+          panel.querySelector('#dealTBtn').addEventListener('click', () => handleDeal('t'));
+          panel.querySelector('#dealHBtn').addEventListener('click', () => handleDeal('h'));
+          return;
+        }
+
+        // ---------- CONTROLS B: HUNDREDTHS GRID BRUSH & TEAMS ----------
+        if (ch.type === 'grid') {
+          let teamBtns = '';
+          for (let i = 0; i < ch.divisor; i++) {
+            const tc = TEAM_COLORS[i % TEAM_COLORS.length];
+            const active = state.activeTeam === i;
+            teamBtns += `
+              <button data-team="${i}" class="team-btn btn-pop px-3 py-2 text-sm flex items-center justify-center gap-1.5 ${active ? 'ring-4 ring-slate-900 scale-[1.03]' : 'opacity-85'}" style="background:${tc.hex}; color:#FFFFFF;">
+                <span>Team ${i + 1}</span>
+              </button>
+            `;
+          }
+
+          panel.innerHTML = `
+            <div class="space-y-3.5">
+              <!-- Active Team Picker -->
+              <div class="p-3.5 rounded-2xl bg-white border-2 border-slate-800 space-y-2.5">
+                <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-700">1. Pick a Team Color</div>
+                <div class="grid grid-cols-3 gap-2">
+                  ${teamBtns}
+                </div>
+              </div>
+
+              <!-- Brush Size Picker -->
+              <div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-slate-800 space-y-2.5">
+                <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-900">2. Pick Your Brush Size</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button id="brushTenthBtn" class="btn-pop px-3 py-3 text-sm sm:text-base flex flex-col items-center ${state.brushMode === 'tenth' ? 'bg-amber-400 text-slate-900' : 'bg-white text-slate-700'}">
+                    <span class="font-display font-extrabold text-base">Column (0.10)</span>
+                    <span class="text-xs font-semibold">10 squares at once</span>
+                  </button>
+                  <button id="brushHundBtn" class="btn-pop px-3 py-3 text-sm sm:text-base flex flex-col items-center ${state.brushMode === 'hundredth' ? 'bg-emerald-500 text-white' : 'bg-white text-slate-700'}">
+                    <span class="font-display font-extrabold text-base">Tile (0.01)</span>
+                    <span class="text-xs font-semibold">Tap or drag 1 square</span>
+                  </button>
+                </div>
+              </div>
+
+              <button id="autoNextTeamBtn" class="btn-pop bg-blue-100 hover:bg-blue-200 text-blue-950 py-2.5 px-4 text-sm sm:text-base">
+                ✨ Quick-Paint Next Team (${fmtDecimal2(ch.quotient)})
+              </button>
+            </div>
+          `;
+
+          panel.querySelectorAll('.team-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.activeTeam = parseInt(btn.getAttribute('data-team'), 10);
+              Sound.playPaint(state.activeTeam);
+              renderControls();
+            });
+          });
+          panel.querySelector('#brushTenthBtn').addEventListener('click', () => {
+            state.brushMode = 'tenth';
+            renderControls();
+          });
+          panel.querySelector('#brushHundBtn').addEventListener('click', () => {
+            state.brushMode = 'hundredth';
+            renderControls();
+          });
+          panel.querySelector('#autoNextTeamBtn').addEventListener('click', () => handleQuickPaintTeam());
+          return;
+        }
+
+        // ---------- CONTROLS C: MEASUREMENT STAMP ----------
+        if (ch.type === 'stamp') {
+          const done = state.stampsPlaced >= ch.quotient;
+          panel.innerHTML = `
+            <div class="p-4 rounded-2xl bg-violet-50 border-2 border-slate-800 space-y-3">
+              <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-violet-900">
+                Measure by Stamping Equal Groups
+              </div>
+              <p class="text-sm sm:text-base font-semibold text-slate-700">
+                Each stamp measures exactly <strong class="font-mono-math text-violet-900">${fmtDecimal2(ch.divisor)}</strong> (${ch.stampCells} squares). Stamp until the entire <strong class="font-mono-math">${fmtDecimal2(ch.dividend)}</strong> is covered!
+              </p>
+              <button id="placeStampBtn" class="btn-pop w-full py-3.5 text-lg font-display ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-violet-600 hover:bg-violet-700 text-white'}" ${done || state.solved ? 'disabled' : ''}>
+                ${done ? '✓ Entire Grid Stamped!' : `🟦 Stamp 1 Group of ${fmtDecimal2(ch.divisor)}`}
+              </button>
+              <button id="undoStampBtn" class="btn-pop w-full py-2 text-sm bg-white text-slate-700" ${state.stampsPlaced === 0 || state.solved ? 'disabled' : ''}>
+                ↩ Undo Last Stamp
+              </button>
+            </div>
+          `;
+
+          panel.querySelector('#placeStampBtn').addEventListener('click', () => handlePlaceStamp());
+          panel.querySelector('#undoStampBtn').addEventListener('click', () => {
+            if (state.stampsPlaced > 0) {
+              state.stampsPlaced--;
+              renderWorkbench();
+              renderControls();
+            }
+          });
+          return;
+        }
+
+        // ---------- CONTROLS D: DECIMAL DETECTIVE CHOICES ----------
+        if (ch.type === 'detective') {
+          const cards = ch.choices.map((c, i) => `
+            <button data-c-idx="${i}" class="det-choice btn-pop w-full text-left px-4 py-3.5 bg-white hover:bg-amber-50 text-slate-900 text-sm sm:text-base font-semibold leading-relaxed flex items-start gap-2.5">
+              <span class="inline-flex items-center justify-center shrink-0 w-7 h-7 rounded-full bg-slate-900 text-white font-display font-bold text-sm mt-0.5">${String.fromCharCode(65 + i)}</span>
+              <span>${c.label}</span>
+            </button>
+          `).join('');
+
+          panel.innerHTML = `
+            <div class="space-y-3">
+              <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-700">Pick the Correct Diagnosis</div>
+              ${cards}
+            </div>
+          `;
+
+          panel.querySelectorAll('.det-choice').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              if (state.solved) return;
+              const i = parseInt(btn.getAttribute('data-c-idx'), 10);
+              const choice = ch.choices[i];
+              if (choice.valid) {
+                btn.classList.remove('bg-white', 'hover:bg-amber-50');
+                btn.classList.add('bg-emerald-100', 'border-emerald-700');
+                showFeedback(`<strong>Case Closed!</strong> ${choice.why}`, 'success');
+                markSolved();
+              } else {
+                Sound.playKnock();
+                renderMilo('thinking');
+                if (choice.trap) recordStat(choice.trap);
+                btn.classList.add('bg-rose-50', 'opacity-70');
+                showFeedback(`<strong>Look closer at the trays!</strong> ${choice.why}`, 'warn');
+              }
+            });
+          });
+        }
+      }
+
+      // =======================================================================
+      // 9. INTERACTIVE ACTIONS (SMASH, DEAL, PAINT, STAMP, CHECK)
+      // =======================================================================
+      function handleSmash(type) {
+        if (state.solved) return;
+        const ch = currentChallenge();
+        if (type === 'w' && state.supply.w > 0) {
+          state.supply.w -= 1;
+          state.supply.t += 10;
+          state.lastSmashType = 'w';
+          Sound.playSmash(false);
+          renderMilo('smash');
+          showFeedback(`<strong>BOOM!</strong> 1 Whole flat smashed into <strong>10 Tenth rods</strong>! Now you have <strong>${state.supply.t} Tenths</strong> ready to share!`, 'info');
+        } else if (type === 't' && state.supply.t > 0) {
+          state.supply.t -= 1;
+          state.supply.h += 10;
+          state.lastSmashType = 't';
+          Sound.playSmash(true);
+          renderMilo('smash');
+          showFeedback(`<strong>CRACK!</strong> 1 Tenth rod smashed into <strong>10 Hundredth cubes</strong>! Now you have <strong>${state.supply.h} Hundredths</strong>!`, 'info');
+        } else {
+          Sound.playKnock();
+          return;
+        }
+        renderWorkbench();
+        renderControls();
+      }
+
+      function handleDeal(type) {
+        if (state.solved) return;
+        const ch = currentChallenge();
+        const d = ch.divisor;
+
+        if (state.supply[type] < d) {
+          Sound.playKnock();
+          renderMilo('thinking');
+          const name = type === 'w' ? 'Wholes' : (type === 't' ? 'Tenths' : 'Hundredths');
+          showFeedback(`Only <strong>${state.supply[type]} ${name}</strong> left—not enough for ${d} trays! ${type !== 'h' ? 'Use the <strong>Smash Hammer</strong> to trade for 10 smaller blocks!' : ''}`, 'warn');
+          return;
+        }
+
+        state.supply[type] -= d;
+        state.tray[type] += 1;
+        Sound.playDeal(type === 'w' ? 'whole' : (type === 't' ? 'tenth' : 'hundredth'));
+        renderMilo('idle');
+        clearFeedback();
+
+        // Check if supply is now completely empty!
+        if (state.supply.w === 0 && state.supply.t === 0 && state.supply.h === 0) {
+          const t = state.tray;
+          showFeedback(`<strong>All blocks shared fairly!</strong> Look inside Tray 1 (${t.w} Wholes, ${t.t} Tenths, ${t.h} Hundredths) and enter the decimal value below!`, 'success');
+          els.answerInput.focus();
+        } else if (state.supply.w === 0 && state.supply.t > 0 && state.supply.t < d) {
+          showFeedback(`<strong>Leftover Tenths!</strong> ${state.supply.t} Tenth rod${state.supply.t > 1 ? 's' : ''} can't split across ${d} trays—tap <strong>Smash 1 Tenth → 10 Hundredths</strong>!`, 'nudge');
+        }
+
+        renderWorkbench();
+        renderControls();
+      }
+
+      function paintGridAt(cellIdx) {
+        const ch = currentChallenge();
+        if (state.gridCells[cellIdx] === null) return;
+
+        if (state.brushMode === 'tenth') {
+          // Paint entire column (10 cells) if all 10 are shaded
+          const colStart = Math.floor(cellIdx / 10) * 10;
+          let paintedAny = false;
+          for (let i = colStart; i < colStart + 10; i++) {
+            if (state.gridCells[i] !== null) {
+              state.gridCells[i] = state.activeTeam;
+              paintedAny = true;
+            }
+          }
+          if (paintedAny) Sound.playPaint(state.activeTeam);
+        } else {
+          state.gridCells[cellIdx] = state.activeTeam;
+          Sound.playPaint(state.activeTeam);
+        }
+
+        renderWorkbench();
+
+        // Check if grid is completely & equally partitioned
+        const target = ch.shadedCells / ch.divisor;
+        const counts = Array.from({ length: ch.divisor }, () => 0);
+        let unpainted = 0;
+        state.gridCells.forEach((v) => {
+          if (v === -1) unpainted++;
+          else if (v >= 0) counts[v]++;
+        });
+        if (unpainted === 0 && counts.every(c => c === target)) {
+          showFeedback(`<strong>Awesome Grid Partition!</strong> All ${ch.divisor} teams are perfectly equal! Now enter 1 team's decimal value below.`, 'success');
+          els.answerInput.focus();
+        }
+      }
+
+      function handleQuickPaintTeam() {
+        const ch = currentChallenge();
+        if (state.solved) return;
+        const target = ch.shadedCells / ch.divisor;
+
+        // Find the first team that doesn't yet have 'target' cells
+        const counts = Array.from({ length: ch.divisor }, () => 0);
+        state.gridCells.forEach(v => { if (v >= 0) counts[v]++; });
+        let teamIdx = counts.findIndex(c => c < target);
+        if (teamIdx === -1) return;
+
+        // Paint unpainted cells (-1) up to target
+        let needed = target - counts[teamIdx];
+        for (let i = 0; i < state.gridCells.length && needed > 0; i++) {
+          if (state.gridCells[i] === -1) {
+            state.gridCells[i] = teamIdx;
+            needed--;
+          }
+        }
+        Sound.playPaint(teamIdx);
+        state.activeTeam = (teamIdx + 1) % ch.divisor;
+        renderWorkbench();
+        renderControls();
+
+        const unpainted = state.gridCells.filter(v => v === -1).length;
+        if (unpainted === 0) {
+          showFeedback(`<strong>All ${ch.divisor} equal teams painted!</strong> Check the Team Balance Meter and enter 1 team's decimal value below!`, 'success');
+          els.answerInput.focus();
+        }
+      }
+
+      function handlePlaceStamp() {
+        const ch = currentChallenge();
+        if (state.solved || state.stampsPlaced >= ch.quotient) return;
+        state.stampsPlaced++;
+        Sound.playPaint(state.stampsPlaced - 1);
+        renderMilo('smash');
+        if (state.stampsPlaced === ch.quotient) {
+          showFeedback(`<strong>Grid 100% filled!</strong> Count how many stamps fit inside ${fmtDecimal(ch.dividend)} and enter the answer below!`, 'success');
+          els.answerInput.focus();
+        }
+        renderWorkbench();
+        renderControls();
+      }
+
+      function handleCheckAnswer() {
+        const ch = currentChallenge();
+        if (state.solved) return;
+
+        const raw = els.answerInput.value.trim().replace(/,/g, '');
+        const userVal = parseFloat(raw);
+        if (isNaN(userVal)) {
+          Sound.playKnock();
+          showFeedback('Type your decimal answer in the box first!', 'warn');
+          els.answerInput.focus();
+          return;
+        }
+
+        // 1. Check if visual model is finished first!
+        if (ch.type === 'blocks') {
+          const left = blocksToValue(state.supply);
+          if (left > 0.001) {
+            Sound.playKnock();
+            renderMilo('thinking');
+            recordStat('leftover');
+            showFeedback(`<strong>Hold on!</strong> You still have <strong>${fmtDecimal2(left)}</strong> sitting in the Supply Tray! Smash & share every last block first so you can prove your answer!`, 'warn');
+            return;
+          }
+        }
+
+        if (ch.type === 'grid') {
+          const target = ch.shadedCells / ch.divisor;
+          const counts = Array.from({ length: ch.divisor }, () => 0);
+          let unpainted = 0;
+          state.gridCells.forEach(v => {
+            if (v === -1) unpainted++;
+            else if (v >= 0) counts[v]++;
+          });
+          if (unpainted > 0) {
+            Sound.playKnock();
+            renderMilo('thinking');
+            recordStat('leftover');
+            showFeedback(`Finish painting all <strong>${unpainted}</strong> remaining gray squares into ${ch.divisor} equal teams before checking!`, 'warn');
+            return;
+          }
+          if (!counts.every(c => c === target)) {
+            Sound.playKnock();
+            renderMilo('thinking');
+            recordStat('unequalGrid');
+            showFeedback(`<strong>Teams aren't equal yet!</strong> Check the Team Balance Meter—every team should have the exact same decimal amount.`, 'warn');
+            return;
+          }
+        }
+
+        if (ch.type === 'stamp' && state.stampsPlaced < ch.quotient) {
+          Sound.playKnock();
+          renderMilo('thinking');
+          recordStat('leftover');
+          showFeedback(`Keep stamping until the entire <strong>${fmtDecimal(ch.dividend)}</strong> grid is covered!`, 'warn');
+          return;
+        }
+
+        // 2. Exact Answer Check!
+        if (Math.abs(userVal - ch.quotient) < 0.0001) {
+          markSolved();
+          return;
+        }
+
+        // 3. Targeted Misconception Diagnostics!
+        Sound.playKnock();
+        renderMilo('thinking');
+
+        // Zero-placeholder error (e.g., typing 0.5 instead of 0.05, or 0.7 instead of 0.07)
+        if (ch.quotient < 0.1 && Math.abs(userVal - ch.quotient * 10) < 0.001) {
+          recordStat('zeroPlace');
+          showFeedback(`<strong>Watch the zero placeholder!</strong> You typed <strong>${raw}</strong> (${Math.round(ch.quotient * 100)} Tenths!), but each group has <strong>0 Tenths and ${Math.round(ch.quotient * 100)} Hundredths</strong> → write <strong>0.0${Math.round(ch.quotient * 100)}</strong>!`, 'warn');
+          return;
+        }
+
+        // 10× or 100× place-value slip (e.g., typing 3 instead of 0.3, or 12 instead of 0.12)
+        if (Math.abs(userVal - ch.quotient * 10) < 0.001 || Math.abs(userVal - ch.quotient * 100) < 0.001) {
+          recordStat('placeSlip');
+          showFeedback(`<strong>Classic decimal-point slip!</strong> Your digits are right, but check the place value! Look at ONE ${ch.type === 'grid' ? 'team on the grid' : 'tray'}—is it whole flats, tenth rods, or hundredth cubes?`, 'warn');
+          return;
+        }
+
+        // 0.1× slip (e.g., typing 0.03 instead of 0.3)
+        if (Math.abs(userVal - ch.quotient / 10) < 0.0005) {
+          recordStat('placeSlip');
+          showFeedback(`<strong>One place too small!</strong> Look closely at ${ch.type === 'grid' ? 'the full columns (Tenths)' : 'the mango Tenth rods'}—each one is <strong>0.1</strong>, not 0.01!`, 'warn');
+          return;
+        }
+
+        showFeedback(`Not quite <strong>${raw}</strong>! Count carefully inside ONE ${ch.type === 'grid' ? 'team' : (ch.type === 'stamp' ? 'grid (count total stamps!)' : 'tray')} and try again.`, 'warn');
+      }
+
+      // =======================================================================
+      // 10. COMPLETION, STARS, CONFETTI & HINTS
+      // =======================================================================
+      function markSolved() {
+        const ch = currentChallenge();
+        state.solved = true;
+        Sound.playSuccess();
+        renderMilo('celebrating');
+        clearFeedback();
+        els.nudgeBar.classList.add('hidden');
+
+        const stars = state.hintLevel === 0 ? 3 : (state.hintLevel === 1 ? 2 : 1);
+        state.completed[ch.id] = Math.max(state.completed[ch.id] || 0, stars);
+        saveProgress();
+
+        els.solvedRuleTitle.textContent = ch.ruleTitle;
+        els.solvedRuleText.textContent = ch.ruleText;
+        els.solvedBanner.classList.remove('hidden');
+
+        const isLastInWorld = state.idx === CHALLENGES.length - 1 || CHALLENGES[state.idx + 1].world !== ch.world;
+        const btnSpan = els.continueNextBtn.querySelector('span');
+        if (state.idx === CHALLENGES.length - 1) {
+          btnSpan.textContent = 'Finish Lab!';
+        } else if (isLastInWorld) {
+          btnSpan.textContent = `Complete ${WORLDS[ch.world - 1].shortName}`;
+        } else {
+          btnSpan.textContent = 'Next Challenge';
+        }
+
+        updateHeaderStats();
+        renderWorkbench();
+        renderControls();
+        launchConfetti();
+      }
+
+      function handleHint() {
+        const ch = currentChallenge();
+        if (state.solved) return;
+        renderMilo('thinking');
+        const hints = ch.hints || ['Break larger blocks into 10 smaller blocks to share evenly!'];
+        const msg = hints[Math.min(state.hintLevel, hints.length - 1)];
+        state.hintLevel++;
+        els.nudgeBar.innerHTML = `💡 <strong>Lab Nudge ${state.hintLevel}:</strong> ${msg}`;
+        els.nudgeBar.classList.remove('hidden');
+      }
+
+      // =======================================================================
+      // 11. LOAD CHALLENGE, MAP & TEACHER GUIDE
+      // =======================================================================
+      function loadChallenge(idx) {
+        state.idx = Math.max(0, Math.min(CHALLENGES.length - 1, idx));
+        const ch = currentChallenge();
+
+        // Reset runtime state
+        state.hintLevel = 0;
+        state.solved = false;
+        state.lastSmashType = null;
+        state.stampsPlaced = 0;
+        state.activeTeam = 0;
+
+        if (ch.type === 'blocks') {
+          state.supply = { ...ch.startBlocks };
+          state.tray = { w: 0, t: 0, h: 0 };
+        } else if (ch.type === 'grid') {
+          const totalSlots = ch.shadedCells > 100 ? 200 : 100;
+          state.gridCells = Array.from({ length: totalSlots }, (_, i) => i < ch.shadedCells ? -1 : null);
+          state.brushMode = ch.shadedCells % 10 === 0 && ch.quotient >= 0.1 ? 'tenth' : 'hundredth';
+        }
+
+        els.answerInput.value = '';
+        els.solvedBanner.classList.add('hidden');
+        els.nudgeBar.classList.add('hidden');
+        clearFeedback();
+
+        const wObj = WORLDS[ch.world - 1];
+        els.worldBadge.textContent = wObj.shortName;
+        els.challengeNumPill.textContent = `#${ch.id} / ${CHALLENGES.length}`;
+        els.challengeTitle.textContent = ch.title;
+        els.missionHeader.textContent = wObj.name;
+        els.promptText.textContent = ch.prompt;
+
+        const modeNames = {
+          blocks: 'Base-Ten Smash Lab',
+          grid: '10×10 Hundredths Grid',
+          stamp: 'Decimal Stamp Lab',
+          detective: 'Decimal Detective'
+        };
+        els.modeBadge.textContent = modeNames[ch.type] || 'Visual Model';
+
+        renderMilo('idle');
+        updateHeaderStats();
+        renderWorkbench();
+        renderControls();
+        updateTeacherGuide();
+        saveProgress();
+      }
+
+      function updateHeaderStats() {
+        const done = Object.keys(state.completed).length;
+        const stars = Object.values(state.completed).reduce((a, b) => a + b, 0);
+        const pct = Math.round((done / CHALLENGES.length) * 100);
+        els.globalProgressBar.style.width = `${Math.max(4, pct)}%`;
+        els.progressLabel.textContent = `${done}/${CHALLENGES.length}`;
+        els.starCountDisplay.textContent = stars;
+      }
+
+      function renderMapDrawer() {
+        els.mapWorldsList.innerHTML = WORLDS.map((w) => {
+          const list = CHALLENGES.filter(c => c.world === w.id);
+          const done = list.filter(c => state.completed[c.id]).length;
+          const nodes = list.map((c) => {
+            const st = state.completed[c.id] || 0;
+            const isCur = CHALLENGES[state.idx].id === c.id;
+            return `
+              <button data-jump="${c.id}" class="map-node p-3 rounded-xl border-2 text-left transition flex flex-col justify-between ${
+                isCur
+                  ? 'bg-amber-200 border-slate-900 shadow-[2px_2px_0_#1E293B]'
+                  : (st > 0 ? 'bg-emerald-50 border-emerald-600 hover:bg-emerald-100' : 'bg-white border-slate-300 hover:border-slate-800')
+              }">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-display font-bold text-sm text-slate-600">#${c.id}</span>
+                  <span class="text-sm text-amber-500 font-bold leading-none">${st > 0 ? '★'.repeat(st) : ''}</span>
+                </div>
+                <div class="font-mono-math font-extrabold text-base text-slate-900 mt-1">${fmtDecimal(c.dividend)} ÷ ${fmtDecimal(c.divisor)}</div>
+                <div class="text-xs font-semibold text-slate-600 truncate mt-0.5">${c.title}</div>
+              </button>
+            `;
+          }).join('');
+
+          return `
+            <div class="lab-card-sm p-4 bg-white">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="font-display font-extrabold text-lg sm:text-xl text-slate-900">${w.name}</span>
+                <span class="text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-full border border-slate-800 ${w.badgeColor}">${done}/${list.length}</span>
+              </div>
+              <p class="text-sm font-medium text-slate-600 mb-3 leading-snug">${w.desc}</p>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">${nodes}</div>
+            </div>
+          `;
+        }).join('');
+
+        els.mapWorldsList.querySelectorAll('.map-node').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = parseInt(btn.getAttribute('data-jump'), 10);
+            const targetIdx = CHALLENGES.findIndex(c => c.id === id);
+            if (targetIdx >= 0) {
+              loadChallenge(targetIdx);
+              els.mapDrawerOverlay.classList.add('hidden');
+            }
+          });
+        });
+      }
+
+      function updateTeacherGuide() {
+        const ch = currentChallenge();
+        els.guideProblemTitle.textContent = `#${ch.id} — ${fmtDecimal(ch.dividend)} ÷ ${fmtDecimal(ch.divisor)} = ${fmtDecimal(ch.quotient)}`;
+        els.guideSteps.innerHTML = `<strong>Visual Steps:</strong><br/>${ch.walkthrough}`;
+        els.guidePedagogy.innerHTML = `<strong>Why This Works:</strong> ${ch.pedagogy}`;
+
+        els.statPlaceSlip.textContent = state.stats.placeSlip;
+        els.statZeroPlace.textContent = state.stats.zeroPlace;
+        els.statLeftover.textContent = state.stats.leftover;
+        els.statUnequalGrid.textContent = state.stats.unequalGrid;
+
+        if (els.guideJumpSelect.options.length === 0) {
+          CHALLENGES.forEach((c, i) => {
+            const opt = document.createElement('option');
+            opt.value = i;
+            opt.textContent = `W${c.world} • #${c.id}: ${fmtDecimal(c.dividend)} ÷ ${fmtDecimal(c.divisor)} — ${c.title}`;
+            els.guideJumpSelect.appendChild(opt);
+          });
+        }
+        els.guideJumpSelect.value = state.idx;
+      }
+
+      // =======================================================================
+      // 12. CONFETTI CELEBRATION
+      // =======================================================================
+      function launchConfetti() {
+        const canvas = document.getElementById('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#2563EB', '#F59E0B', '#10B981', '#F43F5E', '#7C3AED'];
+        const particles = Array.from({ length: 65 }, () => ({
+          x: canvas.width * (0.25 + Math.random() * 0.5),
+          y: canvas.height * 0.42,
+          vx: (Math.random() - 0.5) * 11,
+          vy: -4 - Math.random() * 9,
+          size: 6 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        }));
+
+        let frame = 0;
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          particles.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.34;
+            p.rot += p.vrot;
+            p.life -= 0.015;
+            if (p.life > 0 && p.y < canvas.height + 20) {
+              alive = true;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, p.life);
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+              ctx.restore();
+            }
+          });
+          frame++;
+          if (alive && frame < 110) requestAnimationFrame(tick);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // =======================================================================
+      // 13. GLOBAL EVENT BINDINGS
+      // =======================================================================
+      function bindEvents() {
+        window.addEventListener('pointerup', () => { state.isPainting = false; });
+
+        els.checkAnswerBtn.addEventListener('click', handleCheckAnswer);
+        els.answerInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') handleCheckAnswer();
+        });
+        els.resetChallengeBtn.addEventListener('click', () => loadChallenge(state.idx));
+        els.hintBtn.addEventListener('click', handleHint);
+
+        // Prev / Next top arrows
+        document.getElementById('prevBtn').addEventListener('click', () => {
+          if (state.idx > 0) loadChallenge(state.idx - 1);
+        });
+        document.getElementById('nextTopBtn').addEventListener('click', () => {
+          if (state.idx < CHALLENGES.length - 1) loadChallenge(state.idx + 1);
+        });
+
+        // Continue after solving
+        els.continueNextBtn.addEventListener('click', () => {
+          const ch = currentChallenge();
+          if (state.idx === CHALLENGES.length - 1) {
+            els.worldModalTitle.textContent = 'Decimal Lab Master!';
+            els.worldModalMsg.textContent = 'You conquered all 4 Worlds—smashing Wholes into Tenths, Tenths into Hundredths, painting 10×10 grids, and stamping decimal groups!';
+            els.worldModalNextBtn.textContent = 'Replay Flagship 1.2 ÷ 4';
+            els.worldModalOverlay.classList.remove('hidden');
+            els.worldModalOverlay.classList.add('flex');
+            return;
+          }
+          const nextCh = CHALLENGES[state.idx + 1];
+          if (nextCh.world !== ch.world) {
+            els.worldModalTitle.textContent = `${WORLDS[ch.world - 1].shortName} Complete!`;
+            els.worldModalMsg.textContent = `Awesome visual math! Ready to enter ${WORLDS[nextCh.world - 1].name}?`;
+            els.worldModalNextBtn.textContent = `Enter ${WORLDS[nextCh.world - 1].shortName} →`;
+            els.worldModalOverlay.classList.remove('hidden');
+            els.worldModalOverlay.classList.add('flex');
+          } else {
+            loadChallenge(state.idx + 1);
+          }
+        });
+
+        els.worldModalNextBtn.addEventListener('click', () => {
+          els.worldModalOverlay.classList.add('hidden');
+          els.worldModalOverlay.classList.remove('flex');
+          if (state.idx === CHALLENGES.length - 1) loadChallenge(1); // Flagship 1.2 ÷ 4
+          else loadChallenge(state.idx + 1);
+        });
+
+        els.worldModalMapBtn.addEventListener('click', () => {
+          els.worldModalOverlay.classList.add('hidden');
+          els.worldModalOverlay.classList.remove('flex');
+          renderMapDrawer();
+          els.mapDrawerOverlay.classList.remove('hidden');
+        });
+
+        // Mute button
+        document.getElementById('muteBtn').addEventListener('click', () => {
+          Sound.muted = !Sound.muted;
+          els.soundOnIcon.classList.toggle('hidden', Sound.muted);
+          els.soundOffIcon.classList.toggle('hidden', !Sound.muted);
+        });
+
+        // Map Drawer
+        document.getElementById('openMapBtn').addEventListener('click', () => {
+          renderMapDrawer();
+          els.mapDrawerOverlay.classList.remove('hidden');
+        });
+        document.getElementById('closeMapBtn').addEventListener('click', () => els.mapDrawerOverlay.classList.add('hidden'));
+        els.mapDrawerOverlay.addEventListener('click', (e) => {
+          if (e.target === els.mapDrawerOverlay) els.mapDrawerOverlay.classList.add('hidden');
+        });
+
+        // Teacher Guide Drawer
+        document.getElementById('openTeacherBtn').addEventListener('click', () => {
+          updateTeacherGuide();
+          els.teacherDrawerOverlay.classList.remove('hidden');
+        });
+        document.getElementById('closeTeacherBtn').addEventListener('click', () => els.teacherDrawerOverlay.classList.add('hidden'));
+        els.teacherDrawerOverlay.addEventListener('click', (e) => {
+          if (e.target === els.teacherDrawerOverlay) els.teacherDrawerOverlay.classList.add('hidden');
+        });
+
+        els.guideJumpSelect.addEventListener('change', (e) => {
+          loadChallenge(parseInt(e.target.value, 10));
+          els.teacherDrawerOverlay.classList.add('hidden');
+        });
+
+        document.getElementById('clearStatsBtn').addEventListener('click', () => {
+          state.stats = { placeSlip: 0, zeroPlace: 0, leftover: 0, unequalGrid: 0 };
+          saveProgress();
+          updateTeacherGuide();
+        });
+
+        const resetBox = document.getElementById('resetConfirmBox');
+        document.getElementById('resetProgressBtn').addEventListener('click', () => resetBox.classList.remove('hidden'));
+        document.getElementById('confirmResetNo').addEventListener('click', () => resetBox.classList.add('hidden'));
+        document.getElementById('confirmResetYes').addEventListener('click', () => {
+          localStorage.removeItem(STORAGE_KEY);
+          state.completed = {};
+          state.stats = { placeSlip: 0, zeroPlace: 0, leftover: 0, unequalGrid: 0 };
+          resetBox.classList.add('hidden');
+          els.teacherDrawerOverlay.classList.add('hidden');
+          loadChallenge(0);
+        });
+      }
+
+      // =======================================================================
+      // 14. BOOTSTRAP ON WINDOW LOAD
+      // =======================================================================
+      window.addEventListener('load', () => {
+        loadProgress();
+        bindEvents();
+        // Start directly on Flagship 1.2 ÷ 4 if first time? Or Challenge #1 (warm-up) -> #2 (1.2 ÷ 4)
+        loadChallenge(state.idx);
+      });
+    })();
+  </script>
+</body>
+</html>

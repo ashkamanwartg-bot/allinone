@@ -1,0 +1,3382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Py-Logic Arcade | LearnFun</title><meta name="description" content="Fix, order and indent Python decisions, up to FizzBuzz."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+
+  <!-- Tailwind CSS CDN -->
+  <script src="../lib/tailwind.js"></script>
+
+  <!-- Tone.js CDN for procedural subtle background music & comical SFX -->
+  <script src="../lib/tone.js"></script>
+
+  <!-- Comic & Code Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* =====================================================================
+       COMIC ARCADE DESIGN TOKENS & CUSTOM ANIMATIONS
+       ===================================================================== */
+    :root {
+      --ink: #1a1638;
+      --paper: #fffdf5;
+      --yellow: #ffd60a;
+      --coral: #ff5964;
+      --mint: #2ec4b6;
+      --purple: #7b2cbf;
+      --sky: #38bdf8;
+      --code-bg: #18182b;
+    }
+
+    body {
+      font-family: 'Fredoka', sans-serif;
+      color: var(--ink);
+      background-color: #fef9e7;
+      background-image:
+        radial-gradient(rgba(26, 22, 56, 0.08) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(123, 44, 191, 0.06) 1.5px, #fef9e7 1.5px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      overflow-x: hidden;
+    }
+
+    .font-comic {
+      font-family: 'Bangers', cursive;
+      letter-spacing: 1.5px;
+    }
+
+    .font-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Bold Neo-Brutalist Comic Panels & Buttons */
+    .comic-card {
+      border: 3px solid var(--ink);
+      box-shadow: 6px 6px 0px var(--ink);
+      border-radius: 1.25rem;
+    }
+
+    .comic-card-sm {
+      border: 2.5px solid var(--ink);
+      box-shadow: 4px 4px 0px var(--ink);
+      border-radius: 0.9rem;
+    }
+
+    .comic-btn {
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0px var(--ink);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .comic-btn:hover:not(:disabled) {
+      transform: translate(-1.5px, -1.5px);
+      box-shadow: 5.5px 5.5px 0px var(--ink);
+    }
+
+    .comic-btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+
+    .comic-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Halftone Stage Backdrop */
+    .stage-bg {
+      background: radial-gradient(circle at 50% 35%, #ffffff 0%, #e0f2fe 55%, #bae6fd 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(26, 22, 56, 0.08) 1.5px, transparent 1.5px);
+      background-size: 14px 14px;
+      pointer-events: none;
+    }
+
+    /* Speech Bubble Tail */
+    .speech-bubble {
+      position: relative;
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0px var(--ink);
+      border-radius: 1.1rem;
+      background: #ffffff;
+    }
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 14px 12px 0 12px;
+      border-style: solid;
+      border-color: var(--ink) transparent transparent transparent;
+    }
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      bottom: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 11px 9px 0 9px;
+      border-style: solid;
+      border-color: #ffffff transparent transparent transparent;
+      z-index: 2;
+    }
+
+    /* Character Animations */
+    @keyframes idleFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(1.2deg); }
+    }
+    @keyframes happyDance {
+      0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+      25% { transform: translateY(-16px) scale(1.07) rotate(-6deg); }
+      50% { transform: translateY(-4px) scale(0.96) rotate(0deg); }
+      75% { transform: translateY(-16px) scale(1.07) rotate(6deg); }
+    }
+    @keyframes zapShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); filter: hue-rotate(0deg); }
+      15% { transform: translateX(-10px) rotate(-6deg); filter: brightness(1.3); }
+      30% { transform: translateX(10px) rotate(6deg); filter: brightness(0.9); }
+      45% { transform: translateX(-8px) rotate(-4deg); }
+      60% { transform: translateX(8px) rotate(4deg); }
+      75% { transform: translateX(-4px) rotate(-2deg); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.4) rotate(-12deg); opacity: 0; }
+      65% { transform: scale(1.15) rotate(4deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-3deg); opacity: 1; }
+    }
+    @keyframes floatUpFade {
+      0% { transform: translate(-50%, 0) scale(0.6) rotate(-8deg); opacity: 0; }
+      20% { transform: translate(-50%, -18px) scale(1.15) rotate(5deg); opacity: 1; }
+      80% { transform: translate(-50%, -45px) scale(1) rotate(-3deg); opacity: 1; }
+      100% { transform: translate(-50%, -70px) scale(0.85) rotate(2deg); opacity: 0; }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 214, 10, 0.7); }
+      50% { box-shadow: 0 0 0 8px rgba(255, 214, 10, 0); }
+    }
+
+    .anim-idle { animation: idleFloat 2.8s ease-in-out infinite; }
+    .anim-happy { animation: happyDance 0.65s ease-in-out infinite; }
+    .anim-zap { animation: zapShake 0.45s ease-in-out 2; }
+    .anim-pop { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .comic-burst {
+      animation: floatUpFade 1.25s ease-out forwards;
+      pointer-events: none;
+    }
+    .pulse-hint { animation: pulseGlow 1.6s infinite; }
+
+    /* Python Syntax Highlighting Classes */
+    .py-kw { color: #ff79c6; font-weight: 700; }
+    .py-str { color: #f1fa8c; }
+    .py-num { color: #bd93f9; }
+    .py-op { color: #8be9fd; font-weight: 700; }
+    .py-fn { color: #50fa7b; }
+    .py-cm { color: #8086a8; font-style: italic; }
+    .py-var { color: #f8f8f2; }
+
+    /* Code line execution trace highlight */
+    .code-line-active {
+      background: rgba(255, 214, 10, 0.25) !important;
+      border-left: 4px solid #ffd60a;
+    }
+    .code-line-true {
+      background: rgba(46, 196, 182, 0.28) !important;
+      border-left: 4px solid #2ec4b6;
+    }
+    .code-line-false {
+      background: rgba(255, 89, 100, 0.2) !important;
+      border-left: 4px solid #ff5964;
+    }
+
+    /* Indentation Guide Visualization */
+    .indent-dot {
+      display: inline-block;
+      width: 2.2rem;
+      border-left: 1.5px dashed rgba(148, 163, 184, 0.45);
+      color: rgba(148, 163, 184, 0.45);
+      text-align: center;
+      font-size: 0.75rem;
+      user-select: none;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #fef3c7; }
+    ::-webkit-scrollbar-thumb { background: #1a1638; border-radius: 99px; }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 90;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Confetti Particle Overlay -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- =====================================================================
+       TOP ARCADE HEADER / HUD
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-[#ffd60a] border-b-4 border-[#1a1638] px-3 sm:px-6 py-2.5 shadow-md">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="openMapModal()">
+        <div class="w-10 h-10 rounded-xl bg-[#7b2cbf] border-2 border-[#1a1638] flex items-center justify-center text-2xl shadow-[3px_3px_0px_#1a1638] rotate-[-4deg]">
+          🐍
+        </div>
+        <div>
+          <h1 class="font-comic text-2xl sm:text-3xl leading-none text-[#1a1638] tracking-wider">
+            PY-PUZZLE ARCADE
+          </h1>
+          <p class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#1a1638]/80">
+            Math • Puzzles • if / elif / else
+          </p>
+        </div>
+      </div>
+
+      <!-- Center Progress Pill -->
+      <div class="hidden md:flex items-center gap-3 bg-white border-2 border-[#1a1638] rounded-full px-4 py-1.5 shadow-[3px_3px_0px_#1a1638]">
+        <span class="text-xs font-bold uppercase text-[#7b2cbf]" id="hud-rank">Indentation Intern</span>
+        <div class="w-28 h-3 bg-slate-200 rounded-full border border-[#1a1638] overflow-hidden">
+          <div id="hud-progress-bar" class="h-full bg-[#2ec4b6] transition-all duration-500" style="width: 6%;"></div>
+        </div>
+        <span class="text-xs font-extrabold" id="hud-level-count">1 / 16</span>
+        <span class="text-xs font-extrabold bg-[#ffd60a] px-2 py-0.5 rounded-full border border-[#1a1638]" id="hud-xp">⭐ 0 XP</span>
+        <span class="text-xs font-extrabold text-[#ff5964]" id="hud-streak">🔥 0</span>
+      </div>
+
+      <!-- Right Controls: Map, Cheat Sheet, Subtle Music & SFX -->
+      <div class="flex items-center gap-2">
+        <button onclick="openMapModal()" class="comic-btn bg-white hover:bg-sky-100 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5" title="Open Level Map">
+          <span>🗺️</span><span class="hidden sm:inline">Levels</span>
+        </button>
+
+        <button onclick="openCheatSheet()" class="comic-btn bg-[#2ec4b6] text-white hover:bg-[#25a99c] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5" title="Python if/elif/else Cheat Sheet">
+          <span>📜</span><span class="hidden sm:inline">Py-Scroll</span>
+        </button>
+
+        <!-- Music Toggle & Subtle Volume -->
+        <div class="flex items-center bg-white border-2 border-[#1a1638] rounded-xl px-2 py-1 shadow-[3px_3px_0px_#1a1638] gap-1.5">
+          <button id="btn-music" onclick="toggleMusic()" class="text-sm font-bold px-1.5 py-0.5 rounded-lg hover:bg-amber-100 transition flex items-center gap-1" title="Toggle Subtle Background Music">
+            <span id="music-icon">🎵</span>
+            <span id="music-label" class="hidden lg:inline text-xs">BGM Off</span>
+          </button>
+          <input id="bgm-volume" type="range" min="-38" max="-14" value="-26" step="1"
+            oninput="setBgmVolume(this.value)"
+            class="w-12 sm:w-16 accent-[#7b2cbf] cursor-pointer" title="Subtle Music Volume" />
+          <button id="btn-sfx" onclick="toggleSfx()" class="text-sm px-1 rounded-lg hover:bg-amber-100" title="Toggle Sound Effects">
+            🔊
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Mini Progress Bar -->
+    <div class="flex md:hidden items-center justify-between gap-2 mt-2 pt-1.5 border-t border-[#1a1638]/20 text-xs font-bold">
+      <span class="text-[#7b2cbf]" id="hud-rank-mobile">Indentation Intern</span>
+      <div class="flex items-center gap-2">
+        <span id="hud-level-count-mobile">Lvl 1/16</span>
+        <span class="bg-white px-2 py-0.5 rounded-full border border-[#1a1638]" id="hud-xp-mobile">⭐ 0</span>
+        <span class="text-[#ff5964]" id="hud-streak-mobile">🔥 0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       WELCOME SPLASH OVERLAY (Kickstarts Audio Context cleanly)
+       ===================================================================== -->
+  <div id="welcome-overlay" class="fixed inset-0 z-50 bg-[#1a1638]/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="comic-card bg-[#fffdf5] max-w-xl w-full p-6 sm:p-8 text-center relative overflow-hidden">
+      <div class="inline-block bg-[#ff5964] text-white font-comic text-sm tracking-widest px-4 py-1 rounded-full border-2 border-[#1a1638] rotate-[-2deg] mb-3">
+        16 PLAYFUL LEVELS • MATH + PUZZLES + PYTHON
+      </div>
+      <h2 class="font-comic text-4xl sm:text-5xl text-[#1a1638] leading-tight mb-2">
+        THE PLAYFUL <span class="text-[#7b2cbf]">MATH &amp; PUZZLE</span><br/>IF / ELIF / ELSE ARCADE!
+      </h2>
+      <p class="text-sm sm:text-base font-medium text-slate-700 mb-5">
+        Crack secret math vaults, brew modulo FizzBuzz potions, steer a logic-maze robot, squash comical bugs, and battle the Math-Crazed Smart-Fridge!
+      </p>
+
+      <!-- Mini Animated Mascot Preview -->
+      <div class="w-28 h-28 mx-auto mb-5 anim-idle">
+        <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[4px_4px_0px_#1a1638]">
+          <circle cx="60" cy="64" r="44" fill="#2ec4b6" stroke="#1a1638" stroke-width="4"/>
+          <path d="M28 52 Q60 15 92 52" fill="#ffd60a" stroke="#1a1638" stroke-width="4"/>
+          <rect x="48" y="16" width="24" height="14" rx="5" fill="#ff5964" stroke="#1a1638" stroke-width="3"/>
+          <circle cx="45" cy="62" r="9" fill="#fff" stroke="#1a1638" stroke-width="3"/>
+          <circle cx="75" cy="62" r="9" fill="#fff" stroke="#1a1638" stroke-width="3"/>
+          <circle cx="47" cy="62" r="4" fill="#1a1638"/>
+          <circle cx="77" cy="62" r="4" fill="#1a1638"/>
+          <path d="M44 82 Q60 96 76 82" fill="none" stroke="#1a1638" stroke-width="4" stroke-linecap="round"/>
+          <path d="M60 88 L56 102 L60 97 L64 102 Z" fill="#ff5964" stroke="#1a1638" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-bold mb-6">
+        <div class="bg-amber-100 border-2 border-[#1a1638] rounded-xl p-2">🔐 Math Vault Dial</div>
+        <div class="bg-pink-100 border-2 border-[#1a1638] rounded-xl p-2">🧪 Modulo Potions</div>
+        <div class="bg-emerald-100 border-2 border-[#1a1638] rounded-xl p-2">🤖 Logic Maze Bot</div>
+        <div class="bg-rose-100 border-2 border-[#1a1638] rounded-xl p-2">🔧 Syntax &amp; Bug Fix</div>
+        <div class="bg-purple-100 border-2 border-[#1a1638] rounded-xl p-2">🩻 Deconstruct &amp; Trace</div>
+        <div class="bg-yellow-200 border-2 border-[#1a1638] rounded-xl p-2">⚡ Math Boss Code</div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button onclick="startGame(true)" class="comic-btn w-full sm:w-auto bg-[#ffd60a] hover:bg-[#ffdf3b] text-[#1a1638] font-comic text-2xl px-8 py-3 rounded-2xl">
+          🎵 PLAY WITH SUBTLE MUSIC
+        </button>
+        <button onclick="startGame(false)" class="comic-btn w-full sm:w-auto bg-white hover:bg-slate-100 text-[#1a1638] font-bold text-sm px-5 py-3.5 rounded-2xl">
+          🔇 Play Quietly
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MAIN GAME WORKSPACE
+       ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- Level Banner Row -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="level-chapter-badge" class="bg-[#7b2cbf] text-white text-xs font-extrabold uppercase px-3 py-1 rounded-full border-2 border-[#1a1638]">
+          Chapter 1
+        </span>
+        <span id="level-type-badge" class="bg-[#ff5964] text-white text-xs font-extrabold uppercase px-3 py-1 rounded-full border-2 border-[#1a1638]">
+          TRACE & PREDICT
+        </span>
+        <h2 id="level-title" class="font-comic text-2xl sm:text-3xl text-[#1a1638] tracking-wide">
+          Level 1: The Dramatic Cat Feeder
+        </h2>
+      </div>
+
+      <!-- Prev / Next Level Quick Nav -->
+      <div class="flex items-center gap-2">
+        <button id="btn-prev-lvl" onclick="changeLevel(-1)" class="comic-btn bg-white px-3 py-1.5 rounded-xl text-xs font-bold">
+          ⬅ Prev
+        </button>
+        <button id="btn-next-lvl" onclick="changeLevel(1)" class="comic-btn bg-white px-3 py-1.5 rounded-xl text-xs font-bold">
+          Next ➡
+        </button>
+      </div>
+    </div>
+
+    <!-- 2-Column Interactive Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- =============================================================
+           LEFT COLUMN (5 cols): COMICAL ANIMATED STAGE & LIVE VARIABLES
+           ============================================================= -->
+      <section class="lg:col-span-5 flex flex-col gap-4">
+        <div class="comic-card stage-bg p-4 sm:p-5 flex flex-col items-center justify-between min-h-[340px] sm:min-h-[390px]">
+
+          <!-- Top Stage Tag + Burst Container -->
+          <div class="w-full flex items-center justify-between z-10 mb-2">
+            <span id="stage-status-pill" class="bg-white/95 border-2 border-[#1a1638] rounded-full px-3 py-0.5 text-xs font-extrabold shadow-[2px_2px_0px_#1a1638]">
+              🎬 SCENE READY
+            </span>
+            <button onclick="showHint()" class="comic-btn bg-[#ffd60a] px-3 py-1 rounded-full text-xs font-extrabold flex items-center gap-1">
+              💡 Hint
+            </button>
+          </div>
+
+          <!-- Comic Speech Bubble -->
+          <div id="speech-bubble" class="speech-bubble z-10 w-full max-w-sm px-4 py-3 text-center text-sm sm:text-base font-bold text-[#1a1638] mb-3 transition-all">
+            "Feed me properly or your mug meets gravity!"
+          </div>
+
+          <!-- Animated Character SVG Stage -->
+          <div class="relative z-10 flex items-center justify-center w-full h-44 sm:h-48">
+            <div id="comic-burst-layer" class="absolute inset-0 pointer-events-none z-20"></div>
+            <div id="character-container" class="w-40 h-40 sm:w-44 sm:h-44 anim-idle flex items-center justify-center">
+              <!-- Dynamic SVG inserted per level -->
+            </div>
+          </div>
+
+          <!-- Live Variable Monitor Dashboard -->
+          <div class="w-full z-10 mt-2 bg-[#1a1638] text-white rounded-xl p-3 border-2 border-[#1a1638]">
+            <div class="flex items-center justify-between text-[11px] uppercase tracking-wider text-amber-300 font-bold mb-1.5">
+              <span>📡 Live Python Memory</span>
+              <span id="stage-outcome-tag" class="text-emerald-300">Waiting...</span>
+            </div>
+            <div id="variable-pills" class="flex flex-wrap gap-2 font-code text-xs">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Hint / Comical Explanation Card -->
+        <div id="feedback-box" class="comic-card-sm bg-white p-4 transition-all">
+          <div class="flex items-start gap-3">
+            <div id="feedback-avatar" class="text-2xl shrink-0">🐍</div>
+            <div class="text-sm leading-relaxed">
+              <div id="feedback-title" class="font-extrabold text-[#7b2cbf] mb-0.5">Mission Brief</div>
+              <p id="feedback-text" class="text-slate-700 font-medium">
+                Read the Python conditional carefully and predict what happens!
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================
+           RIGHT COLUMN (7 cols): INTERACTIVE PYTHON EXERCISE DECK
+           ============================================================= -->
+      <section class="lg:col-span-7 flex flex-col gap-4">
+        <div class="comic-card bg-[#fffdf5] p-4 sm:p-6">
+
+          <!-- Task Prompt Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-dashed border-[#1a1638]/25">
+            <div class="flex items-center gap-2">
+              <span id="exercise-icon" class="text-2xl">🎯</span>
+              <h3 id="exercise-instruction" class="font-bold text-base sm:text-lg text-[#1a1638]">
+                Solve the Python Conditional!
+              </h3>
+            </div>
+            <button onclick="resetCurrentLevel()" class="text-xs font-bold text-slate-600 hover:text-[#ff5964] underline cursor-pointer">
+              ↺ Reset Level
+            </button>
+          </div>
+
+          <!-- Dynamic Exercise Container (changes by exercise type!) -->
+          <div id="exercise-workspace" class="min-h-[260px]">
+            <!-- Rendered by JS for Trace, SyntaxFix, BugFix, Deconstruct, Builder, BossCode -->
+          </div>
+
+          <!-- Bottom Action Bar -->
+          <div id="exercise-actions" class="mt-5 pt-4 border-t-2 border-[#1a1638]/15 flex flex-wrap items-center justify-between gap-3">
+            <div id="left-action-slot" class="flex flex-wrap gap-2"></div>
+            <div id="right-action-slot" class="flex flex-wrap gap-2 ml-auto"></div>
+          </div>
+        </div>
+
+        <!-- Next Level Celebration Banner (hidden until level passed) -->
+        <div id="level-complete-banner" class="hidden comic-card bg-[#2ec4b6] text-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 anim-pop">
+          <div class="flex items-center gap-3">
+            <div class="text-4xl">🏆</div>
+            <div>
+              <h4 class="font-comic text-2xl sm:text-3xl tracking-wider text-[#ffd60a] drop-shadow-[2px_2px_0px_#1a1638]">
+                PYTHONIC PERFECTION!
+              </h4>
+              <p id="victory-punchline" class="text-sm font-bold text-white/95">
+                You nailed this conditional!
+              </p>
+            </div>
+          </div>
+          <button id="btn-banner-next" onclick="goToNextLevel()" class="comic-btn bg-[#ffd60a] text-[#1a1638] font-comic text-xl px-6 py-2.5 rounded-xl">
+            NEXT LEVEL ➡
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       LEVEL MAP MODAL (12 Levels across 4 Chapters)
+       ===================================================================== -->
+  <div id="map-modal" class="hidden fixed inset-0 z-50 bg-[#1a1638]/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="comic-card bg-[#fffdf5] max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="bg-[#ffd60a] border-b-3 border-[#1a1638] px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 class="font-comic text-3xl text-[#1a1638]">🗺️ KINGDOM OF MATH &amp; LOGIC MAP</h3>
+          <p class="text-xs font-bold text-[#1a1638]/80">Jump to any of the 16 playful puzzle, math, and Python conditional levels!</p>
+        </div>
+        <button onclick="closeMapModal()" class="comic-btn bg-white w-9 h-9 rounded-xl font-extrabold text-lg">✕</button>
+      </div>
+      <div id="map-grid-container" class="p-4 sm:p-6 overflow-y-auto space-y-5">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       PY-SCROLL CHEAT SHEET MODAL
+       ===================================================================== -->
+  <div id="cheatsheet-modal" class="hidden fixed inset-0 z-50 bg-[#1a1638]/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="comic-card bg-[#fffdf5] max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="bg-[#2ec4b6] text-white border-b-3 border-[#1a1638] px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-comic text-3xl tracking-wider drop-shadow-[2px_2px_0px_#1a1638]">📜 THE SACRED PY-SCROLL</h3>
+        <button onclick="closeCheatSheet()" class="comic-btn bg-white text-[#1a1638] w-9 h-9 rounded-xl font-extrabold text-lg">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-sm">
+        <div class="bg-[#18182b] text-white font-code p-4 rounded-xl border-2 border-[#1a1638] text-xs sm:text-sm leading-relaxed">
+          <div><span class="py-kw">if</span> score <span class="py-op">&gt;=</span> <span class="py-num">90</span><span class="text-[#ffd60a] font-bold">:</span> <span class="py-cm"># 1. First check! Always ends with :</span></div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;rank <span class="py-op">=</span> <span class="py-str">"Wizard"</span> <span class="py-cm"># 4 spaces indentation!</span></div>
+          <div><span class="py-kw">elif</span> score <span class="py-op">&gt;=</span> <span class="py-num">50</span><span class="text-[#ffd60a] font-bold">:</span> <span class="py-cm"># 2. Else-if (NOT 'else if'!)</span></div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;rank <span class="py-op">=</span> <span class="py-str">"Apprentice"</span></div>
+          <div><span class="py-kw">else</span><span class="text-[#ffd60a] font-bold">:</span> <span class="py-cm"># 3. Catch-all! NEVER has a condition!</span></div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;rank <span class="py-op">=</span> <span class="py-str">"Potato"</span></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-amber-50 border-2 border-[#1a1638] rounded-xl p-3">
+            <h4 class="font-extrabold text-[#7b2cbf] mb-1">⚡ Golden Rules</h4>
+            <ul class="list-disc pl-4 space-y-1 text-xs font-medium">
+              <li><strong>Colons (:)</strong> are mandatory at the end of <code>if</code>, <code>elif</code>, and <code>else</code>.</li>
+              <li><strong>Indentation</strong> (usually 4 spaces) decides what lives inside the branch.</li>
+              <li><strong>Only ONE branch runs</strong> in an <code>if / elif / else</code> chain! Python stops at the first <code>True</code>.</li>
+            </ul>
+          </div>
+          <div class="bg-rose-50 border-2 border-[#1a1638] rounded-xl p-3">
+            <h4 class="font-extrabold text-[#ff5964] mb-1">🚨 Classic Comedy Traps</h4>
+            <ul class="list-disc pl-4 space-y-1 text-xs font-medium">
+              <li><code>=</code> assigns a value; <code>==</code> checks equality!</li>
+              <li>Use <code>elif</code>, NEVER <code>else if</code>.</li>
+              <li>Use <code>and</code>, <code>or</code>, <code>not</code> — NOT <code>&&</code>, <code>||</code>, <code>!</code>.</li>
+              <li>Check <strong>strictest / biggest</strong> ranges first!</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Playful Math Operators Mini Guide -->
+        <div class="bg-sky-50 border-2 border-[#1a1638] rounded-xl p-3">
+          <h4 class="font-extrabold text-[#0284c7] mb-1.5">🧮 Math Tricks Inside <code>if / elif</code></h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-medium">
+            <div class="bg-white border border-[#1a1638]/30 rounded-lg p-2">
+              <code class="font-bold text-[#7b2cbf]">n % 2 == 0</code> ➡ Checks if <strong>n is EVEN</strong> (remainder 0!)
+            </div>
+            <div class="bg-white border border-[#1a1638]/30 rounded-lg p-2">
+              <code class="font-bold text-[#7b2cbf]">n % 3 == 0</code> ➡ Checks if <strong>divisible by 3</strong>!
+            </div>
+            <div class="bg-white border border-[#1a1638]/30 rounded-lg p-2">
+              <code class="font-bold text-[#7b2cbf]">n % 15 == 0</code> ➡ Divisible by <strong>BOTH 3 and 5</strong>!
+            </div>
+            <div class="bg-white border border-[#1a1638]/30 rounded-lg p-2">
+              <code class="font-bold text-[#7b2cbf]">x * 2 == y</code> ➡ Checks if <strong>y is double x</strong>!
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       GRAND FINALE VICTORY MODAL (After beating Level 16)
+       ===================================================================== -->
+  <div id="finale-modal" class="hidden fixed inset-0 z-50 bg-[#1a1638]/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="comic-card bg-[#fffdf5] max-w-lg w-full p-6 sm:p-8 text-center">
+      <div class="text-6xl mb-3 anim-happy inline-block">👑🐍🧮🎉</div>
+      <h2 class="font-comic text-4xl sm:text-5xl text-[#7b2cbf] mb-2">SUPREME MATH-LOGIC WIZARD!</h2>
+      <p class="font-bold text-slate-700 mb-4">
+        You conquered all 16 playful math &amp; puzzle levels and outsmarted the Sentient Smart-Fridge! Python's <code>if</code>, <code>elif</code>, and <code>else</code> are now your superpower!
+      </p>
+      <div class="bg-amber-100 border-2 border-[#1a1638] rounded-2xl p-4 mb-5 flex justify-around font-extrabold">
+        <div>
+          <div class="text-xs uppercase text-slate-500">Total XP</div>
+          <div id="finale-xp" class="text-2xl text-[#7b2cbf]">1600</div>
+        </div>
+        <div>
+          <div class="text-xs uppercase text-slate-500">Completed</div>
+          <div id="finale-count" class="text-2xl text-[#2ec4b6]">16 / 16</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap justify-center gap-3">
+        <button onclick="document.getElementById('finale-modal').classList.add('hidden'); openMapModal();" class="comic-btn bg-[#ffd60a] px-5 py-2.5 rounded-xl font-comic text-xl">
+          🗺️ REPLAY LEVELS
+        </button>
+        <button onclick="document.getElementById('finale-modal').classList.add('hidden');" class="comic-btn bg-white px-5 py-2.5 rounded-xl font-bold text-sm">
+          Stay on Boss Level
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT: AUDIO ENGINE, SVG ACTORS, 12 LEVELS, ENGINE
+       ===================================================================== -->
+  <script>
+    /* =====================================================================
+       1. SUBTLE MUSICAL & COMICAL SFX ENGINE (Tone.js)
+       ===================================================================== */
+    const AudioEngine = {
+      initialized: false,
+      bgmOn: false,
+      sfxOn: true,
+      bgmVolumeDb: -26,
+      bgmGain: null,
+      melodySynth: null,
+      bassSynth: null,
+      sfxSynth: null,
+      melodyLoop: null,
+      bassLoop: null,
+
+      async init() {
+        if (this.initialized) return;
+        try {
+          await Tone.start();
+
+          // Gentle low-pass filter to keep BGM warm and subtle
+          const softFilter = new Tone.Filter(1150, "lowpass").toDestination();
+          this.bgmGain = new Tone.Gain(Tone.dbToGain(this.bgmVolumeDb)).connect(softFilter);
+
+          // Playful subtle marimba/kalimba-style synth
+          this.melodySynth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: "triangle" },
+            envelope: { attack: 0.02, decay: 0.22, sustain: 0.05, release: 0.45 }
+          }).connect(this.bgmGain);
+
+          // Soft cozy sine bass
+          this.bassSynth = new Tone.MonoSynth({
+            oscillator: { type: "sine" },
+            envelope: { attack: 0.04, decay: 0.25, sustain: 0.15, release: 0.35 }
+          }).connect(this.bgmGain);
+
+          // Crisp comic SFX synth (slightly louder than subtle BGM)
+          this.sfxSynth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: "triangle" },
+            envelope: { attack: 0.01, decay: 0.15, sustain: 0.05, release: 0.25 }
+          }).toDestination();
+          this.sfxSynth.volume.value = -12;
+
+          // Quirky, cheerful, non-intrusive 16-step melody loop (C major / playful cartoon vibe)
+          const melodyNotes = [
+            "C5", null, "E5", "G5", null, "A5", "G5", null,
+            "E5", null, "D5", "C5", "D5", null, "E5", null,
+            "F5", null, "A5", "G5", null, "E5", "D5", null,
+            "C5", "E5", "G5", null, "D5", null, null, null
+          ];
+          const bassNotes = [
+            "C3", null, null, null, "G2", null, null, null,
+            "A2", null, null, null, "G2", null, null, null,
+            "F2", null, null, null, "C3", null, null, null,
+            "G2", null, null, null, "G2", null, null, null
+          ];
+
+          let step = 0;
+          Tone.Transport.bpm.value = 104;
+
+          this.melodyLoop = new Tone.Loop((time) => {
+            const m = melodyNotes[step % melodyNotes.length];
+            const b = bassNotes[step % bassNotes.length];
+            if (m) this.melodySynth.triggerAttackRelease(m, "16n", time, 0.55);
+            if (b) this.bassSynth.triggerAttackRelease(b, "8n", time, 0.45);
+            step++;
+          }, "8n");
+
+          this.initialized = true;
+        } catch (err) {
+          console.warn("Audio init skipped:", err);
+        }
+      },
+
+      async startMusic() {
+        await this.init();
+        if (!this.initialized) return;
+        try {
+          this.bgmOn = true;
+          this.melodyLoop.start(0);
+          Tone.Transport.start();
+          this.updateMusicUI();
+        } catch (e) {}
+      },
+
+      stopMusic() {
+        this.bgmOn = false;
+        try {
+          if (this.melodyLoop) this.melodyLoop.stop();
+          Tone.Transport.stop();
+        } catch (e) {}
+        this.updateMusicUI();
+      },
+
+      setVolume(db) {
+        this.bgmVolumeDb = parseFloat(db);
+        if (this.bgmGain) {
+          this.bgmGain.gain.rampTo(Tone.dbToGain(this.bgmVolumeDb), 0.1);
+        }
+      },
+
+      updateMusicUI() {
+        const icon = document.getElementById("music-icon");
+        const label = document.getElementById("music-label");
+        if (this.bgmOn) {
+          icon.textContent = "🎶";
+          label.textContent = "BGM On";
+        } else {
+          icon.textContent = "🎵";
+          label.textContent = "BGM Off";
+        }
+      },
+
+      playClick() {
+        if (!this.sfxOn || !this.initialized) return;
+        try {
+          this.sfxSynth.triggerAttackRelease("G5", "32n", undefined, 0.35);
+        } catch (e) {}
+      },
+
+      playPop() {
+        if (!this.sfxOn || !this.initialized) return;
+        try {
+          this.sfxSynth.triggerAttackRelease("C6", "32n", undefined, 0.4);
+        } catch (e) {}
+      },
+
+      playHint() {
+        if (!this.sfxOn || !this.initialized) return;
+        try {
+          const now = Tone.now();
+          this.sfxSynth.triggerAttackRelease("E5", "16n", now, 0.4);
+          this.sfxSynth.triggerAttackRelease("B5", "16n", now + 0.08, 0.45);
+        } catch (e) {}
+      },
+
+      playZap() {
+        // Comical "womp womp" error sound
+        if (!this.sfxOn || !this.initialized) return;
+        try {
+          const now = Tone.now();
+          this.sfxSynth.triggerAttackRelease("Eb4", "8n", now, 0.55);
+          this.sfxSynth.triggerAttackRelease("D4", "8n", now + 0.14, 0.55);
+          this.sfxSynth.triggerAttackRelease("C4", "4n", now + 0.28, 0.5);
+        } catch (e) {}
+      },
+
+      playSuccess() {
+        // Cheerful comic arpeggio fanfare
+        if (!this.sfxOn || !this.initialized) return;
+        try {
+          const now = Tone.now();
+          ["C5", "E5", "G5", "C6"].forEach((n, idx) => {
+            this.sfxSynth.triggerAttackRelease(n, "16n", now + idx * 0.08, 0.55);
+          });
+        } catch (e) {}
+      },
+
+      playBossWin() {
+        if (!this.sfxOn || !this.initialized) return;
+        try {
+          const now = Tone.now();
+          ["C5", "E5", "G5", "A5", "G5", "C6"].forEach((n, idx) => {
+            this.sfxSynth.triggerAttackRelease(n, "8n", now + idx * 0.09, 0.65);
+          });
+        } catch (e) {}
+      }
+    };
+
+    function toggleMusic() {
+      if (AudioEngine.bgmOn) {
+        AudioEngine.stopMusic();
+      } else {
+        AudioEngine.startMusic();
+      }
+    }
+
+    function setBgmVolume(val) {
+      AudioEngine.setVolume(val);
+    }
+
+    function toggleSfx() {
+      AudioEngine.sfxOn = !AudioEngine.sfxOn;
+      document.getElementById("btn-sfx").textContent = AudioEngine.sfxOn ? "🔊" : "🔇";
+      if (AudioEngine.sfxOn) AudioEngine.playPop();
+    }
+
+    /* =====================================================================
+       2. CONFETTI PARTICLE CELEBRATION
+       ===================================================================== */
+    const Confetti = {
+      particles: [],
+      running: false,
+      burst(count = 70) {
+        const canvas = document.getElementById("confetti-canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ["#ffd60a", "#ff5964", "#2ec4b6", "#7b2cbf", "#38bdf8", "#a3e635"];
+        for (let i = 0; i < count; i++) {
+          this.particles.push({
+            x: canvas.width * (0.25 + Math.random() * 0.5),
+            y: canvas.height * 0.35,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -Math.random() * 12 - 4,
+            size: Math.random() * 9 + 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vrot: (Math.random() - 0.5) * 14,
+            life: 1
+          });
+        }
+        if (!this.running) {
+          this.running = true;
+          this.loop(canvas, ctx);
+        }
+      },
+      loop(canvas, ctx) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        this.particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35;
+          p.rot += p.vrot;
+          p.life -= 0.014;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.strokeStyle = "#1a1638";
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+        this.particles = this.particles.filter((p) => p.life > 0);
+        if (this.particles.length > 0) {
+          requestAnimationFrame(() => this.loop(canvas, ctx));
+        } else {
+          this.running = false;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+    };
+
+    /* =====================================================================
+       3. COMICAL ANIMATED SVG CHARACTERS (One unique character per scene!)
+       ===================================================================== */
+    function getCharacterSVG(type, mood = "idle") {
+      const eyeHappy = mood === "happy";
+      const eyeZap = mood === "zap";
+      const renderEyes = (lx, rx, y) => {
+        if (eyeHappy) {
+          return `
+            <path d="M${lx-7} ${y+2} Q${lx} ${y-8} ${lx+7} ${y+2}" fill="none" stroke="#1a1638" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M${rx-7} ${y+2} Q${rx} ${y-8} ${rx+7} ${y+2}" fill="none" stroke="#1a1638" stroke-width="3.5" stroke-linecap="round"/>
+          `;
+        }
+        if (eyeZap) {
+          return `
+            <path d="M${lx-6} ${y-6} L${lx+6} ${y+6} M${lx+6} ${y-6} L${lx-6} ${y+6}" stroke="#ff5964" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M${rx-6} ${y-6} L${rx+6} ${y+6} M${rx+6} ${y-6} L${rx-6} ${y+6}" stroke="#ff5964" stroke-width="3.5" stroke-linecap="round"/>
+          `;
+        }
+        return `
+          <circle cx="${lx}" cy="${y}" r="8" fill="#fff" stroke="#1a1638" stroke-width="3"/>
+          <circle cx="${rx}" cy="${y}" r="8" fill="#fff" stroke="#1a1638" stroke-width="3"/>
+          <circle cx="${lx+2}" cy="${y}" r="3.5" fill="#1a1638"/>
+          <circle cx="${rx+2}" cy="${y}" r="3.5" fill="#1a1638"/>
+        `;
+      };
+
+      const svgs = {
+        cat: `
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[5px_5px_0px_#1a1638]">
+            <polygon points="35,62 45,20 72,48" fill="#fb923c" stroke="#1a1638" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="125,62 115,20 88,48" fill="#fb923c" stroke="#1a1638" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="80" cy="84" r="46" fill="#fb923c" stroke="#1a1638" stroke-width="4"/>
+            <ellipse cx="80" cy="96" rx="20" ry="13" fill="#ffedd5" stroke="#1a1638" stroke-width="3"/>
+            ${renderEyes(62, 98, 74)}
+            <polygon points="75,90 85,90 80,96" fill="#ff5964" stroke="#1a1638" stroke-width="2"/>
+            <path d="${eyeZap ? 'M66 106 Q80 98 94 106' : 'M68 100 Q80 112 92 100'}" fill="none" stroke="#1a1638" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="20" y1="84" x2="46" y2="88" stroke="#1a1638" stroke-width="3"/>
+            <line x1="20" y1="96" x2="46" y2="94" stroke="#1a1638" stroke-width="3"/>
+            <line x1="140" y1="84" x2="114" y2="88" stroke="#1a1638" stroke-width="3"/>
+            <line x1="140" y1="96" x2="114" y2="94" stroke="#1a1638" stroke-width="3"/>
+            <rect x="116" y="108" width="24" height="28" rx="4" fill="#38bdf8" stroke="#1a1638" stroke-width="3" transform="${eyeZap ? 'rotate(45 128 122)' : ''}"/>
+          </svg>`,
+
+        toaster: `
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[5px_5px_0px_#1a1638]">
+            <rect x="46" y="${eyeHappy ? '14' : '30'}" width="68" height="44" rx="14" fill="${eyeZap ? '#334155' : '#f59e0b'}" stroke="#1a1638" stroke-width="4"/>
+            <rect x="26" y="54" width="108" height="76" rx="18" fill="#cbd5e1" stroke="#1a1638" stroke-width="4"/>
+            <rect x="36" y="64" width="88" height="56" rx="12" fill="#f1f5f9" stroke="#1a1638" stroke-width="3"/>
+            ${renderEyes(62, 98, 86)}
+            <path d="${eyeHappy ? 'M64 104 Q80 118 96 104' : 'M64 110 L96 106'}" fill="none" stroke="#1a1638" stroke-width="4" stroke-linecap="round"/>
+            <rect x="134" y="76" width="12" height="22" rx="4" fill="#ff5964" stroke="#1a1638" stroke-width="3"/>
+            <rect x="42" y="130" width="18" height="10" rx="4" fill="#1a1638"/>
+            <rect x="100" y="130" width="18" height="10" rx="4" fill="#1a1638"/>
+          </svg>`,
+
+        xray: `
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[5px_5px_0px_#1a1638]">
+            <rect x="28" y="34" width="104" height="94" rx="22" fill="#7b2cbf" stroke="#1a1638" stroke-width="4"/>
+            <rect x="42" y="48" width="76" height="56" rx="12" fill="#18182b" stroke="#1a1638" stroke-width="3"/>
+            <text x="80" y="74" text-anchor="middle" fill="#2ec4b6" font-family="JetBrains Mono" font-size="14" font-weight="bold">if / else</text>
+            <text x="80" y="94" text-anchor="middle" fill="#ffd60a" font-family="JetBrains Mono" font-size="13" font-weight="bold">${eyeHappy ? '100% OK!' : 'X-RAY'}</text>
+            <circle cx="80" cy="20" r="10" fill="#ffd60a" stroke="#1a1638" stroke-width="3"/>
+            <line x1="80" y1="30" x2="80" y2="34" stroke="#1a1638" stroke-width="4"/>
+            <circle cx="56" cy="116" r="5" fill="#ff5964" stroke="#1a1638" stroke-width="2"/>
+            <circle cx="80" cy="116" r="5" fill="#ffd60a" stroke="#1a1638" stroke-width="2"/>
+            <circle cx="104" cy="116" r="5" fill="#2ec4b6" stroke="#1a1638" stroke-width="2"/>
+          </svg>`,
+
+        alien: `
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[5px_5px_0px_#1a1638]">
+            <line x1="56" y1="42" x2="42" y2="18" stroke="#1a1638" stroke-width="4"/>
+            <circle cx="40" cy="16" r="8" fill="#a3e635" stroke="#1a1638" stroke-width="3"/>
+            <line x1="104" y1="42" x2="118" y2="18" stroke="#1a1638" stroke-width="4"/>
+            <circle cx="120" cy="16" r="8" fill="#a3e635" stroke="#1a1638" stroke-width="3"/>
+            <ellipse cx="80" cy="84" rx="46" ry="48" fill="#84cc16" stroke="#1a1638" stroke-width="4"/>
+            <!-- Cool Bouncer Shades -->
+            <rect x="38" y="64" width="38" height="20" rx="6" fill="#1a1638"/>
+            <rect x="84" y="64" width="38" height="20" rx="6" fill="#1a1638"/>
+            <line x1="76" y1="72" x2="84" y2="72" stroke="#1a1638" stroke-width="4"/>
+            <line x1="46" y1="70" x2="58" y2="70" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+            <line x1="92" y1="70" x2="104" y2="70" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+            <path d="${eyeHappy ? 'M60 104 Q80 120 100 104' : 'M64 108 Q80 102 96 108'}" fill="none" stroke="#1a1638" stroke-width="4" stroke-linecap="round"/>
+            <rect x="44" y="128" width="72" height="18" rx="6" fill="#1a1638"/>
+            <text x="80" y="141" text-anchor="middle" fill="#ffd60a" font-family="Fredoka" font-size="11" font-weight="bold">VIP CLUB</text>
+          </svg>`,
+
+        dragon: `
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[5px_5px_0px_#1a1638]">
+            <polygon points="22,68 48,48 48,92" fill="#f97316" stroke="#1a1638" stroke-width="4"/>
+            <polygon points="138,68 112,48 112,92" fill="#f97316" stroke="#1a1638" stroke-width="4"/>
+            <circle cx="80" cy="82" r="44" fill="#ef4444" stroke="#1a1638" stroke-width="4"/>
+            <polygon points="54,42 46,18 68,38" fill="#ffd60a" stroke="#1a1638" stroke-width="3"/>
+            <polygon points="106,42 114,18 92,38" fill="#ffd60a" stroke="#1a1638" stroke-width="3"/>
+            ${renderEyes(62, 98, 72)}
+            <ellipse cx="80" cy="96" rx="22" ry="12" fill="#fca5a5" stroke="#1a1638" stroke-width="3"/>
+            <circle cx="72" cy="94" r="3" fill="#1a1638"/>
+            <circle cx="88" cy="94" r="3" fill="#1a1638"/>
+            <!-- Pizza Slice -->
+            <polygon points="104,116 144,104 128,144" fill="#ffd60a" stroke="#1a1638" stroke-width="3"/>
+            <circle cx="122" cy="120" r="4" fill="#ef4444"/>
+          </svg>`,
+
+        robot: `
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[5px_5px_0px_#1a1638]">
+            <line x1="80" y1="36" x2="80" y2="16" stroke="#1a1638" stroke-width="4"/>
+            <circle cx="80" cy="14" r="8" fill="${eyeZap ? '#ff5964' : '#2ec4b6'}" stroke="#1a1638" stroke-width="3"/>
+            <rect x="34" y="36" width="92" height="84" rx="18" fill="#38bdf8" stroke="#1a1638" stroke-width="4"/>
+            <rect x="46" y="50" width="68" height="36" rx="10" fill="#18182b" stroke="#1a1638" stroke-width="3"/>
+            <circle cx="64" cy="68" r="7" fill="${eyeZap ? '#ff5964' : '#ffd60a'}"/>
+            <circle cx="96" cy="68" r="7" fill="${eyeZap ? '#ff5964' : '#ffd60a'}"/>
+            <rect x="56" y="96" width="48" height="12" rx="5" fill="#fff" stroke="#1a1638" stroke-width="3"/>
+            <text x="128" y="138" font-size="26">💵</text>
+          </svg>`,
+
+        gradebot: `
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[5px_5px_0px_#1a1638]">
+            <polygon points="80,16 132,36 80,54 28,36" fill="#1a1638"/>
+            <rect x="38" y="46" width="84" height="82" rx="16" fill="#a855f7" stroke="#1a1638" stroke-width="4"/>
+            ${renderEyes(62, 98, 76)}
+            <rect x="54" y="98" width="52" height="20" rx="6" fill="#ffd60a" stroke="#1a1638" stroke-width="3"/>
+            <text x="80" y="113" text-anchor="middle" fill="#1a1638" font-family="Bangers" font-size="16">${eyeHappy ? 'A++!' : (eyeZap ? 'MEH?!' : 'GRADE')}</text>
+          </svg>`,
+
+        coder: `
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[5px_5px_0px_#1a1638]">
+            <circle cx="80" cy="78" r="44" fill="#fde68a" stroke="#1a1638" stroke-width="4"/>
+            <path d="M36 70 Q52 24 80 30 Q112 22 124 70 Q100 50 80 52 Q56 50 36 70 Z" fill="#1a1638"/>
+            ${renderEyes(62, 98, 78)}
+            <path d="M52 88 Q62 94 72 88" fill="none" stroke="#9333ea" stroke-width="2.5"/>
+            <path d="M88 88 Q98 94 108 88" fill="none" stroke="#9333ea" stroke-width="2.5"/>
+            <path d="${eyeHappy ? 'M64 102 Q80 116 96 102' : 'M68 106 Q80 100 92 106'}" fill="none" stroke="#1a1638" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="112" y="100" width="28" height="32" rx="6" fill="#fff" stroke="#1a1638" stroke-width="3"/>
+            <text x="126" y="121" text-anchor="middle" font-size="14">☕</text>
+          </svg>`,
+
+        vending: `
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[5px_5px_0px_#1a1638]">
+            <rect x="34" y="20" width="92" height="122" rx="14" fill="#ec4899" stroke="#1a1638" stroke-width="4"/>
+            <rect x="44" y="32" width="54" height="66" rx="8" fill="#18182b" stroke="#1a1638" stroke-width="3"/>
+            <text x="71" y="60" text-anchor="middle" font-size="22">${eyeZap ? '👻' : '🍟'}</text>
+            <text x="71" y="88" text-anchor="middle" font-size="18">${eyeHappy ? '✨' : '🧪'}</text>
+            <rect x="104" y="38" width="14" height="30" rx="4" fill="#ffd60a" stroke="#1a1638" stroke-width="2.5"/>
+            <rect x="44" y="108" width="72" height="22" rx="6" fill="#334155" stroke="#1a1638" stroke-width="3"/>
+          </svg>`,
+
+        duck: `
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[5px_5px_0px_#1a1638]">
+            <!-- Judge Wig -->
+            <circle cx="42" cy="54" r="14" fill="#f8fafc" stroke="#1a1638" stroke-width="3"/>
+            <circle cx="118" cy="54" r="14" fill="#f8fafc" stroke="#1a1638" stroke-width="3"/>
+            <circle cx="60" cy="36" r="16" fill="#f8fafc" stroke="#1a1638" stroke-width="3"/>
+            <circle cx="100" cy="36" r="16" fill="#f8fafc" stroke="#1a1638" stroke-width="3"/>
+            <circle cx="80" cy="32" r="17" fill="#f8fafc" stroke="#1a1638" stroke-width="3"/>
+            <circle cx="80" cy="84" r="42" fill="#ffd60a" stroke="#1a1638" stroke-width="4"/>
+            ${renderEyes(63, 97, 74)}
+            <ellipse cx="80" cy="96" rx="22" ry="11" fill="#f97316" stroke="#1a1638" stroke-width="3.5"/>
+            <line x1="62" y1="96" x2="98" y2="96" stroke="#1a1638" stroke-width="2.5"/>
+          </svg>`,
+
+        hamster: `
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[5px_5px_0px_#1a1638]">
+            <circle cx="44" cy="48" r="16" fill="#d97706" stroke="#1a1638" stroke-width="4"/>
+            <circle cx="116" cy="48" r="16" fill="#d97706" stroke="#1a1638" stroke-width="4"/>
+            <circle cx="80" cy="86" r="46" fill="#f59e0b" stroke="#1a1638" stroke-width="4"/>
+            <circle cx="52" cy="94" r="14" fill="#fde68a"/>
+            <circle cx="108" cy="94" r="14" fill="#fde68a"/>
+            <!-- Time Goggles -->
+            <circle cx="62" cy="74" r="14" fill="#38bdf8" stroke="#1a1638" stroke-width="3.5"/>
+            <circle cx="98" cy="74" r="14" fill="#38bdf8" stroke="#1a1638" stroke-width="3.5"/>
+            <circle cx="62" cy="74" r="5" fill="#1a1638"/>
+            <circle cx="98" cy="74" r="5" fill="#1a1638"/>
+            <path d="M70 100 Q80 112 90 100" fill="none" stroke="#1a1638" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>`,
+
+        fridge: `
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[5px_5px_0px_#1a1638]">
+            <!-- Boss Crown -->
+            <polygon points="52,24 62,6 80,20 98,6 108,24" fill="#ffd60a" stroke="#1a1638" stroke-width="3.5" stroke-linejoin="round"/>
+            <rect x="34" y="24" width="92" height="120" rx="16" fill="${eyeHappy ? '#2ec4b6' : '#e2e8f0'}" stroke="#1a1638" stroke-width="4"/>
+            <line x1="34" y1="88" x2="126" y2="88" stroke="#1a1638" stroke-width="4"/>
+            ${renderEyes(62, 98, 54)}
+            <path d="${eyeHappy ? 'M60 72 Q80 84 100 72' : 'M62 76 Q80 66 98 76'}" fill="none" stroke="#1a1638" stroke-width="4" stroke-linecap="round"/>
+            <rect x="108" y="42" width="7" height="32" rx="3" fill="#64748b" stroke="#1a1638" stroke-width="2"/>
+            <rect x="108" y="98" width="7" height="32" rx="3" fill="#64748b" stroke="#1a1638" stroke-width="2"/>
+            <rect x="46" y="100" width="48" height="28" rx="6" fill="#18182b" stroke="#1a1638" stroke-width="2.5"/>
+            <text x="70" y="119" text-anchor="middle" fill="#ffd60a" font-family="JetBrains Mono" font-size="11" font-weight="bold">${eyeHappy ? 'YUM!' : 'BOSS'}</text>
+          </svg>`,
+
+        wizard: `
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[5px_5px_0px_#1a1638]">
+            <!-- Starry Wizard Hat -->
+            <polygon points="80,10 34,62 126,62" fill="#7b2cbf" stroke="#1a1638" stroke-width="4" stroke-linejoin="round"/>
+            <ellipse cx="80" cy="62" rx="54" ry="12" fill="#9333ea" stroke="#1a1638" stroke-width="4"/>
+            <text x="72" y="46" font-size="16">⭐</text>
+            <!-- Face & Beard -->
+            <circle cx="80" cy="92" r="34" fill="#fde68a" stroke="#1a1638" stroke-width="4"/>
+            <path d="M48 96 Q80 156 112 96 Q96 108 80 104 Q64 108 48 96 Z" fill="#f8fafc" stroke="#1a1638" stroke-width="3.5"/>
+            ${renderEyes(66, 94, 86)}
+            <!-- Vault Key -->
+            <circle cx="132" cy="112" r="10" fill="#ffd60a" stroke="#1a1638" stroke-width="3"/>
+            <rect x="128" y="122" width="8" height="20" rx="2" fill="#ffd60a" stroke="#1a1638" stroke-width="3"/>
+          </svg>`,
+
+        alchemist: `
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[5px_5px_0px_#1a1638]">
+            <!-- Frog Alchemist -->
+            <circle cx="56" cy="48" r="18" fill="#4ade80" stroke="#1a1638" stroke-width="4"/>
+            <circle cx="104" cy="48" r="18" fill="#4ade80" stroke="#1a1638" stroke-width="4"/>
+            <ellipse cx="80" cy="88" rx="48" ry="38" fill="#4ade80" stroke="#1a1638" stroke-width="4"/>
+            ${renderEyes(56, 104, 48)}
+            <path d="${eyeHappy ? 'M54 92 Q80 112 106 92' : 'M58 94 Q80 104 102 94'}" fill="none" stroke="#1a1638" stroke-width="4" stroke-linecap="round"/>
+            <!-- Bubbling Potion Flask -->
+            <circle cx="128" cy="126" r="18" fill="${eyeZap ? '#ff5964' : '#38bdf8'}" stroke="#1a1638" stroke-width="3.5"/>
+            <rect x="122" y="98" width="12" height="14" rx="3" fill="#e2e8f0" stroke="#1a1638" stroke-width="3"/>
+            <circle cx="128" cy="90" r="5" fill="#ffd60a" stroke="#1a1638" stroke-width="2"/>
+          </svg>`,
+
+        maze_bot: `
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[5px_5px_0px_#1a1638]">
+            <line x1="80" y1="34" x2="80" y2="14" stroke="#1a1638" stroke-width="4"/>
+            <polygon points="80,6 90,20 70,20" fill="#ffd60a" stroke="#1a1638" stroke-width="3"/>
+            <rect x="34" y="34" width="92" height="82" rx="22" fill="#2ec4b6" stroke="#1a1638" stroke-width="4"/>
+            <rect x="46" y="48" width="68" height="38" rx="12" fill="#18182b" stroke="#1a1638" stroke-width="3"/>
+            ${renderEyes(64, 96, 67)}
+            <text x="80" y="106" text-anchor="middle" fill="#1a1638" font-family="JetBrains Mono" font-size="13" font-weight="bold">${eyeHappy ? 'GOAL!' : 'NAV %'}</text>
+            <!-- Wheels -->
+            <circle cx="52" cy="126" r="12" fill="#1a1638"/>
+            <circle cx="108" cy="126" r="12" fill="#1a1638"/>
+            <circle cx="52" cy="126" r="5" fill="#ffd60a"/>
+            <circle cx="108" cy="126" r="5" fill="#ffd60a"/>
+          </svg>`,
+
+        detective: `
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[5px_5px_0px_#1a1638]">
+            <!-- Owl Detective -->
+            <polygon points="44,54 36,26 64,42" fill="#92400e" stroke="#1a1638" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="116,54 124,26 96,42" fill="#92400e" stroke="#1a1638" stroke-width="4" stroke-linejoin="round"/>
+            <ellipse cx="80" cy="86" rx="44" ry="48" fill="#b45309" stroke="#1a1638" stroke-width="4"/>
+            <ellipse cx="80" cy="108" rx="26" ry="22" fill="#fef3c7" stroke="#1a1638" stroke-width="3"/>
+            ${renderEyes(62, 98, 70)}
+            <polygon points="73,82 87,82 80,94" fill="#ffd60a" stroke="#1a1638" stroke-width="3"/>
+            <!-- Magnifying Glass -->
+            <circle cx="122" cy="112" r="18" fill="#bae6fd" fill-opacity="0.7" stroke="#1a1638" stroke-width="4"/>
+            <line x1="135" y1="125" x2="148" y2="140" stroke="#1a1638" stroke-width="6" stroke-linecap="round"/>
+          </svg>`
+      };
+      return svgs[type] || svgs.cat;
+    }
+
+    /* =====================================================================
+       4. PYTHON SYNTAX HIGHLIGHTER HELPER
+       ===================================================================== */
+    function highlightPython(line) {
+      let safe = line
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+      // Split comment if any
+      let commentPart = "";
+      const hashIdx = safe.indexOf("#");
+      if (hashIdx !== -1) {
+        commentPart = `<span class="py-cm">${safe.slice(hashIdx)}</span>`;
+        safe = safe.slice(0, hashIdx);
+      }
+
+      // Highlight strings first using placeholders
+      const strings = [];
+      safe = safe.replace(/(["'])(?:(?=(\\?))\2.)*?\1/g, (m) => {
+        strings.push(`<span class="py-str">${m}</span>`);
+        return `__STR${strings.length - 1}__`;
+      });
+
+      // Keywords
+      safe = safe.replace(/\b(if|elif|else|and|or|not|True|False)\b/g, `<span class="py-kw">$1</span>`);
+      // Numbers
+      safe = safe.replace(/\b(\d+)\b/g, `<span class="py-num">$1</span>`);
+      // Operators (including math modulo, arithmetic, comparisons)
+      safe = safe.replace(/(==|!=|&gt;=|&lt;=|&gt;|&lt;|\/\/|%|\+|\*)/g, `<span class="py-op">$1</span>`);
+      // Function calls
+      safe = safe.replace(/\b([a-zA-Z_]\w*)(?=\()/g, `<span class="py-fn">$1</span>`);
+
+      // Restore strings
+      strings.forEach((s, idx) => {
+        safe = safe.replace(`__STR${idx}__`, s);
+      });
+
+      return safe + commentPart;
+    }
+
+    /* =====================================================================
+       5. ALL 16 PLAYFUL MATH, PUZZLE & PYTHON CONDITIONAL LEVELS
+       ===================================================================== */
+    const LEVELS = [
+      // -------------------------------------------------------------------
+      // CHAPTER 1: PLAYFUL MATH & if / else BASICS
+      // -------------------------------------------------------------------
+      {
+        id: 1,
+        chapter: "Chapter 1: Playful Math & if / else",
+        type: "TRACE",
+        typeLabel: "🔍 MATH TRACE",
+        title: "Level 1: The Dramatic Cat Feeder",
+        character: "cat",
+        speech: "\"I ate 20 kibbles, then lost 5 under the couch! Do the math before your mug meets gravity!\"",
+        brief: "Calculate the math expression inside the `if` condition when `base_hunger = 65` and `nap_bonus = 20`.",
+        hint: "Add them up: 65 + 20 = 85! Is 85 > 70? YES (True)! So Python runs the `if` branch and SKIPS `else`.",
+        variables: { base_hunger: 65, nap_bonus: 20 },
+        code: [
+          'if base_hunger + nap_bonus > 70:',
+          '    action = "Knock mug off table!"',
+          'else:',
+          '    action = "Purr peacefully"'
+        ],
+        traceSteps: [
+          { line: 0, status: "true", note: "65 + 20 = 85, and 85 > 70 is True!" },
+          { line: 1, status: "active", note: 'action becomes "Knock mug off table!"' },
+          { line: 2, status: "false", note: "else is skipped!" }
+        ],
+        question: "What does Sir Whiskers do when this math conditional runs?",
+        options: [
+          { id: "a", text: '☕ "Knock mug off table!" (if branch runs)', correct: true },
+          { id: "b", text: '😴 "Purr peacefully" (else branch runs)', correct: false },
+          { id: "c", text: '🤯 Both branches run at once!', correct: false },
+          { id: "d", text: '💤 Nothing happens at all', correct: false }
+        ],
+        successSpeech: "\"CRASH! 65 + 20 = 85! You did the math AND traced the `if` branch!\"",
+        failSpeech: "\"Meow?! Add 65 + 20 first, then check if it's > 70!\""
+      },
+
+      {
+        id: 2,
+        chapter: "Chapter 1: Playful Math & if / else",
+        type: "SYNTAX_FIX",
+        typeLabel: "🔧 SYNTAX FIX",
+        title: "Level 2: The Grumpy Toaster",
+        character: "toaster",
+        speech: "\"BZZT! Someone wrote cursed Python! Fix my 3 glowing syntax errors before I burn the bagel!\"",
+        brief: "Click each glowing red syntax bug in the code and choose the valid Python fix.",
+        hint: "Python keywords are lowercase (`if`), equality uses `==` (double equals), and `if`/`else` MUST end with a colon `:`!",
+        variables: { bread: '"bagel"', toast_level: 10 },
+        lines: [
+          {
+            parts: [
+              { bugId: "b1", text: "If", options: ["If", "if", "IF"], answer: "if" },
+              { text: ' bread ' },
+              { bugId: "b2", text: "=", options: ["=", "==", "==="], answer: "==" },
+              { text: ' "bagel":' }
+            ]
+          },
+          { parts: [{ text: '    status = "Extra Crunchy"' }] },
+          {
+            parts: [
+              { text: "else" },
+              { bugId: "b3", text: " (missing)", options: [" (missing)", ":", ";"], answer: ":" }
+            ]
+          },
+          { parts: [{ text: '    status = "Nicely Warmed"' }] }
+        ],
+        successSpeech: "\"DING! Golden perfection! Lowercase `if`, double `==`, and shiny colons!\"",
+        failSpeech: "\"*COUGH* Smoke alarm! Check casing, `==`, and missing colons!\""
+      },
+
+      {
+        id: 3,
+        chapter: "Chapter 1: Playful Math & if / else",
+        type: "MATH_CRACKER",
+        typeLabel: "🔐 MATH VAULT PUZZLE",
+        title: "Level 3: The Wizard's Secret Vault Dial",
+        character: "wizard",
+        speech: "\"Alakazam! Dial in secret numbers `x` and `y` so Python lands inside my 💎 GOLDEN TREASURE branch!\"",
+        brief: "Use the playful + / - dials to pick `x` and `y` that skip the first `if`, trigger the Golden `elif`, and avoid the Duck Trap!",
+        hint: "We need `x * 2 == y` (so y is double x) AND `x + y == 12`! What number plus its double equals 12? Try `x = 4` and `y = 8`!",
+        variables: { x: "Dial 1–12", y: "Dial 1–12" },
+        dials: [
+          { name: "x", emoji: "🔮", min: 1, max: 12, start: 2 },
+          { name: "y", emoji: "🗝️", min: 1, max: 12, start: 2 }
+        ],
+        mathPreview: (v) => [
+          { label: "x + y", val: v.x + v.y },
+          { label: "x * 2", val: v.x * 2 }
+        ],
+        targetBranchId: "gold",
+        branches: [
+          {
+            id: "heavy",
+            header: "if x + y > 16:",
+            body: 'vault = "🔥 Too Heavy!"',
+            test: (v) => v.x + v.y > 16
+          },
+          {
+            id: "gold",
+            header: "elif x * 2 == y and x + y == 12:",
+            body: 'vault = "💎 GOLDEN TREASURE!"',
+            test: (v) => v.x * 2 === v.y && v.x + v.y === 12
+          },
+          {
+            id: "duck",
+            header: "elif x == y:",
+            body: 'vault = "🦆 Rubber Duck Trap"',
+            test: (v) => v.x === v.y
+          },
+          {
+            id: "cobweb",
+            header: "else:",
+            body: 'vault = "🕸️ Cobwebs..."',
+            test: () => true
+          }
+        ],
+        successSpeech: "\"KA-CHING! x = 4 and y = 8! 4 * 2 == 8 and 4 + 8 == 12! Treasure unlocked!\"",
+        failSpeech: "\"*POOF!* Wrong vault door opened! Watch the live math hints and aim for the 💎 `elif`!\""
+      },
+
+      {
+        id: 4,
+        chapter: "Chapter 1: Playful Math & if / else",
+        type: "DECONSTRUCT",
+        typeLabel: "🩻 DECONSTRUCT",
+        title: "Level 4: Conditional X-Ray Lab",
+        character: "xray",
+        speech: "\"Beep-boop! Let's dissect this `if / else` creature! Tag all 5 glowing anatomy parts!\"",
+        brief: "Select a label chip below, then click the matching glowing piece of Python code.",
+        hint: "`if` is the Keyword, `temp < 0` is the Boolean Condition, `:` is the Block Colon, the indented line is the Indented Body, and `else` starts the Fallback Branch.",
+        variables: { temp: -5 },
+        labels: [
+          { id: "kw", name: "🔑 Conditional Keyword", color: "bg-pink-200" },
+          { id: "cond", name: "⚖️ Boolean Condition", color: "bg-sky-200" },
+          { id: "colon", name: "📍 Block Colon (:)", color: "bg-amber-200" },
+          { id: "body", name: "📦 Indented Body", color: "bg-emerald-200" },
+          { id: "fallback", name: "🛟 Fallback Keyword", color: "bg-purple-200" }
+        ],
+        codeStructure: [
+          [
+            { slotId: "s1", text: "if", expected: "kw" },
+            { text: " " },
+            { slotId: "s2", text: "temp < 0", expected: "cond" },
+            { slotId: "s3", text: ":", expected: "colon" }
+          ],
+          [
+            { text: "    " },
+            { slotId: "s4", text: 'coat = "Mega Parka"', expected: "body" }
+          ],
+          [
+            { slotId: "s5", text: "else", expected: "fallback" },
+            { text: ":" }
+          ],
+          [
+            { text: '    coat = "T-Shirt"' }
+          ]
+        ],
+        successSpeech: "\"X-RAY COMPLETE! You know every bone in Python's conditional skeleton!\"",
+        failSpeech: "\"Hmm, my scanner disagrees with a few tags! Match each label carefully!\""
+      },
+
+      // -------------------------------------------------------------------
+      // CHAPTER 2: MIGHTY elif & MODULO MATH PUZZLES
+      // -------------------------------------------------------------------
+      {
+        id: 5,
+        chapter: "Chapter 2: Mighty elif & Number Puzzles",
+        type: "BUILDER",
+        typeLabel: "🧱 BLOCK BUILDER",
+        title: "Level 5: Alien Nightclub Bouncer",
+        character: "alien",
+        speech: "\"Yo! Put my guest-list code in order AND fix the indentation so 3 raccoons don't sneak into VIP!\"",
+        brief: "Reorder the lines (▲/▼) and adjust indentation (◀/▶) to build a valid `if / elif / else` chain.",
+        hint: "Order: `if` -> indented VIP -> `elif` -> indented Main Floor -> `else:` -> indented No Raccoons. Actions inside branches need 1 level of indent (4 spaces)!",
+        variables: { species: '"raccoons"' },
+        blocks: [
+          { id: "l4", text: 'entry = "Main Floor"', initIndent: 0, correctOrder: 3, correctIndent: 1 },
+          { id: "l1", text: 'if species == "alien":', initIndent: 1, correctOrder: 0, correctIndent: 0 },
+          { id: "l5", text: 'else:', initIndent: 0, correctOrder: 4, correctIndent: 0 },
+          { id: "l2", text: 'entry = "VIP Lounge"', initIndent: 0, correctOrder: 1, correctIndent: 1 },
+          { id: "l6", text: 'entry = "No Raccoons!"', initIndent: 0, correctOrder: 5, correctIndent: 1 },
+          { id: "l3", text: 'elif species == "human":', initIndent: 0, correctOrder: 2, correctIndent: 0 }
+        ],
+        successSpeech: "\"Smooth moves, Earthling! VIP is safe and the raccoons are bounced!\"",
+        failSpeech: "\"Whoa! Either the line order or the 4-space indentation is funky!\""
+      },
+
+      {
+        id: 6,
+        chapter: "Chapter 2: Mighty elif & Number Puzzles",
+        type: "SYNTAX_FIX",
+        typeLabel: "🔧 SYNTAX FIX",
+        title: "Level 6: The Forbidden 'else if'",
+        character: "dragon",
+        speech: "\"ROAR! A JavaScript goblin edited my pizza script! Fix all 4 crimes against Python!\"",
+        brief: "Repair the 4 highlighted syntax errors so the Pizza Dragon doesn't toast your pepperoni.",
+        hint: "Python uses `elif` (not `else if`), `else:` CANNOT have a condition, every header needs `:`, and the action must be indented!",
+        variables: { pizzas: 0, mood: '"hangry"' },
+        lines: [
+          {
+            parts: [
+              { text: 'if mood == "happy"' },
+              { bugId: "d1", text: " (no colon)", options: [" (no colon)", ":", ";"], answer: ":" }
+            ]
+          },
+          { parts: [{ text: '    delivery = "Free Garlic Knots"' }] },
+          {
+            parts: [
+              { bugId: "d2", text: "else if", options: ["else if", "elif", "elseif"], answer: "elif" },
+              { text: " pizzas == 0:" }
+            ]
+          },
+          {
+            parts: [
+              { bugId: "d3", text: "(0 spaces)", options: ["(0 spaces)", "    (4 spaces)"], answer: "    (4 spaces)" },
+              { text: 'delivery = "FIRE BREATH!"' }
+            ]
+          },
+          {
+            parts: [
+              { bugId: "d4", text: "else pizzas > 0:", options: ["else pizzas > 0:", "else:", "elif:"], answer: "else:" }
+            ]
+          },
+          { parts: [{ text: '    delivery = "Hot & Cheesy"' }] }
+        ],
+        successSpeech: "\"*Happy smoke rings* YES! `elif` forever, and `else:` takes NO condition!\"",
+        failSpeech: "\"*SIZZLE* Check `elif`, `else:`, colons, and indentation!\""
+      },
+
+      {
+        id: 7,
+        chapter: "Chapter 2: Mighty elif & Number Puzzles",
+        type: "MATH_MIXER",
+        typeLabel: "🧪 MODULO POTION PUZZLE",
+        title: "Level 7: FizzBuzz Potion Cauldron",
+        character: "alchemist",
+        speech: "\"RIBBIT! Mix the modulo `%` math slots so 15 brews FizzBuzz, 9 brews Fizz, 10 brews Buzz, and 7 brews Water!\"",
+        brief: "Tune the 4 glowing potion tokens using remainder math (`%`) so all 4 magic numbers brew the right potion!",
+        hint: "A number divisible by BOTH 3 and 5 is divisible by 15 (`n % 15 == 0`) — check that FIRST! Then `n % 3 == 0` for Fizz, `n % 5 == 0` for Buzz, and `else:` for Water!",
+        variables: { n: "Tested: 15, 9, 10, 7" },
+        lines: [
+          {
+            parts: [
+              { text: "if n % " },
+              { slotId: "m1", init: "3", options: ["3", "5", "15"] },
+              { text: " == 0:" }
+            ]
+          },
+          { parts: [{ text: '    potion = "🌈 FizzBuzz"' }] },
+          {
+            parts: [
+              { text: "elif n % " },
+              { slotId: "m2", init: "5", options: ["5", "3", "2"] },
+              { text: " == 0:" }
+            ]
+          },
+          { parts: [{ text: '    potion = "🫧 Fizz"' }] },
+          {
+            parts: [
+              { text: "elif n " },
+              { slotId: "m3", init: "+", options: ["+", "-", "%"] },
+              { text: " 5 == 0:" }
+            ]
+          },
+          { parts: [{ text: '    potion = "⚡ Buzz"' }] },
+          {
+            parts: [
+              { slotId: "m4", init: "elif:", options: ["elif:", "else:", "if:"] }
+            ]
+          },
+          { parts: [{ text: '    potion = "💧 Water"' }] }
+        ],
+        testCases: [
+          { n: 15, expected: "🌈 FizzBuzz", rule: "Divisible by 3 & 5" },
+          { n: 9, expected: "🫧 Fizz", rule: "Divisible by 3" },
+          { n: 10, expected: "⚡ Buzz", rule: "Divisible by 5" },
+          { n: 7, expected: "💧 Water", rule: "Neither!" }
+        ],
+        successSpeech: "\"*BUBBLE POP!* Pure FizzBuzz magic! Checking `% 15 == 0` first is legendary!\"",
+        failSpeech: "\"*KABOOM!* Purple frog smoke! Check the 4 potion test cards below to see what went wrong!\""
+      },
+
+      {
+        id: 8,
+        chapter: "Chapter 2: Mighty elif & Number Puzzles",
+        type: "BUG_FIX",
+        typeLabel: "🐛 LOGIC BUG FIX",
+        title: "Level 8: The Over-Tipping Robot",
+        character: "robot",
+        speech: "\"BEEP! Service was 'great', so why did I just tip $500 for a $2 taco?! Test my code and fix it!\"",
+        brief: "Run the buggy code first to witness the disaster! Then fix the keyword causing the `else` branch to trigger wrongly.",
+        hint: "Because line 3 starts a BRAND NEW `if`, Python checks it even after line 1 was True! Since 'great' != 'okay', its `else` runs and sets tip = 500! Change the second `if` to `elif`.",
+        variables: { service: '"great"', taco_price: 2 },
+        simDescription: "Goal: When service == \"great\", tip MUST end up as 20 (NOT 500!).",
+        lines: [
+          { parts: [{ text: 'if service == "great":' }] },
+          { parts: [{ text: '    tip = 20' }] },
+          {
+            parts: [
+              { bugId: "r1", text: "if", options: ["if", "elif", "else"], answer: "elif" },
+              { text: ' service == "okay":' }
+            ]
+          },
+          { parts: [{ text: '    tip = 10' }] },
+          { parts: [{ text: 'else:' }] },
+          { parts: [{ text: '    tip = 500  # Panic mode!' }] }
+        ],
+        evaluateCustom: (choices) => {
+          const kw = choices.r1;
+          if (kw === "if") {
+            return {
+              pass: false,
+              output: "tip = 500 💸",
+              msg: "First `if` set tip = 20... then the SECOND `if` failed and its `else` overwrote tip to $500!"
+            };
+          }
+          if (kw === "else") {
+            return {
+              pass: false,
+              output: "SyntaxError 💥",
+              msg: "`else` cannot have a condition (`service == 'okay'`)! Try `elif`!"
+            };
+          }
+          return {
+            pass: true,
+            output: "tip = 20 ✅",
+            msg: "With `elif`, Python chains them together and SKIPS the rest once `service == 'great'` matches!"
+          };
+        },
+        successSpeech: "\"BEEP-BOOP! My bank account is saved! `elif` links the branches into one team!\"",
+        failSpeech: "\"*CHA-CHING!* There goes my rent money! Look closely at how the second branch starts!\""
+      },
+
+      // -------------------------------------------------------------------
+      // CHAPTER 3: ORDER TRAPS, LOGIC MAZES & NESTING
+      // -------------------------------------------------------------------
+      {
+        id: 9,
+        chapter: "Chapter 3: Order Traps, Mazes & Nesting",
+        type: "REORDER_BUG",
+        typeLabel: "🐛 ORDER TRAP FIX",
+        title: "Level 9: The Grade-Bot Meltdown",
+        character: "gradebot",
+        speech: "\"You scored 95 out of 100! Congratulations... your rank is 'MEH'?! Wait, WHAT?!\"",
+        brief: "Test the broken ladder first, then reorder the `if / elif` conditions from HIGHEST threshold to LOWEST!",
+        hint: "95 is >= 50, so checking `>= 50` first hijacks the whole chain! Put `>= 90` first, `>= 80` second, and `>= 50` third.",
+        variables: { score: 95 },
+        branches: [
+          { id: "g50", threshold: 50, rank: "Meh 😐", correctPos: 2 },
+          { id: "g80", threshold: 80, rank: "Cool 😎", correctPos: 1 },
+          { id: "g90", threshold: 90, rank: "Genius 🧠", correctPos: 0 }
+        ],
+        fallbackRank: "Potato 🥔",
+        successSpeech: "\"CALIBRATED! Score 95 now earns GENIUS! Always check the strictest condition first!\"",
+        failSpeech: "\"Still calling a 95-scorer 'Meh' or 'Cool'! Put the highest score check at the top!\""
+      },
+
+      {
+        id: 10,
+        chapter: "Chapter 3: Order Traps, Mazes & Nesting",
+        type: "MAZE_PUZZLE",
+        typeLabel: "🤖 MATH MAZE PUZZLE",
+        title: "Level 10: Robo-Hopper's Number Maze",
+        character: "maze_bot",
+        speech: "\"BEEP! I read the number under my wheels and obey your `if / elif / else` rules! Guide me to 🏆!\"",
+        brief: "Pick the direction for EVEN tiles (`tile % 2 == 0`), DIVISIBLE-BY-3 tiles (`tile % 3 == 0`), and `else`, then launch Robo-Hopper!",
+        hint: "Start on 4 and 8 (even -> RIGHT!), then 9 and 15 (divisible by 3 -> DOWN!), then 7 (else -> LEFT!), then 3 (DOWN!), then 2 & 6 (even -> RIGHT to 🏆!). Notice how 6 triggers `if` before `elif`!",
+        variables: { start: "(0, 0)", goal: "🏆 (3, 3)" },
+        grid: [
+          [4,   8,   9,  "L"],
+          ["L", "L", 15, "L"],
+          ["L", 3,   7,  "L"],
+          ["L", 2,   6,  "G"]
+        ],
+        initMoves: { even: "DOWN", div3: "LEFT", other: "RIGHT" },
+        successSpeech: "\"WOOHOO! 🏆 Even=RIGHT, Div3=DOWN, Else=LEFT — and tile 6 short-circuited right into the trophy!\"",
+        failSpeech: "\"*BONK / SIZZLE!* Look at the tile number where I crashed and adjust that branch's direction!\""
+      },
+
+      {
+        id: 11,
+        chapter: "Chapter 3: Order Traps, Mazes & Nesting",
+        type: "TRACE_LINES",
+        typeLabel: "🩻 EXECUTION AUTOPSY",
+        title: "Level 11: Trace the Short-Circuit!",
+        character: "coder",
+        speech: "\"I had 3 cups of coffee. Click EVERY line Python actually visits or runs — skip the ignored ones!\"",
+        brief: "Tap every line that executes when `cups = 3`. Remember: Python checks conditions until the first True, runs its body, skips remaining elif/else, AND runs unindented code after!",
+        hint: "Line 1 is checked (False). Line 2 skipped. Line 3 is checked (True!). Line 4 runs! Lines 5-8 are skipped. Line 9 is unindented, so it ALWAYS runs!",
+        variables: { cups: 3 },
+        lines: [
+          { num: 1, text: 'if cups == 0:', executes: true, reason: "Checked first (3 == 0 is False)" },
+          { num: 2, text: '    vibe = "Zombie"', executes: false, reason: "Skipped because line 1 was False" },
+          { num: 3, text: 'elif cups * 2 < 10:', executes: true, reason: "Checked next (3 * 2 = 6 < 10 is True!)" },
+          { num: 4, text: '    vibe = "Turbo Coder"', executes: true, reason: "Runs because line 3 was True!" },
+          { num: 5, text: 'elif cups < 10:', executes: false, reason: "SKIPPED! Short-circuited after line 3 matched!" },
+          { num: 6, text: '    vibe = "Vibrating"', executes: false, reason: "Skipped!" },
+          { num: 7, text: 'else:', executes: false, reason: "Skipped!" },
+          { num: 8, text: '    vibe = "Time Traveler"', executes: false, reason: "Skipped!" },
+          { num: 9, text: 'print("Ready:", vibe)', executes: true, reason: "Unindented! Runs AFTER the if/elif/else block!" }
+        ],
+        successSpeech: "\"WHOA! You nailed short-circuiting AND caught the unindented line at the end!\"",
+        failSpeech: "\"Careful! Did you include checked conditions, skip lines 5–8, and include unindented line 9?\""
+      },
+
+      {
+        id: 12,
+        chapter: "Chapter 3: Order Traps, Mazes & Nesting",
+        type: "BUILDER",
+        typeLabel: "🧱 NESTED BUILDER",
+        title: "Level 12: Haunted Vending Machine",
+        character: "vending",
+        speech: "\"Want chips without summoning a snack-ghost? Build a NESTED `if/else` with 0, 4, and 8 spaces!\"",
+        brief: "Arrange the nested conditional and indent inner blocks TWO levels deep (8 spaces)!",
+        hint: "Outer `if coins >= 2:` (0 spaces) contains inner `if item == 'chips':` (1 indent) & `else:` (1 indent). Their `dispense(...)` lines need 2 indents (8 spaces)!",
+        variables: { coins: 3, item: '"chips"' },
+        blocks: [
+          { id: "n3", text: 'dispense("Crunchy Chips")', initIndent: 0, correctOrder: 2, correctIndent: 2 },
+          { id: "n1", text: 'if coins >= 2:', initIndent: 0, correctOrder: 0, correctIndent: 0 },
+          { id: "n5", text: 'dispense("Mystery Slime")', initIndent: 1, correctOrder: 4, correctIndent: 2 },
+          { id: "n2", text: 'if item == "chips":', initIndent: 0, correctOrder: 1, correctIndent: 1 },
+          { id: "n4", text: 'else:', initIndent: 0, correctOrder: 3, correctIndent: 1 },
+          { id: "n6", text: 'else:', initIndent: 1, correctOrder: 5, correctIndent: 0 },
+          { id: "n7", text: 'dispense("Insert Coins!")', initIndent: 0, correctOrder: 6, correctIndent: 1 }
+        ],
+        successSpeech: "\"*CLUNK* Fresh chips delivered! Ghost stays trapped inside the outer `else`!\"",
+        failSpeech: "\"BOO! Check the nesting levels: outer=0, inner if/else=1, inner actions=2!\""
+      },
+
+      // -------------------------------------------------------------------
+      // CHAPTER 4: MATH MYSTERIES, LOGIC MASTERY & BOSS BATTLE
+      // -------------------------------------------------------------------
+      {
+        id: 13,
+        chapter: "Chapter 4: Math Mysteries & Final Boss",
+        type: "SYNTAX_FIX",
+        typeLabel: "🔧 OPERATOR & SYNTAX FIX",
+        title: "Level 13: The Duck Tax Collector",
+        character: "duck",
+        speech: "\"QUACK! Order in the pond! Replace those non-Python symbols (`&&`, `||`, `!`) with real Python words!\"",
+        brief: "Fix all 4 Python logical operator & indentation violations in the Duck Courtroom.",
+        hint: "In Python, use English words: `and` instead of `&&`, `or` instead of `||`, `not` instead of `!`. Don't forget to indent the `else` body!",
+        variables: { is_duck: true, crumbs: 8, paid_taxes: false },
+        lines: [
+          {
+            parts: [
+              { text: "if is_duck " },
+              { bugId: "k1", text: "&&", options: ["&&", "and", "&"], answer: "and" },
+              { text: " crumbs >= 5:" }
+            ]
+          },
+          { parts: [{ text: '    verdict = "Share the crumbs!"' }] },
+          {
+            parts: [
+              { text: "elif is_goose " },
+              { bugId: "k2", text: "||", options: ["||", "or", "|"], answer: "or" },
+              { text: " is_swan:" }
+            ]
+          },
+          { parts: [{ text: '    verdict = "HONK Tax Applies!"' }] },
+          {
+            parts: [
+              { text: "elif " },
+              { bugId: "k3", text: "!", options: ["!", "not ", "no "], answer: "not " },
+              { text: "paid_taxes:" }
+            ]
+          },
+          { parts: [{ text: '    verdict = "Pond Detention!"' }] },
+          { parts: [{ text: "else:" }] },
+          {
+            parts: [
+              { bugId: "k4", text: "(no indent)", options: ["(no indent)", "    (4 spaces)"], answer: "    (4 spaces)" },
+              { text: 'verdict = "Free to waddle!"' }
+            ]
+          }
+        ],
+        successSpeech: "\"GAVEL BANG! `and`, `or`, `not` — Python reads like crisp English! Case closed!\"",
+        failSpeech: "\"QUACK OF DISAPPROVAL! Python hates `&&`, `||`, and `!` — use English words!\""
+      },
+
+      {
+        id: 14,
+        chapter: "Chapter 4: Math Mysteries & Final Boss",
+        type: "MATH_CRACKER",
+        typeLabel: "🦉 MATH RIDDLE PUZZLE",
+        title: "Level 14: Mystery Number Detective",
+        character: "detective",
+        speech: "\"HOO-HOO! Deduce the ONLY pair `(a, b)` that sneaks past the traps and wins the 🏆 DETECTIVE BADGE!\"",
+        brief: "Dial `a` and `b` using modulo, multiplication, and subtraction clues to hit the 3rd branch!",
+        hint: "Step 1: `a` must be ODD (so `a % 2 == 0` is False). Step 2: `b` must be `a + 2`. Step 3: `a * b` must be >= 20, AND `a + b <= 12`. Try `a = 5` and `b = 7`!",
+        variables: { a: "Dial 1–10", b: "Dial 1–10" },
+        dials: [
+          { name: "a", emoji: "🔎", min: 1, max: 10, start: 2 },
+          { name: "b", emoji: "🧩", min: 1, max: 10, start: 4 }
+        ],
+        mathPreview: (v) => [
+          { label: "a % 2", val: v.a % 2 },
+          { label: "a * b", val: v.a * v.b },
+          { label: "b - a", val: v.b - v.a },
+          { label: "a + b", val: v.a + v.b }
+        ],
+        targetBranchId: "badge",
+        branches: [
+          {
+            id: "even",
+            header: "if a % 2 == 0:",
+            body: 'clue = "🚫 Too Even!"',
+            test: (v) => v.a % 2 === 0
+          },
+          {
+            id: "tiny",
+            header: "elif a * b < 20:",
+            body: 'clue = "🐭 Product Too Tiny!"',
+            test: (v) => v.a * v.b < 20
+          },
+          {
+            id: "badge",
+            header: "elif b - a == 2 and a + b <= 12:",
+            body: 'clue = "🏆 SECRET DETECTIVE BADGE!"',
+            test: (v) => v.b - v.a === 2 && v.a + v.b <= 12
+          },
+          {
+            id: "miss",
+            header: "else:",
+            body: 'clue = "💨 Missed the Clue!"',
+            test: () => true
+          }
+        ],
+        successSpeech: "\"ELEMENTARY! a = 5 (odd!), b = 7, 5 * 7 = 35 >= 20, 7 - 5 = 2, and 5 + 7 = 12! Case cracked!\"",
+        failSpeech: "\"Hoo?! That pair fell into a trap branch! Use the live math clues to deduce `a` and `b`!\""
+      },
+
+      {
+        id: 15,
+        chapter: "Chapter 4: Math Mysteries & Final Boss",
+        type: "AUDIT_HUNT",
+        typeLabel: "🩻 DECONSTRUCT & BUG HUNT",
+        title: "Level 15: Time-Traveling Hamster Audit",
+        character: "hamster",
+        speech: "\"Squeak! My time machine is glitching! Spot the EXACT 3 cursed lines in this script!\"",
+        brief: "Use your Logic Magnifier to click ONLY the 3 lines that contain Python `if/elif/else` syntax or logic flaws.",
+        hint: "Look for: (1) a missing colon `:`, (2) an `else` trying to hold a condition, and (3) an `elif` placed AFTER an `else`!",
+        variables: { year: 3026, seeds: 5 },
+        lines: [
+          { num: 1, text: 'if year > 2500:', cursed: false, note: "Valid `if` with colon!" },
+          { num: 2, text: '    mode = "Jetpack Wheel"', cursed: false, note: "Properly indented!" },
+          { num: 3, text: 'elif year < 1900', cursed: true, note: "CURSED! Missing colon `:` at the end!" },
+          { num: 4, text: '    mode = "Victorian Tophat"', cursed: false, note: "Properly indented!" },
+          { num: 5, text: 'else year == 2026:', cursed: true, note: "CURSED! `else:` cannot have a condition!" },
+          { num: 6, text: '    mode = "Present Nap"', cursed: false, note: "Valid indented action!" },
+          { num: 7, text: 'elif seeds == 0:', cursed: true, note: "CURSED! `elif` cannot come AFTER `else`!" },
+          { num: 8, text: '    mode = "Emergency Snack"', cursed: false, note: "Properly indented!" }
+        ],
+        successSpeech: "\"SQUEAK-TASTIC! Time-stream stabilized! You have eagle eyes for cursed conditionals!\"",
+        failSpeech: "\"BZZT! Not quite the right 3 lines! Check colons, `else` conditions, and `elif` order!\""
+      },
+
+      {
+        id: 16,
+        chapter: "Chapter 4: Math Mysteries & Final Boss",
+        type: "BOSS_CODE",
+        typeLabel: "⚡ MATH BOSS BATTLE",
+        title: "Level 16: BOSS — The Math-Crazed Smart-Fridge!",
+        character: "fridge",
+        speech: "\"MWAHAHA! Write REAL Python math + `if / elif / else` code that beats ALL 4 snack scenarios!\"",
+        brief: "Write an `if / elif / else` block using `snacks` (including modulo `% 2 == 0` for even feast numbers!) to defeat the Boss!",
+        hint: "Check `if snacks == 0:` -> `mood = \"faint\"`, `elif snacks < 5:` -> `mood = \"grumpy\"`, `elif snacks % 2 == 0:` -> `mood = \"party\"`, `else:` -> `mood = \"chill\"`. Notice `snacks == 0` MUST come before `% 2 == 0`!",
+        variables: { snacks: "Tested: 0, 3, 8, 7" },
+        starterCode:
+`# Boss Rules for snacks:
+# 0 -> "faint" | < 5 -> "grumpy" | even (>= 5) -> "party" | odd (>= 5) -> "chill"
+if snacks == 0:
+    mood = "faint"
+`,
+        testCases: [
+          { snacks: 0, expected: "faint", label: "Zero Snacks (snacks = 0)" },
+          { snacks: 3, expected: "grumpy", label: "Low Snacks (snacks = 3)" },
+          { snacks: 8, expected: "party", label: "Even Feast (snacks = 8)" },
+          { snacks: 7, expected: "chill", label: "Odd Stash (snacks = 7)" }
+        ],
+        successSpeech: "\"NOOO! MY MATH SHIELD IS SHATTERED! Take all the ice cream, Supreme Math-Logic Wizard!\"",
+        failSpeech: "\"MWAHAHA! My logic shield held! Check the test cases and error roast below!\""
+      }
+    ];
+
+    /* =====================================================================
+       6. GLOBAL STATE & PERSISTENCE
+       ===================================================================== */
+    const State = {
+      currentLevelIdx: 0,
+      completed: new Set(),
+      xp: 0,
+      streak: 0,
+      // Per-level working state
+      syntaxChoices: {},
+      deconstructSelectedLabel: null,
+      deconstructAssigned: {},
+      builderItems: [],
+      reorderItems: [],
+      traceSelectedLines: new Set(),
+      auditSelectedLines: new Set(),
+      crackerVals: {},
+      mixerChoices: {},
+      mazeMoves: {},
+      mazeTimer: null,
+      bossCode: ""
+    };
+
+    function loadProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("py_logic_arcade_v1") || "{}");
+        if (Array.isArray(saved.completed)) State.completed = new Set(saved.completed);
+        if (typeof saved.xp === "number") State.xp = saved.xp;
+        if (typeof saved.streak === "number") State.streak = saved.streak;
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem("py_logic_arcade_v1", JSON.stringify({
+          completed: Array.from(State.completed),
+          xp: State.xp,
+          streak: State.streak
+        }));
+      } catch (e) {}
+    }
+
+    function getRankTitle(count) {
+      if (count >= 16) return "👑 Supreme Math-Logic Wizard";
+      if (count >= 12) return "🧙 Elif Grandmaster";
+      if (count >= 8) return "🤖 Maze & Modulo Ace";
+      if (count >= 4) return "🐍 Colon Wrangler";
+      return "🐣 Indentation Intern";
+    }
+
+    function updateHUD() {
+      const done = State.completed.size;
+      const pct = Math.max(8, Math.round((done / LEVELS.length) * 100));
+      const rank = getRankTitle(done);
+
+      document.getElementById("hud-rank").textContent = rank;
+      document.getElementById("hud-rank-mobile").textContent = rank;
+      document.getElementById("hud-progress-bar").style.width = pct + "%";
+      document.getElementById("hud-level-count").textContent = `${State.currentLevelIdx + 1} / ${LEVELS.length}`;
+      document.getElementById("hud-level-count-mobile").textContent = `Lvl ${State.currentLevelIdx + 1}/${LEVELS.length}`;
+      document.getElementById("hud-xp").textContent = `⭐ ${State.xp} XP`;
+      document.getElementById("hud-xp-mobile").textContent = `⭐ ${State.xp}`;
+      document.getElementById("hud-streak").textContent = `🔥 ${State.streak}`;
+      document.getElementById("hud-streak-mobile").textContent = `🔥 ${State.streak}`;
+
+      document.getElementById("btn-prev-lvl").disabled = State.currentLevelIdx === 0;
+      document.getElementById("btn-next-lvl").disabled = State.currentLevelIdx === LEVELS.length - 1;
+    }
+
+    /* =====================================================================
+       7. STAGE VISUAL FEEDBACK & COMIC BURSTS
+       ===================================================================== */
+    function spawnComicBurst(text, color = "#ffd60a") {
+      const layer = document.getElementById("comic-burst-layer");
+      const el = document.createElement("div");
+      el.className = "comic-burst absolute left-1/2 top-1/2 font-comic text-3xl sm:text-4xl px-4 py-1 rounded-2xl border-3 border-[#1a1638] shadow-[4px_4px_0px_#1a1638] whitespace-nowrap";
+      el.style.backgroundColor = color;
+      el.style.color = color === "#ff5964" || color === "#7b2cbf" ? "#ffffff" : "#1a1638";
+      el.textContent = text;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1250);
+    }
+
+    function setStageMood(mood, speechText, statusPill, outcomeText) {
+      const lvl = LEVELS[State.currentLevelIdx];
+      const charWrap = document.getElementById("character-container");
+      charWrap.innerHTML = getCharacterSVG(lvl.character, mood);
+      charWrap.classList.remove("anim-idle", "anim-happy", "anim-zap");
+      void charWrap.offsetWidth; // trigger reflow
+      if (mood === "happy") charWrap.classList.add("anim-happy");
+      else if (mood === "zap") charWrap.classList.add("anim-zap");
+      else charWrap.classList.add("anim-idle");
+
+      if (speechText) document.getElementById("speech-bubble").textContent = speechText;
+      if (statusPill) document.getElementById("stage-status-pill").textContent = statusPill;
+      if (outcomeText) document.getElementById("stage-outcome-tag").textContent = outcomeText;
+    }
+
+    function setFeedback(avatar, title, text, tone = "neutral") {
+      const box = document.getElementById("feedback-box");
+      document.getElementById("feedback-avatar").textContent = avatar;
+      document.getElementById("feedback-title").textContent = title;
+      document.getElementById("feedback-text").textContent = text;
+      box.className = "comic-card-sm p-4 transition-all " + (
+        tone === "success" ? "bg-emerald-50" :
+        tone === "error" ? "bg-rose-50" :
+        tone === "hint" ? "bg-amber-50" : "bg-white"
+      );
+    }
+
+    function showHint() {
+      const lvl = LEVELS[State.currentLevelIdx];
+      AudioEngine.playHint();
+      setFeedback("💡", "Comic Hint!", lvl.hint, "hint");
+      spawnComicBurst("AHA!", "#ffd60a");
+    }
+
+    function handleLevelSuccess(customPunchline) {
+      const lvl = LEVELS[State.currentLevelIdx];
+      const firstTime = !State.completed.has(lvl.id);
+      if (firstTime) {
+        State.completed.add(lvl.id);
+        State.xp += 100;
+      } else {
+        State.xp += 15;
+      }
+      State.streak += 1;
+      saveProgress();
+      updateHUD();
+
+      if (lvl.id === 16) AudioEngine.playBossWin();
+      else AudioEngine.playSuccess();
+
+      Confetti.burst(lvl.id === 16 ? 130 : 65);
+      spawnComicBurst(lvl.id === 16 ? "BOSS KO!!" : "PYTHONIC!", "#2ec4b6");
+      setStageMood("happy", lvl.successSpeech, "🎉 LEVEL CLEARED!", "PASS ✅");
+      setFeedback("🎉", "Nailed It!", customPunchline || lvl.successSpeech, "success");
+
+      const banner = document.getElementById("level-complete-banner");
+      banner.classList.remove("hidden");
+      document.getElementById("victory-punchline").textContent = customPunchline || `Level ${lvl.id} conquered! (+${firstTime ? 100 : 15} XP)`;
+      document.getElementById("btn-banner-next").textContent =
+        State.currentLevelIdx === LEVELS.length - 1 ? "👑 CLAIM CROWN!" : "NEXT LEVEL ➡";
+    }
+
+    function handleLevelFail(customMsg) {
+      const lvl = LEVELS[State.currentLevelIdx];
+      State.streak = 0;
+      saveProgress();
+      updateHUD();
+      AudioEngine.playZap();
+      spawnComicBurst("OOPS! ZAP!", "#ff5964");
+      setStageMood("zap", lvl.failSpeech, "⚡ BUG ALERT!", "TRY AGAIN");
+      setFeedback("💥", "Not Quite Yet!", customMsg || lvl.failSpeech, "error");
+    }
+
+    /* =====================================================================
+       8. LEVEL LOADER & RENDERERS FOR ALL 6 EXERCISE TYPES
+       ===================================================================== */
+    function loadLevel(idx) {
+      if (State.mazeTimer) {
+        clearInterval(State.mazeTimer);
+        State.mazeTimer = null;
+      }
+      State.currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+      const lvl = LEVELS[State.currentLevelIdx];
+
+      // Reset transient states
+      State.syntaxChoices = {};
+      State.deconstructSelectedLabel = null;
+      State.deconstructAssigned = {};
+      State.traceSelectedLines = new Set();
+      State.auditSelectedLines = new Set();
+      State.crackerVals = {};
+      State.mixerChoices = {};
+      State.mazeMoves = {};
+      State.bossCode = lvl.starterCode || "";
+
+      // Update Level Banner, Title & Hide Previous Victory Banner
+      document.getElementById("level-chapter-badge").textContent = lvl.chapter;
+      document.getElementById("level-type-badge").textContent = lvl.typeLabel;
+      document.getElementById("level-title").textContent = lvl.title;
+      document.getElementById("exercise-instruction").textContent = lvl.question || lvl.brief;
+      document.getElementById("level-complete-banner").classList.add("hidden");
+
+      // Render Stage & Variables
+      setStageMood("idle", lvl.speech, State.completed.has(lvl.id) ? "✅ COMPLETED" : "🎬 SCENE READY", "Waiting...");
+      const varContainer = document.getElementById("variable-pills");
+      varContainer.innerHTML = Object.entries(lvl.variables).map(([k, v]) => `
+        <span class="bg-[#2d2b55] border border-sky-400/50 rounded-lg px-2.5 py-1">
+          <span class="text-sky-300">${k}</span> <span class="text-pink-400">=</span> <span class="text-amber-300">${v}</span>
+        </span>
+      `).join("");
+
+      setFeedback("🐍", "Mission Brief", lvl.brief, "neutral");
+
+      // Dispatch to specific exercise renderer
+      const ws = document.getElementById("exercise-workspace");
+      const leftSlot = document.getElementById("left-action-slot");
+      const rightSlot = document.getElementById("right-action-slot");
+      ws.innerHTML = "";
+      leftSlot.innerHTML = "";
+      rightSlot.innerHTML = "";
+
+      if (lvl.type === "TRACE") renderTraceExercise(lvl, ws, leftSlot, rightSlot);
+      else if (lvl.type === "SYNTAX_FIX" || lvl.type === "BUG_FIX") renderSyntaxOrBugFix(lvl, ws, leftSlot, rightSlot);
+      else if (lvl.type === "DECONSTRUCT") renderDeconstructExercise(lvl, ws, leftSlot, rightSlot);
+      else if (lvl.type === "BUILDER") renderBuilderExercise(lvl, ws, leftSlot, rightSlot);
+      else if (lvl.type === "REORDER_BUG") renderReorderBugExercise(lvl, ws, leftSlot, rightSlot);
+      else if (lvl.type === "TRACE_LINES") renderTraceLinesExercise(lvl, ws, leftSlot, rightSlot);
+      else if (lvl.type === "AUDIT_HUNT") renderAuditHuntExercise(lvl, ws, leftSlot, rightSlot);
+      else if (lvl.type === "MATH_CRACKER") renderMathCrackerExercise(lvl, ws, leftSlot, rightSlot);
+      else if (lvl.type === "MATH_MIXER") renderMathMixerExercise(lvl, ws, leftSlot, rightSlot);
+      else if (lvl.type === "MAZE_PUZZLE") renderMazePuzzleExercise(lvl, ws, leftSlot, rightSlot);
+      else if (lvl.type === "BOSS_CODE") renderBossCodeExercise(lvl, ws, leftSlot, rightSlot);
+
+      updateHUD();
+    }
+
+    function resetCurrentLevel() {
+      AudioEngine.playClick();
+      loadLevel(State.currentLevelIdx);
+    }
+
+    function changeLevel(delta) {
+      AudioEngine.playClick();
+      loadLevel(State.currentLevelIdx + delta);
+    }
+
+    function goToNextLevel() {
+      AudioEngine.playClick();
+      if (State.currentLevelIdx < LEVELS.length - 1) {
+        loadLevel(State.currentLevelIdx + 1);
+      } else {
+        document.getElementById("finale-xp").textContent = State.xp;
+        document.getElementById("finale-count").textContent = `${State.completed.size} / ${LEVELS.length}`;
+        document.getElementById("finale-modal").classList.remove("hidden");
+        Confetti.burst(150);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* ---------------------------------------------------------------------
+       EXERCISE TYPE A: TRACE & PREDICT (Level 1)
+       --------------------------------------------------------------------- */
+    function renderTraceExercise(lvl, ws, leftSlot, rightSlot) {
+      document.getElementById("exercise-icon").textContent = "🔍";
+
+      ws.innerHTML = `
+        <!-- Python Code Block with Execution Trace Lines -->
+        <div class="bg-[#18182b] text-white font-code text-sm sm:text-base rounded-2xl border-3 border-[#1a1638] p-4 space-y-1.5 shadow-[4px_4px_0px_#1a1638] overflow-x-auto mb-3">
+          ${lvl.code.map((line, idx) => `
+            <div id="trace-line-${idx}" class="px-2.5 py-1 rounded-lg transition-all whitespace-pre flex items-center">
+              <span class="text-slate-500 mr-3 select-none">${idx + 1}</span>
+              <span>${highlightPython(line)}</span>
+            </div>
+          `).join("")}
+        </div>
+
+        <!-- Step-by-Step Live Trace Bar -->
+        <div id="trace-note" class="bg-sky-100 border-2 border-[#1a1638] rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-[#0369a1] mb-4">
+          🎬 Click an answer below, or press <strong>Step Trace</strong> to watch Python evaluate each line!
+        </div>
+
+        <!-- Answer Choices -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${lvl.options.map((opt) => `
+            <button onclick="checkTraceAnswer('${opt.id}')"
+              class="comic-btn bg-white hover:bg-[#ffd60a] text-left p-3.5 rounded-2xl font-bold text-sm sm:text-base text-[#1a1638]">
+              ${escapeHtml(opt.text)}
+            </button>
+          `).join("")}
+        </div>
+      `;
+
+      leftSlot.innerHTML = `
+        <button onclick="animateTraceSteps()" class="comic-btn bg-sky-200 hover:bg-sky-300 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold">
+          ▶ Step Trace
+        </button>
+      `;
+    }
+
+    function animateTraceSteps() {
+      const lvl = LEVELS[State.currentLevelIdx];
+      if (!lvl.traceSteps) return;
+      AudioEngine.playClick();
+
+      // Clear previous highlights
+      lvl.code.forEach((_, idx) => {
+        const el = document.getElementById(`trace-line-${idx}`);
+        if (el) el.classList.remove("code-line-active", "code-line-true", "code-line-false");
+      });
+
+      lvl.traceSteps.forEach((step, sIdx) => {
+        setTimeout(() => {
+          const el = document.getElementById(`trace-line-${step.line}`);
+          const noteEl = document.getElementById("trace-note");
+          if (el) {
+            el.classList.add(
+              step.status === "true" ? "code-line-true" :
+              step.status === "false" ? "code-line-false" : "code-line-active"
+            );
+          }
+          if (noteEl) noteEl.textContent = `👉 Line ${step.line + 1}: ${step.note}`;
+          AudioEngine.playPop();
+        }, sIdx * 650);
+      });
+    }
+
+    function checkTraceAnswer(optId) {
+      const lvl = LEVELS[State.currentLevelIdx];
+      const chosen = lvl.options.find((o) => o.id === optId);
+      if (!chosen) return;
+      if (chosen.correct) {
+        animateTraceSteps();
+        handleLevelSuccess();
+      } else {
+        handleLevelFail();
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       EXERCISE TYPE B & C: SYNTAX FIX & LOGIC BUG FIX (Levels 2, 6, 8, 13)
+       --------------------------------------------------------------------- */
+    function renderSyntaxOrBugFix(lvl, ws, leftSlot, rightSlot) {
+      document.getElementById("exercise-icon").textContent = lvl.type === "BUG_FIX" ? "🐛" : "🔧";
+
+      // Initialize every bug slot with its starting broken text
+      lvl.lines.forEach((ln) => {
+        ln.parts.forEach((p) => {
+          if (p.bugId && State.syntaxChoices[p.bugId] === undefined) {
+            State.syntaxChoices[p.bugId] = p.text;
+          }
+        });
+      });
+
+      const drawFixEditor = () => {
+        ws.innerHTML = `
+          ${lvl.simDescription ? `
+            <div class="mb-3 bg-amber-100 border-2 border-[#1a1638] rounded-xl px-3.5 py-2 text-xs sm:text-sm font-extrabold text-[#1a1638]">
+              🎯 ${escapeHtml(lvl.simDescription)}
+            </div>
+          ` : ""}
+
+          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+            👇 Tap each glowing red bug token to cycle through fixes:
+          </p>
+
+          <div class="bg-[#18182b] text-white font-code text-sm sm:text-base rounded-2xl border-3 border-[#1a1638] p-4 space-y-2 shadow-[4px_4px_0px_#1a1638] overflow-x-auto">
+            ${lvl.lines.map((ln, idx) => `
+              <div class="flex items-center flex-wrap gap-1 whitespace-pre">
+                <span class="text-slate-500 mr-2 select-none">${idx + 1}</span>
+                ${ln.parts.map((p) => {
+                  if (!p.bugId) return `<span>${highlightPython(p.text)}</span>`;
+                  const cur = State.syntaxChoices[p.bugId];
+                  const changed = cur !== p.text;
+                  return `
+                    <button onclick="cycleSyntaxBug('${p.bugId}')"
+                      class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg font-bold border-2 cursor-pointer transition ${
+                        changed
+                          ? "bg-[#ffd60a] text-[#1a1638] border-white"
+                          : "bg-[#ff5964] text-white border-[#ffd60a] pulse-hint"
+                      }">
+                      <span>${escapeHtml(cur)}</span><span class="text-[10px]">▾</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            `).join("")}
+          </div>
+
+          <div id="bug-sim-output" class="hidden mt-3 border-2 border-[#1a1638] rounded-xl p-3 text-xs sm:text-sm font-bold"></div>
+        `;
+      };
+
+      window.cycleSyntaxBug = (bugId) => {
+        AudioEngine.playPop();
+        let target = null;
+        lvl.lines.forEach((ln) => ln.parts.forEach((p) => { if (p.bugId === bugId) target = p; }));
+        if (!target) return;
+        const curIdx = target.options.indexOf(State.syntaxChoices[bugId]);
+        State.syntaxChoices[bugId] = target.options[(curIdx + 1) % target.options.length];
+        drawFixEditor();
+      };
+
+      drawFixEditor();
+
+      rightSlot.innerHTML = `
+        <button onclick="checkSyntaxOrBugFix()" class="comic-btn bg-[#2ec4b6] hover:bg-[#24b2a4] text-white font-comic text-xl px-6 py-2 rounded-xl">
+          ${lvl.type === "BUG_FIX" ? "▶ RUN & TEST CODE!" : "✅ CHECK SYNTAX FIX!"}
+        </button>
+      `;
+    }
+
+    function checkSyntaxOrBugFix() {
+      const lvl = LEVELS[State.currentLevelIdx];
+
+      if (lvl.evaluateCustom) {
+        const res = lvl.evaluateCustom(State.syntaxChoices);
+        const outEl = document.getElementById("bug-sim-output");
+        if (outEl) {
+          outEl.classList.remove("hidden");
+          outEl.className = `mt-3 border-2 border-[#1a1638] rounded-xl p-3 text-xs sm:text-sm font-bold ${
+            res.pass ? "bg-emerald-100 text-emerald-900" : "bg-rose-100 text-rose-900"
+          }`;
+          outEl.innerHTML = `<div class="font-code text-base mb-1">Output: ${escapeHtml(res.output)}</div><div>${escapeHtml(res.msg)}</div>`;
+        }
+        if (res.pass) handleLevelSuccess(res.msg);
+        else handleLevelFail(res.msg);
+        return;
+      }
+
+      let total = 0;
+      let fixed = 0;
+      lvl.lines.forEach((ln) => {
+        ln.parts.forEach((p) => {
+          if (p.bugId) {
+            total++;
+            if (State.syntaxChoices[p.bugId] === p.answer) fixed++;
+          }
+        });
+      });
+
+      if (fixed === total) {
+        handleLevelSuccess();
+      } else {
+        handleLevelFail(`You fixed ${fixed} of ${total} syntax bugs! Check the remaining glowing tokens carefully.`);
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       EXERCISE TYPE D: DECONSTRUCT / X-RAY ANATOMY LAB (Level 4)
+       --------------------------------------------------------------------- */
+    function renderDeconstructExercise(lvl, ws, leftSlot, rightSlot) {
+      document.getElementById("exercise-icon").textContent = "🩻";
+
+      const drawDeconstruct = () => {
+        ws.innerHTML = `
+          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+            1️⃣ Pick an Anatomy Label, then 2️⃣ tap its matching glowing code piece:
+          </p>
+
+          <!-- Label Palette -->
+          <div class="flex flex-wrap gap-2 mb-4">
+            ${lvl.labels.map((lb) => {
+              const selected = State.deconstructSelectedLabel === lb.id;
+              return `
+                <button onclick="selectDeconstructLabel('${lb.id}')"
+                  class="comic-btn ${lb.color} px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-[#1a1638] ${
+                    selected ? "ring-4 ring-[#7b2cbf] scale-105" : ""
+                  }">
+                  ${lb.name}
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          <!-- Code Anatomy Table -->
+          <div class="bg-[#18182b] text-white font-code text-sm sm:text-base rounded-2xl border-3 border-[#1a1638] p-4 space-y-2.5 shadow-[4px_4px_0px_#1a1638] overflow-x-auto">
+            ${lvl.codeStructure.map((parts, idx) => `
+              <div class="flex items-center flex-wrap gap-1.5 whitespace-pre">
+                <span class="text-slate-500 mr-2 select-none">${idx + 1}</span>
+                ${parts.map((p) => {
+                  if (!p.slotId) return `<span>${highlightPython(p.text)}</span>`;
+                  const assignedId = State.deconstructAssigned[p.slotId];
+                  const assignedLabel = lvl.labels.find((l) => l.id === assignedId);
+                  return `
+                    <button onclick="assignDeconstructSlot('${p.slotId}')"
+                      class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border-2 cursor-pointer transition ${
+                        assignedLabel
+                          ? `${assignedLabel.color} text-[#1a1638] border-white font-bold`
+                          : "bg-[#2d2b55] text-[#ffd60a] border-[#ffd60a] hover:bg-[#3f3c78] pulse-hint"
+                      }">
+                      <span>${escapeHtml(p.text)}</span>
+                      <span class="font-sans text-[11px] font-extrabold px-1.5 py-0.5 rounded-md ${
+                        assignedLabel ? "bg-white/85 text-[#1a1638]" : "bg-[#18182b] text-amber-300"
+                      }">
+                        ${assignedLabel ? assignedLabel.name : "Tag?"}
+                      </span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            `).join("")}
+          </div>
+        `;
+      };
+
+      window.selectDeconstructLabel = (labelId) => {
+        AudioEngine.playClick();
+        State.deconstructSelectedLabel = labelId;
+        drawDeconstruct();
+      };
+
+      window.assignDeconstructSlot = (slotId) => {
+        if (!State.deconstructSelectedLabel) {
+          AudioEngine.playHint();
+          setFeedback("👆", "Pick a Label First!", "Tap one of the colorful anatomy labels above, then click this piece of code!", "hint");
+          return;
+        }
+        AudioEngine.playPop();
+        State.deconstructAssigned[slotId] = State.deconstructSelectedLabel;
+        drawDeconstruct();
+      };
+
+      drawDeconstruct();
+
+      rightSlot.innerHTML = `
+        <button onclick="checkDeconstruct()" class="comic-btn bg-[#7b2cbf] hover:bg-purple-700 text-white font-comic text-xl px-6 py-2 rounded-xl">
+          🩻 SCAN X-RAY TAGS!
+        </button>
+      `;
+    }
+
+    function checkDeconstruct() {
+      const lvl = LEVELS[State.currentLevelIdx];
+      let total = 0;
+      let tagged = 0;
+      let correct = 0;
+
+      lvl.codeStructure.forEach((parts) => {
+        parts.forEach((p) => {
+          if (p.slotId) {
+            total++;
+            const val = State.deconstructAssigned[p.slotId];
+            if (val) tagged++;
+            if (val === p.expected) correct++;
+          }
+        });
+      });
+
+      if (tagged < total) {
+        handleLevelFail(`You tagged ${tagged} of ${total} slots! Tag every glowing piece of code first.`);
+      } else if (correct === total) {
+        handleLevelSuccess();
+      } else {
+        handleLevelFail(`${correct} of ${total} anatomy tags are correct! Double-check Keyword, Condition, Colon, Body, and Fallback.`);
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       EXERCISE TYPE E: BLOCK & INDENTATION BUILDER (Levels 5 & 12)
+       --------------------------------------------------------------------- */
+    function renderBuilderExercise(lvl, ws, leftSlot, rightSlot) {
+      document.getElementById("exercise-icon").textContent = "🧱";
+      State.builderItems = lvl.blocks.map((b) => ({ ...b, indent: b.initIndent }));
+
+      const drawBuilder = () => {
+        ws.innerHTML = `
+          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+            👇 Reorder lines (▲ / ▼) and set indentation (◀ / ▶) to 0, 4, or 8 spaces:
+          </p>
+
+          <div class="bg-[#18182b] text-white rounded-2xl border-3 border-[#1a1638] p-3 sm:p-4 space-y-2 shadow-[4px_4px_0px_#1a1638]">
+            ${State.builderItems.map((item, idx) => `
+              <div class="flex items-center justify-between gap-2 bg-[#252542] border border-slate-600/60 rounded-xl px-2.5 py-2">
+                <!-- Line Number + Visual Indent Guides + Code -->
+                <div class="flex items-center font-code text-xs sm:text-sm overflow-x-auto min-w-0">
+                  <span class="text-slate-500 mr-2 select-none shrink-0">${idx + 1}</span>
+                  ${'<span class="indent-dot shrink-0">····</span>'.repeat(item.indent)}
+                  <span class="whitespace-nowrap">${highlightPython(item.text)}</span>
+                </div>
+
+                <!-- Indent & Reorder Buttons -->
+                <div class="flex items-center gap-1 shrink-0">
+                  <span class="hidden sm:inline font-code text-[10px] text-amber-300 mr-1">${item.indent * 4}sp</span>
+                  <button onclick="indentBuilderLine(${idx}, -1)" ${item.indent <= 0 ? "disabled" : ""}
+                    class="comic-btn bg-sky-200 text-[#1a1638] w-7 h-7 rounded-lg font-extrabold text-xs" title="Outdent (-4 spaces)">◀</button>
+                  <button onclick="indentBuilderLine(${idx}, 1)" ${item.indent >= 2 ? "disabled" : ""}
+                    class="comic-btn bg-sky-200 text-[#1a1638] w-7 h-7 rounded-lg font-extrabold text-xs" title="Indent (+4 spaces)">▶</button>
+                  <button onclick="moveBuilderLine(${idx}, -1)" ${idx === 0 ? "disabled" : ""}
+                    class="comic-btn bg-[#ffd60a] text-[#1a1638] w-7 h-7 rounded-lg font-extrabold text-xs" title="Move Up">▲</button>
+                  <button onclick="moveBuilderLine(${idx}, 1)" ${idx === State.builderItems.length - 1 ? "disabled" : ""}
+                    class="comic-btn bg-[#ffd60a] text-[#1a1638] w-7 h-7 rounded-lg font-extrabold text-xs" title="Move Down">▼</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      };
+
+      window.moveBuilderLine = (idx, delta) => {
+        const target = idx + delta;
+        if (target < 0 || target >= State.builderItems.length) return;
+        AudioEngine.playClick();
+        const tmp = State.builderItems[idx];
+        State.builderItems[idx] = State.builderItems[target];
+        State.builderItems[target] = tmp;
+        drawBuilder();
+      };
+
+      window.indentBuilderLine = (idx, delta) => {
+        const next = State.builderItems[idx].indent + delta;
+        if (next < 0 || next > 2) return;
+        AudioEngine.playPop();
+        State.builderItems[idx].indent = next;
+        drawBuilder();
+      };
+
+      drawBuilder();
+
+      rightSlot.innerHTML = `
+        <button onclick="checkBuilder()" class="comic-btn bg-[#2ec4b6] hover:bg-[#24b2a4] text-white font-comic text-xl px-6 py-2 rounded-xl">
+          🚀 RUN BUILT CODE!
+        </button>
+      `;
+    }
+
+    function checkBuilder() {
+      const lvl = LEVELS[State.currentLevelIdx];
+      // Build canonical expected sequence sorted by correctOrder
+      const expected = [...lvl.blocks].sort((a, b) => a.correctOrder - b.correctOrder);
+
+      let orderOk = true;
+      let indentOk = true;
+
+      for (let i = 0; i < expected.length; i++) {
+        if (State.builderItems[i].text !== expected[i].text) orderOk = false;
+        if (State.builderItems[i].indent !== expected[i].correctIndent) indentOk = false;
+      }
+
+      if (orderOk && indentOk) {
+        handleLevelSuccess();
+      } else if (orderOk && !indentOk) {
+        handleLevelFail("Your line order is spot-on, but check your indentation (0, 4, or 8 spaces) using ◀ / ▶!");
+      } else {
+        handleLevelFail("Some lines are still out of order (or have wrong indentation). Make sure `if`, `elif`, `else:` wrap their indented actions!");
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       EXERCISE TYPE F: REORDER ORDER-TRAP BUG (Level 9: Grade-Bot)
+       --------------------------------------------------------------------- */
+    function renderReorderBugExercise(lvl, ws, leftSlot, rightSlot) {
+      document.getElementById("exercise-icon").textContent = "📊";
+      State.reorderItems = lvl.branches.map((b) => ({ ...b }));
+
+      const drawReorder = () => {
+        ws.innerHTML = `
+          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+            👇 Reorder the conditions with ▲ / ▼ so high scores aren't hijacked by lower checks:
+          </p>
+
+          <div class="bg-[#18182b] text-white font-code text-sm rounded-2xl border-3 border-[#1a1638] p-4 space-y-2.5 shadow-[4px_4px_0px_#1a1638]">
+            ${State.reorderItems.map((br, idx) => {
+              const kw = idx === 0 ? "if" : "elif";
+              return `
+                <div id="reorder-branch-${idx}" class="flex items-center justify-between gap-2 bg-[#252542] border-2 border-slate-600/60 rounded-xl px-3 py-2.5 transition-all">
+                  <div>
+                    <div>${highlightPython(`${kw} score >= ${br.threshold}:`)}</div>
+                    <div class="pl-6">${highlightPython(`rank = "${br.rank}"`)}</div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button onclick="moveReorderBranch(${idx}, -1)" ${idx === 0 ? "disabled" : ""}
+                      class="comic-btn bg-[#ffd60a] text-[#1a1638] w-8 h-8 rounded-lg font-extrabold text-sm">▲</button>
+                    <button onclick="moveReorderBranch(${idx}, 1)" ${idx === State.reorderItems.length - 1 ? "disabled" : ""}
+                      class="comic-btn bg-[#ffd60a] text-[#1a1638] w-8 h-8 rounded-lg font-extrabold text-sm">▼</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+
+            <!-- Fixed Fallback Else -->
+            <div class="bg-[#1f1f38] border-2 border-dashed border-slate-600 rounded-xl px-3 py-2 opacity-90">
+              <div>${highlightPython("else:")}</div>
+              <div class="pl-6">${highlightPython(`rank = "${lvl.fallbackRank}"`)}</div>
+            </div>
+          </div>
+
+          <div id="reorder-sim-box" class="hidden mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold"></div>
+        `;
+      };
+
+      window.moveReorderBranch = (idx, delta) => {
+        const target = idx + delta;
+        if (target < 0 || target >= State.reorderItems.length) return;
+        AudioEngine.playClick();
+        const tmp = State.reorderItems[idx];
+        State.reorderItems[idx] = State.reorderItems[target];
+        State.reorderItems[target] = tmp;
+        drawReorder();
+      };
+
+      drawReorder();
+
+      rightSlot.innerHTML = `
+        <button onclick="checkReorderBug()" class="comic-btn bg-[#ffd60a] hover:bg-amber-300 text-[#1a1638] font-comic text-xl px-6 py-2 rounded-xl">
+          🧪 TEST GRADE-BOT!
+        </button>
+      `;
+    }
+
+    function checkReorderBug() {
+      const lvl = LEVELS[State.currentLevelIdx];
+      const evalScore = (score) => {
+        for (const br of State.reorderItems) {
+          if (score >= br.threshold) return br.rank;
+        }
+        return lvl.fallbackRank;
+      };
+
+      const tests = [
+        { score: 95, expected: "Genius 🧠" },
+        { score: 85, expected: "Cool 😎" },
+        { score: 60, expected: "Meh 😐" },
+        { score: 20, expected: lvl.fallbackRank }
+      ];
+
+      let passed = 0;
+      const box = document.getElementById("reorder-sim-box");
+      if (box) {
+        box.classList.remove("hidden");
+        box.innerHTML = tests.map((t) => {
+          const got = evalScore(t.score);
+          const ok = got === t.expected;
+          if (ok) passed++;
+          return `
+            <div class="${ok ? "bg-emerald-100" : "bg-rose-100"} border-2 border-[#1a1638] rounded-xl p-2 text-center">
+              <div class="font-code">${ok ? "✅" : "❌"} score = ${t.score}</div>
+              <div class="mt-0.5">Got: ${got}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      if (passed === tests.length) {
+        handleLevelSuccess("95 -> Genius, 85 -> Cool, 60 -> Meh, 20 -> Potato! Ordering highest-to-lowest fixed the trap!");
+      } else {
+        handleLevelFail(`Score 95 got "${evalScore(95)}"! Put the HIGHEST threshold (>= 90) at the top so lower checks don't steal it!`);
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       EXERCISE TYPE G1: EXECUTION AUTOPSY / TRACE LINES (Level 11)
+       --------------------------------------------------------------------- */
+    function renderTraceLinesExercise(lvl, ws, leftSlot, rightSlot) {
+      document.getElementById("exercise-icon").textContent = "🩻";
+
+      const drawTraceLines = (showReasons = false) => {
+        ws.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+              👇 Tap EVERY line Python checks or executes when <code>cups = 3</code>:
+            </p>
+            <span class="text-xs font-extrabold bg-amber-100 border border-[#1a1638] px-2.5 py-0.5 rounded-full">
+              Selected: ${State.traceSelectedLines.size}
+            </span>
+          </div>
+
+          <div class="bg-[#18182b] text-white font-code text-xs sm:text-sm rounded-2xl border-3 border-[#1a1638] p-3.5 space-y-1.5 shadow-[4px_4px_0px_#1a1638]">
+            ${lvl.lines.map((ln) => {
+              const selected = State.traceSelectedLines.has(ln.num);
+              let rowStyle = selected
+                ? "bg-[#2ec4b6]/30 border-[#2ec4b6]"
+                : "bg-[#23233e]/70 border-transparent hover:border-slate-500";
+              if (showReasons) {
+                const isRight = selected === ln.executes;
+                rowStyle = isRight
+                  ? "bg-emerald-500/25 border-emerald-400"
+                  : "bg-rose-500/25 border-rose-400";
+              }
+              return `
+                <button onclick="toggleTraceLine(${ln.num})"
+                  class="w-full text-left px-3 py-2 rounded-xl border-2 transition cursor-pointer flex items-center justify-between gap-2">
+                  <span class="whitespace-pre"><span class="text-slate-500 mr-2">${ln.num}</span>${highlightPython(ln.text)}</span>
+                  <span class="font-sans text-[11px] font-extrabold shrink-0 px-2 py-0.5 rounded-full ${
+                    selected ? "bg-[#2ec4b6] text-[#1a1638]" : "bg-slate-700 text-slate-300"
+                  }">
+                    ${selected ? "✅ RUNS" : "Skipped"}
+                  </span>
+                </button>
+                ${showReasons ? `<div class="text-[11px] font-sans font-bold px-3 pb-1 ${ln.executes ? "text-emerald-300" : "text-slate-400"}">↳ ${escapeHtml(ln.reason)}</div>` : ""}
+              `;
+            }).join("")}
+          </div>
+        `;
+      };
+
+      window.toggleTraceLine = (num) => {
+        AudioEngine.playClick();
+        if (State.traceSelectedLines.has(num)) State.traceSelectedLines.delete(num);
+        else State.traceSelectedLines.add(num);
+        drawTraceLines(false);
+      };
+
+      window.checkTraceLines = () => {
+        const allMatch = lvl.lines.every((ln) => State.traceSelectedLines.has(ln.num) === ln.executes);
+        drawTraceLines(true);
+        if (allMatch) {
+          handleLevelSuccess("Spot-on! Lines 1, 3, 4, and unindented line 9 execute — lines 5–8 get short-circuited!");
+        } else {
+          handleLevelFail("Check the explanations under each line! Remember: Python checks line 1 (False), checks line 3 (True), runs line 4, skips 5–8, and ALWAYS runs unindented line 9!");
+        }
+      };
+
+      drawTraceLines(false);
+
+      rightSlot.innerHTML = `
+        <button onclick="checkTraceLines()" class="comic-btn bg-[#7b2cbf] hover:bg-purple-700 text-white font-comic text-xl px-6 py-2 rounded-xl">
+          🩻 CHECK EXECUTION TRACE!
+        </button>
+      `;
+    }
+
+    /* ---------------------------------------------------------------------
+       EXERCISE TYPE G2: CURSED LINE AUDIT HUNT (Level 15)
+       --------------------------------------------------------------------- */
+    function renderAuditHuntExercise(lvl, ws, leftSlot, rightSlot) {
+      document.getElementById("exercise-icon").textContent = "🔍";
+      const totalCursed = lvl.lines.filter((l) => l.cursed).length;
+
+      const drawAudit = (showNotes = false) => {
+        ws.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+              👇 Click ONLY the <strong>${totalCursed} cursed lines</strong> with Python errors:
+            </p>
+            <span class="text-xs font-extrabold bg-rose-100 border border-[#1a1638] px-2.5 py-0.5 rounded-full">
+              Flagged: ${State.auditSelectedLines.size} / ${totalCursed}
+            </span>
+          </div>
+
+          <div class="bg-[#18182b] text-white font-code text-xs sm:text-sm rounded-2xl border-3 border-[#1a1638] p-3.5 space-y-1.5 shadow-[4px_4px_0px_#1a1638]">
+            ${lvl.lines.map((ln) => {
+              const flagged = State.auditSelectedLines.has(ln.num);
+              let cls = flagged
+                ? "bg-[#ff5964]/30 border-[#ff5964]"
+                : "bg-[#23233e]/70 border-transparent hover:border-slate-500";
+              if (showNotes) {
+                cls = (flagged === ln.cursed)
+                  ? "bg-emerald-500/25 border-emerald-400"
+                  : "bg-rose-500/30 border-rose-400";
+              }
+              return `
+                <button onclick="toggleAuditLine(${ln.num})"
+                  class="w-full text-left px-3 py-2 rounded-xl border-2 transition cursor-pointer flex items-center justify-between gap-2 ${cls}">
+                  <span class="whitespace-pre"><span class="text-slate-500 mr-2">${ln.num}</span>${highlightPython(ln.text)}</span>
+                  <span class="font-sans text-[11px] font-extrabold shrink-0 px-2 py-0.5 rounded-full ${
+                    flagged ? "bg-[#ff5964] text-white" : "bg-slate-700 text-slate-300"
+                  }">
+                    ${flagged ? "🐛 CURSED" : "OK"}
+                  </span>
+                </button>
+                ${showNotes ? `<div class="text-[11px] font-sans font-bold px-3 pb-1 ${ln.cursed ? "text-amber-300" : "text-emerald-300"}">↳ ${escapeHtml(ln.note)}</div>` : ""}
+              `;
+            }).join("")}
+          </div>
+        `;
+      };
+
+      window.toggleAuditLine = (num) => {
+        AudioEngine.playClick();
+        if (State.auditSelectedLines.has(num)) State.auditSelectedLines.delete(num);
+        else State.auditSelectedLines.add(num);
+        drawAudit(false);
+      };
+
+      window.checkAuditHunt = () => {
+        const allMatch = lvl.lines.every((ln) => State.auditSelectedLines.has(ln.num) === ln.cursed);
+        drawAudit(true);
+        if (allMatch) {
+          handleLevelSuccess("Caught all 3 cursed lines: missing `:`, `else` with a condition, and `elif` after `else`!");
+        } else {
+          handleLevelFail("Not quite the exact 3 cursed lines! Check the notes under each line and flag ONLY the 3 broken ones.");
+        }
+      };
+
+      drawAudit(false);
+
+      rightSlot.innerHTML = `
+        <button onclick="checkAuditHunt()" class="comic-btn bg-[#ff5964] hover:bg-rose-600 text-white font-comic text-xl px-6 py-2 rounded-xl">
+          🔍 SUBMIT AUDIT!
+        </button>
+      `;
+    }
+
+    /* ---------------------------------------------------------------------
+       EXERCISE TYPE I: MATH CRACKER DIAL PUZZLE (Levels 3 & 14)
+       --------------------------------------------------------------------- */
+    function renderMathCrackerExercise(lvl, ws, leftSlot, rightSlot) {
+      document.getElementById("exercise-icon").textContent = "🔐";
+      lvl.dials.forEach((d) => {
+        if (State.crackerVals[d.name] === undefined) State.crackerVals[d.name] = d.start;
+      });
+
+      const drawCracker = () => {
+        const previews = lvl.mathPreview(State.crackerVals);
+        ws.innerHTML = `
+          <!-- Playful Number Dials -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            ${lvl.dials.map((d) => {
+              const val = State.crackerVals[d.name];
+              return `
+                <div class="bg-amber-50 border-3 border-[#1a1638] rounded-2xl p-3 shadow-[4px_4px_0px_#1a1638]">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="font-extrabold text-sm">${d.emoji} Variable <code class="bg-[#1a1638] text-[#ffd60a] px-2 py-0.5 rounded-md">${d.name}</code></span>
+                    <span class="text-xs font-bold text-slate-500">Range ${d.min}–${d.max}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <button onclick="stepCrackerDial('${d.name}', -1, ${d.min}, ${d.max})"
+                      class="comic-btn bg-white hover:bg-rose-100 w-10 h-10 rounded-xl font-extrabold text-xl">−</button>
+                    <div class="font-comic text-4xl text-[#7b2cbf] px-3">${val}</div>
+                    <button onclick="stepCrackerDial('${d.name}', 1, ${d.min}, ${d.max})"
+                      class="comic-btn bg-white hover:bg-emerald-100 w-10 h-10 rounded-xl font-extrabold text-xl">+</button>
+                  </div>
+                  <input type="range" min="${d.min}" max="${d.max}" value="${val}"
+                    oninput="setCrackerDial('${d.name}', this.value)"
+                    class="w-full accent-[#7b2cbf] cursor-pointer" />
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <!-- Live Math Calculator Strip -->
+          <div class="flex flex-wrap items-center gap-2 mb-3 bg-sky-100 border-2 border-[#1a1638] rounded-xl px-3 py-2 text-xs font-extrabold">
+            <span class="text-[#0369a1] uppercase">🧮 Live Math:</span>
+            ${previews.map((p) => `
+              <span class="bg-white border border-[#1a1638] rounded-lg px-2.5 py-0.5 font-code">
+                ${p.label} = <span class="text-[#7b2cbf]">${p.val}</span>
+              </span>
+            `).join("")}
+          </div>
+
+          <!-- Python Branch Ladder -->
+          <div class="bg-[#18182b] text-white font-code text-xs sm:text-sm rounded-2xl border-3 border-[#1a1638] p-4 space-y-2 shadow-[4px_4px_0px_#1a1638]">
+            ${lvl.branches.map((br, idx) => {
+              const isTarget = br.id === lvl.targetBranchId;
+              return `
+                <div id="cracker-branch-${idx}" class="rounded-xl px-3 py-2 border-2 transition-all ${
+                  isTarget ? "border-[#ffd60a]/80 bg-[#ffd60a]/10" : "border-transparent bg-[#23233e]/60"
+                }">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <span>${highlightPython(br.header)}</span>
+                    ${isTarget ? '<span class="font-sans text-[10px] font-extrabold bg-[#ffd60a] text-[#1a1638] px-2 py-0.5 rounded-full">🎯 TARGET</span>' : ""}
+                  </div>
+                  <div class="pl-6 mt-0.5 flex items-center justify-between">
+                    <span>${highlightPython(br.body)}</span>
+                    <span id="cracker-status-${idx}" class="font-sans text-xs font-extrabold"></span>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      };
+
+      window.stepCrackerDial = (name, delta, min, max) => {
+        AudioEngine.playClick();
+        State.crackerVals[name] = Math.max(min, Math.min(max, State.crackerVals[name] + delta));
+        drawCracker();
+      };
+
+      window.setCrackerDial = (name, val) => {
+        State.crackerVals[name] = parseInt(val, 10);
+        drawCracker();
+      };
+
+      drawCracker();
+
+      rightSlot.innerHTML = `
+        <button onclick="checkMathCracker()" class="comic-btn bg-[#ffd60a] hover:bg-amber-300 text-[#1a1638] font-comic text-xl px-6 py-2 rounded-xl">
+          🔓 TEST MY NUMBERS!
+        </button>
+      `;
+    }
+
+    function checkMathCracker() {
+      const lvl = LEVELS[State.currentLevelIdx];
+      let matchedIdx = -1;
+
+      // Clear previous highlights
+      lvl.branches.forEach((_, i) => {
+        const el = document.getElementById(`cracker-branch-${i}`);
+        const st = document.getElementById(`cracker-status-${i}`);
+        if (el) el.classList.remove("code-line-true", "code-line-false");
+        if (st) st.textContent = "";
+      });
+
+      for (let i = 0; i < lvl.branches.length; i++) {
+        const br = lvl.branches[i];
+        const ok = br.test(State.crackerVals);
+        const el = document.getElementById(`cracker-branch-${i}`);
+        const st = document.getElementById(`cracker-status-${i}`);
+        if (ok) {
+          matchedIdx = i;
+          if (el) el.classList.add("code-line-true");
+          if (st) st.innerHTML = '<span class="text-emerald-300">✅ MATCHED!</span>';
+          break;
+        } else {
+          if (el) el.classList.add("code-line-false");
+          if (st) st.innerHTML = '<span class="text-rose-300">❌ False</span>';
+        }
+      }
+
+      const landed = lvl.branches[matchedIdx];
+      if (landed && landed.id === lvl.targetBranchId) {
+        handleLevelSuccess();
+      } else {
+        handleLevelFail(`Your numbers landed in "${landed.body}" instead of the 🎯 TARGET branch! Adjust the dials and try again!`);
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       EXERCISE TYPE J: MODULO POTION MIXER (Level 7: FizzBuzz Cauldron)
+       --------------------------------------------------------------------- */
+    function renderMathMixerExercise(lvl, ws, leftSlot, rightSlot) {
+      document.getElementById("exercise-icon").textContent = "🧪";
+      lvl.lines.forEach((ln) => {
+        ln.parts.forEach((p) => {
+          if (p.slotId && State.mixerChoices[p.slotId] === undefined) {
+            State.mixerChoices[p.slotId] = p.init;
+          }
+        });
+      });
+
+      const drawMixer = () => {
+        ws.innerHTML = `
+          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+            👇 Tap each glowing purple/pink cauldron token to tune the modulo math:
+          </p>
+          <div class="bg-[#18182b] text-white font-code text-sm sm:text-base rounded-2xl border-3 border-[#1a1638] p-4 space-y-2 shadow-[4px_4px_0px_#1a1638] overflow-x-auto">
+            ${lvl.lines.map((ln, idx) => `
+              <div class="flex items-center flex-wrap gap-1 whitespace-pre">
+                <span class="text-slate-500 mr-2 select-none">${idx + 1}</span>
+                ${ln.parts.map((p) => {
+                  if (!p.slotId) return `<span>${highlightPython(p.text)}</span>`;
+                  const cur = State.mixerChoices[p.slotId];
+                  const changed = cur !== p.init;
+                  return `
+                    <button onclick="cycleMixerSlot('${p.slotId}')"
+                      class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg font-bold border-2 cursor-pointer transition ${
+                        changed
+                          ? "bg-[#ffd60a] text-[#1a1638] border-white"
+                          : "bg-[#7b2cbf] text-white border-[#ffd60a] pulse-hint"
+                      }">
+                      <span>${cur}</span><span class="text-[10px]">▾</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            `).join("")}
+          </div>
+
+          <div id="mixer-results" class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${lvl.testCases.map((tc) => `
+              <div class="bg-slate-100 border-2 border-[#1a1638] rounded-xl p-2.5 text-center text-xs font-bold">
+                <div class="font-code text-sm text-[#7b2cbf]">n = ${tc.n}</div>
+                <div class="text-[11px] text-slate-500">${tc.rule}</div>
+                <div class="mt-1">Goal: ${tc.expected}</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      };
+
+      window.cycleMixerSlot = (slotId) => {
+        AudioEngine.playPop();
+        let target = null;
+        lvl.lines.forEach((ln) => ln.parts.forEach((p) => { if (p.slotId === slotId) target = p; }));
+        if (!target) return;
+        const curIdx = target.options.indexOf(State.mixerChoices[slotId]);
+        State.mixerChoices[slotId] = target.options[(curIdx + 1) % target.options.length];
+        drawMixer();
+      };
+
+      drawMixer();
+
+      rightSlot.innerHTML = `
+        <button onclick="checkMathMixer()" class="comic-btn bg-[#2ec4b6] hover:bg-[#24b2a4] text-white font-comic text-xl px-6 py-2 rounded-xl">
+          🧪 BREW ALL 4 POTIONS!
+        </button>
+      `;
+    }
+
+    function checkMathMixer() {
+      const lvl = LEVELS[State.currentLevelIdx];
+      const c = State.mixerChoices;
+      const resultsEl = document.getElementById("mixer-results");
+
+      if (c.m4 !== "else:") {
+        handleLevelFail(`Line 7 SyntaxError! '${c.m4}' needs a condition — use 'else:' as the catch-all for Plain Water!`);
+        return;
+      }
+
+      let passed = 0;
+      resultsEl.innerHTML = lvl.testCases.map((tc) => {
+        const n = tc.n;
+        let got = "";
+        let mathNote = "";
+        if (n % Number(c.m1) === 0) {
+          got = "🌈 FizzBuzz";
+          mathNote = `${n} % ${c.m1} == 0`;
+        } else if (n % Number(c.m2) === 0) {
+          got = "🫧 Fizz";
+          mathNote = `${n} % ${c.m2} == 0`;
+        } else {
+          const val3 = c.m3 === "%" ? n % 5 : c.m3 === "+" ? n + 5 : n - 5;
+          if (val3 === 0) {
+            got = "⚡ Buzz";
+            mathNote = `${n} ${c.m3} 5 == 0`;
+          } else {
+            got = "💧 Water";
+            mathNote = "Hit else:";
+          }
+        }
+        const ok = got === tc.expected;
+        if (ok) passed++;
+        return `
+          <div class="${ok ? "bg-emerald-100" : "bg-rose-100"} border-2 border-[#1a1638] rounded-xl p-2.5 text-center text-xs font-bold">
+            <div class="font-code text-sm">${ok ? "✅" : "❌"} n = ${n}</div>
+            <div class="text-[11px] font-code text-slate-600">${mathNote}</div>
+            <div class="mt-1">Brewed: ${got}</div>
+          </div>
+        `;
+      }).join("");
+
+      if (passed === lvl.testCases.length) {
+        handleLevelSuccess("ALL 4 POTIONS BREWED! `n % 15 == 0` first catches multiples of BOTH 3 and 5!");
+      } else {
+        handleLevelFail(`Brewed ${passed}/4 potions right! Check which numbers got hijacked by the wrong branch.`);
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       EXERCISE TYPE K: ROBO-HOPPER MATH MAZE PUZZLE (Level 10)
+       --------------------------------------------------------------------- */
+    function renderMazePuzzleExercise(lvl, ws, leftSlot, rightSlot) {
+      document.getElementById("exercise-icon").textContent = "🤖";
+      State.mazeMoves = { ...lvl.initMoves };
+      const dirs = ["RIGHT", "DOWN", "LEFT", "UP"];
+      const dirArrows = { RIGHT: "➡️ RIGHT", DOWN: "⬇️ DOWN", LEFT: "⬅️ LEFT", UP: "⬆️ UP" };
+
+      const drawMazeUI = (botR = 0, botC = 0, visited = new Set(["0,0"]), activeBranch = null, traceMsg = "Ready at tile (0,0) = 4!") => {
+        ws.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <!-- Left: Animated 4x4 Math Tile Grid -->
+            <div class="md:col-span-6">
+              <div class="grid grid-cols-4 gap-2 bg-[#1a1638] p-2.5 rounded-2xl border-3 border-[#1a1638] shadow-[4px_4px_0px_#1a1638]">
+                ${lvl.grid.map((row, r) => row.map((cell, c) => {
+                  const isBot = r === botR && c === botC;
+                  const isVisited = visited.has(`${r},${c}`);
+                  let tileCls = "bg-sky-100 text-[#1a1638]";
+                  let label = cell;
+                  if (cell === "L") { tileCls = "bg-rose-500 text-white"; label = "🔥"; }
+                  else if (cell === "G") { tileCls = "bg-[#ffd60a] text-[#1a1638]"; label = "🏆"; }
+                  else if (isVisited && !isBot) { tileCls = "bg-emerald-200 text-emerald-900"; }
+
+                  return `
+                    <div class="aspect-square rounded-xl border-2 border-[#1a1638] flex flex-col items-center justify-center font-extrabold relative transition-all ${tileCls} ${isBot ? "ring-4 ring-[#ffd60a] scale-105 z-10" : ""}">
+                      <span class="text-lg sm:text-xl leading-none">${isBot ? "🤖" : label}</span>
+                      ${typeof cell === "number" ? `<span class="text-[11px] font-code ${isBot ? "bg-[#1a1638] text-[#ffd60a] px-1 rounded mt-0.5" : "opacity-75"}">${isBot ? cell : (cell % 2 === 0 ? "even" : cell % 3 === 0 ? "÷3" : "else")}</span>` : ""}
+                    </div>
+                  `;
+                }).join("")).join("")}
+              </div>
+              <div class="mt-2 bg-amber-100 border-2 border-[#1a1638] rounded-xl px-3 py-1.5 text-xs font-extrabold text-center">
+                📡 ${traceMsg}
+              </div>
+            </div>
+
+            <!-- Right: Robo-Hopper's Python if/elif/else Brain -->
+            <div class="md:col-span-6">
+              <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+                👇 Tap each direction to program Robo-Hopper:
+              </p>
+              <div class="bg-[#18182b] text-white font-code text-xs sm:text-sm rounded-2xl border-3 border-[#1a1638] p-3.5 space-y-2.5 shadow-[4px_4px_0px_#1a1638]">
+                <div class="p-2 rounded-xl transition ${activeBranch === "even" ? "code-line-true" : ""}">
+                  <div>${highlightPython("if tile % 2 == 0:")} <span class="py-cm"># Even</span></div>
+                  <div class="pl-4 mt-1 flex items-center gap-2">
+                    <span>move =</span>
+                    <button onclick="cycleMazeDir('even')" class="bg-[#ffd60a] hover:bg-amber-300 text-[#1a1638] font-sans font-extrabold px-2.5 py-0.5 rounded-lg cursor-pointer">
+                      ${dirArrows[State.mazeMoves.even]} ▾
+                    </button>
+                  </div>
+                </div>
+
+                <div class="p-2 rounded-xl transition ${activeBranch === "div3" ? "code-line-true" : ""}">
+                  <div>${highlightPython("elif tile % 3 == 0:")} <span class="py-cm"># ÷ by 3</span></div>
+                  <div class="pl-4 mt-1 flex items-center gap-2">
+                    <span>move =</span>
+                    <button onclick="cycleMazeDir('div3')" class="bg-[#38bdf8] hover:bg-sky-300 text-[#1a1638] font-sans font-extrabold px-2.5 py-0.5 rounded-lg cursor-pointer">
+                      ${dirArrows[State.mazeMoves.div3]} ▾
+                    </button>
+                  </div>
+                </div>
+
+                <div class="p-2 rounded-xl transition ${activeBranch === "other" ? "code-line-true" : ""}">
+                  <div>${highlightPython("else:")} <span class="py-cm"># Other numbers</span></div>
+                  <div class="pl-4 mt-1 flex items-center gap-2">
+                    <span>move =</span>
+                    <button onclick="cycleMazeDir('other')" class="bg-[#ff79c6] hover:bg-pink-300 text-[#1a1638] font-sans font-extrabold px-2.5 py-0.5 rounded-lg cursor-pointer">
+                      ${dirArrows[State.mazeMoves.other]} ▾
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      };
+
+      window.cycleMazeDir = (key) => {
+        if (State.mazeTimer) {
+          clearInterval(State.mazeTimer);
+          State.mazeTimer = null;
+        }
+        AudioEngine.playClick();
+        const curIdx = dirs.indexOf(State.mazeMoves[key]);
+        State.mazeMoves[key] = dirs[(curIdx + 1) % dirs.length];
+        drawMazeUI();
+      };
+
+      window.runMazeSimulation = () => {
+        if (State.mazeTimer) clearInterval(State.mazeTimer);
+        let r = 0, c = 0, steps = 0;
+        const visited = new Set(["0,0"]);
+        drawMazeUI(r, c, visited, null, "Launching Robo-Hopper!");
+        AudioEngine.playPop();
+
+        State.mazeTimer = setInterval(() => {
+          const tile = lvl.grid[r][c];
+          let branch = "other";
+          let reason = "";
+          if (tile % 2 === 0) {
+            branch = "even";
+            reason = `Tile ${tile}: ${tile} % 2 == 0 -> if -> ${State.mazeMoves.even}`;
+          } else if (tile % 3 === 0) {
+            branch = "div3";
+            reason = `Tile ${tile}: ${tile} % 3 == 0 -> elif -> ${State.mazeMoves.div3}`;
+          } else {
+            branch = "other";
+            reason = `Tile ${tile}: neither -> else -> ${State.mazeMoves.other}`;
+          }
+
+          const dir = State.mazeMoves[branch];
+          if (dir === "RIGHT") c++;
+          else if (dir === "LEFT") c--;
+          else if (dir === "DOWN") r++;
+          else if (dir === "UP") r--;
+          steps++;
+
+          // Check bounds
+          if (r < 0 || r >= 4 || c < 0 || c >= 4) {
+            clearInterval(State.mazeTimer);
+            State.mazeTimer = null;
+            handleLevelFail(`BONK! Robo-Hopper drove off the board! (${reason})`);
+            return;
+          }
+
+          const nextTile = lvl.grid[r][c];
+          visited.add(`${r},${c}`);
+          drawMazeUI(r, c, visited, branch, reason);
+          AudioEngine.playPop();
+
+          if (nextTile === "G") {
+            clearInterval(State.mazeTimer);
+            State.mazeTimer = null;
+            handleLevelSuccess("Robo-Hopper danced through the entire math maze and grabbed the 🏆 Trophy!");
+          } else if (nextTile === "L") {
+            clearInterval(State.mazeTimer);
+            State.mazeTimer = null;
+            handleLevelFail(`SIZZLE! Stepped into lava 🔥 right after: ${reason}`);
+          } else if (steps >= 12) {
+            clearInterval(State.mazeTimer);
+            State.mazeTimer = null;
+            handleLevelFail("DIZZY LOOP! Robo-Hopper walked in circles! Check your branch directions.");
+          }
+        }, 430);
+      };
+
+      drawMazeUI();
+
+      rightSlot.innerHTML = `
+        <button onclick="runMazeSimulation()" class="comic-btn bg-[#2ec4b6] hover:bg-[#24b2a4] text-white font-comic text-xl px-6 py-2 rounded-xl">
+          🤖 LAUNCH ROBO-HOPPER!
+        </button>
+      `;
+    }
+
+    /* ---------------------------------------------------------------------
+       EXERCISE TYPE H: LIVE CODE BOSS BATTLE (Real Python Conditional Parser!)
+       --------------------------------------------------------------------- */
+    function renderBossCodeExercise(lvl, ws, leftSlot, rightSlot) {
+      document.getElementById("exercise-icon").textContent = "⚡";
+      if (!State.bossCode) State.bossCode = lvl.starterCode;
+
+      ws.innerHTML = `
+        <!-- Boss HP Bar -->
+        <div class="mb-3 bg-[#1a1638] text-white rounded-xl p-3 border-2 border-[#1a1638]">
+          <div class="flex justify-between text-xs font-extrabold uppercase mb-1">
+            <span>🧊 MATH-CRAZED SMART-FRIDGE HP</span>
+            <span id="boss-hp-text" class="text-[#ffd60a]">100%</span>
+          </div>
+          <div class="w-full h-3.5 bg-slate-700 rounded-full overflow-hidden border border-white/30">
+            <div id="boss-hp-bar" class="h-full bg-[#ff5964] transition-all duration-500" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <!-- Requirements Card -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-xs font-bold">
+          <div class="bg-rose-100 border-2 border-[#1a1638] rounded-xl p-2 text-center">snacks == 0<br/>➡ <code class="text-rose-700">"faint"</code></div>
+          <div class="bg-amber-100 border-2 border-[#1a1638] rounded-xl p-2 text-center">snacks &lt; 5<br/>➡ <code class="text-amber-800">"grumpy"</code></div>
+          <div class="bg-emerald-100 border-2 border-[#1a1638] rounded-xl p-2 text-center">snacks % 2 == 0<br/>➡ <code class="text-emerald-800">"party"</code></div>
+          <div class="bg-sky-100 border-2 border-[#1a1638] rounded-xl p-2 text-center">otherwise (odd)<br/>➡ <code class="text-sky-800">"chill"</code></div>
+        </div>
+
+        <!-- Quick-Insert Helper Pills (Super handy on mobile!) -->
+        <div class="flex flex-wrap gap-1.5 mb-2">
+          ${["if ", "elif ", "else:", "    mood = \"\"", "snacks == ", "snacks < ", "snacks % 2 == 0"].map((snip) => `
+            <button onclick='insertBossSnippet(${JSON.stringify(snip)})'
+              class="bg-slate-200 hover:bg-[#ffd60a] border border-[#1a1638] rounded-lg px-2 py-1 font-code text-xs font-bold cursor-pointer">
+              + ${snip.trim() || "indent"}
+            </button>
+          `).join("")}
+        </div>
+
+        <!-- Live Python Code Textarea -->
+        <textarea id="boss-editor" rows="9" spellcheck="false"
+          oninput="State.bossCode = this.value"
+          class="w-full bg-[#18182b] text-[#f8f8f2] font-code text-sm p-4 rounded-2xl border-3 border-[#1a1638] shadow-[4px_4px_0px_#1a1638] focus:outline-none focus:ring-4 focus:ring-[#ffd60a] leading-relaxed">${State.bossCode}</textarea>
+
+        <!-- Test Case Results Grid -->
+        <div id="boss-test-results" class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      `;
+
+      // Enable Tab key for 4 spaces inside editor
+      const ed = document.getElementById("boss-editor");
+      ed.addEventListener("keydown", (e) => {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          const start = ed.selectionStart;
+          const end = ed.selectionEnd;
+          ed.value = ed.value.substring(0, start) + "    " + ed.value.substring(end);
+          ed.selectionStart = ed.selectionEnd = start + 4;
+          State.bossCode = ed.value;
+        }
+      });
+
+      leftSlot.innerHTML = `
+        <button onclick="fillBossHintTemplate()" class="comic-btn bg-amber-100 px-3 py-2 rounded-xl text-xs font-extrabold">
+          ✨ Insert Skeleton
+        </button>
+      `;
+
+      rightSlot.innerHTML = `
+        <button onclick="runBossBattle()" class="comic-btn bg-[#ff5964] hover:bg-rose-600 text-white font-comic text-2xl px-7 py-2 rounded-xl">
+          ⚡ BATTLE FRIDGE!
+        </button>
+      `;
+    }
+
+    function insertBossSnippet(snip) {
+      AudioEngine.playClick();
+      const ed = document.getElementById("boss-editor");
+      if (!ed) return;
+      const start = ed.selectionStart;
+      const end = ed.selectionEnd;
+      ed.value = ed.value.substring(0, start) + snip + ed.value.substring(end);
+      ed.focus();
+      ed.selectionStart = ed.selectionEnd = start + snip.length;
+      State.bossCode = ed.value;
+    }
+
+    function fillBossHintTemplate() {
+      AudioEngine.playHint();
+      const ed = document.getElementById("boss-editor");
+      ed.value =
+`if snacks == 0:
+    mood = "faint"
+elif snacks < 5:
+    mood = "grumpy"
+elif snacks % 2 == 0:
+    mood = "party"
+else:
+    mood = "chill"`;
+      State.bossCode = ed.value;
+    }
+
+    /**
+     * Safe, dedicated Python if/elif/else parser & evaluator for Level 12!
+     * Catches real Python syntax errors with hilarious, helpful error messages.
+     */
+    function evaluatePythonConditional(code, snacksVal) {
+      const rawLines = code.split("\n");
+      const lines = [];
+
+      // Strip blank & comment-only lines while keeping original line numbers
+      rawLines.forEach((raw, idx) => {
+        const noComment = raw.replace(/#.*$/, "");
+        if (noComment.trim().length > 0) {
+          const indent = raw.match(/^(\s*)/)[1].replace(/\t/g, "    ").length;
+          lines.push({ num: idx + 1, indent, text: noComment.trim() });
+        }
+      });
+
+      if (lines.length === 0) {
+        return { error: "Empty code! The Smart-Fridge laughs at your blank screen!" };
+      }
+
+      // Parse into blocks: [ { kind: 'if'|'elif'|'else', cond, bodyLines } ]
+      const blocks = [];
+      let currentBlock = null;
+
+      for (const ln of lines) {
+        // Common JavaScript/C/Syntax roasts
+        if (/^else\s+if\b/.test(ln.text)) {
+          return { error: `Line ${ln.num}: SyntaxError! 'else if' detected! Put down the JavaScript and use 'elif'!` };
+        }
+        if (/^(If|Elif|Else)\b/.test(ln.text)) {
+          return { error: `Line ${ln.num}: SyntaxError! Python keywords must be lowercase (if, elif, else)!` };
+        }
+        if (/(&&|\|\|)/.test(ln.text)) {
+          return { error: `Line ${ln.num}: SyntaxError! Use Python's 'and' / 'or' instead of && / ||!` };
+        }
+
+        if (ln.indent === 0) {
+          if (/^(if|elif|else)\b/.test(ln.text)) {
+            if (!ln.text.endsWith(":")) {
+              return { error: `Line ${ln.num}: SyntaxError! Missing colon ':' at the end of '${ln.text}'!` };
+            }
+            const header = ln.text.slice(0, -1).trim();
+            if (header.startsWith("if ")) {
+              const cond = header.slice(3).trim();
+              if (!cond) return { error: `Line ${ln.num}: Missing condition after 'if'!` };
+              currentBlock = { kind: "if", cond, body: [], line: ln.num };
+              blocks.push(currentBlock);
+            } else if (header.startsWith("elif ")) {
+              if (!currentBlock || currentBlock.kind === "else") {
+                return { error: `Line ${ln.num}: SyntaxError! 'elif' must follow an 'if' or 'elif' (never 'else')!` };
+              }
+              const cond = header.slice(5).trim();
+              currentBlock = { kind: "elif", cond, body: [], line: ln.num };
+              blocks.push(currentBlock);
+            } else if (header === "else") {
+              if (!currentBlock || currentBlock.kind === "else") {
+                return { error: `Line ${ln.num}: SyntaxError! 'else:' must follow an 'if' or 'elif'!` };
+              }
+              currentBlock = { kind: "else", cond: null, body: [], line: ln.num };
+              blocks.push(currentBlock);
+            } else if (header.startsWith("else ")) {
+              return { error: `Line ${ln.num}: SyntaxError! 'else:' CANNOT have a condition! Use 'elif' or plain 'else:'.` };
+            } else {
+              return { error: `Line ${ln.num}: SyntaxError! Couldn't understand '${ln.text}'.` };
+            }
+          } else {
+            return { error: `Line ${ln.num}: IndentationError! '${ln.text}' needs to be indented (4 spaces) inside a branch!` };
+          }
+        } else {
+          if (!currentBlock) {
+            return { error: `Line ${ln.num}: IndentationError! Unexpected indent before any 'if' statement!` };
+          }
+          currentBlock.body.push(ln);
+        }
+      }
+
+      // Check empty bodies & single '=' in conditions
+      for (const b of blocks) {
+        if (b.body.length === 0) {
+          return { error: `Line ${b.line}: IndentationError! Your '${b.kind}' branch has no indented code inside it!` };
+        }
+        if (b.cond && /(^|[^=!<>])=([^=]|$)/.test(b.cond)) {
+          return { error: `Line ${b.line}: SyntaxError! Used '=' instead of '==' inside condition '${b.cond}'!` };
+        }
+      }
+
+      // Safely evaluate a Python boolean expression over `snacks`
+      const evalCond = (condStr, snacks) => {
+        // Whitelist only safe characters: snacks, numbers, math & comparisons, and/or/not, parens
+        const sanitized = condStr
+          .replace(/\band\b/g, "&&")
+          .replace(/\bor\b/g, "||")
+          .replace(/\bnot\b/g, "!");
+        if (!/^[a-zA-Z0-9_<>=!&|()%+\-*/\s]+$/.test(sanitized)) {
+          throw new Error(`Unsupported symbols in condition '${condStr}'`);
+        }
+        const fn = new Function("snacks", `return Boolean(${sanitized});`);
+        return fn(snacks);
+      };
+
+      // Execute the if/elif/else chains!
+      let mood = undefined;
+      let i = 0;
+      while (i < blocks.length) {
+        // Group one if + its attached elifs + optional else
+        const chain = [blocks[i]];
+        i++;
+        while (i < blocks.length && blocks[i].kind !== "if") {
+          chain.push(blocks[i]);
+          i++;
+        }
+
+        for (const branch of chain) {
+          let matched = false;
+          if (branch.kind === "else") {
+            matched = true;
+          } else {
+            try {
+              matched = evalCond(branch.cond, snacksVal);
+            } catch (e) {
+              return { error: `Line ${branch.line}: Invalid condition '${branch.cond}'!` };
+            }
+          }
+
+          if (matched) {
+            for (const stmt of branch.body) {
+              const m = stmt.text.match(/^mood\s*=\s*["']([^"']+)["']$/);
+              if (!m) {
+                return { error: `Line ${stmt.num}: Expected assignment like mood = "faint", found '${stmt.text}'.` };
+              }
+              mood = m[1];
+            }
+            break; // Short-circuit the chain!
+          }
+        }
+      }
+
+      return { mood };
+    }
+
+    function runBossBattle() {
+      const lvl = LEVELS[State.currentLevelIdx];
+      const code = document.getElementById("boss-editor").value;
+      const resultsEl = document.getElementById("boss-test-results");
+      resultsEl.innerHTML = "";
+
+      let passedCount = 0;
+      let firstError = null;
+
+      lvl.testCases.forEach((tc) => {
+        const res = evaluatePythonConditional(code, tc.snacks);
+        if (res.error) {
+          if (!firstError) firstError = res.error;
+          resultsEl.innerHTML += `
+            <div class="bg-rose-100 border-2 border-[#1a1638] rounded-xl p-2.5 text-xs font-bold">
+              ❌ ${tc.label}<br/><span class="text-rose-700 font-code">${res.error}</span>
+            </div>
+          `;
+        } else {
+          const ok = res.mood === tc.expected;
+          if (ok) passedCount++;
+          resultsEl.innerHTML += `
+            <div class="${ok ? "bg-emerald-100" : "bg-rose-100"} border-2 border-[#1a1638] rounded-xl p-2.5 text-xs font-bold">
+              ${ok ? "✅" : "❌"} ${tc.label}<br/>
+              <span class="font-code">Got: "${res.mood ?? "None"}" | Expected: "${tc.expected}"</span>
+            </div>
+          `;
+        }
+      });
+
+      const hpLeft = Math.round(((lvl.testCases.length - passedCount) / lvl.testCases.length) * 100);
+      document.getElementById("boss-hp-bar").style.width = hpLeft + "%";
+      document.getElementById("boss-hp-text").textContent = hpLeft + "%";
+
+      if (passedCount === lvl.testCases.length) {
+        handleLevelSuccess("ALL 4 TEST CASES PASSED! The Sentient Smart-Fridge has been defeated!");
+      } else if (firstError) {
+        handleLevelFail(firstError);
+      } else {
+        handleLevelFail(`Passed ${passedCount}/4 test cases! Check the red test cards above and tweak your if/elif/else conditions.`);
+      }
+    }
+
+    /* =====================================================================
+       9. MODALS: LEVEL MAP, CHEAT SHEET, WELCOME
+       ===================================================================== */
+    function openMapModal() {
+      AudioEngine.playClick();
+      const container = document.getElementById("map-grid-container");
+      const chapters = [...new Set(LEVELS.map((l) => l.chapter))];
+
+      container.innerHTML = chapters.map((ch) => {
+        const lvls = LEVELS.filter((l) => l.chapter === ch);
+        return `
+          <div>
+            <h4 class="font-comic text-xl text-[#7b2cbf] mb-2 tracking-wide">${ch}</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${lvls.map((l) => {
+                const idx = LEVELS.findIndex((x) => x.id === l.id);
+                const done = State.completed.has(l.id);
+                const current = idx === State.currentLevelIdx;
+                return `
+                  <button onclick="selectMapLevel(${idx})"
+                    class="comic-btn text-left p-3.5 rounded-2xl transition ${
+                      current ? "bg-[#ffd60a]" : done ? "bg-emerald-100" : "bg-white hover:bg-sky-50"
+                    }">
+                    <div class="flex items-center justify-between text-[11px] font-extrabold mb-1">
+                      <span class="bg-[#1a1638] text-white px-2 py-0.5 rounded-full">LVL ${l.id}</span>
+                      <span>${done ? "⭐ CLEARED" : (current ? "📍 PLAYING" : "▶ PLAY")}</span>
+                    </div>
+                    <div class="font-extrabold text-sm text-[#1a1638] leading-snug mb-1">${l.title.replace(/^Level \d+:\s*/, "")}</div>
+                    <div class="text-[11px] font-bold text-[#7b2cbf]">${l.typeLabel}</div>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("map-modal").classList.remove("hidden");
+    }
+
+    function selectMapLevel(idx) {
+      closeMapModal();
+      loadLevel(idx);
+    }
+
+    function closeMapModal() {
+      document.getElementById("map-modal").classList.add("hidden");
+    }
+
+    function openCheatSheet() {
+      AudioEngine.playClick();
+      document.getElementById("cheatsheet-modal").classList.remove("hidden");
+    }
+
+    function closeCheatSheet() {
+      document.getElementById("cheatsheet-modal").classList.add("hidden");
+    }
+
+    async function startGame(withMusic) {
+      document.getElementById("welcome-overlay").classList.add("hidden");
+      await AudioEngine.init();
+      if (withMusic) {
+        await AudioEngine.startMusic();
+      } else {
+        AudioEngine.updateMusicUI();
+      }
+      AudioEngine.playSuccess();
+    }
+
+    /* =====================================================================
+       10. BOOTSTRAP ON WINDOW LOAD
+       ===================================================================== */
+    window.onload = function () {
+      loadProgress();
+      loadLevel(0);
+    };
+  </script>
+</body>
+</html>
