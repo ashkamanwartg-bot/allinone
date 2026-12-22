@@ -19,7 +19,6 @@
 const IXL = "https://ixl-lite.vercel.app/chapters/";
 const FLIX = "https://mathflix-xi.vercel.app/games/";
 const CUE = "https://cue-math.vercel.app/games/";
-const OGGY = "https://cue-math-tanishi.vercel.app/";
 const QUEST = "https://grade-1-math-arjun.vercel.app/";
 const PATTERN = "https://alldevilpattern.vercel.app/";
 const STUDIO = "https://aisfrontend.vercel.app/";
@@ -112,11 +111,6 @@ window.APPS = [
   { id: "fracadd", title: "Fraction Addition Master", subject: "maths", topic: "Fractions", grades: [3, 4], about: "Add fractions with the same denominator using bars.", url: IXL + "grade3/fractions_like_denom.html" },
   { id: "fraccircle", title: "Fraction Circle Lab", subject: "maths", topic: "Fractions", grades: [4, 4], about: "Build two circles and match equivalent fractions.", url: IXL + "grade4/equivalentFractionCircle.html" },
   { id: "fracline", title: "Fractions on Number Lines", subject: "maths", topic: "Fractions", grades: [4, 4], about: "Line up two number lines to find equal fractions.", url: IXL + "grade4/numberLineEquivalentFraction.html" },
-  { id: "slicer", title: "Oggy's Fraction Slicer", subject: "maths", topic: "Fractions", grades: [4, 5], about: "Slice a chocolate bar to make an equivalent fraction.", url: OGGY + "game1.html" },
-  { id: "cloning", title: "Dr. Oggy's Cloning Machine", subject: "maths", topic: "Fractions", grades: [4, 5], about: "Multiply top and bottom by the same number.", url: OGGY + "game2.html" },
-  { id: "vacuum", title: "Oggy's Kitchen Vacuum", subject: "maths", topic: "Fractions", grades: [4, 5], about: "Group the tiles to simplify a fraction.", url: OGGY + "game3.html" },
-  { id: "clothesline", title: "Oggy's Clothesline Hops", subject: "maths", topic: "Fractions", grades: [4, 5], about: "Hang each fraction in its place on the line.", url: OGGY + "game4.html" },
-  { id: "imposter", title: "Oggy's Imposter Hunt", subject: "maths", topic: "Fractions", grades: [4, 5], about: "Pop the fractions that do not belong to the family.", url: OGGY + "game5.html" },
   { id: "gumslicer", title: "The Infinite Gum Slicer", subject: "maths", topic: "Fractions", grades: [4, 6], about: "Keep cutting a strip in half. Will it ever reach zero?", url: "/play/games/infinite-gum-slicer/" },
   { id: "bakery", title: "Beat-Slice Bakery", subject: "maths", topic: "Fractions", grades: [3, 5], about: "Slice waffles and pies into equal amounts to make equivalent fractions.", url: "/play/games/beat-slice-bakery/" },
   { id: "decimallab", title: "Decimal Lab", subject: "maths", topic: "Decimals", grades: [5, 6], about: "Break wholes into tenths and hundredths to divide a decimal fairly.", url: "/play/games/decimal-lab/" },
@@ -261,7 +255,6 @@ window.APPS = [
   { id: "algorithms", title: "Fundamentals of Algorithms", subject: "coding", topic: "Computer science and algorithms", grades: [9, 10], about: "AQA GCSE 3.1: flowcharts, pseudocode and trace tables.", url: "https://aqa-lac.vercel.app" },
   { id: "dsa", title: "DSA Wonderland", subject: "coding", topic: "Computer science and algorithms", grades: [9, 12], about: "Arrays, stacks, queues and Big-O explained simply.", url: "https://dsaintro.vercel.app" },
   { id: "second", title: "Second Largest Visualizer", subject: "coding", topic: "Computer science and algorithms", grades: [9, 12], about: "Step through the code and watch the pointers move.", url: "https://dsa-fun-second-largest.vercel.app" },
-  { id: "window", title: "Poké-Sum Slider", subject: "coding", topic: "Computer science and algorithms", grades: [9, 12], about: "See the sliding window technique in action.", url: FLIX + "poke-sum.html" },
 
   // ---------- SCIENCE ----------
   { id: "density", title: "Matter and Density Test", subject: "science", topic: "Chemistry", grades: [6, 8], about: "A 70-mark unit test with hints and worked solutions.", url: "https://sajeevtestchemistrygrade8.vercel.app" },
