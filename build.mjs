@@ -249,6 +249,24 @@ for (const [topic, [s, h1, intro, title]] of Object.entries(TOPICS)) {
   });
 }
 
+// ---------- one page for families outside India ----------
+// Fees are worked out from site.js. Class times and school tests come from the country pages on learnfun.in, which each row links to.
+const ABROAD = {
+  path: "/classes/families-abroad/",
+  fee: (k, inr) => { const [, sign, format, rate] = SITE.countries[k]; return sign + Math.max(1, Math.round(inr * rate)).toLocaleString(format); },
+  short(c, start = "") { const f = k => `${this.fee(k, c.group1)} in a group or ${this.fee(k, c.one1)} one to one in ${SITE.countries[k][0]}`; return `${start || "Outside India, a class is "}${["AE", "US", "GB"].map(f).join(", ")}. Choose your country above to see other prices.`; },
+  // [country, learnfun.in page, school systems, a time families often choose there, the same time in India]
+  rows: [
+    ["AE", "uae", "CBSE and ICSE in Indian schools; British, American and IB in others", "Weekdays, 5 pm to 8 pm", "6:30 pm to 9:30 pm"],
+    ["SA", "saudi-arabia", "Mostly CBSE in Indian international schools", "Weekdays, 5 pm to 8 pm", "7:30 pm to 10:30 pm"],
+    ["SG", "singapore", "Ministry of Education syllabus, with the PSLE at the end of Primary 6", "Weekdays, 5 pm to 8 pm", "2:30 pm to 5:30 pm"],
+    ["GB", "uk", "National Curriculum, with SATs in Year 6 and GCSEs at 16", "Weekends, 9 am to 12 noon (summer)", "1:30 pm to 4:30 pm"],
+    ["US", "usa", "By grade, often Common Core or a state version", "Weekends, 8 am to 11 am on the East Coast (summer)", "5:30 pm to 8:30 pm"],
+    ["CA", "canada", "Set by each province, such as Ontario", "Weekends, 8 am to 11 am in Toronto (summer)", "5:30 pm to 8:30 pm"],
+    ["AU", "australia", "Australian Curriculum, with NAPLAN in Years 3, 5, 7 and 9", "Weekdays, 4 pm to 7 pm in Sydney (summer)", "10:30 am to 1:30 pm"]
+  ]
+};
+
 // ---------- one page for all maths classes, and one for all coding classes ----------
 const CLASS_PAGES = {
   maths: {
@@ -303,7 +321,7 @@ const footer = `<footer class="foot"><div class="wrap">
 <address><a href="https://wa.me/${SITE.whatsapp}" target="_blank" rel="noopener">WhatsApp ${SITE.whatsappText}</a><a href="tel:${SITE.phone}">Call ${SITE.phoneText}</a><a href="${SITE.website}">learnfun.in</a><a href="${SITE.instagram}" target="_blank" rel="noopener">Instagram</a><a href="${SITE.facebook}" target="_blank" rel="noopener">Facebook</a><a href="${SITE.linkedin}" target="_blank" rel="noopener">LinkedIn</a></address></div>
 <nav aria-label="All pages"><h2>Free apps</h2><ul>${pages.map(p => `<li><a href="${p.path}">${esc(p.crumb)}</a></li>`).join("")}</ul>
 <h2>Help for parents</h2><ul><li><a href="/maths-check/">Free maths check</a></li>${GUIDES.map(g => `<li><a href="/parents/${g.slug}/">${esc(g.crumb)}</a></li>`).join("")}</ul>
-<h2>Live classes</h2><ul><li><a href="/classes/">All classes and fees</a></li>${Object.values(CLASS_PAGES).map(g => `<li><a href="${g.path}">${esc(g.crumb)}</a></li>`).join("")}${COURSES.map(c => `<li><a href="${c.path}">${esc(c.name)}</a></li>`).join("")}</ul></nav>
+<h2>Live classes</h2><ul><li><a href="/classes/">All classes and fees</a></li><li><a href="${ABROAD.path}">Classes for families abroad</a></li>${Object.values(CLASS_PAGES).map(g => `<li><a href="${g.path}">${esc(g.crumb)}</a></li>`).join("")}${COURSES.map(c => `<li><a href="${c.path}">${esc(c.name)}</a></li>`).join("")}</ul></nav>
 </div></footer>`;
 
 // ---------- live classes: picker, fees and reasons ----------
@@ -420,9 +438,9 @@ const TONE = { maths: "blue", coding: "purple", contests: "yellow", skills: "gre
 
 function coursePage(c) {
   const isMaths = c.group === "maths", topics = c.weeks.map(w => w[1]);
-  const title = c.title ? c.title + " | LearnFun" : `${isMaths ? `${c.name.replace(" maths", "")} Online Maths Classes: Syllabus & Fees` : `${c.h1.replace(/ online$/, "").replace(/ online classes$/, " Classes")}: Plan & Fees`} | LearnFun`;
+  const title = c.title ? c.title + " | LearnFun" : `${isMaths ? `${c.name.replace(" maths", "")} Online Maths Classes: Syllabus & Fees` : `Online ${c.h1.replace(/ online$/, "").replace(/ online classes$/, " classes").replace(/\b[a-z]/g, (m, i, s) => /^(for|and)\b/.test(s.slice(i)) || s[i - 1] === "'" ? m : m.toUpperCase())}: Plan & Fees`} | LearnFun`;
   const faqs = [
-    [`How much do ${c.name} online classes cost?`, `In India, a small group class is ${rupees(c.group1)} and one to one is ${rupees(c.one1)}. The full course of ${c.classes} classes is ${rupees(c.group1 * c.classes)} in a group or ${rupees(c.one1 * c.classes)} one to one. Choose your country above to see other prices.`],
+    [`How much do ${c.name} online classes cost?`, `In India, a small group class is ${rupees(c.group1)} and one to one is ${rupees(c.one1)}. The full course of ${c.classes} classes is ${rupees(c.group1 * c.classes)} in a group or ${rupees(c.one1 * c.classes)} one to one. ${ABROAD.short(c)}`],
     ["Is the demo class free?", "Yes. It is a normal class with a real teacher, and you do not need to give any payment details."],
     isMaths ? ["Which boards do you teach?", "CBSE, ICSE and state boards. Tell us your board and textbook, and the teacher follows that order."] : ["Does my child need any experience?", c.id === "ai" ? "No. Reading and typing comfortably is enough to begin." : c.group === "contests" ? "No. The teacher checks school topics first, then adds harder problems." : "No. The course starts from the beginning, and the teacher moves faster if your child already knows some of it."],
     ["What if my child needs more time?", "The teacher can slow down on a topic, and we can add classes. The plan changes to suit the learner every few classes."]
@@ -445,7 +463,7 @@ ${isMaths && c.id !== "c12" ? `<aside class="nudge"><p><b>Not sure this is the r
 <section id="results"><h2>Try these free before you join</h2>${cards(c.apps.map(id => APPS.find(a => a.id === id)))}</section>
 <section class="faq"><div><h2>Parents ask</h2><div>${faqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></div></section>
 ${c.id === "web" ? `<section><h2>Read the lessons first</h2><p class="note">${lessons.length} free lessons cover the same ground, from a first web page to a portfolio.</p>${lessonList([1, 8, 18, 24, 36, 42].map(id => lessons.find(l => l.id === id)))}<p class="actions"><a class="btn" href="${COURSE.path}">See all ${lessons.length} lessons</a></p></section>` : ""}
-<nav class="chips" aria-label="Other classes">${CLASS_PAGES[c.group] ? `<a href="${CLASS_PAGES[c.group].path}">${esc(CLASS_PAGES[c.group].crumb)}</a>` : ""}${more.map(x => `<a href="${x.path}">${esc(x.name)}</a>`).join("")}<a href="/classes/">All classes and fees</a></nav></div>
+<nav class="chips" aria-label="Other classes">${CLASS_PAGES[c.group] ? `<a href="${CLASS_PAGES[c.group].path}">${esc(CLASS_PAGES[c.group].crumb)}</a>` : ""}${more.map(x => `<a href="${x.path}">${esc(x.name)}</a>`).join("")}<a href="${ABROAD.path}">Classes for families abroad</a><a href="/classes/">All classes and fees</a></nav></div>
 ${why}
 ${booking({ course: c, grade: 0 })}`);
 }
@@ -455,7 +473,7 @@ const courseTable = g => `<div class="scroll"><table class="all"><thead><tr><th 
 function classGroupPage(g) {
   const p = CLASS_PAGES[g], list = COURSES.filter(c => c.group === g), low = k => Math.min(...list.map(c => c[k])), high = k => Math.max(...list.map(c => c[k]));
   const faqs = [
-    ["How much do the classes cost?", `In India, a small group class costs ${rupees(low("group1"))} to ${rupees(high("group1"))}, and one to one costs ${rupees(low("one1"))} to ${rupees(high("one1"))}. It depends on the course. Choose your country above to see other prices.`],
+    ["How much do the classes cost?", `In India, a small group class costs ${rupees(low("group1"))} to ${rupees(high("group1"))}, and one to one costs ${rupees(low("one1"))} to ${rupees(high("one1"))}. It depends on the course. ${ABROAD.short({ group1: low("group1"), one1: low("one1") }, "Outside India, prices start at ")}`],
     ["Is the demo class free?", "Yes. It is a normal class with a real teacher, and you do not need to give any payment details."], ...p.faqs
   ];
   const [q, text, to, go] = p.next;
@@ -505,6 +523,36 @@ ${l.concepts.map(c => `<section><h2>${esc(c.title)}</h2>${prose(c.body)}${exampl
 ${booking({ course: web })}`);
 }
 
+function abroadPage() {
+  const h1 = "Online maths and coding classes for Indian families abroad", name = k => SITE.countries[k][0].replace(/^the /, ""), at = id => COURSES.find(c => c.id === id), low = at("c5"), high = at("c10"), f = ABROAD.fee;
+  const intro = "Live classes with a teacher in India, at a time that suits your country, taught to your child's own school syllabus. One to one, or in a small group of up to 6.";
+  const table = (head, rows) => `<div class="scroll"><table class="all"><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(([a, ...r]) => `<tr><th scope="row">${a}</th>${r.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const faqs = [
+    ["Can my child follow CBSE while living abroad?", "Yes. Tell us the class, the board and the textbook, and the teacher follows that order. Children who go to a British, American or other school can follow that syllabus instead."],
+    ["We may move back to India. Can you help my child catch up?", "Yes. The teacher finds the topics your child has not met yet and teaches those first. Our free maths check is a good place to begin."],
+    ["What happens when the clocks change?", "Your class stays at the same time where you live. India does not change its clocks, so we agree the new time in India with you."],
+    ["How much do classes cost outside India?", `For maths up to Class 8, a small group class is ${ABROAD.rows.slice(0, 5).map(([k]) => `${f(k, low.group1)} in ${SITE.countries[k][0]}`).join(", ")}. The table on this page has every country, with one to one prices.`],
+    ["Is the demo class free?", "Yes. It is a normal class with a real teacher, and you do not need to give any payment details."]
+  ];
+  return html({
+    kind: "listing", path: ABROAD.path, crumb: "Classes for families abroad", title: "Online Maths Tuition for Indian Kids Abroad: Fees | LearnFun",
+    description: `Live online maths and coding tuition for NRI children in the UAE, US, UK, Saudi Arabia, Singapore, Canada and Australia. From ${f("AE", low.group1)} or ${f("US", low.group1)} a class. Free demo.`,
+    schema: [ORG, { "@type": "Service", name: h1, description: intro, url: BASE + ABROAD.path, serviceType: "Online tuition", provider: { "@id": ORG["@id"] }, areaServed: ABROAD.rows.map(([k]) => ({ "@type": "Country", name: name(k) })) }, crumbs([["Home", "/"], ["Classes and fees", "/classes/"], ["Families abroad", ABROAD.path]])]
+  }, `${lead([["Home", "/"], ["Classes and fees", "/classes/"]], h1, intro, "green", `<p class="facts"><span>7 countries</span><span>Your time zone</span><span>Your currency</span><span>Free demo class</span></p><div class="actions"><a class="btn big ink" href="#book">Book a free demo class</a></div>`)}
+<div class="wrap course both"><section><h2>Fees for one class, by country</h2>${table(["Country", "Up to Class 8, small group", "Up to Class 8, one to one", "Class 9, 10 and coding, small group", "Class 9, 10 and coding, one to one"], ABROAD.rows.map(([k]) => [name(k), f(k, low.group1), f(k, low.one1), f(k, high.group1), f(k, high.one1)]))}
+<p class="note">These are for courses of 20 to 39 classes, like most of ours. Shorter courses cost a little more a class and longer ones a little less. We agree the price in writing before anything is booked.</p></section>
+<section><h2>Class times where you live</h2>${table(["Country", "A time families often choose", "In India", "School systems"], ABROAD.rows.map(([k, page, school, there, india]) => [`<a href="${SITE.website}/classes-abroad/${page}">${name(k)}</a>`, there, india, school]))}
+<p class="note">Times in the UK, US, Canada and Australia move by an hour when the clocks change. Open a country for more times and the school tests there.</p></section>
+<section><h2>What is my child's class called in India?</h2>${table(["India", "US and Canada", "UK", "Australia", "Singapore"], [1, 3, 5, 6, 8, 10].map(n => { const c = at(n < 3 ? "c1" : "c" + n); return [`<a href="${c.path}">Class ${n}</a>`, "Grade " + n, "Year " + (n + 1), "Year " + n, n < 7 ? "Primary " + n : "Secondary " + (n - 6)]; }))}
+<p class="note">This is a close match, not an exact one. Birthdays and school calendars differ, so the teacher checks what your child already knows.</p></section>
+<section><h2>What families abroad ask us to teach</h2><ul class="ticks"><li><a href="/classes/online-maths-classes/">School maths</a>, for CBSE, ICSE or the local syllabus</li><li><a href="/classes/abacus-vedic-maths/">Abacus and Vedic maths</a>, for quick mental sums</li><li><a href="/classes/python/">Python</a> and <a href="/classes/scratch-coding/">Scratch</a></li><li><a href="/classes/math-kangaroo/">Math Kangaroo</a> and <a href="/classes/maths-olympiad/">olympiad practice</a></li><li><a href="/classes/rubiks-cube/">Rubik's Cube</a> and <a href="/classes/chess/">chess</a></li></ul></section>
+<aside class="nudge"><p><b>Not sure of the right class?</b> Eight questions show what is going well and what to practise.</p><a class="btn ink" href="/maths-check/">Take the free maths check</a></aside>
+<section id="results"><h2>Try these free before you join</h2>${cards(["swarquest", "mathwarmup", "percentcity"].map(id => APPS.find(a => a.id === id)))}</section>
+<section class="faq"><div><h2>Parents ask</h2><div>${faqs.map(([a, b]) => `<details><summary>${esc(a)}</summary><p>${esc(b)}</p></details>`).join("")}</div></div></section></div>
+${why}
+${booking({})}`);
+}
+
 function classesPage() {
   const h1 = "Online classes and fees", intro = `${COURSES.length} live courses in school maths, coding, contests, cube, chess and abacus. Choose one to see what is taught each week.`;
   return html({
@@ -513,6 +561,7 @@ function classesPage() {
     schema: [ORG, { "@type": "ItemList", name: h1, itemListElement: COURSES.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: BASE + c.path })) }, crumbs([["Home", "/"], ["Classes and fees", "/classes/"]])]
   }, `${lead([["Home", "/"]], h1, intro, "yellow")}
 <div class="wrap hub">${country}${Object.entries(GROUPS).map(([g, t]) => `<section class="topic"><h2>${CLASS_PAGES[g] ? `<a href="${CLASS_PAGES[g].path}">${t}</a>` : t}</h2>${courseTable(g)}</section>`).join("")}
+<aside class="nudge"><p><b>Living outside India?</b> See fees in your currency, class times and what your child's year is called in India.</p><a class="btn ink" href="${ABROAD.path}">Classes for families abroad</a></aside>
 <p class="note">Prices are for one live class. LearnFun also teaches school subjects, languages, music and more. <a href="${SITE.website}/online-courses">See every course on learnfun.in</a></p></div>
 ${fees}
 ${why}
@@ -741,6 +790,7 @@ const write = (file, text) => { const f = path.join(OUT, file); fs.mkdirSync(pat
 write("index.html", home());
 for (const p of pages) write(p.path + "index.html", listing(p));
 write("classes/index.html", classesPage());
+write(ABROAD.path + "index.html", abroadPage());
 write("maths-check/index.html", checkPage());
 write("parents/index.html", parentsPage());
 for (const g of GUIDES) write(`parents/${g.slug}/index.html`, guidePage(g));
@@ -760,7 +810,7 @@ const changed = u => {
   dates[u] = seen[u]?.[0] === is ? seen[u] : [is, today];
   return dates[u][1];
 };
-write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/", "/maths-check/", "/classes/", "/parents/", ...GUIDES.map(g => `/parents/${g.slug}/`), ...Object.values(CLASS_PAGES).map(g => g.path), ...COURSES.map(c => c.path), ...pages.map(p => p.path), ...lessons.map(l => l.path), ...SKY.ISLANDS.map(skyLink), ...SKY.SKILLS.map(skyLink), ...PLAY].map(u => `<url><loc>${BASE + u}</loc><lastmod>${changed(u)}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/", "/maths-check/", "/classes/", ABROAD.path, "/parents/", ...GUIDES.map(g => `/parents/${g.slug}/`), ...Object.values(CLASS_PAGES).map(g => g.path), ...COURSES.map(c => c.path), ...pages.map(p => p.path), ...lessons.map(l => l.path), ...SKY.ISLANDS.map(skyLink), ...SKY.SKILLS.map(skyLink), ...PLAY].map(u => `<url><loc>${BASE + u}</loc><lastmod>${changed(u)}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 if (!process.env.SITE_URL) fs.writeFileSync(DATES, JSON.stringify(dates, null, 0).replace(/\],/g, "],\n") + "\n");
 // Hostinger and other Apache-style hosts read this; Vercel uses vercel.json instead
 write(".htaccess", `ErrorDocument 404 /404.html
@@ -798,4 +848,4 @@ Header set Cache-Control "public, max-age=300"
 fs.copyFileSync(path.join(ROOT, "assets/favicon.ico"), path.join(OUT, "favicon.ico"));
 write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
 write("site.webmanifest", JSON.stringify({ name: "LearnFun Apps", short_name: "LearnFun", start_url: "/", display: "standalone", background_color: "#FFD23F", theme_color: "#FFD23F", icons: [{ src: "/assets/icon-512.png", sizes: "512x512", type: "image/png" }] }));
-console.log(`Built ${pages.length + COURSES.length + GUIDES.length + lessons.length + SKY.ISLANDS.length + SKY.SKILLS.length + Object.keys(CLASS_PAGES).length + 4} pages for ${APPS.length} apps at ${BASE}`);
+console.log(`Built ${pages.length + COURSES.length + GUIDES.length + lessons.length + SKY.ISLANDS.length + SKY.SKILLS.length + Object.keys(CLASS_PAGES).length + 5} pages for ${APPS.length} apps at ${BASE}`);

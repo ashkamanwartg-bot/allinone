@@ -232,7 +232,7 @@ window.COURSES = [
     aims: ["Build a personal homepage","Style a page with colour, type and layout","Make a page respond to clicks","Write a calculator that works in the browser","Finish a site or small app of their own"],
     stuck: [["Layouts that fall apart","We draw the boxes on paper before writing CSS."], ["JavaScript after HTML","We start by changing one word on a click."]],
     apps: ["codekids","cinematic","adventure"],
-    title: "Web Development Classes for Teens: HTML, CSS & JavaScript"
+    title: "Online Web Development Classes for Teens: HTML, CSS & JS"
   },
   {
     id: "games", slug: "game-development", group: "coding", tile: "Games", name: "Game development",
