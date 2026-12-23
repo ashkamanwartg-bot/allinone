@@ -1,0 +1,1 @@
+var e=()=>performance.now(),t=()=>Date.now();export{t as n,e as t};

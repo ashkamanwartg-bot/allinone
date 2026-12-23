@@ -79,6 +79,7 @@ window.APPS = [
   { id: "takeaway", title: "Take-Away Garden", subject: "maths", topic: "Adding, subtracting and measuring", grades: [1, 2], about: "Pick, pop and hop to see what taking away means.", url: "/play/games/take-away-garden/" },
 
   // ---------- MATHS: multiplying and dividing ----------
+  { id: "numo", title: "Numo", subject: "maths", topic: "Multiplying and dividing", grades: [2, 6], about: "Learn the 1 to 20 times tables planet by planet, then try Olympiad puzzles.", url: "/play/numo/" },
   { id: "pizzashare", title: "Pizza Party Division", subject: "maths", topic: "Multiplying and dividing", grades: [2, 4], about: "Share pizza slices equally between friends.", url: CUE + "pizzaDivision.html" },
   { id: "equalgroups", title: "Equal Groups", subject: "maths", topic: "Multiplying and dividing", grades: [3, 3], about: "Build groups and link each × fact to its ÷ fact.", url: IXL + "grade3/EqualGroups.html" },
   { id: "multoons", title: "Multiplication with Cartoons", subject: "maths", topic: "Multiplying and dividing", grades: [3, 3], about: "Picture stories that turn into times-table facts.", url: IXL + "grade3/multiplication.html" },
@@ -249,6 +250,7 @@ window.APPS = [
   { id: "comiccode", title: "Comic Coding Class", subject: "coding", topic: "First steps in coding", grades: [4, 8], about: "A comic slide lesson that starts the coding journey.", url: "https://demo-python58.vercel.app", laptop: true },
   { id: "starquest", title: "Pip's Starlight Steps", subject: "coding", topic: "First steps in coding", grades: [2, 6], about: "Plan a path with command tiles, then reuse steps in a spell.", url: "/play/games/starlight-steps/" },
   { id: "codeartist", title: "Code Artist Studio", subject: "coding", topic: "First steps in coding", grades: [4, 7], about: "Turn the artist through the right angle to draw with code.", url: "/play/games/code-artist-studio/" },
+  { id: "scratchquest", title: "Scratch Quest", subject: "coding", topic: "Scratch", grades: [3, 7], about: "76 short Scratch activities: make music, race cars, build Pong and care for a pet.", url: "/play/scratch-quest/" },
   { id: "blockcomics", title: "Block Comics", subject: "coding", topic: "Scratch", grades: [3, 8], about: "Learn Scratch by building seven games with real blocks.", url: "/play/block-comics/", laptop: true },
   { id: "codekids", title: "CodeQuest Kids", subject: "coding", topic: "Web development", grades: [4, 12], about: "44 lessons on HTML, CSS and JavaScript, with an editor that checks your code.", url: "/play/codequest-kids/", laptop: true },
   { id: "cssposition", title: "CSS Position Lab", subject: "coding", topic: "Web development", grades: [7, 12], about: "Switch a box between static, relative, absolute, fixed and sticky.", url: "/play/games/css-position-lab/" },
