@@ -15,6 +15,7 @@ const ADDRESS = window.SITE.address;
 const LOGIC = path.join(HOME, "Desktop/appsLogic"), LAGOON = path.join(HOME, "Documents/ChatGPT/logicalGamesForKids");
 const PICNIC = path.join(HOME, "Documents/Codex/2026-12-21/new-chat/outputs");   // made in a Codex chat: move it somewhere lasting and change this line
 const DOWN = path.join(HOME, "Downloads");   // Spellbeat, Radical Lab and Event Horizon: move them somewhere lasting and change this line
+const SCRATCH = path.join(HOME, "Desktop/scratchBook"), NUMO = path.join(HOME, "andriod/dist");   // Numo: run "npm run build" in andriod first if you changed it
 const WARM = path.join(HOME, "Desktop/mathWarmUp"), RENDER = path.join(HOME, "Desktop/htmlGameRenderer"), SYSTEMS = path.join(HOME, "Desktop/sajeev/systems-quest/dist");
 
 // Math Warm-Up was written for the top of a website, so its links need the folder name in front
@@ -56,6 +57,10 @@ const APPS = [
   ["radical-lab", DOWN, ["Radical_Lab.html"], onePage("Simplify square roots by building them from tiles. A free Algebra 1 lesson with 35 steps, hints and homework, by LearnFun.", t => t.replace("Radical Lab • LearnFun", "Radical Lab: Simplify Square Roots with Tiles | LearnFun")), "Radical_Lab.html"],
   ["event-horizon", DOWN, ["event-horizon-observatory.html"], onePage("Orbit a black hole in 3D. Compare TON 618, Phoenix A* and Sagittarius A*, and read the facts behind each one. Free, by LearnFun.", t => SPACE(t).replace("EVENT HORIZON — Deep Space Observatory", "Event Horizon: Explore Black Holes in 3D | LearnFun")), "event-horizon-observatory.html"],
   ["pips-picnic", PICNIC, ["Pips-Picnic.html"], onePage("Learn Python strings, lists, tuples and dictionaries by packing a picnic with Pip. Real Python runs in the browser, with puzzles and a project. Free, by LearnFun."), "Pips-Picnic.html"],
+  ["scratch-quest", SCRATCH, ["index.html", "assets"], (t, f) => f.endsWith("index.html") ? onePage("Learn Scratch with 76 free coding cards: animate your name, make music, build Pong, a catch game and a virtual pet. Snap real blocks together, run them and save to Scratch. By LearnFun.", x => x.replace("Scratch Quest · Learn to code", "Scratch Quest: 76 Free Scratch Coding Activities | LearnFun"))(t)
+    : f.endsWith("app.js") ? repair(["quest-v1", "scratch-quest-v1"])(t) : t],   // its own name for saved progress, because other apps here use similar ones
+  ["numo", NUMO, null, (t, f) => f.endsWith("index.html") ? repair(["<title>Numo – Times Tables</title>", "<title>Numo: Times Tables Games and Olympiad Maths | LearnFun</title>"], ["Numo — learn, practise and master your times tables, then take on the Olympiad Arena.", "Learn the 1 to 20 times tables planet by planet, with quick practice, four games, a daily Olympiad challenge and puzzles. Free, no sign-up. By LearnFun."])(t)
+    : /index-[^/\\]*\.js$/.test(f) ? repair(["Works fully offline", "Free, no sign-up"], ["The app works completely offline and never sends information", "The app saves progress only in this browser and never sends it"])(t) : t],   // "offline" is true of the phone app only
   ["systems-quest", SYSTEMS, ["systems-quest-web.html"], null, "systems-quest-web.html"],
   ["cosmic-crunch", RENDER, ["cosmic_crunch_grade_7_math_warm_up.html"], onePage("A Grade 7 maths warm-up with four hands-on labs: integers, equations, percentages and angles. Free to play, by LearnFun."), "cosmic_crunch_grade_7_math_warm_up.html"],
   ["function-factory", RENDER, ["function_factory_tables_graphs_slopes_lab.html"], onePage("Build functions from a rule: fill the table, plot the points and read the slope. A guided lesson and six quests, by LearnFun."), "function_factory_tables_graphs_slopes_lab.html"],

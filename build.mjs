@@ -54,7 +54,7 @@ const TOPICS = {
   "Number sense": ["number-sense", "Number sense games", "See how numbers are built before working with them: flash dots, friends of ten, place value blocks, and counters that make negative numbers easy to picture."],
   "Abacus": ["abacus", "Online abacus practice", "Move the beads on screen, read the number, then make your own. These apps take a beginner from counting to first additions on a soroban."],
   "Adding, subtracting and measuring": ["addition-subtraction", "Addition and subtraction games", "Hop along a ruler, add money and repair a wall with subtraction. Each game ties the sum to something a child can see and move."],
-  "Multiplying and dividing": ["multiplication-division", "Multiplication and division games", "Build equal groups, split arrays, practise times tables up to 12, and work through long division one step at a time."],
+  "Multiplying and dividing": ["multiplication-division", "Multiplication and division games", "Learn the 1 to 20 times tables, build equal groups, split arrays, and work through long division one step at a time.", "Multiplication Tables 1 to 20, with Free Games"],
   "Factors and primes": ["factors-primes", "Factors, primes, HCF and LCM games", "Arrange cells into rectangles to find factors, sweep out multiples to leave the primes, and sort prime factors to find the HCF and LCM."],
   "Fractions": ["fractions", "Fraction games", "Slice, hop, match and hang fractions on a line. Children see what the numbers mean before they learn to find equivalent fractions, simplify and add."],
   "Decimals": ["decimals", "Decimal games", "See what a decimal is really made of. Break wholes into tenths and hundredths, slide digits along a place value chart, and turn fractions into decimals.", "Decimal Games: Free Online Practice for Grades 4 to 8"],
@@ -65,7 +65,7 @@ const TOPICS = {
   "Coordinates": ["coordinates", "Coordinate grid games", "Drive a taxi, sink a fleet and reflect a shape using (x, y) coordinates. Good practice before straight-line graphs."],
   "Data and statistics": ["statistics", "Data and statistics apps", "Make charts, read scatter plots and see what one outlier does to a trend."],
   "First steps in coding": ["learn-coding", "Coding for beginners", "No experience needed. Give a computer its first instructions, find out what code is, and build a first project."],
-  "Scratch": ["learn-scratch", "Learn Scratch by making games", "Drag real blocks and build seven games, step by step, from a first script to a platform game. A free Scratch course for ages 8 to 13.", "Learn Scratch Free: Build 7 Games, Step by Step"],
+  "Scratch": ["learn-scratch", "Learn Scratch by making games", "Start with 76 short activities, from a letter that spins to a virtual pet. Then build seven bigger games, step by step. Free Scratch courses for ages 8 to 13.", "Learn Scratch Free: 76 Activities and 7 Games for Kids"],
   "Python": ["python", "Python for kids and teens", "Type real Python in the browser: print, variables, strings, loops and functions, with practice from first class to interview level."],
   "Web development": ["html-css-javascript", "HTML, CSS and JavaScript for kids", `Learn to build websites, free. ${lessons.length} lessons go from a first heading to games, a to-do app and a portfolio. Read a lesson here, then write the code in an editor that checks it.`,
     `HTML, CSS & JavaScript for Kids: ${lessons.length} Free Lessons`],
@@ -90,6 +90,11 @@ Object.assign(TOPICS, {
 const facts = ([head, ...rows]) => `<div class="scroll"><table class="facts-table"><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 const lesson = parts => parts.map(([h, body]) => `<section class="topic help"><h2>${h}</h2>${body.map(b => Array.isArray(b) ? facts(b) : `<p>${b}</p>`).join("")}</section>`).join("");
 const HELP = {
+  "Multiplying and dividing": lesson([
+    ["Multiplication tables from 1 to 20", ["Read along a row: the 7 row gives 7, 14, 21 and so on, up to 7 × 10. To learn them one at a time, open <a href=\"/play/numo/\" data-app=\"numo\">Numo</a>.", [["Table", ...Array.from({ length: 10 }, (_, i) => "×&nbsp;" + (i + 1))], ...Array.from({ length: 20 }, (_, r) => [String(r + 1), ...Array.from({ length: 10 }, (_, i) => String((r + 1) * (i + 1)))])]]],
+    ["Which table should my child learn first?", ["Start with 2, 5 and 10, then 4 and 3, then 9, 6, 8 and 7. Each new table has fewer new facts, because 3 × 7 and 7 × 3 are the same. <a href=\"/parents/learn-times-tables/\">See the pattern in each table</a>."]],
+    ["How do I work out tables from 11 to 20?", ["Split the number into 10 and the rest. For 14 × 6, do 10 × 6 = 60 and 4 × 6 = 24, then add them: 60 + 24 = <b>84</b>."]],
+    ["How does multiplying help with dividing?", ["Every fact gives two divisions. If 6 × 8 = 48, then 48 ÷ 6 = 8 and 48 ÷ 8 = 6. When a child is stuck on 48 ÷ 6, ask: six times what makes 48?"]]]),
   "Percentages and ratio": lesson([
     ["Percentages worth knowing by heart", ["Percent means out of 100. These six cover most everyday sums.", [["Fraction", "Decimal", "Percentage"], ["1/2", "0.5", "50%"], ["1/4", "0.25", "25%"], ["3/4", "0.75", "75%"], ["1/5", "0.2", "20%"], ["1/10", "0.1", "10%"], ["1/100", "0.01", "1%"]]]],
     ["How do I find a percentage of a number?", ["Start with 10%, which is the number divided by 10, and build from there. To find 15% of 80: 10% is 8, and 5% is half of that, 4. So 15% is 8 + 4 = <b>12</b>."]],
@@ -113,8 +118,12 @@ const HELP = {
     ["What is inside an atom?", ["The nucleus holds protons and neutrons. Electrons move around it. The number of protons decides which element it is.", [["Element", "Protons", "Neutrons (most common form)", "Electrons"], ["Hydrogen", "1", "0", "1"], ["Carbon", "6", "6", "6"], ["Oxygen", "8", "8", "8"], ["Sodium", "11", "12", "11"]]]],
     ["What is the difference between an isotope and an ion?", ["Isotopes of an element have different numbers of <b>neutrons</b>, like carbon-12 and carbon-14. An ion has gained or lost <b>electrons</b>, so it has a charge. Sodium loses one electron to become Na⁺."]]]),
   "Scratch": lesson([
-    ["What you build", ["Seven chapters, each one a game: they include a maze, moon basketball, a brick breaker and a platform game. Children use sequences, loops, events, conditions, variables and clones along the way."]],
-    ["What age is Scratch for?", ["Ages 8 to 13 suit this course. Children join blocks instead of typing, so they can think about the game and not about spelling. When typing feels easy, <a href=\"/python/\">Python</a> is a good next step."]],
+    ["76 Scratch activities, in order", ["These are the ten chapters of <a href=\"/play/scratch-quest/\" data-app=\"scratchquest\">Scratch Quest</a>. Each activity takes a few minutes and works on a phone, tablet or laptop. Finished projects can be saved and opened in Scratch.", [["Chapter", "Activities", "What children learn"],
+      ["Animate Your Name", "7", "Clicking a sprite, turning, loops and position"], ["Make Music", "8", "Doing things in order, beats, pitch and speed"], ["Race to the Finish", "7", "Using keys, and moving to an exact place"], ["Hide and Seek", "7", "Showing, hiding, random places and keeping score"], ["Create a Story", "9", "Speech, changing scenes and sending messages"],
+      ["Dress Up Game", "7", "Costumes and colour effects"], ["Pong Game", "8", "Direction, bouncing and scoring with if"], ["Let's Dance", "8", "Repeating a set of moves"], ["Catch Game", "7", "Sensing a touch while two things move"], ["Virtual Pet", "8", "Variables, messages and conditions"]],
+      "The chapter themes follow the Scratch Team's Coding Cards. The activities and pictures are our own, and LearnFun is not connected with Scratch."]],
+    ["Seven bigger games to build", ["<a href=\"/play/block-comics/\" data-app=\"blockcomics\">Block Comics</a> has seven chapters, each one a game: they include a maze, moon basketball, a brick breaker and a platform game. Children use sequences, loops, events, conditions, variables and clones along the way. It needs a laptop."]],
+    ["What age is Scratch for?", ["Ages 8 to 13 suit these courses. Children join blocks instead of typing, so they can think about the game and not about spelling. When typing feels easy, <a href=\"/python/\">Python</a> is a good next step."]],
     ["Want a teacher?", ["Our live <a href=\"/classes/scratch-coding/\">Scratch classes</a> are for ages 7 to 11, one to one or in a small group. <a href=\"/parents/scratch-or-python/\">Scratch or Python: which first?</a>"]]])
 };
 Object.assign(HELP, {

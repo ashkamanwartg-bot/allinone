@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./web-Dw5Lx2TV.js","./dist-CMedSjkm.js"])))=>i.map(i=>d[i]);
+import{r as e}from"./dist-CMedSjkm.js";import{t}from"./preload-helper-BaNbYf_w.js";var n;(function(e){e[e.Flush=0]=`Flush`,e[e.Add=1]=`Add`})(n||={});var r=e(`TextToSpeech`,{web:()=>t(()=>import(`./web-Dw5Lx2TV.js`).then(e=>new e.TextToSpeechWeb),__vite__mapDeps([0,1]),import.meta.url)});`speechSynthesis`in window&&window.speechSynthesis;export{r as TextToSpeech};

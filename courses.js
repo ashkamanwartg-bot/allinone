@@ -42,7 +42,7 @@ window.COURSES = [
     ],
     aims: ["Read, compare and order numbers up to 1000","Borrow across zeros, as in 300 − 167","Recall tables 2 to 10 and the division facts that match","Name and compare halves, thirds and quarters","Solve problems with time, money and length"],
     stuck: [["Borrowing across zeros","We use hundreds, tens and ones blocks until the reason is clear."], ["Tables learned as a chant","We link each table to an array and a pattern."], ["Choosing the operation","We draw the story first, then decide."]],
-    apps: ["placevalue","equalgroups","tables","fairshare","fracparts","money"]
+    apps: ["numo","placevalue","equalgroups","fairshare","fracparts","money"]
   },
   {
     id: "c4", slug: "class-4-maths", group: "maths", tile: "4", name: "Class 4 maths",
@@ -201,7 +201,7 @@ window.COURSES = [
     ],
     aims: ["Make a catch-the-apple game with a score","Build a quiz with right and wrong answers","Use loops, conditions and variables","Find and fix their own mistakes","Share a project they designed"],
     stuck: [["An idea that is too big","We build the smallest version first, then add to it."], ["It nearly works","We run one block at a time to find the bug."]],
-    apps: ["codequest","cinematic","adventure","braingym"]
+    apps: ["scratchquest","blockcomics","codequest","adventure"]
   },
   {
     id: "python", slug: "python", group: "coding", tile: "Python", name: "Python",

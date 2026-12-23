@@ -61,7 +61,7 @@ window.GUIDES = [
     table: [["Table", "Pattern to use"], ["2, 4, 8", "Double, double again, and once more"], ["5 and 10", "Count on a clock face or with coins"], ["3 and 6", "Double the 3s to get the 6s"], ["9", "Ten times, then take one group away"], ["7", "By now only 7 × 7 is new"]],
     parts: [
       ["A five-minute routine", [["One minute: say what the table means with a picture of dots.", "Three minutes: ten mixed questions, old and new.", "One minute: turn two facts into division."]]],
-      ["Free apps that help", ["Start with [Equal Groups](/#app=equalgroups), practise with [Times Tables](/#app=tables), then race in [Math Ninja Dojo](/#app=ninja)."]],
+      ["Free apps that help", ["Start with [Equal Groups](/#app=equalgroups), learn one table at a time in [Numo](/play/numo/), then race in [Math Ninja Dojo](/#app=ninja)."]],
       ["When to worry", ["Most children know their tables by the end of Class 4. If your child is older and still counts on fingers, go back to the 2s, 5s and 10s without any hurry."]]
     ],
     next: [["All multiplication and division games", "/multiplication-division/"], ["Class 3 maths plan", "/classes/class-3-maths/"]]
