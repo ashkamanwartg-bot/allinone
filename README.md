@@ -1,6 +1,6 @@
 # LearnFun Apps
 
-The LearnFun site: 241 free learning apps by grade, subject and topic, and the live classes that use them.
+The LearnFun site: 245 free learning apps by grade, subject and topic, and the live classes that use them.
 
 ## Give apps to a student
 
@@ -22,6 +22,7 @@ The LearnFun site: 241 free learning apps by grade, subject and topic, and the l
 | Courses: weekly plans, ages, length | `courses.js` |
 | Answers for parents | `guides.js` |
 | Sky Islands (Year 1 maths) | Skills and teacher notes in `play/sky-islands/curriculum.js`, questions in `questions.js`, `q-number.js` and `q-world.js`, then run `node test-sky.mjs`. Each topic and skill also gets a page under `/year-1-maths/` |
+| Math Comic Club (grades 5, 7 and 8 in Montgomery Township, New Jersey) | In `play/math-comic-club/`: the school calendar in `calendar.js`; comics and rules in `g5.js`, `g7.js` and `g8.js`; the hands-on steps and the 12 questions of each world in `w5.js`, `w7.js` and `w8.js`; earlier topics for the boss battles in `past.js`; the objects players move in `toys.js`; the teacher view in `teacher.html`. Then run `node test-comics.mjs`, which solves thousands of questions again to check the answers |
 | Maths check questions | `src/skills.js`, then run `node test-skills.mjs` |
 | Words on the pages, page titles | `build.mjs` |
 | Look and motion | `src/style.css` |
