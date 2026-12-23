@@ -185,6 +185,7 @@ window.APPS = [
   { id: "rayzap", title: "Ray-Zap", subject: "maths", topic: "Geometry", grades: [6, 8], about: "Bounce a laser with mirrors, then find missing angles on lines and in triangles.", url: "/play/games/ray-zap/" },
   { id: "shapesafari", title: "Shape Safari", subject: "maths", topic: "Geometry", grades: [4, 6], about: "Mirror a pattern, split a multiplication and watch powers grow in 72 puzzles.", url: "/play/puzzle-quest/#book/safari" },
   { id: "cubekingdom", title: "Cube Kingdom", subject: "maths", topic: "Geometry", grades: [5, 8], about: "Take 3D buildings apart, jump across zero and balance equations.", url: "/play/puzzle-quest/#book/sky" },
+  { id: "unbound", title: "Unbound: How Big Is Infinity?", subject: "maths", topic: "Sets and infinity", grades: [11, 12], about: "An animated lesson on subsets, power sets and why some infinities are bigger than others.", url: "/play/how-big-is-infinity/" },
   { id: "derivlab", title: "DerivLab", subject: "maths", topic: "Calculus", grades: [12, 12], about: "See rates of change, tangents, maxima and minima on moving graphs.", url: "/play/games/derivlab/" },
 
   // ---------- MATHS: coordinates ----------

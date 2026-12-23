@@ -41,6 +41,13 @@ const QUEST = (text, file) => {
     "app.js": repair(["<p>${b.title}</p>", "<p>Topics from ${b.title}</p>"], ['<p class="eyebrow">${b.title} ·', '<p class="eyebrow">Topics from ${b.title} ·'], ["These independent LearnFun companions follow each book’s chapter order.", "These are LearnFun’s own puzzles on the topics of each book, in the same order. LearnFun is not connected with the books, their authors or their publishers."]) }[path.basename(file)]?.(t) ?? t;
 };
 
+// Unbound holds its 3 MB picture inside the page. The site copy loads it as a separate, smaller file, so the words show first.
+const UNBOUND = t => { const small = t.replace(/src="data:image\/png;base64,[^"]+"/, 'src="source/staircase.png" width="1254" height="1254"'); if (small === t) throw new Error("Unbound: the picture was not found");
+  return repair(["<title>How big is this infinity? • Unbound</title>", `<title>How Big Is Infinity? Beth Numbers Explained | LearnFun</title>
+<meta name="description" content="Watch and explore why some infinities are bigger than others: countable sets, power sets, omega and beth numbers. A free animated maths lesson for Grades 11 and 12.">
+<meta property="og:title" content="How big is this infinity?"><meta property="og:description" content="A free animated maths lesson on sets, subsets and sizes of infinity."><meta property="og:type" content="website">
+<meta property="og:url" content="${ADDRESS}/play/how-big-is-infinity/"><meta property="og:image" content="${ADDRESS}/assets/thumbs/unbound.webp">`])(small); };
+
 // name in play/, folder it comes from, the only files to take (or null for all), a change to make to each file, and a file to rename to index.html
 const APPS = [
   ["logic-quest", path.join(LOGIC, "logic-quest"), ["index.html", "img", "css", "js", "app1-mix-up", "app3-bridges", "junior1-film-reel", "ninja1-lanterns"]],
@@ -51,6 +58,7 @@ const APPS = [
   ["maths-cove", path.join(LAGOON, "maths-cove/dist"), null],
   ["warm-up", WARM, ["index.html", "css", "js", "assets", "math-warm-up", "manifest.webmanifest"], intoFolder("/play/warm-up/")],
   ["block-comics", path.join(LOGIC, "block-comics"), ["index.html", "teacher.html", "css", "js", "img"]],
+  ["how-big-is-infinity", path.join(HOME, "Documents/ChatGPT/video/beth"), ["index.html", "NOTICES.txt", "source/staircase.png"], UNBOUND],
   ["ink-world", path.join(LOGIC, "ink-world"), ["index.html", "teacher.html", "css", "js", "img"], (t, f) => f.endsWith(".html") ? t.replaceAll('href="https://learnfun.in/ink-world/teacher.html"', `href="${ADDRESS}/play/ink-world/teacher.html"`) : t],
   ["puzzle-quest", path.join(LAGOON, "puzzle-quest"), ["index.html", ...["quest", "models"].map(n => n + ".css"), ...["books", "models", "adventures", "carnival", "orbit", "app", "motion", "replay", "play"].map(n => n + ".js"), "sky.webp", "stories.webp"], QUEST],
   ["spellbeat", DOWN, ["Spellbeat.html"], onePage("Learn to spell with 60 free phonics sessions: short vowels, blends, magic e, vowel teams and tricky words. Hear, build, type and write each word. By LearnFun.", t => LEARNER(t).replace("Spellbeat • Spelling studio", "Spellbeat: 60 Free Spelling and Phonics Sessions | LearnFun")), "Spellbeat.html"],
