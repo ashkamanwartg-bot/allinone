@@ -41,6 +41,9 @@ window.APPS = [
   { id: "g3mix", title: "Grade 3 Maths Playground", subject: "maths", topic: "Warm-ups and mixed practice", grades: [3, 3], about: "Place value, arrays, fractions, time, shapes and graphs in one place.", url: IXL + "grade3/grade3Mega.html" },
   { id: "ninja", title: "Math Ninja Dojo", subject: "maths", topic: "Warm-ups and mixed practice", grades: [3, 8], about: "Fast mental maths with combos and three difficulty levels.", url: FLIX + "mathNinjaDojo.html" },
   { id: "mathquest", title: "Math Quest", subject: "maths", topic: "Warm-ups and mixed practice", grades: [6, 6], about: "Nine worlds with Pip the cat: fractions, ratios, area, equations, probability and more.", url: "/play/math-quest/" },
+  { id: "mathquest5", title: "Math Quest 5", subject: "maths", topic: "Warm-ups and mixed practice", grades: [5, 5], about: "16 worlds with Pip the cat: decimals, fractions, volume, coordinates and shapes.", url: "/play/math-quest-5/" },
+  { id: "mathquest7", title: "Math Quest 7", subject: "maths", topic: "Warm-ups and mixed practice", grades: [7, 7], about: "16 worlds on slope, percent change, equations, functions, circles and probability.", url: "/play/math-quest-7/" },
+  { id: "mathquest8", title: "Math Quest 8: Algebra 1", subject: "maths", topic: "Warm-ups and mixed practice", grades: [8, 8], about: "22 algebra worlds: lines, systems, exponents, factoring and parabolas.", url: "/play/math-quest-8/" },
   { id: "cosmic", title: "Cosmic Crunch", subject: "maths", topic: "Warm-ups and mixed practice", grades: [7, 7], about: "Four labs on integers, equations, percentages and angles.", url: "/play/cosmic-crunch/" },
   { id: "mathflix", title: "MathFlix", subject: "maths", topic: "Warm-ups and mixed practice", grades: [3, 12], about: "The full game shelf, including circle theorems and calculus.", url: "https://mathflix-xi.vercel.app" },
 
@@ -272,6 +275,7 @@ window.APPS = [
   { id: "loopquest", title: "Loop Quest", subject: "coding", topic: "Python", grades: [4, 8], about: "Build, trace and debug while loops with Loopy the robot.", url: "https://whileloop-iota.vercel.app" },
   { id: "jungle", title: "Python Jungle", subject: "coding", topic: "Python", grades: [4, 8], about: "Write real Python, run it and get it checked, from print to functions.", url: "https://python-jungle.vercel.app" },
   { id: "picnic", title: "Pip's Picnic", subject: "coding", topic: "Python", grades: [4, 8], about: "Pack a picnic with real Python: strings, lists, tuples and dictionaries.", url: "/play/pips-picnic/", laptop: true },
+  { id: "noodle", title: "Use Your Noodle", subject: "coding", topic: "Python", grades: [5, 8], about: "Learn real Python in 16 chapters, from print to two games you build yourself.", url: "/play/noodle-python/", laptop: true },
   { id: "pybegin", title: "Python for Beginners", subject: "coding", topic: "Python", grades: [5, 9], about: "Short chapters, a playground, quizzes and projects.", url: "https://ashkampython.vercel.app" },
   { id: "pyinterview", title: "Python Interview Drills", subject: "coding", topic: "Python", grades: [10, 12], about: "Read the question, imagine the code, then reveal it.", url: IXL + "python/leetCodePlacement.html" },
   { id: "pyinterview2", title: "Python Drill Lab: Interview Edition", subject: "coding", topic: "Python", grades: [10, 12], about: "Choose a topic and difficulty, from lists to nested functions.", url: IXL + "python/pythonDrillLeetcode.html" },
