@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CSS Position Lab | LearnFun</title><meta name="description" content="Switch a box between static, relative, absolute, fixed and sticky."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="../lib/tailwind.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="../lib/lucide.js"></script>
+  <style>
+    /* Custom Scrollbar for Sandbox Viewports */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Grid pattern background for canvas */
+    .bg-grid-pattern {
+      background-size: 20px 20px;
+      background-image: 
+        linear-gradient(to right, rgba(226, 232, 240, 0.6) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(226, 232, 240, 0.6) 1px, transparent 1px);
+    }
+
+    /* Pulsing border for containing block outline */
+    @keyframes pulseBorder {
+      0%, 100% { border-color: rgba(99, 102, 241, 0.8); }
+      50% { border-color: rgba(99, 102, 241, 0.3); }
+    }
+    .pulse-containing-block {
+      animation: pulseBorder 2s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+  <!-- Header Banner -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-md shadow-indigo-100 flex items-center justify-center">
+          <i data-lucide="layout-grid" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">CSS Position Lab</h1>
+            <span class="bg-indigo-100 text-indigo-700 text-xs font-semibold px-2.5 py-0.5 rounded-full">Interactive Guide</span>
+          </div>
+          <p class="text-xs text-slate-500">Master Static, Relative, Absolute, Fixed & Sticky Positioning</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex bg-slate-100 p-1 rounded-xl gap-1 text-sm font-medium w-full sm:w-auto overflow-x-auto">
+        <button id="tab-lessons" onclick="switchTab('lessons')" class="tab-btn px-4 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-2 whitespace-nowrap active-tab bg-white text-indigo-600 shadow-sm">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>Lessons & Topics</span>
+        </button>
+        <button id="tab-sandbox" onclick="switchTab('sandbox')" class="tab-btn px-4 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-2 whitespace-nowrap">
+          <i data-lucide="flask-conical" class="w-4 h-4"></i>
+          <span>Interactive Lab</span>
+        </button>
+        <button id="tab-challenges" onclick="switchTab('challenges')" class="tab-btn px-4 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-2 whitespace-nowrap">
+          <i data-lucide="trophy" class="w-4 h-4"></i>
+          <span>Challenges</span>
+        </button>
+        <button id="tab-quiz" onclick="switchTab('quiz')" class="tab-btn px-4 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-2 whitespace-nowrap">
+          <i data-lucide="help-circle" class="w-4 h-4"></i>
+          <span>Quiz</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+    <!-- ========================================== -->
+    <!-- SECTION 1: LESSONS & TOPICS OVERVIEW       -->
+    <!-- ========================================== -->
+    <section id="view-lessons" class="space-y-8">
+      
+      <!-- Top Overview Banner (matching original topic list) -->
+      <div class="bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-700 rounded-2xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+        <div class="absolute -right-10 -bottom-10 opacity-10 pointer-events-none">
+          <i data-lucide="layers" class="w-80 h-80"></i>
+        </div>
+        <div class="relative z-10 max-w-3xl">
+          <span class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider text-indigo-100 mb-3">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Course Overview
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold mb-3 tracking-tight">Understanding CSS Positioning</h2>
+          <p class="text-indigo-100 text-sm sm:text-base leading-relaxed mb-6">
+            Positioning in CSS determines how HTML elements are calculated and drawn on screen. Control whether elements stay in the normal layout flow, offset from their spot, stick on scroll, or float freely relative to parents or the screen!
+          </p>
+
+          <!-- Quick Navigation Cards to Topics -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            <button onclick="scrollToTopic('topic-1')" class="bg-white/10 hover:bg-white/20 border border-white/15 p-3 rounded-xl text-left transition flex flex-col justify-between group">
+              <span class="text-xs font-semibold text-indigo-200">01</span>
+              <span class="text-xs sm:text-sm font-medium text-white group-hover:translate-x-0.5 transition-transform">What is Positioning?</span>
+            </button>
+            <button onclick="scrollToTopic('topic-2')" class="bg-white/10 hover:bg-white/20 border border-white/15 p-3 rounded-xl text-left transition flex flex-col justify-between group">
+              <span class="text-xs font-semibold text-indigo-200">02</span>
+              <span class="text-xs sm:text-sm font-medium text-white group-hover:translate-x-0.5 transition-transform">Relative</span>
+            </button>
+            <button onclick="scrollToTopic('topic-3')" class="bg-white/10 hover:bg-white/20 border border-white/15 p-3 rounded-xl text-left transition flex flex-col justify-between group">
+              <span class="text-xs font-semibold text-indigo-200">03</span>
+              <span class="text-xs sm:text-sm font-medium text-white group-hover:translate-x-0.5 transition-transform">Absolute</span>
+            </button>
+            <button onclick="scrollToTopic('topic-4')" class="bg-white/10 hover:bg-white/20 border border-white/15 p-3 rounded-xl text-left transition flex flex-col justify-between group">
+              <span class="text-xs font-semibold text-indigo-200">04</span>
+              <span class="text-xs sm:text-sm font-medium text-white group-hover:translate-x-0.5 transition-transform">Fixed</span>
+            </button>
+            <button onclick="scrollToTopic('topic-5')" class="bg-white/10 hover:bg-white/20 border border-white/15 p-3 rounded-xl text-left transition flex flex-col justify-between group">
+              <span class="text-xs font-semibold text-indigo-200">05</span>
+              <span class="text-xs sm:text-sm font-medium text-white group-hover:translate-x-0.5 transition-transform">Sticky</span>
+            </button>
+            <button onclick="scrollToTopic('topic-6')" class="bg-white/10 hover:bg-white/20 border border-white/15 p-3 rounded-xl text-left transition flex flex-col justify-between group">
+              <span class="text-xs font-semibold text-indigo-200">06</span>
+              <span class="text-xs sm:text-sm font-medium text-white group-hover:translate-x-0.5 transition-transform">Activity Guide</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DETAILED TOPICS -->
+      <div class="space-y-10">
+
+        <!-- TOPIC 1 -->
+        <article id="topic-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm scroll-mt-24">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 font-bold flex items-center justify-center text-sm border border-slate-200">1</span>
+            <div>
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Foundation Concept</span>
+              <h3 class="text-2xl font-bold text-slate-900">What is CSS Positioning?</h3>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center mt-6">
+            <div class="space-y-4 text-slate-600 leading-relaxed text-sm sm:text-base">
+              <p>
+                By default, every HTML element has a position of <code class="bg-slate-100 text-pink-600 px-2 py-0.5 rounded font-mono text-sm font-semibold">static</code>. This means elements follow the <strong>Normal Document Flow</strong>: block elements stack vertically on top of each other, and inline elements sit side-by-side.
+              </p>
+              <div class="bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-xl text-amber-900 text-sm">
+                <p class="font-semibold mb-1 flex items-center gap-1.5">
+                  <i data-lucide="alert-circle" class="w-4 h-4 text-amber-600"></i> Golden Rule of Static:
+                </p>
+                <p>Top, Right, Bottom, Left, and z-index properties <strong>have NO effect</strong> on <code class="font-mono font-bold">position: static</code> elements.</p>
+              </div>
+              <p>
+                To move elements around, create overlapping cards, lock headers, or create popup badges, we switch the <code class="bg-slate-100 text-indigo-600 px-2 py-0.5 rounded font-mono text-sm">position</code> property to another mode.
+              </p>
+            </div>
+
+            <div class="bg-slate-900 p-6 rounded-2xl text-white space-y-3">
+              <div class="flex justify-between items-center pb-2 border-b border-slate-800 text-xs text-slate-400 font-mono">
+                <span>Normal Flow Demonstration</span>
+                <span>position: static</span>
+              </div>
+              <div class="space-y-2 font-mono text-xs">
+                <div class="bg-slate-800 p-3 rounded-lg border border-slate-700 text-slate-300">
+                  Box 1 (In Normal Flow)
+                </div>
+                <div class="bg-indigo-600 p-3 rounded-lg border border-indigo-500 text-white font-bold flex justify-between items-center">
+                  <span>Box 2 (Target: Static)</span>
+                  <span class="text-[10px] bg-indigo-500 px-2 py-0.5 rounded">top: 50px (Ignored)</span>
+                </div>
+                <div class="bg-slate-800 p-3 rounded-lg border border-slate-700 text-slate-300">
+                  Box 3 (In Normal Flow)
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- TOPIC 2 -->
+        <article id="topic-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm scroll-mt-24">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-sm border border-indigo-200">2</span>
+            <div>
+              <span class="text-xs font-bold text-indigo-600 uppercase tracking-widest">Offset from Self</span>
+              <h3 class="text-2xl font-bold text-slate-900">Relative Positioning</h3>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center mt-6">
+            <div class="space-y-4 text-slate-600 leading-relaxed text-sm sm:text-base">
+              <p>
+                An element with <code class="bg-slate-100 text-indigo-600 px-2 py-0.5 rounded font-mono text-sm font-semibold">position: relative</code> is offset relative to where it would <strong>normally sit</strong> in the layout.
+              </p>
+              <ul class="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                <li>Setting <code class="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-indigo-700">top: 20px</code> pushes the element 20px <em>down</em> from its original top position.</li>
+                <li><strong>Crucial:</strong> It preserves its original space in the document flow! Neighboring elements will NOT shift to fill the gap.</li>
+                <li>Serves as a <strong>reference container</strong> for child elements with <code class="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-purple-700">position: absolute</code>.</li>
+              </ul>
+            </div>
+
+            <!-- Interactive Mini Demo for Relative -->
+            <div class="bg-slate-100 p-6 rounded-2xl border border-slate-200">
+              <div class="flex justify-between items-center mb-3">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Live Preview: Relative Offset</span>
+                <button onclick="toggleRelOffset()" class="text-xs bg-indigo-600 text-white px-3 py-1 rounded-lg font-medium hover:bg-indigo-700 transition">
+                  Toggle Offset (Top: 24px, Left: 24px)
+                </button>
+              </div>
+
+              <div class="bg-white p-4 rounded-xl border border-slate-200 h-48 relative overflow-hidden flex flex-col justify-start gap-2">
+                <div class="bg-slate-200 text-slate-600 text-xs p-2.5 rounded-lg font-mono">Box 1 (Static)</div>
+                
+                <!-- Container showing original ghost slot -->
+                <div class="relative">
+                  <!-- Ghost box -->
+                  <div class="border-2 border-dashed border-indigo-300 bg-indigo-50/50 p-2.5 rounded-lg text-indigo-400 text-xs font-mono">
+                    Original Space Preserved (Ghost)
+                  </div>
+                  <!-- Moved Box -->
+                  <div id="demo-rel-box" class="absolute inset-0 bg-indigo-600 text-white text-xs p-2.5 rounded-lg font-mono font-bold shadow-lg transition-all duration-300 flex items-center justify-between">
+                    <span>Box 2 (Relative)</span>
+                    <span id="demo-rel-coords" class="text-[10px] bg-indigo-500 px-1.5 py-0.5 rounded">top: 0px, left: 0px</span>
+                  </div>
+                </div>
+
+                <div class="bg-slate-200 text-slate-600 text-xs p-2.5 rounded-lg font-mono">Box 3 (Static - Doesn't move!)</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- TOPIC 3 -->
+        <article id="topic-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm scroll-mt-24">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 font-bold flex items-center justify-center text-sm border border-purple-200">3</span>
+            <div>
+              <span class="text-xs font-bold text-purple-600 uppercase tracking-widest">Out of Flow</span>
+              <h3 class="text-2xl font-bold text-slate-900">Absolute Positioning</h3>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center mt-6">
+            <div class="space-y-4 text-slate-600 leading-relaxed text-sm sm:text-base">
+              <p>
+                An element with <code class="bg-slate-100 text-purple-600 px-2 py-0.5 rounded font-mono text-sm font-semibold">position: absolute</code> is completely removed from the normal document flow.
+              </p>
+              <div class="bg-purple-50 border border-purple-200 p-4 rounded-xl text-purple-950 text-sm space-y-2">
+                <p class="font-bold flex items-center gap-1">
+                  <i data-lucide="compass" class="w-4 h-4 text-purple-600"></i> Where is it positioned relative to?
+                </p>
+                <p>
+                  It searches up the HTML DOM tree for its <strong>nearest ancestor</strong> that has a position other than <code class="font-mono">static</code> (e.g., <code class="font-mono">relative</code>, <code class="font-mono">absolute</code>, or <code class="font-mono">fixed</code>).
+                </p>
+                <p class="text-xs text-purple-700 italic">If no positioned ancestor is found, it positions relative to the initial containing block (the whole page viewport)!</p>
+              </div>
+              <p class="text-sm text-slate-600">
+                Notice how neighboring elements close up the gap as if the absolute element never existed!
+              </p>
+            </div>
+
+            <!-- Mini Visualizer for Absolute Parent Toggle -->
+            <div class="bg-slate-100 p-6 rounded-2xl border border-slate-200">
+              <div class="flex justify-between items-center mb-3">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Ancestor Reference Test</span>
+                <button id="toggle-abs-parent-btn" onclick="toggleAbsParent()" class="text-xs bg-purple-600 text-white px-3 py-1 rounded-lg font-medium hover:bg-purple-700 transition">
+                  Parent: static
+                </button>
+              </div>
+
+              <!-- Outer Window simulation -->
+              <div class="bg-slate-800 p-3 rounded-xl h-52 relative overflow-hidden text-white font-mono text-xs">
+                <div class="text-[10px] text-slate-400 mb-2">Browser Window (HTML Viewport)</div>
+                
+                <!-- Parent Box -->
+                <div id="demo-abs-parent" class="border-2 border-dashed border-amber-400 bg-slate-900/80 p-3 rounded-lg h-36 relative transition-colors duration-300">
+                  <div id="demo-abs-parent-label" class="text-[10px] text-amber-400 font-bold mb-1">Parent Box (position: static)</div>
+                  
+                  <!-- Absolute Child Box -->
+                  <div class="bg-purple-600 text-white p-2 rounded shadow-lg absolute top-2 right-2 border border-purple-400 text-xs font-bold animate-bounce">
+                    Target (top: 8px, right: 8px)
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- TOPIC 4 -->
+        <article id="topic-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm scroll-mt-24">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-sm border border-emerald-200">4</span>
+            <div>
+              <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest">Viewport Locked</span>
+              <h3 class="text-2xl font-bold text-slate-900">Fixed Positioning</h3>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center mt-6">
+            <div class="space-y-4 text-slate-600 leading-relaxed text-sm sm:text-base">
+              <p>
+                An element with <code class="bg-slate-100 text-emerald-600 px-2 py-0.5 rounded font-mono text-sm font-semibold">position: fixed</code> is positioned relative to the <strong>browser window (viewport)</strong>.
+              </p>
+              <ul class="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                <li>It stays locked in the exact same spot on the screen even when the user scrolls!</li>
+                <li>Like <code class="font-mono">absolute</code>, it is removed completely from the normal document flow.</li>
+                <li>Commonly used for <strong>Navigation Bars</strong>, <strong>Floating Action Buttons (FAB)</strong>, and <strong>Modal Popups</strong>.</li>
+              </ul>
+            </div>
+
+            <!-- Scrollable Viewport Simulation -->
+            <div class="bg-slate-100 p-6 rounded-2xl border border-slate-200">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-3">Scroll Simulation Window</span>
+              
+              <div class="bg-white border-2 border-slate-300 rounded-xl h-52 overflow-y-auto custom-scrollbar relative">
+                <!-- Fixed Header inside simulated window -->
+                <div class="sticky top-0 bg-emerald-600 text-white text-xs font-bold p-2 text-center shadow-md z-10 flex items-center justify-center gap-2">
+                  <i data-lucide="pin" class="w-3.5 h-3.5"></i> Fixed Element (Locked to Viewport)
+                </div>
+
+                <!-- Scrollable Content -->
+                <div class="p-4 space-y-3 text-xs text-slate-500">
+                  <p class="font-bold text-slate-800">Scroll down inside this box to test!</p>
+                  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                  <div class="bg-slate-100 p-3 rounded border">Scrollable Content Block A</div>
+                  <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+                  <div class="bg-slate-100 p-3 rounded border">Scrollable Content Block B</div>
+                  <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- TOPIC 5 -->
+        <article id="topic-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm scroll-mt-24">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 font-bold flex items-center justify-center text-sm border border-amber-200">5</span>
+            <div>
+              <span class="text-xs font-bold text-amber-600 uppercase tracking-widest">Hybrid Scrolling</span>
+              <h3 class="text-2xl font-bold text-slate-900">Sticky Positioning</h3>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center mt-6">
+            <div class="space-y-4 text-slate-600 leading-relaxed text-sm sm:text-base">
+              <p>
+                An element with <code class="bg-slate-100 text-amber-600 px-2 py-0.5 rounded font-mono text-sm font-semibold">position: sticky</code> toggles between <code class="font-mono">relative</code> and <code class="font-mono">fixed</code> depending on the scroll position.
+              </p>
+              <div class="space-y-2 text-sm text-slate-700">
+                <div class="flex items-start gap-2">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-600 mt-0.5 shrink-0"></i>
+                  <span>Acts like <code class="font-mono bg-slate-100 px-1 rounded">relative</code> until a scroll threshold is met (e.g. <code class="font-mono bg-slate-100 px-1 rounded">top: 0px</code>).</span>
+                </div>
+                <div class="flex items-start gap-2">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-600 mt-0.5 shrink-0"></i>
+                  <span>Then it "sticks" in place until its parent container scrolls out of view!</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-500 bg-slate-50 p-3 rounded-lg border">
+                <strong>Note:</strong> Sticky positioning requires at least one offset threshold property specified (<code class="font-mono">top</code>, <code class="font-mono">bottom</code>, <code class="font-mono">left</code>, or <code class="font-mono">right</code>) to take effect!
+              </p>
+            </div>
+
+            <!-- Scrollable Sticky Demo -->
+            <div class="bg-slate-100 p-6 rounded-2xl border border-slate-200">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-3">Sticky Header Demo</span>
+              
+              <div class="bg-white border-2 border-slate-300 rounded-xl h-56 overflow-y-auto custom-scrollbar p-4 space-y-4 text-xs">
+                <p class="text-slate-400">Scroll down to see Category Section headers stick!</p>
+                
+                <!-- Section A -->
+                <div class="space-y-2">
+                  <div class="sticky top-0 bg-amber-500 text-white font-bold p-2 rounded shadow flex items-center justify-between">
+                    <span>Category Alpha</span>
+                    <span class="text-[10px] bg-amber-600 px-1.5 py-0.5 rounded">position: sticky; top: 0;</span>
+                  </div>
+                  <div class="bg-slate-50 p-2 rounded text-slate-600">Item A1</div>
+                  <div class="bg-slate-50 p-2 rounded text-slate-600">Item A2</div>
+                  <div class="bg-slate-50 p-2 rounded text-slate-600">Item A3</div>
+                </div>
+
+                <!-- Section B -->
+                <div class="space-y-2">
+                  <div class="sticky top-0 bg-amber-500 text-white font-bold p-2 rounded shadow flex items-center justify-between">
+                    <span>Category Beta</span>
+                    <span class="text-[10px] bg-amber-600 px-1.5 py-0.5 rounded">position: sticky; top: 0;</span>
+                  </div>
+                  <div class="bg-slate-50 p-2 rounded text-slate-600">Item B1</div>
+                  <div class="bg-slate-50 p-2 rounded text-slate-600">Item B2</div>
+                  <div class="bg-slate-50 p-2 rounded text-slate-600">Item B3</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- TOPIC 6 -->
+        <article id="topic-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm scroll-mt-24">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-sm border border-blue-200">6</span>
+            <div>
+              <span class="text-xs font-bold text-blue-600 uppercase tracking-widest">Practical Application</span>
+              <h3 class="text-2xl font-bold text-slate-900">Activity Explanation & Master Summary</h3>
+            </div>
+          </div>
+
+          <!-- Comparison Matrix Table -->
+          <div class="overflow-x-auto mt-6">
+            <table class="w-full text-sm text-left text-slate-600 border border-slate-200 rounded-xl overflow-hidden">
+              <thead class="text-xs text-slate-700 uppercase bg-slate-100 border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3">Position Value</th>
+                  <th class="px-4 py-3">In Document Flow?</th>
+                  <th class="px-4 py-3">Positioned Relative To</th>
+                  <th class="px-4 py-3">Common Use Case</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-3 font-mono font-bold text-slate-800">static</td>
+                  <td class="px-4 py-3 text-emerald-600 font-medium">Yes</td>
+                  <td class="px-4 py-3">Normal Flow (Offsets ignored)</td>
+                  <td class="px-4 py-3">Standard paragraph text, default layout</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-3 font-mono font-bold text-indigo-600">relative</td>
+                  <td class="px-4 py-3 text-emerald-600 font-medium">Yes (Keeps gap)</td>
+                  <td class="px-4 py-3">Its own original position</td>
+                  <td class="px-4 py-3">Minor offsets & parent anchor for child absolutes</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-3 font-mono font-bold text-purple-600">absolute</td>
+                  <td class="px-4 py-3 text-rose-600 font-medium">No (Removed)</td>
+                  <td class="px-4 py-3">Nearest non-static ancestor</td>
+                  <td class="px-4 py-3">Notification badges, tooltips, dropdowns</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-3 font-mono font-bold text-emerald-600">fixed</td>
+                  <td class="px-4 py-3 text-rose-600 font-medium">No (Removed)</td>
+                  <td class="px-4 py-3">Viewport (Browser window)</td>
+                  <td class="px-4 py-3">Sticky site navbar, chat widget, scroll-to-top</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-3 font-mono font-bold text-amber-600">sticky</td>
+                  <td class="px-4 py-3 text-emerald-600 font-medium">Hybrid</td>
+                  <td class="px-4 py-3">Scroll container boundary</td>
+                  <td class="px-4 py-3">Sticky table headers, alphabetical contacts list</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="mt-6 flex justify-center">
+            <button onclick="switchTab('sandbox')" class="bg-indigo-600 text-white font-semibold px-6 py-3 rounded-xl hover:bg-indigo-700 transition shadow-lg shadow-indigo-100 flex items-center gap-2">
+              <span>Launch Interactive Lab Sandbox</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SECTION 2: INTERACTIVE LAB / SANDBOX      -->
+    <!-- ========================================== -->
+    <section id="view-sandbox" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Live Visual Sandbox</h2>
+          <p class="text-sm text-slate-500">Experiment with values in real-time and observe document flow changes.</p>
+        </div>
+        <button onclick="resetSandbox()" class="text-xs bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-2 rounded-lg font-medium flex items-center gap-1.5 transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Sandbox
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- CONTROL PANEL (Left 5 Cols) -->
+        <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          
+          <!-- Position Selector -->
+          <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">1. Target Position Value</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="setSandboxPos('static')" id="btn-pos-static" class="pos-opt-btn py-2 px-3 rounded-lg border border-slate-200 text-xs font-mono font-bold hover:bg-slate-50 transition text-center">static</button>
+              <button onclick="setSandboxPos('relative')" id="btn-pos-relative" class="pos-opt-btn py-2 px-3 rounded-lg border border-slate-200 text-xs font-mono font-bold hover:bg-slate-50 transition text-center bg-indigo-50 border-indigo-500 text-indigo-700">relative</button>
+              <button onclick="setSandboxPos('absolute')" id="btn-pos-absolute" class="pos-opt-btn py-2 px-3 rounded-lg border border-slate-200 text-xs font-mono font-bold hover:bg-slate-50 transition text-center">absolute</button>
+              <button onclick="setSandboxPos('fixed')" id="btn-pos-fixed" class="pos-opt-btn py-2 px-3 rounded-lg border border-slate-200 text-xs font-mono font-bold hover:bg-slate-50 transition text-center">fixed</button>
+              <button onclick="setSandboxPos('sticky')" id="btn-pos-sticky" class="pos-opt-btn py-2 px-3 rounded-lg border border-slate-200 text-xs font-mono font-bold hover:bg-slate-50 transition text-center">sticky</button>
+            </div>
+          </div>
+
+          <!-- Parent Position Control -->
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+            <div class="flex justify-between items-center">
+              <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <i data-lucide="box" class="w-3.5 h-3.5 text-indigo-600"></i> Parent Container Position
+              </label>
+              <span id="parent-pos-badge" class="text-[10px] font-mono font-bold bg-slate-200 px-2 py-0.5 rounded text-slate-700">relative</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="setParentPos('static')" id="btn-parent-static" class="py-1.5 px-2 rounded text-xs font-mono bg-white border text-slate-700 hover:bg-slate-100">static</button>
+              <button onclick="setParentPos('relative')" id="btn-parent-relative" class="py-1.5 px-2 rounded text-xs font-mono bg-indigo-600 text-white font-bold">relative</button>
+            </div>
+            <p class="text-[11px] text-slate-500 italic">Determines if 'absolute' target box anchors to parent or viewport.</p>
+          </div>
+
+          <!-- Offset Sliders -->
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">2. Offsets & Z-Index</label>
+              <span id="disabled-offsets-notice" class="text-[10px] text-amber-600 bg-amber-50 px-2 py-0.5 rounded font-medium hidden">Offsets ignored in static mode</span>
+            </div>
+
+            <!-- Top Slider -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-mono">
+                <span class="text-slate-600">top</span>
+                <span id="val-top" class="font-bold text-indigo-600">20px</span>
+              </div>
+              <input type="range" id="slider-top" min="-50" max="150" value="20" oninput="updateSandbox()" class="w-full accent-indigo-600">
+            </div>
+
+            <!-- Left Slider -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-mono">
+                <span class="text-slate-600">left</span>
+                <span id="val-left" class="font-bold text-indigo-600">30px</span>
+              </div>
+              <input type="range" id="slider-left" min="-50" max="200" value="30" oninput="updateSandbox()" class="w-full accent-indigo-600">
+            </div>
+
+            <!-- Z-Index Slider -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-mono">
+                <span class="text-slate-600">z-index</span>
+                <span id="val-zindex" class="font-bold text-indigo-600">10</span>
+              </div>
+              <input type="range" id="slider-zindex" min="0" max="50" value="10" oninput="updateSandbox()" class="w-full accent-indigo-600">
+            </div>
+          </div>
+
+          <!-- Generated CSS Snippet Box -->
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Generated CSS Code</label>
+              <button onclick="copyCSSCode()" class="text-[11px] text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1">
+                <i data-lucide="copy" class="w-3 h-3"></i> Copy CSS
+              </button>
+            </div>
+            <pre class="bg-slate-900 text-indigo-300 p-3 rounded-xl font-mono text-xs overflow-x-auto"><code id="css-preview-code">.target-box {
+  position: relative;
+  top: 20px;
+  left: 30px;
+  z-index: 10;
+}</code></pre>
+          </div>
+
+        </div>
+
+        <!-- CANVAS PREVIEW (Right 7 Cols) -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-slate-900 p-4 rounded-t-2xl text-white flex justify-between items-center text-xs font-mono">
+            <span class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+              Live Canvas Viewport Simulator
+            </span>
+            <span id="canvas-status-badge" class="bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 px-2 py-0.5 rounded">
+              Flow: Normal
+            </span>
+          </div>
+
+          <!-- Main Canvas Area -->
+          <div id="sandbox-viewport" class="bg-slate-100 border-2 border-slate-300 rounded-b-2xl h-[460px] overflow-y-auto custom-scrollbar relative p-6 bg-grid-pattern">
+            
+            <p class="text-xs text-slate-400 mb-4 italic text-center">Scroll canvas window to test sticky/fixed behaviors!</p>
+
+            <!-- Preceding Sibling Box -->
+            <div class="bg-slate-300 text-slate-700 text-xs p-3 rounded-lg font-mono mb-3 shadow-sm border border-slate-400/50 flex justify-between">
+              <span>Box A (Static Sibling)</span>
+              <span class="text-[10px] text-slate-500">In Normal Flow</span>
+            </div>
+
+            <!-- PARENT CONTAINER -->
+            <div id="sb-parent-box" class="border-2 border-indigo-400 bg-white/80 p-4 rounded-xl relative transition-all min-h-[220px] shadow-sm my-4">
+              <div class="text-xs font-mono font-bold text-indigo-600 mb-2 flex justify-between items-center border-b pb-1">
+                <span>Parent Container (#parent)</span>
+                <span id="sb-parent-badge" class="text-[10px] bg-indigo-100 px-1.5 py-0.5 rounded">position: relative</span>
+              </div>
+
+              <!-- GHOST FOOTPRINT (Visible when absolute/fixed) -->
+              <div id="sb-ghost-box" class="border-2 border-dashed border-pink-400 bg-pink-50/60 p-3 rounded-lg text-pink-500 text-xs font-mono mb-2 hidden">
+                👻 Original Space Preserved (Ghost Slot)
+              </div>
+
+              <!-- TARGET BOX -->
+              <div id="sb-target-box" class="bg-indigo-600 text-white p-3 rounded-lg shadow-lg font-mono text-xs font-bold border-2 border-indigo-400 transition-all duration-150 flex items-center justify-between">
+                <span>Box B (Target)</span>
+                <span id="sb-target-coords" class="text-[10px] bg-indigo-700 px-2 py-0.5 rounded">top: 20px, left: 30px</span>
+              </div>
+
+              <!-- Succeeding Child Box -->
+              <div class="bg-slate-200 text-slate-600 text-xs p-3 rounded-lg font-mono mt-2 border border-slate-300">
+                Box C (Child inside parent)
+              </div>
+            </div>
+
+            <!-- Subsequent Sibling Box -->
+            <div class="bg-slate-300 text-slate-700 text-xs p-3 rounded-lg font-mono mt-3 shadow-sm border border-slate-400/50">
+              Box D (Static Sibling outside parent)
+            </div>
+
+            <!-- Extra Spacer Content to allow Scrolling -->
+            <div class="mt-8 space-y-4 opacity-40 text-xs text-slate-500">
+              <div class="bg-slate-200 p-8 rounded-lg text-center font-mono">--- Scroll Spacer Area 1 ---</div>
+              <div class="bg-slate-200 p-8 rounded-lg text-center font-mono">--- Scroll Spacer Area 2 ---</div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SECTION 3: HANDS-ON CHALLENGES            -->
+    <!-- ========================================== -->
+    <section id="view-challenges" class="hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Interactive Practical Challenges</h2>
+          <p class="text-sm text-slate-500">Test your real-world skills by solving positioning puzzles!</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-500 font-medium">Completed:</span>
+          <span id="challenge-score" class="text-sm font-bold bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full">0 / 3</span>
+        </div>
+      </div>
+
+      <!-- CHALLENGES GRID -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- CHALLENGE 1: Notification Badge -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="bg-purple-100 text-purple-700 text-[11px] font-bold px-2 py-0.5 rounded">Challenge 1</span>
+            <h3 class="text-lg font-bold text-slate-900">Place the Badge</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Position the red counter badge at the <strong>top-right corner</strong> of the profile picture.
+            </p>
+          </div>
+
+          <!-- Challenge 1 Interactive Box -->
+          <div class="bg-slate-100 p-4 rounded-xl border border-slate-200 relative flex items-center justify-center min-h-[140px]">
+            <!-- Avatar Container -->
+            <div id="c1-avatar-box" class="w-16 h-16 bg-indigo-600 rounded-full flex items-center justify-center text-white font-bold text-lg relative">
+              JD
+              <!-- Red Badge -->
+              <div id="c1-badge" class="w-6 h-6 bg-rose-500 text-white rounded-full text-[10px] font-bold flex items-center justify-center border-2 border-white transition-all">
+                3
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls for C1 -->
+          <div class="space-y-2 text-xs">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 mb-1">Avatar Position</label>
+                <select id="c1-select-avatar" onchange="checkChallenge1()" class="w-full p-1.5 rounded border border-slate-300 font-mono text-xs">
+                  <option value="static">static</option>
+                  <option value="relative">relative</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 mb-1">Badge Position</label>
+                <select id="c1-select-badge" onchange="checkChallenge1()" class="w-full p-1.5 rounded border border-slate-300 font-mono text-xs">
+                  <option value="static">static</option>
+                  <option value="relative">relative</option>
+                  <option value="absolute">absolute</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="c1-feedback" class="text-xs p-2.5 rounded-lg bg-slate-100 text-slate-500 font-medium text-center">
+            Select properties to place badge properly!
+          </div>
+        </div>
+
+        <!-- CHALLENGE 2: Sticky Header -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="bg-amber-100 text-amber-700 text-[11px] font-bold px-2 py-0.5 rounded">Challenge 2</span>
+            <h3 class="text-lg font-bold text-slate-900">Pin Sticky Header</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Make the table header stick to the top of the container when scrolling down.
+            </p>
+          </div>
+
+          <!-- Challenge 2 Interactive Box -->
+          <div class="bg-slate-100 p-3 rounded-xl border border-slate-200">
+            <div class="bg-white rounded-lg h-32 overflow-y-auto custom-scrollbar border text-xs">
+              <!-- Header -->
+              <div id="c2-header" class="bg-amber-500 text-white font-bold p-2 text-xs">
+                Sticky Header Bar
+              </div>
+              <div class="p-3 space-y-2 text-slate-500">
+                <p>Scroll content line 1...</p>
+                <p>Scroll content line 2...</p>
+                <p>Scroll content line 3...</p>
+                <p>Scroll content line 4...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls for C2 -->
+          <div class="space-y-2 text-xs">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 mb-1">Header Position</label>
+                <select id="c2-select-pos" onchange="checkChallenge2()" class="w-full p-1.5 rounded border border-slate-300 font-mono text-xs">
+                  <option value="static">static</option>
+                  <option value="relative">relative</option>
+                  <option value="sticky">sticky</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 mb-1">Offset Top</label>
+                <select id="c2-select-top" onchange="checkChallenge2()" class="w-full p-1.5 rounded border border-slate-300 font-mono text-xs">
+                  <option value="none">auto</option>
+                  <option value="0">0px</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="c2-feedback" class="text-xs p-2.5 rounded-lg bg-slate-100 text-slate-500 font-medium text-center">
+            Configure header position and top offset!
+          </div>
+        </div>
+
+        <!-- CHALLENGE 3: Centered Modal Dialog -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="bg-emerald-100 text-emerald-700 text-[11px] font-bold px-2 py-0.5 rounded">Challenge 3</span>
+            <h3 class="text-lg font-bold text-slate-900">Viewport Floating FAB</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Lock the help action button to the <strong>bottom-right corner</strong> of the viewport.
+            </p>
+          </div>
+
+          <!-- Challenge 3 Interactive Box -->
+          <div class="bg-slate-100 p-3 rounded-xl border border-slate-200">
+            <div class="bg-slate-900 rounded-lg h-32 relative overflow-hidden text-white text-xs p-2 font-mono">
+              <span class="text-slate-500 text-[10px]">App Screen Viewport</span>
+              
+              <!-- Floating Action Button -->
+              <button id="c3-fab" class="bg-emerald-500 text-white px-2.5 py-1.5 rounded-full text-[10px] font-bold shadow-lg transition-all flex items-center gap-1">
+                <i data-lucide="message-square" class="w-3 h-3"></i> Help
+              </button>
+            </div>
+          </div>
+
+          <!-- Controls for C3 -->
+          <div class="space-y-2 text-xs">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 mb-1">FAB Position</label>
+                <select id="c3-select-pos" onchange="checkChallenge3()" class="w-full p-1.5 rounded border border-slate-300 font-mono text-xs">
+                  <option value="static">static</option>
+                  <option value="relative">relative</option>
+                  <option value="fixed">fixed / absolute</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 mb-1">Bottom & Right</label>
+                <select id="c3-select-offsets" onchange="checkChallenge3()" class="w-full p-1.5 rounded border border-slate-300 font-mono text-xs">
+                  <option value="auto">auto</option>
+                  <option value="set">bottom:12px, right:12px</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="c3-feedback" class="text-xs p-2.5 rounded-lg bg-slate-100 text-slate-500 font-medium text-center">
+            Lock button to bottom right!
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SECTION 4: KNOWLEDGE ASSESSMENT QUIZ      -->
+    <!-- ========================================== -->
+    <section id="view-quiz" class="hidden space-y-6 max-w-3xl mx-auto">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center space-y-2">
+        <h2 class="text-2xl font-bold text-slate-900">Knowledge Check Quiz</h2>
+        <p class="text-sm text-slate-500">Test what you've learned about CSS Positioning mechanics!</p>
+      </div>
+
+      <!-- Quiz Form -->
+      <div id="quiz-container" class="space-y-6">
+        <!-- Questions injected via JavaScript -->
+      </div>
+
+      <div class="flex justify-center pt-4">
+        <button onclick="submitQuiz()" class="bg-indigo-600 text-white font-bold px-8 py-3 rounded-xl hover:bg-indigo-700 transition shadow-lg shadow-indigo-100">
+          Submit Quiz Answers
+        </button>
+      </div>
+
+      <!-- Result Card -->
+      <div id="quiz-results" class="hidden bg-white p-6 rounded-2xl border border-slate-200 shadow-md text-center space-y-4">
+        <h3 class="text-xl font-bold text-slate-900">Quiz Completed!</h3>
+        <div id="quiz-score-display" class="text-3xl font-extrabold text-indigo-600">-- / --</div>
+        <p id="quiz-feedback-text" class="text-sm text-slate-600"></p>
+        <button onclick="resetQuiz()" class="text-xs bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-2 rounded-lg font-bold transition">
+          Retake Quiz
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-auto">
+    <div class="max-w-7xl mx-auto px-4">
+      CSS Positioning Masterclass & Interactive Lab &bull; Self-Contained Learning Module
+    </div>
+  </footer>
+
+  <!-- SCRIPT LOGIC -->
+  <script>
+    // Global State for Interactive Lab / Sandbox
+    let sandboxState = {
+      position: 'relative',
+      parentPos: 'relative',
+      top: 20,
+      left: 30,
+      zIndex: 10
+    };
+
+    // Challenge Completion Tracker
+    let challengeStatus = {
+      c1: false,
+      c2: false,
+      c3: false
+    };
+
+    // Quiz Questions Data
+    const quizQuestions = [
+      {
+        id: 1,
+        question: "1. What happens to the space occupied by an element when its position is set to 'absolute'?",
+        options: [
+          { text: "The space is preserved as a blank gap in the normal layout flow.", correct: false },
+          { text: "It is removed from document flow, and surrounding elements shift to close the gap.", correct: true },
+          { text: "The element doubles its height in the container.", correct: false }
+        ],
+        explanation: "Absolute positioning completely removes the element from the document flow, so neighboring elements behave as if it doesn't exist."
+      },
+      {
+        id: 2,
+        question: "2. If an 'absolute' element has no positioned ancestors, what does it position relative to?",
+        options: [
+          { text: "Its immediate HTML parent element regardless of static position.", correct: false },
+          { text: "The initial containing block (the viewport / browser window).", correct: true },
+          { text: "It resets back to position: static.", correct: false }
+        ],
+        explanation: "Without a parent that has position set to relative, absolute, or fixed, absolute positioning defaults to the root document viewport."
+      },
+      {
+        id: 3,
+        question: "3. Which position property value stays locked on screen even when the user scrolls?",
+        options: [
+          { text: "relative", correct: false },
+          { text: "static", correct: false },
+          { text: "fixed", correct: true }
+        ],
+        explanation: "Fixed elements are locked relative to the browser viewport and do not move during page scrolling."
+      },
+      {
+        id: 4,
+        question: "4. Why do top, left, bottom, right properties seem to have NO effect on an element?",
+        options: [
+          { text: "Because the element's position is static (the default).", correct: true },
+          { text: "Because z-index is set to 0.", correct: false },
+          { text: "Because top and left are deprecated in CSS3.", correct: false }
+        ],
+        explanation: "Offset values (top, left, etc.) are ignored by browsers for position: static elements."
+      }
+    ];
+
+    // On Page Load Initialize
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      updateSandbox();
+      renderQuiz();
+    });
+
+    // Tab Switching Logic
+    function switchTab(tabName) {
+      // Hide all view sections
+      document.getElementById('view-lessons').classList.add('hidden');
+      document.getElementById('view-sandbox').classList.add('hidden');
+      document.getElementById('view-challenges').classList.add('hidden');
+      document.getElementById('view-quiz').classList.add('hidden');
+
+      // Unselect all tab buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-indigo-600', 'shadow-sm');
+        btn.classList.add('text-slate-600');
+      });
+
+      // Show selected section & activate tab
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      activeBtn.classList.add('bg-white', 'text-indigo-600', 'shadow-sm');
+      activeBtn.classList.remove('text-slate-600');
+
+      // Refresh icons
+      lucide.createIcons();
+    }
+
+    // Smooth scroll to topic cards
+    function scrollToTopic(topicId) {
+      const el = document.getElementById(topicId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    // Demo Topic 2 Toggle
+    let relToggled = false;
+    function toggleRelOffset() {
+      const box = document.getElementById('demo-rel-box');
+      const coords = document.getElementById('demo-rel-coords');
+      relToggled = !relToggled;
+      if (relToggled) {
+        box.style.transform = 'translate(24px, 24px)';
+        coords.textContent = 'top: 24px, left: 24px';
+      } else {
+        box.style.transform = 'translate(0px, 0px)';
+        coords.textContent = 'top: 0px, left: 0px';
+      }
+    }
+
+    // Demo Topic 3 Toggle Parent Position
+    let absParentRel = false;
+    function toggleAbsParent() {
+      const btn = document.getElementById('toggle-abs-parent-btn');
+      const parent = document.getElementById('demo-abs-parent');
+      const label = document.getElementById('demo-abs-parent-label');
+      
+      absParentRel = !absParentRel;
+      if (absParentRel) {
+        btn.textContent = 'Parent: relative';
+        btn.className = 'text-xs bg-emerald-600 text-white px-3 py-1 rounded-lg font-medium hover:bg-emerald-700 transition';
+        parent.style.position = 'relative';
+        parent.classList.remove('border-amber-400');
+        parent.classList.add('border-emerald-400');
+        label.textContent = 'Parent Box (position: relative) <-- Child anchors HERE!';
+        label.className = 'text-[10px] text-emerald-400 font-bold mb-1';
+      } else {
+        btn.textContent = 'Parent: static';
+        btn.className = 'text-xs bg-purple-600 text-white px-3 py-1 rounded-lg font-medium hover:bg-purple-700 transition';
+        parent.style.position = 'static';
+        parent.classList.remove('border-emerald-400');
+        parent.classList.add('border-amber-400');
+        label.textContent = 'Parent Box (position: static) <-- Child ignores parent & anchors to Window!';
+        label.className = 'text-[10px] text-amber-400 font-bold mb-1';
+      }
+    }
+
+    // ==========================================
+    // SANDBOX / INTERACTIVE LAB LOGIC
+    // ==========================================
+    function setSandboxPos(pos) {
+      sandboxState.position = pos;
+      
+      // Update Button Styles
+      document.querySelectorAll('.pos-opt-btn').forEach(btn => {
+        btn.classList.remove('bg-indigo-50', 'border-indigo-500', 'text-indigo-700');
+      });
+      document.getElementById(`btn-pos-${pos}`).classList.add('bg-indigo-50', 'border-indigo-500', 'text-indigo-700');
+
+      updateSandbox();
+    }
+
+    function setParentPos(pos) {
+      sandboxState.parentPos = pos;
+      
+      const btnStatic = document.getElementById('btn-parent-static');
+      const btnRel = document.getElementById('btn-parent-relative');
+      const parentBadge = document.getElementById('parent-pos-badge');
+      const parentBoxBadge = document.getElementById('sb-parent-badge');
+
+      if (pos === 'relative') {
+        btnRel.className = 'py-1.5 px-2 rounded text-xs font-mono bg-indigo-600 text-white font-bold';
+        btnStatic.className = 'py-1.5 px-2 rounded text-xs font-mono bg-white border text-slate-700 hover:bg-slate-100';
+        parentBadge.textContent = 'relative';
+        parentBoxBadge.textContent = 'position: relative';
+      } else {
+        btnStatic.className = 'py-1.5 px-2 rounded text-xs font-mono bg-indigo-600 text-white font-bold';
+        btnRel.className = 'py-1.5 px-2 rounded text-xs font-mono bg-white border text-slate-700 hover:bg-slate-100';
+        parentBadge.textContent = 'static';
+        parentBoxBadge.textContent = 'position: static';
+      }
+
+      document.getElementById('sb-parent-box').style.position = pos;
+      updateSandbox();
+    }
+
+    function updateSandbox() {
+      // Read Sliders
+      sandboxState.top = document.getElementById('slider-top').value;
+      sandboxState.left = document.getElementById('slider-left').value;
+      sandboxState.zIndex = document.getElementById('slider-zindex').value;
+
+      // Update Slider Label Displays
+      document.getElementById('val-top').textContent = `${sandboxState.top}px`;
+      document.getElementById('val-left').textContent = `${sandboxState.left}px`;
+      document.getElementById('val-zindex').textContent = sandboxState.zIndex;
+
+      const target = document.getElementById('sb-target-box');
+      const ghost = document.getElementById('sb-ghost-box');
+      const notice = document.getElementById('disabled-offsets-notice');
+      const coords = document.getElementById('sb-target-coords');
+      const statusBadge = document.getElementById('canvas-status-badge');
+
+      // Apply CSS to Target Box
+      target.style.position = sandboxState.position;
+      target.style.zIndex = sandboxState.zIndex;
+
+      if (sandboxState.position === 'static') {
+        notice.classList.remove('hidden');
+        ghost.classList.add('hidden');
+        target.style.top = 'auto';
+        target.style.left = 'auto';
+        coords.textContent = 'Offsets Ignored';
+        statusBadge.textContent = 'Flow: Normal (Static)';
+        statusBadge.className = 'bg-slate-700 text-slate-300 border border-slate-600 px-2 py-0.5 rounded';
+      } else {
+        notice.classList.add('hidden');
+        target.style.top = `${sandboxState.top}px`;
+        target.style.left = `${sandboxState.left}px`;
+        coords.textContent = `top: ${sandboxState.top}px, left: ${sandboxState.left}px`;
+
+        if (sandboxState.position === 'relative') {
+          ghost.classList.add('hidden');
+          statusBadge.textContent = 'Flow: Offset from Self';
+          statusBadge.className = 'bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 px-2 py-0.5 rounded';
+        } else if (sandboxState.position === 'absolute' || sandboxState.position === 'fixed') {
+          ghost.classList.remove('hidden');
+          statusBadge.textContent = `Flow: Removed (${sandboxState.position})`;
+          statusBadge.className = 'bg-purple-500/30 text-purple-300 border border-purple-500/40 px-2 py-0.5 rounded';
+        } else if (sandboxState.position === 'sticky') {
+          ghost.classList.add('hidden');
+          statusBadge.textContent = 'Flow: Hybrid Sticky';
+          statusBadge.className = 'bg-amber-500/30 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded';
+        }
+      }
+
+      // Generate Code Snippet Preview
+      let cssText = `.target-box {\n  position: ${sandboxState.position};`;
+      if (sandboxState.position !== 'static') {
+        cssText += `\n  top: ${sandboxState.top}px;\n  left: ${sandboxState.left}px;\n  z-index: ${sandboxState.zIndex};`;
+      }
+      cssText += `\n}`;
+      document.getElementById('css-preview-code').textContent = cssText;
+    }
+
+    function resetSandbox() {
+      document.getElementById('slider-top').value = 20;
+      document.getElementById('slider-left').value = 30;
+      document.getElementById('slider-zindex').value = 10;
+      setParentPos('relative');
+      setSandboxPos('relative');
+    }
+
+    function copyCSSCode() {
+      const code = document.getElementById('css-preview-code').textContent;
+      const tempInput = document.createElement('textarea');
+      tempInput.value = code;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      
+      const copyBtn = event.currentTarget;
+      const originalText = copyBtn.innerHTML;
+      copyBtn.innerHTML = `<i data-lucide="check" class="w-3 h-3 text-emerald-500"></i> Copied!`;
+      lucide.createIcons();
+      setTimeout(() => {
+        copyBtn.innerHTML = originalText;
+        lucide.createIcons();
+      }, 2000);
+    }
+
+    // ==========================================
+    // CHALLENGE VALIDATION LOGIC
+    // ==========================================
+    function checkChallenge1() {
+      const avatarPos = document.getElementById('c1-select-avatar').value;
+      const badgePos = document.getElementById('c1-select-badge').value;
+      const badge = document.getElementById('c1-badge');
+      const avatar = document.getElementById('c1-avatar-box');
+      const feedback = document.getElementById('c1-feedback');
+
+      avatar.style.position = avatarPos;
+      badge.style.position = badgePos;
+
+      if (badgePos === 'absolute') {
+        badge.style.top = '-6px';
+        badge.style.right = '-6px';
+      } else {
+        badge.style.top = '0';
+        badge.style.right = '0';
+      }
+
+      if (avatarPos === 'relative' && badgePos === 'absolute') {
+        feedback.className = 'text-xs p-2.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-center';
+        feedback.innerHTML = '✨ Correct! Parent relative + child absolute places badge at top right!';
+        challengeStatus.c1 = true;
+      } else if (badgePos === 'absolute' && avatarPos === 'static') {
+        feedback.className = 'text-xs p-2.5 rounded-lg bg-amber-100 text-amber-800 font-medium text-center';
+        feedback.innerHTML = '⚠️ Almost! Badge is absolute, but avatar needs position: relative to anchor it!';
+        challengeStatus.c1 = false;
+      } else {
+        feedback.className = 'text-xs p-2.5 rounded-lg bg-slate-100 text-slate-500 font-medium text-center';
+        feedback.innerHTML = 'Keep experimenting!';
+        challengeStatus.c1 = false;
+      }
+      updateScoreTracker();
+    }
+
+    function checkChallenge2() {
+      const pos = document.getElementById('c2-select-pos').value;
+      const topVal = document.getElementById('c2-select-top').value;
+      const header = document.getElementById('c2-header');
+      const feedback = document.getElementById('c2-feedback');
+
+      header.style.position = pos;
+      header.style.top = topVal === '0' ? '0px' : 'auto';
+
+      if (pos === 'sticky' && topVal === '0') {
+        feedback.className = 'text-xs p-2.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-center';
+        feedback.innerHTML = '✨ Perfect! Header will stick on scroll with position: sticky and top: 0!';
+        challengeStatus.c2 = true;
+      } else if (pos === 'sticky' && topVal !== '0') {
+        feedback.className = 'text-xs p-2.5 rounded-lg bg-amber-100 text-amber-800 font-medium text-center';
+        feedback.innerHTML = '⚠️ Sticky requires an offset threshold (e.g. top: 0px) to stick!';
+        challengeStatus.c2 = false;
+      } else {
+        feedback.className = 'text-xs p-2.5 rounded-lg bg-slate-100 text-slate-500 font-medium text-center';
+        feedback.innerHTML = 'Header is not sticky yet.';
+        challengeStatus.c2 = false;
+      }
+      updateScoreTracker();
+    }
+
+    function checkChallenge3() {
+      const pos = document.getElementById('c3-select-pos').value;
+      const offsets = document.getElementById('c3-select-offsets').value;
+      const fab = document.getElementById('c3-fab');
+      const feedback = document.getElementById('c3-feedback');
+
+      fab.style.position = pos === 'fixed / absolute' ? 'absolute' : pos;
+
+      if (offsets === 'set' && pos === 'fixed / absolute') {
+        fab.style.bottom = '12px';
+        fab.style.right = '12px';
+        feedback.className = 'text-xs p-2.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-center';
+        feedback.innerHTML = '✨ Great job! Floating Action Button is locked at the bottom right corner!';
+        challengeStatus.c3 = true;
+      } else {
+        fab.style.bottom = 'auto';
+        fab.style.right = 'auto';
+        feedback.className = 'text-xs p-2.5 rounded-lg bg-slate-100 text-slate-500 font-medium text-center';
+        feedback.innerHTML = 'Set position to fixed/absolute and assign bottom/right offsets!';
+        challengeStatus.c3 = false;
+      }
+      updateScoreTracker();
+    }
+
+    function updateScoreTracker() {
+      const count = Object.values(challengeStatus).filter(Boolean).length;
+      document.getElementById('challenge-score').textContent = `${count} / 3`;
+    }
+
+    // ==========================================
+    // QUIZ LOGIC
+    // ==========================================
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = '';
+
+      quizQuestions.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4';
+
+        let optionsHTML = q.options.map((opt, oIdx) => `
+          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+            <input type="radio" name="q_${q.id}" value="${oIdx}" class="mt-0.5 accent-indigo-600">
+            <span class="text-xs sm:text-sm text-slate-700">${opt.text}</span>
+          </label>
+        `).join('');
+
+        card.innerHTML = `
+          <h3 class="font-bold text-slate-900 text-sm sm:text-base">${q.question}</h3>
+          <div class="space-y-2">${optionsHTML}</div>
+          <div id="q-explanation-${q.id}" class="hidden text-xs p-3 rounded-lg bg-indigo-50 text-indigo-900 border border-indigo-100">
+            <strong>Explanation:</strong> ${q.explanation}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function submitQuiz() {
+      let score = 0;
+
+      quizQuestions.forEach(q => {
+        const selected = document.querySelector(`input[name="q_${q.id}"]:checked`);
+        const explanationEl = document.getElementById(`q-explanation-${q.id}`);
+        explanationEl.classList.remove('hidden');
+
+        if (selected && q.options[parseInt(selected.value)].correct) {
+          score++;
+        }
+      });
+
+      const resultBox = document.getElementById('quiz-results');
+      const scoreDisplay = document.getElementById('quiz-score-display');
+      const feedbackText = document.getElementById('quiz-feedback-text');
+
+      scoreDisplay.textContent = `${score} / ${quizQuestions.length}`;
+      if (score === quizQuestions.length) {
+        feedbackText.textContent = "🏆 Perfect score! You have mastered CSS positioning concepts!";
+      } else if (score >= 2) {
+        feedbackText.textContent = "👍 Good effort! Review the explanations above to solidify your understanding.";
+      } else {
+        feedbackText.textContent = "📚 Keep practicing! Try re-reading the topics and experimenting in the lab.";
+      }
+
+      resultBox.classList.remove('hidden');
+      resultBox.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetQuiz() {
+      document.getElementById('quiz-results').classList.add('hidden');
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

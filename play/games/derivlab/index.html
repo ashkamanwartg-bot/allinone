@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DerivLab | LearnFun</title><meta name="description" content="See rates of change, tangents, maxima and minima on moving graphs."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+    
+    
+    
+
+    <!-- Tailwind CSS -->
+    <script src="../lib/tailwind.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        },
+                        accent: {
+                            pink: '#f43f5e',
+                            purple: '#a855f7',
+                            emerald: '#10b981',
+                            amber: '#f59e0b',
+                            cyan: '#06b6d4',
+                            orange: '#ff6b4a'
+                        },
+                        lightbg: '#f8fafc'
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- KaTeX for Math Formatting -->
+    <script src="../lib/katexstyle.js"></script>
+    <script src="../lib/katex.js"></script>
+    <script src="../lib/autorender.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="../lib/lucide.js"></script>
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #eef2ff 0%, #f0f9ff 50%, #fff7ed 100%);
+            color: #0f172a;
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Bright Cheerful Styles */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 15px 35px -5px rgba(99, 102, 241, 0.12), 0 5px 15px -3px rgba(0, 0, 0, 0.04);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 25px -5px rgba(148, 163, 184, 0.12);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.95);
+            border-color: rgba(99, 102, 241, 0.4);
+            transform: translateY(-4px) scale(1.01);
+            box-shadow: 0 20px 30px -10px rgba(99, 102, 241, 0.22);
+        }
+
+        /* Glowing Accent Gradients */
+        .glow-indigo {
+            box-shadow: 0 0 25px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #818cf8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4f46e5;
+        }
+
+        /* Cheerful Custom Input Range Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 4px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(79, 70, 229, 0.5);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+            background: #4338ca;
+        }
+
+        /* Tab Transition */
+        .tab-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.4s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-lightbg text-slate-800 min-h-screen flex flex-col relative selection:bg-brand-500 selection:text-white">
+
+    <!-- Dynamic Calculus Animated Background Canvas -->
+    <canvas id="calculusBgCanvas" class="fixed inset-0 pointer-events-none z-0 opacity-60"></canvas>
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-50 glass-panel border-b border-indigo-100/80 px-4 lg:px-8 py-3 transition-all duration-300">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <!-- Brand Logo -->
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('overview')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 via-brand-500 to-accent-pink p-0.5 shadow-lg shadow-brand-500/30">
+                    <div class="w-full h-full bg-white rounded-[10px] flex items-center justify-center">
+                        <i data-lucide="activity" class="w-5 h-5 text-brand-600"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="font-extrabold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-brand-700 via-brand-600 to-accent-pink">DerivLab</span>
+                        <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-700 font-mono border border-brand-200 font-bold">CLASS 12</span>
+                    </div>
+                    <p class="text-xs text-slate-500 -mt-0.5 hidden sm:block font-medium">Interactive Visual Calculus Learning Engine</p>
+                </div>
+            </div>
+
+            <!-- Global Action Bar -->
+            <div class="flex items-center space-x-3">
+                <button onclick="toggleFormulaDrawer()" class="px-3.5 py-2 rounded-xl bg-white/90 hover:bg-brand-50 border border-brand-200 text-xs font-bold text-slate-700 hover:text-brand-600 flex items-center space-x-1.5 shadow-sm transition">
+                    <i data-lucide="book-open" class="w-4 h-4 text-brand-500"></i>
+                    <span class="hidden md:inline">Formulas</span>
+                </button>
+                <button onclick="switchTab('quiz')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 via-brand-500 to-accent-pink text-white font-bold text-xs shadow-md shadow-brand-500/25 hover:shadow-lg hover:brightness-105 transition flex items-center space-x-1.5">
+                    <i data-lucide="award" class="w-4 h-4"></i>
+                    <span>Retention Quiz</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="relative z-10 flex-grow max-w-7xl w-full mx-auto px-4 lg:px-8 py-6 space-y-6">
+
+        <!-- Navigation Sub-Bar (Modules) -->
+        <nav class="flex items-center space-x-2 overflow-x-auto pb-2 scrollbar-none border-b border-indigo-100/80">
+            <button onclick="switchTab('overview')" id="tab-btn-overview" class="nav-tab active px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center space-x-2 whitespace-nowrap bg-brand-600 text-white shadow-md shadow-brand-500/20">
+                <i data-lucide="compass" class="w-4 h-4"></i>
+                <span>0. Overview</span>
+            </button>
+            <button onclick="switchTab('rate')" id="tab-btn-rate" class="nav-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-brand-600 hover:bg-white/80 flex items-center space-x-2 whitespace-nowrap transition">
+                <i data-lucide="trending-up" class="w-4 h-4 text-accent-cyan"></i>
+                <span>6.1 Rate of Change</span>
+            </button>
+            <button onclick="switchTab('incdec')" id="tab-btn-incdec" class="nav-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-brand-600 hover:bg-white/80 flex items-center space-x-2 whitespace-nowrap transition">
+                <i data-lucide="line-chart" class="w-4 h-4 text-accent-purple"></i>
+                <span>6.2 Inc / Dec Functions</span>
+            </button>
+            <button onclick="switchTab('tangent')" id="tab-btn-tangent" class="nav-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-brand-600 hover:bg-white/80 flex items-center space-x-2 whitespace-nowrap transition">
+                <i data-lucide="spline" class="w-4 h-4 text-accent-emerald"></i>
+                <span>6.3 Tangents & Normals</span>
+            </button>
+            <button onclick="switchTab('maxmin')" id="tab-btn-maxmin" class="nav-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-brand-600 hover:bg-white/80 flex items-center space-x-2 whitespace-nowrap transition">
+                <i data-lucide="maximize-2" class="w-4 h-4 text-accent-pink"></i>
+                <span>6.4 Maxima & Minima</span>
+            </button>
+            <button onclick="switchTab('approx')" id="tab-btn-approx" class="nav-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-brand-600 hover:bg-white/80 flex items-center space-x-2 whitespace-nowrap transition">
+                <i data-lucide="percent" class="w-4 h-4 text-accent-amber"></i>
+                <span>6.5 Approximations</span>
+            </button>
+        </nav>
+
+        <!-- TAB 0: OVERVIEW -->
+        <div id="tab-overview" class="tab-content active space-y-8">
+            <!-- Hero Card -->
+            <div class="relative rounded-3xl glass-panel p-6 sm:p-10 overflow-hidden border border-white shadow-xl bg-gradient-to-br from-white/90 via-indigo-50/50 to-amber-50/40">
+                <div class="relative z-10 max-w-2xl space-y-4">
+                    <div class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-brand-100 border border-brand-200 text-brand-700 text-xs font-bold shadow-sm">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-brand-600"></i>
+                        <span>Visual Mathematics & Calculus Engine</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                        Master <span class="bg-clip-text text-transparent bg-gradient-to-r from-brand-600 via-accent-purple to-accent-pink">Application of Derivatives</span> Visually
+                    </h1>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-normal">
+                        Experience math coming alive! Visualize physical rate changes, dynamic tangent slopes, optimization curves, and differentials through real-time interactive simulations.
+                    </p>
+                    <div class="pt-2 flex flex-wrap gap-4">
+                        <button onclick="switchTab('rate')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-700 hover:to-brand-600 text-white font-bold text-sm shadow-lg shadow-brand-500/30 transition flex items-center space-x-2">
+                            <span>Start Module 1</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="switchTab('maxmin')" class="px-6 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-sm shadow-md transition flex items-center space-x-2">
+                            <i data-lucide="box" class="w-4 h-4 text-accent-purple"></i>
+                            <span>Jump to Box Optimization</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NCERT Syllabus Module Cards Grid -->
+            <div>
+                <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center space-x-2">
+                    <i data-lucide="layers" class="w-5 h-5 text-brand-600"></i>
+                    <span>Roadmap</span>
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    
+                    <!-- Card 1 -->
+                    <div onclick="switchTab('rate')" class="glass-card p-5 rounded-2xl cursor-pointer group">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center font-mono font-bold">
+                                6.1
+                            </div>
+                            <span class="text-xs font-bold text-brand-600 group-hover:translate-x-1 transition-transform flex items-center">Explore <i data-lucide="chevron-right" class="w-4 h-4"></i></span>
+                        </div>
+                        <h3 class="font-bold text-base text-slate-900 mb-1 group-hover:text-brand-600 transition">Rate of Change of Quantities</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                            Understand $\frac{dy}{dx}$ as instantaneous rate of change. Visualize expanding ripples and sliding ladders.
+                        </p>
+                        <div class="text-[11px] font-mono text-slate-700 bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+                            Key: $\frac{dA}{dt} = 2\pi r \frac{dr}{dt}$
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div onclick="switchTab('incdec')" class="glass-card p-5 rounded-2xl cursor-pointer group">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-mono font-bold">
+                                6.2
+                            </div>
+                            <span class="text-xs font-bold text-purple-600 group-hover:translate-x-1 transition-transform flex items-center">Explore <i data-lucide="chevron-right" class="w-4 h-4"></i></span>
+                        </div>
+                        <h3 class="font-bold text-base text-slate-900 mb-1 group-hover:text-purple-600 transition">Increasing & Decreasing Functions</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                            Check slope sign test $f'(x) > 0$ vs $f'(x) < 0$. Interactive tangent angle indicator and interval splitters.
+                        </p>
+                        <div class="text-[11px] font-mono text-slate-700 bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+                            Key: $f'(x) > 0 \implies \text{Strictly Inc}$
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div onclick="switchTab('tangent')" class="glass-card p-5 rounded-2xl cursor-pointer group">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-mono font-bold">
+                                6.3
+                            </div>
+                            <span class="text-xs font-bold text-emerald-600 group-hover:translate-x-1 transition-transform flex items-center">Explore <i data-lucide="chevron-right" class="w-4 h-4"></i></span>
+                        </div>
+                        <h3 class="font-bold text-base text-slate-900 mb-1 group-hover:text-emerald-600 transition">Tangents & Normals</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                            Construct tangent line $y - y_0 = m(x - x_0)$ and normal line perpendicular to curves in real time.
+                        </p>
+                        <div class="text-[11px] font-mono text-slate-700 bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+                            Key: $m_{\text{normal}} = -\frac{1}{f'(x_0)}$
+                        </div>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div onclick="switchTab('maxmin')" class="glass-card p-5 rounded-2xl cursor-pointer group">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-mono font-bold">
+                                6.4
+                            </div>
+                            <span class="text-xs font-bold text-rose-600 group-hover:translate-x-1 transition-transform flex items-center">Explore <i data-lucide="chevron-right" class="w-4 h-4"></i></span>
+                        </div>
+                        <h3 class="font-bold text-base text-slate-900 mb-1 group-hover:text-rose-600 transition">Maxima & Minima</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                            First & Second derivative test ($f''(x)$). Interactive optimization of box volume made from metal sheet.
+                        </p>
+                        <div class="text-[11px] font-mono text-slate-700 bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+                            Key: $f'(c) = 0 \text{ and } f''(c) < 0 \implies \text{Max}$
+                        </div>
+                    </div>
+
+                    <!-- Card 5 -->
+                    <div onclick="switchTab('approx')" class="glass-card p-5 rounded-2xl cursor-pointer group">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-mono font-bold">
+                                6.5
+                            </div>
+                            <span class="text-xs font-bold text-amber-600 group-hover:translate-x-1 transition-transform flex items-center">Explore <i data-lucide="chevron-right" class="w-4 h-4"></i></span>
+                        </div>
+                        <h3 class="font-bold text-base text-slate-900 mb-1 group-hover:text-amber-600 transition">Approximations & Differentials</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                            Approximate complex roots like $\sqrt{25.3}$ using linear differentials $dy = f'(x)dx$.
+                        </p>
+                        <div class="text-[11px] font-mono text-slate-700 bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+                            Key: $f(x + \Delta x) \approx f(x) + f'(x)\Delta x$
+                        </div>
+                    </div>
+
+                    <!-- Card 6 - Quiz -->
+                    <div onclick="switchTab('quiz')" class="glass-card p-5 rounded-2xl cursor-pointer group border-brand-300 bg-gradient-to-br from-indigo-50/80 to-pink-50/80">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-mono font-bold shadow-md shadow-brand-500/30">
+                                <i data-lucide="trophy" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-xs font-bold text-brand-600 group-hover:translate-x-1 transition-transform flex items-center">Test Skills <i data-lucide="chevron-right" class="w-4 h-4"></i></span>
+                        </div>
+                        <h3 class="font-bold text-base text-slate-900 mb-1 group-hover:text-brand-600 transition">Mastery Quiz</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                            Challenge yourself with interactive exam-oriented questions, instant visual feedback, and solution steps.
+                        </p>
+                        <div class="text-[11px] font-mono text-brand-700 bg-white/90 p-2.5 rounded-xl border border-brand-200 font-bold shadow-sm">
+                            Status: Ready for evaluation
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 1: RATE OF CHANGE OF QUANTITIES -->
+        <div id="tab-rate" class="tab-content space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 glass-panel p-5 rounded-2xl border-l-4 border-l-brand-600">
+                <div>
+                    <span class="text-xs font-mono text-brand-600 font-bold uppercase tracking-wider">Part 1</span>
+                    <h2 class="text-2xl font-bold text-slate-900">Rate of Change of Quantities</h2>
+                    <p class="text-slate-600 text-xs sm:text-sm">Whenever a quantity $y$ varies with another variable $x$, the derivative $\frac{dy}{dx}$ represents its instantaneous rate of change.</p>
+                </div>
+                <!-- Model Switcher -->
+                <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 self-start md:self-auto shadow-inner">
+                    <button onclick="setRateModel('circle')" id="rate-btn-circle" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-brand-600 shadow-sm transition">Expanding Ripple</button>
+                    <button onclick="setRateModel('ladder')" id="rate-btn-ladder" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Sliding Ladder</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Interactive Canvas Visualization -->
+                <div class="lg:col-span-7 glass-panel p-5 rounded-2xl flex flex-col items-center justify-center min-h-[380px] relative">
+                    <canvas id="rateCanvas" class="w-full h-80 rounded-2xl bg-slate-50 border border-slate-200 cursor-crosshair shadow-inner"></canvas>
+                    
+                    <!-- Real-Time Readout Overlay -->
+                    <div class="absolute top-8 left-8 glass-panel px-4 py-2.5 rounded-xl text-xs space-y-1 font-mono border border-white/90 shadow-md">
+                        <div class="flex items-center space-x-2 text-brand-700 font-bold">
+                            <span id="rate-param-1-label">Radius (r):</span>
+                            <span id="rate-param-1-val">5.0 cm</span>
+                        </div>
+                        <div class="flex items-center space-x-2 text-emerald-600 font-bold">
+                            <span id="rate-param-2-label">dr/dt:</span>
+                            <span id="rate-param-2-val">2.0 cm/s</span>
+                        </div>
+                        <div class="flex items-center space-x-2 text-purple-700 font-bold border-t border-slate-200 pt-1">
+                            <span id="rate-result-label">dA/dt:</span>
+                            <span id="rate-result-val">62.83 cm²/s</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control Panel & NCERT Math Derivation -->
+                <div class="lg:col-span-5 space-y-5">
+                    <!-- Interactive Sliders -->
+                    <div class="glass-panel p-5 rounded-2xl space-y-4">
+                        <h3 class="font-bold text-sm text-slate-800 flex items-center space-x-2">
+                            <i data-lucide="sliders" class="w-4 h-4 text-brand-600"></i>
+                            <span>Simulation Controls</span>
+                        </h3>
+
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-slate-700" id="slider-1-text">Radius $r$ (cm)</span>
+                                <span class="font-mono text-brand-600 font-bold" id="slider-1-val-display">5 cm</span>
+                            </div>
+                            <input type="range" id="rate-slider-1" min="1" max="12" step="0.5" value="5" class="w-full">
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-slate-700" id="slider-2-text">Expansion Speed $\frac{dr}{dt}$ (cm/s)</span>
+                                <span class="font-mono text-emerald-600 font-bold" id="slider-2-val-display">2 cm/s</span>
+                            </div>
+                            <input type="range" id="rate-slider-2" min="0.5" max="5" step="0.5" value="2" class="w-full">
+                        </div>
+                    </div>
+
+                    <!-- Step-by-step NCERT Text Breakdown -->
+                    <div class="glass-panel p-5 rounded-2xl space-y-3 text-xs leading-relaxed">
+                        <h4 class="font-bold text-slate-800 text-sm flex items-center space-x-2 border-b border-slate-200 pb-2">
+                            <i data-lucide="book" class="w-4 h-4 text-brand-600"></i>
+                            <span id="rate-ncert-title">Example Breakdown</span>
+                        </h4>
+                        <div id="rate-math-steps" class="space-y-2 text-slate-700 font-sans">
+                            <!-- Injected dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: INCREASING & DECREASING FUNCTIONS -->
+        <div id="tab-incdec" class="tab-content space-y-6">
+            <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-accent-purple">
+                <span class="text-xs font-mono text-accent-purple font-bold uppercase tracking-wider">Part 2</span>
+                <h2 class="text-2xl font-bold text-slate-900">Increasing & Decreasing Functions</h2>
+                <p class="text-slate-600 text-xs sm:text-sm">Let $f$ be continuous on $[a,b]$ and differentiable on $(a,b)$. Then $f$ is strictly increasing if $f'(x) > 0$ and strictly decreasing if $f'(x) < 0$.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Curve Graph Plotter -->
+                <div class="lg:col-span-8 glass-panel p-5 rounded-2xl relative min-h-[400px]">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs text-slate-500 font-mono">Function:</span>
+                            <span id="incdec-func-display" class="text-sm font-bold font-mono text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">f(x) = x³ - 3x² + 4</span>
+                        </div>
+                        <div class="flex items-center space-x-3 text-xs font-bold">
+                            <span class="inline-flex items-center"><span class="w-3 h-3 rounded-full bg-emerald-500 mr-1.5 shadow-sm"></span> Inc ($f' > 0$)</span>
+                            <span class="inline-flex items-center"><span class="w-3 h-3 rounded-full bg-rose-500 mr-1.5 shadow-sm"></span> Dec ($f' < 0$)</span>
+                        </div>
+                    </div>
+                    <canvas id="incdecCanvas" class="w-full h-80 rounded-2xl bg-slate-50 border border-slate-200 cursor-ew-resize shadow-inner"></canvas>
+
+                    <div class="mt-4 flex items-center space-x-4">
+                        <span class="text-xs text-slate-700 font-bold">Inspect Point $x$:</span>
+                        <input type="range" id="incdec-x-slider" min="-1.5" max="3.5" step="0.05" value="0.5" class="flex-grow">
+                        <span id="incdec-x-val" class="font-mono text-xs font-bold text-brand-700 px-2.5 py-1 bg-white rounded-lg border border-slate-200 shadow-sm">x = 0.50</span>
+                    </div>
+                </div>
+
+                <!-- Analysis Sidebar -->
+                <div class="lg:col-span-4 space-y-5">
+                    <!-- Dynamic Derivative Readout Card -->
+                    <div class="glass-panel p-5 rounded-2xl space-y-4">
+                        <h3 class="font-bold text-sm text-slate-800">Derivative Sign Inspector</h3>
+                        
+                        <div class="p-3 bg-white rounded-xl border border-slate-200 shadow-sm space-y-2 font-mono text-xs">
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">f(x) value:</span>
+                                <span id="incdec-fy" class="text-slate-900 font-bold">3.375</span>
+                            </div>
+                            <div class="flex justify-between border-t border-slate-100 pt-2">
+                                <span class="text-slate-500">Slope f'(x):</span>
+                                <span id="incdec-fprime" class="font-bold text-rose-600">-2.250</span>
+                            </div>
+                            <div class="flex justify-between border-t border-slate-100 pt-2">
+                                <span class="text-slate-500">Tangent Angle θ:</span>
+                                <span id="incdec-angle" class="text-amber-600 font-bold">-66.0°</span>
+                            </div>
+                        </div>
+
+                        <!-- Status Badge -->
+                        <div id="incdec-status-badge" class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center space-x-3 shadow-sm">
+                            <i data-lucide="trending-down" class="w-5 h-5 flex-shrink-0 text-rose-600"></i>
+                            <div>
+                                <div class="font-bold text-xs uppercase tracking-wide">Strictly Decreasing</div>
+                                <div class="text-[11px] opacity-90">Since $f'(x) < 0$, tangent slopes downward.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NCERT Critical Points List -->
+                    <div class="glass-panel p-5 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider">Interval Partition Analysis</h4>
+                        <p class="text-xs text-slate-600">Critical points occur where $f'(x) = 3x^2 - 6x = 0 \implies x = 0, 2$.</p>
+                        <div class="space-y-2 font-mono text-xs">
+                            <div class="p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm flex justify-between items-center">
+                                <span class="text-slate-600">( -∞, 0 )</span>
+                                <span class="text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">f'(x) > 0 (Increasing)</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm flex justify-between items-center">
+                                <span class="text-slate-600">( 0, 2 )</span>
+                                <span class="text-rose-600 font-bold bg-rose-50 px-2 py-0.5 rounded border border-rose-200">f'(x) < 0 (Decreasing)</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm flex justify-between items-center">
+                                <span class="text-slate-600">( 2, ∞ )</span>
+                                <span class="text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">f'(x) > 0 (Increasing)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: TANGENTS & NORMALS -->
+        <div id="tab-tangent" class="tab-content space-y-6">
+            <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-accent-emerald">
+                <span class="text-xs font-mono text-emerald-600 font-bold uppercase tracking-wider">Part 3</span>
+                <h2 class="text-2xl font-bold text-slate-900">Tangents & Normals</h2>
+                <p class="text-slate-600 text-xs sm:text-sm">The slope of the tangent to curve $y = f(x)$ at $(x_0, y_0)$ is $m = f'(x_0)$. The normal is perpendicular to the tangent with slope $m_N = -\frac{1}{m}$.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Interactive Graph -->
+                <div class="lg:col-span-8 glass-panel p-5 rounded-2xl relative">
+                    <canvas id="tangentCanvas" class="w-full h-88 rounded-2xl bg-slate-50 border border-slate-200 shadow-inner"></canvas>
+                    
+                    <div class="mt-4 flex items-center space-x-4">
+                        <span class="text-xs text-slate-700 font-bold">Point of Tangency ($x_0$):</span>
+                        <input type="range" id="tangent-x-slider" min="-2" max="2" step="0.05" value="1" class="flex-grow">
+                        <span id="tangent-x-val" class="font-mono text-xs font-bold text-emerald-700 px-2.5 py-1 bg-white rounded-lg border border-slate-200 shadow-sm">x₀ = 1.00</span>
+                    </div>
+                </div>
+
+                <!-- Equation Output Sidecard -->
+                <div class="lg:col-span-4 space-y-5">
+                    <div class="glass-panel p-5 rounded-2xl space-y-4">
+                        <h3 class="font-bold text-sm text-slate-800">Curve Equation: $y = x^3 - x$</h3>
+
+                        <!-- Tangent Equation Card -->
+                        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2 shadow-sm">
+                            <div class="flex items-center justify-between text-xs text-emerald-700 font-bold uppercase">
+                                <span>Tangent Line</span>
+                                <i data-lucide="minus" class="w-4 h-4"></i>
+                            </div>
+                            <div class="font-mono text-xs text-slate-600">
+                                Slope $m = 3(x_0)^2 - 1 =$ <span id="tangent-slope-val" class="font-bold text-slate-900">2.00</span>
+                            </div>
+                            <div class="font-mono text-xs text-emerald-900 font-bold bg-white p-2.5 rounded-lg border border-emerald-200 shadow-sm" id="tangent-eq-display">
+                                y - 0 = 2(x - 1)
+                            </div>
+                        </div>
+
+                        <!-- Normal Equation Card -->
+                        <div class="p-4 rounded-xl bg-purple-50 border border-purple-200 space-y-2 shadow-sm">
+                            <div class="flex items-center justify-between text-xs text-purple-700 font-bold uppercase">
+                                <span>Normal Line (⊥)</span>
+                                <i data-lucide="split" class="w-4 h-4"></i>
+                            </div>
+                            <div class="font-mono text-xs text-slate-600">
+                                Slope $m_N = -\frac{1}{m} =$ <span id="normal-slope-val" class="font-bold text-slate-900">-0.50</span>
+                            </div>
+                            <div class="font-mono text-xs text-purple-900 font-bold bg-white p-2.5 rounded-lg border border-purple-200 shadow-sm" id="normal-eq-display">
+                                y - 0 = -0.5(x - 1)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Geometric Concept -->
+                    <div class="glass-panel p-5 rounded-2xl text-xs space-y-2 text-slate-600">
+                        <div class="font-bold text-slate-800 flex items-center space-x-1.5">
+                            <i data-lucide="compass" class="w-4 h-4 text-brand-600"></i>
+                            <span>Key property</span>
+                        </div>
+                        <p>Since the tangent and normal are perpendicular at $(x_0, y_0)$, their product of slopes is $m \times m_N = -1$.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: MAXIMA & MINIMA -->
+        <div id="tab-maxmin" class="tab-content space-y-6">
+            <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-accent-pink">
+                <span class="text-xs font-mono text-rose-600 font-bold uppercase tracking-wider">Part 4</span>
+                <h2 class="text-2xl font-bold text-slate-900">Maxima & Minima (Optimization)</h2>
+                <p class="text-slate-600 text-xs sm:text-sm">Famous problem: A square sheet of side $18\text{ cm}$ is used to make an open box by cutting square corners of side $x$. Find $x$ for maximum volume.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Box Cutting Interactive Canvas -->
+                <div class="lg:col-span-7 glass-panel p-5 rounded-2xl flex flex-col items-center justify-center min-h-[380px] relative">
+                    <canvas id="maxminCanvas" class="w-full h-80 rounded-2xl bg-slate-50 border border-slate-200 shadow-inner"></canvas>
+
+                    <div class="absolute top-8 right-8 glass-panel px-4 py-2.5 rounded-xl text-xs font-mono text-slate-700 border border-white/90 shadow-md">
+                        <div>Sheet: <span class="text-slate-900 font-bold">18 cm × 18 cm</span></div>
+                        <div>Cutout $x$: <span id="box-x-readout" class="text-rose-600 font-bold">3.0 cm</span></div>
+                        <div class="text-brand-600 font-bold border-t border-slate-200 mt-1 pt-1">
+                            Volume V(x): <span id="box-v-readout">432.0 cm³</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Optimization Curve & Controls -->
+                <div class="lg:col-span-5 space-y-5">
+                    <div class="glass-panel p-5 rounded-2xl space-y-4">
+                        <h3 class="font-bold text-sm text-slate-800">Cutout Corner Slider ($x$)</h3>
+                        
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-slate-700">Corner Cut $x$ (cm)</span>
+                                <span id="box-x-slider-val" class="font-mono text-rose-600 font-bold">3.0 cm</span>
+                            </div>
+                            <input type="range" id="box-x-slider" min="0.1" max="8.9" step="0.1" value="3.0" class="w-full">
+                        </div>
+
+                        <!-- Derivative Test Box -->
+                        <div class="p-3 bg-white rounded-xl border border-slate-200 shadow-sm text-xs font-mono space-y-1.5">
+                            <div class="text-slate-600">Volume Equation: $V(x) = x(18 - 2x)^2$</div>
+                            <div class="text-slate-600">First Derivative: $V'(x) = 12(x-3)(x-9)$</div>
+                            <div class="flex justify-between border-t border-slate-100 pt-1.5">
+                                <span class="text-slate-700">V'(x) slope:</span>
+                                <span id="box-vprime-display" class="font-bold text-emerald-600">0.00 (Critical Point)</span>
+                            </div>
+                        </div>
+
+                        <!-- Optimization Status -->
+                        <div id="maxmin-status" class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center space-x-3 shadow-sm">
+                            <i data-lucide="check-circle-2" class="w-5 h-5 flex-shrink-0 text-emerald-600"></i>
+                            <div>
+                                <div class="font-bold text-xs uppercase">Absolute Maximum Volume!</div>
+                                <div class="text-[11px] opacity-90">At $x = 3\text{ cm}$, $V'(x) = 0$ and $V''(3) = -72 < 0$.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Volume Curve Graph Mini Canvas -->
+                    <div class="glass-panel p-4 rounded-2xl space-y-2">
+                        <div class="flex justify-between items-center text-xs text-slate-700 font-bold">
+                            <span>Volume Curve $V(x)$</span>
+                            <span class="text-rose-600 font-mono text-[11px] bg-rose-50 px-2 py-0.5 rounded border border-rose-200">Peak at x = 3 cm</span>
+                        </div>
+                        <canvas id="volumeCurveCanvas" class="w-full h-28 rounded-xl bg-slate-50 border border-slate-200 shadow-inner"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: APPROXIMATIONS -->
+        <div id="tab-approx" class="tab-content space-y-6">
+            <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-accent-amber">
+                <span class="text-xs font-mono text-amber-600 font-bold uppercase tracking-wider">Part 5</span>
+                <h2 class="text-2xl font-bold text-slate-900">Approximations & Differentials</h2>
+                <p class="text-slate-600 text-xs sm:text-sm">Differential $dy = f'(x)\Delta x$ is used to estimate small changes $\Delta y$. Approximation formula: $f(x + \Delta x) \approx f(x) + f'(x)\Delta x$.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Interactive Approximation Estimator -->
+                <div class="lg:col-span-6 glass-panel p-6 rounded-2xl space-y-5">
+                    <h3 class="font-bold text-base text-slate-800 border-b border-slate-200 pb-2">
+                        Interactive Calculator: Estimate $\sqrt{25 + \Delta x}$
+                    </h3>
+
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-xs font-semibold">
+                            <span class="text-slate-700">Small Increment $\Delta x$:</span>
+                            <span id="approx-dx-val" class="font-mono text-amber-600 font-bold">+0.30</span>
+                        </div>
+                        <input type="range" id="approx-dx-slider" min="-1.5" max="1.5" step="0.05" value="0.30" class="w-full">
+                    </div>
+
+                    <!-- Comparison Table -->
+                    <div class="space-y-3 pt-2">
+                        <div class="p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm flex justify-between items-center text-xs">
+                            <span class="text-slate-600">Base Point $x = 25$:</span>
+                            <span class="font-mono text-slate-900 font-bold">$f(25) = \sqrt{25} = 5.0$</span>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm flex justify-between items-center text-xs">
+                            <span class="text-slate-600">Differential $dy = \frac{1}{2\sqrt{x}}\Delta x$:</span>
+                            <span id="approx-dy-val" class="font-mono text-amber-600 font-bold">+0.0300</span>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-brand-50 border border-brand-200 shadow-sm flex justify-between items-center text-xs">
+                            <span class="text-brand-700 font-bold">Differential Approx $\sqrt{25.3}$:</span>
+                            <span id="approx-result-val" class="font-mono text-brand-700 font-bold text-sm">5.0300</span>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 shadow-sm flex justify-between items-center text-xs">
+                            <span class="text-emerald-700 font-bold">Exact Calculator Value:</span>
+                            <span id="approx-exact-val" class="font-mono text-emerald-800 font-bold">5.0299</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Geometric Error Visualization Canvas -->
+                <div class="lg:col-span-6 glass-panel p-5 rounded-2xl flex flex-col justify-between">
+                    <div>
+                        <h4 class="font-bold text-sm text-slate-800 mb-1">Linear Tangent Approximation Error</h4>
+                        <p class="text-xs text-slate-600 mb-3">Notice how the tangent line (blue) stays extremely close to the actual curve (purple) for small $\Delta x$.</p>
+                    </div>
+                    <canvas id="approxCanvas" class="w-full h-64 rounded-2xl bg-slate-50 border border-slate-200 shadow-inner"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 6: RETENTION QUIZ -->
+        <div id="tab-quiz" class="tab-content space-y-6">
+            <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-brand-600 flex justify-between items-center">
+                <div>
+                    <span class="text-xs font-mono text-brand-600 font-bold uppercase tracking-wider">Chapter Test</span>
+                    <h2 class="text-2xl font-bold text-slate-900">Interactive Retention Quiz</h2>
+                    <p class="text-slate-600 text-xs sm:text-sm">Test your conceptual understanding of derivatives with real-time feedback.</p>
+                </div>
+                <div class="px-4 py-2 bg-white rounded-xl border border-slate-200 text-right shadow-sm">
+                    <span class="text-xs text-slate-500 font-medium">Score</span>
+                    <div id="quiz-score" class="text-xl font-bold font-mono text-brand-600">0 / 4</div>
+                </div>
+            </div>
+
+            <!-- Quiz Container -->
+            <div id="quiz-box" class="glass-panel p-6 sm:p-8 rounded-2xl space-y-6">
+                <!-- Injected dynamically -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- NCERT Cheat Sheet Modal Drawer -->
+    <div id="formula-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-panel max-w-2xl w-full max-h-[85vh] rounded-3xl border border-white p-6 flex flex-col overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="book-open" class="w-5 h-5 text-brand-600"></i>
+                    <h3 class="font-bold text-lg text-slate-900">Derivative Formulas Cheat Sheet</h3>
+                </div>
+                <button onclick="toggleFormulaDrawer()" class="p-1.5 rounded-xl text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="overflow-y-auto space-y-4 py-4 pr-1 text-xs">
+                <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1">
+                    <div class="font-bold text-brand-700">1. Rate of Change</div>
+                    <div class="font-mono text-slate-800">$$\frac{dy}{dx} = \text{Instantaneous rate of change of } y \text{ w.r.t } x$$</div>
+                    <div class="font-mono text-slate-600">If $x = f(t)$ and $y = g(t)$, then $\frac{dy}{dx} = \frac{dy/dt}{dx/dt}$.</div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1">
+                    <div class="font-bold text-purple-700">2. Increasing & Decreasing Functions</div>
+                    <div class="font-mono text-slate-800">Strictly Increasing: $f'(x) > 0 \quad \forall x \in (a,b)$</div>
+                    <div class="font-mono text-slate-800">Strictly Decreasing: $f'(x) < 0 \quad \forall x \in (a,b)$</div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1">
+                    <div class="font-bold text-emerald-700">3. Tangents & Normals</div>
+                    <div class="font-mono text-slate-800">Tangent Equation: $y - y_0 = f'(x_0)(x - x_0)$</div>
+                    <div class="font-mono text-slate-800">Normal Equation: $y - y_0 = -\frac{1}{f'(x_0)}(x - x_0)$</div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1">
+                    <div class="font-bold text-rose-700">4. Second Derivative Test for Maxima / Minima</div>
+                    <div class="font-mono text-slate-800">Find $c$ where $f'(c) = 0$:</div>
+                    <div class="font-mono text-slate-600">• If $f''(c) < 0 \implies x = c$ is Local Maxima</div>
+                    <div class="font-mono text-slate-600">• If $f''(c) > 0 \implies x = c$ is Local Minima</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State variables
+        let currentTab = 'overview';
+        let currentRateModel = 'circle';
+
+        // Background animation handle
+        let bgAnimationId = null;
+
+        // Initialize Lucide Icons & KaTeX
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false}
+                ]
+            });
+
+            // Start animated background
+            initCalculusBackground();
+
+            // Init Canvas Renderers
+            initRateCanvas();
+            initIncDecCanvas();
+            initTangentCanvas();
+            initMaxMinCanvas();
+            initApproxCanvas();
+            initQuiz();
+
+            window.addEventListener('resize', () => {
+                resizeBgCanvas();
+                drawRate();
+                drawIncDec();
+                drawTangent();
+                drawMaxMin();
+                drawApprox();
+            });
+        });
+
+        // CALCULUS ANIMATED BACKGROUND ENGINE
+        function initCalculusBackground() {
+            const canvas = document.getElementById('calculusBgCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            function resizeBgCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resizeBgCanvas();
+
+            // Animated math symbols
+            const symbols = ['dy/dx', "f'(x)", 'Δx → 0', '∫', 'd/dt', 'lim Δy/Δx', 'f"(x) < 0', 'max', 'min', 'dA/dt'];
+            const floatingItems = [];
+
+            for (let i = 0; i < 22; i++) {
+                floatingItems.push({
+                    text: symbols[Math.floor(Math.random() * symbols.length)],
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    vx: (Math.random() - 0.5) * 0.6,
+                    vy: (Math.random() - 0.5) * 0.6,
+                    size: 13 + Math.random() * 12,
+                    opacity: 0.15 + Math.random() * 0.25,
+                    color: ['#6366f1', '#a855f7', '#10b981', '#f43f5e', '#06b6d4'][Math.floor(Math.random() * 5)]
+                });
+            }
+
+            let t = 0;
+
+            function animateBg() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                t += 0.012;
+
+                // 1. Draw smooth animated derivative curves (Sine Waves with sliding tangent vectors)
+                const waveHeight = canvas.height * 0.35;
+                
+                // Curve 1 (Indigo)
+                ctx.beginPath();
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = 'rgba(99, 102, 241, 0.22)';
+                for (let x = 0; x <= canvas.width; x += 10) {
+                    const y = waveHeight + Math.sin(x * 0.005 + t) * 60 + Math.cos(x * 0.002 - t*0.5) * 30;
+                    if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                // Tangent Runner on Curve 1
+                const runnerX = (t * 80) % (canvas.width + 100) - 50;
+                const runnerY = waveHeight + Math.sin(runnerX * 0.005 + t) * 60 + Math.cos(runnerX * 0.002 - t*0.5) * 30;
+                const slope = 0.005 * 60 * Math.cos(runnerX * 0.005 + t) - 0.002 * 30 * Math.sin(runnerX * 0.002 - t*0.5);
+
+                // Draw tangent line snippet
+                ctx.beginPath();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#f43f5e';
+                ctx.moveTo(runnerX - 40, runnerY - 40 * slope);
+                ctx.lineTo(runnerX + 40, runnerY + 40 * slope);
+                ctx.stroke();
+
+                // Tangent point
+                ctx.beginPath();
+                ctx.fillStyle = '#6366f1';
+                ctx.arc(runnerX, runnerY, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Curve 2 (Emerald)
+                const wave2Height = canvas.height * 0.75;
+                ctx.beginPath();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = 'rgba(16, 185, 129, 0.2)';
+                for (let x = 0; x <= canvas.width; x += 10) {
+                    const y = wave2Height + Math.sin(x * 0.004 - t * 0.8) * 50;
+                    if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                // 2. Render floating calculus symbols
+                floatingItems.forEach(item => {
+                    item.x += item.vx;
+                    item.y += item.vy;
+
+                    if (item.x < -50) item.x = canvas.width + 50;
+                    if (item.x > canvas.width + 50) item.x = -50;
+                    if (item.y < -50) item.y = canvas.height + 50;
+                    if (item.y > canvas.height + 50) item.y = -50;
+
+                    ctx.font = `600 ${item.size}px 'JetBrains Mono', monospace`;
+                    ctx.fillStyle = item.color;
+                    ctx.globalAlpha = item.opacity;
+                    ctx.fillText(item.text, item.x, item.y);
+                    ctx.globalAlpha = 1.0;
+                });
+
+                bgAnimationId = requestAnimationFrame(animateBg);
+            }
+
+            animateBg();
+        }
+
+        function resizeBgCanvas() {
+            const canvas = document.getElementById('calculusBgCanvas');
+            if (canvas) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        }
+
+        // Tab Navigation Switcher
+        function switchTab(tabId) {
+            currentTab = tabId;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(el => {
+                el.classList.remove('bg-brand-600', 'text-white', 'shadow-md', 'shadow-brand-500/20');
+                el.classList.add('text-slate-600');
+            });
+
+            const activeContent = document.getElementById(`tab-${tabId}`);
+            if (activeContent) activeContent.classList.add('active');
+
+            const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-brand-600', 'text-white', 'shadow-md', 'shadow-brand-500/20');
+                activeBtn.classList.remove('text-slate-600');
+            }
+
+            // Trigger redraws on tab change for responsive scaling
+            setTimeout(() => {
+                if (tabId === 'rate') drawRate();
+                if (tabId === 'incdec') drawIncDec();
+                if (tabId === 'tangent') drawTangent();
+                if (tabId === 'maxmin') drawMaxMin();
+                if (tabId === 'approx') drawApprox();
+            }, 50);
+        }
+
+        function toggleFormulaDrawer() {
+            const modal = document.getElementById('formula-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        // MODULE 1: RATE OF CHANGE
+        function setRateModel(model) {
+            currentRateModel = model;
+            const circleBtn = document.getElementById('rate-btn-circle');
+            const ladderBtn = document.getElementById('rate-btn-ladder');
+            
+            if (model === 'circle') {
+                circleBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-brand-600 shadow-sm transition";
+                ladderBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+                document.getElementById('slider-1-text').innerText = "Radius r (cm)";
+                document.getElementById('slider-2-text').innerText = "Expansion Speed dr/dt (cm/s)";
+                document.getElementById('rate-param-1-label').innerText = "Radius (r):";
+                document.getElementById('rate-param-2-label').innerText = "dr/dt:";
+                document.getElementById('rate-result-label').innerText = "dA/dt:";
+            } else {
+                ladderBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-brand-600 shadow-sm transition";
+                circleBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+                document.getElementById('slider-1-text').innerText = "Bottom Distance x (m)";
+                document.getElementById('slider-2-text').innerText = "Pulling Speed dx/dt (m/s)";
+                document.getElementById('rate-param-1-label').innerText = "Base (x):";
+                document.getElementById('rate-param-2-label').innerText = "dx/dt:";
+                document.getElementById('rate-result-label').innerText = "dy/dt (Wall):";
+            }
+            drawRate();
+        }
+
+        function initRateCanvas() {
+            const slider1 = document.getElementById('rate-slider-1');
+            const slider2 = document.getElementById('rate-slider-2');
+            slider1.addEventListener('input', drawRate);
+            slider2.addEventListener('input', drawRate);
+            drawRate();
+        }
+
+        function drawRate() {
+            const canvas = document.getElementById('rateCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.parentElement.clientWidth - 40;
+            canvas.height = 320;
+
+            const val1 = parseFloat(document.getElementById('rate-slider-1').value);
+            const val2 = parseFloat(document.getElementById('rate-slider-2').value);
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (currentRateModel === 'circle') {
+                document.getElementById('slider-1-val-display').innerText = val1.toFixed(1) + " cm";
+                document.getElementById('slider-2-val-display').innerText = val2.toFixed(1) + " cm/s";
+
+                const r = val1;
+                const drdt = val2;
+                const dAdt = 2 * Math.PI * r * drdt;
+
+                document.getElementById('rate-param-1-val').innerText = r.toFixed(1) + " cm";
+                document.getElementById('rate-param-2-val').innerText = drdt.toFixed(1) + " cm/s";
+                document.getElementById('rate-result-val').innerText = dAdt.toFixed(1) + " cm²/s";
+
+                // Render Animated Water Ripple
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                const pixelRadius = r * 16;
+
+                // Glowing outer circle
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, pixelRadius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(99, 102, 241, 0.12)';
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#4f46e5';
+                ctx.stroke();
+
+                // Radius line vector
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(centerX + pixelRadius, centerY);
+                ctx.strokeStyle = '#059669';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // Arrow head
+                ctx.fillStyle = '#059669';
+                ctx.beginPath();
+                ctx.arc(centerX + pixelRadius, centerY, 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Label
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 12px JetBrains Mono';
+                ctx.fillText(`r = ${r.toFixed(1)} cm`, centerX + pixelRadius / 2 - 20, centerY - 10);
+
+                // Update NCERT Math Steps
+                document.getElementById('rate-ncert-title').innerText = "Example: Expanding Circular Ripple";
+                document.getElementById('rate-math-steps').innerHTML = `
+                    <p>1. Area of circle formula: <strong>A = πr²</strong></p>
+                    <p>2. Differentiate w.r.t time $t$: <strong>dA/dt = 2πr (dr/dt)</strong></p>
+                    <p>3. Substitute values ($r = ${r}$, $dr/dt = ${drdt}$):</p>
+                    <p class="font-mono text-brand-700 font-bold bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">dA/dt = 2 × π × ${r} × ${drdt} = ${dAdt.toFixed(2)} cm²/s</p>
+                `;
+            } else {
+                // Sliding Ladder (5m long)
+                document.getElementById('slider-1-val-display').innerText = val1.toFixed(1) + " m";
+                document.getElementById('slider-2-val-display').innerText = val2.toFixed(1) + " m/s";
+
+                const L = 5; // ladder length
+                const x = Math.min(val1, 4.8); // base
+                const dxdt = val2;
+                const y = Math.sqrt(L*L - x*x);
+                const dydt = -(x / y) * dxdt;
+
+                document.getElementById('rate-param-1-val').innerText = x.toFixed(1) + " m";
+                document.getElementById('rate-param-2-val').innerText = dxdt.toFixed(1) + " m/s";
+                document.getElementById('rate-result-val').innerText = dydt.toFixed(2) + " m/s";
+
+                const originX = 80;
+                const originY = canvas.height - 40;
+                const scale = 45;
+
+                // Draw Wall & Floor
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(originX, originY - 220);
+                ctx.lineTo(originX, originY);
+                ctx.lineTo(originX + 280, originY);
+                ctx.stroke();
+
+                // Ladder
+                const ladderTopY = originY - y * scale;
+                const ladderBottomX = originX + x * scale;
+
+                ctx.strokeStyle = '#9333ea';
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.moveTo(originX, ladderTopY);
+                ctx.lineTo(ladderBottomX, originY);
+                ctx.stroke();
+
+                // Velocity Vectors
+                // Horizontal push
+                ctx.strokeStyle = '#059669';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(ladderBottomX, originY);
+                ctx.lineTo(ladderBottomX + 30, originY);
+                ctx.stroke();
+
+                // Vertical slide down
+                ctx.strokeStyle = '#e11d48';
+                ctx.beginPath();
+                ctx.moveTo(originX, ladderTopY);
+                ctx.lineTo(originX, ladderTopY + 30);
+                ctx.stroke();
+
+                document.getElementById('rate-ncert-title').innerText = "Example: Sliding Ladder (5m)";
+                document.getElementById('rate-math-steps').innerHTML = `
+                    <p>1. Pythagoras theorem: <strong>x² + y² = 25</strong></p>
+                    <p>2. Differentiate w.r.t $t$: <strong>2x(dx/dt) + 2y(dy/dt) = 0</strong></p>
+                    <p>3. Solving for $dy/dt$: <strong>dy/dt = -(x/y) · (dx/dt)</strong></p>
+                    <p class="font-mono text-purple-700 font-bold bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">dy/dt = -(${x.toFixed(1)} / ${y.toFixed(1)}) × ${dxdt} = ${dydt.toFixed(2)} m/s</p>
+                `;
+            }
+        }
+
+        // MODULE 2: INCREASING & DECREASING FUNCTIONS
+        function initIncDecCanvas() {
+            const slider = document.getElementById('incdec-x-slider');
+            slider.addEventListener('input', drawIncDec);
+            drawIncDec();
+        }
+
+        function drawIncDec() {
+            const canvas = document.getElementById('incdecCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.parentElement.clientWidth - 40;
+            canvas.height = 320;
+
+            const xVal = parseFloat(document.getElementById('incdec-x-slider').value);
+            document.getElementById('incdec-x-val').innerText = `x = ${xVal.toFixed(2)}`;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Function f(x) = x^3 - 3x^2 + 4
+            function f(x) { return x*x*x - 3*x*x + 4; }
+            function fPrime(x) { return 3*x*x - 6*x; }
+
+            // Grid mapping
+            const minX = -1.5, maxX = 3.5;
+            const minY = -2, maxY = 8;
+
+            function toScreenX(x) { return ((x - minX) / (maxX - minX)) * canvas.width; }
+            function toScreenY(y) { return canvas.height - ((y - minY) / (maxY - minY)) * canvas.height; }
+
+            // Axes
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(toScreenX(0), 0); ctx.lineTo(toScreenX(0), canvas.height);
+            ctx.moveTo(0, toScreenY(0)); ctx.lineTo(canvas.width, toScreenY(0));
+            ctx.stroke();
+
+            // Draw Curve with color-coded derivative segments
+            ctx.lineWidth = 3.5;
+            let prevX = minX;
+            let prevY = f(prevX);
+
+            for (let x = minX + 0.05; x <= maxX; x += 0.05) {
+                const y = f(x);
+                const slope = fPrime(x);
+
+                ctx.beginPath();
+                ctx.moveTo(toScreenX(prevX), toScreenY(prevY));
+                ctx.lineTo(toScreenX(x), toScreenY(y));
+                ctx.strokeStyle = slope > 0 ? '#10b981' : '#f43f5e';
+                ctx.stroke();
+
+                prevX = x;
+                prevY = y;
+            }
+
+            // Target Point & Tangent Line
+            const currY = f(xVal);
+            const slope = fPrime(xVal);
+            const angleRad = Math.atan(slope);
+            const angleDeg = (angleRad * 180 / Math.PI).toFixed(1);
+
+            document.getElementById('incdec-fy').innerText = currY.toFixed(3);
+            document.getElementById('incdec-fprime').innerText = slope.toFixed(3);
+            document.getElementById('incdec-angle').innerText = `${angleDeg}°`;
+
+            const badge = document.getElementById('incdec-status-badge');
+            if (Math.abs(slope) < 0.1) {
+                badge.className = "p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center space-x-3 shadow-sm";
+                badge.innerHTML = `<i data-lucide="minus-circle" class="w-5 h-5 text-amber-600"></i><div><div class="font-bold text-xs uppercase">Critical Turning Point</div><div class="text-[11px] opacity-90">f'(x) = 0. Tangent is horizontal.</div></div>`;
+            } else if (slope > 0) {
+                badge.className = "p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center space-x-3 shadow-sm";
+                badge.innerHTML = `<i data-lucide="trending-up" class="w-5 h-5 text-emerald-600"></i><div><div class="font-bold text-xs uppercase">Strictly Increasing</div><div class="text-[11px] opacity-90">f'(x) > 0. Tangent leans upwards.</div></div>`;
+            } else {
+                badge.className = "p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center space-x-3 shadow-sm";
+                badge.innerHTML = `<i data-lucide="trending-down" class="w-5 h-5 text-rose-600"></i><div><div class="font-bold text-xs uppercase">Strictly Decreasing</div><div class="text-[11px] opacity-90">f'(x) < 0. Tangent leans downwards.</div></div>`;
+            }
+            lucide.createIcons();
+
+            // Draw Tangent Line
+            const tanLength = 1.2;
+            const x1 = xVal - tanLength;
+            const y1 = currY - slope * tanLength;
+            const x2 = xVal + tanLength;
+            const y2 = currY + slope * tanLength;
+
+            ctx.strokeStyle = '#4f46e5';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(toScreenX(x1), toScreenY(y1));
+            ctx.lineTo(toScreenX(x2), toScreenY(y2));
+            ctx.stroke();
+
+            // Draw Point
+            ctx.fillStyle = '#4f46e5';
+            ctx.beginPath();
+            ctx.arc(toScreenX(xVal), toScreenY(currY), 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        // MODULE 3: TANGENTS & NORMALS
+        function initTangentCanvas() {
+            const slider = document.getElementById('tangent-x-slider');
+            slider.addEventListener('input', drawTangent);
+            drawTangent();
+        }
+
+        function drawTangent() {
+            const canvas = document.getElementById('tangentCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.parentElement.clientWidth - 40;
+            canvas.height = 340;
+
+            const x0 = parseFloat(document.getElementById('tangent-x-slider').value);
+            document.getElementById('tangent-x-val').innerText = `x₀ = ${x0.toFixed(2)}`;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            function f(x) { return x*x*x - x; }
+            function fPrime(x) { return 3*x*x - 1; }
+
+            const y0 = f(x0);
+            const m = fPrime(x0);
+            const mN = m !== 0 ? -1 / m : 999;
+
+            const tangentSlopeEl = document.getElementById('tangent-slope-val');
+            const normalSlopeEl = document.getElementById('normal-slope-val');
+            if (tangentSlopeEl) tangentSlopeEl.innerText = m.toFixed(2);
+            if (normalSlopeEl) normalSlopeEl.innerText = m !== 0 ? mN.toFixed(2) : "∞";
+
+            const tangentEqEl = document.getElementById('tangent-eq-display');
+            const normalEqEl = document.getElementById('normal-eq-display');
+            if (tangentEqEl) tangentEqEl.innerText = `y - (${y0.toFixed(2)}) = ${m.toFixed(2)}(x - ${x0.toFixed(2)})`;
+            if (normalEqEl) normalEqEl.innerText = m !== 0 ? `y - (${y0.toFixed(2)}) = ${mN.toFixed(2)}(x - ${x0.toFixed(2)})` : `x = ${x0.toFixed(2)}`;
+
+            const minX = -2.2, maxX = 2.2;
+            const minY = -3, maxY = 3;
+
+            function toScreenX(x) { return ((x - minX) / (maxX - minX)) * canvas.width; }
+            function toScreenY(y) { return canvas.height - ((y - minY) / (maxY - minY)) * canvas.height; }
+
+            // Grid lines
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(toScreenX(0), 0); ctx.lineTo(toScreenX(0), canvas.height);
+            ctx.moveTo(0, toScreenY(0)); ctx.lineTo(canvas.width, toScreenY(0));
+            ctx.stroke();
+
+            // Draw Curve
+            ctx.beginPath();
+            ctx.strokeStyle = '#4f46e5';
+            ctx.lineWidth = 3.5;
+            for (let x = minX; x <= maxX; x += 0.05) {
+                const y = f(x);
+                if (x === minX) ctx.moveTo(toScreenX(x), toScreenY(y));
+                else ctx.lineTo(toScreenX(x), toScreenY(y));
+            }
+            ctx.stroke();
+
+            // Draw Tangent Line (Green)
+            ctx.beginPath();
+            ctx.strokeStyle = '#059669';
+            ctx.lineWidth = 2.5;
+            const dx = 2;
+            ctx.moveTo(toScreenX(x0 - dx), toScreenY(y0 - m * dx));
+            ctx.lineTo(toScreenX(x0 + dx), toScreenY(y0 + m * dx));
+            ctx.stroke();
+
+            // Draw Normal Line (Purple)
+            if (m !== 0) {
+                ctx.beginPath();
+                ctx.strokeStyle = '#9333ea';
+                ctx.lineWidth = 2.5;
+                ctx.moveTo(toScreenX(x0 - dx), toScreenY(y0 - mN * dx));
+                ctx.lineTo(toScreenX(x0 + dx), toScreenY(y0 + mN * dx));
+                ctx.stroke();
+            }
+
+            // Tangency Point
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(toScreenX(x0), toScreenY(y0), 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        // MODULE 4: MAXIMA & MINIMA (BOX OPTIMIZATION)
+        function initMaxMinCanvas() {
+            const slider = document.getElementById('box-x-slider');
+            slider.addEventListener('input', drawMaxMin);
+            drawMaxMin();
+        }
+
+        function drawMaxMin() {
+            const canvas = document.getElementById('maxminCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.parentElement.clientWidth - 40;
+            canvas.height = 320;
+
+            const x = parseFloat(document.getElementById('box-x-slider').value);
+            document.getElementById('box-x-slider-val').innerText = `${x.toFixed(1)} cm`;
+            document.getElementById('box-x-readout').innerText = `${x.toFixed(1)} cm`;
+
+            const L = 18;
+            const volume = x * (L - 2*x) * (L - 2*x);
+            const vPrime = 12 * (x - 3) * (x - 9);
+
+            document.getElementById('box-v-readout').innerText = `${volume.toFixed(1)} cm³`;
+            document.getElementById('box-vprime-display').innerText = vPrime.toFixed(2);
+
+            const status = document.getElementById('maxmin-status');
+            if (Math.abs(x - 3.0) < 0.15) {
+                status.className = "p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center space-x-3 shadow-sm";
+                status.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i><div><div class="font-bold text-xs uppercase">Absolute Maximum Volume!</div><div class="text-[11px] opacity-90">At x = 3 cm, V'(x) = 0 & V''(3) = -72 < 0.</div></div>`;
+            } else {
+                status.className = "p-3.5 rounded-xl bg-white border border-slate-200 text-slate-600 flex items-center space-x-3 shadow-sm";
+                status.innerHTML = `<i data-lucide="info" class="w-5 h-5 text-brand-600"></i><div><div class="font-bold text-xs uppercase text-slate-800">Non-Optimal Dimensions</div><div class="text-[11px]">Adjust x to 3.0 cm to reach maximum volume 432 cm³.</div></div>`;
+            }
+            lucide.createIcons();
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Metal Sheet Cutout Diagram
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const sheetSize = 200;
+            const scale = sheetSize / L;
+            const cutPx = x * scale;
+
+            // Sheet Background
+            ctx.fillStyle = 'rgba(99, 102, 241, 0.1)';
+            ctx.strokeStyle = '#4f46e5';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(cx - sheetSize/2, cy - sheetSize/2, sheetSize, sheetSize);
+            ctx.strokeRect(cx - sheetSize/2, cy - sheetSize/2, sheetSize, sheetSize);
+
+            // Cutout Corners (Dashed pink)
+            ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
+            ctx.strokeStyle = '#f43f5e';
+            ctx.setLineDash([4, 4]);
+
+            // Top-Left
+            ctx.fillRect(cx - sheetSize/2, cy - sheetSize/2, cutPx, cutPx);
+            ctx.strokeRect(cx - sheetSize/2, cy - sheetSize/2, cutPx, cutPx);
+            // Top-Right
+            ctx.fillRect(cx + sheetSize/2 - cutPx, cy - sheetSize/2, cutPx, cutPx);
+            ctx.strokeRect(cx + sheetSize/2 - cutPx, cy - sheetSize/2, cutPx, cutPx);
+            // Bottom-Left
+            ctx.fillRect(cx - sheetSize/2, cy + sheetSize/2 - cutPx, cutPx, cutPx);
+            ctx.strokeRect(cx - sheetSize/2, cy + sheetSize/2 - cutPx, cutPx, cutPx);
+            // Bottom-Right
+            ctx.fillRect(cx + sheetSize/2 - cutPx, cy + sheetSize/2 - cutPx, cutPx, cutPx);
+            ctx.strokeRect(cx + sheetSize/2 - cutPx, cy + sheetSize/2 - cutPx, cutPx, cutPx);
+
+            ctx.setLineDash([]); // Reset line dash
+
+            // Draw Volume Curve Mini Chart
+            drawVolumeCurve(x);
+        }
+
+        function drawVolumeCurve(currentX) {
+            const canvas = document.getElementById('volumeCurveCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.parentElement.clientWidth - 10;
+            canvas.height = 110;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const L = 18;
+            function V(x) { return x * (L - 2*x) * (L - 2*x); }
+
+            const maxX = 9;
+            const maxV = 450;
+
+            // Curve
+            ctx.beginPath();
+            ctx.strokeStyle = '#f43f5e';
+            ctx.lineWidth = 3;
+
+            for (let x = 0; x <= maxX; x += 0.1) {
+                const px = (x / maxX) * canvas.width;
+                const py = canvas.height - (V(x) / maxV) * canvas.height;
+                if (x === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            // Peak indicator line at x=3
+            const peakPx = (3 / maxX) * canvas.width;
+            ctx.strokeStyle = '#059669';
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(peakPx, 0); ctx.lineTo(peakPx, canvas.height);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Current Position Ball
+            const currPx = (currentX / maxX) * canvas.width;
+            const currPy = canvas.height - (V(currentX) / maxV) * canvas.height;
+
+            ctx.fillStyle = '#4f46e5';
+            ctx.beginPath();
+            ctx.arc(currPx, currPy, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        // MODULE 5: APPROXIMATIONS
+        function initApproxCanvas() {
+            const slider = document.getElementById('approx-dx-slider');
+            slider.addEventListener('input', drawApprox);
+            drawApprox();
+        }
+
+        function drawApprox() {
+            const dx = parseFloat(document.getElementById('approx-dx-slider').value);
+            document.getElementById('approx-dx-val').innerText = (dx >= 0 ? '+' : '') + dx.toFixed(2);
+
+            const x0 = 25;
+            const dy = (1 / (2 * Math.sqrt(x0))) * dx;
+            const approxVal = 5.0 + dy;
+            const exactVal = Math.sqrt(x0 + dx);
+
+            document.getElementById('approx-dy-val').innerText = (dy >= 0 ? '+' : '') + dy.toFixed(4);
+            document.getElementById('approx-result-val').innerText = approxVal.toFixed(4);
+            document.getElementById('approx-exact-val').innerText = exactVal.toFixed(4);
+
+            const canvas = document.getElementById('approxCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.parentElement.clientWidth - 40;
+            canvas.height = 240;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Curve sqrt(x) visual around x=25
+            const minX = 20, maxX = 30;
+            const minY = 4.4, maxY = 5.6;
+
+            function toScreenX(x) { return ((x - minX) / (maxX - minX)) * canvas.width; }
+            function toScreenY(y) { return canvas.height - ((y - minY) / (maxY - minY)) * canvas.height; }
+
+            // Curve y = sqrt(x)
+            ctx.beginPath();
+            ctx.strokeStyle = '#9333ea';
+            ctx.lineWidth = 3.5;
+            for (let x = minX; x <= maxX; x += 0.1) {
+                const y = Math.sqrt(x);
+                if (x === minX) ctx.moveTo(toScreenX(x), toScreenY(y));
+                else ctx.lineTo(toScreenX(x), toScreenY(y));
+            }
+            ctx.stroke();
+
+            // Tangent Line at x=25
+            const m = 1 / (2 * Math.sqrt(25)); // 0.1
+            ctx.beginPath();
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 2.5;
+            ctx.moveTo(toScreenX(minX), toScreenY(5 + m * (minX - 25)));
+            ctx.lineTo(toScreenX(maxX), toScreenY(5 + m * (maxX - 25)));
+            ctx.stroke();
+
+            // Points
+            // Base Point (25, 5)
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.arc(toScreenX(25), toScreenY(5), 6, 0, Math.PI*2); ctx.fill();
+
+            // Approx Point
+            ctx.fillStyle = '#d97706';
+            ctx.beginPath(); ctx.arc(toScreenX(25 + dx), toScreenY(approxVal), 6, 0, Math.PI*2); ctx.fill();
+        }
+
+        // MODULE 6: RETENTION QUIZ ENGINE
+        const quizQuestions = [
+            {
+                q: "The rate of change of area of a circle with respect to its radius $r$ when $r = 6\\text{ cm}$ is:",
+                options: ["$12\\pi\\text{ cm}^2/\\text{cm}$", "$36\\pi\\text{ cm}^2/\\text{cm}$", "$6\\pi\\text{ cm}^2/\\text{cm}$", "$24\\pi\\text{ cm}^2/\\text{cm}$"],
+                ans: 0,
+                explain: "Since $A = \\pi r^2$, derivative $\\frac{dA}{dr} = 2\\pi r$. At $r = 6$, $\\frac{dA}{dr} = 2\\pi(6) = 12\\pi$."
+            },
+            {
+                q: "For function $f(x) = x^2 - 4x + 6$, the interval in which $f$ is strictly increasing is:",
+                options: ["$(-\\infty, 2)$", "$(2, \\infty)$", "$(0, 4)$", "$(-\\infty, \\infty)$"],
+                ans: 1,
+                explain: "$f'(x) = 2x - 4$. For strictly increasing, $f'(x) > 0 \\implies 2x - 4 > 0 \\implies x > 2$ or $(2, \\infty)$."
+            },
+            {
+                q: "What is the slope of the normal to the curve $y = 2x^2 + 3\\sin(x)$ at $x = 0$?",
+                options: ["$3$", "$1/3$", "$-1/3$", "$-3$"],
+                ans: 2,
+                explain: "$f'(x) = 4x + 3\\cos(x)$. At $x=0$, $m = 3$. Slope of normal $m_N = -1/m = -1/3$."
+            },
+            {
+                q: "At critical point $x = c$, if $f'(c) = 0$ and $f''(c) < 0$, then $x = c$ is a point of:",
+                options: ["Local Minima", "Local Maxima", "Point of Inflection", "Absolute Zero"],
+                ans: 1,
+                explain: "By the Second Derivative Test, $f''(c) < 0$ indicates concave downward curve, hence Local Maxima."
+            }
+        ];
+
+        let quizAnswers = {};
+
+        function initQuiz() {
+            const quizBox = document.getElementById('quiz-box');
+            if (!quizBox) return;
+
+            let html = `<div class="space-y-6">`;
+
+            quizQuestions.forEach((item, index) => {
+                html += `
+                    <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                        <div class="font-bold text-sm text-slate-900 flex items-start space-x-2">
+                            <span class="text-brand-600 font-mono">Q${index + 1}.</span>
+                            <span>${item.q}</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                            ${item.options.map((opt, optIdx) => `
+                                <button onclick="selectAnswer(${index}, ${optIdx})" id="q${index}-opt${optIdx}" class="quiz-opt-btn p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-left text-slate-700 hover:border-brand-500 hover:bg-brand-50/50 transition flex items-center justify-between font-medium">
+                                    <span>${opt}</span>
+                                    <i data-lucide="circle" class="w-4 h-4 text-slate-400 font-mono"></i>
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div id="explain-${index}" class="hidden p-3.5 rounded-xl bg-brand-50 border border-brand-200 text-xs text-brand-900 space-y-1 shadow-sm">
+                            <div class="font-bold text-brand-700">Explanation:</div>
+                            <div>${item.explain}</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+            quizBox.innerHTML = html;
+            lucide.createIcons();
+            renderMathInElement(quizBox, { delimiters: [{left: '$', right: '$', display: false}] });
+        }
+
+        function selectAnswer(qIdx, optIdx) {
+            const correctOpt = quizQuestions[qIdx].ans;
+            quizAnswers[qIdx] = optIdx;
+
+            // Highlight buttons
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`q${qIdx}-opt${i}`);
+                btn.className = "quiz-opt-btn p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-left text-slate-400 opacity-70 pointer-events-none font-medium";
+            }
+
+            const chosenBtn = document.getElementById(`q${qIdx}-opt${optIdx}`);
+            const explainBox = document.getElementById(`explain-${qIdx}`);
+            explainBox.classList.remove('hidden');
+
+            if (optIdx === correctOpt) {
+                chosenBtn.className = "p-3 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-xs text-left text-emerald-800 font-bold flex items-center justify-between shadow-sm";
+                chosenBtn.innerHTML += `<i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>`;
+            } else {
+                chosenBtn.className = "p-3 rounded-xl bg-rose-50 border-2 border-rose-500 text-xs text-left text-rose-800 font-bold flex items-center justify-between shadow-sm";
+                chosenBtn.innerHTML += `<i data-lucide="x-circle" class="w-4 h-4 text-rose-600"></i>`;
+
+                const correctBtn = document.getElementById(`q${qIdx}-opt${correctOpt}`);
+                correctBtn.className = "p-3 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-xs text-left text-emerald-800 font-bold flex items-center justify-between shadow-sm";
+            }
+
+            // Update Total Score
+            let score = 0;
+            Object.keys(quizAnswers).forEach(key => {
+                if (quizAnswers[key] === quizQuestions[key].ans) score++;
+            });
+            document.getElementById('quiz-score').innerText = `${score} / ${quizQuestions.length}`;
+            lucide.createIcons();
+            renderMathInElement(explainBox, { delimiters: [{left: '$', right: '$', display: false}] });
+        }
+    </script>
+</body>
+</html>

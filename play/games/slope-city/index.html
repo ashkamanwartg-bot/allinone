@@ -1,0 +1,4347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Slope City | LearnFun</title><meta name="description" content="Find rise, run and slope across a city of ramps."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+
+  <!-- Google Fonts: Playful Comic & Legible Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="../lib/tailwind.js"></script>
+
+  <!-- Font Awesome Icons -->
+  <script src="../lib/fastyle.js"></script>
+
+  <!-- KaTeX for HUGE Mathematical Notation -->
+  <script src="../lib/katexstyle.js"></script>
+  <script src="../lib/katex.js"></script>
+
+  <!-- Three.js for 2.5D Visual Environment -->
+  <script src="../lib/threeold.js"></script>
+
+  <!-- GSAP for Cinematic Animations -->
+  <script src="../lib/gsap.js"></script>
+
+  <!-- Anime.js for Micro-interactions -->
+  <script src="../lib/anime.js"></script>
+
+  <!-- Tone.js for Music & Arcade Sound Effects -->
+  <script src="../lib/tone.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#14113A',
+            deepnavy: '#0D0B28',
+            electric: '#7C3AED',
+            skyblue: '#38BDF8',
+            coral: '#FF6B4A',
+            lemon: '#FACC15',
+            mint: '#34D399',
+            ink: '#1E1B4B'
+          },
+          fontFamily: {
+            display: ['"Baloo 2"', 'Fredoka', 'cursive'],
+            comic: ['Fredoka', 'Nunito', 'sans-serif'],
+            body: ['Nunito', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --ink: #1E1B4B;
+      --purple: #7C3AED;
+      --sky: #38BDF8;
+      --coral: #FF6B4A;
+      --lemon: #FACC15;
+      --mint: #34D399;
+      --navy: #0F0D2E;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      overflow-x: hidden;
+      font-family: 'Nunito', sans-serif;
+      background-color: #0D0B28;
+      color: #1E1B4B;
+    }
+
+    /* Three.js 2.5D Background Canvas */
+    #three-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Halftone comic texture overlay */
+    .comic-halftone {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1.5px, transparent 1.5px);
+      background-size: 18px 18px;
+    }
+
+    /* Core Comic Card Style */
+    .comic-card {
+      background: #FFFFFF;
+      border: 4px solid var(--ink);
+      border-radius: 26px;
+      box-shadow: 7px 7px 0px var(--ink);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+
+    .comic-card-dark {
+      background: linear-gradient(145deg, rgba(25, 21, 70, 0.94), rgba(15, 13, 46, 0.96));
+      border: 4px solid #38BDF8;
+      border-radius: 26px;
+      box-shadow: 7px 7px 0px #060516;
+      color: #FFFFFF;
+    }
+
+    /* Tactile Comic Pop Buttons */
+    .comic-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      font-family: 'Baloo 2', 'Fredoka', cursive;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      border: 4px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 0 6px 0 var(--ink);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+    }
+
+    .comic-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 var(--ink);
+      filter: brightness(1.05);
+    }
+
+    .comic-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .comic-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+    }
+
+    /* Speech Bubble */
+    .speech-bubble {
+      position: relative;
+      background: #FFFDF0;
+      border: 4px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    /* Huge Mathematical Expressions */
+    .math-huge .katex {
+      font-size: 2.15rem !important;
+      line-height: 1.3;
+    }
+
+    .math-giant .katex {
+      font-size: 2.7rem !important;
+      line-height: 1.35;
+    }
+
+    @media (max-width: 640px) {
+      .math-huge .katex {
+        font-size: 1.55rem !important;
+      }
+      .math-giant .katex {
+        font-size: 1.95rem !important;
+      }
+    }
+
+    /* Comic Text Stroke Heading */
+    .comic-title {
+      font-family: 'Baloo 2', cursive;
+      text-shadow: 3px 3px 0px #1E1B4B, -2px -2px 0px #1E1B4B, 2px -2px 0px #1E1B4B, -2px 2px 0px #1E1B4B;
+    }
+
+    /* Interactive Canvas Container */
+    .graph-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 470px;
+      margin: 0 auto;
+      background: #FFFDF9;
+      border: 4px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 6px 6px 0 var(--ink);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .graph-stage-wide {
+      aspect-ratio: 16 / 10;
+      max-width: 640px;
+    }
+
+    .graph-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    /* Floating Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-8px) rotate(1.5deg); }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7), 0 6px 0 var(--ink); }
+      50% { box-shadow: 0 0 20px 6px rgba(250, 204, 21, 0.5), 0 6px 0 var(--ink); }
+    }
+
+    .pulse-cta {
+      animation: pulseGlow 2.2s infinite;
+    }
+
+    /* Custom Comic Input */
+    .comic-input {
+      border: 4px solid var(--ink);
+      border-radius: 16px;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800;
+      font-size: 1.6rem;
+      padding: 0.5rem 1rem;
+      text-align: center;
+      background: #FFF;
+      color: var(--ink);
+      box-shadow: inset 0 3px 0 rgba(30, 27, 75, 0.1);
+      outline: none;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .comic-input:focus {
+      border-color: var(--purple);
+      transform: scale(1.02);
+    }
+
+    /* Exploding Star Particle Layer */
+    #fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      overflow: hidden;
+    }
+
+    .star-particle {
+      position: absolute;
+      font-size: 2rem;
+      will-change: transform, opacity;
+    }
+
+    /* Zone Node Styling on Map */
+    .zone-card {
+      position: relative;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .zone-card:hover:not(.zone-locked) {
+      transform: translateY(-6px) rotate(-0.5deg);
+    }
+    .zone-locked {
+      filter: grayscale(0.65) brightness(0.88);
+    }
+
+    /* Step Pill Indicator */
+    .step-pill {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      transition: all 0.2s ease;
+    }
+    .step-pill.active {
+      background: #FACC15;
+      color: #1E1B4B;
+      transform: scale(1.08);
+    }
+    .step-pill.done {
+      background: #34D399;
+      color: #1E1B4B;
+    }
+    .step-pill.pending {
+      background: #F1F5F9;
+      color: #64748B;
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #14113A;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #7C3AED;
+      border-radius: 999px;
+      border: 2px solid #14113A;
+    }
+  </style>
+</head>
+<body class="comic-halftone selection:bg-lemon selection:text-ink">
+
+  <!-- 2.5D Three.js World Backdrop -->
+  <canvas id="three-bg"></canvas>
+
+  <!-- Particle Effects Layer -->
+  <div id="fx-layer"></div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[95] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Custom Comic Modal (Replaces alert/confirm) -->
+  <div id="comic-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-deepnavy/80 backdrop-blur-sm">
+    <div id="comic-modal-box" class="comic-card max-w-lg w-full p-6 sm:p-8 text-center relative">
+      <div id="modal-icon" class="text-6xl mb-3 animate-float">🏆</div>
+      <h2 id="modal-title" class="font-display text-3xl sm:text-4xl font-extrabold text-ink mb-2">Awesome!</h2>
+      <div id="modal-body" class="text-lg font-bold text-slate-700 mb-6 leading-relaxed"></div>
+      <div id="modal-actions" class="flex flex-wrap justify-center gap-3"></div>
+    </div>
+  </div>
+
+  <!-- Main Foreground App Wrapper -->
+  <div id="app-wrapper" class="relative z-10 min-h-screen flex flex-col">
+
+    <!-- Persistent Top HUD Header -->
+    <header class="sticky top-0 z-40 px-3 sm:px-6 pt-3 pb-2">
+      <div class="max-w-7xl mx-auto comic-card bg-white/95 backdrop-blur px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <!-- Brand Logo -->
+        <button onclick="App.navigate('home')" class="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none">
+          <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-electric to-coral border-[3px] border-ink flex items-center justify-center text-2xl shadow-[3px_3px_0_#1E1B4B] group-hover:rotate-6 transition-transform">
+            🎢
+          </div>
+          <div>
+            <div class="font-display font-extrabold text-xl sm:text-2xl leading-none text-ink tracking-tight">
+              SLOPE <span class="text-electric">CITY</span>
+            </div>
+            <div class="text-[11px] sm:text-xs font-extrabold text-coral uppercase tracking-wider">Grade 7 Mastery</div>
+          </div>
+        </button>
+
+        <!-- Center Navigation Pills -->
+        <nav class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 order-3 lg:order-2 w-full lg:w-auto pt-1 lg:pt-0">
+          <button data-nav="map" onclick="App.navigate('map')" class="nav-btn comic-btn text-sm sm:text-base px-3 py-1.5 bg-skyblue text-ink">
+            <i class="fa-solid fa-map-location-dot"></i> <span>City Map</span>
+          </button>
+          <button data-nav="daily" onclick="App.navigate('daily')" class="nav-btn comic-btn text-sm sm:text-base px-3 py-1.5 bg-lemon text-ink">
+            <i class="fa-solid fa-bolt"></i> <span>Daily 20m</span>
+          </button>
+          <button data-nav="infinite" onclick="App.navigate('infinite')" class="nav-btn comic-btn text-sm sm:text-base px-3 py-1.5 bg-mint text-ink">
+            <i class="fa-solid fa-infinity"></i> <span>Infinite</span>
+          </button>
+          <button data-nav="exam" onclick="App.navigate('exam')" class="nav-btn comic-btn text-sm sm:text-base px-3 py-1.5 bg-coral text-white">
+            <i class="fa-solid fa-clipboard-check"></i> <span>Practice test</span>
+          </button>
+          <button data-nav="dashboard" onclick="App.navigate('dashboard')" class="nav-btn comic-btn text-sm sm:text-base px-3 py-1.5 bg-electric text-white">
+            <i class="fa-solid fa-chart-simple"></i> <span>Stats</span>
+          </button>
+        </nav>
+
+        <!-- Right HUD Stats & Audio Controls -->
+        <div class="flex items-center gap-2 sm:gap-3 order-2 lg:order-3">
+          <!-- XP / Stars / Streak Pill -->
+          <div class="hidden sm:flex items-center gap-2 bg-slate-100 border-[3px] border-ink rounded-2xl px-3 py-1 font-display font-bold text-sm">
+            <span title="Level" class="text-electric"><i class="fa-solid fa-crown"></i> Lv.<span id="hud-level">1</span></span>
+            <span class="text-slate-300">|</span>
+            <span title="Stars" class="text-amber-500"><i class="fa-solid fa-star"></i> <span id="hud-stars">0</span></span>
+            <span class="text-slate-300">|</span>
+            <span title="Streak" class="text-coral"><i class="fa-solid fa-fire"></i> <span id="hud-streak">0</span></span>
+          </div>
+
+          <!-- Audio Controls -->
+          <div class="flex items-center gap-1.5 bg-indigo-50 border-[3px] border-ink rounded-2xl px-2 py-1">
+            <button id="btn-music" onclick="SoundEngine.toggleMusic()" title="Toggle Music" class="w-8 h-8 rounded-xl bg-lemon border-2 border-ink flex items-center justify-center text-ink hover:scale-105 transition cursor-pointer">
+              <i id="icon-music" class="fa-solid fa-music text-sm"></i>
+            </button>
+            <button id="btn-sfx" onclick="SoundEngine.toggleSFX()" title="Toggle Sound Effects" class="w-8 h-8 rounded-xl bg-mint border-2 border-ink flex items-center justify-center text-ink hover:scale-105 transition cursor-pointer">
+              <i id="icon-sfx" class="fa-solid fa-volume-high text-sm"></i>
+            </button>
+            <input id="volume-slider" type="range" min="0" max="100" value="65" aria-label="Master Volume"
+              oninput="SoundEngine.setVolume(this.value)"
+              class="w-12 sm:w-16 accent-electric cursor-pointer" />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dynamic Main Stage (One Primary Activity Per Screen) -->
+    <main id="main-stage" class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col justify-center">
+      <!-- Views rendered dynamically here -->
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="text-center py-3 px-4 text-xs sm:text-sm font-bold text-indigo-200/80">
+      SLOPE CITY 🎢 • Understand → Visualize → Practice → Repeat → Master! • Grade 7 Slope Adventure
+    </footer>
+  </div>
+
+  <!-- Optional Cloud Progress Sync (Firestore when environment config exists; falls back cleanly to in-memory) -->
+  
+
+  <!-- Main Application Logic -->
+  <script>
+    /* =========================================================================
+       1. CHARACTERS, AVATARS & ACHIEVEMENT DEFINITIONS
+       ========================================================================= */
+    const CHARACTERS = {
+      mountain: {
+        id: 'mountain', name: 'Mr. Mountain', emoji: '🧗', role: 'Positive Slope Hero',
+        color: '#34D399', unlockXP: 0,
+        catchphrase: "Up, up, and away! Left to right, I climb the heights!"
+      },
+      slippy: {
+        id: 'slippy', name: 'Slippy', emoji: '🛹', role: 'Negative Slope Skater',
+        color: '#FF6B4A', unlockXP: 100,
+        catchphrase: "Whoa-ho! Sliding downhill from left to right!"
+      },
+      freddy: {
+        id: 'freddy', name: 'Flat Freddy', emoji: '🚗', role: 'Zero Slope Cruiser',
+        color: '#38BDF8', unlockXP: 250,
+        catchphrase: "Zero climb, zero drop—just smooth horizontal cruising!"
+      },
+      victor: {
+        id: 'victor', name: 'Vertical Victor', emoji: '🚀', role: 'Undefined Slope Rocket',
+        color: '#7C3AED', unlockXP: 450,
+        catchphrase: "Straight up! Run is ZERO—you can't divide by zero!"
+      },
+      prof: {
+        id: 'prof', name: 'Prof. Rise', emoji: '🦉', role: 'Formula Genius',
+        color: '#FACC15', unlockXP: 700,
+        catchphrase: "Rise over Run unlocks every line in Slope City!"
+      },
+      captain: {
+        id: 'captain', name: 'Capt. Slope-Star', emoji: '🦸', role: 'Slope City Legend',
+        color: '#EC4899', unlockXP: 1000,
+        catchphrase: "Every ramp, graph, and equation bows to your math skills!"
+      }
+    };
+
+    const ACHIEVEMENTS = [
+      { id: 'rise_master', name: 'Rise Master', icon: '⬆️', desc: 'Solve 8 Rise & Run challenges' },
+      { id: 'run_champion', name: 'Run Champion', icon: '🏃', desc: 'Complete Zone 2: Rise Over Run' },
+      { id: 'fraction_ninja', name: 'Fraction Ninja', icon: '🥷', desc: 'Master 5 fractional slope problems' },
+      { id: 'graph_detective', name: 'Graph Detective', icon: '🕵️', desc: 'Solve 8 graph reading questions' },
+      { id: 'slope_superstar', name: 'Slope Superstar', icon: '🌟', desc: 'Reach a 5-answer combo streak!' },
+      { id: 'error_buster', name: 'Error Buster', icon: '🛠️', desc: 'Spot 3 calculation mistakes' }
+    ];
+
+    const ZONES_META = [
+      {
+        id: 1, title: 'What Is Slope?', subtitle: 'Meet the 4 Slope Heroes!',
+        icon: '⛰️', color: 'from-mint to-emerald-400', badgeBg: 'bg-mint',
+        theme: 'zone1', desc: 'Positive, Negative, Zero & Undefined slopes in action!'
+      },
+      {
+        id: 2, title: 'Rise Over Run', subtitle: 'Drag, Climb & Measure!',
+        icon: '📐', color: 'from-skyblue to-blue-400', badgeBg: 'bg-skyblue',
+        theme: 'zone2', desc: 'Discover how vertical RISE and horizontal RUN build slope.'
+      },
+      {
+        id: 3, title: 'Two-Point Formula', subtitle: 'Unlock m = (y₂ - y₁)/(x₂ - x₁)',
+        icon: '🧮', color: 'from-lemon to-amber-400', badgeBg: 'bg-lemon',
+        theme: 'zone3', desc: 'Calculate slope step-by-step from any two coordinates!'
+      },
+      {
+        id: 4, title: 'Read From a Graph', subtitle: 'Graph Detective HQ',
+        icon: '🔎', color: 'from-electric to-indigo-500', badgeBg: 'bg-electric',
+        theme: 'zone4', desc: 'Click points, draw triangles & compare steepness!'
+      },
+      {
+        id: 5, title: 'Real-World Missions', subtitle: 'Ramps, Slides & Coasters!',
+        icon: '🎢', color: 'from-coral to-rose-500', badgeBg: 'bg-coral',
+        theme: 'zone5', desc: 'Apply slope to skate ramps, mountains, stairs & speed graphs!'
+      }
+    ];
+
+    /* =========================================================================
+       2. STUDENT STATE & ADAPTIVE MASTERY ENGINE
+       ========================================================================= */
+    const State = {
+      xp: 0,
+      stars: 0,
+      level: 1,
+      streak: 0,
+      bestStreak: 0,
+      combo: 0,
+      totalSolved: 0,
+      totalAttempts: 0,
+      practiceSeconds: 0,
+      unlockedZones: 1,
+      sandboxUnlockAll: false,
+      completedZones: {},
+      activeAvatar: 'mountain',
+      achievements: [],
+      adaptiveLevel: 1, // 1..8
+      consecutiveCorrect: 0,
+      consecutiveWrong: 0,
+      recentQuestionKeys: [],
+      reviewQueue: [],
+      // Skill tracking per concept area
+      skills: {
+        visual: { name: 'Slope Types (Visual)', correct: 0, total: 0 },
+        riseRun: { name: 'Rise Over Run', correct: 0, total: 0 },
+        twoPoints: { name: 'Two-Point Formula', correct: 0, total: 0 },
+        graphs: { name: 'Graph Reading', correct: 0, total: 0 },
+        fractions: { name: 'Fractions & Simplifying', correct: 0, total: 0 },
+        advanced: { name: 'Real-World', correct: 0, total: 0 }
+      },
+      counters: {
+        riseRunSolved: 0,
+        fractionsSolved: 0,
+        graphsSolved: 0,
+        errorsBusted: 0
+      },
+      bestExamScore: 0,
+
+      hydrate(data) {
+        if (!data || typeof data !== 'object') return;
+        const keys = ['xp','stars','level','streak','bestStreak','totalSolved','totalAttempts','practiceSeconds','unlockedZones','completedZones','activeAvatar','achievements','adaptiveLevel','skills','counters','bestExamScore'];
+        keys.forEach(k => {
+          if (data[k] !== undefined) this[k] = data[k];
+        });
+        this.updateHUD();
+      },
+
+      save() {
+        this.level = Math.max(1, Math.floor(this.xp / 120) + 1);
+        this.updateHUD();
+        if (window.CloudSync && window.CloudSync.enabled) {
+          window.CloudSync.save({
+            xp: this.xp,
+            stars: this.stars,
+            level: this.level,
+            streak: this.streak,
+            bestStreak: this.bestStreak,
+            totalSolved: this.totalSolved,
+            totalAttempts: this.totalAttempts,
+            practiceSeconds: this.practiceSeconds,
+            unlockedZones: this.unlockedZones,
+            completedZones: this.completedZones,
+            activeAvatar: this.activeAvatar,
+            achievements: this.achievements,
+            adaptiveLevel: this.adaptiveLevel,
+            skills: this.skills,
+            counters: this.counters,
+            bestExamScore: this.bestExamScore
+          });
+        }
+      },
+
+      recordResult(skillKey, isCorrect, meta = {}) {
+        this.totalAttempts++;
+        if (this.skills[skillKey]) {
+          this.skills[skillKey].total++;
+        }
+
+        if (isCorrect) {
+          this.totalSolved++;
+          if (this.skills[skillKey]) this.skills[skillKey].correct++;
+          this.streak++;
+          this.combo++;
+          if (this.streak > this.bestStreak) this.bestStreak = this.streak;
+          this.consecutiveCorrect++;
+          this.consecutiveWrong = 0;
+
+          const bonus = this.combo >= 5 ? 15 : this.combo >= 3 ? 5 : 0;
+          this.xp += (meta.xp || 20) + bonus;
+          this.stars += (meta.stars || 1);
+
+          // Category counters for achievements
+          if (skillKey === 'riseRun') this.counters.riseRunSolved++;
+          if (skillKey === 'fractions' || meta.isFraction) this.counters.fractionsSolved++;
+          if (skillKey === 'graphs') this.counters.graphsSolved++;
+          if (meta.isErrorSpot) this.counters.errorsBusted++;
+
+          // Adaptive Level UP every 3 consecutive correct
+          if (this.consecutiveCorrect >= 3 && this.adaptiveLevel < 8) {
+            this.adaptiveLevel++;
+            this.consecutiveCorrect = 0;
+            UI.toast(`🚀 Difficulty Up! Now at Mastery Tier ${this.adaptiveLevel}/8`, 'bg-electric text-white');
+          }
+
+          // Every 5 consecutive correct triggers mini celebration!
+          if (this.combo > 0 && this.combo % 5 === 0) {
+            FX.comboCelebration(this.combo);
+            SoundEngine.play('combo');
+          } else {
+            FX.explodeStars();
+            SoundEngine.play('correct');
+          }
+
+          this.checkAchievements();
+        } else {
+          this.combo = 0;
+          this.streak = 0;
+          this.consecutiveWrong++;
+          this.consecutiveCorrect = 0;
+          SoundEngine.play('wrong');
+
+          // Queue spaced-repetition review if a category was missed
+          if (meta.category) {
+            this.reviewQueue.push({ category: meta.category, delay: 2 });
+          }
+
+          // Gently ease difficulty after 2 consecutive misses
+          if (this.consecutiveWrong >= 2 && this.adaptiveLevel > 1) {
+            this.adaptiveLevel--;
+            this.consecutiveWrong = 0;
+          }
+        }
+        this.save();
+      },
+
+      unlockZone(zoneNum) {
+        if (zoneNum > this.unlockedZones && zoneNum <= 5) {
+          this.unlockedZones = zoneNum;
+        }
+        this.save();
+      },
+
+      completeZone(zoneNum) {
+        this.completedZones[zoneNum] = true;
+        this.xp += 100;
+        this.stars += 5;
+        if (zoneNum < 5) this.unlockZone(zoneNum + 1);
+        if (zoneNum === 2) this.grantAchievement('run_champion');
+        if (Object.keys(this.completedZones).length >= 5) this.grantAchievement('slope_superstar');
+        this.save();
+      },
+
+      grantAchievement(id) {
+        if (this.achievements.includes(id)) return;
+        this.achievements.push(id);
+        const ach = ACHIEVEMENTS.find(a => a.id === id);
+        if (ach) {
+          UI.toast(`${ach.icon} Badge Unlocked: ${ach.name}!`, 'bg-lemon text-ink');
+          SoundEngine.play('victory');
+        }
+      },
+
+      checkAchievements() {
+        if (this.counters.riseRunSolved >= 8) this.grantAchievement('rise_master');
+        if (this.counters.fractionsSolved >= 5) this.grantAchievement('fraction_ninja');
+        if (this.counters.graphsSolved >= 8) this.grantAchievement('graph_detective');
+        if (this.bestStreak >= 5) this.grantAchievement('slope_superstar');
+        if (this.counters.errorsBusted >= 3) this.grantAchievement('error_buster');
+      },
+
+      getAccuracy() {
+        if (this.totalAttempts === 0) return 0;
+        return Math.round((this.totalSolved / this.totalAttempts) * 100);
+      },
+
+      getWeakestSkill() {
+        let weakest = null;
+        let lowestScore = 101;
+        Object.entries(this.skills).forEach(([key, s]) => {
+          const pct = s.total === 0 ? 50 : Math.round((s.correct / s.total) * 100);
+          if (pct < lowestScore) {
+            lowestScore = pct;
+            weakest = { key, ...s, pct };
+          }
+        });
+        return weakest;
+      },
+
+      updateHUD() {
+        const lvl = document.getElementById('hud-level');
+        const str = document.getElementById('hud-stars');
+        const stk = document.getElementById('hud-streak');
+        if (lvl) lvl.textContent = this.level;
+        if (str) str.textContent = this.stars;
+        if (stk) stk.textContent = this.streak;
+      }
+    };
+    window.State = State;
+
+    // Practice time tracker (ticks once per second when tab is active)
+    setInterval(() => {
+      if (!document.hidden && App.currentView !== 'home') {
+        State.practiceSeconds++;
+      }
+    }, 1000);
+
+    /* =========================================================================
+       3. TONE.JS MUSICAL & ARCADE SOUND ENGINE
+       ========================================================================= */
+    const SoundEngine = {
+      initialized: false,
+      musicOn: true,
+      sfxOn: true,
+      volume: 0.65,
+      currentTheme: 'hub',
+      loop: null,
+      padLoop: null,
+      masterVol: null,
+      musicVol: null,
+      sfxVol: null,
+      leadSynth: null,
+      padSynth: null,
+      bassSynth: null,
+      sfxSynth: null,
+
+      themes: {
+        hub:    { bpm: 112, notes: ['C4','E4','G4','B4','A4','G4','E4','D4'], bass: ['C2','G2','A2','F2'] },
+        zone1:  { bpm: 116, notes: ['C4','D4','E4','G4','A4','G4','E4','C5'], bass: ['C2','F2','G2','C2'] },
+        zone2:  { bpm: 120, notes: ['G4','B4','D5','B4','A4','C5','B4','G4'], bass: ['G2','C2','D2','G2'] },
+        zone3:  { bpm: 96,  notes: ['F4','A4','C5','E5','D5','C5','A4','G4'], bass: ['F2','Bb2','C2','F2'] },
+        zone4:  { bpm: 108, notes: ['D4','F4','A4','C5','Bb4','A4','G4','E4'], bass: ['D2','G2','A2','D2'] },
+        zone5:  { bpm: 124, notes: ['A4','C5','E5','G5','F5','E5','D5','E5'], bass: ['A2','F2','C2','G2'] },
+        exam:   { bpm: 104, notes: ['E4','G4','B4','D5','C5','B4','A4','G4'], bass: ['E2','C2','G2','D2'] }
+      },
+
+      async ensureStarted() {
+        if (this.initialized) {
+          if (Tone.context.state !== 'running') await Tone.start();
+          return;
+        }
+        try {
+          await Tone.start();
+          this.masterVol = new Tone.Volume(-6).toDestination();
+          this.musicVol = new Tone.Volume(-14).connect(this.masterVol);
+          this.sfxVol = new Tone.Volume(-4).connect(this.masterVol);
+
+          this.leadSynth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.03, decay: 0.2, sustain: 0.25, release: 0.5 }
+          }).connect(this.musicVol);
+
+          this.bassSynth = new Tone.MonoSynth({
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.05, decay: 0.3, sustain: 0.4, release: 0.4 }
+          }).connect(this.musicVol);
+
+          this.sfxSynth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.01, decay: 0.15, sustain: 0.1, release: 0.3 }
+          }).connect(this.sfxVol);
+
+          this.initialized = true;
+          this.setVolume(document.getElementById('volume-slider')?.value || 65);
+          if (this.musicOn) this.startTheme(this.currentTheme);
+        } catch (e) {
+          // Audio blocked until gesture
+        }
+      },
+
+      startTheme(themeName) {
+        this.currentTheme = themeName || 'hub';
+        if (!this.initialized || !this.musicOn) return;
+
+        try {
+          if (this.loop) { this.loop.stop(); this.loop.dispose(); }
+          if (this.padLoop) { this.padLoop.stop(); this.padLoop.dispose(); }
+
+          const cfg = this.themes[this.currentTheme] || this.themes.hub;
+          Tone.Transport.bpm.rampTo(cfg.bpm, 0.6);
+
+          let step = 0;
+          this.loop = new Tone.Loop((time) => {
+            if (!this.musicOn) return;
+            const note = cfg.notes[step % cfg.notes.length];
+            if (step % 2 === 0 || step % 4 === 3) {
+              this.leadSynth.triggerAttackRelease(note, '8n', time, 0.35);
+            }
+            step++;
+          }, '8n').start(0);
+
+          let bStep = 0;
+          this.padLoop = new Tone.Loop((time) => {
+            if (!this.musicOn) return;
+            const bNote = cfg.bass[bStep % cfg.bass.length];
+            this.bassSynth.triggerAttackRelease(bNote, '2n', time, 0.35);
+            bStep++;
+          }, '2n').start(0);
+
+          if (Tone.Transport.state !== 'started') {
+            Tone.Transport.start();
+          }
+        } catch (e) {}
+      },
+
+      setVolume(val) {
+        this.volume = Number(val) / 100;
+        if (!this.initialized || !this.masterVol) return;
+        if (this.volume <= 0.01) {
+          this.masterVol.mute = true;
+        } else {
+          this.masterVol.mute = false;
+          const db = -32 + (this.volume * 30);
+          this.masterVol.volume.rampTo(db, 0.1);
+        }
+      },
+
+      toggleMusic() {
+        this.musicOn = !this.musicOn;
+        const btn = document.getElementById('btn-music');
+        const icon = document.getElementById('icon-music');
+        if (this.musicOn) {
+          btn.classList.remove('bg-slate-200', 'opacity-60');
+          btn.classList.add('bg-lemon');
+          icon.className = 'fa-solid fa-music text-sm';
+          this.ensureStarted().then(() => this.startTheme(this.currentTheme));
+        } else {
+          btn.classList.remove('bg-lemon');
+          btn.classList.add('bg-slate-200', 'opacity-60');
+          icon.className = 'fa-solid fa-volume-xmark text-sm';
+          if (this.initialized && Tone.Transport.state === 'started') {
+            Tone.Transport.pause();
+          }
+        }
+      },
+
+      toggleSFX() {
+        this.sfxOn = !this.sfxOn;
+        const btn = document.getElementById('btn-sfx');
+        const icon = document.getElementById('icon-sfx');
+        if (this.sfxOn) {
+          btn.classList.remove('bg-slate-200', 'opacity-60');
+          btn.classList.add('bg-mint');
+          icon.className = 'fa-solid fa-volume-high text-sm';
+          this.play('click');
+        } else {
+          btn.classList.remove('bg-mint');
+          btn.classList.add('bg-slate-200', 'opacity-60');
+          icon.className = 'fa-solid fa-volume-off text-sm';
+        }
+      },
+
+      play(type) {
+        if (!this.sfxOn) return;
+        this.ensureStarted().then(() => {
+          if (!this.sfxSynth) return;
+          const now = Tone.now();
+          try {
+            if (type === 'click') {
+              this.sfxSynth.triggerAttackRelease('G5', '32n', now, 0.35);
+            } else if (type === 'drag') {
+              this.sfxSynth.triggerAttackRelease('E5', '64n', now, 0.2);
+            } else if (type === 'step') {
+              this.sfxSynth.triggerAttackRelease(['E5', 'A5'], '16n', now, 0.4);
+            } else if (type === 'correct') {
+              this.sfxSynth.triggerAttackRelease('C5', '16n', now, 0.5);
+              this.sfxSynth.triggerAttackRelease('E5', '16n', now + 0.08, 0.55);
+              this.sfxSynth.triggerAttackRelease('G5', '16n', now + 0.16, 0.6);
+              this.sfxSynth.triggerAttackRelease('C6', '8n', now + 0.24, 0.65);
+            } else if (type === 'combo') {
+              ['C5','E5','G5','B5','C6'].forEach((n, i) => {
+                this.sfxSynth.triggerAttackRelease(n, '8n', now + i * 0.07, 0.6);
+              });
+            } else if (type === 'wrong') {
+              // Soft encouraging gentle marimba nudge
+              this.sfxSynth.triggerAttackRelease('E4', '8n', now, 0.4);
+              this.sfxSynth.triggerAttackRelease('C4', '4n', now + 0.14, 0.35);
+            } else if (type === 'victory') {
+              const fanfare = [
+                ['C5', 0], ['E5', 0.11], ['G5', 0.22], ['C6', 0.35],
+                ['G5', 0.5], ['C6', 0.64]
+              ];
+              fanfare.forEach(([n, t]) => {
+                this.sfxSynth.triggerAttackRelease(n, '8n', now + t, 0.65);
+              });
+            }
+          } catch (e) {}
+        });
+      }
+    };
+
+    // Start audio cleanly on first user interaction
+    const unlockAudioOnce = () => {
+      SoundEngine.ensureStarted();
+      window.removeEventListener('pointerdown', unlockAudioOnce);
+      window.removeEventListener('keydown', unlockAudioOnce);
+    };
+    window.addEventListener('pointerdown', unlockAudioOnce);
+    window.addEventListener('keydown', unlockAudioOnce);
+
+    /* =========================================================================
+       4. EXACT MATHEMATICAL & FRACTION ENGINE + KATEX RENDERING
+       ========================================================================= */
+    const MathEngine = {
+      gcd(a, b) {
+        a = Math.abs(Math.round(a));
+        b = Math.abs(Math.round(b));
+        while (b !== 0) {
+          let t = b;
+          b = a % b;
+          a = t;
+        }
+        return a || 1;
+      },
+
+      simplify(rise, run) {
+        if (run === 0) {
+          return {
+            isUndefined: true, isZero: false, num: rise, den: 0,
+            str: 'undefined', latex: '\\text{Undefined}', decimal: Infinity,
+            sign: 'undefined', isFraction: false
+          };
+        }
+        if (rise === 0) {
+          return {
+            isUndefined: false, isZero: true, num: 0, den: 1,
+            str: '0', latex: '0', decimal: 0, sign: 'zero', isFraction: false
+          };
+        }
+        const neg = (rise < 0) !== (run < 0);
+        const g = this.gcd(rise, run);
+        const n = (neg ? -1 : 1) * (Math.abs(rise) / g);
+        const d = Math.abs(run) / g;
+        const isFrac = d !== 1;
+        return {
+          isUndefined: false,
+          isZero: false,
+          num: n,
+          den: d,
+          str: isFrac ? `${n}/${d}` : `${n}`,
+          latex: isFrac ? (n < 0 ? `-\\frac{${Math.abs(n)}}{${d}}` : `\\frac{${n}}{${d}}`) : `${n}`,
+          decimal: n / d,
+          sign: n > 0 ? 'positive' : 'negative',
+          isFraction: isFrac
+        };
+      },
+
+      renderTex(tex, displayMode = false) {
+        try {
+          if (window.katex) {
+            return window.katex.renderToString(tex, { throwOnError: false, displayMode });
+          }
+        } catch (e) {}
+        return `<span class="font-display font-extrabold">${tex}</span>`;
+      },
+
+      /**
+       * Parses a student's text input and validates against expected rise/run.
+       * Returns { ok, needsSimplify, reason }
+       */
+      validateSlope(rawInput, expectedRise, expectedRun, requireSimplified = false) {
+        const clean = String(rawInput || '').trim().toLowerCase().replace(/\s+/g, '');
+        const exp = this.simplify(expectedRise, expectedRun);
+
+        if (!clean) return { ok: false, reason: 'Please enter a value!' };
+
+        // Undefined check
+        if (exp.isUndefined) {
+          if (['undefined', 'undef', 'u', 'none', 'noslope', 'vertical', 'inf'].includes(clean)) {
+            return { ok: true };
+          }
+          return { ok: false, reason: 'Since the Run is 0 (vertical line), the slope is Undefined!' };
+        }
+
+        // Zero check
+        if (exp.isZero) {
+          if (clean === '0' || clean === '0.0' || clean === 'zero' || /^0\/\d+$/.test(clean)) {
+            return { ok: true };
+          }
+          return { ok: false, reason: 'A flat horizontal line has Rise = 0, so the slope is 0!' };
+        }
+
+        // Check fraction format "a/b"
+        if (clean.includes('/')) {
+          const parts = clean.split('/');
+          if (parts.length !== 2) return { ok: false, reason: 'Enter a fraction like 3/4 or -2/5.' };
+          const n = Number(parts[0]);
+          const d = Number(parts[1]);
+          if (isNaN(n) || isNaN(d) || d === 0) return { ok: false, reason: 'Denominator cannot be 0!' };
+
+          const userSimp = this.simplify(n, d);
+          if (userSimp.num === exp.num && userSimp.den === exp.den) {
+            if (requireSimplified && (Math.abs(n) !== Math.abs(exp.num) || Math.abs(d) !== Math.abs(exp.den))) {
+              return {
+                ok: false,
+                needsSimplify: true,
+                reason: `Right value! Now simplify ${n}/${d} completely to lowest terms!`
+              };
+            }
+            return { ok: true };
+          }
+          // Detect flipped fraction (Run/Rise error!)
+          if (userSimp.num === exp.den && userSimp.den === Math.abs(exp.num)) {
+            return { ok: false, reason: 'Whoa! Looks like Rise and Run got flipped! Remember: RISE goes on top, RUN on bottom!' };
+          }
+          // Detect sign error
+          if (userSimp.num === -exp.num && userSimp.den === exp.den) {
+            return { ok: false, reason: 'So close! Check the + or − sign! Is the line going uphill (+) or downhill (−)?' };
+          }
+          return { ok: false, reason: 'Check your Rise ÷ Run carefully and try again!' };
+        }
+
+        // Decimal / integer format
+        const numVal = Number(clean);
+        if (isNaN(numVal)) {
+          return { ok: false, reason: 'Enter a number (like 2, -3, 0.5) or a fraction (like 3/4).' };
+        }
+
+        if (Math.abs(numVal - exp.decimal) < 0.005) {
+          return { ok: true };
+        }
+        if (Math.abs(numVal + exp.decimal) < 0.005) {
+          return { ok: false, reason: 'Almost! Double-check the + or − sign!' };
+        }
+        return { ok: false, reason: 'Not quite! Divide the Rise (vertical change) by the Run (horizontal change).' };
+      },
+
+      randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      },
+
+      pick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+    };
+
+    /* =========================================================================
+       5. VISUAL FX & COMIC MODAL / TOAST UI HELPERS
+       ========================================================================= */
+    const FX = {
+      explodeStars(count = 16) {
+        const layer = document.getElementById('fx-layer');
+        const emojis = ['⭐', '✨', '🌟', '💥', '⚡', '🎉'];
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight / 2;
+
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement('div');
+          el.className = 'star-particle';
+          el.textContent = emojis[i % emojis.length];
+          el.style.left = `${cx}px`;
+          el.style.top = `${cy}px`;
+          layer.appendChild(el);
+
+          const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.4);
+          const dist = 100 + Math.random() * 220;
+          anime({
+            targets: el,
+            translateX: Math.cos(angle) * dist,
+            translateY: Math.sin(angle) * dist - 40,
+            scale: [0.3, 1.4, 0],
+            rotate: Math.random() * 360,
+            opacity: [1, 1, 0],
+            duration: 850 + Math.random() * 350,
+            easing: 'easeOutExpo',
+            complete: () => el.remove()
+          });
+        }
+      },
+
+      comboCelebration(combo) {
+        this.explodeStars(28);
+        const layer = document.getElementById('fx-layer');
+        const banner = document.createElement('div');
+        banner.className = 'fixed top-24 left-1/2 -translate-x-1/2 comic-card bg-lemon px-8 py-4 text-center z-[96]';
+        banner.innerHTML = `
+          <div class="font-display text-3xl sm:text-4xl font-extrabold text-ink">🔥 ${combo} IN A ROW!</div>
+          <div class="font-comic font-bold text-electric text-lg">SUPER SLOPE COMBO! +15 BONUS XP</div>
+        `;
+        layer.appendChild(banner);
+        gsap.fromTo(banner,
+          { scale: 0.2, rotation: -10, opacity: 0 },
+          { scale: 1, rotation: 0, opacity: 1, duration: 0.45, ease: 'back.out(2)' }
+        );
+        setTimeout(() => {
+          gsap.to(banner, { y: -40, opacity: 0, duration: 0.4, onComplete: () => banner.remove() });
+        }, 1900);
+      }
+    };
+
+    const UI = {
+      toast(message, colorClass = 'bg-mint text-ink') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto comic-card ${colorClass} px-4 py-3 font-display font-bold text-base shadow-[4px_4px_0_#1E1B4B]`;
+        el.textContent = message;
+        container.appendChild(el);
+        gsap.fromTo(el, { x: 80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: 'back.out(1.7)' });
+        setTimeout(() => {
+          gsap.to(el, { x: 80, opacity: 0, duration: 0.3, onComplete: () => el.remove() });
+        }, 3200);
+      },
+
+      showModal({ icon = '🏆', title = 'Victory!', body = '', buttons = [] }) {
+        const modal = document.getElementById('comic-modal');
+        const box = document.getElementById('comic-modal-box');
+        document.getElementById('modal-icon').textContent = icon;
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = body;
+        const actions = document.getElementById('modal-actions');
+        actions.innerHTML = '';
+
+        buttons.forEach(b => {
+          const btn = document.createElement('button');
+          btn.className = `comic-btn px-6 py-3 text-lg ${b.className || 'bg-lemon text-ink'}`;
+          btn.innerHTML = b.label;
+          btn.onclick = () => {
+            this.closeModal();
+            if (b.onClick) b.onClick();
+          };
+          actions.appendChild(btn);
+        });
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        gsap.fromTo(box, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.38, ease: 'back.out(1.8)' });
+      },
+
+      closeModal() {
+        const modal = document.getElementById('comic-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    };
+
+    /* =========================================================================
+       6. INTERACTIVE COORDINATE PLANE & REAL-WORLD CANVAS ENGINE
+       ========================================================================= */
+    class SlopeGraph {
+      constructor(canvas, options = {}) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.minX = options.minX ?? -6;
+        this.maxX = options.maxX ?? 6;
+        this.minY = options.minY ?? -6;
+        this.maxY = options.maxY ?? 6;
+        this.pointA = options.pointA ? { ...options.pointA } : { x: -2, y: -1 };
+        this.pointB = options.pointB ? { ...options.pointB } : { x: 2, y: 3 };
+        this.secondLine = options.secondLine || null; // { a, b, color, label }
+        this.draggable = options.draggable || false;
+        this.clickablePoints = options.clickablePoints || false;
+        this.showTriangle = options.showTriangle ?? false;
+        this.showRiseOnly = options.showRiseOnly ?? false;
+        this.showRunAlso = options.showRunAlso ?? false;
+        this.animateChar = options.animateChar ?? true;
+        this.charType = options.charType || 'auto'; // 'mountain','slippy','freddy','victor','auto'
+        this.realWorldTheme = options.realWorldTheme || null; // 'skateboard','stairs','mountain','slide','coaster','ramp','distance'
+        this.onChange = options.onChange || null;
+        this.onPointClick = options.onPointClick || null;
+        this.clickedMarkers = [];
+        this.draggingPoint = null;
+        this.t = 0;
+        this.triProgress = 1;
+        this.rafId = null;
+        this.destroyed = false;
+
+        this.bindEvents();
+        this.resize();
+        this.startLoop();
+      }
+
+      resize() {
+        if (!this.canvas || !this.canvas.parentElement) return;
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.w = Math.max(220, rect.width);
+        this.h = Math.max(220, rect.height);
+        this.canvas.width = this.w * dpr;
+        this.canvas.height = this.h * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.pad = 36;
+        this.draw();
+      }
+
+      toCanvasX(gx) {
+        return this.pad + ((gx - this.minX) / (this.maxX - this.minX)) * (this.w - this.pad * 2);
+      }
+
+      toCanvasY(gy) {
+        return this.h - this.pad - ((gy - this.minY) / (this.maxY - this.minY)) * (this.h - this.pad * 2);
+      }
+
+      toGrid(cx, cy) {
+        const gx = this.minX + ((cx - this.pad) / (this.w - this.pad * 2)) * (this.maxX - this.minX);
+        const gy = this.minY + ((this.h - this.pad - cy) / (this.h - this.pad * 2)) * (this.maxY - this.minY);
+        return {
+          x: Math.max(this.minX, Math.min(this.maxX, Math.round(gx))),
+          y: Math.max(this.minY, Math.min(this.maxY, Math.round(gy)))
+        };
+      }
+
+      getPointerPos(e) {
+        const rect = this.canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      bindEvents() {
+        this._onDown = (e) => {
+          const pos = this.getPointerPos(e);
+          if (this.draggable) {
+            const ax = this.toCanvasX(this.pointA.x), ay = this.toCanvasY(this.pointA.y);
+            const bx = this.toCanvasX(this.pointB.x), by = this.toCanvasY(this.pointB.y);
+            const dA = Math.hypot(pos.x - ax, pos.y - ay);
+            const dB = Math.hypot(pos.x - bx, pos.y - by);
+            if (dB < 28) { this.draggingPoint = 'B'; e.preventDefault(); }
+            else if (dA < 28) { this.draggingPoint = 'A'; e.preventDefault(); }
+          } else if (this.clickablePoints) {
+            const g = this.toGrid(pos.x, pos.y);
+            // Snap to points on or near the line
+            if (this.clickedMarkers.length >= 2) this.clickedMarkers = [];
+            this.clickedMarkers.push(g);
+            SoundEngine.play('click');
+            if (this.onPointClick) this.onPointClick(g, this.clickedMarkers);
+            this.draw();
+          }
+        };
+
+        this._onMove = (e) => {
+          if (!this.draggingPoint) return;
+          e.preventDefault();
+          const pos = this.getPointerPos(e);
+          const g = this.toGrid(pos.x, pos.y);
+          const target = this.draggingPoint === 'A' ? this.pointA : this.pointB;
+          if (target.x !== g.x || target.y !== g.y) {
+            target.x = g.x;
+            target.y = g.y;
+            SoundEngine.play('drag');
+            if (this.onChange) this.onChange(this.pointA, this.pointB);
+            this.draw();
+          }
+        };
+
+        this._onUp = () => {
+          this.draggingPoint = null;
+        };
+
+        this._onResize = () => this.resize();
+
+        this.canvas.addEventListener('mousedown', this._onDown);
+        window.addEventListener('mousemove', this._onMove);
+        window.addEventListener('mouseup', this._onUp);
+        this.canvas.addEventListener('touchstart', this._onDown, { passive: false });
+        window.addEventListener('touchmove', this._onMove, { passive: false });
+        window.addEventListener('touchend', this._onUp);
+        window.addEventListener('resize', this._onResize);
+      }
+
+      animateTriangle() {
+        this.showTriangle = true;
+        this.triProgress = 0;
+        gsap.to(this, { triProgress: 1, duration: 1.1, ease: 'power2.out' });
+      }
+
+      startLoop() {
+        const tick = () => {
+          if (this.destroyed) return;
+          this.t += 0.012;
+          if (this.t > 1) this.t = 0;
+          this.draw();
+          this.rafId = requestAnimationFrame(tick);
+        };
+        this.rafId = requestAnimationFrame(tick);
+      }
+
+      destroy() {
+        this.destroyed = true;
+        if (this.rafId) cancelAnimationFrame(this.rafId);
+        this.canvas.removeEventListener('mousedown', this._onDown);
+        window.removeEventListener('mousemove', this._onMove);
+        window.removeEventListener('mouseup', this._onUp);
+        this.canvas.removeEventListener('touchstart', this._onDown);
+        window.removeEventListener('touchmove', this._onMove);
+        window.removeEventListener('touchend', this._onUp);
+        window.removeEventListener('resize', this._onResize);
+      }
+
+      draw() {
+        const ctx = this.ctx;
+        if (!ctx) return;
+        ctx.clearRect(0, 0, this.w, this.h);
+
+        // Background
+        ctx.fillStyle = '#FFFDF9';
+        ctx.fillRect(0, 0, this.w, this.h);
+
+        // If Real-World Scene Mode
+        if (this.realWorldTheme && this.realWorldTheme !== 'distance') {
+          this.drawRealWorldScene(ctx);
+          return;
+        }
+
+        // 1. Grid Lines
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = '#E2E8F0';
+        for (let x = this.minX; x <= this.maxX; x++) {
+          const cx = this.toCanvasX(x);
+          ctx.beginPath();
+          ctx.moveTo(cx, this.pad);
+          ctx.lineTo(cx, this.h - this.pad);
+          ctx.stroke();
+        }
+        for (let y = this.minY; y <= this.maxY; y++) {
+          const cy = this.toCanvasY(y);
+          ctx.beginPath();
+          ctx.moveTo(this.pad, cy);
+          ctx.lineTo(this.w - this.pad, cy);
+          ctx.stroke();
+        }
+
+        // 2. Bold X and Y Axes
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#1E1B4B';
+        const ox = this.toCanvasX(Math.max(this.minX, Math.min(this.maxX, 0)));
+        const oy = this.toCanvasY(Math.max(this.minY, Math.min(this.maxY, 0)));
+
+        // X Axis
+        ctx.beginPath();
+        ctx.moveTo(this.pad - 10, oy);
+        ctx.lineTo(this.w - this.pad + 10, oy);
+        ctx.stroke();
+
+        // Y Axis
+        ctx.beginPath();
+        ctx.moveTo(ox, this.h - this.pad + 10);
+        ctx.lineTo(ox, this.pad - 10);
+        ctx.stroke();
+
+        // Axis Arrows & Labels
+        ctx.fillStyle = '#1E1B4B';
+        ctx.font = '800 13px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const step = (this.maxX - this.minX) > 12 ? 2 : 1;
+        for (let x = this.minX; x <= this.maxX; x += step) {
+          if (x === 0 && this.minX < 0) continue;
+          ctx.fillText(x, this.toCanvasX(x), oy + 16);
+        }
+        ctx.textAlign = 'right';
+        for (let y = this.minY; y <= this.maxY; y += step) {
+          if (y === 0 && this.minY < 0) continue;
+          ctx.fillText(y, ox - 8, this.toCanvasY(y));
+        }
+
+        // Axis names
+        ctx.font = '900 15px Fredoka, sans-serif';
+        ctx.fillStyle = '#7C3AED';
+        ctx.textAlign = 'left';
+        ctx.fillText(this.realWorldTheme === 'distance' ? 'Time (hr)' : 'x', this.w - this.pad + 12, oy);
+        ctx.textAlign = 'center';
+        ctx.fillText(this.realWorldTheme === 'distance' ? 'Dist (mi)' : 'y', ox, this.pad - 18);
+
+        // 3. Secondary Comparison Line (if present)
+        if (this.secondLine) {
+          this.drawExtendedLine(ctx, this.secondLine.a, this.secondLine.b, this.secondLine.color || '#34D399', 5);
+          this.drawLabelBadge(ctx, this.toCanvasX(this.secondLine.b.x) + 12, this.toCanvasY(this.secondLine.b.y) - 14, this.secondLine.label || 'Line B', this.secondLine.color || '#34D399');
+        }
+
+        // 4. Primary Extended Line
+        const rise = this.pointB.y - this.pointA.y;
+        const run = this.pointB.x - this.pointA.x;
+        let lineColor = '#7C3AED';
+        if (run === 0 && rise !== 0) lineColor = '#7C3AED';
+        else if (rise === 0) lineColor = '#38BDF8';
+        else if ((rise / run) > 0) lineColor = '#10B981';
+        else lineColor = '#FF6B4A';
+
+        if (this.secondLine) lineColor = '#FF6B4A';
+
+        this.drawExtendedLine(ctx, this.pointA, this.pointB, lineColor, 5.5);
+
+        if (this.secondLine) {
+          this.drawLabelBadge(ctx, this.toCanvasX(this.pointB.x) - 18, this.toCanvasY(this.pointB.y) - 18, 'Line A', '#FF6B4A');
+        }
+
+        // 5. Rise / Run Right Triangle
+        const triA = (this.clickedMarkers.length === 2) ? this.clickedMarkers[0] : this.pointA;
+        const triB = (this.clickedMarkers.length === 2) ? this.clickedMarkers[1] : this.pointB;
+
+        if (this.showTriangle || this.showRiseOnly || this.clickedMarkers.length === 2) {
+          this.drawRiseRunTriangle(ctx, triA, triB);
+        }
+
+        // 6. Points A & B (and Clicked Markers)
+        if (!this.secondLine) {
+          this.drawPoint(ctx, this.pointA, '#FF6B4A', this.draggable ? 'A' : `(${this.pointA.x},${this.pointA.y})`, this.draggable);
+          this.drawPoint(ctx, this.pointB, '#38BDF8', this.draggable ? 'B' : `(${this.pointB.x},${this.pointB.y})`, this.draggable);
+        }
+
+        if (this.clickablePoints) {
+          this.clickedMarkers.forEach((m, idx) => {
+            this.drawPoint(ctx, m, '#FACC15', `P${idx + 1}(${m.x},${m.y})`, false);
+          });
+        }
+
+        // 7. Animated Slope Character Moving Along the Line
+        if (this.animateChar && !this.secondLine && (rise !== 0 || run !== 0)) {
+          this.drawMovingCharacter(ctx, this.pointA, this.pointB);
+        }
+      }
+
+      drawExtendedLine(ctx, pA, pB, color, width) {
+        const dx = pB.x - pA.x;
+        const dy = pB.y - pA.y;
+        if (dx === 0 && dy === 0) return;
+
+        let x1, y1, x2, y2;
+        if (dx === 0) {
+          x1 = pA.x; y1 = this.minY;
+          x2 = pA.x; y2 = this.maxY;
+        } else {
+          const m = dy / dx;
+          const b = pA.y - m * pA.x;
+          x1 = this.minX; y1 = m * x1 + b;
+          x2 = this.maxX; y2 = m * x2 + b;
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(this.pad, this.pad, this.w - this.pad * 2, this.h - this.pad * 2);
+        ctx.clip();
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(this.toCanvasX(x1), this.toCanvasY(y1));
+        ctx.lineTo(this.toCanvasX(x2), this.toCanvasY(y2));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      drawRiseRunTriangle(ctx, p1, p2) {
+        // Order left-to-right for clean teaching unless vertical
+        const start = (p1.x <= p2.x) ? p1 : p2;
+        const end = (p1.x <= p2.x) ? p2 : p1;
+        const rise = end.y - start.y;
+        const run = end.x - start.x;
+
+        const sx = this.toCanvasX(start.x);
+        const sy = this.toCanvasY(start.y);
+        const ex = this.toCanvasX(end.x);
+        const ey = this.toCanvasY(end.y);
+
+        const riseFrac = Math.min(1, this.triProgress * 2);
+        const runFrac = Math.max(0, Math.min(1, (this.triProgress - 0.5) * 2));
+
+        // Shaded triangle fill
+        if (!this.showRiseOnly && runFrac > 0.1) {
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.22)';
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx, ey);
+          ctx.lineTo(ex, ey);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Vertical RISE line (Coral Orange)
+        const curY = sy + (ey - sy) * riseFrac;
+        ctx.strokeStyle = '#FF6B4A';
+        ctx.lineWidth = 4.5;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx, curY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (rise !== 0 && riseFrac > 0.4) {
+          const rSign = rise > 0 ? `+${rise}` : `${rise}`;
+          this.drawLabelBadge(ctx, sx - 38, (sy + ey) / 2, `Rise ${rSign}`, '#FF6B4A');
+        }
+
+        // Horizontal RUN line (Sky Blue)
+        if (!this.showRiseOnly || this.showRunAlso) {
+          const curX = sx + (ex - sx) * runFrac;
+          ctx.strokeStyle = '#0284C7';
+          ctx.lineWidth = 4.5;
+          ctx.setLineDash([7, 5]);
+          ctx.beginPath();
+          ctx.moveTo(sx, ey);
+          ctx.lineTo(curX, ey);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          if (run !== 0 && runFrac > 0.4) {
+            this.drawLabelBadge(ctx, (sx + ex) / 2, ey + (rise >= 0 ? -18 : 22), `Run +${run}`, '#0284C7');
+          }
+        }
+      }
+
+      drawLabelBadge(ctx, x, y, text, bgColor) {
+        ctx.save();
+        ctx.font = '800 13px Fredoka, sans-serif';
+        const tw = ctx.measureText(text).width + 14;
+        const bx = Math.max(tw / 2 + 4, Math.min(this.w - tw / 2 - 4, x));
+        const by = Math.max(18, Math.min(this.h - 18, y));
+
+        ctx.fillStyle = bgColor;
+        ctx.strokeStyle = '#1E1B4B';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(bx - tw / 2, by - 12, tw, 24, 9);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, bx, by);
+        ctx.restore();
+      }
+
+      drawPoint(ctx, pt, color, label, isBig) {
+        const cx = this.toCanvasX(pt.x);
+        const cy = this.toCanvasY(pt.y);
+        const r = isBig ? 13 : 9;
+
+        // Outer glow if draggable
+        if (isBig) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r + 6, 0, Math.PI * 2);
+          ctx.fillStyle = color + '44';
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 3.2;
+        ctx.strokeStyle = '#1E1B4B';
+        ctx.stroke();
+
+        if (isBig) {
+          ctx.fillStyle = '#FFF';
+          ctx.font = '900 13px Fredoka, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, cx, cy);
+        } else if (label) {
+          this.drawLabelBadge(ctx, cx + 26, cy - 18, label, '#1E1B4B');
+        }
+      }
+
+      drawMovingCharacter(ctx, p1, p2) {
+        // Move from left to right (or bottom to top if vertical)
+        let s = p1, e = p2;
+        if (p1.x > p2.x || (p1.x === p2.x && p1.y > p2.y)) {
+          s = p2; e = p1;
+        }
+        const rise = e.y - s.y;
+        const run = e.x - s.x;
+
+        let emoji = '🧗';
+        if (this.charType === 'auto') {
+          if (run === 0) emoji = '🚀';
+          else if (rise === 0) emoji = '🚗';
+          else if (rise > 0) emoji = '🧗';
+          else emoji = '🛹';
+        } else if (CHARACTERS[this.charType]) {
+          emoji = CHARACTERS[this.charType].emoji;
+        }
+
+        const cx = this.toCanvasX(s.x + (e.x - s.x) * this.t);
+        const cy = this.toCanvasY(s.y + (e.y - s.y) * this.t);
+
+        ctx.save();
+        ctx.font = '30px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        // Cute bounce
+        const bounce = Math.sin(this.t * Math.PI * 10) * 3;
+        ctx.fillText(emoji, cx, cy - 18 + bounce);
+        ctx.restore();
+      }
+
+      drawRealWorldScene(ctx) {
+        const rise = Math.abs(this.pointB.y - this.pointA.y) || 4;
+        const run = Math.abs(this.pointB.x - this.pointA.x) || 8;
+        const w = this.w, h = this.h;
+
+        // Sky gradient
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#BAE6FD');
+        grad.addColorStop(1, '#F0F9FF');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Ground strip
+        ctx.fillStyle = '#34D399';
+        ctx.fillRect(0, h - 42, w, 42);
+        ctx.strokeStyle = '#1E1B4B';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, h - 42);
+        ctx.lineTo(w, h - 42);
+        ctx.stroke();
+
+        // Scale triangle visually nicely inside canvas
+        const baseW = Math.min(w * 0.65, 280);
+        const ratio = Math.max(0.25, Math.min(1.15, rise / run));
+        const triH = Math.min(h * 0.56, baseW * ratio);
+        const leftX = (w - baseW) / 2;
+        const baseY = h - 42;
+        const topY = baseY - triH;
+        const rightX = leftX + baseW;
+
+        // Ramp / Mountain / Slide fill
+        const themeColors = {
+          skateboard: '#FF6B4A',
+          stairs: '#FACC15',
+          mountain: '#10B981',
+          slide: '#38BDF8',
+          coaster: '#7C3AED',
+          ramp: '#A78BFA'
+        };
+        const fill = themeColors[this.realWorldTheme] || '#FF6B4A';
+
+        ctx.fillStyle = fill + '55';
+        ctx.strokeStyle = '#1E1B4B';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(leftX, baseY);
+        ctx.lineTo(rightX, topY);
+        ctx.lineTo(rightX, baseY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Draw steps if stairs
+        if (this.realWorldTheme === 'stairs') {
+          const steps = 6;
+          ctx.strokeStyle = '#1E1B4B';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let i = 0; i < steps; i++) {
+            const x0 = leftX + (baseW / steps) * i;
+            const y0 = baseY - (triH / steps) * i;
+            const x1 = leftX + (baseW / steps) * (i + 1);
+            const y1 = baseY - (triH / steps) * (i + 1);
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(x0, y1);
+            ctx.lineTo(x1, y1);
+          }
+          ctx.stroke();
+        }
+
+        // Highlight Rise (right vertical edge) & Run (bottom horizontal edge)
+        this.drawLabelBadge(ctx, rightX + 36, (baseY + topY) / 2, `Rise: ${rise}`, '#FF6B4A');
+        this.drawLabelBadge(ctx, (leftX + rightX) / 2, baseY + 20, `Run: ${run}`, '#0284C7');
+
+        // Moving Theme Character
+        const icons = {
+          skateboard: '🛹', stairs: '🏃', mountain: '🚙', slide: '🌊', coaster: '🎢', ramp: '♿'
+        };
+        const icon = icons[this.realWorldTheme] || '🛹';
+        const cx = leftX + baseW * this.t;
+        const cy = baseY - triH * this.t;
+        ctx.font = '34px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(icon, cx, cy - 16);
+      }
+    }
+
+    /* =========================================================================
+       7. DYNAMIC INFINITE QUESTION GENERATOR (ALL 12 CATEGORIES, 8 LEVELS)
+       ========================================================================= */
+    const QuestionGenerator = {
+      generate({ category = null, level = State.adaptiveLevel, avoidDuplicates = true } = {}) {
+        // Check spaced repetition review queue first if no explicit category requested
+        if (!category && State.reviewQueue.length > 0) {
+          State.reviewQueue.forEach(item => item.delay--);
+          const readyIdx = State.reviewQueue.findIndex(item => item.delay <= 0);
+          if (readyIdx !== -1) {
+            category = State.reviewQueue.splice(readyIdx, 1)[0].category;
+          }
+        }
+
+        // Map adaptive level (1-8) to categories
+        if (!category) {
+          const pools = {
+            1: ['identify_positive', 'identify_negative', 'identify_zero', 'identify_undefined'],
+            2: ['rise_run', 'rise_run', 'identify_positive', 'identify_negative'],
+            3: ['two_points', 'from_graph', 'rise_run'],
+            4: ['two_points_neg', 'from_graph', 'rise_run'],
+            5: ['simplify_fraction', 'two_points_frac', 'from_graph'],
+            6: ['missing_coord', 'compare_slopes', 'simplify_fraction'],
+            7: ['spot_error', 'real_world', 'missing_coord'],
+            8: ['two_points_frac', 'from_graph', 'compare_slopes', 'missing_coord', 'simplify_fraction', 'spot_error', 'real_world']
+          };
+          category = MathEngine.pick(pools[Math.max(1, Math.min(8, level))]);
+        }
+
+        // Attempt up to 8 times to generate a fresh non-repeating variation
+        let q = null;
+        for (let attempt = 0; attempt < 8; attempt++) {
+          q = this.buildByCategory(category, level);
+          if (!avoidDuplicates || !State.recentQuestionKeys.includes(q.sig)) {
+            break;
+          }
+        }
+        State.recentQuestionKeys.push(q.sig);
+        if (State.recentQuestionKeys.length > 35) State.recentQuestionKeys.shift();
+        return q;
+      },
+
+      buildByCategory(cat, level) {
+        switch (cat) {
+          case 'identify_positive': return this.makeIdentifySign('positive');
+          case 'identify_negative': return this.makeIdentifySign('negative');
+          case 'identify_zero': return this.makeIdentifySign('zero');
+          case 'identify_undefined': return this.makeIdentifySign('undefined');
+          case 'rise_run': return this.makeRiseRun(level);
+          case 'two_points': return this.makeTwoPoints(false, false);
+          case 'two_points_neg': return this.makeTwoPoints(true, false);
+          case 'two_points_frac': return this.makeTwoPoints(true, true);
+          case 'from_graph': return this.makeFromGraph(level);
+          case 'compare_slopes': return this.makeCompareSlopes();
+          case 'missing_coord': return this.makeMissingCoord();
+          case 'simplify_fraction': return this.makeSimplifyFraction();
+          case 'spot_error': return this.makeSpotError();
+          case 'real_world': return this.makeRealWorld();
+          default: return this.makeRiseRun(level);
+        }
+      },
+
+      makeIdentifySign(forcedSign) {
+        let pA, pB, answer, hint, charId;
+        if (forcedSign === 'positive') {
+          const x1 = MathEngine.randInt(-4, 0), y1 = MathEngine.randInt(-4, 0);
+          const run = MathEngine.randInt(2, 4), rise = MathEngine.randInt(1, 4);
+          pA = { x: x1, y: y1 }; pB = { x: x1 + run, y: y1 + rise };
+          answer = 'Positive'; charId = 'mountain';
+          hint = 'Look from LEFT to RIGHT: Mr. Mountain is climbing UP the hill, so the slope is POSITIVE!';
+        } else if (forcedSign === 'negative') {
+          const x1 = MathEngine.randInt(-4, 0), y1 = MathEngine.randInt(1, 5);
+          const run = MathEngine.randInt(2, 4), rise = -MathEngine.randInt(1, 4);
+          pA = { x: x1, y: y1 }; pB = { x: x1 + run, y: y1 + rise };
+          answer = 'Negative'; charId = 'slippy';
+          hint = 'Look from LEFT to RIGHT: Slippy is sliding DOWNHILL, so the slope is NEGATIVE!';
+        } else if (forcedSign === 'zero') {
+          const y = MathEngine.randInt(-4, 4);
+          pA = { x: -4, y }; pB = { x: 4, y };
+          answer = 'Zero'; charId = 'freddy';
+          hint = 'Flat Freddy is cruising on a totally FLAT horizontal line—zero steepness means ZERO slope!';
+        } else {
+          const x = MathEngine.randInt(-4, 4);
+          pA = { x, y: -4 }; pB = { x, y: 4 };
+          answer = 'Undefined'; charId = 'victor';
+          hint = 'Vertical Victor blasts STRAIGHT UP! Run is 0, and dividing by 0 is UNDEFINED!';
+        }
+        return {
+          sig: `sign_${forcedSign}_${pA.x}_${pA.y}_${pB.x}_${pB.y}`,
+          category: `identify_${forcedSign}`,
+          skill: 'visual',
+          type: 'mcq',
+          prompt: 'What type of slope does this line have?',
+          observeNote: 'Watch the character move from LEFT to RIGHT along the line!',
+          thinkPrompt: 'Is the line climbing up, sliding down, completely flat, or straight vertical?',
+          graph: { pointA: pA, pointB: pB, showTriangle: false, animateChar: true, charType: charId },
+          options: [
+            { value: 'Positive', label: '🧗 Positive (Uphill)' },
+            { value: 'Negative', label: '🛹 Negative (Downhill)' },
+            { value: 'Zero', label: '🚗 Zero (Flat)' },
+            { value: 'Undefined', label: '🚀 Undefined (Vertical)' }
+          ],
+          correctValue: answer,
+          hint,
+          explain: hint
+        };
+      },
+
+      makeRiseRun(level) {
+        const allowNeg = level >= 2 && Math.random() > 0.4;
+        const x1 = MathEngine.randInt(-4, 0);
+        const y1 = allowNeg ? MathEngine.randInt(-3, 3) : MathEngine.randInt(-4, 0);
+        const run = MathEngine.randInt(1, 5);
+        let rise = MathEngine.randInt(1, 4) * (allowNeg && Math.random() > 0.5 ? -1 : 1);
+        if (y1 + rise > 5 || y1 + rise < -5) rise = -rise;
+        const pA = { x: x1, y: y1 };
+        const pB = { x: x1 + run, y: y1 + rise };
+        const simp = MathEngine.simplify(rise, run);
+
+        return {
+          sig: `rr_${pA.x}_${pA.y}_${pB.x}_${pB.y}`,
+          category: 'rise_run',
+          skill: 'riseRun',
+          type: 'step_rise_run',
+          prompt: 'Find the Rise, the Run, and the Slope of the line!',
+          observeNote: `Start at Point A (${pA.x}, ${pA.y}) and travel to Point B (${pB.x}, ${pB.y}).`,
+          thinkPrompt: 'First count how many units UP (+) or DOWN (−) for the Rise, then RIGHT (+) for the Run!',
+          graph: { pointA: pA, pointB: pB, showTriangle: true, animateChar: true },
+          rise,
+          run,
+          simp,
+          isFraction: simp.isFraction,
+          hint: `Count vertically from y = ${pA.y} to y = ${pB.y} (Rise = ${rise}). Then count right from x = ${pA.x} to x = ${pB.x} (Run = ${run}). Slope = ${simp.str}.`,
+          explain: `Rise = ${rise}, Run = ${run}, so Slope = ${rise}/${run} = ${simp.str}!`
+        };
+      },
+
+      makeTwoPoints(allowNeg, wantFraction) {
+        let x1, y1, rise, run;
+        if (wantFraction) {
+          const fracs = [[1,2],[2,3],[3,4],[3,2],[4,3],[1,3],[2,5],[-1,2],[-2,3],[-3,4],[-3,2]];
+          const [r, u] = MathEngine.pick(fracs);
+          const mult = MathEngine.pick([1, 2]);
+          rise = r * mult; run = u * mult;
+          x1 = MathEngine.randInt(-4, 1);
+          y1 = MathEngine.randInt(-3, 2);
+        } else {
+          const m = allowNeg ? MathEngine.pick([-3, -2, -1, 1, 2, 3]) : MathEngine.pick([1, 2, 3, 4]);
+          run = MathEngine.randInt(1, 3);
+          rise = m * run;
+          x1 = allowNeg ? MathEngine.randInt(-4, 2) : MathEngine.randInt(0, 3);
+          y1 = allowNeg ? MathEngine.randInt(-3, 3) : MathEngine.randInt(0, 3);
+        }
+        // Keep inside clean range
+        const pA = { x: x1, y: y1 };
+        const pB = { x: x1 + run, y: y1 + rise };
+        const simp = MathEngine.simplify(rise, run);
+        const maxCoord = Math.max(6, Math.abs(pB.x) + 1, Math.abs(pB.y) + 1, Math.abs(pA.x) + 1, Math.abs(pA.y) + 1);
+
+        return {
+          sig: `2pt_${pA.x}_${pA.y}_${pB.x}_${pB.y}`,
+          category: wantFraction ? 'two_points_frac' : (allowNeg ? 'two_points_neg' : 'two_points'),
+          skill: wantFraction ? 'fractions' : 'twoPoints',
+          type: 'step_two_points',
+          prompt: `Find the slope between A(${pA.x}, ${pA.y}) and B(${pB.x}, ${pB.y})`,
+          observeNote: `Point A has x₁ = ${pA.x}, y₁ = ${pA.y}. Point B has x₂ = ${pB.x}, y₂ = ${pB.y}.`,
+          thinkPrompt: 'Use the Slope Formula: subtract y-values on top, subtract x-values on bottom!',
+          pA, pB, rise, run, simp,
+          isFraction: simp.isFraction,
+          graph: {
+            pointA: pA, pointB: pB,
+            minX: -maxCoord, maxX: maxCoord, minY: -maxCoord, maxY: maxCoord,
+            showTriangle: false, animateChar: true
+          },
+          hint: `Step 1: y₂ − y₁ = ${pB.y} − (${pA.y}) = ${rise}. Step 2: x₂ − x₁ = ${pB.x} − (${pA.x}) = ${run}. Step 3: ${rise} ÷ ${run} = ${simp.str}.`,
+          explain: `m = (${pB.y} − ${pA.y}) / (${pB.x} − ${pA.x}) = ${rise}/${run} = ${simp.str}`
+        };
+      },
+
+      makeFromGraph(level) {
+        const allowFrac = level >= 4;
+        const slopes = allowFrac
+          ? [[1,2],[2,3],[-1,2],[-3,2],[2,1],[-2,1],[3,1],[-1,3],[1,1]]
+          : [[1,1],[2,1],[3,1],[-1,1],[-2,1],[1,2],[-1,2]];
+        const [rise, run] = MathEngine.pick(slopes);
+        const x1 = MathEngine.randInt(-3, 0);
+        const y1 = MathEngine.randInt(-2, 2);
+        const pA = { x: x1, y: y1 };
+        const pB = { x: x1 + run, y: y1 + rise };
+        const simp = MathEngine.simplify(rise, run);
+
+        return {
+          sig: `graph_${pA.x}_${pA.y}_${pB.x}_${pB.y}`,
+          category: 'from_graph',
+          skill: 'graphs',
+          type: 'graph_input',
+          prompt: 'Read the graph! What is the slope of this line?',
+          observeNote: 'Tip: Click any TWO points on the line to draw a Rise/Run helper triangle!',
+          thinkPrompt: 'Check if it goes up (+) or down (−), then count Rise over Run!',
+          graph: { pointA: pA, pointB: pB, showTriangle: false, clickablePoints: true, animateChar: true },
+          rise, run, simp,
+          isFraction: simp.isFraction,
+          hint: `The line passes through (${pA.x}, ${pA.y}) and (${pB.x}, ${pB.y}). Rise = ${rise}, Run = ${run}, so m = ${simp.str}.`,
+          explain: `From (${pA.x}, ${pA.y}) to (${pB.x}, ${pB.y}), Rise is ${rise} and Run is ${run}. Slope = ${simp.str}!`
+        };
+      },
+
+      makeCompareSlopes() {
+        const pairs = [
+          { a: [3, 1], b: [1, 2], steeper: 'Line A' },
+          { a: [1, 3], b: [2, 1], steeper: 'Line B' },
+          { a: [2, 1], b: [3, 4], steeper: 'Line A' },
+          { a: [-1, 2], b: [-3, 1], steeper: 'Line B' },
+          { a: [4, 2], b: [1, 4], steeper: 'Line A' },
+          { a: [1, 2], b: [5, 2], steeper: 'Line B' }
+        ];
+        const pick = MathEngine.pick(pairs);
+        const pA = { x: 0, y: 0 }, pB = { x: pick.a[1], y: pick.a[0] };
+        const sA = { x: 0, y: 0 }, sB = { x: pick.b[1], y: pick.b[0] };
+        const simpA = MathEngine.simplify(pick.a[0], pick.a[1]);
+        const simpB = MathEngine.simplify(pick.b[0], pick.b[1]);
+
+        return {
+          sig: `cmp_${simpA.str}_${simpB.str}`,
+          category: 'compare_slopes',
+          skill: 'graphs',
+          type: 'mcq',
+          prompt: 'Which line is STEEPER?',
+          observeNote: `Compare Line A (Coral) and Line B (Mint). Larger |slope| means steeper!`,
+          thinkPrompt: 'Look at how fast each line climbs or drops for every 1 step to the right.',
+          graph: {
+            pointA: pA, pointB: pB,
+            secondLine: { a: sA, b: sB, color: '#10B981', label: 'Line B' },
+            showTriangle: false, animateChar: false
+          },
+          options: [
+            { value: 'Line A', label: `🔥 Line A (Coral, m = ${simpA.str})` },
+            { value: 'Line B', label: `🌿 Line B (Mint, m = ${simpB.str})` },
+            { value: 'Same', label: '⚖️ They have the exact same steepness' }
+          ],
+          correctValue: pick.steeper,
+          hint: `Compare the absolute values: |${simpA.str}| vs |${simpB.str}|. The bigger magnitude is steeper!`,
+          explain: `${pick.steeper} is steeper because |${simpA.str}| = ${Math.abs(simpA.decimal).toFixed(2)} and |${simpB.str}| = ${Math.abs(simpB.decimal).toFixed(2)}!`
+        };
+      },
+
+      makeMissingCoord() {
+        const m = MathEngine.pick([1, 2, 3, -1, -2]);
+        const x1 = MathEngine.randInt(0, 3);
+        const y1 = MathEngine.randInt(0, 4);
+        const run = MathEngine.randInt(2, 4);
+        const x2 = x1 + run;
+        const y2 = y1 + m * run;
+
+        return {
+          sig: `miss_${x1}_${y1}_${x2}_${m}`,
+          category: 'missing_coord',
+          skill: 'advanced',
+          type: 'numeric',
+          prompt: `A line with slope m = ${m} passes through (${x1}, ${y1}) and (${x2}, y). Find the missing y!`,
+          observeNote: `The Run from x = ${x1} to x = ${x2} is ${run}. Each 1 step right changes y by ${m}!`,
+          thinkPrompt: `Multiply slope (${m}) × run (${run}) to find the Rise, then add it to y₁ (${y1})!`,
+          mathBanner: `m = ${m}, \\quad A(${x1}, ${y1}), \\quad B(${x2}, \\text{?})`,
+          expectedNum: y2,
+          expectedDen: 1,
+          hint: `Run = ${x2} − ${x1} = ${run}. Rise = m × Run = ${m} × ${run} = ${m * run}. So y = ${y1} + (${m * run}) = ${y2}!`,
+          explain: `Since Run is ${run} and slope is ${m}, y rises by ${m * run}. ${y1} + (${m * run}) = ${y2}!`
+        };
+      },
+
+      makeSimplifyFraction() {
+        const base = MathEngine.pick([[1,2],[2,3],[3,4],[1,3],[3,2],[2,5],[-1,2],[-2,3],[-3,4]]);
+        const mult = MathEngine.pick([2, 3, 4]);
+        const rise = base[0] * mult;
+        const run = base[1] * mult;
+        const simp = MathEngine.simplify(rise, run);
+
+        return {
+          sig: `simp_${rise}_${run}`,
+          category: 'simplify_fraction',
+          skill: 'fractions',
+          type: 'numeric',
+          requireSimplified: true,
+          prompt: `A line has Rise = ${rise} and Run = ${run}. Write the slope as a SIMPLIFIED fraction!`,
+          observeNote: `Divide both the top (${rise}) and bottom (${run}) by their greatest common factor (${mult})!`,
+          thinkPrompt: `What biggest number divides evenly into both ${Math.abs(rise)} and ${run}?`,
+          mathBanner: `m = \\frac{${rise}}{${run}} = \\text{?}`,
+          expectedNum: simp.num,
+          expectedDen: simp.den,
+          isFraction: true,
+          hint: `Both ${Math.abs(rise)} and ${run} divide by ${mult}! ${rise} ÷ ${mult} = ${simp.num}, and ${run} ÷ ${mult} = ${simp.den}.`,
+          explain: `${rise}/${run} simplifies to ${simp.str} by dividing numerator and denominator by ${mult}!`
+        };
+      },
+
+      makeSpotError() {
+        const scenarios = [
+          {
+            char: 'Slippy 🛹',
+            problem: 'Find slope through (1, 2) and (4, 8)',
+            work: 'm = (4 − 1) / (8 − 2) = 3/6 = 1/2',
+            correctChoice: 'Flipped Run and Rise (put x on top instead of y)',
+            options: [
+              { value: 'Flipped Run and Rise (put x on top instead of y)', label: '🔄 Put x-values on top instead of y-values!' },
+              { value: 'Added instead of subtracting', label: '➕ Added coordinates instead of subtracting' },
+              { value: 'No mistake', label: '✅ No mistake—Slippy is right!' }
+            ],
+            hint: 'Slope is RISE over RUN, which means (y₂ − y₁) must be on TOP!',
+            explain: 'Slippy computed Run/Rise instead of Rise/Run! The real slope is (8 − 2)/(4 − 1) = 6/3 = 2!'
+          },
+          {
+            char: 'Flat Freddy 🚗',
+            problem: 'Find slope through (2, 5) and (6, 1)',
+            work: 'm = (5 − 1) / (6 − 2) = 4/4 = 1',
+            correctChoice: 'Subtracted y and x in opposite orders',
+            options: [
+              { value: 'Subtracted y and x in opposite orders', label: '🔀 Subtracted y₁ − y₂ on top, but x₂ − x₁ on bottom!' },
+              { value: 'Divided by zero', label: '🚫 Divided by zero' },
+              { value: 'No mistake', label: '✅ No mistake—Freddy is right!' }
+            ],
+            hint: 'Check the order! On top he did Point A − Point B (5 − 1), but on bottom he did Point B − Point A (6 − 2)!',
+            explain: 'Stay consistent! (1 − 5)/(6 − 2) = −4/4 = −1. Freddy got the wrong sign!'
+          },
+          {
+            char: 'Vertical Victor 🚀',
+            problem: 'Find slope through (−2, 3) and (2, 11)',
+            work: 'm = (11 − 3) / (2 − 2) = 8/0 = Undefined',
+            correctChoice: 'Forgot to subtract a NEGATIVE x-value',
+            options: [
+              { value: 'Forgot to subtract a NEGATIVE x-value', label: '➖ Wrote (2 − 2) instead of (2 − (−2))!' },
+              { value: 'Flipped numerator and denominator', label: '🔄 Flipped top and bottom' },
+              { value: 'No mistake', label: '✅ No mistake—Victor is right!' }
+            ],
+            hint: 'Look at x₁ = −2. What is 2 − (−2)? Subtracting a negative means ADDING!',
+            explain: '2 − (−2) = 2 + 2 = 4! So the slope is 8 / 4 = 2, not Undefined!'
+          }
+        ];
+        const s = MathEngine.pick(scenarios);
+        return {
+          sig: `err_${s.char}_${s.work}`,
+          category: 'spot_error',
+          skill: 'advanced',
+          isErrorSpot: true,
+          type: 'mcq',
+          prompt: `Uh-oh! ${s.char} made a mistake solving: ${s.problem}`,
+          observeNote: `Look closely at ${s.char}'s work: "${s.work}"`,
+          thinkPrompt: 'Compare their calculation against m = (y₂ − y₁) / (x₂ − x₁). What went wrong?',
+          mathBanner: `\\text{Work: } ${s.work.replace(/−/g, '-')}`,
+          options: s.options,
+          correctValue: s.correctChoice,
+          hint: s.hint,
+          explain: s.explain
+        };
+      },
+
+      makeRealWorld(forcedTheme = null) {
+        const templates = [
+          {
+            theme: 'skateboard', title: 'Skateboard Ramp 🛹',
+            gen: () => {
+              const run = MathEngine.pick([4, 6, 8, 10]);
+              const rise = MathEngine.pick([2, 3, 4, 5]);
+              return {
+                rise, run,
+                text: `A skateboard ramp rises ${rise} feet vertically over a horizontal run of ${run} feet. What is the slope of the ramp?`
+              };
+            }
+          },
+          {
+            theme: 'stairs', title: 'Grand Staircase 🏃',
+            gen: () => {
+              const rise = MathEngine.pick([6, 7, 8, 9]);
+              const run = MathEngine.pick([9, 10, 12]);
+              return {
+                rise, run,
+                text: `Each step on a comic tower staircase rises ${rise} inches and runs ${run} inches forward. What is the slope?`
+              };
+            }
+          },
+          {
+            theme: 'mountain', title: 'Mountain Road ⛰️',
+            gen: () => {
+              const rise = MathEngine.pick([2, 3, 4, 6]);
+              const run = MathEngine.pick([8, 10, 12]);
+              return {
+                rise, run,
+                text: `A winding mountain highway climbs ${rise}00 meters vertically across ${run}00 meters horizontally. Find its simplified slope!`
+              };
+            }
+          },
+          {
+            theme: 'slide', title: 'Mega Water Slide 🌊',
+            gen: () => {
+              const rise = MathEngine.pick([6, 8, 9, 12]);
+              const run = MathEngine.pick([4, 6, 8]);
+              return {
+                rise, run,
+                text: `A giant water slide drops ${rise} feet over ${run} feet horizontally. What is the steepness (positive magnitude of slope)?`
+              };
+            }
+          },
+          {
+            theme: 'coaster', title: 'Slope City Coaster 🎢',
+            gen: () => {
+              const rise = MathEngine.pick([10, 12, 15, 18]);
+              const run = MathEngine.pick([5, 6, 10]);
+              return {
+                rise, run,
+                text: `The rollercoaster climbs ${rise} meters up while moving ${run} meters forward. Calculate the slope of the climb!`
+              };
+            }
+          },
+          {
+            theme: 'ramp', title: 'Accessibility Ramp ♿',
+            gen: () => {
+              const rise = MathEngine.pick([1, 2, 3]);
+              const run = rise * MathEngine.pick([6, 8, 10, 12]);
+              return {
+                rise, run,
+                text: `A building accessibility ramp rises ${rise} ft over a horizontal length of ${run} ft. What is its slope as a simplified fraction?`
+              };
+            }
+          },
+          {
+            theme: 'distance', title: 'Distance vs. Time Graph ⏱️',
+            gen: () => {
+              const speed = MathEngine.pick([2, 3, 4, 5]);
+              const t = MathEngine.pick([2, 3]);
+              return {
+                rise: speed * t, run: t,
+                text: `A cyclist travels ${speed * t} miles in ${t} hours on a Distance-vs-Time graph (starting at (0,0)). What is the slope (speed in mph)?`
+              };
+            }
+          }
+        ];
+
+        const chosen = forcedTheme
+          ? (templates.find(t => t.theme === forcedTheme) || templates[0])
+          : MathEngine.pick(templates);
+        const data = chosen.gen();
+        const simp = MathEngine.simplify(data.rise, data.run);
+
+        return {
+          sig: `rw_${chosen.theme}_${data.rise}_${data.run}`,
+          category: 'real_world',
+          skill: 'advanced',
+          type: 'real_world_input',
+          title: chosen.title,
+          prompt: data.text,
+          observeNote: `Identify the vertical RISE (${data.rise}) and the horizontal RUN (${data.run}).`,
+          thinkPrompt: 'Slope = Rise ÷ Run! Simplify your fraction if possible.',
+          graph: {
+            realWorldTheme: chosen.theme,
+            minX: 0, maxX: Math.max(6, data.run + 1),
+            minY: 0, maxY: Math.max(6, data.rise + 1),
+            pointA: { x: 0, y: 0 },
+            pointB: { x: data.run, y: data.rise },
+            showTriangle: chosen.theme === 'distance',
+            animateChar: true
+          },
+          rise: data.rise,
+          run: data.run,
+          simp,
+          isFraction: simp.isFraction,
+          hint: `Put Rise (${data.rise}) over Run (${data.run}): ${data.rise}/${data.run} simplifies to ${simp.str}!`,
+          explain: `Rise / Run = ${data.rise} / ${data.run} = ${simp.str}!`
+        };
+      }
+    };
+
+    /* =========================================================================
+       8. MAIN APPLICATION ROUTER & VIEW CONTROLLERS
+       ========================================================================= */
+    const App = {
+      currentView: 'home',
+      activeGraph: null,
+      dailyTimerId: null,
+
+      cleanup() {
+        if (this.activeGraph) {
+          this.activeGraph.destroy();
+          this.activeGraph = null;
+        }
+        if (this.dailyTimerId) {
+          clearInterval(this.dailyTimerId);
+          this.dailyTimerId = null;
+        }
+      },
+
+      navigate(view, param = null) {
+        SoundEngine.play('click');
+        this.cleanup();
+        this.currentView = view;
+
+        // Highlight active nav button
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.toggle('ring-4', btn.dataset.nav === view);
+          btn.classList.toggle('ring-white', btn.dataset.nav === view);
+        });
+
+        const stage = document.getElementById('main-stage');
+        stage.innerHTML = '';
+
+        // Update 3D Backdrop tint + Musical theme
+        if (view === 'home' || view === 'map' || view === 'dashboard') {
+          SoundEngine.startTheme('hub');
+          ThreeScene.setAccent(0x7C3AED);
+        } else if (view === 'zone') {
+          const z = ZONES_META[param - 1] || ZONES_META[0];
+          SoundEngine.startTheme(z.theme);
+          const tints = [0x34D399, 0x38BDF8, 0xFACC15, 0x7C3AED, 0xFF6B4A];
+          ThreeScene.setAccent(tints[param - 1] || 0x7C3AED);
+        } else if (view === 'exam' || view === 'daily') {
+          SoundEngine.startTheme('exam');
+          ThreeScene.setAccent(0xFF6B4A);
+        } else {
+          SoundEngine.startTheme('zone5');
+          ThreeScene.setAccent(0x34D399);
+        }
+
+        switch (view) {
+          case 'home': this.renderHome(stage); break;
+          case 'map': this.renderCityMap(stage); break;
+          case 'zone': this.renderZone(stage, param); break;
+          case 'infinite': InfiniteMode.render(stage); break;
+          case 'daily': DailySession.render(stage); break;
+          case 'exam': ExamMode.render(stage); break;
+          case 'dashboard': DashboardView.render(stage); break;
+        }
+
+        // Smooth GSAP entrance for active screen
+        gsap.fromTo(stage, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.36, ease: 'power2.out' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      /* -----------------------------------------------------------------------
+         VIEW: CINEMATIC HERO WELCOME SCREEN
+         ----------------------------------------------------------------------- */
+      renderHome(stage) {
+        const avatar = CHARACTERS[State.activeAvatar] || CHARACTERS.mountain;
+        stage.innerHTML = `
+          <div class="w-full max-w-4xl mx-auto text-center py-4 sm:py-8">
+            <div class="inline-flex items-center gap-2 bg-lemon border-4 border-ink rounded-full px-5 py-1.5 font-display font-extrabold text-ink text-sm sm:text-base shadow-[4px_4px_0_#1E1B4B] mb-5 animate-float">
+              <span>🎢</span> GRADE 7 SLOPE ADVENTURE
+            </div>
+
+            <h1 class="comic-title text-5xl sm:text-7xl lg:text-8xl font-extrabold text-white tracking-tight leading-none mb-4">
+              SLOPE <span class="text-lemon">CITY!</span>
+            </h1>
+
+            <p class="font-display font-bold text-xl sm:text-3xl text-skyblue drop-shadow mb-8">
+              Find the Rise. Find the Run. Conquer the Line!
+            </p>
+
+            <!-- Hero Comic Showcase Card -->
+            <div class="comic-card p-6 sm:p-8 mb-8 bg-gradient-to-br from-white via-indigo-50 to-sky-50">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-7">
+                <div class="p-3 rounded-2xl bg-mint/25 border-[3px] border-ink text-center">
+                  <div class="text-4xl mb-1">🧗</div>
+                  <div class="font-display font-extrabold text-ink text-base">Mr. Mountain</div>
+                  <div class="text-xs font-extrabold text-emerald-700">Positive (+)</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-coral/20 border-[3px] border-ink text-center">
+                  <div class="text-4xl mb-1">🛹</div>
+                  <div class="font-display font-extrabold text-ink text-base">Slippy</div>
+                  <div class="text-xs font-extrabold text-rose-700">Negative (−)</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-skyblue/25 border-[3px] border-ink text-center">
+                  <div class="text-4xl mb-1">🚗</div>
+                  <div class="font-display font-extrabold text-ink text-base">Flat Freddy</div>
+                  <div class="text-xs font-extrabold text-sky-700">Zero (0)</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-electric/20 border-[3px] border-ink text-center">
+                  <div class="text-4xl mb-1">🚀</div>
+                  <div class="font-display font-extrabold text-ink text-base">Vertical Victor</div>
+                  <div class="text-xs font-extrabold text-purple-700">Undefined</div>
+                </div>
+              </div>
+
+              <div class="math-huge bg-indigo-950 text-lemon rounded-2xl border-4 border-ink py-4 px-4 mb-7 shadow-[5px_5px_0_#7C3AED]">
+                ${MathEngine.renderTex('\\text{Slope } (m) = \\frac{\\text{Rise}}{\\text{Run}} = \\frac{y_2 - y_1}{x_2 - x_1}')}
+              </div>
+
+              <div class="flex flex-wrap justify-center gap-4">
+                <button onclick="App.navigate('map')" class="comic-btn pulse-cta bg-lemon text-ink text-xl sm:text-2xl px-8 py-4">
+                  <i class="fa-solid fa-play"></i> ENTER SLOPE CITY
+                </button>
+                <button onclick="App.navigate('daily')" class="comic-btn bg-mint text-ink text-lg sm:text-xl px-6 py-4">
+                  <i class="fa-solid fa-bolt"></i> 20-Min Daily Workout
+                </button>
+                <button onclick="App.navigate('infinite')" class="comic-btn bg-skyblue text-ink text-lg sm:text-xl px-6 py-4">
+                  <i class="fa-solid fa-infinity"></i> Infinite Practice
+                </button>
+              </div>
+            </div>
+
+            <div class="inline-flex items-center gap-3 comic-card-dark px-5 py-3 text-sm sm:text-base font-bold">
+              <span class="text-2xl">${avatar.emoji}</span>
+              <span>Active Buddy: <strong class="text-lemon">${avatar.name}</strong> — "${avatar.catchphrase}"</span>
+            </div>
+          </div>
+        `;
+      },
+
+      /* -----------------------------------------------------------------------
+         VIEW: SLOPE CITY 5-ZONE INTERACTIVE MAP
+         ----------------------------------------------------------------------- */
+      renderCityMap(stage) {
+        const cards = ZONES_META.map(z => {
+          const unlocked = State.sandboxUnlockAll || z.id <= State.unlockedZones;
+          const completed = !!State.completedZones[z.id];
+          return `
+            <div class="zone-card comic-card p-5 flex flex-col justify-between ${unlocked ? 'cursor-pointer' : 'zone-locked'}"
+                 onclick="${unlocked ? `App.navigate('zone', ${z.id})` : `UI.toast('🔒 Complete Zone ${z.id - 1} first (or toggle Explorer Mode)!', 'bg-lemon text-ink')`}">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="font-display font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full border-2 border-ink ${z.badgeBg} text-ink">
+                    ZONE ${z.id}
+                  </span>
+                  <span class="text-xl">
+                    ${completed ? '🏆' : unlocked ? '🔓' : '🔒'}
+                  </span>
+                </div>
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${z.color} border-[3px] border-ink flex items-center justify-center text-4xl mb-3 shadow-[4px_4px_0_#1E1B4B]">
+                  ${z.icon}
+                </div>
+                <h3 class="font-display font-extrabold text-2xl text-ink leading-tight mb-1">${z.title}</h3>
+                <div class="font-comic font-bold text-sm text-electric mb-2">${z.subtitle}</div>
+                <p class="text-sm font-bold text-slate-600 mb-4">${z.desc}</p>
+              </div>
+              <button class="comic-btn w-full py-2.5 text-lg ${unlocked ? (completed ? 'bg-mint text-ink' : 'bg-lemon text-ink') : 'bg-slate-300 text-slate-600'}">
+                ${completed ? '⭐ Replay Zone' : unlocked ? '🚀 Play Zone' : '🔒 Locked'}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        stage.innerHTML = `
+          <div class="w-full">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+              <div>
+                <h2 class="comic-title text-4xl sm:text-5xl font-extrabold text-white">🗺️ SLOPE CITY MAP</h2>
+                <p class="font-comic font-bold text-skyblue text-lg">Conquer all 5 Zones to become a Slope Master!</p>
+              </div>
+              <button onclick="State.sandboxUnlockAll = !State.sandboxUnlockAll; App.navigate('map')"
+                class="comic-btn px-4 py-2 text-sm ${State.sandboxUnlockAll ? 'bg-mint text-ink' : 'bg-white text-ink'}">
+                <i class="fa-solid ${State.sandboxUnlockAll ? 'fa-unlock' : 'fa-key'}"></i>
+                ${State.sandboxUnlockAll ? 'All Zones Unlocked ✓' : 'Unlock All Zones (Explorer)'}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-6">
+              ${cards}
+              <!-- Bonus Quick Portal Card -->
+              <div class="comic-card-dark p-5 flex flex-col justify-between border-lemon">
+                <div>
+                  <span class="font-display font-extrabold text-xs uppercase px-3 py-1 rounded-full bg-coral text-white border-2 border-ink">
+                    BOSS ARENA
+                  </span>
+                  <div class="text-5xl my-3">🎯</div>
+                  <h3 class="font-display font-extrabold text-2xl text-lemon mb-1">Practice Test</h3>
+                  <p class="text-sm font-bold text-indigo-100 mb-4">
+                    Test your Grade 7 mastery with 10, 20, or 30 interactive questions!
+                  </p>
+                </div>
+                <button onclick="App.navigate('exam')" class="comic-btn w-full py-2.5 text-lg bg-coral text-white">
+                  🏆 Start Practice Exam
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /* -----------------------------------------------------------------------
+         VIEW: ZONE DISPATCHER (ZONES 1 TO 5)
+         ----------------------------------------------------------------------- */
+      renderZone(stage, zoneId) {
+        if (zoneId === 1) Zone1.start(stage);
+        else if (zoneId === 2) Zone2.start(stage);
+        else if (zoneId === 3) Zone3.start(stage);
+        else if (zoneId === 4) Zone4.start(stage);
+        else if (zoneId === 5) Zone5.start(stage);
+      },
+
+      triggerZoneVictory(zoneId) {
+        State.completeZone(zoneId);
+        SoundEngine.play('victory');
+        FX.explodeStars(36);
+        const z = ZONES_META[zoneId - 1];
+        const nextBtn = zoneId < 5
+          ? { label: `🚀 Next: Zone ${zoneId + 1}`, className: 'bg-mint text-ink', onClick: () => App.navigate('zone', zoneId + 1) }
+          : { label: '🎯 Try the practice test!', className: 'bg-coral text-white', onClick: () => App.navigate('exam') };
+
+        UI.showModal({
+          icon: '🏆',
+          title: `ZONE ${zoneId} CONQUERED!`,
+          body: `
+            <p class="text-xl font-extrabold text-electric mb-2">${z.title} Complete!</p>
+            <p>You earned <strong>+100 XP</strong> and <strong>5 Stars ⭐</strong>!</p>
+            ${zoneId < 5 ? `<p class="mt-2 text-emerald-700 font-extrabold">🔓 Zone ${zoneId + 1} is now UNLOCKED!</p>` : `<p class="mt-2 text-coral font-extrabold">👑 You conquered ALL 5 Zones of Slope City!</p>`}
+          `,
+          buttons: [
+            nextBtn,
+            { label: '🔁 Keep Practicing', className: 'bg-lemon text-ink', onClick: () => App.navigate('zone', zoneId) },
+            { label: '🗺️ City Map', className: 'bg-skyblue text-ink', onClick: () => App.navigate('map') }
+          ]
+        });
+      }
+    };
+
+    /* =========================================================================
+       9. ZONE 1: WHAT IS SLOPE? (4 Heroes Demo + Unlimited Visual Drill)
+       ========================================================================= */
+    const Zone1 = {
+      step: 0, // 0 = Interactive Lesson Showcase, 1 = Unlimited Quiz
+      heroIdx: 0,
+      solvedCount: 0,
+      goal: 5,
+      currentQ: null,
+
+      heroes: [
+        {
+          id: 'mountain', name: 'Mr. Mountain', type: 'POSITIVE SLOPE (+)',
+          badge: 'bg-mint', emoji: '🧗', scene: 'Climbing stairs & mountains uphill!',
+          rule: 'Line goes UPWARD from left to right.',
+          pA: { x: -4, y: -3 }, pB: { x: 4, y: 3 }
+        },
+        {
+          id: 'slippy', name: 'Slippy', type: 'NEGATIVE SLOPE (−)',
+          badge: 'bg-coral text-white', emoji: '🛹', scene: 'Skateboarding downhill!',
+          rule: 'Line goes DOWNWARD from left to right.',
+          pA: { x: -4, y: 3 }, pB: { x: 4, y: -3 }
+        },
+        {
+          id: 'freddy', name: 'Flat Freddy', type: 'ZERO SLOPE (0)',
+          badge: 'bg-skyblue', emoji: '🚗', scene: 'Cruising on a flat horizontal road!',
+          rule: 'Horizontal line — zero steepness!',
+          pA: { x: -5, y: 1 }, pB: { x: 5, y: 1 }
+        },
+        {
+          id: 'victor', name: 'Vertical Victor', type: 'UNDEFINED SLOPE',
+          badge: 'bg-electric text-white', emoji: '🚀', scene: 'Blasting up a vertical elevator shaft!',
+          rule: 'Vertical line — Run is 0 (cannot divide by 0!).',
+          pA: { x: 1, y: -5 }, pB: { x: 1, y: 5 }
+        }
+      ],
+
+      start(stage) {
+        this.stage = stage;
+        this.heroIdx = 0;
+        this.solvedCount = 0;
+        this.renderLesson();
+      },
+
+      renderLesson() {
+        App.cleanup();
+        const h = this.heroes[this.heroIdx];
+        this.stage.innerHTML = `
+          <div class="comic-card p-5 sm:p-7 max-w-4xl mx-auto w-full">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <span class="font-display font-extrabold px-4 py-1 rounded-full bg-mint border-[3px] border-ink text-sm">
+                ZONE 1 • WHAT IS SLOPE?
+              </span>
+              <button onclick="Zone1.startQuiz()" class="comic-btn px-4 py-1.5 text-sm bg-lemon text-ink">
+                Skip to Challenge ⚡
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+              <div>
+                <div class="graph-stage">
+                  <canvas id="z1-canvas"></canvas>
+                </div>
+              </div>
+
+              <div class="text-center md:text-left">
+                <div class="inline-block px-4 py-1.5 rounded-2xl border-[3px] border-ink font-display font-extrabold text-lg mb-3 ${h.badge}">
+                  ${h.type}
+                </div>
+                <h2 class="font-display font-extrabold text-4xl text-ink mb-2">${h.emoji} ${h.name}</h2>
+                <p class="font-comic font-bold text-xl text-electric mb-3">${h.scene}</p>
+                <div class="speech-bubble p-4 mb-5 font-bold text-lg text-ink">
+                  💡 <strong>Key Idea:</strong> ${h.rule}
+                </div>
+
+                <!-- Hero Selector Dots -->
+                <div class="flex justify-center md:justify-start gap-2 mb-5">
+                  ${this.heroes.map((item, i) => `
+                    <button onclick="Zone1.heroIdx=${i}; Zone1.renderLesson()"
+                      class="comic-btn px-3 py-2 text-lg ${i === this.heroIdx ? 'bg-lemon text-ink' : 'bg-slate-100 text-ink'}">
+                      ${item.emoji}
+                    </button>
+                  `).join('')}
+                </div>
+
+                <div class="flex flex-wrap justify-center md:justify-start gap-3">
+                  ${this.heroIdx < 3 ? `
+                    <button onclick="Zone1.heroIdx++; SoundEngine.play('click'); Zone1.renderLesson()" class="comic-btn bg-skyblue text-ink text-xl px-6 py-3">
+                      Meet Next Hero <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                  ` : `
+                    <button onclick="Zone1.startQuiz()" class="comic-btn pulse-cta bg-lemon text-ink text-xl px-7 py-3">
+                      🎮 Start Slope Challenge!
+                    </button>
+                  `}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        App.activeGraph = new SlopeGraph(document.getElementById('z1-canvas'), {
+          pointA: h.pA, pointB: h.pB, animateChar: true, charType: h.id, showTriangle: false
+        });
+      },
+
+      startQuiz() {
+        this.solvedCount = 0;
+        this.nextQuestion();
+      },
+
+      nextQuestion() {
+        App.cleanup();
+        const cats = ['identify_positive', 'identify_negative', 'identify_zero', 'identify_undefined'];
+        this.currentQ = QuestionGenerator.generate({ category: MathEngine.pick(cats), level: 1 });
+        const pct = Math.min(100, Math.round((this.solvedCount / this.goal) * 100));
+
+        this.stage.innerHTML = `
+          <div class="comic-card p-5 sm:p-7 max-w-4xl mx-auto w-full">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="font-display font-extrabold px-4 py-1 rounded-full bg-mint border-[3px] border-ink text-sm">
+                ZONE 1 CHALLENGE • ${this.solvedCount} / ${this.goal}
+              </span>
+              <button onclick="Zone1.renderLesson()" class="comic-btn px-3 py-1 text-sm bg-slate-100 text-ink">
+                📖 Review Heroes
+              </button>
+            </div>
+            <div class="w-full h-4 bg-slate-200 rounded-full border-2 border-ink overflow-hidden mb-5">
+              <div class="h-full bg-mint transition-all duration-500" style="width:${pct}%"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+              <div class="graph-stage">
+                <canvas id="z1-q-canvas"></canvas>
+              </div>
+              <div>
+                <h2 class="font-display font-extrabold text-3xl text-ink mb-2">${this.currentQ.prompt}</h2>
+                <p class="font-bold text-slate-600 mb-5">${this.currentQ.observeNote}</p>
+
+                <div class="grid grid-cols-1 gap-3 mb-4">
+                  ${this.currentQ.options.map(opt => `
+                    <button onclick="Zone1.checkAnswer('${opt.value}')"
+                      class="comic-btn py-3.5 px-5 text-xl bg-white hover:bg-lemon text-ink justify-start">
+                      ${opt.label}
+                    </button>
+                  `).join('')}
+                </div>
+
+                <div id="z1-feedback" class="hidden speech-bubble p-4 font-bold text-base"></div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        App.activeGraph = new SlopeGraph(document.getElementById('z1-q-canvas'), this.currentQ.graph);
+      },
+
+      checkAnswer(val) {
+        const fb = document.getElementById('z1-feedback');
+        fb.classList.remove('hidden');
+        if (val === this.currentQ.correctValue) {
+          State.recordResult('visual', true, { category: this.currentQ.category });
+          this.solvedCount++;
+          fb.className = 'speech-bubble p-4 font-bold text-lg bg-mint/30 text-ink';
+          fb.innerHTML = `🎉 <strong>BOOM! Correct!</strong> ${this.currentQ.explain}`;
+          setTimeout(() => {
+            if (this.solvedCount === this.goal && !State.completedZones[1]) {
+              App.triggerZoneVictory(1);
+            } else {
+              this.nextQuestion();
+            }
+          }, 1150);
+        } else {
+          State.recordResult('visual', false, { category: this.currentQ.category });
+          fb.className = 'speech-bubble p-4 font-bold text-base bg-lemon/40 text-ink';
+          fb.innerHTML = `🤔 <strong>Not quite!</strong> ${this.currentQ.hint} Try tapping another hero!`;
+        }
+      }
+    };
+
+    /* =========================================================================
+       10. ZONE 2: RISE OVER RUN (Draggable Lab + Interactive Drag/Solve Missions)
+       ========================================================================= */
+    const Zone2 = {
+      mode: 'lab', // 'lab' or 'mission'
+      solved: 0,
+      goal: 5,
+      targetRise: 3,
+      targetRun: 4,
+      missionType: 'drag', // alternates between 'drag' and 'calculate'
+
+      start(stage) {
+        this.stage = stage;
+        this.solved = 0;
+        this.renderLab();
+      },
+
+      renderLab() {
+        App.cleanup();
+        this.stage.innerHTML = `
+          <div class="comic-card p-5 sm:p-7 max-w-5xl mx-auto w-full">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <span class="font-display font-extrabold px-4 py-1 rounded-full bg-skyblue border-[3px] border-ink text-sm">
+                ZONE 2 • RISE OVER RUN LAB
+              </span>
+              <button onclick="Zone2.startMissions()" class="comic-btn pulse-cta px-5 py-2 text-base bg-lemon text-ink">
+                🎮 Start Zone 2 Missions!
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+              <div>
+                <div class="graph-stage">
+                  <canvas id="z2-lab-canvas"></canvas>
+                </div>
+                <p class="text-center font-bold text-sm text-slate-600 mt-2">
+                  👆 Drag glowing points <strong class="text-coral">A</strong> and <strong class="text-sky-600">B</strong> to change the slope!
+                </p>
+              </div>
+
+              <div>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-ink mb-2">Drag & Discover! 📐</h2>
+                <p class="font-bold text-slate-600 text-lg mb-4">
+                  <strong>RISE</strong> = vertical up/down change. <strong>RUN</strong> = horizontal left/right change.
+                </p>
+
+                <!-- Live Math Readout -->
+                <div id="z2-math-live" class="math-huge bg-indigo-950 text-white rounded-2xl border-4 border-ink p-4 text-center mb-4 shadow-[5px_5px_0_#38BDF8]"></div>
+
+                <div class="grid grid-cols-2 gap-3 mb-4 text-center">
+                  <div class="p-3 rounded-2xl bg-coral/15 border-[3px] border-ink">
+                    <div class="text-xs font-extrabold uppercase text-coral">Vertical Rise</div>
+                    <div id="z2-rise-val" class="font-display font-extrabold text-3xl text-ink">+3</div>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-skyblue/20 border-[3px] border-ink">
+                    <div class="text-xs font-extrabold uppercase text-sky-700">Horizontal Run</div>
+                    <div id="z2-run-val" class="font-display font-extrabold text-3xl text-ink">+4</div>
+                  </div>
+                </div>
+
+                <!-- Preset Buttons -->
+                <div class="flex flex-wrap gap-2 mb-4">
+                  <button onclick="Zone2.setPreset(-2,-1, 2,2)" class="comic-btn px-3 py-1.5 text-sm bg-mint text-ink">⛰️ Uphill</button>
+                  <button onclick="Zone2.setPreset(-2,3, 2,-1)" class="comic-btn px-3 py-1.5 text-sm bg-coral text-white">🛹 Downhill</button>
+                  <button onclick="Zone2.setPreset(-3,2, 3,2)" class="comic-btn px-3 py-1.5 text-sm bg-skyblue text-ink">🚗 Flat (0)</button>
+                  <button onclick="Zone2.setPreset(1,-3, 1,3)" class="comic-btn px-3 py-1.5 text-sm bg-electric text-white">🚀 Vertical</button>
+                  <button onclick="App.activeGraph && App.activeGraph.animateTriangle()" class="comic-btn px-3 py-1.5 text-sm bg-lemon text-ink">▶️ Animate Rise/Run</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const updateReadout = (a, b) => {
+          const left = a.x <= b.x ? a : b;
+          const right = a.x <= b.x ? b : a;
+          const rise = right.y - left.y;
+          const run = right.x - left.x;
+          const simp = MathEngine.simplify(rise, run);
+          document.getElementById('z2-rise-val').textContent = rise > 0 ? `+${rise}` : `${rise}`;
+          document.getElementById('z2-run-val').textContent = `+${run}`;
+          document.getElementById('z2-math-live').innerHTML = MathEngine.renderTex(
+            `m = \\frac{\\text{Rise}}{\\text{Run}} = \\frac{${rise}}{${run}} = ${simp.latex}`
+          );
+        };
+
+        App.activeGraph = new SlopeGraph(document.getElementById('z2-lab-canvas'), {
+          pointA: { x: -2, y: -1 },
+          pointB: { x: 2, y: 2 },
+          draggable: true,
+          showTriangle: true,
+          animateChar: true,
+          onChange: updateReadout
+        });
+        updateReadout({ x: -2, y: -1 }, { x: 2, y: 2 });
+      },
+
+      setPreset(ax, ay, bx, by) {
+        if (!App.activeGraph) return;
+        SoundEngine.play('click');
+        App.activeGraph.pointA = { x: ax, y: ay };
+        App.activeGraph.pointB = { x: bx, y: by };
+        App.activeGraph.animateTriangle();
+        if (App.activeGraph.onChange) App.activeGraph.onChange(App.activeGraph.pointA, App.activeGraph.pointB);
+      },
+
+      startMissions() {
+        this.solved = 0;
+        this.nextMission();
+      },
+
+      nextMission() {
+        App.cleanup();
+        const isDrag = this.solved % 2 === 0;
+        this.missionType = isDrag ? 'drag' : 'calc';
+
+        if (isDrag) {
+          // Interactive Drag Mission: Move Point B to achieve target Rise & Run!
+          const startA = { x: -2, y: this.solved === 0 ? -1 : MathEngine.randInt(-2, 1) };
+          this.targetRise = this.solved === 0 ? 3 : MathEngine.pick([2, 3, 4, -2, -3]);
+          this.targetRun = this.solved === 0 ? 4 : MathEngine.pick([2, 3, 4, 5]);
+          if (startA.y + this.targetRise > 5 || startA.y + this.targetRise < -5) this.targetRise = -this.targetRise;
+          const simp = MathEngine.simplify(this.targetRise, this.targetRun);
+
+          this.stage.innerHTML = `
+            <div class="comic-card p-5 sm:p-7 max-w-5xl mx-auto w-full">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <span class="font-display font-extrabold px-4 py-1 rounded-full bg-skyblue border-[3px] border-ink text-sm">
+                  ZONE 2 MISSION • ${this.solved} / ${this.goal}
+                </span>
+                <button onclick="Zone2.renderLab()" class="comic-btn px-3 py-1 text-sm bg-slate-100 text-ink">📐 Back to Lab</button>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+                <div class="graph-stage">
+                  <canvas id="z2-m-canvas"></canvas>
+                </div>
+                <div>
+                  <div class="inline-block px-3 py-1 rounded-xl bg-lemon border-2 border-ink font-display font-extrabold text-sm mb-2">
+                    🎯 HANDS-ON DRAG CHALLENGE
+                  </div>
+                  <h2 class="font-display font-extrabold text-3xl text-ink mb-3">
+                    Drag Point <span class="text-sky-600">B</span> from Point <span class="text-coral">A</span>!
+                  </h2>
+                  <div class="speech-bubble p-4 mb-4 text-xl font-extrabold text-ink">
+                    1️⃣ Move <span class="text-coral">${this.targetRise > 0 ? `UP ${this.targetRise}` : `DOWN ${Math.abs(this.targetRise)}`}</span> units (Rise = ${this.targetRise})<br/>
+                    2️⃣ Move <span class="text-sky-600">RIGHT ${this.targetRun}</span> units (Run = ${this.targetRun})
+                  </div>
+                  <div id="z2-drag-status" class="p-3 rounded-2xl bg-slate-100 border-[3px] border-ink font-display font-bold text-lg mb-4 text-center">
+                    Current Rise: 0 | Current Run: 1
+                  </div>
+
+                  <div id="z2-slope-ask" class="hidden">
+                    <label class="block font-display font-extrabold text-xl text-ink mb-2">
+                      Awesome! Now calculate the Slope = Rise / Run:
+                    </label>
+                    <div class="flex gap-3">
+                      <input id="z2-slope-input" type="text" placeholder="e.g. 3/4" class="comic-input flex-1" onkeydown="if(event.key==='Enter') Zone2.checkDragSlope()" />
+                      <button onclick="Zone2.checkDragSlope()" class="comic-btn bg-mint text-ink text-xl px-6">Check!</button>
+                    </div>
+                  </div>
+                  <div id="z2-m-fb" class="hidden mt-3 speech-bubble p-3 font-bold"></div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          App.activeGraph = new SlopeGraph(document.getElementById('z2-m-canvas'), {
+            pointA: startA,
+            pointB: { x: startA.x + 1, y: startA.y },
+            draggable: true,
+            showTriangle: true,
+            animateChar: true,
+            onChange: (a, b) => {
+              // Keep A anchored for clear guided drag
+              a.x = startA.x; a.y = startA.y;
+              const r = b.y - a.y;
+              const u = b.x - a.x;
+              const stat = document.getElementById('z2-drag-status');
+              if (r === this.targetRise && u === this.targetRun) {
+                stat.className = 'p-3 rounded-2xl bg-mint/40 border-[3px] border-ink font-display font-extrabold text-lg mb-4 text-center';
+                stat.innerHTML = `✅ PERFECT TRIANGLE! Rise = ${r}, Run = ${u}!`;
+                document.getElementById('z2-slope-ask').classList.remove('hidden');
+                SoundEngine.play('step');
+              } else {
+                stat.className = 'p-3 rounded-2xl bg-slate-100 border-[3px] border-ink font-display font-bold text-lg mb-4 text-center';
+                stat.innerHTML = `Current Rise: <span class="text-coral">${r}</span> | Current Run: <span class="text-sky-600">${u}</span>`;
+              }
+            }
+          });
+        } else {
+          // Calculate Rise, Run & Slope directly
+          const q = QuestionGenerator.generate({ category: 'rise_run', level: 2 });
+          this.currentQ = q;
+          this.stage.innerHTML = `
+            <div class="comic-card p-5 sm:p-7 max-w-5xl mx-auto w-full">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <span class="font-display font-extrabold px-4 py-1 rounded-full bg-skyblue border-[3px] border-ink text-sm">
+                  ZONE 2 MISSION • ${this.solved} / ${this.goal}
+                </span>
+                <button onclick="Zone2.renderLab()" class="comic-btn px-3 py-1 text-sm bg-slate-100 text-ink">📐 Back to Lab</button>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+                <div class="graph-stage"><canvas id="z2-m-canvas"></canvas></div>
+                <div>
+                  <h2 class="font-display font-extrabold text-3xl text-ink mb-2">${q.prompt}</h2>
+                  <p class="font-bold text-slate-600 mb-4">${q.observeNote}</p>
+                  <div class="grid grid-cols-3 gap-3 mb-4">
+                    <div>
+                      <label class="block text-xs font-extrabold uppercase text-coral mb-1">1. Rise</label>
+                      <input id="z2-in-rise" type="text" class="comic-input w-full" placeholder="?" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-extrabold uppercase text-sky-600 mb-1">2. Run</label>
+                      <input id="z2-in-run" type="text" class="comic-input w-full" placeholder="?" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-extrabold uppercase text-electric mb-1">3. Slope</label>
+                      <input id="z2-in-slope" type="text" class="comic-input w-full" placeholder="?" onkeydown="if(event.key==='Enter') Zone2.checkCalcMission()" />
+                    </div>
+                  </div>
+                  <button onclick="Zone2.checkCalcMission()" class="comic-btn bg-mint text-ink text-xl w-full py-3">
+                    ✅ Check Rise, Run & Slope!
+                  </button>
+                  <div id="z2-m-fb" class="hidden mt-4 speech-bubble p-4 font-bold"></div>
+                </div>
+              </div>
+            </div>
+          `;
+          App.activeGraph = new SlopeGraph(document.getElementById('z2-m-canvas'), q.graph);
+        }
+      },
+
+      checkDragSlope() {
+        const val = document.getElementById('z2-slope-input').value;
+        const res = MathEngine.validateSlope(val, this.targetRise, this.targetRun);
+        const fb = document.getElementById('z2-m-fb');
+        fb.classList.remove('hidden');
+        if (res.ok) {
+          State.recordResult('riseRun', true, { category: 'rise_run' });
+          this.solved++;
+          fb.className = 'mt-3 speech-bubble p-3 font-bold bg-mint/30';
+          fb.innerHTML = `🎉 Spot on! Slope = ${MathEngine.simplify(this.targetRise, this.targetRun).str}!`;
+          setTimeout(() => {
+            if (this.solved === this.goal && !State.completedZones[2]) App.triggerZoneVictory(2);
+            else this.nextMission();
+          }, 1100);
+        } else {
+          State.recordResult('riseRun', false, { category: 'rise_run' });
+          fb.className = 'mt-3 speech-bubble p-3 font-bold bg-lemon/40';
+          fb.innerHTML = `💡 ${res.reason}`;
+        }
+      },
+
+      checkCalcMission() {
+        const r = Number(document.getElementById('z2-in-rise').value.trim());
+        const u = Number(document.getElementById('z2-in-run').value.trim());
+        const s = document.getElementById('z2-in-slope').value;
+        const fb = document.getElementById('z2-m-fb');
+        fb.classList.remove('hidden');
+
+        if (r !== this.currentQ.rise) {
+          State.recordResult('riseRun', false, { category: 'rise_run' });
+          fb.className = 'mt-4 speech-bubble p-4 font-bold bg-lemon/40';
+          fb.innerHTML = `⬆️ Check your <strong>Rise</strong>! Count up (+) or down (−) from y = ${this.currentQ.graph.pointA.y} to y = ${this.currentQ.graph.pointB.y}.`;
+          return;
+        }
+        if (u !== this.currentQ.run) {
+          State.recordResult('riseRun', false, { category: 'rise_run' });
+          fb.className = 'mt-4 speech-bubble p-4 font-bold bg-lemon/40';
+          fb.innerHTML = `➡️ Great Rise! Now check your <strong>Run</strong>: count right from x = ${this.currentQ.graph.pointA.x} to x = ${this.currentQ.graph.pointB.x}.`;
+          return;
+        }
+        const res = MathEngine.validateSlope(s, this.currentQ.rise, this.currentQ.run);
+        if (res.ok) {
+          State.recordResult('riseRun', true, { category: 'rise_run', isFraction: this.currentQ.isFraction });
+          this.solved++;
+          fb.className = 'mt-4 speech-bubble p-4 font-bold bg-mint/30';
+          fb.innerHTML = `🌟 Awesome! ${this.currentQ.explain}`;
+          setTimeout(() => {
+            if (this.solved === this.goal && !State.completedZones[2]) App.triggerZoneVictory(2);
+            else this.nextMission();
+          }, 1100);
+        } else {
+          State.recordResult('riseRun', false, { category: 'rise_run' });
+          fb.className = 'mt-4 speech-bubble p-4 font-bold bg-lemon/40';
+          fb.innerHTML = `💡 Rise (${r}) and Run (${u}) are right! ${res.reason}`;
+        }
+      }
+    };
+
+    /* =========================================================================
+       11. ZONE 3: CALCULATE SLOPE USING TWO POINTS (Interactive Step-by-Step)
+       ========================================================================= */
+    const Zone3 = {
+      solved: 0,
+      goal: 5,
+      step: 1, // 1: subtract y, 2: subtract x, 3: divide
+      q: null,
+
+      start(stage) {
+        this.stage = stage;
+        this.solved = 0;
+        this.loadProblem(true); // Start with signature example (2,3) & (5,9)!
+      },
+
+      loadProblem(isStarter = false) {
+        App.cleanup();
+        this.step = 1;
+        if (isStarter) {
+          const pA = { x: 2, y: 3 }, pB = { x: 5, y: 9 };
+          this.q = {
+            pA, pB, rise: 6, run: 3, simp: MathEngine.simplify(6, 3), isFraction: false,
+            graph: { pointA: pA, pointB: pB, minX: 0, maxX: 8, minY: 0, maxY: 10, showTriangle: false, animateChar: true }
+          };
+        } else {
+          const cat = this.solved >= 3 ? 'two_points_frac' : (this.solved >= 2 ? 'two_points_neg' : 'two_points');
+          this.q = QuestionGenerator.generate({ category: cat, level: 4 });
+        }
+        this.render();
+      },
+
+      render() {
+        const { pA, pB, rise, run } = this.q;
+        this.stage.innerHTML = `
+          <div class="comic-card p-5 sm:p-7 max-w-5xl mx-auto w-full">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <span class="font-display font-extrabold px-4 py-1 rounded-full bg-lemon border-[3px] border-ink text-sm">
+                ZONE 3 • TWO-POINT FORMULA • ${this.solved} / ${this.goal}
+              </span>
+              <div class="flex gap-1.5">
+                <span class="step-pill ${this.step > 1 ? 'done' : 'active'}">1. Subtract y</span>
+                <span class="step-pill ${this.step > 2 ? 'done' : this.step === 2 ? 'active' : 'pending'}">2. Subtract x</span>
+                <span class="step-pill ${this.step === 3 ? 'active' : 'pending'}">3. Divide</span>
+              </div>
+            </div>
+
+            <!-- Formula Banner -->
+            <div class="math-huge bg-indigo-950 text-white rounded-2xl border-4 border-ink py-3 px-4 mb-5 text-center">
+              ${MathEngine.renderTex(`m = \\frac{\\color{#FF6B4A}{y_2 - y_1}}{\\color{#38BDF8}{x_2 - x_1}}`)}
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+              <div class="graph-stage">
+                <canvas id="z3-canvas"></canvas>
+              </div>
+
+              <div>
+                <!-- Highlighted Coordinates -->
+                <div class="flex flex-wrap justify-center gap-3 mb-5">
+                  <div class="px-4 py-2 rounded-2xl bg-coral/15 border-[3px] border-ink font-display font-extrabold text-xl">
+                    Point A = (<span class="text-sky-600">${pA.x}</span>, <span class="text-coral">${pA.y}</span>)
+                    <div class="text-xs text-slate-500">(x₁, y₁)</div>
+                  </div>
+                  <div class="px-4 py-2 rounded-2xl bg-skyblue/20 border-[3px] border-ink font-display font-extrabold text-xl">
+                    Point B = (<span class="text-sky-600">${pB.x}</span>, <span class="text-coral">${pB.y}</span>)
+                    <div class="text-xs text-slate-500">(x₂, y₂)</div>
+                  </div>
+                </div>
+
+                <!-- Interactive Step Cards (revealed progressively!) -->
+                <div class="space-y-3">
+                  <!-- Step 1: Rise -->
+                  <div class="p-4 rounded-2xl border-[3px] border-ink ${this.step === 1 ? 'bg-coral/15 ring-4 ring-coral/30' : 'bg-mint/20'}">
+                    <div class="font-display font-extrabold text-lg text-ink mb-2">
+                      Step 1: Subtract the y-values (RISE)
+                    </div>
+                    <div class="flex items-center gap-3 flex-wrap">
+                      <span class="math-huge">${MathEngine.renderTex(`${pB.y} - (${pA.y}) =`)}</span>
+                      ${this.step === 1 ? `
+                        <input id="z3-s1" type="text" class="comic-input w-24" placeholder="?" autofocus onkeydown="if(event.key==='Enter') Zone3.checkStep1()" />
+                        <button onclick="Zone3.checkStep1()" class="comic-btn bg-coral text-white px-5 py-2 text-lg">Check</button>
+                      ` : `<span class="font-display font-extrabold text-3xl text-emerald-700">${rise} ✅</span>`}
+                    </div>
+                  </div>
+
+                  <!-- Step 2: Run -->
+                  ${this.step >= 2 ? `
+                  <div class="p-4 rounded-2xl border-[3px] border-ink ${this.step === 2 ? 'bg-skyblue/20 ring-4 ring-skyblue/30' : 'bg-mint/20'}">
+                    <div class="font-display font-extrabold text-lg text-ink mb-2">
+                      Step 2: Subtract the x-values (RUN)
+                    </div>
+                    <div class="flex items-center gap-3 flex-wrap">
+                      <span class="math-huge">${MathEngine.renderTex(`${pB.x} - (${pA.x}) =`)}</span>
+                      ${this.step === 2 ? `
+                        <input id="z3-s2" type="text" class="comic-input w-24" placeholder="?" autofocus onkeydown="if(event.key==='Enter') Zone3.checkStep2()" />
+                        <button onclick="Zone3.checkStep2()" class="comic-btn bg-skyblue text-ink px-5 py-2 text-lg">Check</button>
+                      ` : `<span class="font-display font-extrabold text-3xl text-emerald-700">${run} ✅</span>`}
+                    </div>
+                  </div>` : ''}
+
+                  <!-- Step 3: Divide -->
+                  ${this.step >= 3 ? `
+                  <div class="p-4 rounded-2xl border-[3px] border-ink bg-lemon/30 ring-4 ring-lemon/40">
+                    <div class="font-display font-extrabold text-lg text-ink mb-2">
+                      Step 3: Divide Rise by Run!
+                    </div>
+                    <div class="flex items-center gap-3 flex-wrap">
+                      <span class="math-huge">${MathEngine.renderTex(`m = \\frac{${rise}}{${run}} =`)}</span>
+                      <input id="z3-s3" type="text" class="comic-input w-28" placeholder="?" autofocus onkeydown="if(event.key==='Enter') Zone3.checkStep3()" />
+                      <button onclick="Zone3.checkStep3()" class="comic-btn bg-mint text-ink px-5 py-2 text-lg">Solve!</button>
+                    </div>
+                  </div>` : ''}
+                </div>
+
+                <div id="z3-fb" class="hidden mt-4 speech-bubble p-3 font-bold text-base"></div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        App.activeGraph = new SlopeGraph(document.getElementById('z3-canvas'), {
+          ...this.q.graph,
+          showTriangle: this.step >= 2,
+          showRiseOnly: this.step === 2,
+          showRunAlso: this.step >= 3
+        });
+      },
+
+      showFeedback(msg, isGood = false) {
+        const fb = document.getElementById('z3-fb');
+        fb.classList.remove('hidden');
+        fb.className = `mt-4 speech-bubble p-3 font-bold text-base ${isGood ? 'bg-mint/30' : 'bg-lemon/40'}`;
+        fb.innerHTML = msg;
+      },
+
+      checkStep1() {
+        const val = Number(document.getElementById('z3-s1').value.trim());
+        if (val === this.q.rise) {
+          SoundEngine.play('step');
+          this.step = 2;
+          this.render();
+          if (App.activeGraph) App.activeGraph.animateTriangle();
+        } else {
+          SoundEngine.play('wrong');
+          const { pA, pB } = this.q;
+          this.showFeedback(`🦉 Hint: Calculate ${pB.y} − (${pA.y}). ${pA.y < 0 ? 'Remember: subtracting a negative is the same as ADDING!' : 'Count from ' + pA.y + ' to ' + pB.y + '!'}`);
+        }
+      },
+
+      checkStep2() {
+        const val = Number(document.getElementById('z3-s2').value.trim());
+        if (val === this.q.run) {
+          SoundEngine.play('step');
+          this.step = 3;
+          this.render();
+          if (App.activeGraph) App.activeGraph.animateTriangle();
+        } else {
+          SoundEngine.play('wrong');
+          const { pA, pB } = this.q;
+          this.showFeedback(`🦉 Hint: Calculate ${pB.x} − (${pA.x}). ${pA.x < 0 ? 'Subtracting a negative turns into plus!' : ''}`);
+        }
+      },
+
+      checkStep3() {
+        const raw = document.getElementById('z3-s3').value;
+        const res = MathEngine.validateSlope(raw, this.q.rise, this.q.run);
+        if (res.ok) {
+          State.recordResult(this.q.isFraction ? 'fractions' : 'twoPoints', true, { category: 'two_points', isFraction: this.q.isFraction });
+          this.solved++;
+          this.showFeedback(`🎉 BOOM! The slope is <strong>${this.q.simp.str}</strong>!`, true);
+          setTimeout(() => {
+            if (this.solved === this.goal && !State.completedZones[3]) App.triggerZoneVictory(3);
+            else this.loadProblem(false);
+          }, 1150);
+        } else {
+          State.recordResult('twoPoints', false, { category: 'two_points' });
+          this.showFeedback(`💡 ${res.reason}`);
+        }
+      }
+    };
+
+    /* =========================================================================
+       12. ZONE 4: READ SLOPE FROM A GRAPH (Click Points + Steepness Battles)
+       ========================================================================= */
+    const Zone4 = {
+      solved: 0,
+      goal: 5,
+      q: null,
+
+      start(stage) {
+        this.stage = stage;
+        this.solved = 0;
+        this.nextQuestion();
+      },
+
+      nextQuestion() {
+        App.cleanup();
+        const isCompare = this.solved % 3 === 2;
+        this.q = QuestionGenerator.generate({ category: isCompare ? 'compare_slopes' : 'from_graph', level: 4 });
+        const q = this.q;
+
+        this.stage.innerHTML = `
+          <div class="comic-card p-5 sm:p-7 max-w-5xl mx-auto w-full">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <span class="font-display font-extrabold px-4 py-1 rounded-full bg-electric text-white border-[3px] border-ink text-sm">
+                ZONE 4 • GRAPH DETECTIVE • ${this.solved} / ${this.goal}
+              </span>
+              ${!isCompare ? `
+                <button onclick="App.activeGraph && App.activeGraph.animateTriangle()" class="comic-btn px-4 py-1.5 text-sm bg-lemon text-ink">
+                  📐 Show Rise/Run Triangle
+                </button>
+              ` : ''}
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+              <div>
+                <div class="graph-stage">
+                  <canvas id="z4-canvas"></canvas>
+                </div>
+                ${!isCompare ? `<p class="text-center text-sm font-bold text-slate-600 mt-2">🔎 Click any 2 grid intersections on the line to draw your own Rise/Run triangle!</p>` : ''}
+              </div>
+
+              <div>
+                <h2 class="font-display font-extrabold text-3xl text-ink mb-2">${q.prompt}</h2>
+                <p class="font-bold text-slate-600 mb-5">${q.observeNote}</p>
+
+                ${isCompare ? `
+                  <div class="space-y-3">
+                    ${q.options.map(o => `
+                      <button onclick="Zone4.checkMCQ('${o.value}')" class="comic-btn w-full py-3.5 px-5 text-lg bg-white hover:bg-lemon text-ink justify-start">
+                        ${o.label}
+                      </button>
+                    `).join('')}
+                  </div>
+                ` : `
+                  <div class="mb-4">
+                    <label class="block font-display font-extrabold text-lg text-ink mb-2">Enter the Slope (integer or fraction):</label>
+                    <div class="flex gap-3">
+                      <input id="z4-in" type="text" placeholder="e.g. 2 or -1/2" class="comic-input flex-1" onkeydown="if(event.key==='Enter') Zone4.checkGraphInput()" />
+                      <button onclick="Zone4.checkGraphInput()" class="comic-btn bg-mint text-ink text-xl px-6">Check!</button>
+                    </div>
+                  </div>
+                  <button onclick="document.getElementById('z4-hint').classList.remove('hidden')" class="comic-btn bg-slate-100 text-ink text-sm px-4 py-2">
+                    💡 Show Hint
+                  </button>
+                  <div id="z4-hint" class="hidden mt-3 p-3 rounded-xl bg-indigo-50 border-2 border-ink font-bold text-sm text-indigo-900">
+                    ${q.hint}
+                  </div>
+                `}
+
+                <div id="z4-fb" class="hidden mt-4 speech-bubble p-4 font-bold"></div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        App.activeGraph = new SlopeGraph(document.getElementById('z4-canvas'), q.graph);
+      },
+
+      checkMCQ(val) {
+        const fb = document.getElementById('z4-fb');
+        fb.classList.remove('hidden');
+        if (val === this.q.correctValue) {
+          State.recordResult('graphs', true, { category: 'compare_slopes' });
+          this.solved++;
+          fb.className = 'mt-4 speech-bubble p-4 font-bold bg-mint/30';
+          fb.innerHTML = `🎉 Correct! ${this.q.explain}`;
+          setTimeout(() => {
+            if (this.solved === this.goal && !State.completedZones[4]) App.triggerZoneVictory(4);
+            else this.nextQuestion();
+          }, 1200);
+        } else {
+          State.recordResult('graphs', false, { category: 'compare_slopes' });
+          fb.className = 'mt-4 speech-bubble p-4 font-bold bg-lemon/40';
+          fb.innerHTML = `🕵️ ${this.q.hint}`;
+        }
+      },
+
+      checkGraphInput() {
+        const raw = document.getElementById('z4-in').value;
+        const res = MathEngine.validateSlope(raw, this.q.rise, this.q.run);
+        const fb = document.getElementById('z4-fb');
+        fb.classList.remove('hidden');
+        if (res.ok) {
+          State.recordResult('graphs', true, { category: 'from_graph', isFraction: this.q.isFraction });
+          this.solved++;
+          if (App.activeGraph) App.activeGraph.animateTriangle();
+          fb.className = 'mt-4 speech-bubble p-4 font-bold bg-mint/30';
+          fb.innerHTML = `🕵️ Case Solved! ${this.q.explain}`;
+          setTimeout(() => {
+            if (this.solved === this.goal && !State.completedZones[4]) App.triggerZoneVictory(4);
+            else this.nextQuestion();
+          }, 1200);
+        } else {
+          State.recordResult('graphs', false, { category: 'from_graph' });
+          if (App.activeGraph) App.activeGraph.animateTriangle();
+          fb.className = 'mt-4 speech-bubble p-4 font-bold bg-lemon/40';
+          fb.innerHTML = `💡 ${res.reason} Check the highlighted triangle on the graph!`;
+        }
+      }
+    };
+
+    /* =========================================================================
+       13. ZONE 5: REAL-WORLD SLOPE MISSIONS
+       ========================================================================= */
+    const Zone5 = {
+      solved: 0,
+      goal: 5,
+      themesOrder: ['skateboard', 'stairs', 'mountain', 'coaster', 'distance', 'slide', 'ramp'],
+      q: null,
+
+      start(stage) {
+        this.stage = stage;
+        this.solved = 0;
+        this.nextMission(true);
+      },
+
+      nextMission(isStarter = false) {
+        App.cleanup();
+        if (isStarter) {
+          // Signature prompt example: Skateboard ramp rises 4 ft over 8 ft horizontally
+          this.q = {
+            title: 'Skateboard Ramp Mission 🛹',
+            prompt: 'A skateboard ramp rises 4 feet for every 8 feet horizontally. Calculate its slope!',
+            observeNote: 'Rise = 4 feet (vertical height), Run = 8 feet (horizontal base).',
+            rise: 4, run: 8, simp: MathEngine.simplify(4, 8), isFraction: true,
+            graph: { realWorldTheme: 'skateboard', pointA: { x: 0, y: 0 }, pointB: { x: 8, y: 4 }, animateChar: true },
+            hint: 'Slope = Rise / Run = 4 / 8. Divide top and bottom by 4 to simplify to 1/2!',
+            explain: '4 / 8 simplifies to 1/2 (or 0.5)! Smooth riding, Slippy!'
+          };
+        } else {
+          const theme = this.themesOrder[this.solved % this.themesOrder.length];
+          this.q = QuestionGenerator.makeRealWorld(theme);
+        }
+
+        const q = this.q;
+        this.stage.innerHTML = `
+          <div class="comic-card p-5 sm:p-7 max-w-5xl mx-auto w-full">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <span class="font-display font-extrabold px-4 py-1 rounded-full bg-coral text-white border-[3px] border-ink text-sm">
+                ZONE 5 • REAL-WORLD MISSION • ${this.solved} / ${this.goal}
+              </span>
+              <span class="font-display font-extrabold text-electric text-base">${q.title}</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+              <div class="graph-stage graph-stage-wide">
+                <canvas id="z5-canvas"></canvas>
+              </div>
+
+              <div>
+                <div class="speech-bubble p-5 mb-5 text-xl font-extrabold text-ink leading-snug">
+                  ${q.prompt}
+                </div>
+
+                <div class="flex gap-3 mb-3">
+                  <input id="z5-in" type="text" placeholder="e.g. 1/2 or 2" class="comic-input flex-1" onkeydown="if(event.key==='Enter') Zone5.checkAnswer()" />
+                  <button onclick="Zone5.checkAnswer()" class="comic-btn bg-mint text-ink text-xl px-6">Launch! 🚀</button>
+                </div>
+
+                <button onclick="document.getElementById('z5-hint').classList.remove('hidden')" class="comic-btn bg-slate-100 text-ink text-sm px-4 py-2">
+                  💡 Show Hint
+                </button>
+                <div id="z5-hint" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border-2 border-ink font-bold text-sm">
+                  ${q.hint}
+                </div>
+                <div id="z5-fb" class="hidden mt-4 speech-bubble p-4 font-bold"></div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        App.activeGraph = new SlopeGraph(document.getElementById('z5-canvas'), q.graph);
+      },
+
+      checkAnswer() {
+        const raw = document.getElementById('z5-in').value;
+        const res = MathEngine.validateSlope(raw, this.q.rise, this.q.run);
+        const fb = document.getElementById('z5-fb');
+        fb.classList.remove('hidden');
+        if (res.ok) {
+          State.recordResult('advanced', true, { category: 'real_world', isFraction: this.q.isFraction });
+          this.solved++;
+          fb.className = 'mt-4 speech-bubble p-4 font-bold bg-mint/30';
+          fb.innerHTML = `🏆 Mission Accomplished! ${this.q.explain}`;
+          setTimeout(() => {
+            if (this.solved === this.goal && !State.completedZones[5]) App.triggerZoneVictory(5);
+            else this.nextMission(false);
+          }, 1200);
+        } else {
+          State.recordResult('advanced', false, { category: 'real_world' });
+          fb.className = 'mt-4 speech-bubble p-4 font-bold bg-lemon/40';
+          fb.innerHTML = `🛠️ ${res.reason}`;
+        }
+      }
+    };
+
+    /* =========================================================================
+       14. INFINITE ADAPTIVE PRACTICE LAB (7-Step Guided Practice Flow)
+       ========================================================================= */
+    const InfiniteMode = {
+      selectedCategory: 'auto',
+      currentQ: null,
+      guideStage: 1, // 1..7 visual tracker
+      hintLevel: 0,
+
+      render(stage, forceCategory = null) {
+        this.stage = stage;
+        if (forceCategory) this.selectedCategory = forceCategory;
+        this.loadNext();
+      },
+
+      loadNext() {
+        App.cleanup();
+        this.hintLevel = 0;
+        this.guideStage = 2; // Understand & Observe active immediately
+        const cat = this.selectedCategory === 'auto' ? null : this.selectedCategory;
+        this.currentQ = QuestionGenerator.generate({ category: cat, level: State.adaptiveLevel });
+        const q = this.currentQ;
+
+        const categories = [
+          ['auto', '⚡ Adaptive Auto'],
+          ['identify_positive', '🧗 Positive/Sign'],
+          ['rise_run', '📐 Rise & Run'],
+          ['two_points', '🧮 Two Points'],
+          ['from_graph', '🔎 From Graph'],
+          ['compare_slopes', '⚖️ Compare'],
+          ['missing_coord', '❓ Missing Coord'],
+          ['simplify_fraction', '🥷 Fractions'],
+          ['spot_error', '🛠️ Spot Error'],
+          ['real_world', '🎢 Real-World']
+        ];
+
+        this.stage.innerHTML = `
+          <div class="w-full max-w-5xl mx-auto">
+            <!-- Top Adaptive Header & Filter -->
+            <div class="comic-card-dark p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="text-3xl">♾️</span>
+                <div>
+                  <div class="font-display font-extrabold text-xl text-lemon leading-none">INFINITE PRACTICE ENGINE</div>
+                  <div class="text-xs font-bold text-skyblue">
+                    Adaptive Tier <span class="text-white">${State.adaptiveLevel} / 8</span> • Combo: <span class="text-mint">x${Math.max(1, State.combo)}</span>
+                  </div>
+                </div>
+              </div>
+              <select onchange="InfiniteMode.selectedCategory = this.value; InfiniteMode.loadNext()"
+                class="font-display font-bold text-sm px-3 py-2 rounded-xl border-[3px] border-ink bg-white text-ink cursor-pointer">
+                ${categories.map(([val, lbl]) => `<option value="${val}" ${this.selectedCategory === val ? 'selected' : ''}>${lbl}</option>`).join('')}
+              </select>
+            </div>
+
+            <!-- 7-Step Guided Practice Bar -->
+            <div class="flex flex-wrap justify-center gap-1.5 mb-4">
+              ${['1.Understand','2.Observe','3.Think','4.Interact','5.Calculate','6.Answer','7.Feedback'].map((lbl, idx) => `
+                <span id="gstep-${idx+1}" class="step-pill ${idx < 2 ? 'done' : idx === 2 ? 'active' : 'pending'}">${lbl}</span>
+              `).join('')}
+            </div>
+
+            <!-- Main Focused Question Card -->
+            <div class="comic-card p-5 sm:p-7">
+              <div class="grid grid-cols-1 ${q.graph ? 'lg:grid-cols-2' : ''} gap-6 items-center">
+                ${q.graph ? `
+                  <div>
+                    <div class="graph-stage ${q.graph.realWorldTheme && q.graph.realWorldTheme !== 'distance' ? 'graph-stage-wide' : ''}">
+                      <canvas id="inf-canvas"></canvas>
+                    </div>
+                  </div>
+                ` : ''}
+
+                <div>
+                  <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ink mb-3">${q.prompt}</h2>
+
+                  ${q.mathBanner ? `
+                    <div class="math-huge bg-indigo-950 text-lemon rounded-2xl border-4 border-ink py-4 px-4 mb-4 text-center">
+                      ${MathEngine.renderTex(q.mathBanner)}
+                    </div>
+                  ` : ''}
+
+                  <!-- Observe & Think Box -->
+                  <div class="p-3.5 rounded-2xl bg-indigo-50 border-[3px] border-ink mb-4 text-sm sm:text-base font-bold text-indigo-950">
+                    <div>👀 <strong>Observe:</strong> ${q.observeNote}</div>
+                    <div class="mt-1 text-electric">💭 <strong>Think:</strong> ${q.thinkPrompt}</div>
+                  </div>
+
+                  <!-- Dynamic Interaction Area -->
+                  <div id="inf-input-area">
+                    ${this.renderInputControls(q)}
+                  </div>
+
+                  <!-- Hint & Skip Bar -->
+                  <div class="flex flex-wrap items-center justify-between gap-2 mt-4">
+                    <button onclick="InfiniteMode.showHint()" class="comic-btn bg-lemon/80 text-ink text-sm px-4 py-2">
+                      💡 Show Hint
+                    </button>
+                    <button onclick="InfiniteMode.loadNext()" class="comic-btn bg-slate-100 text-ink text-sm px-4 py-2">
+                      Next Question ⏭️
+                    </button>
+                  </div>
+
+                  <div id="inf-hint-box" class="hidden mt-3 p-3.5 rounded-2xl bg-amber-50 border-[3px] border-ink font-bold text-sm text-ink"></div>
+                  <div id="inf-fb" class="hidden mt-4 speech-bubble p-4 font-bold text-base"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        if (q.graph) {
+          App.activeGraph = new SlopeGraph(document.getElementById('inf-canvas'), q.graph);
+        }
+      },
+
+      renderInputControls(q) {
+        if (q.type === 'mcq') {
+          return `
+            <div class="grid grid-cols-1 gap-2.5">
+              ${q.options.map((opt, idx) => `
+                <button onclick="InfiniteMode.submitMCQ('${opt.value.replace(/'/g, "\\'")}')"
+                  class="comic-btn py-3 px-4 text-lg bg-white hover:bg-lemon text-ink justify-start text-left">
+                  <span class="w-7 h-7 rounded-lg bg-indigo-100 border-2 border-ink flex items-center justify-center text-sm shrink-0">${idx + 1}</span>
+                  <span>${opt.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        if (q.type === 'step_rise_run' || q.type === 'step_two_points') {
+          return `
+            <div class="grid grid-cols-3 gap-2.5 mb-3">
+              <div>
+                <label class="block text-xs font-extrabold uppercase text-coral mb-1">Rise (Δy)</label>
+                <input id="inf-rise" type="text" class="comic-input w-full" placeholder="?" oninput="InfiniteMode.advanceGuide(5)" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold uppercase text-sky-600 mb-1">Run (Δx)</label>
+                <input id="inf-run" type="text" class="comic-input w-full" placeholder="?" oninput="InfiniteMode.advanceGuide(5)" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold uppercase text-electric mb-1">Slope (m)</label>
+                <input id="inf-slope" type="text" class="comic-input w-full" placeholder="?" oninput="InfiniteMode.advanceGuide(6)" onkeydown="if(event.key==='Enter') InfiniteMode.submitStepSlope()" />
+              </div>
+            </div>
+            <button onclick="InfiniteMode.submitStepSlope()" class="comic-btn bg-mint text-ink text-xl w-full py-3">
+              ✅ Check Answer!
+            </button>
+          `;
+        }
+
+        return `
+          <div class="flex gap-3">
+            <input id="inf-single" type="text" class="comic-input flex-1" placeholder="Type answer..." oninput="InfiniteMode.advanceGuide(6)" onkeydown="if(event.key==='Enter') InfiniteMode.submitSingle()" />
+            <button onclick="InfiniteMode.submitSingle()" class="comic-btn bg-mint text-ink text-xl px-6">Check!</button>
+          </div>
+        `;
+      },
+
+      advanceGuide(stepNum) {
+        for (let i = 1; i <= 7; i++) {
+          const el = document.getElementById(`gstep-${i}`);
+          if (!el) continue;
+          el.className = `step-pill ${i < stepNum ? 'done' : i === stepNum ? 'active' : 'pending'}`;
+        }
+      },
+
+      showHint() {
+        SoundEngine.play('click');
+        const box = document.getElementById('inf-hint-box');
+        box.classList.remove('hidden');
+        this.hintLevel++;
+        if (App.activeGraph) App.activeGraph.animateTriangle();
+        box.innerHTML = this.hintLevel === 1
+          ? `🦉 <strong>Coach Hint:</strong> ${this.currentQ.thinkPrompt} (Try once more, or click Show Hint again for full breakdown!)`
+          : `✨ <strong>Step-by-Step Guide:</strong> ${this.currentQ.hint}`;
+      },
+
+      handleResult(isCorrect, message) {
+        this.advanceGuide(7);
+        const fb = document.getElementById('inf-fb');
+        fb.classList.remove('hidden');
+        const q = this.currentQ;
+
+        if (isCorrect) {
+          State.recordResult(q.skill, true, {
+            category: q.category, isFraction: q.isFraction, isErrorSpot: q.isErrorSpot
+          });
+          fb.className = 'mt-4 speech-bubble p-4 font-bold text-lg bg-mint/30 text-ink';
+          fb.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>🎉 <strong>AWESOME!</strong> ${q.explain}</div>
+              <button onclick="InfiniteMode.loadNext()" class="comic-btn bg-lemon text-ink px-5 py-2 text-base">
+                Next ➡️
+              </button>
+            </div>
+          `;
+        } else {
+          State.recordResult(q.skill, false, { category: q.category });
+          if (App.activeGraph) App.activeGraph.animateTriangle();
+          fb.className = 'mt-4 speech-bubble p-4 font-bold text-base bg-lemon/40 text-ink';
+          fb.innerHTML = `🦊 <strong>Let's fix that step!</strong> ${message} Give it another try!`;
+        }
+      },
+
+      submitMCQ(val) {
+        const ok = val === this.currentQ.correctValue;
+        this.handleResult(ok, this.currentQ.hint);
+      },
+
+      submitStepSlope() {
+        const q = this.currentQ;
+        const rRaw = document.getElementById('inf-rise').value.trim();
+        const uRaw = document.getElementById('inf-run').value.trim();
+        const sRaw = document.getElementById('inf-slope').value.trim();
+
+        // Allow skipping Rise/Run boxes if student only typed Slope, OR validate them if filled
+        if (rRaw !== '' && Number(rRaw) !== q.rise && Number(rRaw) !== -q.rise) {
+          this.handleResult(false, `Check your Rise (Δy)! Subtract the y-values carefully: expected ${q.rise}.`);
+          return;
+        }
+        if (uRaw !== '' && Number(uRaw) !== q.run && Number(uRaw) !== -q.run) {
+          this.handleResult(false, `Check your Run (Δx)! Subtract the x-values carefully: expected ${q.run}.`);
+          return;
+        }
+        const res = MathEngine.validateSlope(sRaw, q.rise, q.run);
+        this.handleResult(res.ok, res.reason || q.hint);
+      },
+
+      submitSingle() {
+        const q = this.currentQ;
+        const raw = document.getElementById('inf-single').value;
+        const expRise = q.expectedNum !== undefined ? q.expectedNum : q.rise;
+        const expRun = q.expectedDen !== undefined ? q.expectedDen : q.run;
+        const res = MathEngine.validateSlope(raw, expRise, expRun, !!q.requireSimplified);
+        this.handleResult(res.ok, res.reason || q.hint);
+      }
+    };
+
+    /* =========================================================================
+       15. INFINITE 20-MINUTE DAILY WARM-UP SESSION
+       ========================================================================= */
+    const DailySession = {
+      phases: [
+        { name: 'Slope Visual Warm-Up', mins: 2, secs: 120, cats: ['identify_positive','identify_negative','identify_zero','identify_undefined'], icon: '🔥' },
+        { name: 'Rise & Run Drills', mins: 4, secs: 240, cats: ['rise_run'], icon: '📐' },
+        { name: 'Two-Point Calculations', mins: 5, secs: 300, cats: ['two_points','two_points_neg','simplify_fraction'], icon: '🧮' },
+        { name: 'Graph Interpretation', mins: 4, secs: 240, cats: ['from_graph','compare_slopes'], icon: '🔎' },
+        { name: 'Mixed Challenge', mins: 5, secs: 300, cats: ['missing_coord','spot_error','real_world','two_points_frac'], icon: '🏆' }
+      ],
+      active: false,
+      paused: false,
+      phaseIdx: 0,
+      phaseRemaining: 120,
+      totalElapsed: 0,
+      stats: { solved: 0, attempts: 0, phaseCorrect: [0,0,0,0,0] },
+      q: null,
+
+      render(stage) {
+        this.stage = stage;
+        if (!this.active) {
+          this.renderIntro();
+        } else {
+          this.renderQuestion();
+        }
+      },
+
+      renderIntro() {
+        this.stage.innerHTML = `
+          <div class="comic-card p-6 sm:p-8 max-w-3xl mx-auto w-full text-center">
+            <div class="text-6xl mb-3 animate-float">⚡</div>
+            <h2 class="font-display font-extrabold text-4xl text-ink mb-2">Daily 20-Minute Slope Workout</h2>
+            <p class="font-bold text-slate-600 text-lg mb-6">
+              An automatic 5-phase mastery session with endless questions—zero dead ends!
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 mb-7 text-left">
+              ${this.phases.map((p, i) => `
+                <div class="p-3 rounded-2xl bg-indigo-50 border-[3px] border-ink text-center">
+                  <div class="text-2xl mb-1">${p.icon}</div>
+                  <div class="font-display font-extrabold text-xs text-electric">PHASE ${i+1} • ${p.mins}m</div>
+                  <div class="font-bold text-xs text-ink leading-tight mt-1">${p.name}</div>
+                </div>
+              `).join('')}
+            </div>
+            <button onclick="DailySession.start()" class="comic-btn pulse-cta bg-lemon text-ink text-2xl px-8 py-4">
+              🚀 START 20-MINUTE SESSION
+            </button>
+          </div>
+        `;
+      },
+
+      start() {
+        this.active = true;
+        this.paused = false;
+        this.phaseIdx = 0;
+        this.phaseRemaining = this.phases[0].secs;
+        this.totalElapsed = 0;
+        this.stats = { solved: 0, attempts: 0, phaseCorrect: [0,0,0,0,0] };
+        this.startTimer();
+        this.loadNextQuestion();
+      },
+
+      startTimer() {
+        if (App.dailyTimerId) clearInterval(App.dailyTimerId);
+        App.dailyTimerId = setInterval(() => {
+          if (!this.active || this.paused) return;
+          this.phaseRemaining--;
+          this.totalElapsed++;
+          const timerEl = document.getElementById('daily-timer');
+          if (timerEl) timerEl.textContent = this.formatTime(this.phaseRemaining);
+
+          if (this.phaseRemaining <= 0) {
+            if (this.phaseIdx < this.phases.length - 1) {
+              this.phaseIdx++;
+              this.phaseRemaining = this.phases[this.phaseIdx].secs;
+              SoundEngine.play('combo');
+              UI.toast(`${this.phases[this.phaseIdx].icon} Phase ${this.phaseIdx + 1}: ${this.phases[this.phaseIdx].name}!`, 'bg-lemon text-ink');
+              this.loadNextQuestion();
+            } else {
+              this.finish();
+            }
+          }
+        }, 1000);
+      },
+
+      formatTime(s) {
+        const m = Math.floor(Math.max(0, s) / 60);
+        const sec = Math.max(0, s) % 60;
+        return `${m}:${sec < 10 ? '0' : ''}${sec}`;
+      },
+
+      loadNextQuestion() {
+        if (App.activeGraph) { App.activeGraph.destroy(); App.activeGraph = null; }
+        const phase = this.phases[this.phaseIdx];
+        const cat = MathEngine.pick(phase.cats);
+        this.q = QuestionGenerator.generate({ category: cat, level: Math.min(8, this.phaseIdx + 2) });
+        this.renderQuestion();
+      },
+
+      renderQuestion() {
+        const phase = this.phases[this.phaseIdx];
+        const q = this.q;
+
+        this.stage.innerHTML = `
+          <div class="w-full max-w-5xl mx-auto">
+            <!-- Session Timer & Phase Bar -->
+            <div class="comic-card-dark p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-extrabold text-skyblue uppercase">Phase ${this.phaseIdx + 1} of 5</div>
+                <div class="font-display font-extrabold text-xl text-lemon">${phase.icon} ${phase.name}</div>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <div class="px-4 py-1.5 rounded-2xl bg-coral border-2 border-ink font-display font-extrabold text-2xl text-white">
+                  ⏱️ <span id="daily-timer">${this.formatTime(this.phaseRemaining)}</span>
+                </div>
+                <button onclick="DailySession.paused = !DailySession.paused; DailySession.renderQuestion()"
+                  class="comic-btn px-3 py-2 text-sm bg-white text-ink">
+                  ${this.paused ? '▶️ Resume' : '⏸️ Pause'}
+                </button>
+                <button onclick="DailySession.skipPhase()" class="comic-btn px-3 py-2 text-sm bg-skyblue text-ink" title="Next Phase">
+                  Next Phase ⏭️
+                </button>
+                <button onclick="DailySession.finish()" class="comic-btn px-3 py-2 text-sm bg-lemon text-ink">
+                  Finish ✓
+                </button>
+              </div>
+            </div>
+
+            <div class="comic-card p-5 sm:p-7">
+              <div class="grid grid-cols-1 ${q.graph ? 'lg:grid-cols-2' : ''} gap-6 items-center">
+                ${q.graph ? `<div class="graph-stage ${q.graph.realWorldTheme && q.graph.realWorldTheme !== 'distance' ? 'graph-stage-wide' : ''}"><canvas id="daily-canvas"></canvas></div>` : ''}
+                <div>
+                  <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ink mb-3">${q.prompt}</h2>
+                  ${q.mathBanner ? `<div class="math-huge bg-indigo-950 text-lemon rounded-2xl border-4 border-ink py-3 px-4 mb-4 text-center">${MathEngine.renderTex(q.mathBanner)}</div>` : ''}
+
+                  ${q.type === 'mcq' ? `
+                    <div class="space-y-2.5">
+                      ${q.options.map(o => `
+                        <button onclick="DailySession.answerMCQ('${o.value.replace(/'/g, "\\'")}')" class="comic-btn w-full py-3 px-4 text-lg bg-white hover:bg-lemon text-ink justify-start text-left">
+                          ${o.label}
+                        </button>
+                      `).join('')}
+                    </div>
+                  ` : `
+                    <div class="flex gap-3">
+                      <input id="daily-in" type="text" class="comic-input flex-1" placeholder="Enter answer..." onkeydown="if(event.key==='Enter') DailySession.answerText()" />
+                      <button onclick="DailySession.answerText()" class="comic-btn bg-mint text-ink text-xl px-6">Check!</button>
+                    </div>
+                  `}
+                  <div id="daily-fb" class="hidden mt-4 speech-bubble p-3.5 font-bold"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        if (q.graph) {
+          App.activeGraph = new SlopeGraph(document.getElementById('daily-canvas'), q.graph);
+        }
+      },
+
+      skipPhase() {
+        if (this.phaseIdx < this.phases.length - 1) {
+          this.phaseIdx++;
+          this.phaseRemaining = this.phases[this.phaseIdx].secs;
+          SoundEngine.play('click');
+          this.loadNextQuestion();
+        } else {
+          this.finish();
+        }
+      },
+
+      processOutcome(ok, hintMsg) {
+        this.stats.attempts++;
+        const fb = document.getElementById('daily-fb');
+        fb.classList.remove('hidden');
+        if (ok) {
+          this.stats.solved++;
+          this.stats.phaseCorrect[this.phaseIdx]++;
+          State.recordResult(this.q.skill, true, { category: this.q.category });
+          fb.className = 'mt-4 speech-bubble p-3.5 font-bold bg-mint/30';
+          fb.innerHTML = `🎉 Spot on! ${this.q.explain}`;
+          setTimeout(() => this.loadNextQuestion(), 900);
+        } else {
+          State.recordResult(this.q.skill, false, { category: this.q.category });
+          if (App.activeGraph) App.activeGraph.animateTriangle();
+          fb.className = 'mt-4 speech-bubble p-3.5 font-bold bg-lemon/40';
+          fb.innerHTML = `💡 ${hintMsg} Try again!`;
+        }
+      },
+
+      answerMCQ(val) {
+        this.processOutcome(val === this.q.correctValue, this.q.hint);
+      },
+
+      answerText() {
+        const raw = document.getElementById('daily-in').value;
+        const expRise = this.q.expectedNum !== undefined ? this.q.expectedNum : this.q.rise;
+        const expRun = this.q.expectedDen !== undefined ? this.q.expectedDen : this.q.run;
+        const res = MathEngine.validateSlope(raw, expRise, expRun, !!this.q.requireSimplified);
+        this.processOutcome(res.ok, res.reason || this.q.hint);
+      },
+
+      finish() {
+        this.active = false;
+        App.cleanup();
+        SoundEngine.play('victory');
+        FX.explodeStars(30);
+        const acc = this.stats.attempts ? Math.round((this.stats.solved / this.stats.attempts) * 100) : 100;
+        const weakest = State.getWeakestSkill();
+
+        this.stage.innerHTML = `
+          <div class="comic-card p-6 sm:p-8 max-w-3xl mx-auto w-full text-center">
+            <div class="text-6xl mb-3">🏆</div>
+            <h2 class="font-display font-extrabold text-4xl text-ink mb-2">Daily Workout Complete!</h2>
+            <p class="font-bold text-slate-600 text-lg mb-6">Way to build unstoppable Grade 7 slope mastery!</p>
+
+            <div class="grid grid-cols-3 gap-4 mb-6">
+              <div class="p-4 rounded-2xl bg-mint/25 border-[3px] border-ink">
+                <div class="text-3xl font-display font-extrabold text-ink">${this.stats.solved}</div>
+                <div class="text-xs font-extrabold uppercase text-slate-600">Solved</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-lemon/30 border-[3px] border-ink">
+                <div class="text-3xl font-display font-extrabold text-ink">${acc}%</div>
+                <div class="text-xs font-extrabold uppercase text-slate-600">Accuracy</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-skyblue/25 border-[3px] border-ink">
+                <div class="text-3xl font-display font-extrabold text-ink">${this.formatTime(this.totalElapsed)}</div>
+                <div class="text-xs font-extrabold uppercase text-slate-600">Time</div>
+              </div>
+            </div>
+
+            <div class="speech-bubble p-4 mb-6 font-bold text-base">
+              🎯 <strong>Recommended Revision:</strong> Practice <strong>${weakest.name}</strong> next!
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3">
+              <button onclick="App.navigate('infinite')" class="comic-btn bg-mint text-ink text-xl px-6 py-3">♾️ Infinite Practice</button>
+              <button onclick="App.navigate('dashboard')" class="comic-btn bg-electric text-white text-xl px-6 py-3">📊 View Dashboard</button>
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    /* =========================================================================
+       16. exam-STYLE PRACTICE EXAM MODE (10 / 20 / 30 Questions)
+       ========================================================================= */
+    const ExamMode = {
+      questions: [],
+      idx: 0,
+      answers: [],
+      startTime: 0,
+      active: false,
+
+      render(stage) {
+        this.stage = stage;
+        this.active = false;
+        this.stage.innerHTML = `
+          <div class="comic-card p-6 sm:p-8 max-w-4xl mx-auto w-full text-center">
+            <div class="inline-block px-4 py-1 rounded-full bg-coral text-white border-[3px] border-ink font-display font-extrabold text-sm mb-3">
+              GRADE 7 ASSESSMENT PREP
+            </div>
+            <h2 class="font-display font-extrabold text-4xl sm:text-5xl text-ink mb-2">Practice Test 🎯</h2>
+            <p class="font-bold text-slate-600 text-base sm:text-lg max-w-2xl mx-auto mb-6">
+              Original questions inspired by Grade 7 ratios, proportional relationships, unit rates, and slope graphs.
+              Includes Multiple-Choice, Multi-Select, Numeric, Interactive Drag-Graph, and Reasoning items!
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+              <div class="comic-card p-5 bg-mint/15 cursor-pointer hover:-translate-y-1" onclick="ExamMode.startExam(10)">
+                <div class="text-4xl mb-2">⚡</div>
+                <h3 class="font-display font-extrabold text-2xl text-ink">10 Questions</h3>
+                <div class="text-sm font-bold text-slate-600 mb-3">Quick Checkup</div>
+                <span class="comic-btn bg-mint text-ink px-4 py-2 text-base w-full">Start Quick Test</span>
+              </div>
+              <div class="comic-card p-5 bg-lemon/20 cursor-pointer hover:-translate-y-1" onclick="ExamMode.startExam(20)">
+                <div class="text-4xl mb-2">📘</div>
+                <h3 class="font-display font-extrabold text-2xl text-ink">20 Questions</h3>
+                <div class="text-sm font-bold text-slate-600 mb-3">Full Practice Test</div>
+                <span class="comic-btn bg-lemon text-ink px-4 py-2 text-base w-full">Start Practice</span>
+              </div>
+              <div class="comic-card p-5 bg-coral/15 cursor-pointer hover:-translate-y-1" onclick="ExamMode.startExam(30)">
+                <div class="text-4xl mb-2">👑</div>
+                <h3 class="font-display font-extrabold text-2xl text-ink">30 Questions</h3>
+                <div class="text-sm font-bold text-slate-600 mb-3">Mastery Challenge</div>
+                <span class="comic-btn bg-coral text-white px-4 py-2 text-base w-full">Start Mastery</span>
+              </div>
+            </div>
+
+            <p class="text-xs font-bold text-slate-500">
+              Note: These are original practice items for Grade 7.
+            </p>
+          </div>
+        `;
+      },
+
+      buildExamPool(count) {
+        const list = [];
+        for (let i = 0; i < count; i++) {
+          const mod = i % 6;
+          if (mod === 0) {
+            // Multiple-Select Proportional / Slope Check
+            const m = MathEngine.pick([2, 3, 4]);
+            list.push({
+              format: 'multiselect',
+              skill: 'advanced',
+              prompt: `A proportional relationship passes through (0, 0) and has a slope (unit rate) of ${m}. Select ALL points that also lie on this line!`,
+              options: [
+                { id: 'a', label: `(1, ${m})`, correct: true },
+                { id: 'b', label: `(3, ${m * 3})`, correct: true },
+                { id: 'c', label: `(${m}, 1)`, correct: false },
+                { id: 'd', label: `(5, ${m * 5})`, correct: true }
+              ],
+              explain: `For y = ${m}x, multiply each x by ${m}: (1, ${m}), (3, ${m*3}), and (5, ${m*5}) are on the line!`
+            });
+          } else if (mod === 1) {
+            // Drag-and-drop coordinate activity
+            const r = MathEngine.pick([2, 3, -2, -3]);
+            const u = MathEngine.pick([2, 3, 4]);
+            const simp = MathEngine.simplify(r, u);
+            list.push({
+              format: 'drag_slope',
+              skill: 'graphs',
+              prompt: `Drag Point B on the coordinate plane so the line through A(0, 0) has a slope of ${simp.str}!`,
+              targetRise: r, targetRun: u, simp,
+              graph: { pointA: { x: 0, y: 0 }, pointB: { x: 2, y: 0 }, draggable: true, showTriangle: true, animateChar: false },
+              explain: `Any point B(x, y) where y/x = ${simp.str} (like (${u}, ${r})) creates slope ${simp.str}!`
+            });
+          } else if (mod === 2) {
+            // Explain-your-reasoning item
+            const r1 = MathEngine.pick([3, 4]), u1 = 2;
+            const r2 = MathEngine.pick([2, 3]), u2 = 4;
+            list.push({
+              format: 'reasoning',
+              skill: 'advanced',
+              prompt: `Ramp A rises ${r1} ft over ${u1} ft. Ramp B rises ${r2} ft over ${u2} ft. Which ramp is steeper, and WHY?`,
+              options: [
+                { value: 'A_correct', label: `Ramp A is steeper because ${r1}/${u1} (${(r1/u1).toFixed(2)}) is greater than ${r2}/${u2} (${(r2/u2).toFixed(2)}).` },
+                { value: 'B_wrong', label: `Ramp B is steeper because its horizontal run (${u2} ft) is longer.` },
+                { value: 'same_wrong', label: `Both ramps are equally steep because both rise upward.` }
+              ],
+              correctValue: 'A_correct',
+              explain: `Steepness equals Rise ÷ Run. Ramp A's slope (${r1}/${u1}) is larger than Ramp B's slope (${r2}/${u2})!`
+            });
+          } else if (mod === 3) {
+            // Numeric from two points
+            const q = QuestionGenerator.generate({ category: 'two_points_neg', level: 5 });
+            list.push({ ...q, format: 'numeric_slope' });
+          } else if (mod === 4) {
+            // Graph interpretation
+            const q = QuestionGenerator.generate({ category: 'from_graph', level: 5 });
+            list.push({ ...q, format: 'numeric_slope' });
+          } else {
+            // Multi-step word problem
+            const q = QuestionGenerator.makeRealWorld();
+            list.push({ ...q, format: 'numeric_slope' });
+          }
+        }
+        return list;
+      },
+
+      startExam(count) {
+        this.questions = this.buildExamPool(count);
+        this.idx = 0;
+        this.answers = [];
+        this.startTime = Date.now();
+        this.active = true;
+        this.renderCurrent();
+      },
+
+      renderCurrent() {
+        App.cleanup();
+        const q = this.questions[this.idx];
+        const total = this.questions.length;
+        const pct = Math.round(((this.idx) / total) * 100);
+
+        let bodyHtml = '';
+        if (q.format === 'multiselect') {
+          bodyHtml = `
+            <div class="space-y-3 mb-5">
+              ${q.options.map(o => `
+                <label class="flex items-center gap-3 p-4 rounded-2xl border-[3px] border-ink bg-slate-50 hover:bg-lemon/30 cursor-pointer font-display font-bold text-xl">
+                  <input type="checkbox" value="${o.id}" class="exam-ms w-6 h-6 accent-electric" />
+                  <span>${o.label}</span>
+                </label>
+              `).join('')}
+            </div>
+            <button onclick="ExamMode.submitCurrent()" class="comic-btn bg-electric text-white text-xl px-8 py-3 w-full">
+              Submit & Next ➡️
+            </button>
+          `;
+        } else if (q.format === 'drag_slope') {
+          bodyHtml = `
+            <div class="graph-stage mb-4"><canvas id="exam-canvas"></canvas></div>
+            <div id="exam-drag-readout" class="text-center font-display font-extrabold text-lg text-electric mb-4">
+              Drag Point B to set the slope!
+            </div>
+            <button onclick="ExamMode.submitCurrent()" class="comic-btn bg-electric text-white text-xl px-8 py-3 w-full">
+              Lock In Line & Next ➡️
+            </button>
+          `;
+        } else if (q.format === 'reasoning') {
+          bodyHtml = `
+            <div class="space-y-3 mb-4">
+              ${q.options.map(o => `
+                <label class="flex items-start gap-3 p-4 rounded-2xl border-[3px] border-ink bg-slate-50 hover:bg-lemon/30 cursor-pointer font-bold text-base">
+                  <input type="radio" name="exam-reason" value="${o.value}" class="mt-1 w-5 h-5 accent-electric" />
+                  <span>${o.label}</span>
+                </label>
+              `).join('')}
+            </div>
+            <textarea id="exam-notes" rows="2" placeholder="Optional: Write a short sentence explaining your reasoning..."
+              class="w-full p-3 rounded-2xl border-[3px] border-ink font-bold text-sm mb-4"></textarea>
+            <button onclick="ExamMode.submitCurrent()" class="comic-btn bg-electric text-white text-xl px-8 py-3 w-full">
+              Submit Reasoning & Next ➡️
+            </button>
+          `;
+        } else {
+          bodyHtml = `
+            ${q.graph ? `<div class="graph-stage ${q.graph.realWorldTheme && q.graph.realWorldTheme !== 'distance' ? 'graph-stage-wide' : ''} mb-4"><canvas id="exam-canvas"></canvas></div>` : ''}
+            <div class="flex gap-3">
+              <input id="exam-num" type="text" class="comic-input flex-1" placeholder="Enter integer or fraction..." onkeydown="if(event.key==='Enter') ExamMode.submitCurrent()" />
+              <button onclick="ExamMode.submitCurrent()" class="comic-btn bg-electric text-white text-xl px-7">Next ➡️</button>
+            </div>
+          `;
+        }
+
+        this.stage.innerHTML = `
+          <div class="comic-card p-5 sm:p-7 max-w-4xl mx-auto w-full">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-display font-extrabold px-4 py-1 rounded-full bg-coral text-white border-[3px] border-ink text-sm">
+                PRACTICE • Q${this.idx + 1} / ${total}
+              </span>
+              <span class="font-display font-bold text-sm text-slate-500 uppercase">${q.format.replace('_', ' ')}</span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-200 rounded-full border-2 border-ink overflow-hidden mb-5">
+              <div class="h-full bg-coral transition-all" style="width:${pct}%"></div>
+            </div>
+
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ink mb-5">${q.prompt}</h2>
+            ${bodyHtml}
+          </div>
+        `;
+
+        if (q.graph) {
+          App.activeGraph = new SlopeGraph(document.getElementById('exam-canvas'), {
+            ...q.graph,
+            onChange: (a, b) => {
+              if (q.format === 'drag_slope') {
+                a.x = 0; a.y = 0; // Anchor A at origin for proportional line
+                const s = MathEngine.simplify(b.y - a.y, b.x - a.x);
+                const rd = document.getElementById('exam-drag-readout');
+                if (rd) rd.textContent = `Point B is at (${b.x}, ${b.y}) → Current Slope = ${s.str}`;
+              }
+            }
+          });
+        }
+      },
+
+      submitCurrent() {
+        const q = this.questions[this.idx];
+        let isCorrect = false;
+        let userAns = '';
+
+        if (q.format === 'multiselect') {
+          const checked = Array.from(document.querySelectorAll('.exam-ms:checked')).map(c => c.value);
+          const expected = q.options.filter(o => o.correct).map(o => o.id);
+          isCorrect = checked.length === expected.length && expected.every(id => checked.includes(id));
+          userAns = checked.join(', ') || '(none)';
+        } else if (q.format === 'drag_slope') {
+          const b = App.activeGraph ? App.activeGraph.pointB : { x: 1, y: 0 };
+          const userSimp = MathEngine.simplify(b.y, b.x);
+          isCorrect = !userSimp.isUndefined && userSimp.num === q.simp.num && userSimp.den === q.simp.den;
+          userAns = `B(${b.x}, ${b.y}) -> m=${userSimp.str}`;
+        } else if (q.format === 'reasoning') {
+          const sel = document.querySelector('input[name="exam-reason"]:checked');
+          userAns = sel ? sel.value : '(none)';
+          isCorrect = userAns === q.correctValue;
+        } else {
+          userAns = document.getElementById('exam-num')?.value || '';
+          const res = MathEngine.validateSlope(userAns, q.rise, q.run);
+          isCorrect = res.ok;
+        }
+
+        State.recordResult(q.skill || 'advanced', isCorrect);
+        this.answers.push({ q, isCorrect, userAns });
+
+        this.idx++;
+        if (this.idx < this.questions.length) {
+          this.renderCurrent();
+        } else {
+          this.renderResults();
+        }
+      },
+
+      renderResults() {
+        App.cleanup();
+        const total = this.answers.length;
+        const correct = this.answers.filter(a => a.isCorrect).length;
+        const acc = Math.round((correct / total) * 100);
+        const secs = Math.round((Date.now() - this.startTime) / 1000);
+        if (acc > State.bestExamScore) { State.bestExamScore = acc; State.save(); }
+
+        SoundEngine.play('victory');
+        FX.explodeStars(30);
+
+        // Compute Strong & Weak areas
+        const skillMap = {};
+        this.answers.forEach(a => {
+          const sk = a.q.skill || 'advanced';
+          if (!skillMap[sk]) skillMap[sk] = { c: 0, t: 0 };
+          skillMap[sk].t++;
+          if (a.isCorrect) skillMap[sk].c++;
+        });
+        const strong = [], weak = [];
+        Object.entries(skillMap).forEach(([k, v]) => {
+          const name = State.skills[k]?.name || k;
+          if ((v.c / v.t) >= 0.75) strong.push(`${name} (${Math.round(v.c/v.t*100)}%)`);
+          else weak.push(`${name} (${Math.round(v.c/v.t*100)}%)`);
+        });
+
+        this.stage.innerHTML = `
+          <div class="comic-card p-6 sm:p-8 max-w-4xl mx-auto w-full">
+            <div class="text-center mb-6">
+              <div class="text-6xl mb-2">${acc >= 80 ? '🏆' : acc >= 60 ? '🌟' : '💪'}</div>
+              <h2 class="font-display font-extrabold text-4xl text-ink">Exam Report Card</h2>
+              <p class="font-bold text-slate-600">Great effort! Review your strengths and next steps below.</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-4 mb-6 text-center">
+              <div class="p-4 rounded-2xl bg-mint/25 border-[3px] border-ink">
+                <div class="font-display font-extrabold text-4xl text-ink">${acc}%</div>
+                <div class="text-xs font-extrabold uppercase text-slate-600">Accuracy</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-lemon/30 border-[3px] border-ink">
+                <div class="font-display font-extrabold text-4xl text-ink">${correct}/${total}</div>
+                <div class="text-xs font-extrabold uppercase text-slate-600">Completed</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-skyblue/25 border-[3px] border-ink">
+                <div class="font-display font-extrabold text-4xl text-ink">${Math.floor(secs/60)}m ${secs%60}s</div>
+                <div class="text-xs font-extrabold uppercase text-slate-600">Time Spent</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+              <div class="p-4 rounded-2xl bg-emerald-50 border-[3px] border-ink">
+                <h3 class="font-display font-extrabold text-lg text-emerald-800 mb-1">💪 Strong Areas</h3>
+                <p class="font-bold text-sm text-emerald-900">${strong.length ? strong.join(' • ') : 'Keep practicing to unlock strong badges!'}</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-rose-50 border-[3px] border-ink">
+                <h3 class="font-display font-extrabold text-lg text-rose-800 mb-1">🎯 Focus Next</h3>
+                <p class="font-bold text-sm text-rose-900">${weak.length ? weak.join(' • ') : 'Amazing! Zero weak areas on this test!'}</p>
+              </div>
+            </div>
+
+            <!-- Question Breakdown -->
+            <div class="max-h-64 overflow-y-auto space-y-2 mb-6 pr-1">
+              ${this.answers.map((a, i) => `
+                <div class="p-3 rounded-xl border-2 border-ink ${a.isCorrect ? 'bg-mint/15' : 'bg-coral/15'} text-sm font-bold">
+                  <div>${a.isCorrect ? '✅' : '🔧'} <strong>Q${i+1}:</strong> ${a.q.prompt}</div>
+                  <div class="text-xs text-slate-700 mt-1">Your answer: <strong>${a.userAns}</strong> • ${a.q.explain}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3">
+              <button onclick="App.navigate('infinite')" class="comic-btn bg-mint text-ink text-lg px-6 py-3">♾️ Practice Weak Areas</button>
+              <button onclick="App.navigate('exam')" class="comic-btn bg-lemon text-ink text-lg px-6 py-3">🔁 New Exam</button>
+              <button onclick="App.navigate('dashboard')" class="comic-btn bg-electric text-white text-lg px-6 py-3">📊 Dashboard</button>
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    /* =========================================================================
+       17. STUDENT MASTERY DASHBOARD
+       ========================================================================= */
+    const DashboardView = {
+      render(stage) {
+        const mins = Math.floor(State.practiceSeconds / 60);
+        const secs = State.practiceSeconds % 60;
+        const weakest = State.getWeakestSkill();
+        const nextZone = Math.min(5, State.unlockedZones);
+
+        const skillBars = Object.entries(State.skills).map(([key, s]) => {
+          const pct = s.total === 0 ? 0 : Math.round((s.correct / s.total) * 100);
+          const color = pct >= 80 ? 'bg-mint' : pct >= 50 ? 'bg-lemon' : 'bg-coral';
+          return `
+            <div>
+              <div class="flex justify-between font-bold text-sm mb-1">
+                <span>${s.name}</span>
+                <span class="text-electric">${s.total === 0 ? 'Not tried yet' : `${pct}% (${s.correct}/${s.total})`}</span>
+              </div>
+              <div class="w-full h-4 bg-slate-200 rounded-full border-2 border-ink overflow-hidden">
+                <div class="h-full ${color} transition-all duration-700" style="width:${Math.max(4, pct)}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const avatarCards = Object.values(CHARACTERS).map(c => {
+          const unlocked = State.xp >= c.unlockXP;
+          const active = State.activeAvatar === c.id;
+          return `
+            <button onclick="${unlocked ? `State.activeAvatar='${c.id}'; State.save(); App.navigate('dashboard')` : `UI.toast('Earn ${c.unlockXP} XP to unlock ${c.name}!', 'bg-lemon text-ink')`}"
+              class="p-3 rounded-2xl border-[3px] border-ink text-center transition ${active ? 'bg-lemon ring-4 ring-electric' : unlocked ? 'bg-white hover:bg-indigo-50' : 'bg-slate-200 opacity-60'}">
+              <div class="text-3xl mb-1">${c.emoji}</div>
+              <div class="font-display font-extrabold text-xs text-ink leading-tight">${c.name}</div>
+              <div class="text-[10px] font-extrabold ${unlocked ? 'text-emerald-700' : 'text-slate-500'}">
+                ${active ? 'ACTIVE ★' : unlocked ? 'Unlocked' : `${c.unlockXP} XP`}
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        const badgeCards = ACHIEVEMENTS.map(a => {
+          const has = State.achievements.includes(a.id);
+          return `
+            <div class="p-3 rounded-2xl border-[3px] border-ink flex items-center gap-3 ${has ? 'bg-lemon/30' : 'bg-slate-100 opacity-60'}">
+              <div class="text-3xl">${a.icon}</div>
+              <div>
+                <div class="font-display font-extrabold text-sm text-ink">${a.name}</div>
+                <div class="text-xs font-bold text-slate-600">${a.desc}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        stage.innerHTML = `
+          <div class="w-full max-w-6xl mx-auto space-y-5">
+            <!-- Top Hero Summary & Continue Learning CTA -->
+            <div class="comic-card p-6 flex flex-wrap items-center justify-between gap-4 bg-gradient-to-r from-white via-indigo-50 to-sky-50">
+              <div class="flex items-center gap-4">
+                <div class="w-20 h-20 rounded-3xl bg-lemon border-4 border-ink flex items-center justify-center text-5xl shadow-[4px_4px_0_#1E1B4B]">
+                  ${CHARACTERS[State.activeAvatar].emoji}
+                </div>
+                <div>
+                  <div class="font-display font-extrabold text-3xl text-ink">Level ${State.level} Slope Explorer</div>
+                  <div class="font-bold text-electric text-base">${State.xp} XP • ${State.stars} Stars ⭐ • Best Streak: ${State.bestStreak} 🔥</div>
+                </div>
+              </div>
+              <button onclick="App.navigate('zone', ${nextZone})" class="comic-btn pulse-cta bg-mint text-ink text-xl px-7 py-3.5">
+                ▶️ CONTINUE LEARNING (Zone ${nextZone})
+              </button>
+            </div>
+
+            <!-- KPI Stat Strip -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="comic-card p-4 text-center bg-white">
+                <div class="text-3xl font-display font-extrabold text-electric">${State.totalSolved}</div>
+                <div class="text-xs font-extrabold uppercase text-slate-500">Questions Solved</div>
+              </div>
+              <div class="comic-card p-4 text-center bg-white">
+                <div class="text-3xl font-display font-extrabold text-emerald-600">${State.getAccuracy()}%</div>
+                <div class="text-xs font-extrabold uppercase text-slate-500">Accuracy</div>
+              </div>
+              <div class="comic-card p-4 text-center bg-white">
+                <div class="text-3xl font-display font-extrabold text-coral">${mins}m ${secs}s</div>
+                <div class="text-xs font-extrabold uppercase text-slate-500">Time Practiced</div>
+              </div>
+              <div class="comic-card p-4 text-center bg-white">
+                <div class="text-3xl font-display font-extrabold text-sky-600">${State.adaptiveLevel} / 8</div>
+                <div class="text-xs font-extrabold uppercase text-slate-500">Adaptive Tier</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <!-- Skill Mastery Bars + Chart -->
+              <div class="comic-card p-6">
+                <h3 class="font-display font-extrabold text-2xl text-ink mb-4">📈 Skill Mastery</h3>
+                <div class="space-y-3 mb-5">${skillBars}</div>
+                <div class="p-3.5 rounded-2xl bg-indigo-50 border-2 border-ink text-sm font-bold text-ink">
+                  🎯 <strong>Next Recommended Focus:</strong> ${weakest.name}
+                </div>
+              </div>
+
+              <!-- Characters & Badges -->
+              <div class="space-y-5">
+                <div class="comic-card p-6">
+                  <h3 class="font-display font-extrabold text-2xl text-ink mb-3">🦸 Unlockable Characters</h3>
+                  <div class="grid grid-cols-3 gap-2.5">${avatarCards}</div>
+                </div>
+                <div class="comic-card p-6">
+                  <h3 class="font-display font-extrabold text-2xl text-ink mb-3">🏅 Achievement Badges</h3>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${badgeCards}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    /* =========================================================================
+       18. THREE.JS 2.5D COMIC CITY PARALLAX ENVIRONMENT
+       ========================================================================= */
+    const ThreeScene = {
+      scene: null,
+      camera: null,
+      renderer: null,
+      accentLight: null,
+      meshes: [],
+      mouseX: 0,
+      mouseY: 0,
+      dragging: false,
+
+      init() {
+        const canvas = document.getElementById('three-bg');
+        if (!canvas || typeof THREE === 'undefined') return;
+
+        this.scene = new THREE.Scene();
+        this.scene.fog = new THREE.FogExp2(0x0D0B28, 0.035);
+
+        this.camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 100);
+        this.camera.position.set(0, 3.5, 16);
+
+        this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        this.renderer.setSize(window.innerWidth, window.innerHeight);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+
+        // Ambient & Colorful Pop Lights
+        this.scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+        const dirLight = new THREE.DirectionalLight(0x38BDF8, 1.1);
+        dirLight.position.set(8, 14, 10);
+        this.scene.add(dirLight);
+
+        this.accentLight = new THREE.PointLight(0x7C3AED, 2.2, 40);
+        this.accentLight.position.set(-6, 6, 8);
+        this.scene.add(this.accentLight);
+
+        // Neon Comic Coordinate Floor Grid
+        const grid = new THREE.GridHelper(60, 30, 0x38BDF8, 0x2E246E);
+        grid.position.y = -4.5;
+        this.scene.add(grid);
+
+        // Low-Poly Comic Mountains & Ramps (2.5D Depth!)
+        const palette = [0x7C3AED, 0x38BDF8, 0xFF6B4A, 0xFACC15, 0x34D399];
+        for (let i = 0; i < 14; i++) {
+          const isCone = i % 2 === 0;
+          const geo = isCone
+            ? new THREE.ConeGeometry(1.4 + Math.random() * 2, 3 + Math.random() * 4.5, 4)
+            : new THREE.BoxGeometry(1.8, 2 + Math.random() * 4, 1.8);
+          const mat = new THREE.MeshStandardMaterial({
+            color: palette[i % palette.length],
+            roughness: 0.45,
+            metalness: 0.15
+          });
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(
+            (i - 6.5) * 3.4 + (Math.random() - 0.5) * 2,
+            -2.8 + (isCone ? 0.5 : 0),
+            -6 - Math.random() * 14
+          );
+          mesh.rotation.y = Math.random() * Math.PI;
+          this.scene.add(mesh);
+        }
+
+        // Floating Geometric Math Primitives (Stars, Octahedrons, Rings)
+        for (let i = 0; i < 18; i++) {
+          const geos = [
+            new THREE.OctahedronGeometry(0.55),
+            new THREE.TorusGeometry(0.45, 0.16, 8, 20),
+            new THREE.TetrahedronGeometry(0.6)
+          ];
+          const mat = new THREE.MeshStandardMaterial({
+            color: palette[i % palette.length],
+            emissive: palette[i % palette.length],
+            emissiveIntensity: 0.25,
+            roughness: 0.3
+          });
+          const m = new THREE.Mesh(geos[i % geos.length], mat);
+          m.position.set(
+            (Math.random() - 0.5) * 28,
+            Math.random() * 10 - 1,
+            -2 - Math.random() * 14
+          );
+          m.userData = {
+            baseY: m.position.y,
+            speed: 0.5 + Math.random() * 0.9,
+            phase: Math.random() * Math.PI * 2
+          };
+          this.scene.add(m);
+          this.meshes.push(m);
+        }
+
+        // Parallax Camera Interaction (mouse & drag)
+        window.addEventListener('mousemove', (e) => {
+          this.mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+          this.mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+        });
+        window.addEventListener('mousedown', () => { this.dragging = true; });
+        window.addEventListener('mouseup', () => { this.dragging = false; });
+
+        window.addEventListener('resize', () => {
+          if (!this.camera || !this.renderer) return;
+          this.camera.aspect = window.innerWidth / window.innerHeight;
+          this.camera.updateProjectionMatrix();
+          this.renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+      },
+
+      setAccent(hex) {
+        if (this.accentLight) this.accentLight.color.setHex(hex);
+      },
+
+      animate() {
+        requestAnimationFrame(() => ThreeScene.animate());
+        if (!this.renderer || !this.scene || !this.camera) return;
+
+        const t = performance.now() * 0.001;
+        this.meshes.forEach(m => {
+          m.rotation.x += 0.007 * m.userData.speed;
+          m.rotation.y += 0.01 * m.userData.speed;
+          m.position.y = m.userData.baseY + Math.sin(t * m.userData.speed + m.userData.phase) * 0.6;
+        });
+
+        // Smooth Parallax Camera
+        const targetX = this.mouseX * (this.dragging ? 3.5 : 1.6);
+        const targetY = 3.5 - this.mouseY * (this.dragging ? 2.0 : 0.9);
+        this.camera.position.x += (targetX - this.camera.position.x) * 0.04;
+        this.camera.position.y += (targetY - this.camera.position.y) * 0.04;
+        this.camera.lookAt(0, 0.5, -5);
+
+        this.renderer.render(this.scene, this.camera);
+      }
+    };
+
+    /* =========================================================================
+       19. ACCESSIBLE KEYBOARD SHORTCUTS & BOOTSTRAP ON WINDOW LOAD
+       ========================================================================= */
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key.toLowerCase() === 'h' && App.currentView === 'infinite') {
+        InfiniteMode.showHint();
+      }
+    });
+
+    window.onload = function () {
+      ThreeScene.init();
+      ThreeScene.animate();
+      State.updateHUD();
+      App.navigate('home');
+    };
+  </script>
+<script src="../lib/react.js"></script><script src="../lib/localdb.js"></script><script>(function(){const module={exports:{}},exports=module.exports,require=window.arcadeRequire;const React=require("react"),ReactDOM=window.ReactDOM;
+(function(module,exports,require){
+var r=require("firebase/app"),t=require("firebase/auth"),e=require("firebase/firestore");window.CloudSync={enabled:!1,db:null,userId:null,appId:typeof __app_id<"u"?__app_id:"slope-city-app",async init(){try{if(typeof __firebase_config>"u"||!__firebase_config)return!1;const n=typeof __firebase_config=="string"?JSON.parse(__firebase_config):__firebase_config,i=(0,r.initializeApp)(n),s=(0,t.getAuth)(i),o=(0,e.getFirestore)(i);if(typeof __initial_auth_token<"u"&&__initial_auth_token?await(0,t.signInWithCustomToken)(s,__initial_auth_token):await(0,t.signInAnonymously)(s),!s.currentUser)return!1;this.db=o,this.userId=s.currentUser.uid,this.enabled=!0;const d=(0,e.doc)(this.db,"artifacts",this.appId,"users",this.userId,"slopeCity","profile"),a=await(0,e.getDoc)(d);return a.exists()&&window.State&&window.State.hydrate(a.data()),!0}catch{return this.enabled=!1,!1}},async save(n){if(!(!this.enabled||!this.db||!this.userId))try{const i=(0,e.doc)(this.db,"artifacts",this.appId,"users",this.userId,"slopeCity","profile");await(0,e.setDoc)(i,{...n,updatedAt:Date.now()},{merge:!0})}catch{}}},window.addEventListener("DOMContentLoaded",()=>{window.CloudSync.init()});
+
+})(module,exports,require);
+})();</script></body>
+</html>

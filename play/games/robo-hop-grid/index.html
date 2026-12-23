@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Robo-Hop Grid | LearnFun</title><meta name="description" content="Program a robot to skip-count across the grid."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+  
+  
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Robo-Hop Grid: Skip-Count & Coding Adventure! | LearnFun" />
+  <meta property="og:description" content="Interactive Grade 3 multiplication, skip-counting, and coding logic game. Snap directional and Jump ×N tiles to guide BEEP-O across 15 levels + Sandbox!" />
+  <meta property="og:url" content="https://learnfun.in/robo-hop-grid" />
+  <meta property="og:site_name" content="LearnFun" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "EducationalOrganization",
+        "name": "LearnFun",
+        "url": "https://learnfun.in",
+        "telephone": "+91-88396-94312",
+        "sameAs": ["https://learnfun.in"]
+      },
+      {
+        "@type": "LearningResource",
+        "name": "Robo-Hop Grid: Skip-Count & Coding Adventure!",
+        "description": "An interactive Grade 3 math and coding puzzle game teaching multiplication, skip-counting, repeated addition, and sequencing through hands-on robot programming.",
+        "educationalLevel": "Grade 3",
+        "typicalAgeRange": "8-9",
+        "learningResourceType": "Educational Game",
+        "interactivityType": "active",
+        "educationalAlignment": {
+          "@type": "AlignmentObject",
+          "alignmentType": "teaches",
+          "educationalFramework": "Elementary Mathematics",
+          "targetName": "Multiplication, Skip-Counting, Commutative Property, and Algorithmic Sequencing"
+        },
+        "provider": {
+          "@type": "EducationalOrganization",
+          "name": "LearnFun",
+          "url": "https://learnfun.in"
+        }
+      }
+    ]
+  }
+  </script>
+
+  <!-- Google Fonts: Fredoka, Bangers, Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="../lib/tailwind.js"></script>
+
+  <!-- GSAP for smooth 2.5D squash-and-stretch animations -->
+  <script src="../lib/gsap.js"></script>
+
+  <!-- Tone.js for musical skip-counting & chill groove -->
+  <script src="../lib/tone.js"></script>
+
+  <style>
+    :root {
+      --bg-cream: #FFFDF5;
+      --ink: #1A1A2E;
+      --yellow: #FFD60A;
+      --blue: #00A8E8;
+      --coral: #FF595E;
+      --mint: #2EC4B6;
+      --purple: #8338EC;
+      --soft-sky: #EBF8FF;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--ink);
+      background-image: radial-gradient(rgba(26, 26, 46, 0.08) 1.5px, transparent 1.5px);
+      background-size: 18px 18px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-comic {
+      font-family: 'Fredoka', cursive, sans-serif;
+    }
+
+    .font-bangers {
+      font-family: 'Bangers', cursive, sans-serif;
+      letter-spacing: 1.5px;
+    }
+
+    /* Neo-Brutalist Comic Panels & Buttons */
+    .comic-card {
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    .comic-card-sm {
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .comic-btn {
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 4px 4px 0 var(--ink);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font-weight: 800;
+    }
+
+    .comic-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    .comic-btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .comic-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .comic-badge {
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 2px 2px 0 var(--ink);
+      font-weight: 800;
+    }
+
+    /* Grid Tile Styling */
+    .grid-cell {
+      position: relative;
+      border: 2.5px solid #1A1A2E;
+      border-radius: 12px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s, transform 0.15s;
+      user-select: none;
+    }
+
+    .grid-cell.start-tile {
+      background: #E0F7FA;
+      border-color: #00A8E8;
+    }
+
+    .grid-cell.puddle-tile {
+      background: #D8F3DC;
+    }
+
+    .grid-cell.ghost-target {
+      background: #FEF9C3 !important;
+      box-shadow: inset 0 0 0 3px #8338EC;
+    }
+
+    .grid-cell.hint-target {
+      background: #EDE9FE !important;
+      animation: pulseHint 1.2s infinite;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { box-shadow: inset 0 0 0 3px #8338EC; }
+      50% { box-shadow: inset 0 0 0 6px #FFD60A; }
+    }
+
+    /* Active executing block glow */
+    .block-active {
+      background: #FEF08A !important;
+      box-shadow: 0 0 0 4px #FF595E, 4px 4px 0 var(--ink) !important;
+      transform: scale(1.02);
+    }
+
+    /* Floating comic popups */
+    .comic-popup {
+      position: absolute;
+      z-index: 60;
+      pointer-events: none;
+      font-family: 'Bangers', cursive;
+      font-size: 1.75rem;
+      letter-spacing: 1px;
+      padding: 2px 10px;
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 3px 3px 0 var(--ink);
+      white-space: nowrap;
+    }
+
+    /* Focus Mode hides secondary chrome */
+    body.focus-mode .focus-hide {
+      display: none !important;
+    }
+
+    /* Custom Scrollbar for Program Tray */
+    .tray-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .tray-scroll::-webkit-scrollbar-track {
+      background: #F3F4F6;
+      border-radius: 8px;
+    }
+    .tray-scroll::-webkit-scrollbar-thumb {
+      background: #1A1A2E;
+      border-radius: 8px;
+    }
+
+    /* Speech Bubble */
+    .speech-bubble {
+      position: relative;
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      left: -12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-top: 8px solid transparent;
+      border-bottom: 8px solid transparent;
+      border-right: 12px solid var(--ink);
+    }
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      left: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-right: 10px solid #FFFFFF;
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-[#FFFDF5]/95 backdrop-blur border-b-[3px] border-[#1A1A2E] px-3 py-2 sm:px-5">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand & Title -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-11 h-11 rounded-xl bg-[#FFD60A] border-[3px] border-[#1A1A2E] shadow-[3px_3px_0_#1A1A2E] flex items-center justify-center shrink-0">
+          <!-- Mini Beep-O icon -->
+          <svg viewBox="0 0 48 48" class="w-8 h-8">
+            <line x1="24" y1="4" x2="24" y2="12" stroke="#1A1A2E" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="24" cy="5" r="3.5" fill="#FF595E" stroke="#1A1A2E" stroke-width="2"/>
+            <rect x="10" y="12" width="28" height="24" rx="7" fill="#00A8E8" stroke="#1A1A2E" stroke-width="3"/>
+            <circle cx="19" cy="22" r="4" fill="#FFF" stroke="#1A1A2E" stroke-width="2"/>
+            <circle cx="29" cy="22" r="4" fill="#FFF" stroke="#1A1A2E" stroke-width="2"/>
+            <circle cx="20" cy="22" r="1.8" fill="#1A1A2E"/>
+            <circle cx="30" cy="22" r="1.8" fill="#1A1A2E"/>
+            <path d="M18 30 Q24 34 30 30" fill="none" stroke="#1A1A2E" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-comic text-xl sm:text-2xl font-bold leading-none text-[#1A1A2E]">
+            ROBO-HOP GRID
+          </h1>
+          <p class="text-xs sm:text-sm font-extrabold text-[#8338EC] focus-hide leading-tight">
+            Skip-Count &amp; Coding Adventure • <a href="https://learnfun.in" target="_blank" rel="noopener" class="underline hover:text-[#00A8E8]">LearnFun</a>
+          </p>
+        </div>
+      </div>
+
+      <!-- Center Level Pill -->
+      <div class="flex items-center gap-2">
+        <button id="btn-world-map" class="comic-btn bg-[#FFD60A] text-[#1A1A2E] px-3 py-2 text-sm sm:text-base">
+          <span>🗺️</span>
+          <span id="header-level-label">L1: First Hops of 2!</span>
+        </button>
+        <div class="comic-badge bg-[#2EC4B6] text-[#1A1A2E] px-3 py-1.5 text-sm hidden md:flex items-center gap-1 focus-hide" title="Total Stars Earned">
+          <span>⭐</span>
+          <span id="total-stars-badge">0 / 45</span>
+        </div>
+      </div>
+
+      <!-- Right Controls: Audio, Focus, Teacher, Parents -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- Groove Toggle -->
+        <button id="btn-groove" class="comic-btn bg-white text-[#1A1A2E] px-2.5 py-1.5 text-xs sm:text-sm focus-hide" title="Toggle Chill Lo-Fi Groove">
+          <span id="groove-icon">🎵</span>
+          <span class="hidden sm:inline" id="groove-label">Groove: OFF</span>
+        </button>
+
+        <!-- Mute & Volume -->
+        <div class="flex items-center gap-1 bg-white border-[2.5px] border-[#1A1A2E] rounded-xl px-2 py-1 shadow-[2px_2px_0_#1A1A2E] focus-hide">
+          <button id="btn-mute" class="text-lg leading-none px-1 cursor-pointer" title="Mute / Unmute Sound">🔊</button>
+          <input id="volume-slider" type="range" min="0" max="100" value="75" class="w-14 sm:w-16 accent-[#8338EC] cursor-pointer" aria-label="Master Volume" />
+        </div>
+
+        <!-- Focus Mode -->
+        <button id="btn-focus" class="comic-btn bg-[#EBF8FF] text-[#1A1A2E] px-2.5 py-1.5 text-xs sm:text-sm" title="Hide extra menus to focus on the puzzle">
+          <span>🎯</span>
+          <span class="hidden sm:inline" id="focus-label">Focus</span>
+        </button>
+
+        <!-- Teacher Lab -->
+        <button id="btn-teacher" class="comic-btn bg-[#8338EC] text-white px-2.5 py-1.5 text-xs sm:text-sm focus-hide">
+          <span>👩‍🏫</span>
+          <span class="hidden md:inline">Teacher Lab</span>
+        </button>
+
+        <!-- Parent / Demo -->
+        <button id="btn-parent" class="comic-btn bg-[#FF595E] text-white px-2.5 py-1.5 text-xs sm:text-sm focus-hide">
+          <span>📞</span>
+          <span class="hidden lg:inline">Demo Class</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN GAMEPLAY STAGE ==================== -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 py-3 sm:px-5 sm:py-4 flex flex-col gap-3">
+
+    <!-- LIVE MATH EQUATION STRIP -->
+    <section class="comic-card-sm bg-[#FFD60A] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span class="comic-badge bg-[#1A1A2E] text-white px-2.5 py-0.5 text-xs uppercase tracking-wider">Math Scanner</span>
+        <div id="equation-main" class="font-comic text-lg sm:text-2xl font-bold text-[#1A1A2E]">
+          Tap a direction to start programming BEEP-O!
+        </div>
+      </div>
+      <div id="equation-skip" class="font-extrabold text-sm sm:text-base bg-white border-2 border-[#1A1A2E] rounded-xl px-3 py-1 text-[#8338EC]">
+        Skip-count: Ready!
+      </div>
+    </section>
+
+    <!-- SIDE-BY-SIDE GRID STAGE & COMMAND BUILDER -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start flex-1">
+
+      <!-- LEFT COLUMN (7 cols on lg): GRID STAGE + MASCOT + SANDBOX TOOLS -->
+      <section class="lg:col-span-7 flex flex-col gap-3">
+        <!-- Mission Bar & Mascot Speech -->
+        <div class="comic-card p-3 sm:p-4 bg-[#EBF8FF] flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="world-badge" class="comic-badge bg-[#00A8E8] text-white px-3 py-0.5 text-xs sm:text-sm">World 1: Skip-Count Runway</span>
+              <span id="par-badge" class="comic-badge bg-white text-[#1A1A2E] px-2.5 py-0.5 text-xs sm:text-sm">⭐ Par: 1 block</span>
+              <span id="battery-counter" class="comic-badge bg-[#2EC4B6] text-[#1A1A2E] px-2.5 py-0.5 text-xs sm:text-sm">🔋 0 / 3</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <!-- I-Do Demo Button (shown prominently on Level 1) -->
+              <button id="btn-demo" class="comic-btn bg-[#8338EC] text-white px-3 py-1.5 text-xs sm:text-sm hidden">
+                ▶️ Watch Demo (I-Do)
+              </button>
+              <!-- Ghost Path Preview Toggle -->
+              <button id="btn-ghost" class="comic-btn bg-white text-[#1A1A2E] px-2.5 py-1.5 text-xs sm:text-sm" title="Show predicted landing tiles">
+                👻 <span id="ghost-label">Ghost: OFF</span>
+              </button>
+              <!-- 3-Tier Hint Button -->
+              <button id="btn-hint" class="comic-btn bg-[#FFD60A] text-[#1A1A2E] px-2.5 py-1.5 text-xs sm:text-sm">
+                💡 Hint <span id="hint-tier-badge">(1/3)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Beep-O Speech Bubble -->
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full bg-[#FFD60A] border-[3px] border-[#1A1A2E] flex items-center justify-center shrink-0">
+              <span id="mascot-mood-emoji" class="text-2xl">🤖</span>
+            </div>
+            <div class="speech-bubble flex-1 px-3.5 py-2 text-sm sm:text-base font-bold text-[#1A1A2E]" id="beep-speech">
+              Beep-boop! Leap OVER the puddles and zap all the batteries!
+            </div>
+          </div>
+
+          <!-- Sandbox Palette (only visible in Sandbox mode) -->
+          <div id="sandbox-bar" class="hidden flex-wrap items-center justify-between gap-2 pt-2 border-t-2 border-dashed border-[#1A1A2E]">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-extrabold text-xs uppercase text-[#8338EC]">Tools:</span>
+              <button data-tool="robot" class="sandbox-tool comic-btn bg-[#00A8E8] text-white px-2.5 py-1 text-xs">🤖 Start</button>
+              <button data-tool="battery" class="sandbox-tool comic-btn bg-[#FFD60A] text-[#1A1A2E] px-2.5 py-1 text-xs">🔋 Battery</button>
+              <button data-tool="puddle" class="sandbox-tool comic-btn bg-[#2EC4B6] text-[#1A1A2E] px-2.5 py-1 text-xs">💧 Puddle</button>
+              <button data-tool="erase" class="sandbox-tool comic-btn bg-white text-[#1A1A2E] px-2.5 py-1 text-xs">🧹 Erase</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-xs uppercase text-[#8338EC]">Grid:</span>
+              <button data-size="1x8" class="sandbox-size comic-btn bg-white text-[#1A1A2E] px-2 py-1 text-xs">1×8</button>
+              <button data-size="5x5" class="sandbox-size comic-btn bg-[#FFD60A] text-[#1A1A2E] px-2 py-1 text-xs">5×5</button>
+              <button data-size="7x7" class="sandbox-size comic-btn bg-white text-[#1A1A2E] px-2 py-1 text-xs">7×7</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- THE INTERACTIVE NUMBERED GRID BOARD -->
+        <div class="comic-card p-3 sm:p-5 bg-white relative flex flex-col items-center justify-center min-h-[260px] sm:min-h-[380px]">
+          <div id="grid-stage-wrapper" class="relative w-full flex flex-col items-center justify-center">
+            <!-- Column Numbers Header -->
+            <div id="col-labels" class="grid gap-1.5 sm:gap-2 mb-1.5 pl-7 sm:pl-9 w-full"></div>
+
+            <div class="flex items-stretch w-full">
+              <!-- Row Numbers Sidebar -->
+              <div id="row-labels" class="flex flex-col justify-around gap-1.5 sm:gap-2 pr-1.5 sm:pr-2 w-7 sm:w-9 shrink-0"></div>
+
+              <!-- Grid Container + SVG Overlay + Robot Layer -->
+              <div id="grid-container" class="relative flex-1 grid gap-1.5 sm:gap-2">
+                <!-- Tiles rendered by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN (5 cols on lg): COMMAND BUILDER & EXECUTION DECK -->
+      <section class="lg:col-span-5 flex flex-col gap-3">
+        <!-- Quick Tap-to-Add Direction Bar -->
+        <div class="comic-card p-3 sm:p-4 bg-[#FFFDF5]">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="font-comic text-lg sm:text-xl font-bold text-[#1A1A2E]">
+              1. Tap to Add Hop Block
+            </h2>
+            <span class="text-xs font-extrabold text-[#8338EC] bg-[#EDE9FE] px-2.5 py-1 rounded-full border-2 border-[#1A1A2E]">
+              Leap Rule: Jump OVER puddles!
+            </span>
+          </div>
+          <div class="grid grid-cols-4 gap-2">
+            <button data-add-dir="R" class="add-dir-btn comic-btn bg-[#00A8E8] text-white py-3 text-lg sm:text-xl min-h-[54px] flex-col gap-0">
+              <span class="text-2xl leading-none">→</span>
+              <span class="text-xs font-extrabold">RIGHT</span>
+            </button>
+            <button data-add-dir="L" class="add-dir-btn comic-btn bg-[#FF595E] text-white py-3 text-lg sm:text-xl min-h-[54px] flex-col gap-0">
+              <span class="text-2xl leading-none">←</span>
+              <span class="text-xs font-extrabold">LEFT</span>
+            </button>
+            <button data-add-dir="U" class="add-dir-btn comic-btn bg-[#8338EC] text-white py-3 text-lg sm:text-xl min-h-[54px] flex-col gap-0">
+              <span class="text-2xl leading-none">↑</span>
+              <span class="text-xs font-extrabold">UP</span>
+            </button>
+            <button data-add-dir="D" class="add-dir-btn comic-btn bg-[#2EC4B6] text-[#1A1A2E] py-3 text-lg sm:text-xl min-h-[54px] flex-col gap-0">
+              <span class="text-2xl leading-none">↓</span>
+              <span class="text-xs font-extrabold">DOWN</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- BEEP-O's PROGRAM TRAY -->
+        <div class="comic-card p-3 sm:p-4 bg-white flex flex-col gap-2.5 flex-1">
+          <div class="flex items-center justify-between">
+            <h2 class="font-comic text-lg sm:text-xl font-bold text-[#1A1A2E] flex items-center gap-2">
+              <span>2. BEEP-O's Program</span>
+              <span id="block-count-pill" class="comic-badge bg-[#FFD60A] text-[#1A1A2E] px-2.5 py-0.5 text-xs">0 blocks</span>
+            </h2>
+            <button id="btn-clear" class="comic-btn bg-[#FEE2E2] text-[#1A1A2E] px-2.5 py-1 text-xs">
+              🗑️ Clear
+            </button>
+          </div>
+
+          <!-- Program List -->
+          <div id="program-tray" class="tray-scroll flex flex-col gap-2.5 max-h-[300px] lg:max-h-[330px] overflow-y-auto pr-1 min-h-[140px]">
+            <!-- Command blocks rendered here -->
+          </div>
+
+          <!-- EXECUTION CONTROLS -->
+          <div class="pt-2 border-t-[3px] border-dashed border-[#1A1A2E] flex flex-col gap-2">
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-run" class="comic-btn bg-[#2EC4B6] text-[#1A1A2E] py-3 text-lg sm:text-xl font-comic min-h-[54px]">
+                🚀 RUN!
+              </button>
+              <button id="btn-step" class="comic-btn bg-[#FFD60A] text-[#1A1A2E] py-3 text-lg sm:text-xl font-comic min-h-[54px]">
+                👣 STEP
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-slowmo" class="comic-btn bg-white text-[#1A1A2E] py-2 text-sm">
+                🐢 <span id="slowmo-label">Slow-Mo: OFF</span>
+              </button>
+              <button id="btn-reset" class="comic-btn bg-[#EBF8FF] text-[#1A1A2E] py-2 text-sm">
+                🔄 Reset Robot
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER (LEARNFUN BRANDING) ==================== -->
+  <footer class="focus-hide mt-auto border-t-[3px] border-[#1A1A2E] bg-white px-4 py-4">
+    <div class="max-w-[1440px] mx-auto flex flex-col md:flex-row items-center justify-between gap-3 text-sm font-bold text-[#1A1A2E]">
+      <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+        <span class="font-comic text-base text-[#8338EC]">LearnFun</span>
+        <span>•</span>
+        <a href="https://learnfun.in" target="_blank" rel="noopener" class="underline hover:text-[#00A8E8]">https://learnfun.in</a>
+        <span>•</span>
+        <span>WhatsApp: <strong class="text-[#1A1A2E]">+91 80024 16363</strong></span>
+        <span>•</span>
+        <span>Contact phone: <strong class="text-[#1A1A2E]">+91 88396 94312</strong></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="https://wa.me/918002416363" target="_blank" rel="noopener" class="comic-btn bg-[#25D366] text-[#1A1A2E] px-3 py-1.5 text-xs sm:text-sm">
+          💬 WhatsApp Us
+        </a>
+        <button id="btn-footer-demo" class="comic-btn bg-[#FFD60A] text-[#1A1A2E] px-3 py-1.5 text-xs sm:text-sm">
+          🎓 Book a Demo Class
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. WIN CELEBRATION MODAL -->
+  <div id="win-modal" class="fixed inset-0 z-50 bg-[#1A1A2E]/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="comic-card bg-[#FFFDF5] max-w-md w-full p-6 text-center flex flex-col items-center gap-3 relative">
+      <div class="font-bangers text-4xl sm:text-5xl text-[#FF595E] tracking-wider drop-shadow-[2px_2px_0_#1A1A2E]">
+        ZAP! LEVEL COMPLETE!
+      </div>
+      <div id="win-stars" class="text-5xl tracking-widest my-1">⭐⭐⭐</div>
+      <p id="win-message" class="font-extrabold text-base sm:text-lg text-[#1A1A2E]">
+        Awesome skip-counting! You beat Par!
+      </p>
+      <div id="win-recap" class="w-full bg-[#EBF8FF] border-[2.5px] border-[#1A1A2E] rounded-xl p-3 text-left text-sm font-bold flex flex-col gap-1">
+        <!-- Equation recap populated by JS -->
+      </div>
+      <div class="flex flex-wrap gap-2.5 w-full mt-2">
+        <button id="btn-win-replay" class="comic-btn bg-white text-[#1A1A2E] py-3 px-4 flex-1 text-base">
+          🔄 Replay
+        </button>
+        <button id="btn-win-next" class="comic-btn bg-[#2EC4B6] text-[#1A1A2E] py-3 px-5 flex-[2] text-lg font-comic">
+          NEXT LEVEL →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. WORLD MAP & SANDBOX MODAL -->
+  <div id="map-modal" class="fixed inset-0 z-50 bg-[#1A1A2E]/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5">
+    <div class="comic-card bg-[#FFFDF5] max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-[#FFD60A] border-b-[3px] border-[#1A1A2E] px-5 py-3 flex items-center justify-between">
+        <h2 class="font-comic text-2xl font-bold text-[#1A1A2E]">🗺️ World Map &amp; Sandbox</h2>
+        <button id="btn-close-map" class="comic-btn bg-white text-[#1A1A2E] px-3 py-1 text-sm">✕ Close</button>
+      </div>
+      <div id="map-content" class="p-4 sm:p-5 overflow-y-auto flex flex-col gap-5">
+        <!-- Worlds & Levels rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. TEACHER LAB MODAL (Gated) -->
+  <div id="teacher-modal" class="fixed inset-0 z-50 bg-[#1A1A2E]/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5">
+    <div class="comic-card bg-[#FFFDF5] max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-[#8338EC] text-white border-b-[3px] border-[#1A1A2E] px-5 py-3 flex items-center justify-between">
+        <h2 class="font-comic text-2xl font-bold">👩‍🏫 Teacher Lab &amp; Solutions Guide</h2>
+        <button id="btn-close-teacher" class="comic-btn bg-white text-[#1A1A2E] px-3 py-1 text-sm">✕ Close</button>
+      </div>
+      <!-- Gate Screen -->
+      <div id="teacher-gate" class="p-6 text-center flex flex-col items-center gap-4">
+        <p class="font-extrabold text-lg text-[#1A1A2E]">Quick Teacher / Parent Check</p>
+        <p class="text-base font-bold text-gray-700">What is <span class="font-comic text-2xl text-[#8338EC]">7 × 8</span>?</p>
+        <div class="flex items-center gap-2">
+          <input id="teacher-gate-input" type="number" placeholder="?" class="w-24 text-center font-comic text-2xl border-[3px] border-[#1A1A2E] rounded-xl py-2 px-3 bg-white" />
+          <button id="btn-teacher-unlock" class="comic-btn bg-[#2EC4B6] text-[#1A1A2E] px-5 py-2.5 text-base">Unlock</button>
+        </div>
+        <button id="btn-teacher-quick" class="text-xs font-extrabold underline text-[#8338EC] cursor-pointer">
+          Or click here for instant Teacher Access
+        </button>
+        <p id="teacher-gate-error" class="text-sm font-extrabold text-[#FF595E] hidden">Oops! Try 7 × 8 again.</p>
+      </div>
+      <!-- Dashboard Content -->
+      <div id="teacher-dashboard" class="hidden p-4 sm:p-5 overflow-y-auto flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#EBF8FF] border-[2.5px] border-[#1A1A2E] rounded-xl p-3">
+          <div>
+            <div class="font-extrabold text-sm text-[#8338EC]">STUDENT PROGRESS</div>
+            <div id="teacher-progress-summary" class="font-comic text-xl text-[#1A1A2E]">0 / 15 Levels Completed • 0 / 45 Stars</div>
+          </div>
+          <button id="btn-reset-progress" class="comic-btn bg-[#FEE2E2] text-[#1A1A2E] px-3 py-1.5 text-xs">
+            Reset Saved Progress
+          </button>
+        </div>
+        <div id="teacher-solutions-list" class="flex flex-col gap-2.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. PARENT INFO / DEMO CLASS MODAL -->
+  <div id="parent-modal" class="fixed inset-0 z-50 bg-[#1A1A2E]/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="comic-card bg-[#FFFDF5] max-w-lg w-full overflow-hidden">
+      <div class="bg-[#FF595E] text-white border-b-[3px] border-[#1A1A2E] px-5 py-3 flex items-center justify-between">
+        <h2 class="font-comic text-2xl font-bold">🎓 LearnFun — Book a Demo Class!</h2>
+        <button id="btn-close-parent" class="comic-btn bg-white text-[#1A1A2E] px-3 py-1 text-sm">✕</button>
+      </div>
+      <div class="p-5 flex flex-col gap-4 text-base font-bold text-[#1A1A2E]">
+        <p>
+          <strong>Robo-Hop Grid</strong> is crafted by <a href="https://learnfun.in" target="_blank" rel="noopener" class="text-[#8338EC] underline">LearnFun</a> to help Grade 3 learners master multiplication, skip-counting, and coding logic through joyful, hands-on play!
+        </p>
+        <div class="bg-[#EBF8FF] border-[2.5px] border-[#1A1A2E] rounded-xl p-3.5 flex flex-col gap-1.5 text-sm sm:text-base">
+          <div>🌐 Website: <a href="https://learnfun.in" target="_blank" rel="noopener" class="text-[#00A8E8] underline">https://learnfun.in</a></div>
+          <div>💬 WhatsApp: <strong>+91 80024 16363</strong></div>
+          <div>📞 Contact phone: <strong>+91 88396 94312</strong></div>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <a href="https://wa.me/918002416363" target="_blank" rel="noopener" class="comic-btn bg-[#25D366] text-[#1A1A2E] py-3 px-4 flex-1 text-center">
+            💬 Chat on WhatsApp
+          </a>
+          <a href="https://learnfun.in" target="_blank" rel="noopener" class="comic-btn bg-[#FFD60A] text-[#1A1A2E] py-3 px-4 flex-1 text-center">
+            🚀 Book a Demo Class
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GAME SCRIPT ==================== -->
+  <script>
+  (() => {
+    'use strict';
+
+    /* ============================================================
+       1. LEVEL DATA (15 VERIFIED LEVELS ACROSS 3 WORLDS)
+       ============================================================ */
+    const WORLDS = [
+      { id: 1, name: 'World 1: Skip-Count Runway', color: '#00A8E8', desc: '1-Row Number-Line Tracks' },
+      { id: 2, name: 'World 2: 2D Puddle Park', color: '#2EC4B6', desc: 'Turning Corners & 2D Grids' },
+      { id: 3, name: 'World 3: Factor Factory Boss Lab', color: '#8338EC', desc: 'Higher-Order Deduction' }
+    ];
+
+    const LEVELS = [
+      // WORLD 1
+      {
+        id: 1, world: 1, name: 'First Hops of 2!', rows: 1, cols: 7,
+        start: [0, 0],
+        batteries: [[0,2],[0,4],[0,6]],
+        puddles: [[0,1],[0,3],[0,5]],
+        par: 1,
+        hasDemo: true,
+        objective: 'Skip-count by 2s (2 × 3 = 6) and leap over puddles.',
+        hint1: 'Look at the batteries: 2, 4, 6! Try hopping by 2 tiles each time.',
+        solution: [{ dir: 'R', hop: 2, times: 3 }]
+      },
+      {
+        id: 2, world: 1, name: 'Triple-Hop Track!', rows: 1, cols: 10,
+        start: [0, 0],
+        batteries: [[0,3],[0,6],[0,9]],
+        puddles: [[0,2],[0,4],[0,5],[0,8]],
+        par: 1,
+        objective: 'Skip-count by 3s (3 × 3 = 9).',
+        hint1: 'The batteries sit on 3, 6, and 9. How big is each jump?',
+        solution: [{ dir: 'R', hop: 3, times: 3 }]
+      },
+      {
+        id: 3, world: 1, name: 'Big Leap of 4!', rows: 1, cols: 9,
+        start: [0, 0],
+        batteries: [[0,4],[0,8]],
+        puddles: [[0,2],[0,3],[0,6]],
+        par: 1,
+        objective: 'Skip-count by 4s (4 × 2 = 8).',
+        hint1: 'First battery is at column 4, next is at column 8!',
+        solution: [{ dir: 'R', hop: 4, times: 2 }]
+      },
+      {
+        id: 4, world: 1, name: 'Two-Step Combo!', rows: 1, cols: 10,
+        start: [0, 0],
+        batteries: [[0,2],[0,4],[0,7]],
+        puddles: [[0,1],[0,3],[0,5],[0,6]],
+        par: 2,
+        objective: 'Combine two different hop sizes (2×2 = 4, then +3 = 7).',
+        hint1: 'Hop by 2s to reach 2 and 4, then make one bigger hop of 3 to reach 7!',
+        solution: [{ dir: 'R', hop: 2, times: 2 }, { dir: 'R', hop: 3, times: 1 }]
+      },
+      {
+        id: 5, world: 1, name: 'Boomerang Bounce!', rows: 1, cols: 10,
+        start: [0, 0],
+        batteries: [[0,3],[0,6],[0,9],[0,5]],
+        puddles: [[0,1],[0,2],[0,4],[0,7],[0,8]],
+        par: 2,
+        objective: 'Skip-count forward by 3s to 9, then subtract 4 going Left to 5.',
+        hint1: 'Go RIGHT by 3s all the way to 9, then bounce LEFT by 4 to land on 5!',
+        solution: [{ dir: 'R', hop: 3, times: 3 }, { dir: 'L', hop: 4, times: 1 }]
+      },
+      // WORLD 2
+      {
+        id: 6, world: 2, name: 'Corner Turn!', rows: 5, cols: 5,
+        start: [0, 0],
+        batteries: [[0,2],[0,4],[2,4],[4,4]],
+        puddles: [[0,1],[0,3],[1,4],[3,4]],
+        par: 2,
+        objective: 'Sequence 2D turns: Right 2×2, then Down 2×2.',
+        hint1: 'First go RIGHT with Hop 2 × 2, then turn DOWN with Hop 2 × 2!',
+        solution: [{ dir: 'R', hop: 2, times: 2 }, { dir: 'D', hop: 2, times: 2 }]
+      },
+      {
+        id: 7, world: 2, name: 'Square Dance!', rows: 5, cols: 5,
+        start: [0, 0],
+        batteries: [[0,4],[4,4],[4,0]],
+        puddles: [[0,2],[2,4],[4,2]],
+        par: 3,
+        objective: 'Use Giant Hops of 4 around three sides of a square.',
+        hint1: 'Each corner is 4 tiles away! Try Hop 4 × 1 for Right, Down, and Left.',
+        solution: [{ dir: 'R', hop: 4, times: 1 }, { dir: 'D', hop: 4, times: 1 }, { dir: 'L', hop: 4, times: 1 }]
+      },
+      {
+        id: 8, world: 2, name: 'Staircase Skipper!', rows: 5, cols: 5,
+        start: [4, 0],
+        batteries: [[2,0],[2,2],[2,4],[0,4]],
+        puddles: [[3,0],[2,1],[2,3],[1,4]],
+        par: 3,
+        objective: 'Navigate Up, Right, and Up using hops of 2.',
+        hint1: 'Start by hopping UP 2 tiles to row 2, then zip RIGHT by 2s!',
+        solution: [{ dir: 'U', hop: 2, times: 1 }, { dir: 'R', hop: 2, times: 2 }, { dir: 'U', hop: 2, times: 1 }]
+      },
+      {
+        id: 9, world: 2, name: 'Three-by-Two Garden!', rows: 7, cols: 7,
+        start: [0, 0],
+        batteries: [[0,3],[0,6],[2,6],[4,6],[6,6]],
+        puddles: [[0,2],[0,4],[1,6],[3,6],[5,6]],
+        par: 2,
+        objective: 'Discover Commutative Property: 3 × 2 = 6 across, and 2 × 3 = 6 down!',
+        hint1: 'Across the top is 3 × 2 = 6. Going down the right side is 2 × 3 = 6!',
+        solution: [{ dir: 'R', hop: 3, times: 2 }, { dir: 'D', hop: 2, times: 3 }]
+      },
+      {
+        id: 10, world: 2, name: 'Commutative Crossing!', rows: 7, cols: 7,
+        start: [6, 0],
+        batteries: [[4,0],[2,0],[0,0],[0,3],[0,6],[3,6],[6,6]],
+        puddles: [[5,0],[3,0],[1,0],[0,2],[0,4],[2,6],[4,6]],
+        par: 3,
+        objective: 'Apply 2×3 = 6 and 3×2 = 6 across three edges of the 7×7 grid.',
+        hint1: 'Go UP by 2s (×3), then RIGHT by 3s (×2), then DOWN by 3s (×2)!',
+        solution: [{ dir: 'U', hop: 2, times: 3 }, { dir: 'R', hop: 3, times: 2 }, { dir: 'D', hop: 3, times: 2 }]
+      },
+      // WORLD 3
+      {
+        id: 11, world: 3, name: 'Dodge the Evens!', rows: 7, cols: 7,
+        start: [0, 0],
+        batteries: [[0,3],[0,6],[3,6],[6,6]],
+        puddles: [[0,1],[0,2],[0,4],[1,6],[2,6],[4,6]],
+        par: 2,
+        objective: 'Factor deduction: choose multiples of 3 to avoid puddles on even/odd traps.',
+        hint1: 'Every battery is on a multiple of 3! Try Hop 3 × 2 Right, then Down.',
+        solution: [{ dir: 'R', hop: 3, times: 2 }, { dir: 'D', hop: 3, times: 2 }]
+      },
+      {
+        id: 12, world: 3, name: 'Giant Leap of 5!', rows: 6, cols: 6,
+        start: [0, 0],
+        batteries: [[0,5],[5,5],[5,0],[2,0]],
+        puddles: [[0,1],[0,2],[0,3],[0,4],[2,5],[3,5],[5,2],[5,3],[3,0],[4,0]],
+        par: 4,
+        objective: 'Use max hops of 5 around the perimeter, then finish with a hop of 3.',
+        hint1: 'Leap 5 tiles Right, 5 Down, 5 Left—then hop 3 tiles Up!',
+        solution: [{ dir: 'R', hop: 5, times: 1 }, { dir: 'D', hop: 5, times: 1 }, { dir: 'L', hop: 5, times: 1 }, { dir: 'U', hop: 3, times: 1 }]
+      },
+      {
+        id: 13, world: 3, name: 'Center Vault!', rows: 7, cols: 7,
+        start: [3, 0],
+        batteries: [[3,3],[3,6],[0,6],[0,3],[6,3]],
+        puddles: [[3,2],[3,4],[1,6],[2,6],[0,4],[0,5],[2,3],[4,3],[5,3]],
+        par: 4,
+        objective: 'Multi-step path planning with multiples of 3 in all four directions.',
+        hint1: 'Hop RIGHT by 3s to column 6, then UP 3, LEFT 3, and DOWN by 3s!',
+        solution: [{ dir: 'R', hop: 3, times: 2 }, { dir: 'U', hop: 3, times: 1 }, { dir: 'L', hop: 3, times: 1 }, { dir: 'D', hop: 3, times: 2 }]
+      },
+      {
+        id: 14, world: 3, name: 'Zig-Zag Factory!', rows: 7, cols: 7,
+        start: [0, 0],
+        batteries: [[2,0],[4,0],[6,0],[6,2],[6,4],[6,6],[2,6],[2,2]],
+        puddles: [[1,0],[3,0],[5,0],[6,1],[6,3],[6,5],[4,6],[5,6],[2,4]],
+        par: 4,
+        objective: 'Combine skip-counting by 2s with giant hops of 4.',
+        hint1: 'Go DOWN by 2s (×3), RIGHT by 2s (×3), then leap UP 4 and LEFT 4!',
+        solution: [{ dir: 'D', hop: 2, times: 3 }, { dir: 'R', hop: 2, times: 3 }, { dir: 'U', hop: 4, times: 1 }, { dir: 'L', hop: 4, times: 1 }]
+      },
+      {
+        id: 15, world: 3, name: "Dr. Puddle's Mega-Battery Heist!", rows: 7, cols: 7,
+        start: [6, 0],
+        batteries: [[6,3],[6,6],[4,6],[2,6],[0,6],[0,1],[4,1]],
+        puddles: [[6,2],[6,4],[5,6],[3,6],[1,6],[0,2],[0,3],[0,4],[0,5],[1,1],[2,1],[3,1]],
+        par: 4,
+        objective: 'Final Boss: Master 3×2, 2×3, 5×1, and 4×1 in one epic sequence!',
+        hint1: 'Start RIGHT with Hop 3 × 2, then UP with Hop 2 × 3, then giant leaps Left 5 and Down 4!',
+        solution: [{ dir: 'R', hop: 3, times: 2 }, { dir: 'U', hop: 2, times: 3 }, { dir: 'L', hop: 5, times: 1 }, { dir: 'D', hop: 4, times: 1 }]
+      }
+    ];
+
+    const DIR_META = {
+      R: { dr: 0, dc: 1, symbol: '→', name: 'Right', bg: '#00A8E8', text: '#FFFFFF' },
+      L: { dr: 0, dc: -1, symbol: '←', name: 'Left', bg: '#FF595E', text: '#FFFFFF' },
+      U: { dr: -1, dc: 0, symbol: '↑', name: 'Up', bg: '#8338EC', text: '#FFFFFF' },
+      D: { dr: 1, dc: 0, symbol: '↓', name: 'Down', bg: '#2EC4B6', text: '#1A1A2E' }
+    };
+
+    /* ============================================================
+       2. AUDIO ENGINE (TONE.JS + GRACEFUL FALLBACK)
+       ============================================================ */
+    const AudioEngine = (() => {
+      let initialized = false;
+      let muted = false;
+      let grooveOn = false;
+      let volume = 0.75;
+      let marimba, rhodes, boingSynth, grooveLoop, kick, hihat;
+      const PENTATONIC = ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5'];
+
+      async function ensureInit() {
+        if (muted || typeof Tone === 'undefined') return false;
+        try {
+          if (Tone.context.state !== 'running') {
+            await Tone.start();
+          }
+          if (!initialized) {
+            Tone.Destination.volume.value = Tone.gainToDb(Math.max(0.001, volume));
+            marimba = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.005, decay: 0.25, sustain: 0.05, release: 0.4 }
+            }).toDestination();
+            marimba.volume.value = -6;
+
+            rhodes = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.02, decay: 0.4, sustain: 0.2, release: 0.8 }
+            }).toDestination();
+            rhodes.volume.value = -8;
+
+            boingSynth = new Tone.MonoSynth({
+              oscillator: { type: 'sawtooth' },
+              envelope: { attack: 0.01, decay: 0.25, sustain: 0, release: 0.1 }
+            }).toDestination();
+            boingSynth.volume.value = -10;
+
+            kick = new Tone.MembraneSynth({ volume: -20 }).toDestination();
+            hihat = new Tone.MetalSynth({ volume: -32, envelope: { attack: 0.001, decay: 0.05, release: 0.01 } }).toDestination();
+
+            let step = 0;
+            const chords = [['C3','E3','B3'], ['A2','C3','G3'], ['F2','A2','E3'], ['G2','B2','F3']];
+            grooveLoop = new Tone.Loop((time) => {
+              if (!grooveOn || muted) return;
+              if (step % 4 === 0) kick.triggerAttackRelease('C1', '8n', time);
+              if (step % 2 === 1) hihat.triggerAttackRelease('32n', time);
+              if (step % 8 === 0) {
+                const c = chords[(step / 8) % chords.length];
+                rhodes.triggerAttackRelease(c, '2n', time, 0.25);
+              }
+              step = (step + 1) % 32;
+            }, '8n');
+            Tone.Transport.bpm.value = 86;
+            initialized = true;
+          }
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      return {
+        async playSnap() {
+          if (!(await ensureInit())) return;
+          marimba.triggerAttackRelease('G4', '16n');
+        },
+        async playHop(hopIndex) {
+          if (!(await ensureInit())) return;
+          const note = PENTATONIC[hopIndex % PENTATONIC.length];
+          marimba.triggerAttackRelease(note, '8n');
+        },
+        async playZap() {
+          if (!(await ensureInit())) return;
+          rhodes.triggerAttackRelease(['E5', 'B5'], '16n');
+        },
+        async playSplash() {
+          if (!(await ensureInit())) return;
+          const now = Tone.now();
+          boingSynth.triggerAttackRelease('E3', '8n', now);
+          boingSynth.frequency.rampTo('G2', 0.22, now);
+        },
+        async playWin() {
+          if (!(await ensureInit())) return;
+          const now = Tone.now();
+          ['C4', 'E4', 'G4', 'B4', 'D5', 'G5'].forEach((n, i) => {
+            rhodes.triggerAttackRelease(n, '4n', now + i * 0.08);
+          });
+        },
+        setMute(m) {
+          muted = m;
+          if (typeof Tone !== 'undefined') {
+            Tone.Destination.mute = muted;
+          }
+        },
+        setVolume(v) {
+          volume = v;
+          if (typeof Tone !== 'undefined' && initialized) {
+            Tone.Destination.volume.value = Tone.gainToDb(Math.max(0.001, volume));
+          }
+        },
+        async toggleGroove() {
+          grooveOn = !grooveOn;
+          if (grooveOn) {
+            const ok = await ensureInit();
+            if (ok) {
+              if (Tone.Transport.state !== 'started') Tone.Transport.start();
+              grooveLoop.start(0);
+            }
+          } else if (initialized && grooveLoop) {
+            grooveLoop.stop();
+          }
+          return grooveOn;
+        },
+        isMuted: () => muted
+      };
+    })();
+
+    /* ============================================================
+       3. GAME STATE & PERSISTENCE
+       ============================================================ */
+    const STORAGE_KEY = 'learnfun_robohop_progress_v1';
+    let progress = loadProgress(); // { [levelId]: stars }
+
+    function loadProgress() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch {}
+      updateTotalStarsBadge();
+    }
+
+    const state = {
+      mode: 'level', // 'level' | 'sandbox'
+      levelIndex: 0,
+      sandbox: {
+        rows: 5,
+        cols: 5,
+        start: [0, 0],
+        batteries: [[0, 2], [2, 2], [4, 2]],
+        puddles: [[0, 1], [1, 2], [3, 2]],
+        tool: 'battery' // 'robot' | 'battery' | 'puddle' | 'erase'
+      },
+      program: [], // [{ id, dir, hop, times }]
+      robotPos: [0, 0],
+      collected: new Set(),
+      isRunning: false,
+      slowMo: false,
+      ghostOn: false,
+      hintTier: 0, // 0, 1, 2, 3
+      hintTargets: new Set(),
+      stepQueue: null, // for STEP debugger
+      stepHopCount: 0,
+      blockIdCounter: 1
+    };
+
+    function getCurrentLevel() {
+      if (state.mode === 'sandbox') {
+        return {
+          id: 'sandbox',
+          world: 0,
+          name: 'Build-Your-Own Sandbox!',
+          rows: state.sandbox.rows,
+          cols: state.sandbox.cols,
+          start: [...state.sandbox.start],
+          batteries: state.sandbox.batteries.map(b => [...b]),
+          puddles: state.sandbox.puddles.map(p => [...p]),
+          par: 3,
+          objective: 'Design your own puzzle and test your multiplication code!',
+          hint1: 'Click tiles on the grid to place BEEP-O, Batteries, and Puddles!',
+          solution: []
+        };
+      }
+      return LEVELS[state.levelIndex];
+    }
+
+    const keyOf = (r, c) => `${r},${c}`;
+
+    /* ============================================================
+       4. DOM REFERENCES
+       ============================================================ */
+    const dom = {
+      headerLevelLabel: document.getElementById('header-level-label'),
+      totalStarsBadge: document.getElementById('total-stars-badge'),
+      equationMain: document.getElementById('equation-main'),
+      equationSkip: document.getElementById('equation-skip'),
+      worldBadge: document.getElementById('world-badge'),
+      parBadge: document.getElementById('par-badge'),
+      batteryCounter: document.getElementById('battery-counter'),
+      mascotMood: document.getElementById('mascot-mood-emoji'),
+      beepSpeech: document.getElementById('beep-speech'),
+      btnDemo: document.getElementById('btn-demo'),
+      btnGhost: document.getElementById('btn-ghost'),
+      ghostLabel: document.getElementById('ghost-label'),
+      btnHint: document.getElementById('btn-hint'),
+      hintTierBadge: document.getElementById('hint-tier-badge'),
+      sandboxBar: document.getElementById('sandbox-bar'),
+      colLabels: document.getElementById('col-labels'),
+      rowLabels: document.getElementById('row-labels'),
+      gridContainer: document.getElementById('grid-container'),
+      programTray: document.getElementById('program-tray'),
+      blockCountPill: document.getElementById('block-count-pill'),
+      btnRun: document.getElementById('btn-run'),
+      btnStep: document.getElementById('btn-step'),
+      btnSlowmo: document.getElementById('btn-slowmo'),
+      slowmoLabel: document.getElementById('slowmo-label'),
+      btnReset: document.getElementById('btn-reset'),
+      btnClear: document.getElementById('btn-clear'),
+      winModal: document.getElementById('win-modal'),
+      winStars: document.getElementById('win-stars'),
+      winMessage: document.getElementById('win-message'),
+      winRecap: document.getElementById('win-recap'),
+      btnWinReplay: document.getElementById('btn-win-replay'),
+      btnWinNext: document.getElementById('btn-win-next'),
+      mapModal: document.getElementById('map-modal'),
+      mapContent: document.getElementById('map-content'),
+      teacherModal: document.getElementById('teacher-modal'),
+      teacherGate: document.getElementById('teacher-gate'),
+      teacherGateInput: document.getElementById('teacher-gate-input'),
+      teacherGateError: document.getElementById('teacher-gate-error'),
+      teacherDashboard: document.getElementById('teacher-dashboard'),
+      teacherProgressSummary: document.getElementById('teacher-progress-summary'),
+      teacherSolutionsList: document.getElementById('teacher-solutions-list'),
+      parentModal: document.getElementById('parent-modal')
+    };
+
+    /* ============================================================
+       5. SVG ASSETS (BEEP-O, BATTERY, PUDDLE)
+       ============================================================ */
+    function getBeepOSVG(mood = 'happy') {
+      const eyeColor = mood === 'splashed' ? '#FF595E' : '#1A1A2E';
+      const mouth = mood === 'happy' || mood === 'win'
+        ? '<path d="M22 40 Q32 47 42 40" fill="none" stroke="#1A1A2E" stroke-width="3.5" stroke-linecap="round"/>'
+        : mood === 'jump'
+        ? '<circle cx="32" cy="42" r="4.5" fill="#1A1A2E"/>'
+        : '<path d="M23 44 Q32 38 41 44" fill="none" stroke="#1A1A2E" stroke-width="3.5" stroke-linecap="round"/>';
+      const antGlow = mood === 'win' ? '#FFD60A' : '#FF595E';
+
+      return `
+        <svg viewBox="0 0 64 64" class="w-full h-full drop-shadow-[2px_3px_0_rgba(26,26,46,0.35)]">
+          <!-- Springy Legs -->
+          <path d="M22 50 L20 58 M42 50 L44 58" stroke="#1A1A2E" stroke-width="4" stroke-linecap="round"/>
+          <rect x="15" y="56" width="11" height="5" rx="2.5" fill="#FFD60A" stroke="#1A1A2E" stroke-width="2.5"/>
+          <rect x="38" y="56" width="11" height="5" rx="2.5" fill="#FFD60A" stroke="#1A1A2E" stroke-width="2.5"/>
+          <!-- Antenna -->
+          <line x1="32" y1="6" x2="32" y2="16" stroke="#1A1A2E" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="32" cy="6" r="4.5" fill="${antGlow}" stroke="#1A1A2E" stroke-width="2.5"/>
+          <!-- Body -->
+          <rect x="11" y="16" width="42" height="35" rx="11" fill="#00A8E8" stroke="#1A1A2E" stroke-width="3.5"/>
+          <!-- Ear bolts -->
+          <rect x="5" y="27" width="6" height="12" rx="3" fill="#FFD60A" stroke="#1A1A2E" stroke-width="2.5"/>
+          <rect x="53" y="27" width="6" height="12" rx="3" fill="#FFD60A" stroke="#1A1A2E" stroke-width="2.5"/>
+          <!-- Googly Eyes -->
+          <circle cx="24" cy="29" r="6.5" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2.5"/>
+          <circle cx="40" cy="29" r="6.5" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2.5"/>
+          <circle cx="25.5" cy="29" r="3" fill="${eyeColor}"/>
+          <circle cx="41.5" cy="29" r="3" fill="${eyeColor}"/>
+          <!-- Cheeks -->
+          <circle cx="17" cy="37" r="2.5" fill="#FF595E" opacity="0.7"/>
+          <circle cx="47" cy="37" r="2.5" fill="#FF595E" opacity="0.7"/>
+          ${mouth}
+        </svg>`;
+    }
+
+    function getBatterySVG() {
+      return `
+        <svg viewBox="0 0 48 48" class="w-[72%] h-[72%] battery-icon">
+          <rect x="18" y="4" width="12" height="6" rx="2" fill="#1A1A2E"/>
+          <rect x="11" y="9" width="26" height="34" rx="6" fill="#FFD60A" stroke="#1A1A2E" stroke-width="3"/>
+          <path d="M26 15 L18 27 H24 L22 37 L30 24 H24 Z" fill="#2EC4B6" stroke="#1A1A2E" stroke-width="2" stroke-linejoin="round"/>
+        </svg>`;
+    }
+
+    function getPuddleSVG() {
+      return `
+        <svg viewBox="0 0 48 48" class="w-[82%] h-[82%]">
+          <path d="M8 31 C5 23 13 17 22 19 C28 13 40 16 41 25 C44 32 36 39 24 38 C14 39 10 36 8 31 Z" fill="#00A8E8" stroke="#1A1A2E" stroke-width="3"/>
+          <ellipse cx="19" cy="25" rx="4" ry="2" fill="#FFFFFF" opacity="0.7"/>
+          <circle cx="33" cy="29" r="2" fill="#FFFFFF" opacity="0.7"/>
+        </svg>`;
+    }
+
+    /* ============================================================
+       6. GRID RENDERING & MATH EQUATION DISPLAY
+       ============================================================ */
+    function updateEquationStrip(block = null, activeHopNum = null) {
+      if (!block) {
+        dom.equationMain.textContent = state.program.length === 0
+          ? 'Tap a direction to start programming BEEP-O!'
+          : `Program ready: ${state.program.length} block${state.program.length > 1 ? 's' : ''}. Press RUN! or STEP!`;
+        dom.equationSkip.textContent = 'Skip-count: Ready!';
+        return;
+      }
+      const meta = DIR_META[block.dir];
+      const total = block.hop * block.times;
+      const seq = [];
+      for (let i = 1; i <= block.times; i++) {
+        const val = block.hop * i;
+        seq.push(activeHopNum === i ? `[${val}]` : val);
+      }
+      dom.equationMain.innerHTML = `${meta.symbol} Hop <span class="text-[#8338EC]">${block.hop}</span> × <span class="text-[#FF595E]">${block.times}</span> = <span class="underline decoration-[#1A1A2E]">${total} tiles</span>`;
+      dom.equationSkip.textContent = `Skip-count: ${seq.join(', ')}`;
+    }
+
+    function setSpeech(text, mood = '🤖') {
+      dom.beepSpeech.textContent = text;
+      dom.mascotMood.textContent = mood;
+    }
+
+    function computeGhostTargets() {
+      const targets = new Set();
+      if (!state.ghostOn) return targets;
+      const lvl = getCurrentLevel();
+      let r = lvl.start[0], c = lvl.start[1];
+      for (const blk of state.program) {
+        const { dr, dc } = DIR_META[blk.dir];
+        for (let t = 0; t < blk.times; t++) {
+          r += dr * blk.hop;
+          c += dc * blk.hop;
+          if (r >= 0 && r < lvl.rows && c >= 0 && c < lvl.cols) {
+            targets.add(keyOf(r, c));
+          }
+        }
+      }
+      return targets;
+    }
+
+    function renderGrid() {
+      const lvl = getCurrentLevel();
+      const ghostTargets = computeGhostTargets();
+      const batterySet = new Set(lvl.batteries.map(([r, c]) => keyOf(r, c)));
+      const puddleSet = new Set(lvl.puddles.map(([r, c]) => keyOf(r, c)));
+
+      // Column labels
+      dom.colLabels.style.gridTemplateColumns = `repeat(${lvl.cols}, minmax(0, 1fr))`;
+      dom.colLabels.innerHTML = '';
+      for (let c = 0; c < lvl.cols; c++) {
+        const lbl = document.createElement('div');
+        lbl.className = 'text-center font-comic text-base sm:text-xl font-bold text-[#1A1A2E]';
+        lbl.textContent = c;
+        dom.colLabels.appendChild(lbl);
+      }
+
+      // Row labels
+      dom.rowLabels.innerHTML = '';
+      for (let r = 0; r < lvl.rows; r++) {
+        const lbl = document.createElement('div');
+        lbl.className = 'flex items-center justify-center font-comic text-base sm:text-xl font-bold text-[#1A1A2E]';
+        lbl.textContent = r;
+        dom.rowLabels.appendChild(lbl);
+      }
+
+      // Grid cells
+      dom.gridContainer.style.gridTemplateColumns = `repeat(${lvl.cols}, minmax(0, 1fr))`;
+      dom.gridContainer.innerHTML = '';
+
+      // Tile aspect ratio adapts nicely for 1-row vs 2D grids
+      const isOneRow = lvl.rows === 1;
+      const tileSizeClass = isOneRow
+        ? 'aspect-square min-h-[48px] sm:min-h-[68px]'
+        : lvl.cols >= 7
+        ? 'aspect-square min-h-[38px] sm:min-h-[54px]'
+        : 'aspect-square min-h-[46px] sm:min-h-[64px]';
+
+      for (let r = 0; r < lvl.rows; r++) {
+        for (let c = 0; c < lvl.cols; c++) {
+          const k = keyOf(r, c);
+          const cell = document.createElement('div');
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+          cell.className = `grid-cell ${tileSizeClass}`;
+
+          if (r === lvl.start[0] && c === lvl.start[1]) cell.classList.add('start-tile');
+          if (puddleSet.has(k)) cell.classList.add('puddle-tile');
+          if (ghostTargets.has(k)) cell.classList.add('ghost-target');
+          if (state.hintTargets.has(k)) cell.classList.add('hint-target');
+
+          // Coordinate micro-label in corner for clarity
+          if (isOneRow) {
+            const num = document.createElement('span');
+            num.className = 'absolute bottom-0.5 right-1 text-[10px] sm:text-xs font-extrabold text-gray-400 pointer-events-none';
+            num.textContent = c;
+            cell.appendChild(num);
+          }
+
+          if (puddleSet.has(k)) {
+            cell.insertAdjacentHTML('beforeend', getPuddleSVG());
+          } else if (batterySet.has(k) && !state.collected.has(k)) {
+            cell.insertAdjacentHTML('beforeend', getBatterySVG());
+          }
+
+          // Sandbox click handler
+          if (state.mode === 'sandbox') {
+            cell.classList.add('cursor-pointer', 'hover:bg-[#FEF9C3]');
+            cell.addEventListener('click', () => handleSandboxCellClick(r, c));
+          }
+
+          dom.gridContainer.appendChild(cell);
+        }
+      }
+
+      // Add SVG Arc Overlay & Robot Sprite Layer
+      const arcSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      arcSvg.id = 'arc-overlay';
+      arcSvg.setAttribute('class', 'absolute inset-0 w-full h-full pointer-events-none z-20 overflow-visible');
+      dom.gridContainer.appendChild(arcSvg);
+
+      const robotEl = document.createElement('div');
+      robotEl.id = 'beep-o-sprite';
+      robotEl.className = 'absolute z-30 pointer-events-none flex items-center justify-center';
+      robotEl.innerHTML = getBeepOSVG('happy');
+      dom.gridContainer.appendChild(robotEl);
+
+      // Position robot after layout
+      requestAnimationFrame(() => positionRobotAt(state.robotPos[0], state.robotPos[1], false));
+      updateBatteryCounter();
+    }
+
+    function getCellRect(r, c) {
+      const cell = dom.gridContainer.querySelector(`.grid-cell[data-r="${r}"][data-c="${c}"]`);
+      if (!cell) return null;
+      return {
+        left: cell.offsetLeft,
+        top: cell.offsetTop,
+        width: cell.offsetWidth,
+        height: cell.offsetHeight,
+        cx: cell.offsetLeft + cell.offsetWidth / 2,
+        cy: cell.offsetTop + cell.offsetHeight / 2
+      };
+    }
+
+    function positionRobotAt(r, c, animate = false) {
+      const robotEl = document.getElementById('beep-o-sprite');
+      const rect = getCellRect(r, c);
+      if (!robotEl || !rect) return;
+      const size = Math.min(rect.width, rect.height) * 0.92;
+      robotEl.style.width = `${size}px`;
+      robotEl.style.height = `${size}px`;
+      const x = rect.cx - size / 2;
+      const y = rect.cy - size / 2;
+      if (!animate) {
+        gsap.set(robotEl, { x, y, scaleX: 1, scaleY: 1, rotation: 0 });
+      }
+    }
+
+    function drawHopArc(fromR, fromC, toR, toC) {
+      const svg = document.getElementById('arc-overlay');
+      const r1 = getCellRect(fromR, fromC);
+      const r2 = getCellRect(toR, toC);
+      if (!svg || !r1 || !r2) return;
+
+      const midX = (r1.cx + r2.cx) / 2;
+      const midY = Math.min(r1.cy, r2.cy) - Math.max(26, Math.hypot(r2.cx - r1.cx, r2.cy - r1.cy) * 0.32);
+
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', `M ${r1.cx} ${r1.cy} Q ${midX} ${midY} ${r2.cx} ${r2.cy}`);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', '#8338EC');
+      path.setAttribute('stroke-width', '4');
+      path.setAttribute('stroke-dasharray', '7 5');
+      path.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(path);
+    }
+
+    function spawnPopup(r, c, text, bgColor = '#FFD60A', textColor = '#1A1A2E') {
+      const rect = getCellRect(r, c);
+      if (!rect) return;
+      const pop = document.createElement('div');
+      pop.className = 'comic-popup';
+      pop.style.backgroundColor = bgColor;
+      pop.style.color = textColor;
+      pop.style.left = `${rect.cx}px`;
+      pop.style.top = `${rect.top}px`;
+      pop.style.transform = 'translate(-50%, -50%)';
+      pop.textContent = text;
+      dom.gridContainer.appendChild(pop);
+
+      gsap.fromTo(pop,
+        { scale: 0.3, y: 0, opacity: 1 },
+        {
+          scale: 1.1, y: -38, opacity: 0, duration: 0.95, ease: 'power2.out',
+          onComplete: () => pop.remove()
+        }
+      );
+    }
+
+    function updateBatteryCounter() {
+      const lvl = getCurrentLevel();
+      dom.batteryCounter.textContent = `🔋 ${state.collected.size} / ${lvl.batteries.length}`;
+    }
+
+    /* ============================================================
+       7. PROGRAM TRAY & COMMAND BLOCKS
+       ============================================================ */
+    function addBlock(dir, hop = 2, times = 1) {
+      if (state.isRunning) return;
+      AudioEngine.playSnap();
+      const blk = { id: state.blockIdCounter++, dir, hop, times };
+      state.program.push(blk);
+      state.stepQueue = null;
+      renderProgramTray();
+      updateEquationStrip(blk);
+      if (state.ghostOn) renderGrid();
+    }
+
+    function renderProgramTray(activeBlockId = null) {
+      dom.blockCountPill.textContent = `${state.program.length} block${state.program.length === 1 ? '' : 's'}`;
+      dom.programTray.innerHTML = '';
+
+      if (state.program.length === 0) {
+        dom.programTray.innerHTML = `
+          <div class="border-[2.5px] border-dashed border-gray-400 rounded-xl p-6 text-center text-gray-500 font-bold text-sm">
+            No blocks yet! Tap <strong>→ ← ↑ ↓</strong> above to add BEEP-O's first hop!
+          </div>`;
+        return;
+      }
+
+      state.program.forEach((blk, idx) => {
+        const meta = DIR_META[blk.dir];
+        const card = document.createElement('div');
+        card.className = `comic-card-sm p-2.5 flex flex-wrap items-center justify-between gap-2 bg-[#FFFDF5] ${activeBlockId === blk.id ? 'block-active' : ''}`;
+        card.addEventListener('mouseenter', () => { if (!state.isRunning) updateEquationStrip(blk); });
+
+        // Left: Step # + Direction Cycle + Hop Size + Repeats
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-1.5 flex-wrap';
+
+        // Step number
+        const num = document.createElement('span');
+        num.className = 'w-6 h-6 rounded-full bg-[#1A1A2E] text-white text-xs font-extrabold flex items-center justify-center shrink-0';
+        num.textContent = idx + 1;
+
+        // Direction button (tap to cycle R -> D -> L -> U)
+        const dirBtn = document.createElement('button');
+        dirBtn.className = 'comic-btn px-2.5 py-1.5 text-base min-w-[46px] min-h-[44px]';
+        dirBtn.style.backgroundColor = meta.bg;
+        dirBtn.style.color = meta.text;
+        dirBtn.title = 'Tap to change direction';
+        dirBtn.textContent = meta.symbol;
+        dirBtn.onclick = () => {
+          if (state.isRunning) return;
+          const order = ['R', 'D', 'L', 'U'];
+          blk.dir = order[(order.indexOf(blk.dir) + 1) % 4];
+          AudioEngine.playSnap();
+          state.stepQueue = null;
+          renderProgramTray();
+          updateEquationStrip(blk);
+          if (state.ghostOn) renderGrid();
+        };
+
+        // Hop Size selector (tap to cycle 1..5)
+        const hopBtn = document.createElement('button');
+        hopBtn.className = 'comic-btn bg-[#FFD60A] text-[#1A1A2E] px-2.5 py-1.5 text-sm sm:text-base min-h-[44px]';
+        hopBtn.title = 'Tap to change Hop Size (1 to 5)';
+        hopBtn.innerHTML = `Hop <span class="text-lg font-comic">${blk.hop}</span>`;
+        hopBtn.onclick = () => {
+          if (state.isRunning) return;
+          blk.hop = (blk.hop % 5) + 1;
+          AudioEngine.playSnap();
+          state.stepQueue = null;
+          renderProgramTray();
+          updateEquationStrip(blk);
+          if (state.ghostOn) renderGrid();
+        };
+
+        // Repeats selector (tap to cycle ×1..×5)
+        const timesBtn = document.createElement('button');
+        timesBtn.className = 'comic-btn bg-[#EDE9FE] text-[#8338EC] px-2.5 py-1.5 text-sm sm:text-base min-h-[44px]';
+        timesBtn.title = 'Tap to change Repeats (×1 to ×5)';
+        timesBtn.innerHTML = `<span class="text-lg font-comic">×${blk.times}</span>`;
+        timesBtn.onclick = () => {
+          if (state.isRunning) return;
+          blk.times = (blk.times % 5) + 1;
+          AudioEngine.playSnap();
+          state.stepQueue = null;
+          renderProgramTray();
+          updateEquationStrip(blk);
+          if (state.ghostOn) renderGrid();
+        };
+
+        // Mini result badge
+        const eqBadge = document.createElement('span');
+        eqBadge.className = 'text-xs font-extrabold text-gray-600 px-1';
+        eqBadge.textContent = `= ${blk.hop * blk.times}`;
+
+        left.append(num, dirBtn, hopBtn, timesBtn, eqBadge);
+
+        // Right: Move Up / Down / Delete
+        const right = document.createElement('div');
+        right.className = 'flex items-center gap-1';
+
+        const upBtn = document.createElement('button');
+        upBtn.className = 'comic-btn bg-white text-[#1A1A2E] w-9 h-9 text-xs';
+        upBtn.textContent = '▲';
+        upBtn.disabled = idx === 0;
+        upBtn.onclick = () => {
+          if (state.isRunning || idx === 0) return;
+          [state.program[idx - 1], state.program[idx]] = [state.program[idx], state.program[idx - 1]];
+          AudioEngine.playSnap();
+          state.stepQueue = null;
+          renderProgramTray();
+          if (state.ghostOn) renderGrid();
+        };
+
+        const downBtn = document.createElement('button');
+        downBtn.className = 'comic-btn bg-white text-[#1A1A2E] w-9 h-9 text-xs';
+        downBtn.textContent = '▼';
+        downBtn.disabled = idx === state.program.length - 1;
+        downBtn.onclick = () => {
+          if (state.isRunning || idx === state.program.length - 1) return;
+          [state.program[idx + 1], state.program[idx]] = [state.program[idx], state.program[idx + 1]];
+          AudioEngine.playSnap();
+          state.stepQueue = null;
+          renderProgramTray();
+          if (state.ghostOn) renderGrid();
+        };
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'comic-btn bg-[#FF595E] text-white w-9 h-9 text-xs';
+        delBtn.textContent = '✕';
+        delBtn.onclick = () => {
+          if (state.isRunning) return;
+          state.program.splice(idx, 1);
+          AudioEngine.playSnap();
+          state.stepQueue = null;
+          renderProgramTray();
+          updateEquationStrip(state.program[state.program.length - 1] || null);
+          if (state.ghostOn) renderGrid();
+        };
+
+        right.append(upBtn, downBtn, delBtn);
+        card.append(left, right);
+        dom.programTray.appendChild(card);
+      });
+    }
+
+    /* ============================================================
+       8. EXECUTION ENGINE (RUN, STEP, I-DO DEMO)
+       ============================================================ */
+    function resetRobotOnly() {
+      const lvl = getCurrentLevel();
+      state.robotPos = [...lvl.start];
+      state.collected = new Set();
+      state.stepQueue = null;
+      state.stepHopCount = 0;
+      renderGrid();
+      renderProgramTray();
+      setSpeech(lvl.objective, '🤖');
+    }
+
+    function buildExecutionQueue(programList) {
+      const q = [];
+      for (const blk of programList) {
+        for (let t = 1; t <= blk.times; t++) {
+          q.push({ blk, hopNum: t });
+        }
+      }
+      return q;
+    }
+
+    async function performSingleHop(blk, hopNum, hopIndex) {
+      const lvl = getCurrentLevel();
+      const { dr, dc } = DIR_META[blk.dir];
+      const [fromR, fromC] = state.robotPos;
+      const toR = fromR + dr * blk.hop;
+      const toC = fromC + dc * blk.hop;
+
+      renderProgramTray(blk.id);
+      updateEquationStrip(blk, hopNum);
+
+      const dur = state.slowMo ? 0.85 : 0.42;
+      const robotEl = document.getElementById('beep-o-sprite');
+
+      // Check Out-of-Bounds
+      if (toR < 0 || toR >= lvl.rows || toC < 0 || toC >= lvl.cols) {
+        AudioEngine.playSplash();
+        if (robotEl) {
+          robotEl.innerHTML = getBeepOSVG('bonk');
+          await gsap.to(robotEl, { x: `+=${dc * 18}`, y: `+=${dr * 18}`, duration: 0.14, yoyo: true, repeat: 1 });
+        }
+        spawnPopup(fromR, fromC, 'BONK!', '#FF595E', '#FFFFFF');
+        setSpeech(`BONK! Hop ${blk.hop} went off the grid! Try a smaller hop or fewer repeats.`, '😵');
+        return 'bonk';
+      }
+
+      // Draw parabolic arc & animate jump
+      drawHopArc(fromR, fromC, toR, toC);
+      AudioEngine.playHop(hopIndex);
+
+      const fromRect = getCellRect(fromR, fromC);
+      const toRect = getCellRect(toR, toC);
+      if (robotEl && fromRect && toRect) {
+        robotEl.innerHTML = getBeepOSVG('jump');
+        const size = parseFloat(robotEl.style.width);
+        const startX = fromRect.cx - size / 2;
+        const startY = fromRect.cy - size / 2;
+        const endX = toRect.cx - size / 2;
+        const endY = toRect.cy - size / 2;
+        const peakLift = Math.max(28, Math.hypot(endX - startX, endY - startY) * 0.35);
+
+        await new Promise((resolve) => {
+          const obj = { t: 0 };
+          gsap.to(obj, {
+            t: 1,
+            duration: dur,
+            ease: 'power1.inOut',
+            onUpdate: () => {
+              const t = obj.t;
+              const x = startX + (endX - startX) * t;
+              const y = startY + (endY - startY) * t - Math.sin(Math.PI * t) * peakLift;
+              const stretchY = 1 + Math.sin(Math.PI * t) * 0.18;
+              const squashX = 1 - Math.sin(Math.PI * t) * 0.12;
+              gsap.set(robotEl, { x, y, scaleX: squashX, scaleY: stretchY });
+            },
+            onComplete: () => {
+              // Squash on landing
+              gsap.fromTo(robotEl, { scaleX: 1.22, scaleY: 0.78 }, { scaleX: 1, scaleY: 1, duration: 0.18, ease: 'back.out(2)', onComplete: resolve });
+            }
+          });
+        });
+      }
+
+      state.robotPos = [toR, toC];
+      const landedKey = keyOf(toR, toC);
+
+      // Show skip-count comic popup
+      const runningTotal = blk.hop * hopNum;
+      spawnPopup(toR, toC, hopNum === blk.times && blk.times > 1 ? `${blk.hop}×${blk.times}=${runningTotal}!` : `+${blk.hop}!`, '#FFD60A', '#1A1A2E');
+
+      // Check Puddle
+      const isPuddle = lvl.puddles.some(([pr, pc]) => pr === toR && pc === toC);
+      if (isPuddle) {
+        AudioEngine.playSplash();
+        if (robotEl) robotEl.innerHTML = getBeepOSVG('splashed');
+        spawnPopup(toR, toC, 'SPLASH!', '#00A8E8', '#FFFFFF');
+        setSpeech(`SPLASH! BEEP-O landed in a puddle at (${toR}, ${toC})! Change your Hop Size to leap OVER it!`, '💦');
+        return 'splash';
+      }
+
+      // Check Battery
+      const isBattery = lvl.batteries.some(([br, bc]) => br === toR && bc === toC);
+      if (isBattery && !state.collected.has(landedKey)) {
+        state.collected.add(landedKey);
+        AudioEngine.playZap();
+        const cell = dom.gridContainer.querySelector(`.grid-cell[data-r="${toR}"][data-c="${toC}"]`);
+        const batIcon = cell ? cell.querySelector('.battery-icon') : null;
+        if (batIcon) batIcon.remove();
+        spawnPopup(toR, toC, 'ZAP! 🔋', '#2EC4B6', '#1A1A2E');
+        updateBatteryCounter();
+      }
+
+      if (robotEl) robotEl.innerHTML = getBeepOSVG('happy');
+      return 'ok';
+    }
+
+    async function runProgram(customProgram = null, isDemo = false) {
+      if (state.isRunning) return;
+      const prog = customProgram || state.program;
+      if (prog.length === 0) {
+        setSpeech('Add at least one Hop Block first!', '💡');
+        return;
+      }
+
+      state.isRunning = true;
+      toggleControlsDisabled(true);
+      resetRobotOnly();
+
+      const queue = buildExecutionQueue(prog);
+      let status = 'ok';
+      for (let i = 0; i < queue.length; i++) {
+        status = await performSingleHop(queue[i].blk, queue[i].hopNum, i);
+        if (status !== 'ok') break;
+      }
+
+      state.isRunning = false;
+      toggleControlsDisabled(false);
+
+      if (isDemo) {
+        setSpeech('Ta-da! That was → Hop 2 × 3! Now YOU build it and press RUN!', '🌟');
+        setTimeout(() => {
+          if (!state.isRunning) resetRobotOnly();
+        }, 1600);
+        return;
+      }
+
+      checkWinAfterRun(status);
+    }
+
+    async function stepProgram() {
+      if (state.isRunning) return;
+      if (state.program.length === 0) {
+        setSpeech('Add a Hop Block first, then press STEP!', '💡');
+        return;
+      }
+      if (!state.stepQueue) {
+        resetRobotOnly();
+        state.stepQueue = buildExecutionQueue(state.program);
+        state.stepHopCount = 0;
+      }
+      if (state.stepQueue.length === 0) {
+        resetRobotOnly();
+        return;
+      }
+
+      state.isRunning = true;
+      toggleControlsDisabled(true);
+      const next = state.stepQueue.shift();
+      const status = await performSingleHop(next.blk, next.hopNum, state.stepHopCount++);
+      state.isRunning = false;
+      toggleControlsDisabled(false);
+
+      if (status !== 'ok') {
+        state.stepQueue = null;
+      } else if (state.stepQueue.length === 0) {
+        checkWinAfterRun('ok');
+        state.stepQueue = null;
+      }
+    }
+
+    function checkWinAfterRun(status) {
+      const lvl = getCurrentLevel();
+      if (status !== 'ok') return;
+
+      if (lvl.batteries.length > 0 && state.collected.size === lvl.batteries.length) {
+        // WIN!
+        AudioEngine.playWin();
+        fireConfetti();
+        const robotEl = document.getElementById('beep-o-sprite');
+        if (robotEl) robotEl.innerHTML = getBeepOSVG('win');
+
+        const stars = state.program.length <= lvl.par ? 3 : 2;
+        if (state.mode === 'level') {
+          progress[lvl.id] = Math.max(progress[lvl.id] || 0, stars);
+          saveProgress();
+        }
+        showWinModal(stars);
+      } else {
+        const left = lvl.batteries.length - state.collected.size;
+        setSpeech(`So close! ${left} batter${left === 1 ? 'y' : 'ies'} left to collect. Add another block or tweak your hops!`, '🔋');
+      }
+    }
+
+    function toggleControlsDisabled(disabled) {
+      dom.btnRun.disabled = disabled;
+      dom.btnStep.disabled = disabled;
+      dom.btnClear.disabled = disabled;
+      dom.btnReset.disabled = disabled;
+    }
+
+    /* ============================================================
+       9. 3-TIER PROGRESSIVE HINTS
+       ============================================================ */
+    function triggerHint() {
+      const lvl = getCurrentLevel();
+      if (state.mode === 'sandbox') {
+        setSpeech(lvl.hint1, '🛠️');
+        return;
+      }
+      state.hintTier = Math.min(3, state.hintTier + 1);
+      dom.hintTierBadge.textContent = `(${state.hintTier}/3)`;
+
+      if (state.hintTier === 1) {
+        setSpeech(`Hint 1: ${lvl.hint1}`, '💡');
+      } else if (state.hintTier === 2) {
+        const first = lvl.solution[0];
+        const { dr, dc } = DIR_META[first.dir];
+        state.hintTargets.clear();
+        let r = lvl.start[0], c = lvl.start[1];
+        for (let t = 0; t < first.times; t++) {
+          r += dr * first.hop;
+          c += dc * first.hop;
+          state.hintTargets.add(keyOf(r, c));
+        }
+        renderGrid();
+        setSpeech(`Hint 2: Look at the glowing purple tiles on the grid—aim your first block there!`, '🎯');
+      } else {
+        const first = lvl.solution[0];
+        const meta = DIR_META[first.dir];
+        setSpeech(`Hint 3: Start with [ ${meta.symbol} ${meta.name} | Hop ${first.hop} | ×${first.times} ]!`, '✨');
+      }
+    }
+
+    /* ============================================================
+       10. LOAD LEVEL / SANDBOX & MODALS
+       ============================================================ */
+    function loadLevel(index) {
+      state.mode = 'level';
+      state.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
+      const lvl = getCurrentLevel();
+      const world = WORLDS.find(w => w.id === lvl.world);
+
+      state.program = [];
+      state.hintTier = 0;
+      state.hintTargets.clear();
+      dom.hintTierBadge.textContent = '(1/3)';
+      dom.sandboxBar.classList.add('hidden');
+      dom.sandboxBar.classList.remove('flex');
+
+      dom.headerLevelLabel.textContent = `L${lvl.id}: ${lvl.name}`;
+      dom.worldBadge.textContent = world.name;
+      dom.worldBadge.style.backgroundColor = world.color;
+      dom.parBadge.textContent = `⭐ Par: ${lvl.par} block${lvl.par > 1 ? 's' : ''}`;
+      dom.btnDemo.classList.toggle('hidden', !lvl.hasDemo);
+
+      resetRobotOnly();
+      updateEquationStrip(null);
+    }
+
+    function loadSandbox() {
+      state.mode = 'sandbox';
+      state.program = [];
+      state.hintTier = 0;
+      state.hintTargets.clear();
+      dom.headerLevelLabel.textContent = '🛠️ Sandbox Mode';
+      dom.worldBadge.textContent = 'Build-Your-Own Sandbox';
+      dom.worldBadge.style.backgroundColor = '#FF595E';
+      dom.parBadge.textContent = '🎨 Free Play';
+      dom.btnDemo.classList.add('hidden');
+      dom.sandboxBar.classList.remove('hidden');
+      dom.sandboxBar.classList.add('flex');
+
+      resetRobotOnly();
+      updateEquationStrip(null);
+    }
+
+    function handleSandboxCellClick(r, c) {
+      if (state.isRunning) return;
+      const sb = state.sandbox;
+      const removeAt = (arr) => arr.filter(([ar, ac]) => !(ar === r && ac === c));
+
+      if (sb.tool === 'robot') {
+        sb.start = [r, c];
+        sb.puddles = removeAt(sb.puddles);
+      } else if (sb.tool === 'battery') {
+        sb.puddles = removeAt(sb.puddles);
+        const exists = sb.batteries.some(([br, bc]) => br === r && bc === c);
+        sb.batteries = exists ? removeAt(sb.batteries) : [...sb.batteries, [r, c]];
+      } else if (sb.tool === 'puddle') {
+        if (sb.start[0] === r && sb.start[1] === c) return;
+        sb.batteries = removeAt(sb.batteries);
+        const exists = sb.puddles.some(([pr, pc]) => pr === r && pc === c);
+        sb.puddles = exists ? removeAt(sb.puddles) : [...sb.puddles, [r, c]];
+      } else if (sb.tool === 'erase') {
+        sb.batteries = removeAt(sb.batteries);
+        sb.puddles = removeAt(sb.puddles);
+      }
+      AudioEngine.playSnap();
+      resetRobotOnly();
+    }
+
+    function showWinModal(stars) {
+      const lvl = getCurrentLevel();
+      dom.winStars.textContent = stars === 3 ? '⭐⭐⭐' : '⭐⭐☆';
+      dom.winMessage.textContent = stars === 3
+        ? `Brilliant! You beat Par (${lvl.par} block${lvl.par > 1 ? 's' : ''})!`
+        : `Great job! Try beating Par (${lvl.par} block${lvl.par > 1 ? 's' : ''}) for 3 stars!`;
+
+      dom.winRecap.innerHTML = '<div class="text-xs uppercase text-[#8338EC] mb-1">Your Math Code:</div>' +
+        state.program.map((b, i) => {
+          const m = DIR_META[b.dir];
+          return `<div>${i + 1}. ${m.symbol} Hop ${b.hop} × ${b.times} = <strong>${b.hop * b.times} tiles</strong></div>`;
+        }).join('');
+
+      if (state.mode === 'sandbox') {
+        dom.btnWinNext.textContent = 'Keep Building! 🛠️';
+      } else if (state.levelIndex < LEVELS.length - 1) {
+        const nextLvl = LEVELS[state.levelIndex + 1];
+        dom.btnWinNext.textContent = nextLvl.world !== lvl.world ? `NEXT WORLD →` : `NEXT LEVEL →`;
+      } else {
+        dom.btnWinNext.textContent = '🏆 ALL LEVELS COMPLETE! (Sandbox)';
+      }
+
+      dom.winModal.classList.remove('hidden');
+      dom.winModal.classList.add('flex');
+    }
+
+    function renderWorldMap() {
+      dom.mapContent.innerHTML = '';
+
+      // Sandbox banner
+      const sbBanner = document.createElement('div');
+      sbBanner.className = 'comic-card-sm bg-[#FFE5EC] p-4 flex flex-wrap items-center justify-between gap-3';
+      sbBanner.innerHTML = `
+        <div>
+          <div class="font-comic text-xl font-bold text-[#1A1A2E]">🛠️ Build-Your-Own Sandbox</div>
+          <div class="text-sm font-bold text-gray-700">Click grid tiles to place BEEP-O, Batteries, and Puddles, then run your own code!</div>
+        </div>
+        <button id="btn-open-sandbox" class="comic-btn bg-[#FF595E] text-white px-4 py-2 text-sm">Open Sandbox →</button>
+      `;
+      dom.mapContent.appendChild(sbBanner);
+      sbBanner.querySelector('#btn-open-sandbox').onclick = () => {
+        dom.mapModal.classList.add('hidden');
+        dom.mapModal.classList.remove('flex');
+        loadSandbox();
+      };
+
+      WORLDS.forEach(w => {
+        const sec = document.createElement('div');
+        sec.className = 'flex flex-col gap-2';
+        sec.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="comic-badge text-white px-3 py-1 text-sm" style="background:${w.color}">${w.name}</span>
+            <span class="text-xs sm:text-sm font-extrabold text-gray-600">${w.desc}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2.5 world-grid"></div>
+        `;
+        const grid = sec.querySelector('.world-grid');
+        LEVELS.filter(l => l.world === w.id).forEach(lvl => {
+          const stars = progress[lvl.id] || 0;
+          const isCurrent = state.mode === 'level' && LEVELS[state.levelIndex].id === lvl.id;
+          const btn = document.createElement('button');
+          btn.className = `comic-btn flex-col p-3 text-left items-start ${isCurrent ? 'bg-[#FFD60A]' : 'bg-white'} text-[#1A1A2E]`;
+          btn.innerHTML = `
+            <div class="flex items-center justify-between w-full">
+              <span class="font-comic text-lg">L${lvl.id}</span>
+              <span class="text-sm">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>
+            </div>
+            <div class="text-xs font-extrabold leading-tight mt-1">${lvl.name}</div>
+          `;
+          btn.onclick = () => {
+            dom.mapModal.classList.add('hidden');
+            dom.mapModal.classList.remove('flex');
+            loadLevel(lvl.id - 1);
+          };
+          grid.appendChild(btn);
+        });
+        dom.mapContent.appendChild(sec);
+      });
+    }
+
+    function renderTeacherDashboard() {
+      const completed = Object.keys(progress).length;
+      const totalStars = Object.values(progress).reduce((a, b) => a + b, 0);
+      dom.teacherProgressSummary.textContent = `${completed} / 15 Levels Completed • ${totalStars} / 45 Stars`;
+
+      dom.teacherSolutionsList.innerHTML = LEVELS.map(lvl => {
+        const stars = progress[lvl.id] || 0;
+        const solText = lvl.solution.map(s => {
+          const m = DIR_META[s.dir];
+          const seq = Array.from({ length: s.times }, (_, i) => s.hop * (i + 1)).join(', ');
+          return `<span class="inline-block bg-[#FFD60A] border-2 border-[#1A1A2E] rounded-lg px-2 py-0.5 text-xs font-extrabold mr-1 mb-1">${m.symbol} Hop ${s.hop} × ${s.times} = ${s.hop * s.times} (${seq})</span>`;
+        }).join('');
+        return `
+          <div class="comic-card-sm p-3 bg-white flex flex-col gap-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-comic text-base text-[#1A1A2E]">L${lvl.id}: ${lvl.name} <span class="text-xs font-extrabold text-[#8338EC]">(Par ${lvl.par})</span></div>
+              <div class="text-sm">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+            </div>
+            <div class="text-xs font-bold text-gray-600"><strong>Objective:</strong> ${lvl.objective}</div>
+            <div class="mt-1">${solText}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateTotalStarsBadge() {
+      const total = Object.values(progress).reduce((a, b) => a + b, 0);
+      dom.totalStarsBadge.textContent = `${total} / 45`;
+    }
+
+    /* ============================================================
+       11. CONFETTI CELEBRATION
+       ============================================================ */
+    function fireConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#FFD60A', '#00A8E8', '#FF595E', '#2EC4B6', '#8338EC'];
+      const particles = Array.from({ length: 90 }, () => ({
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 14,
+        vy: (Math.random() - 0.8) * 14,
+        size: Math.random() * 8 + 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        life: 90
+      }));
+
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach(p => {
+          if (p.life <= 0) return;
+          alive = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35;
+          p.rot += 6;
+          p.life--;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+        if (alive) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      tick();
+    }
+
+    /* ============================================================
+       12. EVENT LISTENERS
+       ============================================================ */
+    // Add Direction buttons
+    document.querySelectorAll('.add-dir-btn').forEach(btn => {
+      btn.addEventListener('click', () => addBlock(btn.dataset.addDir, 2, 1));
+    });
+
+    // Execution controls
+    dom.btnRun.addEventListener('click', () => runProgram());
+    dom.btnStep.addEventListener('click', () => stepProgram());
+    dom.btnReset.addEventListener('click', () => {
+      AudioEngine.playSnap();
+      resetRobotOnly();
+    });
+    dom.btnClear.addEventListener('click', () => {
+      if (state.isRunning) return;
+      AudioEngine.playSnap();
+      state.program = [];
+      state.stepQueue = null;
+      renderProgramTray();
+      updateEquationStrip(null);
+      if (state.ghostOn) renderGrid();
+    });
+
+    // Slow-mo toggle
+    dom.btnSlowmo.addEventListener('click', () => {
+      state.slowMo = !state.slowMo;
+      dom.slowmoLabel.textContent = `Slow-Mo: ${state.slowMo ? 'ON' : 'OFF'}`;
+      dom.btnSlowmo.style.backgroundColor = state.slowMo ? '#FFD60A' : '#FFFFFF';
+    });
+
+    // Ghost Path toggle
+    dom.btnGhost.addEventListener('click', () => {
+      state.ghostOn = !state.ghostOn;
+      dom.ghostLabel.textContent = `Ghost: ${state.ghostOn ? 'ON' : 'OFF'}`;
+      dom.btnGhost.style.backgroundColor = state.ghostOn ? '#EDE9FE' : '#FFFFFF';
+      renderGrid();
+    });
+
+    // Hint button
+    dom.btnHint.addEventListener('click', triggerHint);
+
+    // I-Do Demo button (Level 1)
+    dom.btnDemo.addEventListener('click', () => {
+      const lvl = getCurrentLevel();
+      if (!lvl.solution || lvl.solution.length === 0) return;
+      const demoProg = lvl.solution.map((s, idx) => ({ id: -100 - idx, ...s }));
+      setSpeech('Watch closely! BEEP-O is running → Hop 2 × 3...', '👀');
+      runProgram(demoProg, true);
+    });
+
+    // Sandbox tools & grid sizes
+    document.querySelectorAll('.sandbox-tool').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.sandbox.tool = btn.dataset.tool;
+        document.querySelectorAll('.sandbox-tool').forEach(b => b.classList.remove('ring-4', 'ring-[#1A1A2E]'));
+        btn.classList.add('ring-4', 'ring-[#1A1A2E]');
+      });
+    });
+
+    document.querySelectorAll('.sandbox-size').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [r, c] = btn.dataset.size.split('x').map(Number);
+        state.sandbox.rows = r;
+        state.sandbox.cols = c;
+        state.sandbox.start = [0, 0];
+        state.sandbox.batteries = [[0, Math.min(2, c - 1)]];
+        state.sandbox.puddles = [[0, 1]];
+        document.querySelectorAll('.sandbox-size').forEach(b => b.style.backgroundColor = '#FFFFFF');
+        btn.style.backgroundColor = '#FFD60A';
+        resetRobotOnly();
+      });
+    });
+
+    // Header Controls
+    document.getElementById('btn-focus').addEventListener('click', () => {
+      const on = document.body.classList.toggle('focus-mode');
+      document.getElementById('focus-label').textContent = on ? 'Exit Focus' : 'Focus';
+    });
+
+    document.getElementById('btn-mute').addEventListener('click', (e) => {
+      const next = !AudioEngine.isMuted();
+      AudioEngine.setMute(next);
+      e.target.textContent = next ? '🔇' : '🔊';
+    });
+
+    document.getElementById('volume-slider').addEventListener('input', (e) => {
+      AudioEngine.setVolume(Number(e.target.value) / 100);
+    });
+
+    document.getElementById('btn-groove').addEventListener('click', async () => {
+      const on = await AudioEngine.toggleGroove();
+      document.getElementById('groove-label').textContent = `Groove: ${on ? 'ON' : 'OFF'}`;
+      document.getElementById('btn-groove').style.backgroundColor = on ? '#2EC4B6' : '#FFFFFF';
+    });
+
+    // Modals: World Map
+    document.getElementById('btn-world-map').addEventListener('click', () => {
+      renderWorldMap();
+      dom.mapModal.classList.remove('hidden');
+      dom.mapModal.classList.add('flex');
+    });
+    document.getElementById('btn-close-map').addEventListener('click', () => {
+      dom.mapModal.classList.add('hidden');
+      dom.mapModal.classList.remove('flex');
+    });
+
+    // Modals: Win
+    dom.btnWinReplay.addEventListener('click', () => {
+      dom.winModal.classList.add('hidden');
+      dom.winModal.classList.remove('flex');
+      resetRobotOnly();
+    });
+    dom.btnWinNext.addEventListener('click', () => {
+      dom.winModal.classList.add('hidden');
+      dom.winModal.classList.remove('flex');
+      if (state.mode === 'sandbox') {
+        resetRobotOnly();
+      } else if (state.levelIndex < LEVELS.length - 1) {
+        loadLevel(state.levelIndex + 1);
+      } else {
+        loadSandbox();
+      }
+    });
+
+    // Modals: Teacher Lab
+    document.getElementById('btn-teacher').addEventListener('click', () => {
+      dom.teacherGate.classList.remove('hidden');
+      dom.teacherDashboard.classList.add('hidden');
+      dom.teacherGateInput.value = '';
+      dom.teacherGateError.classList.add('hidden');
+      dom.teacherModal.classList.remove('hidden');
+      dom.teacherModal.classList.add('flex');
+    });
+    document.getElementById('btn-close-teacher').addEventListener('click', () => {
+      dom.teacherModal.classList.add('hidden');
+      dom.teacherModal.classList.remove('flex');
+    });
+    function unlockTeacher() {
+      dom.teacherGate.classList.add('hidden');
+      dom.teacherDashboard.classList.remove('hidden');
+      dom.teacherDashboard.classList.add('flex');
+      renderTeacherDashboard();
+    }
+    document.getElementById('btn-teacher-unlock').addEventListener('click', () => {
+      if (Number(dom.teacherGateInput.value) === 56) {
+        unlockTeacher();
+      } else {
+        dom.teacherGateError.classList.remove('hidden');
+      }
+    });
+    document.getElementById('btn-teacher-quick').addEventListener('click', unlockTeacher);
+    document.getElementById('btn-reset-progress').addEventListener('click', () => {
+      progress = {};
+      saveProgress();
+      renderTeacherDashboard();
+    });
+
+    // Modals: Parent / Demo
+    const openParentModal = () => {
+      dom.parentModal.classList.remove('hidden');
+      dom.parentModal.classList.add('flex');
+    };
+    document.getElementById('btn-parent').addEventListener('click', openParentModal);
+    document.getElementById('btn-footer-demo').addEventListener('click', openParentModal);
+    document.getElementById('btn-close-parent').addEventListener('click', () => {
+      dom.parentModal.classList.add('hidden');
+      dom.parentModal.classList.remove('flex');
+    });
+
+    // Keep robot aligned on window resize
+    window.addEventListener('resize', () => {
+      positionRobotAt(state.robotPos[0], state.robotPos[1], false);
+    });
+
+    /* ============================================================
+       13. INITIALIZE GAME
+       ============================================================ */
+    updateTotalStarsBadge();
+    loadLevel(0);
+  })();
+  </script>
+</body>
+</html>

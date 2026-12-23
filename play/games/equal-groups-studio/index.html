@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Equal Groups Studio | LearnFun</title><meta name="description" content="Build equal groups, then write them as adding and as multiplying."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+    
+    
+    
+    <script src="../lib/tailwind.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="../lib/confetti.js"></script>
+    <!-- FontAwesome Icons -->
+    <script src="../lib/fastyle.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        body: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                        },
+                        playful: {
+                            yellow: '#fbbf24',
+                            orange: '#fb923c',
+                            blue: '#38bdf8',
+                            purple: '#a855f7',
+                            pink: '#f472b6',
+                            red: '#f87171'
+                        }
+                    },
+                    boxShadow: {
+                        'fun': '0 8px 0px 0px rgba(0, 0, 0, 0.15)',
+                        'fun-lg': '0 12px 0px 0px rgba(0, 0, 0, 0.15)',
+                        'inner-soft': 'inset 0 2px 4px 0 rgba(0, 0, 0, 0.06)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f4f6fb;
+            user-select: none;
+        }
+        h1, h2, h3, .font-fun {
+            font-family: 'Fredoka', cursive;
+        }
+        .counter-item {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .counter-item:hover {
+            transform: scale(1.15) rotate(5deg);
+        }
+        .bounce-gentle {
+            animation: bounceGentle 2s infinite;
+        }
+        @keyframes bounceGentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .pulse-highlight {
+            animation: pulseGlow 1.5s infinite alternate;
+        }
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+            100% { box-shadow: 0 0 0 12px rgba(59, 130, 246, 0); }
+        }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col justify-between">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="bg-white border-b-4 border-slate-200 sticky top-0 z-50 px-4 py-3 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('think')">
+                <div class="w-12 h-12 bg-gradient-to-tr from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center text-white text-2xl shadow-md transform hover:rotate-6 transition-transform">
+                    <i class="fa-solid fa-shapes"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold tracking-wide text-slate-800 flex items-center gap-2">
+                        Equal Groups Studio
+                        <span class="text-xs font-normal bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full border border-amber-300">Grades 2-5</span>
+                    </h1>
+                    <p class="text-xs text-slate-500 font-medium">Visual Equal Groups & Multiplication</p>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex items-center bg-slate-100 p-1.5 rounded-2xl border border-slate-200 gap-1 overflow-x-auto">
+                <button id="nav-think" onclick="switchTab('think')" class="px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all bg-white text-blue-600 shadow-sm">
+                    <i class="fa-solid fa-lightbulb text-amber-500"></i> Think & Grow
+                </button>
+                <button id="nav-show" onclick="switchTab('show')" class="px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50">
+                    <i class="fa-solid fa-pen-ruler text-emerald-500"></i> Show & Grow
+                </button>
+                <button id="nav-explorer" onclick="switchTab('explorer')" class="px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50">
+                    <i class="fa-solid fa-compass text-purple-500"></i> Math Explorer
+                </button>
+                <button id="nav-shop" onclick="switchTab('shop')" class="px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50">
+                    <i class="fa-solid fa-store text-pink-500"></i> Mascot Shop
+                </button>
+                <button id="nav-dashboard" onclick="switchTab('dashboard')" class="px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50">
+                    <i class="fa-solid fa-chart-pie text-indigo-500"></i> Parent / Teacher
+                </button>
+            </nav>
+
+            <!-- User Rewards Bar -->
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-1.5 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200 font-bold text-amber-700 text-sm">
+                    <i class="fa-solid fa-coins text-amber-500 text-lg"></i>
+                    <span id="user-coins">0</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-sky-50 px-3 py-1.5 rounded-xl border border-sky-200 font-bold text-sky-700 text-sm">
+                    <i class="fa-solid fa-star text-sky-500 text-lg"></i>
+                    <span id="user-stars">0</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200 font-bold text-rose-700 text-sm">
+                    <i class="fa-solid fa-fire text-rose-500 text-lg"></i>
+                    <span id="user-streak">0</span> Days
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto w-full p-4 md:p-6 flex-1">
+
+        <!-- ========================================== -->
+        <!-- MODULE 1: THINK & GROW (Interactive Lesson) -->
+        <!-- ========================================== -->
+        <div id="tab-think" class="space-y-6">
+
+            <!-- Lesson Header Banner -->
+            <div class="bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 rounded-3xl p-6 text-white shadow-fun flex flex-wrap items-center justify-between gap-4">
+                <div class="space-y-2 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md">
+                        <i class="fa-solid fa-book-open"></i> Lesson 1.1: Equal Groups to Multiply
+                    </div>
+                    <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">Think and Grow: Equal Groups</h2>
+                    <p class="text-sky-100 text-sm md:text-base leading-relaxed">
+                        <strong class="text-yellow-300">Multiplication</strong> is an operation that gives the total number of objects when you combine <strong class="underline decoration-yellow-300 decoration-2">equal groups</strong>. Adjust the sliders below to explore!
+                    </p>
+                </div>
+                <button onclick="speakLessonPrompt()" class="bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-bold px-5 py-3 rounded-2xl shadow-md flex items-center gap-2 transform active:scale-95 transition-all">
+                    <i class="fa-solid fa-volume-high text-xl"></i> Read Aloud
+                </button>
+            </div>
+
+            <!-- Interactive Sandbox Controls & Visualizer -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- Left Controls Panel -->
+                <div class="lg:col-span-4 bg-white rounded-3xl p-5 border-2 border-slate-200 shadow-sm space-y-6">
+                    <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2 border-b pb-3">
+                        <i class="fa-solid fa-sliders text-blue-500"></i> Customizer Sandbox
+                    </h3>
+
+                    <!-- Number of Groups Slider -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center text-sm font-bold">
+                            <label for="slider-groups" class="text-slate-700">Number of Groups:</label>
+                            <span id="label-num-groups" class="bg-blue-100 text-blue-700 px-3 py-0.5 rounded-full text-base">3</span>
+                        </div>
+                        <input id="slider-groups" type="range" min="2" max="6" value="3" oninput="updateThinkLesson()" class="w-full h-3 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                    </div>
+
+                    <!-- Items per Group Slider -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center text-sm font-bold">
+                            <label for="slider-size" class="text-slate-700">Size of Each Group:</label>
+                            <span id="label-group-size" class="bg-emerald-100 text-emerald-700 px-3 py-0.5 rounded-full text-base">8</span>
+                        </div>
+                        <input id="slider-size" type="range" min="1" max="10" value="8" oninput="updateThinkLesson()" class="w-full h-3 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600">
+                    </div>
+
+                    <!-- Object Manipulative Style Picker -->
+                    <div class="space-y-2">
+                        <label class="text-sm font-bold text-slate-700 block">Manipulative Object:</label>
+                        <div class="grid grid-cols-4 gap-2">
+                            <button onclick="setManipulative('red-dot')" id="btn-obj-red-dot" class="p-3 border-2 border-blue-500 bg-blue-50 rounded-2xl flex flex-col items-center justify-center hover:bg-slate-100 transition-colors">
+                                <span class="w-6 h-6 bg-red-500 rounded-full inline-block shadow-sm"></span>
+                                <span class="text-xs font-semibold mt-1">Dots</span>
+                            </button>
+                            <button onclick="setManipulative('apple')" id="btn-obj-apple" class="p-3 border-2 border-slate-200 rounded-2xl flex flex-col items-center justify-center hover:bg-slate-100 transition-colors">
+                                <span class="text-xl">🍎</span>
+                                <span class="text-xs font-semibold mt-1">Apples</span>
+                            </button>
+                            <button onclick="setManipulative('star')" id="btn-obj-star" class="p-3 border-2 border-slate-200 rounded-2xl flex flex-col items-center justify-center hover:bg-slate-100 transition-colors">
+                                <span class="text-xl">⭐</span>
+                                <span class="text-xs font-semibold mt-1">Stars</span>
+                            </button>
+                            <button onclick="setManipulative('cube')" id="btn-obj-cube" class="p-3 border-2 border-slate-200 rounded-2xl flex flex-col items-center justify-center hover:bg-slate-100 transition-colors">
+                                <span class="text-xl">🟩</span>
+                                <span class="text-xs font-semibold mt-1">Cubes</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Key Vocabulary Highlight Box -->
+                    <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 text-xs text-amber-900 space-y-1">
+                        <div class="font-bold text-sm flex items-center gap-1.5 text-amber-800">
+                            <i class="fa-solid fa-bookmark text-amber-600"></i> Key Vocabulary:
+                        </div>
+                        <p>• <strong>Equal Groups:</strong> Groups that have the exact same number of objects.</p>
+                        <p>• <strong>Equation:</strong> A math sentence with an equals sign ($=$) showing expressions are equal.</p>
+                    </div>
+                </div>
+
+                <!-- Right Visual Canvas & Equations Display -->
+                <div class="lg:col-span-8 space-y-6">
+
+                    <!-- Visual Groups Container (Textbook Style Visual) -->
+                    <div class="bg-white rounded-3xl p-6 border-2 border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between border-b pb-3">
+                            <h3 class="text-xl font-bold text-slate-800">
+                                Visual Model: <span id="text-groups-summary" class="text-blue-600">3 groups of 8</span>
+                            </h3>
+                            <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">Equal Groups Confirmed ✅</span>
+                        </div>
+
+                        <!-- Equal Groups Canvas Box -->
+                        <div id="equal-groups-container" class="min-h-[180px] bg-sky-50/50 rounded-2xl p-4 border-2 border-dashed border-sky-200 flex flex-wrap items-center justify-center gap-6 transition-all">
+                            <!-- Injected dynamically by JS -->
+                        </div>
+
+                        <p class="text-center text-xs text-slate-500 font-medium">
+                            Each group has the exact same number of counters, so they are <strong>equal groups</strong>.
+                        </p>
+                    </div>
+
+                    <!-- Dynamic Tape Diagram -->
+                    <div class="bg-white rounded-3xl p-6 border-2 border-slate-200 shadow-sm space-y-3">
+                        <h4 class="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                            <i class="fa-solid fa-ruler-horizontal text-purple-500"></i> Dynamic Tape Diagram
+                        </h4>
+
+                        <!-- Tape Diagram Visual -->
+                        <div id="tape-diagram-boxes" class="flex w-full rounded-2xl overflow-hidden border-2 border-indigo-600 h-14 text-center font-bold text-xl text-indigo-900 bg-indigo-50 shadow-inner">
+                            <!-- Injected dynamically -->
+                        </div>
+
+                        <!-- Bracket Total Label -->
+                        <div class="relative pt-2 text-center">
+                            <div class="border-b-2 border-x-2 border-slate-400 h-3 mx-auto w-11/12 rounded-b-md"></div>
+                            <div class="text-base font-extrabold text-slate-700 mt-1" id="tape-diagram-total">? = 24</div>
+                        </div>
+                    </div>
+
+                    <!-- Math Sentences (Repeated Addition & Multiplication Equation) -->
+                    <div class="bg-slate-900 rounded-3xl p-6 text-white space-y-5 shadow-fun">
+                        <!-- Repeated Addition -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-4">
+                            <span class="text-slate-400 font-medium text-sm md:text-base">Repeated Addition Equation:</span>
+                            <div id="repeated-addition-text" class="text-2xl md:text-3xl font-extrabold text-amber-300 font-fun tracking-wider">
+                                8 + 8 + 8 = 24
+                            </div>
+                        </div>
+
+                        <!-- Multiplication Equation Breakdown -->
+                        <div class="space-y-2">
+                            <div class="text-slate-400 font-medium text-sm">Multiplication Equation:</div>
+                            <div class="flex items-center justify-center gap-3 text-3xl md:text-4xl font-extrabold font-fun py-2">
+                                <span id="eq-group-count" class="text-sky-400 bg-sky-950/80 px-3 py-1 rounded-xl border border-sky-500/30">3</span>
+                                <span class="text-yellow-400">×</span>
+                                <span id="eq-group-size" class="text-emerald-400 bg-emerald-950/80 px-3 py-1 rounded-xl border border-emerald-500/30">8</span>
+                                <span class="text-slate-400">=</span>
+                                <span id="eq-total" class="text-pink-400 bg-pink-950/80 px-4 py-1 rounded-xl border border-pink-500/30">24</span>
+                            </div>
+
+                            <!-- Label Indicators -->
+                            <div class="grid grid-cols-3 text-center text-xs font-semibold text-slate-400 pt-1">
+                                <div class="text-sky-300">↑<br>Number of<br>equal groups</div>
+                                <div class="text-emerald-300">↑<br>Size of<br>equal groups</div>
+                                <div class="text-pink-300">↑<br>Total<br>count</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODULE 2: SHOW & GROW (Interactive Practice) -->
+        <!-- ========================================== -->
+        <div id="tab-show" class="hidden space-y-6">
+
+            <!-- Practice Challenge Header -->
+            <div class="bg-gradient-to-r from-emerald-500 to-teal-700 rounded-3xl p-6 text-white shadow-fun flex items-center justify-between">
+                <div>
+                    <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-semibold">Guided Practice</span>
+                    <h2 class="text-3xl font-extrabold mt-1">Show and Grow Challenge</h2>
+                    <p class="text-emerald-100 text-sm">Build the visual model, complete the repeated addition, and solve the equation!</p>
+                </div>
+                <div class="text-right bg-white/10 px-4 py-2 rounded-2xl border border-white/20">
+                    <span class="text-xs block text-emerald-200">Current Task</span>
+                    <span id="show-task-num" class="text-2xl font-bold">1 of 5</span>
+                </div>
+            </div>
+
+            <!-- Task Card Container -->
+            <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-6">
+
+                <!-- Prompt -->
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-5 flex items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Your Goal:</span>
+                        <h3 id="show-prompt-text" class="text-2xl font-extrabold text-slate-900">
+                            Build <span class="text-emerald-600">4 groups of 5</span> counters.
+                        </h3>
+                    </div>
+                    <button onclick="speakShowPrompt()" class="bg-emerald-600 hover:bg-emerald-700 text-white p-3 rounded-2xl shadow">
+                        <i class="fa-solid fa-volume-high text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- STEP 1: Interactive Manipulative Area -->
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-bold text-slate-800 flex items-center gap-2">
+                            <span class="bg-emerald-600 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs">1</span>
+                            Add items to make equal groups:
+                        </h4>
+                        <div class="text-xs text-slate-500 font-semibold">Click circles to add or remove counters</div>
+                    </div>
+
+                    <!-- Group Circles Sandbox -->
+                    <div id="show-groups-sandbox" class="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300 min-h-[180px]">
+                        <!-- Dynamic Group Circles Injected Here -->
+                    </div>
+
+                    <!-- Real-Time Error / Feedback Alert Box -->
+                    <div id="show-error-alert" class="hidden bg-rose-50 border-2 border-rose-200 text-rose-800 rounded-2xl p-4 text-sm font-semibold flex items-center gap-3">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-500 text-xl"></i>
+                        <span id="show-error-text">Groups are not equal! Multiplication requires equal groups.</span>
+                    </div>
+                </div>
+
+                <!-- STEP 2 & 3: Equation Input System -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t">
+
+                    <!-- Step 2: Repeated Addition Inputs -->
+                    <div class="space-y-3">
+                        <h4 class="font-bold text-slate-800 flex items-center gap-2">
+                            <span class="bg-emerald-600 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs">2</span>
+                            Repeated Addition Equation:
+                        </h4>
+                        <div id="show-addition-inputs" class="flex flex-wrap items-center gap-2 text-xl font-bold">
+                            <!-- Injected inputs -->
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Multiplication Equation Inputs -->
+                    <div class="space-y-3">
+                        <h4 class="font-bold text-slate-800 flex items-center gap-2">
+                            <span class="bg-emerald-600 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs">3</span>
+                            Multiplication Equation:
+                        </h4>
+                        <div class="flex items-center gap-2 text-2xl font-bold font-fun">
+                            <input id="input-mult-groups" type="number" placeholder="?" class="w-16 h-12 text-center rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none">
+                            <span class="text-slate-400">×</span>
+                            <input id="input-mult-size" type="number" placeholder="?" class="w-16 h-12 text-center rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none">
+                            <span class="text-slate-400">=</span>
+                            <input id="input-mult-total" type="number" placeholder="?" class="w-20 h-12 text-center rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none">
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Action Button -->
+                <div class="flex justify-end pt-4">
+                    <button onclick="checkShowAnswer()" class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold text-lg px-8 py-3.5 rounded-2xl shadow-fun hover:opacity-95 active:scale-95 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check"></i> Check My Work
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODULE 3: MATH EXPLORER (Multi-Model Word Problems) -->
+        <!-- ========================================== -->
+        <div id="tab-explorer" class="hidden space-y-6">
+
+            <!-- Explorer Banner -->
+            <div class="bg-gradient-to-r from-purple-600 to-indigo-700 rounded-3xl p-6 text-white shadow-fun flex justify-between items-center">
+                <div>
+                    <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-semibold">Independent Explorer</span>
+                    <h2 class="text-3xl font-extrabold mt-1">Math Explorer & Word Problems</h2>
+                    <p class="text-purple-100 text-sm">Choose the visual representation that best helps solve the story problem!</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- Word Problem Card -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-6 border-2 border-slate-200 shadow-sm space-y-5">
+                    <div class="flex justify-between items-center border-b pb-3">
+                        <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Scenario #<span id="explorer-scenario-num">1</span></span>
+                        <button onclick="nextExplorerScenario()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl transition">Next Problem →</button>
+                    </div>
+
+                    <div id="explorer-story-text" class="text-lg font-semibold text-slate-800 leading-relaxed bg-purple-50 p-4 rounded-2xl border border-purple-100">
+                        "Farmer Bob planted 4 rows of carrots. Each row has 6 carrots. How many carrots did he plant in total?"
+                    </div>
+
+                    <!-- Model Selector Switcher -->
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Choose Visual Model:</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="setExplorerModel('groups')" id="btn-model-groups" class="p-3 border-2 border-purple-600 bg-purple-50 rounded-2xl text-xs font-bold text-purple-700 flex flex-col items-center gap-1">
+                                <i class="fa-solid fa-circle-dot text-base"></i> Equal Groups
+                            </button>
+                            <button onclick="setExplorerModel('array')" id="btn-model-array" class="p-3 border-2 border-slate-200 rounded-2xl text-xs font-bold text-slate-600 flex flex-col items-center gap-1 hover:bg-slate-50">
+                                <i class="fa-solid fa-border-all text-base"></i> Array Grid
+                            </button>
+                            <button onclick="setExplorerModel('numberline')" id="btn-model-numberline" class="p-3 border-2 border-slate-200 rounded-2xl text-xs font-bold text-slate-600 flex flex-col items-center gap-1 hover:bg-slate-50">
+                                <i class="fa-solid fa-arrow-right-long text-base"></i> Number Line
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Answer Input Box -->
+                    <div class="space-y-3 pt-3 border-t">
+                        <label class="text-sm font-bold text-slate-700 block">Enter Equation Solution:</label>
+                        <div class="flex items-center gap-2">
+                            <input id="explorer-ans-input" type="number" placeholder="Total" class="w-full h-12 px-4 rounded-xl border-2 border-slate-300 font-bold text-lg focus:border-purple-500 outline-none">
+                            <button onclick="checkExplorerAnswer()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-6 h-12 rounded-xl shadow">Submit</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Model Interactive Visual Area -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-6 border-2 border-slate-200 shadow-sm flex flex-col justify-between min-h-[350px]">
+                    <div class="flex justify-between items-center border-b pb-3">
+                        <h3 class="font-bold text-slate-800" id="explorer-model-title">Visual Model: Array Grid</h3>
+                        <span class="text-xs bg-purple-100 text-purple-700 font-bold px-3 py-1 rounded-full">Interactive View</span>
+                    </div>
+
+                    <!-- Dynamic Representation Canvas -->
+                    <div id="explorer-visual-canvas" class="flex-1 flex items-center justify-center p-6 my-4 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 overflow-x-auto">
+                        <!-- Rendered dynamically -->
+                    </div>
+
+                    <div class="text-xs text-center text-slate-400 font-semibold">
+                        Manipulate models or view their layout to understand how the total is calculated.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODULE 4: MASCOT CUSTOMIZER SHOP -->
+        <!-- ========================================== -->
+        <div id="tab-shop" class="hidden space-y-6">
+
+            <div class="bg-gradient-to-r from-pink-500 to-rose-600 rounded-3xl p-6 text-white shadow-fun flex justify-between items-center">
+                <div>
+                    <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-semibold">Mascot Rewards</span>
+                    <h2 class="text-3xl font-extrabold mt-1">Math Buddy Wardrobe</h2>
+                    <p class="text-pink-100 text-sm">Earn coins by solving math problems to unlock cool outfits for your mascot!</p>
+                </div>
+                <div class="bg-white/20 px-4 py-2 rounded-2xl text-right">
+                    <span class="text-xs block text-pink-100">Your Coins</span>
+                    <span class="text-2xl font-black text-yellow-300 flex items-center gap-1 justify-end">
+                        <i class="fa-solid fa-coins text-yellow-300"></i> <span id="shop-coin-display">0</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+
+                <!-- Mascot Avatar Live Preview -->
+                <div class="md:col-span-5 bg-white rounded-3xl p-8 border-2 border-slate-200 shadow-sm flex flex-col items-center justify-center text-center space-y-4">
+                    <div class="relative w-48 h-48 bg-gradient-to-b from-sky-100 to-blue-50 rounded-full flex items-center justify-center border-4 border-sky-300 shadow-inner">
+                        <!-- Cute Fox Avatar SVG -->
+                        <div id="mascot-svg-container" class="relative w-36 h-36">
+                            <!-- Base Fox -->
+                            <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+                                <!-- Ears -->
+                                <polygon points="20,40 10,15 40,25" fill="#f97316"/>
+                                <polygon points="22,36 15,18 36,26" fill="#ffedd5"/>
+                                <polygon points="80,40 90,15 60,25" fill="#f97316"/>
+                                <polygon points="78,36 85,18 64,26" fill="#ffedd5"/>
+                                <!-- Head -->
+                                <circle cx="50" cy="55" r="32" fill="#f97316"/>
+                                <path d="M22,55 Q50,90 78,55 Q50,75 22,55 Z" fill="#ffffff"/>
+                                <!-- Eyes -->
+                                <circle cx="38" cy="48" r="4" fill="#1e293b"/>
+                                <circle cx="62" cy="48" r="4" fill="#1e293b"/>
+                                <circle cx="39" cy="47" r="1.5" fill="#ffffff"/>
+                                <circle cx="63" cy="47" r="1.5" fill="#ffffff"/>
+                                <!-- Nose & Smile -->
+                                <ellipse cx="50" cy="56" rx="4" ry="3" fill="#0f172a"/>
+                                <path d="M46,62 Q50,66 54,62" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            </svg>
+
+                            <!-- Wearable Items Injected Overlay -->
+                            <div id="mascot-overlay-hat" class="absolute top-[-20px] left-1/2 transform -translate-x-1/2 text-4xl"></div>
+                            <div id="mascot-overlay-glasses" class="absolute top-[32px] left-1/2 transform -translate-x-1/2 text-2xl"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-2xl font-bold text-slate-800">Pip the Math Fox</h3>
+                        <p class="text-xs text-slate-500 font-medium">Your learning companion</p>
+                    </div>
+                </div>
+
+                <!-- Shop Items Grid -->
+                <div class="md:col-span-7 bg-white rounded-3xl p-6 border-2 border-slate-200 shadow-sm space-y-4">
+                    <h3 class="text-xl font-bold text-slate-800 border-b pb-3">Available Accessories</h3>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                        <!-- Item 1: Wizard Hat -->
+                        <div class="border-2 border-slate-200 rounded-2xl p-4 flex flex-col items-center text-center space-y-2 hover:border-pink-400 transition">
+                            <span class="text-4xl">🧙‍♂️</span>
+                            <span class="text-sm font-bold text-slate-800">Wizard Hat</span>
+                            <span class="text-xs text-amber-600 font-bold">50 Coins</span>
+                            <button onclick="buyItem('hat', '🧙‍♂️', 50)" class="w-full bg-pink-500 hover:bg-pink-600 text-white font-bold py-1.5 rounded-xl text-xs shadow">Equip</button>
+                        </div>
+
+                        <!-- Item 2: Sunglasses -->
+                        <div class="border-2 border-slate-200 rounded-2xl p-4 flex flex-col items-center text-center space-y-2 hover:border-pink-400 transition">
+                            <span class="text-4xl">🕶️</span>
+                            <span class="text-sm font-bold text-slate-800">Cool Shades</span>
+                            <span class="text-xs text-amber-600 font-bold">30 Coins</span>
+                            <button onclick="buyItem('glasses', '🕶️', 30)" class="w-full bg-pink-500 hover:bg-pink-600 text-white font-bold py-1.5 rounded-xl text-xs shadow">Equip</button>
+                        </div>
+
+                        <!-- Item 3: Crown -->
+                        <div class="border-2 border-slate-200 rounded-2xl p-4 flex flex-col items-center text-center space-y-2 hover:border-pink-400 transition">
+                            <span class="text-4xl">👑</span>
+                            <span class="text-sm font-bold text-slate-800">Gold Crown</span>
+                            <span class="text-xs text-amber-600 font-bold">80 Coins</span>
+                            <button onclick="buyItem('hat', '👑', 80)" class="w-full bg-pink-500 hover:bg-pink-600 text-white font-bold py-1.5 rounded-xl text-xs shadow">Equip</button>
+                        </div>
+
+                        <!-- Item 4: Party Hat -->
+                        <div class="border-2 border-slate-200 rounded-2xl p-4 flex flex-col items-center text-center space-y-2 hover:border-pink-400 transition">
+                            <span class="text-4xl">🥳</span>
+                            <span class="text-sm font-bold text-slate-800">Party Cone</span>
+                            <span class="text-xs text-amber-600 font-bold">25 Coins</span>
+                            <button onclick="buyItem('hat', '🥳', 25)" class="w-full bg-pink-500 hover:bg-pink-600 text-white font-bold py-1.5 rounded-xl text-xs shadow">Equip</button>
+                        </div>
+
+                        <!-- Item 5: Nerd Glasses -->
+                        <div class="border-2 border-slate-200 rounded-2xl p-4 flex flex-col items-center text-center space-y-2 hover:border-pink-400 transition">
+                            <span class="text-4xl">👓</span>
+                            <span class="text-sm font-bold text-slate-800">Smart Specs</span>
+                            <span class="text-xs text-amber-600 font-bold">20 Coins</span>
+                            <button onclick="buyItem('glasses', '👓', 20)" class="w-full bg-pink-500 hover:bg-pink-600 text-white font-bold py-1.5 rounded-xl text-xs shadow">Equip</button>
+                        </div>
+
+                        <!-- Remove Accessories -->
+                        <div class="border-2 border-dashed border-slate-300 rounded-2xl p-4 flex flex-col items-center text-center justify-center space-y-2">
+                            <span class="text-2xl">❌</span>
+                            <span class="text-xs font-bold text-slate-500">Reset Look</span>
+                            <button onclick="resetMascot()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-1.5 rounded-xl text-xs">Clear</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODULE 5: PARENT / TEACHER DASHBOARD -->
+        <!-- ========================================== -->
+        <div id="tab-dashboard" class="hidden space-y-6">
+
+            <div class="bg-gradient-to-r from-indigo-600 to-blue-700 rounded-3xl p-6 text-white shadow-fun flex justify-between items-center">
+                <div>
+                    <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-semibold">Teacher & Parent Analytics</span>
+                    <h2 class="text-3xl font-extrabold mt-1">Student Progress Dashboard</h2>
+                    <p class="text-indigo-100 text-sm">Detailed mastery insights, error diagnosis, and curriculum settings.</p>
+                </div>
+                <div class="bg-white/10 px-4 py-2 rounded-2xl border border-white/20 text-right">
+                    <span class="text-xs block text-indigo-200">Active Student</span>
+                    <span class="text-xl font-bold">Alex Johnson</span>
+                </div>
+            </div>
+
+            <!-- Concept Mastery Breakdown Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-5 border-2 border-slate-200 shadow-sm space-y-2">
+                    <div class="flex justify-between items-center text-xs font-bold text-slate-500">
+                        <span>EQUAL GROUPS</span>
+                        <span class="text-emerald-600">92%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                        <div class="bg-emerald-500 h-full rounded-full" style="width: 92%"></div>
+                    </div>
+                    <p class="text-xs text-slate-500">Mastered identifying equal group sizes.</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border-2 border-slate-200 shadow-sm space-y-2">
+                    <div class="flex justify-between items-center text-xs font-bold text-slate-500">
+                        <span>REPEATED ADDITION</span>
+                        <span class="text-blue-600">85%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                        <div class="bg-blue-500 h-full rounded-full" style="width: 85%"></div>
+                    </div>
+                    <p class="text-xs text-slate-500">Understands link between addition & groups.</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border-2 border-slate-200 shadow-sm space-y-2">
+                    <div class="flex justify-between items-center text-xs font-bold text-slate-500">
+                        <span>MULTIPLICATION SYMBOL</span>
+                        <span class="text-amber-600">74%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                        <div class="bg-amber-500 h-full rounded-full" style="width: 74%"></div>
+                    </div>
+                    <p class="text-xs text-slate-500">Occasionally swaps group count and group size.</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border-2 border-slate-200 shadow-sm space-y-2">
+                    <div class="flex justify-between items-center text-xs font-bold text-slate-500">
+                        <span>ARRAY MODELS</span>
+                        <span class="text-purple-600">60%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                        <div class="bg-purple-500 h-full rounded-full" style="width: 60%"></div>
+                    </div>
+                    <p class="text-xs text-slate-500">Needs more practice with rows x columns.</p>
+                </div>
+            </div>
+
+            <!-- Recent Learning Activity & Error Analysis Log -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                <div class="md:col-span-8 bg-white rounded-3xl p-6 border-2 border-slate-200 shadow-sm space-y-4">
+                    <h3 class="text-xl font-bold text-slate-800 border-b pb-3">Recent Activity Log & Feedback</h3>
+
+                    <div id="teacher-activity-log" class="space-y-3">
+                        <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs">
+                            <div class="flex items-center gap-3">
+                                <span class="bg-emerald-500 text-white w-8 h-8 rounded-xl flex items-center justify-center font-bold">✓</span>
+                                <div>
+                                    <div class="font-bold text-slate-800 text-sm">Completed "3 groups of 8"</div>
+                                    <div class="text-slate-500">Show & Grow Practice Module</div>
+                                </div>
+                            </div>
+                            <span class="text-slate-400 font-semibold">2 mins ago</span>
+                        </div>
+
+                        <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-2xl p-3 text-xs">
+                            <div class="flex items-center gap-3">
+                                <span class="bg-amber-500 text-white w-8 h-8 rounded-xl flex items-center justify-center font-bold">!</span>
+                                <div>
+                                    <div class="font-bold text-slate-800 text-sm">Unequal Group Warning Triggered</div>
+                                    <div class="text-slate-500">Attempted 7 counters in Group 1, 8 in Group 2</div>
+                                </div>
+                            </div>
+                            <span class="text-slate-400 font-semibold">10 mins ago</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Teacher Controls -->
+                <div class="md:col-span-4 bg-white rounded-3xl p-6 border-2 border-slate-200 shadow-sm space-y-4">
+                    <h3 class="text-xl font-bold text-slate-800 border-b pb-3">Curriculum Settings</h3>
+
+                    <div class="space-y-3 text-xs font-semibold">
+                        <label class="flex items-center justify-between p-3 bg-slate-50 rounded-xl cursor-pointer">
+                            <span>Enable Audio Read-Aloud Hints</span>
+                            <input type="checkbox" checked class="w-4 h-4 text-indigo-600 rounded">
+                        </label>
+                        <label class="flex items-center justify-between p-3 bg-slate-50 rounded-xl cursor-pointer">
+                            <span>Strict Equal Group Enforcement</span>
+                            <input type="checkbox" checked class="w-4 h-4 text-indigo-600 rounded">
+                        </label>
+                        <label class="flex items-center justify-between p-3 bg-slate-50 rounded-xl cursor-pointer">
+                            <span>Max Factor Limit (Up to 10)</span>
+                            <input type="checkbox" checked class="w-4 h-4 text-indigo-600 rounded">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-6 text-center text-xs text-slate-500 font-medium">
+        <p>Equal Groups Studio - Interactive Elementary Learning Tool</p>
+    </footer>
+
+    <script>
+        /* ========================================================
+           GLOBAL APP STATE
+           ======================================================== */
+        const state = {
+            coins: 0,
+            stars: 0,
+            streak: 0,
+            currentTab: 'think',
+            
+            // Think & Grow State
+            think: {
+                numGroups: 3,
+                groupSize: 8,
+                manipulative: 'red-dot' // 'red-dot', 'apple', 'star', 'cube'
+            },
+
+            // Show & Grow State
+            show: {
+                taskIndex: 0,
+                tasks: [
+                    { groups: 4, size: 5, prompt: "Build 4 groups of 5 counters." },
+                    { groups: 3, size: 6, prompt: "Build 3 groups of 6 counters." },
+                    { groups: 5, size: 4, prompt: "Build 5 groups of 4 counters." },
+                    { groups: 2, size: 9, prompt: "Build 2 groups of 9 counters." },
+                    { groups: 6, size: 3, prompt: "Build 6 groups of 3 counters." }
+                ],
+                userGroupCounts: []
+            },
+
+            // Math Explorer State
+            explorer: {
+                scenarioIndex: 0,
+                selectedModel: 'array', // 'groups', 'array', 'numberline'
+                scenarios: [
+                    {
+                        story: "Farmer Bob planted 4 rows of carrots. Each row has 6 carrots. How many carrots did he plant in total?",
+                        groups: 4,
+                        size: 6,
+                        answer: 24
+                    },
+                    {
+                        story: "Maya has 5 cookie bags. Each bag contains 3 delicious chocolate chip cookies. How many cookies does she have altogether?",
+                        groups: 5,
+                        size: 3,
+                        answer: 15
+                    },
+                    {
+                        story: "A toy car has 4 wheels. If Leo builds 7 toy cars, how many wheels does he need in total?",
+                        groups: 7,
+                        size: 4,
+                        answer: 28
+                    }
+                ]
+            },
+
+            // Mascot State
+            mascot: {
+                hat: '',
+                glasses: ''
+            }
+        };
+
+        /* ========================================================
+           AUDIO SOUND SYNTHESIZER (Web Audio API)
+           ======================================================== */
+        function playSound(type) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                const now = ctx.currentTime;
+
+                if (type === 'pop') {
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.exponentialRampToValueAtTime(600, now + 0.08);
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'success') {
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                        const o = ctx.createOscillator();
+                        const g = ctx.createGain();
+                        o.frequency.value = freq;
+                        o.connect(g);
+                        g.connect(ctx.destination);
+                        g.gain.setValueAtTime(0.2, now + idx * 0.08);
+                        g.gain.linearRampToValueAtTime(0.01, now + idx * 0.08 + 0.2);
+                        o.start(now + idx * 0.08);
+                        o.stop(now + idx * 0.08 + 0.2);
+                    });
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(200, now);
+                    osc.frequency.linearRampToValueAtTime(120, now + 0.25);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                }
+            } catch(e) {
+                // AudioContext fallback
+            }
+        }
+
+        /* ========================================================
+           TEXT-TO-SPEECH (Web Speech API)
+           ======================================================== */
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.95;
+                utterance.pitch = 1.1;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function speakLessonPrompt() {
+            const g = state.think.numGroups;
+            const s = state.think.groupSize;
+            const tot = g * s;
+            speakText(`Multiplication is an operation that gives the total number of objects when you combine equal groups. Here we have ${g} groups of ${s}, which equals ${tot}.`);
+        }
+
+        function speakShowPrompt() {
+            const task = state.show.tasks[state.show.taskIndex];
+            speakText(task.prompt);
+        }
+
+        /* ========================================================
+           TAB SWITCHING LOGIC
+           ======================================================== */
+        function switchTab(tabName) {
+            playSound('pop');
+            state.currentTab = tabName;
+
+            ['think', 'show', 'explorer', 'shop', 'dashboard'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`nav-${t}`);
+                if (btn) {
+                    btn.className = "px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50";
+                }
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            if (activeBtn) {
+                activeBtn.className = "px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all bg-white text-blue-600 shadow-sm";
+            }
+
+            if (tabName === 'show') initShowTask();
+            if (tabName === 'explorer') renderExplorerModel();
+        }
+
+        /* ========================================================
+           MODULE 1: THINK & GROW LOGIC
+           ======================================================== */
+        function setManipulative(type) {
+            playSound('pop');
+            state.think.manipulative = type;
+            ['red-dot', 'apple', 'star', 'cube'].forEach(id => {
+                const btn = document.getElementById(`btn-obj-${id}`);
+                if (btn) {
+                    btn.className = (id === type) 
+                        ? "p-3 border-2 border-blue-500 bg-blue-50 rounded-2xl flex flex-col items-center justify-center shadow-sm"
+                        : "p-3 border-2 border-slate-200 rounded-2xl flex flex-col items-center justify-center hover:bg-slate-100";
+                }
+            });
+            updateThinkLesson();
+        }
+
+        function updateThinkLesson() {
+            const numGroups = parseInt(document.getElementById('slider-groups').value);
+            const groupSize = parseInt(document.getElementById('slider-size').value);
+            state.think.numGroups = numGroups;
+            state.think.groupSize = groupSize;
+
+            document.getElementById('label-num-groups').innerText = numGroups;
+            document.getElementById('label-group-size').innerText = groupSize;
+            document.getElementById('text-groups-summary').innerText = `${numGroups} groups of ${groupSize}`;
+
+            const total = numGroups * groupSize;
+
+            // Render Equal Groups Visual
+            const groupsContainer = document.getElementById('equal-groups-container');
+            groupsContainer.innerHTML = '';
+
+            for (let i = 0; i < numGroups; i++) {
+                const groupCircle = document.createElement('div');
+                groupCircle.className = 'w-32 h-32 md:w-36 md:h-36 bg-white border-4 border-red-400 rounded-full flex flex-wrap items-center justify-center p-3 gap-1 shadow-md hover:scale-105 transition-transform';
+                
+                for (let j = 0; j < groupSize; j++) {
+                    const item = document.createElement('div');
+                    item.className = 'counter-item flex items-center justify-center';
+                    if (state.think.manipulative === 'red-dot') {
+                        item.innerHTML = '<span class="w-5 h-5 bg-red-500 rounded-full shadow-sm inline-block"></span>';
+                    } else if (state.think.manipulative === 'apple') {
+                        item.innerHTML = '<span class="text-xl">🍎</span>';
+                    } else if (state.think.manipulative === 'star') {
+                        item.innerHTML = '<span class="text-xl">⭐</span>';
+                    } else if (state.think.manipulative === 'cube') {
+                        item.innerHTML = '<span class="text-xl">🟩</span>';
+                    }
+                    groupCircle.appendChild(item);
+                }
+                groupsContainer.appendChild(groupCircle);
+            }
+
+            // Render Dynamic Tape Diagram
+            const tapeContainer = document.getElementById('tape-diagram-boxes');
+            tapeContainer.innerHTML = '';
+            for (let i = 0; i < numGroups; i++) {
+                const box = document.createElement('div');
+                box.className = 'flex-1 border-r-2 border-indigo-300 flex items-center justify-center bg-indigo-100/70';
+                box.innerText = groupSize;
+                tapeContainer.appendChild(box);
+            }
+            document.getElementById('tape-diagram-total').innerText = `Total = ${total}`;
+
+            // Render Equations
+            const addTerms = Array(numGroups).fill(groupSize).join(' + ');
+            document.getElementById('repeated-addition-text').innerText = `${addTerms} = ${total}`;
+
+            document.getElementById('eq-group-count').innerText = numGroups;
+            document.getElementById('eq-group-size').innerText = groupSize;
+            document.getElementById('eq-total').innerText = total;
+        }
+
+        /* ========================================================
+           MODULE 2: SHOW & GROW PRACTICE LOGIC
+           ======================================================== */
+        function initShowTask() {
+            const task = state.show.tasks[state.show.taskIndex];
+            document.getElementById('show-task-num').innerText = `${state.show.taskIndex + 1} of ${state.show.tasks.length}`;
+            document.getElementById('show-prompt-text').innerHTML = `Build <span class="text-emerald-600">${task.groups} groups of ${task.size}</span> counters.`;
+
+            document.getElementById('show-error-alert').classList.add('hidden');
+
+            // Initialize user group counts
+            state.show.userGroupCounts = Array(task.groups).fill(0);
+
+            renderShowGroups();
+            renderShowAdditionInputs(task.groups);
+
+            // Clear multiplication inputs
+            document.getElementById('input-mult-groups').value = '';
+            document.getElementById('input-mult-size').value = '';
+            document.getElementById('input-mult-total').value = '';
+        }
+
+        function renderShowGroups() {
+            const sandbox = document.getElementById('show-groups-sandbox');
+            sandbox.innerHTML = '';
+
+            state.show.userGroupCounts.forEach((count, idx) => {
+                const groupCircle = document.createElement('div');
+                groupCircle.className = 'relative bg-white border-4 border-emerald-400 rounded-2xl p-4 flex flex-col items-center justify-between shadow-sm min-h-[140px]';
+
+                const itemsDiv = document.createElement('div');
+                itemsDiv.className = 'flex flex-wrap items-center justify-center gap-1 my-2';
+                for (let i = 0; i < count; i++) {
+                    itemsDiv.innerHTML += '<span class="w-5 h-5 bg-emerald-500 rounded-full inline-block shadow-sm"></span>';
+                }
+
+                const controls = document.createElement('div');
+                controls.className = 'flex items-center gap-2 mt-auto';
+                controls.innerHTML = `
+                    <button onclick="changeGroupItemCount(${idx}, -1)" class="w-7 h-7 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-sm text-slate-700 flex items-center justify-center">-</button>
+                    <span class="font-bold text-sm text-slate-800">${count}</span>
+                    <button onclick="changeGroupItemCount(${idx}, 1)" class="w-7 h-7 bg-emerald-100 hover:bg-emerald-200 rounded-lg font-bold text-sm text-emerald-800 flex items-center justify-center">+</button>
+                `;
+
+                groupCircle.appendChild(itemsDiv);
+                groupCircle.appendChild(controls);
+                sandbox.appendChild(groupCircle);
+            });
+        }
+
+        function changeGroupItemCount(groupIndex, delta) {
+            playSound('pop');
+            const newCount = Math.max(0, Math.min(12, state.show.userGroupCounts[groupIndex] + delta));
+            state.show.userGroupCounts[groupIndex] = newCount;
+            renderShowGroups();
+        }
+
+        function renderShowAdditionInputs(numGroups) {
+            const container = document.getElementById('show-addition-inputs');
+            container.innerHTML = '';
+            for (let i = 0; i < numGroups; i++) {
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.id = `input-add-${i}`;
+                input.placeholder = '?';
+                input.className = 'w-14 h-12 text-center rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none font-bold text-lg';
+                container.appendChild(input);
+
+                if (i < numGroups - 1) {
+                    const plus = document.createElement('span');
+                    plus.innerText = '+';
+                    plus.className = 'text-slate-400';
+                    container.appendChild(plus);
+                }
+            }
+            container.innerHTML += `<span class="text-slate-400">=</span><input id="input-add-total" type="number" placeholder="?" class="w-18 h-12 text-center rounded-xl border-2 border-slate-300 focus:border-emerald-500 font-bold text-lg outline-none">`;
+        }
+
+        function checkShowAnswer() {
+            const task = state.show.tasks[state.show.taskIndex];
+            const errorAlert = document.getElementById('show-error-alert');
+            const errorText = document.getElementById('show-error-text');
+
+            // 1. Check Equal Groups Validation
+            const counts = state.show.userGroupCounts;
+            const allEqual = counts.every(val => val === counts[0] && val > 0);
+
+            if (!allEqual) {
+                playSound('error');
+                errorText.innerText = "Error: Multiplication requires EQUAL groups! Make sure every circle has the exact same number of counters.";
+                errorAlert.classList.remove('hidden');
+                return;
+            }
+
+            if (counts[0] !== task.size) {
+                playSound('error');
+                errorText.innerText = `You built groups of ${counts[0]}, but the goal asks for groups of ${task.size}!`;
+                errorAlert.classList.remove('hidden');
+                return;
+            }
+
+            // 2. Check Equation Inputs
+            const userGroups = parseInt(document.getElementById('input-mult-groups').value);
+            const userSize = parseInt(document.getElementById('input-mult-size').value);
+            const userTotal = parseInt(document.getElementById('input-mult-total').value);
+
+            if (userGroups !== task.groups || userSize !== task.size || userTotal !== (task.groups * task.size)) {
+                playSound('error');
+                errorText.innerText = `Check your multiplication equation! It should be ${task.groups} × ${task.size} = ${task.groups * task.size}.`;
+                errorAlert.classList.remove('hidden');
+                return;
+            }
+
+            // SUCCESS!
+            playSound('success');
+            confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+
+            state.coins += 20;
+            state.stars += 2;
+            updateUserHeader();
+
+            logActivity(`Mastered ${task.groups} groups of ${task.size}`);
+
+            errorAlert.classList.add('hidden');
+
+            if (state.show.taskIndex < state.show.tasks.length - 1) {
+                state.show.taskIndex++;
+                setTimeout(() => {
+                    initShowTask();
+                }, 1200);
+            } else {
+                alert("🎉 Congratulations! You completed all Show & Grow challenges!");
+                state.show.taskIndex = 0;
+                initShowTask();
+            }
+        }
+
+        /* ========================================================
+           MODULE 3: MATH EXPLORER LOGIC
+           ======================================================== */
+        function setExplorerModel(modelType) {
+            playSound('pop');
+            state.explorer.selectedModel = modelType;
+
+            ['groups', 'array', 'numberline'].forEach(m => {
+                const btn = document.getElementById(`btn-model-${m}`);
+                if (btn) {
+                    btn.className = (m === modelType)
+                        ? "p-3 border-2 border-purple-600 bg-purple-50 rounded-2xl text-xs font-bold text-purple-700 flex flex-col items-center gap-1 shadow-sm"
+                        : "p-3 border-2 border-slate-200 rounded-2xl text-xs font-bold text-slate-600 flex flex-col items-center gap-1 hover:bg-slate-50";
+                }
+            });
+
+            renderExplorerModel();
+        }
+
+        function renderExplorerModel() {
+            const scenario = state.explorer.scenarios[state.explorer.scenarioIndex];
+            const canvas = document.getElementById('explorer-visual-canvas');
+            canvas.innerHTML = '';
+
+            document.getElementById('explorer-scenario-num').innerText = state.explorer.scenarioIndex + 1;
+            document.getElementById('explorer-story-text').innerText = `"${scenario.story}"`;
+
+            if (state.explorer.selectedModel === 'array') {
+                document.getElementById('explorer-model-title').innerText = `Visual Model: Array Grid (${scenario.groups} rows × ${scenario.size} columns)`;
+                
+                const grid = document.createElement('div');
+                grid.className = 'grid gap-2 p-4 bg-white rounded-2xl border border-purple-200 shadow-sm';
+                grid.style.gridTemplateColumns = `repeat(${scenario.size}, minmax(0, 1fr))`;
+
+                for (let r = 0; r < scenario.groups; r++) {
+                    for (let c = 0; c < scenario.size; c++) {
+                        grid.innerHTML += `<div class="w-8 h-8 md:w-10 md:h-10 bg-purple-500 rounded-xl flex items-center justify-center text-white font-bold text-xs shadow-sm transform hover:scale-110 transition">🥕</div>`;
+                    }
+                }
+                canvas.appendChild(grid);
+
+            } else if (state.explorer.selectedModel === 'groups') {
+                document.getElementById('explorer-model-title').innerText = `Visual Model: Equal Groups (${scenario.groups} groups of ${scenario.size})`;
+                
+                const container = document.createElement('div');
+                container.className = 'flex flex-wrap items-center justify-center gap-4';
+
+                for (let g = 0; g < scenario.groups; g++) {
+                    const circle = document.createElement('div');
+                    circle.className = 'w-24 h-24 bg-white border-2 border-purple-400 rounded-full flex flex-wrap items-center justify-center p-2 gap-1 shadow-sm';
+                    for (let i = 0; i < scenario.size; i++) {
+                        circle.innerHTML += '<span class="w-4 h-4 bg-purple-500 rounded-full"></span>';
+                    }
+                    container.appendChild(circle);
+                }
+                canvas.appendChild(container);
+
+            } else if (state.explorer.selectedModel === 'numberline') {
+                document.getElementById('explorer-model-title').innerText = `Visual Model: Number Line (${scenario.groups} jumps of ${scenario.size})`;
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'w-full space-y-4';
+                
+                let lineHTML = `<div class="flex items-center justify-between border-b-4 border-slate-700 pb-2 px-2">`;
+                const maxVal = scenario.groups * scenario.size;
+                for (let i = 0; i <= maxVal; i += scenario.size) {
+                    lineHTML += `<div class="text-center font-bold text-xs text-purple-800">
+                        <div class="h-3 w-0.5 bg-slate-700 mx-auto"></div>
+                        ${i}
+                    </div>`;
+                }
+                lineHTML += `</div>`;
+                wrapper.innerHTML = lineHTML;
+                canvas.appendChild(wrapper);
+            }
+        }
+
+        function checkExplorerAnswer() {
+            const scenario = state.explorer.scenarios[state.explorer.scenarioIndex];
+            const userAns = parseInt(document.getElementById('explorer-ans-input').value);
+
+            if (userAns === scenario.answer) {
+                playSound('success');
+                confetti({ particleCount: 70, spread: 60 });
+                state.coins += 15;
+                updateUserHeader();
+                alert("🌟 Correct answer! Great problem solving!");
+                nextExplorerScenario();
+            } else {
+                playSound('error');
+                alert("Oops! Count the visual model carefully and try again.");
+            }
+        }
+
+        function nextExplorerScenario() {
+            state.explorer.scenarioIndex = (state.explorer.scenarioIndex + 1) % state.explorer.scenarios.length;
+            document.getElementById('explorer-ans-input').value = '';
+            renderExplorerModel();
+        }
+
+        /* ========================================================
+           MODULE 4: MASCOT LOGIC
+           ======================================================== */
+        function buyItem(type, symbol, cost) {
+            if (state.coins < cost) {
+                playSound('error');
+                alert("You need more coins! Complete Show & Grow practice tasks to earn coins.");
+                return;
+            }
+
+            playSound('success');
+            state.coins -= cost;
+            updateUserHeader();
+
+            if (type === 'hat') {
+                state.mascot.hat = symbol;
+                document.getElementById('mascot-overlay-hat').innerText = symbol;
+            } else if (type === 'glasses') {
+                state.mascot.glasses = symbol;
+                document.getElementById('mascot-overlay-glasses').innerText = symbol;
+            }
+        }
+
+        function resetMascot() {
+            playSound('pop');
+            state.mascot.hat = '';
+            state.mascot.glasses = '';
+            document.getElementById('mascot-overlay-hat').innerText = '';
+            document.getElementById('mascot-overlay-glasses').innerText = '';
+        }
+
+        /* ========================================================
+           UTILITIES & APP INIT
+           ======================================================== */
+        function updateUserHeader() {
+            document.getElementById('user-coins').innerText = state.coins;
+            document.getElementById('user-stars').innerText = state.stars;
+            document.getElementById('user-streak').innerText = state.streak;
+            document.getElementById('shop-coin-display').innerText = state.coins;
+        }
+
+        function logActivity(text) {
+            const container = document.getElementById('teacher-activity-log');
+            if (container) {
+                const logItem = document.createElement('div');
+                logItem.className = 'flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs';
+                logItem.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="bg-emerald-500 text-white w-8 h-8 rounded-xl flex items-center justify-center font-bold">✓</span>
+                        <div>
+                            <div class="font-bold text-slate-800 text-sm">${text}</div>
+                            <div class="text-slate-500">Show & Grow Practice Module</div>
+                        </div>
+                    </div>
+                    <span class="text-slate-400 font-semibold">Just now</span>
+                `;
+                container.prepend(logItem);
+            }
+        }
+
+        // Initialize App on window load
+        window.onload = function() {
+            updateThinkLesson();
+            updateUserHeader();
+        };
+    </script>
+</body>
+</html>

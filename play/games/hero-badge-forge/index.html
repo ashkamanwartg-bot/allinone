@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hero Badge Forge | LearnFun</title><meta name="description" content="Style a superhero badge with colours, corners and shadows in CSS."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="../lib/tailwind.js"></script>
+  <!-- Google Fonts: Titan One, Fredoka, Space Grotesk, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;800&family=Titan+One&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            pop: ['"Titan One"', 'cursive', 'sans-serif'],
+            body: ['"Fredoka"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            popYellow: '#FFE600',
+            popPink: '#FF2A85',
+            popCyan: '#00F0FF',
+            popViolet: '#7B2CBF',
+            popGreen: '#10E775',
+            popOrange: '#FF6B00',
+            ink: '#0C0E1A',
+            inkCard: '#15192E',
+            inkBorder: '#000000',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* 2.5D Isometric & Neobrutalist Pop Style */
+    :root {
+      --card-shadow: 7px 7px 0px #000000;
+      --card-shadow-sm: 4px 4px 0px #000000;
+      --card-shadow-lg: 10px 10px 0px #000000;
+      --card-shadow-active: 2px 2px 0px #000000;
+    }
+
+    body {
+      background-color: #0d1021;
+      background-image: 
+        radial-gradient(#273059 1.5px, transparent 1.5px),
+        radial-gradient(#1e2445 1.5px, #0d1021 1.5px);
+      background-size: 30px 30px;
+      background-position: 0 0, 15px 15px;
+    }
+
+    .pop-box {
+      border: 3.5px solid #000000;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+    }
+
+    .pop-box-sm {
+      border: 3px solid #000000;
+      box-shadow: var(--card-shadow-sm);
+    }
+
+    .pop-btn {
+      border: 3.5px solid #000000;
+      box-shadow: var(--card-shadow);
+      transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      user-select: none;
+    }
+    .pop-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 9px 9px 0px #000000;
+    }
+    .pop-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: var(--card-shadow-active);
+    }
+
+    /* 2.5D Isometric Badge Stage */
+    .iso-stage {
+      perspective: 1100px;
+      perspective-origin: 50% 40%;
+    }
+
+    .badge-3d-plate {
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease-out;
+      transform: rotateX(16deg) rotateY(-10deg) rotateZ(1deg);
+      box-shadow: 
+        0 20px 40px -10px rgba(0,0,0,0.8),
+        -10px 14px 0px rgba(0,0,0,0.9),
+        0 0 45px rgba(0, 240, 255, 0.15);
+    }
+
+    .badge-3d-plate:hover {
+      transform: rotateX(10deg) rotateY(-4deg) rotateZ(0deg) translateY(-8px);
+    }
+
+    /* Pop slider styling */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: #090B14;
+      height: 14px;
+      border-radius: 999px;
+      border: 3px solid #000000;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #FFE600;
+      border: 3px solid #000000;
+      box-shadow: 2px 2px 0px #000000;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.1s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+      background: #00F0FF;
+    }
+
+    /* Comic halftone dot accent */
+    .halftone-overlay {
+      background-image: radial-gradient(#000000 20%, transparent 20%);
+      background-position: 0 0;
+      background-size: 8px 8px;
+      opacity: 0.18;
+      pointer-events: none;
+    }
+
+    /* 2.5D Layer depth extrusion */
+    .extrusion-text {
+      text-shadow: 
+        1px 1px 0 #000,
+        2px 2px 0 #000,
+        3px 3px 0 #000,
+        4px 4px 0 #000;
+    }
+
+    /* Laser strike sweep animation */
+    @keyframes laser-sweep {
+      0% { left: -10%; opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { left: 110%; opacity: 0; }
+    }
+    .laser-line-anim {
+      animation: laser-sweep 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    /* Shake animation on invalid check */
+    @keyframes pop-shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake {
+      animation: pop-shake 0.35s ease;
+    }
+  </style>
+</head>
+<body class="text-white font-body min-h-screen selection:bg-popPink selection:text-white flex flex-col justify-between overflow-x-hidden">
+
+  <!-- Top Navigation & Brilliant-style Progress Bar -->
+  <header class="w-full bg-[#111428] border-b-4 border-black px-4 py-3 sm:px-8 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+      
+      <!-- Brand & Mission Label -->
+      <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start">
+        <div class="flex items-center gap-2.5">
+          <div class="w-12 h-12 rounded-2xl bg-popYellow border-3 border-black pop-box-sm flex items-center justify-center text-black text-2xl font-pop rotate-[-3deg]">
+            ⚡
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-pop text-lg sm:text-xl text-white tracking-wider">HERO BADGE FORGE</span>
+              <span class="bg-popPink text-white font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-full border-2 border-black rotate-[2deg]">2.5D LAB</span>
+            </div>
+            <p class="text-xs text-slate-400 font-medium">CSS Mastery Engine</p>
+          </div>
+        </div>
+
+        <!-- Audio Toggle for Mobile & Desktop -->
+        <button id="sfx-btn" onclick="toggleAudio()" class="pop-btn bg-[#1d2243] hover:bg-[#282e5c] text-xs font-mono font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 text-slate-200">
+          <span id="sfx-icon">🔊</span>
+          <span class="hidden sm:inline">SOUND</span>
+        </button>
+      </div>
+
+      <!-- Brilliant-style Step Progress Indicators -->
+      <div class="flex items-center gap-2 sm:gap-3 w-full md:w-auto justify-center">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button onclick="jumpToStage(1)" id="step-dot-1" class="step-dot w-9 h-9 sm:w-10 sm:h-10 rounded-xl font-pop text-sm flex items-center justify-center border-3 border-black pop-box-sm bg-popYellow text-black">1</button>
+          <div class="w-3 sm:w-5 h-1.5 bg-black rounded-full"></div>
+          <button onclick="jumpToStage(2)" id="step-dot-2" class="step-dot w-9 h-9 sm:w-10 sm:h-10 rounded-xl font-pop text-sm flex items-center justify-center border-3 border-black pop-box-sm bg-[#1e2447] text-slate-400">2</button>
+          <div class="w-3 sm:w-5 h-1.5 bg-black rounded-full"></div>
+          <button onclick="jumpToStage(3)" id="step-dot-3" class="step-dot w-9 h-9 sm:w-10 sm:h-10 rounded-xl font-pop text-sm flex items-center justify-center border-3 border-black pop-box-sm bg-[#1e2447] text-slate-400">3</button>
+          <div class="w-3 sm:w-5 h-1.5 bg-black rounded-full"></div>
+          <button onclick="jumpToStage(4)" id="step-dot-4" class="step-dot w-9 h-9 sm:w-10 sm:h-10 rounded-xl font-pop text-sm flex items-center justify-center border-3 border-black pop-box-sm bg-[#1e2447] text-slate-400">4</button>
+          <div class="w-3 sm:w-5 h-1.5 bg-black rounded-full"></div>
+          <button onclick="jumpToStage(5)" id="step-dot-5" class="step-dot w-9 h-9 sm:w-10 sm:h-10 rounded-xl font-pop text-sm flex items-center justify-center border-3 border-black pop-box-sm bg-[#1e2447] text-slate-400">5</button>
+        </div>
+
+        <div class="hidden lg:flex flex-col ml-3 pl-3 border-l-2 border-slate-700">
+          <span class="text-[10px] uppercase font-mono text-slate-400 font-bold">Forge Sync</span>
+          <span id="sync-counter" class="text-xs font-pop text-popGreen">0 / 5 Complete</span>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+    <!-- LEFT: 2.5D Isometric Live Holo-Plate & Code Terminal (7 cols) -->
+    <div class="lg:col-span-7 flex flex-col gap-6">
+
+      <!-- 2.5D Badge Viewing Chamber -->
+      <div class="iso-stage relative w-full bg-[#141830] border-4 border-black rounded-3xl p-6 sm:p-8 pop-box overflow-hidden flex flex-col items-center justify-center min-h-[430px]">
+        
+        <!-- Comic Dot & Radial Glow Layers -->
+        <div class="halftone-overlay absolute inset-0"></div>
+        <div class="absolute -top-16 -right-16 w-60 h-60 bg-popPink/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-16 -left-16 w-60 h-60 bg-popCyan/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- 3D Pedestal Perspective Floor -->
+        <div class="absolute bottom-6 w-72 h-24 rounded-full bg-black/40 blur-md transform rotateX(65deg) pointer-events-none"></div>
+
+        <!-- Top Badge Mode Chip -->
+        <div class="absolute top-4 left-5 right-5 flex items-center justify-between z-10">
+          <span class="font-mono text-xs font-black uppercase tracking-wider bg-black/80 px-3 py-1 rounded-lg border-2 border-slate-700 text-popCyan flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-popCyan animate-ping"></span>
+            2.5D Tactile Pedestal
+          </span>
+          <span id="stage-mini-pill" class="font-pop text-xs bg-popYellow text-black px-2.5 py-1 rounded-lg border-2 border-black">
+            LEVEL 1: IDENTITY
+          </span>
+        </div>
+
+        <!-- THE 2.5D SUPERHERO BADGE SHIELD -->
+        <div id="badge-shield" class="badge-3d-plate relative z-10 w-full max-w-sm rounded-[32px] bg-gradient-to-b from-[#1b2246] via-[#151936] to-[#0c0f24] border-4 border-black p-6 sm:p-8 text-center select-none cursor-grab active:cursor-grabbing">
+          
+          <!-- Gloss highlight strip -->
+          <div class="absolute top-2 left-6 right-6 h-4 bg-white/10 rounded-full blur-[1px] pointer-events-none"></div>
+
+          <!-- Crest / Emblem (Stage 5 Target) -->
+          <div class="flex justify-center mb-3">
+            <div id="emblem-anchor" class="inline-block transition-transform duration-200" style="transform: rotate(0deg);">
+              <div class="w-18 h-18 sm:w-20 sm:h-20 bg-gradient-to-tr from-popOrange to-popYellow rounded-2xl border-4 border-black pop-box-sm flex items-center justify-center p-2">
+                <svg class="w-10 h-10 sm:w-12 sm:h-12 text-black fill-current drop-shadow-sm" viewBox="0 0 24 24">
+                  <path d="M12 2L2 19h20L12 2zm0 4l6.5 11h-13L12 6z"/>
+                  <polygon points="13,3 7,13 12,13 11,21 17,11 12,11" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Name (Stage 1 & Stage 2 Target) -->
+          <div class="px-2 py-1 min-h-[76px] flex items-center justify-center">
+            <h1 id="hero-title" class="font-pop tracking-normal transition-all duration-150 inline-block leading-tight text-center"
+                style="font-size: 24px; font-weight: normal; color: #94a3b8; text-shadow: none;">
+              THUNDER KID
+            </h1>
+          </div>
+
+          <!-- Hero Motto (Stage 3 Target) -->
+          <div class="mt-2 min-h-[34px] flex items-center justify-center">
+            <p id="hero-motto" class="font-mono text-sm tracking-wide transition-all duration-150 text-popCyan font-bold"
+               style="text-transform: none;">
+              fastest runner alive in the galaxy
+            </p>
+          </div>
+
+          <!-- Weakness Kryptonite Tags (Stage 4 Target) -->
+          <div class="mt-5 pt-4 border-t-3 border-black/80">
+            <div class="font-mono text-[11px] uppercase tracking-widest text-slate-400 mb-2 flex items-center justify-center gap-1.5 font-black">
+              <span>⚠️ ENEMY KRYPTONITE</span>
+            </div>
+            
+            <div id="weakness-zone" class="relative flex flex-wrap items-center justify-center gap-2">
+              <!-- Laser line beam element for animation -->
+              <div id="laser-beam-bar" class="hidden absolute h-1.5 bg-popPink border-y border-white shadow-[0_0_12px_#ff2a85] z-20 rounded-full w-full pointer-events-none"></div>
+
+              <span class="weakness-tag text-xs font-mono font-bold px-3 py-1 rounded-xl bg-red-500/20 border-2 border-red-500 text-red-300 transition-all duration-200" style="text-decoration: none;">
+                Broccoli
+              </span>
+              <span class="weakness-tag text-xs font-mono font-bold px-3 py-1 rounded-xl bg-red-500/20 border-2 border-red-500 text-red-300 transition-all duration-200" style="text-decoration: none;">
+                Maths Homework
+              </span>
+              <span class="weakness-tag text-xs font-mono font-bold px-3 py-1 rounded-xl bg-red-500/20 border-2 border-red-500 text-red-300 transition-all duration-200" style="text-decoration: none;">
+                Alarm Clocks
+              </span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Quick 2.5D Drag Tip -->
+        <div class="mt-4 text-[11px] font-mono text-slate-400 flex items-center gap-1.5">
+          <span>✨ Hover or drag the badge to feel the 2.5D depth!</span>
+        </div>
+      </div>
+
+      <!-- Live Pop CSS Code Terminal (Brilliant-style syntax feedback) -->
+      <div class="bg-[#090b14] border-4 border-black rounded-3xl p-5 pop-box overflow-hidden font-mono text-xs">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b-2 border-black/80">
+          <div class="flex items-center gap-2">
+            <div class="w-3.5 h-3.5 rounded-full bg-popPink border-2 border-black"></div>
+            <div class="w-3.5 h-3.5 rounded-full bg-popYellow border-2 border-black"></div>
+            <div class="w-3.5 h-3.5 rounded-full bg-popGreen border-2 border-black"></div>
+            <span class="text-slate-300 font-extrabold ml-1 tracking-wider text-[11px]">HERO-STYLESHEET.CSS</span>
+          </div>
+          <span class="text-[10px] text-popCyan font-bold bg-popCyan/10 border border-popCyan/40 px-2 py-0.5 rounded">REAL-TIME INSPECTOR</span>
+        </div>
+
+        <div class="space-y-3 leading-relaxed text-slate-300">
+          <div>
+            <span class="text-popPink font-bold">#hero-title</span> <span class="text-white">{</span>
+            <div class="pl-5 border-l-2 border-slate-800 ml-1">
+              <div><span class="text-popCyan">font-size</span>: <span id="code-size" class="text-popYellow font-bold">24px</span>;</div>
+              <div><span class="text-popCyan">font-weight</span>: <span id="code-weight" class="text-popYellow font-bold">normal</span>;</div>
+              <div><span class="text-popCyan">color</span>: <span id="code-color" class="text-popYellow font-bold">#94a3b8</span>;</div>
+              <div><span class="text-popCyan">text-shadow</span>: <span id="code-shadow" class="text-popYellow font-bold">none</span>;</div>
+            </div>
+            <span class="text-white">}</span>
+          </div>
+
+          <div>
+            <span class="text-popPink font-bold">#hero-motto</span> <span class="text-white">{</span>
+            <div class="pl-5 border-l-2 border-slate-800 ml-1">
+              <div><span class="text-popCyan">text-transform</span>: <span id="code-transform" class="text-popYellow font-bold">none</span>;</div>
+            </div>
+            <span class="text-white">}</span>
+          </div>
+
+          <div>
+            <span class="text-popPink font-bold">.weakness-tag</span> <span class="text-white">{</span>
+            <div class="pl-5 border-l-2 border-slate-800 ml-1">
+              <div><span class="text-popCyan">text-decoration</span>: <span id="code-decoration" class="text-popYellow font-bold">none</span>;</div>
+            </div>
+            <span class="text-white">}</span>
+          </div>
+
+          <div>
+            <span class="text-popPink font-bold">#hero-emblem</span> <span class="text-white">{</span>
+            <div class="pl-5 border-l-2 border-slate-800 ml-1">
+              <div><span class="text-popCyan">transform</span>: <span id="code-rotate" class="text-popYellow font-bold">rotate(0deg)</span>;</div>
+            </div>
+            <span class="text-white">}</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Brilliant.org Style Challenge Station (5 cols) -->
+    <div class="lg:col-span-5 flex flex-col gap-6">
+
+      <!-- Active Challenge Card -->
+      <div id="challenge-card" class="bg-[#141830] border-4 border-black rounded-3xl p-6 sm:p-7 pop-box flex flex-col justify-between min-h-[580px] relative overflow-hidden">
+        
+        <!-- Background Pop Accent -->
+        <div class="absolute top-0 right-0 w-32 h-32 bg-popYellow/10 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div>
+          <!-- Challenge Header -->
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span id="challenge-tag" class="font-mono text-xs font-black px-3 py-1 rounded-xl bg-popYellow text-black border-2 border-black">
+              STAGE 1 OF 5
+            </span>
+            <span id="concept-tag" class="font-mono text-[11px] font-bold text-popCyan bg-popCyan/10 border border-popCyan/40 px-2 py-0.5 rounded-lg">
+              Typography Basics
+            </span>
+          </div>
+
+          <h2 id="stage-heading" class="font-pop text-2xl sm:text-3xl text-white tracking-wide leading-tight mb-2">
+            1. IDENTITY STRENGTH
+          </h2>
+
+          <p id="stage-story" class="text-slate-200 text-sm sm:text-base leading-snug font-medium mb-4">
+            The superhero's name is too faint! Make the title <strong class="text-popYellow">huge (60px)</strong>, <strong class="text-popYellow">bold</strong>, and blast it with <strong class="text-popYellow">radioactive yellow (#FFE600)</strong>!
+          </p>
+
+          <!-- Brilliant Didactic Concept Box -->
+          <div class="bg-[#0b0e20] border-3 border-black rounded-2xl p-3.5 mb-5 pop-box-sm">
+            <div class="flex items-center gap-2 font-mono text-xs font-black text-popGreen mb-1">
+              <span>💡 HOW CSS WORKS</span>
+            </div>
+            <p id="concept-tip" class="text-xs text-slate-300 font-medium leading-relaxed">
+              In CSS, <code class="text-popCyan font-bold">font-size</code> governs dimensions, <code class="text-popCyan font-bold">font-weight</code> thickens letterforms, and <code class="text-popCyan font-bold">color</code> fills the glyphs.
+            </p>
+          </div>
+
+          <!-- INTERACTIVE CONTROLS CONTAINER -->
+          <div id="controls-viewport" class="space-y-4">
+            
+            <!-- STAGE 1: Font Size, Weight, Color -->
+            <div id="controls-1" class="stage-control-group space-y-4">
+              <div class="bg-[#191f3d] p-3.5 rounded-2xl border-3 border-black pop-box-sm">
+                <div class="flex justify-between items-center text-xs font-mono font-bold mb-2">
+                  <span class="text-slate-200">font-size</span>
+                  <span id="slider-size-val" class="text-popYellow font-pop text-base">24px</span>
+                </div>
+                <input id="slider-size" type="range" min="16" max="60" value="24" step="2" class="w-full" oninput="handleSizeChange(this.value)">
+                <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1 font-bold">
+                  <span>16px (Tiny)</span>
+                  <span>Target: 60px</span>
+                </div>
+              </div>
+
+              <div class="bg-[#191f3d] p-3.5 rounded-2xl border-3 border-black pop-box-sm flex items-center justify-between">
+                <div>
+                  <div class="font-mono text-xs font-bold text-slate-200">font-weight</div>
+                  <div class="text-[11px] text-slate-400 font-medium">Toggle heavy impact styling</div>
+                </div>
+                <button id="btn-bold" onclick="toggleBold()" class="pop-btn px-4 py-2 rounded-xl bg-[#2b3360] font-pop text-xs text-slate-200 hover:text-white">
+                  NORMAL
+                </button>
+              </div>
+
+              <div class="bg-[#191f3d] p-3.5 rounded-2xl border-3 border-black pop-box-sm">
+                <div class="font-mono text-xs font-bold text-slate-200 mb-2">color (Hero Palette)</div>
+                <div class="grid grid-cols-4 gap-2">
+                  <button onclick="pickColor('#94a3b8')" class="pop-btn py-2 rounded-xl bg-slate-600 text-[11px] font-pop">Slate</button>
+                  <button onclick="pickColor('#00F0FF')" class="pop-btn py-2 rounded-xl bg-popCyan text-black text-[11px] font-pop">Cyan</button>
+                  <button onclick="pickColor('#FF2A85')" class="pop-btn py-2 rounded-xl bg-popPink text-white text-[11px] font-pop">Pink</button>
+                  <button onclick="pickColor('#FFE600')" class="pop-btn py-2 rounded-xl bg-popYellow text-black text-[11px] font-pop ring-2 ring-white">Yellow ⚡</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- STAGE 2: Text Shadow (X, Y, Aura Color) -->
+            <div id="controls-2" class="stage-control-group hidden space-y-4">
+              <div class="bg-[#191f3d] p-3.5 rounded-2xl border-3 border-black pop-box-sm">
+                <div class="flex justify-between items-center text-xs font-mono font-bold mb-2">
+                  <span class="text-slate-200">X-Offset (Horizontal Shift)</span>
+                  <span id="slider-x-val" class="text-popYellow font-pop text-base">0px</span>
+                </div>
+                <input id="slider-shadow-x" type="range" min="0" max="8" value="0" step="1" class="w-full" oninput="handleShadowChange()">
+              </div>
+
+              <div class="bg-[#191f3d] p-3.5 rounded-2xl border-3 border-black pop-box-sm">
+                <div class="flex justify-between items-center text-xs font-mono font-bold mb-2">
+                  <span class="text-slate-200">Y-Offset (Vertical Shift)</span>
+                  <span id="slider-y-val" class="text-popYellow font-pop text-base">0px</span>
+                </div>
+                <input id="slider-shadow-y" type="range" min="0" max="8" value="0" step="1" class="w-full" oninput="handleShadowChange()">
+              </div>
+
+              <div class="bg-[#191f3d] p-3.5 rounded-2xl border-3 border-black pop-box-sm">
+                <div class="font-mono text-xs font-bold text-slate-200 mb-2">Aura Color</div>
+                <div class="grid grid-cols-3 gap-2">
+                  <button onclick="pickShadowColor('transparent')" class="pop-btn py-2 rounded-xl bg-slate-700 text-xs font-pop text-slate-300">None</button>
+                  <button onclick="pickShadowColor('#00F0FF')" class="pop-btn py-2 rounded-xl bg-popCyan text-black text-xs font-pop">Cyan</button>
+                  <button onclick="pickShadowColor('orange')" class="pop-btn py-2 rounded-xl bg-popOrange text-white text-xs font-pop ring-2 ring-white">Orange 🔥</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- STAGE 3: Text Transform Chips -->
+            <div id="controls-3" class="stage-control-group hidden space-y-3">
+              <p class="text-xs font-mono text-slate-300 font-bold mb-1">Select the correct casing rule:</p>
+
+              <button onclick="pickTransform('none')" class="transform-chip w-full pop-btn p-3 rounded-2xl bg-[#191f3d] text-left flex items-center justify-between">
+                <div>
+                  <div class="font-mono font-bold text-xs text-white">text-transform: none;</div>
+                  <div class="text-[11px] text-slate-400 font-medium">Leaves characters as raw entered lowercase</div>
+                </div>
+                <span class="text-xs font-pop opacity-60">raw</span>
+              </button>
+
+              <button onclick="pickTransform('uppercase')" class="transform-chip w-full pop-btn p-3 rounded-2xl bg-[#191f3d] text-left flex items-center justify-between">
+                <div>
+                  <div class="font-mono font-bold text-xs text-white">text-transform: uppercase;</div>
+                  <div class="text-[11px] text-slate-400 font-medium">ALL LETTERS FORCED CAPITAL</div>
+                </div>
+                <span class="text-xs font-pop opacity-60">ALL CAPS</span>
+              </button>
+
+              <button onclick="pickTransform('capitalize')" class="transform-chip w-full pop-btn p-3 rounded-2xl bg-popYellow text-black text-left flex items-center justify-between">
+                <div>
+                  <div class="font-mono font-black text-xs">text-transform: capitalize;</div>
+                  <div class="text-[11px] text-slate-900 font-semibold">Capitalizes Each Initial Word (Title Case)</div>
+                </div>
+                <span class="text-lg">⭐</span>
+              </button>
+            </div>
+
+            <!-- STAGE 4: Text Decoration Laser Strike -->
+            <div id="controls-4" class="stage-control-group hidden space-y-4">
+              <p class="text-xs font-mono text-slate-300 font-bold">Equip strike-through markup to neutralize vulnerabilities:</p>
+              
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="pickDecoration('none')" class="pop-btn py-2.5 rounded-xl bg-[#191f3d] text-xs font-mono font-bold">none</button>
+                <button onclick="pickDecoration('underline')" class="pop-btn py-2.5 rounded-xl bg-[#191f3d] text-xs font-mono font-bold underline">underline</button>
+                <button onclick="pickDecoration('line-through')" class="pop-btn py-2.5 rounded-xl bg-popPink text-white text-xs font-mono font-black line-through">line-through</button>
+              </div>
+
+              <!-- Interactive Laser Trigger -->
+              <div class="bg-gradient-to-r from-red-950/60 via-[#1a1329] to-red-950/60 p-4 rounded-2xl border-3 border-black pop-box-sm text-center">
+                <div class="text-xs font-pop text-popPink mb-2 tracking-wide">LASER KRYPTONITE CANNON</div>
+                <button onclick="fireLaserStrike()" class="pop-btn px-5 py-3 rounded-2xl bg-popPink hover:bg-pink-500 text-white font-pop text-sm flex items-center justify-center gap-2 mx-auto w-full">
+                  <span>⚡ FIRE LASER STRIKE-THROUGH</span>
+                </button>
+                <p class="text-[11px] text-slate-400 font-mono mt-2">Applies <code class="text-popPink">text-decoration: line-through;</code> across all vulnerabilities.</p>
+              </div>
+            </div>
+
+            <!-- STAGE 5: 2D Transform Rotate Dial -->
+            <div id="controls-5" class="stage-control-group hidden space-y-4">
+              <div class="bg-[#191f3d] p-3.5 rounded-2xl border-3 border-black pop-box-sm">
+                <div class="flex justify-between items-center text-xs font-mono font-bold mb-2">
+                  <span class="text-slate-200">transform: rotate(...)</span>
+                  <span id="slider-rotate-val" class="text-popYellow font-pop text-base">0deg</span>
+                </div>
+                <input id="slider-rotate" type="range" min="-45" max="45" value="0" step="1" class="w-full" oninput="handleRotation(this.value)">
+                <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1 font-bold">
+                  <span>-45°</span>
+                  <span>Target: +15°</span>
+                  <span>+45°</span>
+                </div>
+              </div>
+
+              <div class="bg-[#191f3d] p-3.5 rounded-2xl border-3 border-black pop-box-sm">
+                <div class="font-mono text-xs font-bold text-slate-200 mb-2">Lock Presets:</div>
+                <div class="grid grid-cols-4 gap-2">
+                  <button onclick="setAnglePreset(-15)" class="pop-btn py-2 rounded-xl bg-[#282f57] text-xs font-mono font-bold">-15°</button>
+                  <button onclick="setAnglePreset(0)" class="pop-btn py-2 rounded-xl bg-[#282f57] text-xs font-mono font-bold">0°</button>
+                  <button onclick="setAnglePreset(15)" class="pop-btn py-2 rounded-xl bg-popYellow text-black text-xs font-pop font-bold">+15° 🔒</button>
+                  <button onclick="setAnglePreset(30)" class="pop-btn py-2 rounded-xl bg-[#282f57] text-xs font-mono font-bold">+30°</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ACTION FOOTER: Check Answer / Next Step with Brilliant-style drawer -->
+        <div class="pt-5 mt-6 border-t-3 border-black flex flex-col gap-3">
+          
+          <!-- Immediate Didactic Feedback Box (shown on check or error) -->
+          <div id="feedback-drawer" class="hidden p-4 rounded-2xl border-3 border-black pop-box-sm transition-all duration-200">
+            <div class="flex items-start gap-2.5">
+              <span id="feedback-icon" class="text-2xl">🎉</span>
+              <div>
+                <h4 id="feedback-title" class="font-pop text-sm text-white">EXCELLENT!</h4>
+                <p id="feedback-desc" class="text-xs text-slate-200 mt-0.5 font-medium leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button id="prev-step-btn" onclick="prevStep()" class="pop-btn px-4 py-3 rounded-2xl bg-[#1d2243] text-slate-300 font-pop text-xs hover:text-white" style="display: none;">
+              ← BACK
+            </button>
+            <button id="check-btn" onclick="checkCurrentStep()" class="pop-btn flex-1 py-3.5 rounded-2xl bg-popGreen text-black font-pop text-sm tracking-wide flex items-center justify-center gap-2">
+              <span>CHECK ANSWER</span>
+              <span>⚡</span>
+            </button>
+            <button id="next-step-btn" onclick="nextStep()" class="pop-btn flex-1 py-3.5 rounded-2xl bg-popCyan text-black font-pop text-sm tracking-wide hidden items-center justify-center gap-2">
+              <span>CONTINUE</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Complete Certificate Banner (Unlocked when 5/5) -->
+      <div id="badge-mastery-modal" class="hidden bg-gradient-to-r from-popYellow via-popOrange to-popPink p-1 rounded-3xl pop-box">
+        <div class="bg-[#12162d] rounded-[22px] p-5 text-center">
+          <span class="text-4xl inline-block mb-1">👑</span>
+          <h3 class="font-pop text-xl text-popYellow">FORGE SYNCHRONIZATION 100%!</h3>
+          <p class="text-xs text-slate-300 font-medium mt-1">All 5 CSS text styling properties have been successfully calibrated.</p>
+          <div class="mt-4 flex items-center justify-center gap-2">
+            <button onclick="copyFullCss()" class="pop-btn px-4 py-2 rounded-xl bg-popCyan text-black font-pop text-xs">
+              📋 Copy Complete CSS
+            </button>
+            <button onclick="restartLab()" class="pop-btn px-4 py-2 rounded-xl bg-[#282f57] text-white font-pop text-xs">
+              ↺ Reset Lab
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <script>
+    /* State Management */
+    const state = {
+      step: 1,
+      totalSteps: 5,
+      sound: true,
+      completed: { 1: false, 2: false, 3: false, 4: false, 5: false },
+      values: {
+        fontSize: 24,
+        fontWeight: 'normal',
+        color: '#94a3b8',
+        shadowX: 0,
+        shadowY: 0,
+        shadowColor: 'transparent',
+        transform: 'none',
+        decoration: 'none',
+        rotation: 0
+      },
+      targets: {
+        1: { size: 60, weight: 'bold', color: '#ffe600' },
+        2: { x: 3, y: 3, color: 'orange' },
+        3: { transform: 'capitalize' },
+        4: { decoration: 'line-through' },
+        5: { rotation: 15 }
+      }
+    };
+
+    /* Web Audio Sound Synthesizer */
+    class PopAudio {
+      constructor() {
+        this.ctx = null;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      playNote(freq, type = 'sine', length = 0.15, gain = 0.08) {
+        if (!state.sound) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const amp = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          amp.gain.setValueAtTime(gain, this.ctx.currentTime);
+          amp.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + length);
+          osc.connect(amp);
+          amp.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + length);
+        } catch(e) {}
+      }
+      pop() { this.playNote(520, 'triangle', 0.08, 0.07); }
+      success() {
+        const arpeggio = [440, 554.37, 659.25, 880];
+        arpeggio.forEach((note, i) => {
+          setTimeout(() => this.playNote(note, 'sine', 0.25, 0.09), i * 90);
+        });
+      }
+      laser() {
+        if (!state.sound) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const amp = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(900, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(100, this.ctx.currentTime + 0.22);
+          amp.gain.setValueAtTime(0.1, this.ctx.currentTime);
+          amp.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.22);
+          osc.connect(amp);
+          amp.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.22);
+        } catch(e) {}
+      }
+      buzz() { this.playNote(140, 'sawtooth', 0.2, 0.08); }
+    }
+    const audio = new PopAudio();
+
+    /* DOM Targets */
+    const heroTitle = document.getElementById('hero-title');
+    const heroMotto = document.getElementById('hero-motto');
+    const emblemAnchor = document.getElementById('emblem-anchor');
+    const weaknessTags = document.querySelectorAll('.weakness-tag');
+    const badgeShield = document.getElementById('badge-shield');
+
+    // Code outputs
+    const codeSize = document.getElementById('code-size');
+    const codeWeight = document.getElementById('code-weight');
+    const codeColor = document.getElementById('code-color');
+    const codeShadow = document.getElementById('code-shadow');
+    const codeTransform = document.getElementById('code-transform');
+    const codeDecoration = document.getElementById('code-decoration');
+    const codeRotate = document.getElementById('code-rotate');
+
+    // Controls DOM
+    const sliderSizeVal = document.getElementById('slider-size-val');
+    const btnBold = document.getElementById('btn-bold');
+    const sliderXVal = document.getElementById('slider-x-val');
+    const sliderYVal = document.getElementById('slider-y-val');
+    const sliderRotateVal = document.getElementById('slider-rotate-val');
+    const feedbackDrawer = document.getElementById('feedback-drawer');
+    const feedbackTitle = document.getElementById('feedback-title');
+    const feedbackDesc = document.getElementById('feedback-desc');
+    const feedbackIcon = document.getElementById('feedback-icon');
+    const checkBtn = document.getElementById('check-btn');
+    const nextStepBtn = document.getElementById('next-step-btn');
+    const prevStepBtn = document.getElementById('prev-step-btn');
+
+    const stageStories = {
+      1: {
+        tag: 'STAGE 1 OF 5',
+        concept: 'Typography Basics',
+        heading: '1. IDENTITY STRENGTH',
+        story: 'The hero\'s name is too faint! Make the title <strong class="text-popYellow">huge (60px)</strong>, <strong class="text-popYellow">bold</strong>, and blast it with <strong class="text-popYellow">radioactive yellow (#FFE600)</strong>!',
+        tip: 'In CSS, <code class="text-popCyan font-bold">font-size</code> controls scale, <code class="text-popCyan font-bold">font-weight</code> thickens the strokes, and <code class="text-popCyan font-bold">color</code> fills the letterforms.',
+        takeaway: 'Notice how changing font-size, font-weight, and color instantly gives the hero an authoritative, commanding presence!'
+      },
+      2: {
+        tag: 'STAGE 2 OF 5',
+        concept: 'Text Shadow',
+        heading: '2. GLOW SHIELD AURA',
+        story: 'Defend against the dark villain army! Project an energetic orange halo behind the hero title with <strong class="text-popOrange">3px X and Y offset</strong> and <strong class="text-popOrange">Orange</strong> color.',
+        tip: '<code class="text-popCyan font-bold">text-shadow: [X-offset] [Y-offset] [color];</code> shifts a duplicate silhouette to create depth and energy halos.',
+        takeaway: 'Great job! The dual 3px shift casts the orange shadow downward and to the right, producing a 2.5D pop depth effect.'
+      },
+      3: {
+        tag: 'STAGE 3 OF 5',
+        concept: 'Text Transform',
+        heading: '3. SECRET DISGUISE',
+        story: 'The secret motto looks messy in all-lowercase. Format it cleanly into <strong class="text-popYellow">Title Case</strong> without retyping any characters in the HTML!',
+        tip: '<code class="text-popCyan font-bold">text-transform: capitalize;</code> dynamically uppercases the first letter of each word in the browser rendering engine.',
+        takeaway: 'Perfect! Text-transform saves you from manually retyping copy and ensures clean capitalization rules across your site.'
+      },
+      4: {
+        tag: 'STAGE 4 OF 5',
+        concept: 'Text Decoration',
+        heading: '4. WEAKNESS PURGE',
+        story: 'Enemy kryptonite items are sapping the superhero\'s energy! Arm your laser line tool to apply <strong class="text-popPink">line-through</strong> across all vulnerabilities.',
+        tip: '<code class="text-popCyan font-bold">text-decoration: line-through;</code> strikes a line directly across text, signaling deleted or neutralized items.',
+        takeaway: 'Enemy kryptonite purged! In web design, line-through is standard for completed todo lists and sale-price markdowns.'
+      },
+      5: {
+        tag: 'STAGE 5 OF 5',
+        concept: '2D Transform',
+        heading: '5. TILT LOCK MECHANISM',
+        story: 'Lock in the dynamic golden crest! Turn the rotational dial to calibrate the emblem to exactly <strong class="text-popYellow">+15 degrees clockwise</strong>.',
+        tip: '<code class="text-popCyan font-bold">transform: rotate(15deg);</code> angles an element without affecting document flow, creating punchy comic angles.',
+        takeaway: 'Emblem locked! The 15-degree dynamic tilt creates action and comic tension, giving your badge a handcrafted 2.5D pop attitude.'
+      }
+    };
+
+    /* Stage 1 Handlers */
+    function handleSizeChange(val) {
+      state.values.fontSize = parseInt(val);
+      heroTitle.style.fontSize = `${val}px`;
+      sliderSizeVal.textContent = `${val}px`;
+      codeSize.textContent = `${val}px`;
+      audio.pop();
+    }
+
+    function toggleBold() {
+      state.values.fontWeight = state.values.fontWeight === 'bold' ? 'normal' : 'bold';
+      heroTitle.style.fontWeight = state.values.fontWeight;
+      btnBold.textContent = state.values.fontWeight.toUpperCase();
+      
+      if (state.values.fontWeight === 'bold') {
+        btnBold.classList.remove('bg-[#2b3360]', 'text-slate-200');
+        btnBold.classList.add('bg-popYellow', 'text-black');
+      } else {
+        btnBold.classList.remove('bg-popYellow', 'text-black');
+        btnBold.classList.add('bg-[#2b3360]', 'text-slate-200');
+      }
+      codeWeight.textContent = state.values.fontWeight;
+      audio.pop();
+    }
+
+    function pickColor(hex) {
+      state.values.color = hex;
+      heroTitle.style.color = hex;
+      codeColor.textContent = hex;
+      audio.pop();
+    }
+
+    /* Stage 2 Handlers */
+    function handleShadowChange() {
+      const x = parseInt(document.getElementById('slider-shadow-x').value);
+      const y = parseInt(document.getElementById('slider-shadow-y').value);
+      state.values.shadowX = x;
+      state.values.shadowY = y;
+      sliderXVal.textContent = `${x}px`;
+      sliderYVal.textContent = `${y}px`;
+      applyShadow();
+      audio.pop();
+    }
+
+    function pickShadowColor(col) {
+      state.values.shadowColor = col;
+      applyShadow();
+      audio.pop();
+    }
+
+    function applyShadow() {
+      const { shadowX, shadowY, shadowColor } = state.values;
+      if (shadowColor === 'transparent' || (shadowX === 0 && shadowY === 0)) {
+        heroTitle.style.textShadow = 'none';
+        codeShadow.textContent = 'none';
+      } else {
+        const val = `${shadowX}px ${shadowY}px ${shadowColor}`;
+        heroTitle.style.textShadow = val;
+        codeShadow.textContent = val;
+      }
+    }
+
+    /* Stage 3 Handlers */
+    function pickTransform(val) {
+      state.values.transform = val;
+      heroMotto.style.textTransform = val;
+      codeTransform.textContent = val;
+      audio.pop();
+    }
+
+    /* Stage 4 Handlers */
+    function pickDecoration(val) {
+      state.values.decoration = val;
+      weaknessTags.forEach(tag => {
+        tag.style.textDecoration = val;
+        if (val === 'line-through') {
+          tag.classList.add('opacity-50', 'line-through');
+        } else {
+          tag.classList.remove('opacity-50', 'line-through');
+        }
+      });
+      codeDecoration.textContent = val;
+      audio.pop();
+    }
+
+    function fireLaserStrike() {
+      audio.laser();
+      const beam = document.getElementById('laser-beam-bar');
+      beam.classList.remove('hidden', 'laser-line-anim');
+      void beam.offsetWidth; // force reflow
+      beam.classList.add('laser-line-anim');
+
+      setTimeout(() => {
+        pickDecoration('line-through');
+      }, 200);
+
+      setTimeout(() => {
+        beam.classList.add('hidden');
+      }, 800);
+    }
+
+    /* Stage 5 Handlers */
+    function handleRotation(val) {
+      const deg = parseInt(val);
+      setAngle(deg);
+      audio.pop();
+    }
+
+    function setAnglePreset(deg) {
+      document.getElementById('slider-rotate').value = deg;
+      setAngle(deg);
+      audio.pop();
+    }
+
+    function setAngle(deg) {
+      state.values.rotation = deg;
+      sliderRotateVal.textContent = `${deg}deg`;
+      emblemAnchor.style.transform = `rotate(${deg}deg)`;
+      codeRotate.textContent = `rotate(${deg}deg)`;
+    }
+
+    function isStepPassing(step) {
+      const v = state.values;
+      switch (step) {
+        case 1:
+          return v.fontSize >= 58 && v.fontWeight === 'bold' && v.color.toLowerCase() === '#ffe600';
+        case 2:
+          return v.shadowX >= 3 && v.shadowY >= 3 && v.shadowColor.toLowerCase() === 'orange';
+        case 3:
+          return v.transform === 'capitalize';
+        case 4:
+          return v.decoration === 'line-through';
+        case 5:
+          return v.rotation === 15;
+        default:
+          return false;
+      }
+    }
+
+    function checkCurrentStep() {
+      const passed = isStepPassing(state.step);
+      const card = document.getElementById('challenge-card');
+
+      if (passed) {
+        state.completed[state.step] = true;
+        audio.success();
+        triggerConfetti();
+
+        // Update step dot
+        const dot = document.getElementById(`step-dot-${state.step}`);
+        dot.classList.remove('bg-popYellow', 'bg-[#1e2447]');
+        dot.classList.add('bg-popGreen', 'text-black');
+
+        // Show Brilliant-style Didactic Feedback Drawer
+        feedbackDrawer.className = 'p-4 rounded-2xl border-3 border-black pop-box-sm bg-emerald-950/80 border-popGreen block';
+        feedbackIcon.textContent = '🎉';
+        feedbackTitle.className = 'font-pop text-sm text-popGreen';
+        feedbackTitle.textContent = 'STAGE SOLVED!';
+        feedbackDesc.textContent = stageStories[state.step].takeaway;
+
+        // Toggle buttons to Brilliant "Continue" pattern
+        checkBtn.classList.add('hidden');
+        nextStepBtn.classList.remove('hidden');
+        nextStepBtn.classList.add('flex');
+
+        updateSyncCount();
+
+        // If completed all 5
+        const allDone = Object.values(state.completed).every(Boolean);
+        if (allDone) {
+          setTimeout(() => {
+            document.getElementById('badge-mastery-modal').classList.remove('hidden');
+            triggerConfetti(100);
+          }, 600);
+        }
+
+      } else {
+        // Didactic hint on mismatch
+        audio.buzz();
+        card.classList.add('shake');
+        setTimeout(() => card.classList.remove('shake'), 400);
+
+        const hints = {
+          1: 'Hint: Slide font-size to 60px, switch BOLD on, and select the radioactive Yellow button!',
+          2: 'Hint: Set both X and Y offsets to 3px (or higher) and pick the Orange aura color!',
+          3: 'Hint: Select the "text-transform: capitalize" chip to uppercase the first letter of each word.',
+          4: 'Hint: Hit the Laser Cannon or choose "line-through" to strike out enemy weaknesses.',
+          5: 'Hint: Dial the rotation slider or click "+15°" to lock the crest in place.'
+        };
+
+        feedbackDrawer.className = 'p-4 rounded-2xl border-3 border-black pop-box-sm bg-rose-950/80 border-popPink block';
+        feedbackIcon.textContent = '🤔';
+        feedbackTitle.className = 'font-pop text-sm text-popPink';
+        feedbackTitle.textContent = 'NOT QUITE CALIBRATED';
+        feedbackDesc.textContent = hints[state.step];
+      }
+    }
+
+    function nextStep() {
+      if (state.step < state.totalSteps) {
+        jumpToStage(state.step + 1);
+      }
+    }
+
+    function prevStep() {
+      if (state.step > 1) {
+        jumpToStage(state.step - 1);
+      }
+    }
+
+    function jumpToStage(stepNum) {
+      state.step = stepNum;
+      audio.pop();
+
+      // Reset feedback drawer and button states for the new stage
+      feedbackDrawer.classList.add('hidden');
+      if (state.completed[stepNum]) {
+        checkBtn.classList.add('hidden');
+        nextStepBtn.classList.remove('hidden');
+        nextStepBtn.classList.add('flex');
+      } else {
+        checkBtn.classList.remove('hidden');
+        nextStepBtn.classList.add('hidden');
+        nextStepBtn.classList.remove('flex');
+      }
+
+      // Prev button visibility
+      prevStepBtn.style.display = stepNum > 1 ? 'block' : 'none';
+
+      // Update Header Step Dots
+      for (let i = 1; i <= state.totalSteps; i++) {
+        const dot = document.getElementById(`step-dot-${i}`);
+        if (state.completed[i]) {
+          dot.className = 'step-dot w-9 h-9 sm:w-10 sm:h-10 rounded-xl font-pop text-sm flex items-center justify-center border-3 border-black pop-box-sm bg-popGreen text-black';
+        } else if (i === stepNum) {
+          dot.className = 'step-dot w-9 h-9 sm:w-10 sm:h-10 rounded-xl font-pop text-sm flex items-center justify-center border-3 border-black pop-box-sm bg-popYellow text-black';
+        } else {
+          dot.className = 'step-dot w-9 h-9 sm:w-10 sm:h-10 rounded-xl font-pop text-sm flex items-center justify-center border-3 border-black pop-box-sm bg-[#1e2447] text-slate-400';
+        }
+      }
+
+      // Hide all control viewports, show current
+      for (let i = 1; i <= 5; i++) {
+        const grp = document.getElementById(`controls-${i}`);
+        if (grp) {
+          if (i === stepNum) grp.classList.remove('hidden');
+          else grp.classList.add('hidden');
+        }
+      }
+
+      // Update story and labels
+      const info = stageStories[stepNum];
+      document.getElementById('challenge-tag').textContent = info.tag;
+      document.getElementById('concept-tag').textContent = info.concept;
+      document.getElementById('stage-heading').textContent = info.heading;
+      document.getElementById('stage-story').innerHTML = info.story;
+      document.getElementById('concept-tip').innerHTML = info.tip;
+      document.getElementById('stage-mini-pill').textContent = `LEVEL ${stepNum}: ${info.heading.split('.')[1]}`;
+    }
+
+    function updateSyncCount() {
+      const count = Object.values(state.completed).filter(Boolean).length;
+      document.getElementById('sync-counter').textContent = `${count} / 5 Complete`;
+    }
+
+    function toggleAudio() {
+      state.sound = !state.sound;
+      document.getElementById('sfx-icon').textContent = state.sound ? '🔊' : '🔇';
+      if (state.sound) audio.pop();
+    }
+
+    /* 2.5D Parallax Mouse Interactivity on Badge */
+    const chamber = document.querySelector('.iso-stage');
+    chamber.addEventListener('mousemove', (e) => {
+      const rect = chamber.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      const rotX = 14 - (y / rect.height) * 20;
+      const rotY = -8 + (x / rect.width) * 20;
+      badgeShield.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-4px)`;
+    });
+
+    chamber.addEventListener('mouseleave', () => {
+      badgeShield.style.transform = 'rotateX(16deg) rotateY(-10deg) rotateZ(1deg)';
+    });
+
+    /* Copy Stylesheet */
+    function copyFullCss() {
+      const css = `/* SUPERHERO BADGE - POP 2.5D STYLESHEET */
+#hero-title {
+  font-size: ${state.values.fontSize}px;
+  font-weight: ${state.values.fontWeight};
+  color: ${state.values.color};
+  text-shadow: ${codeShadow.textContent};
+}
+
+#hero-motto {
+  text-transform: ${state.values.transform};
+}
+
+.weakness-tag {
+  text-decoration: ${state.values.decoration};
+}
+
+#hero-emblem {
+  transform: rotate(${state.values.rotation}deg);
+}`;
+      const ta = document.createElement('textarea');
+      ta.value = css;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      audio.success();
+      alert('Copied 2.5D Badge CSS to clipboard!');
+    }
+
+    function restartLab() {
+      state.completed = { 1: false, 2: false, 3: false, 4: false, 5: false };
+      document.getElementById('badge-mastery-modal').classList.add('hidden');
+      updateSyncCount();
+
+      // Reset controls
+      document.getElementById('slider-size').value = 24;
+      handleSizeChange(24);
+      if (state.values.fontWeight === 'bold') toggleBold();
+      pickColor('#94a3b8');
+
+      document.getElementById('slider-shadow-x').value = 0;
+      document.getElementById('slider-shadow-y').value = 0;
+      pickShadowColor('transparent');
+      handleShadowChange();
+
+      pickTransform('none');
+      pickDecoration('none');
+
+      document.getElementById('slider-rotate').value = 0;
+      setAngle(0);
+
+      jumpToStage(1);
+    }
+
+    /* Confetti Particle Cannon */
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let confetti = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class ConfettiPiece {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.size = Math.random() * 8 + 6;
+        this.vx = (Math.random() - 0.5) * 14;
+        this.vy = (Math.random() - 1.6) * 12;
+        this.colors = ['#FFE600', '#00F0FF', '#FF2A85', '#10E775', '#FF6B00'];
+        this.color = this.colors[Math.floor(Math.random() * this.colors.length)];
+        this.rotation = Math.random() * 360;
+        this.rotSpeed = (Math.random() - 0.5) * 10;
+        this.life = 1;
+        this.decay = Math.random() * 0.02 + 0.015;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vy += 0.35; // gravity
+        this.rotation += this.rotSpeed;
+        this.life -= this.decay;
+      }
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate((this.rotation * Math.PI) / 180);
+        ctx.fillStyle = this.color;
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 2;
+        ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+        ctx.strokeRect(-this.size / 2, -this.size / 2, this.size, this.size);
+        ctx.restore();
+      }
+    }
+
+    function triggerConfetti(count = 50) {
+      const cx = window.innerWidth * 0.45;
+      const cy = window.innerHeight * 0.4;
+      for (let i = 0; i < count; i++) {
+        confetti.push(new ConfettiPiece(cx, cy));
+      }
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const p = confetti[i];
+        p.update();
+        p.draw();
+        if (p.life <= 0) {
+          confetti.splice(i, 1);
+        }
+      }
+      requestAnimationFrame(animateConfetti);
+    }
+    animateConfetti();
+
+    // Init on load
+    window.addEventListener('DOMContentLoaded', () => {
+      jumpToStage(1);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bloop's Comic Lab | LearnFun</title><meta name="description" content="Build two-digit numbers from tens and ones in three small apps."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+  
+
+  <!-- Tailwind CSS for responsive layout utilities -->
+  <script src="../lib/tailwind.js"></script>
+
+  <!-- Expressive Comic & Child-Friendly Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       COMIC-BOOK DESIGN TOKENS & ACCESSIBLE SCALING
+       ===================================================================== */
+    :root {
+      --paper: #FFFBEB;
+      --ink: #18181B;
+      --blue-ten: #38BDF8;
+      --blue-ten-dark: #0284C7;
+      --yellow-one: #FACC15;
+      --yellow-one-dark: #CA8A04;
+      --mint: #34D399;
+      --mint-dark: #059669;
+      --coral: #FB7185;
+      --coral-dark: #E11D48;
+      --purple: #A78BFA;
+      --purple-dark: #7C3AED;
+      --font-scale: 1;
+    }
+
+    html {
+      font-size: calc(18px * var(--font-scale));
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--paper);
+      color: var(--ink);
+      background-image: radial-gradient(rgba(24, 24, 27, 0.08) 1.5px, transparent 1.5px);
+      background-size: 20px 20px;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-comic {
+      font-family: 'Bangers', cursive;
+      letter-spacing: 0.05em;
+    }
+
+    .font-fredoka {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Core Comic Panels & Buttons */
+    .comic-card {
+      background: #FFFFFF;
+      border: 4px solid var(--ink);
+      border-radius: 1.5rem;
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+
+    .comic-card-sm {
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      border-radius: 1.15rem;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .comic-btn {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      border: 4px solid var(--ink);
+      border-radius: 1.25rem;
+      box-shadow: 0 6px 0 var(--ink);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      cursor: pointer;
+      min-height: 56px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .comic-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 var(--ink);
+    }
+
+    .comic-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .comic-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    .comic-btn-sm {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      border: 3px solid var(--ink);
+      border-radius: 0.9rem;
+      box-shadow: 0 4px 0 var(--ink);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      cursor: pointer;
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .comic-btn-sm:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    /* Speech Bubble Pointer */
+    .speech-bubble {
+      position: relative;
+      background: #FFFFFF;
+      border: 4px solid var(--ink);
+      border-radius: 1.5rem;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    @media (min-width: 640px) {
+      .speech-bubble::before {
+        content: "";
+        position: absolute;
+        left: -18px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 0;
+        height: 0;
+        border-top: 14px solid transparent;
+        border-bottom: 14px solid transparent;
+        border-right: 18px solid var(--ink);
+      }
+      .speech-bubble::after {
+        content: "";
+        position: absolute;
+        left: -11px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 0;
+        height: 0;
+        border-top: 10px solid transparent;
+        border-bottom: 10px solid transparent;
+        border-right: 14px solid #FFFFFF;
+      }
+    }
+
+    /* Focus Mode: hides non-essential chrome for live tutoring */
+    body.focus-mode .hide-in-focus {
+      display: none !important;
+    }
+
+    /* Concrete Block Visuals (Tens Rod & Ones Cube) */
+    .ten-rod {
+      width: 28px;
+      height: 112px;
+      background: var(--blue-ten);
+      border: 3px solid var(--ink);
+      border-radius: 8px;
+      box-shadow: 3px 3px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .ten-rod-seg {
+      flex: 1;
+      border-bottom: 1.5px solid rgba(24, 24, 27, 0.35);
+    }
+
+    .ten-rod-seg:last-child {
+      border-bottom: none;
+    }
+
+    .one-cube {
+      width: 38px;
+      height: 38px;
+      background: var(--yellow-one);
+      border: 3px solid var(--ink);
+      border-radius: 10px;
+      box-shadow: 3px 3px 0 var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--ink);
+      animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .one-cube.glow-bundle {
+      background: #A78BFA;
+      color: #FFFFFF;
+      transform: scale(1.12);
+      transition: all 0.25s ease;
+    }
+
+    .one-slot {
+      width: 42px;
+      height: 42px;
+      border: 2.5px dashed rgba(24, 24, 27, 0.25);
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(250, 204, 21, 0.08);
+    }
+
+    /* Mini blocks for match/boss displays */
+    .mini-ten-rod {
+      width: 14px;
+      height: 54px;
+      background: var(--blue-ten);
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      box-shadow: 2px 2px 0 var(--ink);
+      background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 4px, rgba(24,24,27,0.3) 4px, rgba(24,24,27,0.3) 5.4px);
+    }
+
+    .mini-one-cube {
+      width: 18px;
+      height: 18px;
+      background: var(--yellow-one);
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    /* Animations */
+    @keyframes popIn {
+      0% { transform: scale(0.4) rotate(-8deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes comicBurst {
+      0% { transform: translate(-50%, -50%) scale(0.2) rotate(-18deg); opacity: 0; }
+      30% { transform: translate(-50%, -50%) scale(1.2) rotate(6deg); opacity: 1; }
+      80% { transform: translate(-50%, -65%) scale(1) rotate(-3deg); opacity: 1; }
+      100% { transform: translate(-50%, -95%) scale(0.85) rotate(0deg); opacity: 0; }
+    }
+
+    @keyframes shakeHit {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px) rotate(-3deg); }
+      40% { transform: translateX(10px) rotate(3deg); }
+      60% { transform: translateX(-8px) rotate(-2deg); }
+      80% { transform: translateX(6px) rotate(2deg); }
+    }
+
+    @keyframes pulseBeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.65); }
+    }
+
+    .animate-bob { animation: floatBob 2.6s ease-in-out infinite; }
+    .animate-shake { animation: shakeHit 0.45s ease; }
+    .animate-beat { animation: pulseBeat 0.38s ease; }
+
+    .burst-badge {
+      position: fixed;
+      left: 50%;
+      top: 42%;
+      z-index: 90;
+      pointer-events: none;
+      animation: comicBurst 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Confetti Canvas Overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 85;
+    }
+
+    /* Drawer slide transition */
+    #teacher-drawer {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #teacher-drawer.closed {
+      transform: translateX(105%);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-bob, .animate-shake, .animate-beat, .ten-rod, .one-cube {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col">
+
+  <!-- Confetti Layer -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Floating Comic Action Burst Container (ZAP!, PLINK!, BOOM!) -->
+  <div id="burst-layer" aria-live="polite"></div>
+
+  <!-- =====================================================================
+       PERSISTENT TOP BAR (Big Touch Controls + Focus Mode + Font Scale)
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-[#FFFBEB]/95 backdrop-blur border-b-4 border-zinc-900 px-3 sm:px-5 py-2.5">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand / Home Return -->
+      <div class="flex items-center gap-2.5">
+        <button onclick="navigateTo('hub')" class="comic-btn-sm bg-yellow-400 hover:bg-yellow-300 px-3.5 text-zinc-900 text-base sm:text-lg" aria-label="Go to Launch Hub">
+          <span>🏠</span>
+          <span class="font-comic text-xl sm:text-2xl tracking-wide pt-0.5">BLOOP'S LAB</span>
+        </button>
+        <span id="nav-location-pill" class="hide-in-focus hidden md:inline-flex items-center px-3 py-1 rounded-full bg-white border-2 border-zinc-900 font-fredoka font-bold text-sm">
+          Grade 2 • Day 1
+        </span>
+      </div>
+
+      <!-- Quick Controls: Stars, Font Scale, Sound, Focus Mode, Teacher Drawer -->
+      <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
+        <!-- Live Star Counter -->
+        <div class="hide-in-focus inline-flex items-center gap-1.5 bg-amber-200 border-3 border-zinc-900 rounded-xl px-3 py-1.5 font-fredoka font-bold text-base sm:text-lg shadow-[3px_3px_0_#18181b]" title="Total Stars Earned">
+          <span>⭐</span>
+          <span id="header-stars">0</span>
+        </div>
+
+        <!-- Font Size Toggle (A / A+ / A++) -->
+        <button id="btn-font-scale" onclick="cycleFontScale()" class="comic-btn-sm bg-white hover:bg-zinc-100 px-3 text-sm sm:text-base" title="Change Text Size">
+          <span id="font-scale-label">A</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="btn-sound" onclick="toggleSound()" class="comic-btn-sm bg-emerald-300 hover:bg-emerald-200 px-3 text-sm sm:text-base" title="Toggle Sound Effects">
+          <span id="sound-icon">🔊</span>
+          <span class="hidden sm:inline" id="sound-label">ON</span>
+        </button>
+
+        <!-- Focus Mode Toggle -->
+        <button id="btn-focus" onclick="toggleFocusMode()" class="comic-btn-sm bg-sky-200 hover:bg-sky-100 px-3 text-sm sm:text-base" title="Toggle Focus Mode for Tutoring">
+          <span>🎯</span>
+          <span class="hidden sm:inline" id="focus-label">FOCUS</span>
+        </button>
+
+        <!-- Parent & Teacher Drawer Toggle -->
+        <button onclick="toggleTeacherDrawer(true)" class="hide-in-focus comic-btn-sm bg-purple-300 hover:bg-purple-200 px-3 text-sm sm:text-base" title="Parent &amp; Teacher Overview">
+          <span>📋</span>
+          <span class="hidden md:inline">TEACHER</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN APPLICATION STAGE
+       ===================================================================== -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-5 py-4 sm:py-6">
+
+    <!-- ===================================================================
+         VIEW 0: CENTRAL LAUNCH HUB
+         =================================================================== -->
+    <section id="view-hub" class="space-y-6">
+      <!-- Hero Mission Banner -->
+      <div class="comic-card bg-gradient-to-br from-sky-200 via-yellow-100 to-amber-100 p-5 sm:p-7">
+        <div class="flex flex-col md:flex-row items-center gap-5">
+          <!-- Animated Bloop Mascot -->
+          <div class="w-32 h-32 sm:w-40 sm:h-40 flex-shrink-0 animate-bob" id="hub-bloop-avatar"></div>
+
+          <div class="flex-1 text-center md:text-left space-y-3">
+            <div class="inline-flex flex-wrap items-center justify-center md:justify-start gap-2">
+              <span class="px-3 py-1 rounded-full bg-yellow-400 border-3 border-zinc-900 font-fredoka font-bold text-sm shadow-[2px_2px_0_#18181b]">
+                GRADE 2 • FIRST CLASS!
+              </span>
+              <span class="px-3 py-1 rounded-full bg-white border-3 border-zinc-900 font-fredoka font-bold text-sm shadow-[2px_2px_0_#18181b]">
+                TENS, ONES &amp; PATTERNS
+              </span>
+            </div>
+
+            <h1 class="font-comic text-4xl sm:text-5xl md:text-6xl text-zinc-900 leading-none">
+              THE GREAT TENS &amp; ONES RESCUE!
+            </h1>
+
+            <!-- Student Name Inline Input (No prompt() dialogs!) -->
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 pt-1">
+              <label for="student-name-input" class="font-fredoka font-bold text-lg sm:text-xl">Hero Name:</label>
+              <input
+                id="student-name-input"
+                type="text"
+                maxlength="18"
+                value="Super Explorer"
+                oninput="updateStudentName(this.value)"
+                class="px-3.5 py-2 rounded-xl border-3 border-zinc-900 bg-white font-fredoka font-bold text-lg sm:text-xl w-52 shadow-[3px_3px_0_#18181b] focus:outline-none focus:ring-4 focus:ring-sky-400"
+              />
+              <button onclick="speakText('Hi ' + state.studentName + '! I am Bloop! Tap App 1 to start our mission!')" class="comic-btn-sm bg-white hover:bg-yellow-200 px-3.5 text-base" title="Read Welcome Aloud">
+                🗣️ HEAR BLOOP
+              </button>
+            </div>
+
+            <!-- Overall Progress Bar -->
+            <div class="pt-2 max-w-xl mx-auto md:mx-0">
+              <div class="flex justify-between font-fredoka font-bold text-sm sm:text-base mb-1">
+                <span>MISSION PROGRESS</span>
+                <span id="hub-progress-text">0 / 3 APPS DONE</span>
+              </div>
+              <div class="w-full h-6 bg-white border-3 border-zinc-900 rounded-full overflow-hidden p-0.5">
+                <div id="hub-progress-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Three Comic Portal Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Portal 1: Warm-up Arcade -->
+        <article class="comic-card bg-amber-100 p-5 flex flex-col justify-between gap-4 relative overflow-hidden">
+          <div id="badge-hub-warmup" class="hidden absolute top-3 right-3 rotate-6 bg-emerald-400 border-3 border-zinc-900 px-3 py-1 rounded-xl font-comic text-xl shadow-[3px_3px_0_#18181b]">
+            DONE! ⚡
+          </div>
+          <div class="space-y-2">
+            <span class="inline-block px-3 py-1 bg-yellow-400 border-2 border-zinc-900 rounded-lg font-fredoka font-bold text-sm">APP 1 • 8 MINS</span>
+            <h2 class="font-comic text-3xl sm:text-4xl text-zinc-900 leading-tight">🎮 WARM-UP ARCADE</h2>
+            <p class="font-bold text-base sm:text-lg text-zinc-800">Play 3 fast games: Beats, Candy Magnet &amp; Robot Sorter!</p>
+          </div>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between bg-white border-2 border-zinc-900 rounded-xl px-3.5 py-2 font-fredoka font-bold">
+              <span>Stars</span>
+              <span id="hub-warmup-stars" class="text-amber-600 text-lg">⭐ 0 / 3</span>
+            </div>
+            <button onclick="navigateTo('warmup')" class="comic-btn w-full bg-yellow-400 hover:bg-yellow-300 text-zinc-900 text-xl sm:text-2xl py-3">
+              PLAY APP 1 ▶
+            </button>
+          </div>
+        </article>
+
+        <!-- Portal 2: Discover & Learn Studio -->
+        <article class="comic-card bg-sky-100 p-5 flex flex-col justify-between gap-4 relative overflow-hidden">
+          <div id="badge-hub-discover" class="hidden absolute top-3 right-3 rotate-6 bg-emerald-400 border-3 border-zinc-900 px-3 py-1 rounded-xl font-comic text-xl shadow-[3px_3px_0_#18181b]">
+            DONE! 🛠️
+          </div>
+          <div class="space-y-2">
+            <span class="inline-block px-3 py-1 bg-sky-400 border-2 border-zinc-900 rounded-lg font-fredoka font-bold text-sm">APP 2 • 12 MINS</span>
+            <h2 class="font-comic text-3xl sm:text-4xl text-zinc-900 leading-tight">🔬 DISCOVER STUDIO</h2>
+            <p class="font-bold text-base sm:text-lg text-zinc-800">Build numbers in the Tens-Machine with Slow-Mo magic!</p>
+          </div>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between bg-white border-2 border-zinc-900 rounded-xl px-3.5 py-2 font-fredoka font-bold">
+              <span>Stars</span>
+              <span id="hub-discover-stars" class="text-sky-700 text-lg">⭐ 0 / 3</span>
+            </div>
+            <button onclick="navigateTo('discover')" class="comic-btn w-full bg-sky-400 hover:bg-sky-300 text-zinc-900 text-xl sm:text-2xl py-3">
+              OPEN LAB ▶
+            </button>
+          </div>
+        </article>
+
+        <!-- Portal 3: Practice & Boss Battle -->
+        <article class="comic-card bg-rose-100 p-5 flex flex-col justify-between gap-4 relative overflow-hidden">
+          <div id="badge-hub-practice" class="hidden absolute top-3 right-3 rotate-6 bg-emerald-400 border-3 border-zinc-900 px-3 py-1 rounded-xl font-comic text-xl shadow-[3px_3px_0_#18181b]">
+            HERO! 🏆
+          </div>
+          <div class="space-y-2">
+            <span class="inline-block px-3 py-1 bg-rose-400 text-white border-2 border-zinc-900 rounded-lg font-fredoka font-bold text-sm">APP 3 • 12 MINS</span>
+            <h2 class="font-comic text-3xl sm:text-4xl text-zinc-900 leading-tight">💥 BOSS BATTLE</h2>
+            <p class="font-bold text-base sm:text-lg text-zinc-800">Fix bugs, crack clues &amp; zap Dr. Jumble's Mix-Up Machine!</p>
+          </div>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between bg-white border-2 border-zinc-900 rounded-xl px-3.5 py-2 font-fredoka font-bold">
+              <span>Stars</span>
+              <span id="hub-practice-stars" class="text-rose-600 text-lg">⭐ 0 / 5</span>
+            </div>
+            <button onclick="navigateTo('practice')" class="comic-btn w-full bg-rose-400 hover:bg-rose-300 text-zinc-900 text-xl sm:text-2xl py-3">
+              BATTLE BOSS ▶
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Parent & LearnFun Footer Strip -->
+      <div class="hide-in-focus comic-card-sm bg-white p-4 sm:p-5 flex flex-col lg:flex-row items-center justify-between gap-4">
+        <div class="text-center lg:text-left">
+          <div class="font-comic text-2xl text-zinc-900">LEARNFUN • PLAYFUL MASTERY FOR GRADE 2</div>
+          <p class="text-sm sm:text-base font-bold text-zinc-600">Concrete → Pictorial → Abstract • Zero Timers • Built for Live Classes</p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <a href="https://learnfun.in" target="_blank" rel="noopener noreferrer" class="comic-btn-sm bg-sky-200 hover:bg-sky-300 px-4 text-sm sm:text-base">
+            🌐 learnfun.in
+          </a>
+          <a href="https://wa.me/918002416363" target="_blank" rel="noopener noreferrer" class="comic-btn-sm bg-emerald-400 hover:bg-emerald-300 px-4 text-sm sm:text-base">
+            💬 WhatsApp: +91 80024 16363
+          </a>
+          <a href="tel:+918839694312" class="comic-btn-sm bg-yellow-300 hover:bg-yellow-200 px-4 text-sm sm:text-base">
+            📞 +91 88396 94312
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 1: APP 1 — WARM-UP ARCADE
+         =================================================================== -->
+    <section id="view-warmup" class="hidden space-y-4">
+      <!-- App 1 Sub-header -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1.5 rounded-xl bg-yellow-400 border-3 border-zinc-900 font-comic text-2xl shadow-[3px_3px_0_#18181b]">
+            🎮 APP 1: WARM-UP ARCADE
+          </span>
+          <span id="warmup-step-pill" class="px-3 py-1.5 rounded-xl bg-white border-3 border-zinc-900 font-fredoka font-bold text-base">
+            Ready!
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="resetWarmup()" class="comic-btn-sm bg-white hover:bg-zinc-100 px-3.5 text-sm sm:text-base">🔄 RESTART</button>
+          <button onclick="navigateTo('hub')" class="comic-btn-sm bg-amber-200 hover:bg-amber-300 px-3.5 text-sm sm:text-base">🏠 HUB</button>
+        </div>
+      </div>
+
+      <!-- Bloop Speech Banner -->
+      <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-5">
+        <div id="warmup-bloop" class="w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0"></div>
+        <div class="speech-bubble flex-1 p-4 sm:p-5 flex items-center justify-between gap-3 w-full">
+          <p id="warmup-speech" class="font-fredoka font-bold text-xl sm:text-2xl text-zinc-900 leading-snug">
+            Hi! My robot gears popped out! Ready for 3 quick games?
+          </p>
+          <button onclick="speakCurrent('warmup-speech')" class="comic-btn-sm bg-yellow-200 hover:bg-yellow-300 px-3.5 flex-shrink-0 text-xl" aria-label="Read aloud">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- Warm-up Stage Container -->
+      <div id="warmup-stage" class="comic-card bg-white p-5 sm:p-7 min-h-[380px] flex flex-col items-center justify-center">
+        <!-- Dynamically rendered by Warmup Engine -->
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 2: APP 2 — DISCOVER & LEARN STUDIO
+         =================================================================== -->
+    <section id="view-discover" class="hidden space-y-4">
+      <!-- App 2 Sub-header -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1.5 rounded-xl bg-sky-400 border-3 border-zinc-900 font-comic text-2xl shadow-[3px_3px_0_#18181b]">
+            🔬 APP 2: DISCOVER STUDIO
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button onclick="setDiscoverMode('ido')" id="tab-ido" class="comic-btn-sm bg-white px-3 text-sm sm:text-base">1. WATCH</button>
+          <button onclick="setDiscoverMode('wedo')" id="tab-wedo" class="comic-btn-sm bg-white px-3 text-sm sm:text-base">2. TOGETHER</button>
+          <button onclick="setDiscoverMode('youdo')" id="tab-youdo" class="comic-btn-sm bg-white px-3 text-sm sm:text-base">3. YOUR TURN</button>
+          <button onclick="setDiscoverMode('sandbox')" id="tab-sandbox" class="comic-btn-sm bg-white px-3 text-sm sm:text-base">✨ FREE PLAY</button>
+          <button onclick="navigateTo('hub')" class="comic-btn-sm bg-amber-200 hover:bg-amber-300 px-3 text-sm sm:text-base">🏠</button>
+        </div>
+      </div>
+
+      <!-- Bloop Speech Banner -->
+      <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-5">
+        <div id="discover-bloop" class="w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0"></div>
+        <div class="speech-bubble flex-1 p-4 sm:p-5 flex items-center justify-between gap-3 w-full">
+          <p id="discover-speech" class="font-fredoka font-bold text-xl sm:text-2xl text-zinc-900 leading-snug">
+            Meet the Tens-Machine! 10 yellow cubes snap into 1 tall blue rod!
+          </p>
+          <button onclick="speakCurrent('discover-speech')" class="comic-btn-sm bg-sky-200 hover:bg-sky-300 px-3.5 flex-shrink-0 text-xl" aria-label="Read aloud">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- Discover Stage Container (Launch / Tens-Machine / Completion) -->
+      <div id="discover-stage" class="comic-card bg-white p-4 sm:p-6">
+        <!-- Dynamically rendered by Discover Engine -->
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 3: APP 3 — PRACTICE & BOSS BATTLE
+         =================================================================== -->
+    <section id="view-practice" class="hidden space-y-4">
+      <!-- App 3 Sub-header -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1.5 rounded-xl bg-rose-400 text-white border-3 border-zinc-900 font-comic text-2xl shadow-[3px_3px_0_#18181b]">
+            💥 APP 3: PRACTICE &amp; BOSS BATTLE
+          </span>
+          <span id="practice-step-pill" class="px-3 py-1.5 rounded-xl bg-white border-3 border-zinc-900 font-fredoka font-bold text-base">
+            Mission Briefing
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-hint-trigger" onclick="showNextHint()" class="hidden comic-btn-sm bg-amber-300 hover:bg-amber-200 px-3.5 text-sm sm:text-base">
+            💡 HINT (<span id="hint-counter">0/3</span>)
+          </button>
+          <button onclick="resetPractice()" class="comic-btn-sm bg-white hover:bg-zinc-100 px-3.5 text-sm sm:text-base">🔄 RESTART</button>
+          <button onclick="navigateTo('hub')" class="comic-btn-sm bg-amber-200 hover:bg-amber-300 px-3.5 text-sm sm:text-base">🏠 HUB</button>
+        </div>
+      </div>
+
+      <!-- Bloop Speech Banner -->
+      <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-5">
+        <div id="practice-bloop" class="w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0"></div>
+        <div class="speech-bubble flex-1 p-4 sm:p-5 flex items-center justify-between gap-3 w-full">
+          <div class="space-y-1">
+            <p id="practice-speech" class="font-fredoka font-bold text-xl sm:text-2xl text-zinc-900 leading-snug">
+              Dr. Jumble scrambled the lab! Fix 5 puzzles, then zap his shields!
+            </p>
+            <p id="practice-hint-box" class="hidden font-bold text-base sm:text-lg text-purple-800 bg-purple-100 border-2 border-purple-700 rounded-xl px-3 py-1.5 mt-1"></p>
+          </div>
+          <button onclick="speakCurrent('practice-speech')" class="comic-btn-sm bg-rose-200 hover:bg-rose-300 px-3.5 flex-shrink-0 text-xl" aria-label="Read aloud">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- Practice & Boss Stage -->
+      <div id="practice-stage" class="comic-card bg-white p-5 sm:p-7 min-h-[400px]">
+        <!-- Dynamically rendered by Practice & Boss Engine -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       SLIDE-OVER PARENT & TEACHER DIAGNOSTICS DRAWER (Non-blocking)
+       ===================================================================== -->
+  <aside id="teacher-drawer" class="closed fixed top-0 right-0 h-full w-full max-w-md bg-[#FFFBEB] border-l-4 border-zinc-900 z-50 shadow-2xl flex flex-col">
+    <div class="p-4 bg-purple-300 border-b-4 border-zinc-900 flex items-center justify-between">
+      <h2 class="font-comic text-3xl text-zinc-900">📋 TEACHER &amp; PARENT HUB</h2>
+      <button onclick="toggleTeacherDrawer(false)" class="comic-btn-sm bg-white px-3 text-lg" aria-label="Close Drawer">✖</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-4 space-y-4">
+      <!-- Live Student Snapshot -->
+      <div class="comic-card-sm bg-white p-4 space-y-2">
+        <div class="font-comic text-2xl text-zinc-900">LIVE SESSION DIAGNOSTICS</div>
+        <div class="grid grid-cols-2 gap-2 text-sm sm:text-base font-bold">
+          <div class="bg-amber-100 border-2 border-zinc-900 rounded-xl p-2.5">
+            <div class="text-xs text-zinc-600">STUDENT</div>
+            <div id="diag-name" class="font-fredoka text-lg">Super Explorer</div>
+          </div>
+          <div class="bg-emerald-100 border-2 border-zinc-900 rounded-xl p-2.5">
+            <div class="text-xs text-zinc-600">TIME ACTIVE</div>
+            <div id="diag-time" class="font-fredoka text-lg">0m 0s</div>
+          </div>
+          <div class="bg-sky-100 border-2 border-zinc-900 rounded-xl p-2.5">
+            <div class="text-xs text-zinc-600">ATTEMPTS</div>
+            <div id="diag-attempts" class="font-fredoka text-lg">0</div>
+          </div>
+          <div class="bg-purple-100 border-2 border-zinc-900 rounded-xl p-2.5">
+            <div class="text-xs text-zinc-600">HINTS USED</div>
+            <div id="diag-hints" class="font-fredoka text-lg">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Misconception Tracker -->
+      <div class="comic-card-sm bg-white p-4 space-y-2">
+        <div class="font-comic text-2xl text-zinc-900">MISCONCEPTIONS SPOTTED</div>
+        <div id="diag-misconceptions" class="space-y-1.5 text-sm font-bold text-zinc-700">
+          <p class="text-emerald-700">No misconceptions flagged yet! Great start.</p>
+        </div>
+      </div>
+
+      <!-- Pedagogy Guide for Parents -->
+      <div class="comic-card-sm bg-sky-50 p-4 space-y-2">
+        <div class="font-comic text-2xl text-zinc-900">DAY 1 LEARNING GOALS</div>
+        <ul class="list-disc pl-5 text-sm font-bold space-y-1 text-zinc-800">
+          <li>Spot visual &amp; rhythmic patterns (Warm-up).</li>
+          <li>Group 10 loose ones into 1 Ten-rod (CPA Method).</li>
+          <li>Avoid digit reversals (e.g., 14 vs 41 &amp; 24 vs 42).</li>
+          <li>Understand zero placeholder (e.g., 30 &amp; 40).</li>
+        </ul>
+      </div>
+
+      <!-- Inline Safe Reset Progress (No confirm() dialog!) -->
+      <div class="comic-card-sm bg-rose-50 p-4 space-y-2">
+        <div class="font-comic text-xl text-zinc-900">RESET LESSON DATA</div>
+        <button id="btn-reset-all" onclick="handleSafeResetClick()" class="comic-btn-sm w-full bg-rose-400 hover:bg-rose-300 text-zinc-900 px-3">
+          🗑️ RESET ALL PROGRESS
+        </button>
+      </div>
+
+      <!-- LearnFun Contacts -->
+      <div class="comic-card-sm bg-yellow-100 p-4 space-y-2 text-sm font-bold">
+        <div class="font-comic text-2xl text-zinc-900">LEARNFUN SUPPORT</div>
+        <div class="flex flex-col gap-2">
+          <a href="https://learnfun.in" target="_blank" rel="noopener noreferrer" class="underline text-sky-800">🌐 Website: https://learnfun.in</a>
+          <a href="https://wa.me/918002416363" target="_blank" rel="noopener noreferrer" class="underline text-emerald-800">💬 WhatsApp: +91 80024 16363</a>
+          <a href="tel:+918839694312" class="underline text-zinc-900">📞 Phone: +91 88396 94312</a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       APPLICATION ENGINE (Audio, Mascots, Persistence, All 3 Interactive Apps)
+       ===================================================================== -->
+  <script>
+    /* =====================================================================
+       1. STATE & LOCALSTORAGE SYNC
+       ===================================================================== */
+    const STORAGE_KEY = 'learnfun_g2_bloop_suite_v1';
+
+    const defaultState = {
+      studentName: 'Super Explorer',
+      soundOn: true,
+      fontScaleIndex: 0, // 0 = A (1x), 1 = A+ (1.14x), 2 = A++ (1.28x)
+      focusMode: false,
+      warmup: { done: false, stars: 0 },
+      discover: { done: false, stars: 0, checkpointsDone: [false, false, false] },
+      practice: { done: false, stars: 0, bossDefeated: false },
+      diagnostics: {
+        attempts: 0,
+        hintsUsed: 0,
+        secondsActive: 0,
+        misconceptions: [] // e.g., { tag, note, time }
+      }
+    };
+
+    let state = loadState();
+    let currentView = 'hub';
+    let resetConfirmArmed = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          warmup: { ...defaultState.warmup, ...(parsed.warmup || {}) },
+          discover: { ...defaultState.discover, ...(parsed.discover || {}) },
+          practice: { ...defaultState.practice, ...(parsed.practice || {}) },
+          diagnostics: { ...defaultState.diagnostics, ...(parsed.diagnostics || {}) }
+        };
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage quota restrictions gracefully
+      }
+      refreshHubAndHeader();
+    }
+
+    function recordAttempt(isCorrect, misconceptionTag = null, detail = '') {
+      state.diagnostics.attempts += 1;
+      if (!isCorrect && misconceptionTag) {
+        const exists = state.diagnostics.misconceptions.find(m => m.tag === misconceptionTag);
+        if (exists) {
+          exists.count = (exists.count || 1) + 1;
+          exists.note = detail || exists.note;
+        } else {
+          state.diagnostics.misconceptions.push({ tag: misconceptionTag, note: detail, count: 1 });
+        }
+      }
+      saveState();
+    }
+
+    // Silent active timer for Teacher Diagnostics (never shown to child!)
+    setInterval(() => {
+      if (!document.hidden) {
+        state.diagnostics.secondsActive += 1;
+        const tEl = document.getElementById('diag-time');
+        if (tEl) {
+          const m = Math.floor(state.diagnostics.secondsActive / 60);
+          const s = state.diagnostics.secondsActive % 60;
+          tEl.textContent = `${m}m ${s}s`;
+        }
+      }
+    }, 1000);
+
+    /* =====================================================================
+       2. WEB AUDIO SYNTHESIZER (Marimba, Kalimba, Shimmer, Boing, Fanfare)
+       ===================================================================== */
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    // C-Major Pentatonic frequencies for musical value scaling
+    const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98, 1760.00];
+
+    function playTone(freq, duration = 0.22, type = 'triangle', vol = 0.18, delay = 0) {
+      if (!state.soundOn) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {}
+    }
+
+    const SFX = {
+      pop(stepIndex = 0) {
+        const f = PENTATONIC[Math.max(0, Math.min(PENTATONIC.length - 1, stepIndex))];
+        playTone(f, 0.2, 'triangle', 0.2);
+      },
+      tenChime() {
+        // Warm lower-octave chord representing a full bundle of 10
+        playTone(261.63, 0.35, 'sine', 0.22, 0);
+        playTone(329.63, 0.35, 'triangle', 0.18, 0.04);
+        playTone(392.00, 0.4, 'triangle', 0.18, 0.08);
+        playTone(523.25, 0.45, 'sine', 0.16, 0.12);
+      },
+      bundleMagic() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.28, 'sine', 0.18, i * 0.07));
+      },
+      boing() {
+        // Friendly goofy spring boing (never harsh!)
+        if (!state.soundOn) return;
+        try {
+          const ctx = getAudioCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.12);
+          osc.frequency.exponentialRampToValueAtTime(290, now + 0.28);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.34);
+        } catch (e) {}
+      },
+      win() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => playTone(f, 0.32, 'triangle', 0.2, i * 0.09));
+      },
+      zap() {
+        if (!state.soundOn) return;
+        try {
+          const ctx = getAudioCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.26);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } catch (e) {}
+      },
+      drum() { playTone(150, 0.15, 'sine', 0.28); },
+      bell() { playTone(987.77, 0.3, 'sine', 0.18); },
+      star() { playTone(783.99, 0.22, 'triangle', 0.2); },
+      moon() { playTone(440, 0.24, 'sine', 0.2); }
+    };
+
+    /* =====================================================================
+       3. SPEECH SYNTHESIS (Early-Reader Support) & COMIC VISUAL FX
+       ===================================================================== */
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text.replace(/[^\w\s!?.,'+-]/g, ''));
+        utter.rate = 0.95;
+        utter.pitch = 1.15;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function speakCurrent(elId) {
+      const el = document.getElementById(elId);
+      if (el) speakText(el.textContent);
+    }
+
+    function showComicBurst(label = 'ZAP!', bg = '#FACC15') {
+      const layer = document.getElementById('burst-layer');
+      const div = document.createElement('div');
+      div.className = 'burst-badge';
+      div.innerHTML = `
+        <div style="background:${bg}; border:4px solid #18181B; box-shadow:5px 5px 0 #18181B;"
+             class="px-6 py-2 rounded-2xl font-comic text-4xl sm:text-5xl text-zinc-900">
+          ${label}
+        </div>`;
+      layer.appendChild(div);
+      setTimeout(() => div.remove(), 1100);
+    }
+
+    // Lightweight Canvas Confetti Burst
+    let confettiParticles = [];
+    let confettiAnimating = false;
+
+    function launchConfetti(count = 75) {
+      const canvas = document.getElementById('confetti-canvas');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#38BDF8', '#FACC15', '#34D399', '#FB7185', '#A78BFA'];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 140,
+          w: 10 + Math.random() * 8,
+          h: 8 + Math.random() * 8,
+          vx: (Math.random() - 0.5) * 6,
+          vy: 3 + Math.random() * 5,
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 12,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+      if (!confettiAnimating) {
+        confettiAnimating = true;
+        requestAnimationFrame(stepConfetti);
+      }
+    }
+
+    function stepConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.strokeStyle = '#18181B';
+        ctx.lineWidth = 2;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.strokeRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      confettiParticles = confettiParticles.filter(p => p.y < canvas.height + 30);
+      if (confettiParticles.length > 0) {
+        requestAnimationFrame(stepConfetti);
+      } else {
+        confettiAnimating = false;
+      }
+    }
+
+    /* =====================================================================
+       4. INLINE SVG COMIC MASCOTS (Bloop the Robot & Dr. Jumble)
+       ===================================================================== */
+    function getBloopSVG(mood = 'happy') {
+      const eyes = mood === 'oops'
+        ? `<circle cx="44" cy="54" r="7" fill="#18181B"/><circle cx="76" cy="54" r="9" fill="#18181B"/><circle cx="42" cy="52" r="2.5" fill="#FFF"/><circle cx="74" cy="51" r="3" fill="#FFF"/>`
+        : mood === 'party'
+        ? `<path d="M36 54 L44 46 L52 54" stroke="#18181B" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M68 54 L76 46 L84 54" stroke="#18181B" stroke-width="5" fill="none" stroke-linecap="round"/>`
+        : `<circle cx="44" cy="54" r="7.5" fill="#18181B"/><circle cx="76" cy="54" r="7.5" fill="#18181B"/><circle cx="41.5" cy="51" r="2.8" fill="#FFF"/><circle cx="73.5" cy="51" r="2.8" fill="#FFF"/>`;
+
+      const mouth = mood === 'oops'
+        ? `<ellipse cx="60" cy="74" rx="8" ry="6" fill="#FB7185" stroke="#18181B" stroke-width="3.5"/>`
+        : mood === 'thinking'
+        ? `<path d="M48 73 Q60 69 72 74" stroke="#18181B" stroke-width="4.5" fill="none" stroke-linecap="round"/>`
+        : `<path d="M44 69 Q60 85 76 69" stroke="#18181B" stroke-width="4.5" fill="#FFF" stroke-linecap="round"/>`;
+
+      const antennaColor = mood === 'party' ? '#34D399' : mood === 'oops' ? '#FB7185' : '#FACC15';
+
+      return `
+        <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[4px_4px_0_#18181b]" role="img" aria-label="Bloop the Comic Robot">
+          <!-- Antenna -->
+          <line x1="60" y1="26" x2="60" y2="12" stroke="#18181B" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="60" cy="10" r="8" fill="${antennaColor}" stroke="#18181B" stroke-width="3.5"/>
+          <!-- Spring Ears -->
+          <rect x="8" y="48" width="12" height="22" rx="5" fill="#FACC15" stroke="#18181B" stroke-width="3.5"/>
+          <rect x="100" y="48" width="12" height="22" rx="5" fill="#FACC15" stroke="#18181B" stroke-width="3.5"/>
+          <!-- Robot Head -->
+          <rect x="20" y="26" width="80" height="68" rx="22" fill="#38BDF8" stroke="#18181B" stroke-width="4.5"/>
+          <!-- Face Visor -->
+          <rect x="29" y="37" width="62" height="46" rx="14" fill="#FFFBEB" stroke="#18181B" stroke-width="3.5"/>
+          <!-- Cheeks -->
+          <circle cx="36" cy="65" r="4.5" fill="#FB7185" opacity="0.6"/>
+          <circle cx="84" cy="65" r="4.5" fill="#FB7185" opacity="0.6"/>
+          ${eyes}
+          ${mouth}
+          <!-- Little Neck & Collar -->
+          <rect x="44" y="94" width="32" height="14" rx="6" fill="#A78BFA" stroke="#18181B" stroke-width="4"/>
+        </svg>`;
+    }
+
+    function getDrJumbleSVG(dizzy = false) {
+      return `
+        <svg viewBox="0 0 140 125" class="w-full h-full drop-shadow-[4px_4px_0_#18181b]" role="img" aria-label="Dr. Jumble Villain">
+          <!-- Spiky Silly Hair -->
+          <path d="M35 35 L22 14 L52 24 L68 6 L84 24 L114 14 L102 36 Z" fill="#A78BFA" stroke="#18181B" stroke-width="4" stroke-linejoin="round"/>
+          <!-- Head -->
+          <rect x="28" y="30" width="84" height="68" rx="26" fill="#FDE68A" stroke="#18181B" stroke-width="4.5"/>
+          <!-- Crooked Villain Goggles -->
+          <circle cx="52" cy="58" r="14" fill="#FFF" stroke="#18181B" stroke-width="4"/>
+          <circle cx="88" cy="56" r="16" fill="#FFF" stroke="#18181B" stroke-width="4"/>
+          <line x1="66" y1="57" x2="72" y2="57" stroke="#18181B" stroke-width="4"/>
+          ${dizzy
+            ? `<text x="45" y="64" font-size="18" font-weight="900">X</text><text x="81" y="62" font-size="18" font-weight="900">X</text>`
+            : `<circle cx="55" cy="58" r="5" fill="#E11D48"/><circle cx="85" cy="56" r="6" fill="#E11D48"/>`}
+          <!-- Goofy Mustache & Smirk -->
+          <path d="M46 82 Q70 72 94 82" stroke="#18181B" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <!-- Cape Collar -->
+          <path d="M24 98 L70 116 L116 98 L106 122 L34 122 Z" fill="#FB7185" stroke="#18181B" stroke-width="4" stroke-linejoin="round"/>
+        </svg>`;
+    }
+
+    function setBloop(containerId, speechId, text, mood = 'happy') {
+      const av = document.getElementById(containerId);
+      const sp = document.getElementById(speechId);
+      if (av) av.innerHTML = getBloopSVG(mood);
+      if (sp) sp.textContent = text;
+    }
+
+    /* =====================================================================
+       5. GLOBAL NAVIGATION, HEADER CONTROLS & TEACHER DRAWER
+       ===================================================================== */
+    function navigateTo(view) {
+      currentView = view;
+      ['hub', 'warmup', 'discover', 'practice'].forEach(v => {
+        const sec = document.getElementById('view-' + v);
+        if (sec) sec.classList.toggle('hidden', v !== view);
+      });
+
+      const locMap = {
+        hub: 'Grade 2 • Launch Hub',
+        warmup: 'App 1 • Warm-up Arcade',
+        discover: 'App 2 • Discover Studio',
+        practice: 'App 3 • Practice & Boss'
+      };
+      document.getElementById('nav-location-pill').textContent = locMap[view] || '';
+
+      if (view === 'warmup') initWarmupView();
+      if (view === 'discover') initDiscoverView();
+      if (view === 'practice') initPracticeView();
+      if (view === 'hub') refreshHubAndHeader();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateStudentName(val) {
+      state.studentName = (val || '').trim() || 'Super Explorer';
+      saveState();
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      applyGlobalSettings();
+      if (state.soundOn) SFX.pop(3);
+      saveState();
+    }
+
+    function cycleFontScale() {
+      state.fontScaleIndex = (state.fontScaleIndex + 1) % 3;
+      applyGlobalSettings();
+      SFX.pop(state.fontScaleIndex + 1);
+      saveState();
+    }
+
+    function toggleFocusMode() {
+      state.focusMode = !state.focusMode;
+      applyGlobalSettings();
+      SFX.pop(2);
+      saveState();
+    }
+
+    function applyGlobalSettings() {
+      const scales = [1, 1.13, 1.26];
+      const labels = ['A', 'A+', 'A++'];
+      document.documentElement.style.setProperty('--font-scale', scales[state.fontScaleIndex]);
+      document.getElementById('font-scale-label').textContent = labels[state.fontScaleIndex];
+
+      document.getElementById('sound-icon').textContent = state.soundOn ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = state.soundOn ? 'ON' : 'OFF';
+      document.getElementById('btn-sound').classList.toggle('bg-emerald-300', state.soundOn);
+      document.getElementById('btn-sound').classList.toggle('bg-zinc-200', !state.soundOn);
+
+      document.body.classList.toggle('focus-mode', state.focusMode);
+      document.getElementById('focus-label').textContent = state.focusMode ? 'EXIT' : 'FOCUS';
+      document.getElementById('btn-focus').classList.toggle('bg-yellow-400', state.focusMode);
+      document.getElementById('btn-focus').classList.toggle('bg-sky-200', !state.focusMode);
+    }
+
+    function toggleTeacherDrawer(open) {
+      const drawer = document.getElementById('teacher-drawer');
+      drawer.classList.toggle('closed', !open);
+      if (open) refreshTeacherDiagnostics();
+    }
+
+    function handleSafeResetClick() {
+      const btn = document.getElementById('btn-reset-all');
+      if (!resetConfirmArmed) {
+        resetConfirmArmed = true;
+        btn.textContent = '⚠️ TAP AGAIN TO CONFIRM RESET';
+        btn.classList.replace('bg-rose-400', 'bg-yellow-400');
+        setTimeout(() => {
+          resetConfirmArmed = false;
+          btn.textContent = '🗑️ RESET ALL PROGRESS';
+          btn.classList.replace('bg-yellow-400', 'bg-rose-400');
+        }, 4000);
+      } else {
+        resetConfirmArmed = false;
+        state = structuredClone(defaultState);
+        saveState();
+        document.getElementById('student-name-input').value = state.studentName;
+        applyGlobalSettings();
+        refreshTeacherDiagnostics();
+        showComicBurst('RESET!', '#38BDF8');
+        navigateTo('hub');
+        toggleTeacherDrawer(false);
+      }
+    }
+
+    function refreshTeacherDiagnostics() {
+      document.getElementById('diag-name').textContent = state.studentName;
+      document.getElementById('diag-attempts').textContent = state.diagnostics.attempts;
+      document.getElementById('diag-hints').textContent = state.diagnostics.hintsUsed;
+      const m = Math.floor(state.diagnostics.secondsActive / 60);
+      const s = state.diagnostics.secondsActive % 60;
+      document.getElementById('diag-time').textContent = `${m}m ${s}s`;
+
+      const box = document.getElementById('diag-misconceptions');
+      if (!state.diagnostics.misconceptions.length) {
+        box.innerHTML = `<p class="text-emerald-700">No misconceptions flagged yet! Smooth sailing.</p>`;
+      } else {
+        box.innerHTML = state.diagnostics.misconceptions.map(item => `
+          <div class="bg-rose-50 border-2 border-rose-400 rounded-xl p-2">
+            <div class="text-rose-800">⚠️ ${item.tag} (${item.count}x)</div>
+            <div class="text-xs text-zinc-700">${item.note}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function refreshHubAndHeader() {
+      const totalStars = state.warmup.stars + state.discover.stars + state.practice.stars;
+      document.getElementById('header-stars').textContent = totalStars;
+      document.getElementById('hub-warmup-stars').textContent = `⭐ ${state.warmup.stars} / 3`;
+      document.getElementById('hub-discover-stars').textContent = `⭐ ${state.discover.stars} / 3`;
+      document.getElementById('hub-practice-stars').textContent = `⭐ ${state.practice.stars} / 5`;
+
+      document.getElementById('badge-hub-warmup').classList.toggle('hidden', !state.warmup.done);
+      document.getElementById('badge-hub-discover').classList.toggle('hidden', !state.discover.done);
+      document.getElementById('badge-hub-practice').classList.toggle('hidden', !state.practice.done);
+
+      const doneCount = [state.warmup.done, state.discover.done, state.practice.done].filter(Boolean).length;
+      document.getElementById('hub-progress-text').textContent = `${doneCount} / 3 APPS DONE`;
+      document.getElementById('hub-progress-bar').style.width = `${(doneCount / 3) * 100}%`;
+    }
+
+    /* =====================================================================
+       6. APP 1 ENGINE: WARM-UP ARCADE (3 Bite-Sized Brain Games)
+       ===================================================================== */
+    let warmupStep = 'launch'; // 'launch' | 'beatbox' | 'candy' | 'sorter' | 'done'
+    let beatLevel = 0;
+    let candyLevel = 0;
+    let candyBundles = 0;
+    let candyLoose = 12;
+    let sorterIndex = 0;
+
+    const BEAT_LEVELS = [
+      { seq: ['🥁', '🔔', '🥁', '🔔'], ans: '🥁', choices: ['🥁', '🔔', '⭐'], sounds: ['drum', 'bell', 'drum', 'bell'] },
+      { seq: ['⭐', '🌙', '⭐', '🌙'], ans: '⭐', choices: ['🌙', '⭐', '🔔'], sounds: ['star', 'moon', 'star', 'moon'] },
+      { seq: ['🔵', '🟡', '🟡', '🔵', '🟡'], ans: '🟡', choices: ['🔵', '🟡', '⭐'], sounds: ['tenChime', 'pop', 'pop', 'tenChime', 'pop'] }
+    ];
+
+    const CANDY_LEVELS = [
+      { total: 12, options: [12, 21, 10] },
+      { total: 24, options: [42, 24, 14] }
+    ];
+
+    const SORTER_ITEMS = [
+      { num: 7, isBig: false },
+      { num: 14, isBig: true },
+      { num: 9, isBig: false },
+      { num: 23, isBig: true }
+    ];
+
+    function initWarmupView() {
+      renderWarmupStage();
+    }
+
+    function resetWarmup() {
+      warmupStep = 'launch';
+      beatLevel = 0;
+      candyLevel = 0;
+      sorterIndex = 0;
+      renderWarmupStage();
+    }
+
+    function renderWarmupStage() {
+      const stage = document.getElementById('warmup-stage');
+      const pill = document.getElementById('warmup-step-pill');
+
+      if (warmupStep === 'launch') {
+        pill.textContent = 'Ready!';
+        setBloop('warmup-bloop', 'warmup-speech', `Hi ${state.studentName}! My gears popped out! Play 3 quick games with me?`, 'happy');
+        stage.innerHTML = `
+          <div class="text-center space-y-6 max-w-xl">
+            <div class="flex justify-center gap-4 text-5xl sm:text-6xl">
+              <span class="animate-bob">🥁</span>
+              <span class="animate-bob" style="animation-delay:0.2s">🍬</span>
+              <span class="animate-bob" style="animation-delay:0.4s">🤖</span>
+            </div>
+            <h2 class="font-comic text-4xl sm:text-5xl text-zinc-900">3 SUPER-FAST MINI GAMES!</h2>
+            <p class="font-bold text-xl text-zinc-700">No timer! Just tap, listen, and have fun.</p>
+            <button onclick="startWarmupGame1()" class="comic-btn bg-emerald-400 hover:bg-emerald-300 text-zinc-900 text-2xl sm:text-3xl px-10 py-4">
+              START GAME 1 ▶
+            </button>
+          </div>`;
+        return;
+      }
+
+      if (warmupStep === 'beatbox') {
+        const lvl = BEAT_LEVELS[beatLevel];
+        pill.textContent = `Game 1 of 3 • Beat ${beatLevel + 1}/3`;
+        setBloop('warmup-bloop', 'warmup-speech', 'Tap HEAR BEAT, then tap what comes next!', 'thinking');
+        stage.innerHTML = `
+          <div class="w-full max-w-2xl space-y-6 text-center">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="font-comic text-3xl text-zinc-900">🎵 PATTERN BEAT-BOX</span>
+              <button onclick="playBeatSequence()" class="comic-btn-sm bg-sky-300 hover:bg-sky-200 px-4 text-lg">
+                🔊 HEAR BEAT
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 p-4 bg-amber-50 border-4 border-zinc-900 rounded-2xl">
+              ${lvl.seq.map((emoji, i) => `
+                <div id="beat-tile-${i}" class="w-16 h-16 sm:w-20 sm:h-20 bg-white border-4 border-zinc-900 rounded-2xl shadow-[4px_4px_0_#18181b] flex items-center justify-center text-4xl sm:text-5xl">
+                  ${emoji}
+                </div>
+              `).join('')}
+              <div class="w-16 h-16 sm:w-20 sm:h-20 bg-yellow-300 border-4 border-dashed border-zinc-900 rounded-2xl flex items-center justify-center font-comic text-4xl text-zinc-900">
+                ?
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="font-fredoka font-bold text-lg text-zinc-700">TAP THE MISSING PIECE:</div>
+              <div class="flex justify-center gap-4 sm:gap-6">
+                ${lvl.choices.map(ch => `
+                  <button onclick="checkBeatAnswer('${ch}')" class="comic-btn bg-white hover:bg-yellow-200 w-24 h-24 sm:w-28 sm:h-28 text-5xl sm:text-6xl">
+                    ${ch}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>`;
+        setTimeout(playBeatSequence, 300);
+        return;
+      }
+
+      if (warmupStep === 'candy') {
+        const lvl = CANDY_LEVELS[candyLevel];
+        pill.textContent = `Game 2 of 3 • Jar ${candyLevel + 1}/2`;
+        const canBundle = candyLoose >= 10;
+
+        setBloop(
+          'warmup-bloop',
+          'warmup-speech',
+          canBundle
+            ? 'Whoa, lots of yellow candies! Tap BUNDLE 10 to pack them fast!'
+            : 'Nice packing! Now tap the total number of candies!',
+          canBundle ? 'thinking' : 'excited'
+        );
+
+        stage.innerHTML = `
+          <div class="w-full max-w-3xl space-y-5 text-center">
+            <div class="font-comic text-3xl text-zinc-900">🍬 FAST-COUNT CANDY JAR</div>
+
+            <!-- Visual Jar with Blue Bundles & Yellow Loose Candies -->
+            <div class="bg-sky-50 border-4 border-zinc-900 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-around gap-5 min-h-[190px]">
+              <!-- Packed Tens -->
+              <div class="flex flex-col items-center gap-2">
+                <span class="font-fredoka font-bold text-base bg-sky-300 border-2 border-zinc-900 px-3 py-0.5 rounded-full">
+                  PACKS OF 10: ${candyBundles}
+                </span>
+                <div class="flex items-end gap-3 min-h-[116px]">
+                  ${candyBundles === 0
+                    ? `<span class="text-zinc-400 font-bold text-base self-center">Empty!</span>`
+                    : Array.from({ length: candyBundles }).map(() => `
+                        <div class="ten-rod">
+                          ${Array.from({ length: 10 }).map(() => `<div class="ten-rod-seg"></div>`).join('')}
+                        </div>
+                      `).join('')}
+                </div>
+              </div>
+
+              <!-- Loose Candies -->
+              <div class="flex flex-col items-center gap-2">
+                <span class="font-fredoka font-bold text-base bg-yellow-300 border-2 border-zinc-900 px-3 py-0.5 rounded-full">
+                  LOOSE CANDIES: ${candyLoose}
+                </span>
+                <div class="flex flex-wrap justify-center gap-2 max-w-[270px]">
+                  ${Array.from({ length: candyLoose }).map(() => `<div class="one-cube">🍬</div>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            ${canBundle ? `
+              <button onclick="bundleCandyTen()" class="comic-btn bg-purple-400 hover:bg-purple-300 text-white text-2xl sm:text-3xl px-8 py-4">
+                🧲 MAGNET: BUNDLE 10!
+              </button>
+            ` : `
+              <div class="space-y-2">
+                <div class="font-fredoka font-bold text-xl text-zinc-800">HOW MANY CANDIES IN ALL?</div>
+                <div class="flex justify-center gap-4 flex-wrap">
+                  ${lvl.options.map(opt => `
+                    <button onclick="checkCandyAnswer(${opt})" class="comic-btn bg-yellow-400 hover:bg-yellow-300 text-zinc-900 text-3xl sm:text-4xl px-8 py-3 min-w-[110px]">
+                      ${opt}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            `}
+          </div>`;
+        return;
+      }
+
+      if (warmupStep === 'sorter') {
+        const item = SORTER_ITEMS[sorterIndex];
+        pill.textContent = `Game 3 of 3 • Crate ${sorterIndex + 1}/${SORTER_ITEMS.length}`;
+        setBloop('warmup-bloop', 'warmup-speech', `Look at crate ${item.num}! Is it SMALLER than 10, or 10 OR BIGGER?`, 'thinking');
+
+        const tens = Math.floor(item.num / 10);
+        const ones = item.num % 10;
+
+        stage.innerHTML = `
+          <div class="w-full max-w-2xl space-y-6 text-center">
+            <div class="font-comic text-3xl text-zinc-900">🤖 ROBOT SORTER GATE</div>
+
+            <!-- Crate on Conveyor -->
+            <div class="flex justify-center">
+              <div id="sorter-crate" class="comic-card bg-amber-200 px-10 py-5 flex flex-col items-center gap-3 animate-bob">
+                <div class="font-comic text-6xl sm:text-7xl text-zinc-900 leading-none">${item.num}</div>
+                <div class="flex items-end gap-2">
+                  ${Array.from({ length: tens }).map(() => `<div class="mini-ten-rod"></div>`).join('')}
+                  <div class="flex flex-wrap gap-1 max-w-[110px] justify-center">
+                    ${Array.from({ length: ones }).map(() => `<div class="mini-one-cube"></div>`).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Two Giant Sort Chutes -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <button onclick="checkSorter(false)" class="comic-btn bg-yellow-300 hover:bg-yellow-200 text-zinc-900 text-2xl sm:text-3xl py-5 flex-col">
+                <span>⬇️ SMALLER THAN 10</span>
+                <span class="text-base font-bold opacity-80">(0 to 9)</span>
+              </button>
+              <button onclick="checkSorter(true)" class="comic-btn bg-sky-400 hover:bg-sky-300 text-zinc-900 text-2xl sm:text-3xl py-5 flex-col">
+                <span>⬆️ 10 OR BIGGER</span>
+                <span class="text-base font-bold opacity-80">(10 and up!)</span>
+              </button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (warmupStep === 'done') {
+        pill.textContent = 'Complete! ⭐';
+        setBloop('warmup-bloop', 'warmup-speech', `WOOHOO ${state.studentName}! You won the Warm-up Spark Badge!`, 'party');
+        stage.innerHTML = `
+          <div class="text-center space-y-6 max-w-xl">
+            <div class="inline-block bg-yellow-400 border-4 border-zinc-900 rounded-3xl px-8 py-5 shadow-[6px_6px_0_#18181b] rotate-[-2deg]">
+              <div class="text-6xl">⚡</div>
+              <div class="font-comic text-4xl text-zinc-900 mt-1">WARM-UP SPARK BADGE!</div>
+              <div class="font-fredoka font-bold text-xl">⭐⭐⭐ 3 / 3 STARS</div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-4">
+              <button onclick="navigateTo('discover')" class="comic-btn bg-sky-400 hover:bg-sky-300 text-zinc-900 text-2xl px-8 py-4">
+                NEXT: DISCOVER STUDIO ▶
+              </button>
+              <button onclick="navigateTo('hub')" class="comic-btn bg-white hover:bg-zinc-100 text-zinc-900 text-xl px-6 py-4">
+                🏠 BACK TO HUB
+              </button>
+            </div>
+          </div>`;
+      }
+    }
+
+    function startWarmupGame1() {
+      SFX.pop(2);
+      warmupStep = 'beatbox';
+      beatLevel = 0;
+      renderWarmupStage();
+    }
+
+    function playBeatSequence() {
+      const lvl = BEAT_LEVELS[beatLevel];
+      if (!lvl) return;
+      lvl.sounds.forEach((snd, i) => {
+        setTimeout(() => {
+          if (SFX[snd]) SFX[snd](i);
+          const el = document.getElementById(`beat-tile-${i}`);
+          if (el) {
+            el.classList.remove('animate-beat');
+            void el.offsetWidth;
+            el.classList.add('animate-beat');
+          }
+        }, i * 380);
+      });
+    }
+
+    function checkBeatAnswer(choice) {
+      const lvl = BEAT_LEVELS[beatLevel];
+      if (choice === lvl.ans) {
+        recordAttempt(true);
+        SFX.win();
+        showComicBurst('GROOVY! 🎵', '#34D399');
+        beatLevel++;
+        if (beatLevel >= BEAT_LEVELS.length) {
+          state.warmup.stars = Math.max(state.warmup.stars, 1);
+          saveState();
+          setTimeout(() => {
+            warmupStep = 'candy';
+            candyLevel = 0;
+            candyBundles = 0;
+            candyLoose = CANDY_LEVELS[0].total;
+            renderWarmupStage();
+          }, 700);
+        } else {
+          setTimeout(renderWarmupStage, 650);
+        }
+      } else {
+        recordAttempt(false, 'Pattern Sequence Mix-up', `Picked ${choice} instead of ${lvl.ans} in Pattern Beat-Box.`);
+        SFX.boing();
+        setBloop('warmup-bloop', 'warmup-speech', 'Oops! Tap HEAR BEAT and listen to the rhythm again!', 'oops');
+      }
+    }
+
+    function bundleCandyTen() {
+      if (candyLoose < 10) return;
+      candyLoose -= 10;
+      candyBundles += 1;
+      SFX.bundleMagic();
+      showComicBurst('SNAP! 10!', '#A78BFA');
+      renderWarmupStage();
+    }
+
+    function checkCandyAnswer(val) {
+      const lvl = CANDY_LEVELS[candyLevel];
+      if (val === lvl.total) {
+        recordAttempt(true);
+        SFX.win();
+        showComicBurst('SWEET! 🍬', '#FACC15');
+        candyLevel++;
+        if (candyLevel >= CANDY_LEVELS.length) {
+          state.warmup.stars = Math.max(state.warmup.stars, 2);
+          saveState();
+          setTimeout(() => {
+            warmupStep = 'sorter';
+            sorterIndex = 0;
+            renderWarmupStage();
+          }, 700);
+        } else {
+          candyBundles = 0;
+          candyLoose = CANDY_LEVELS[candyLevel].total;
+          setTimeout(renderWarmupStage, 650);
+        }
+      } else {
+        const isReversal = String(val) === String(lvl.total).split('').reverse().join('');
+        recordAttempt(
+          false,
+          isReversal ? 'Digit Reversal (Warm-up)' : 'Counting Tens & Ones',
+          `Selected ${val} for ${candyBundles} tens and ${candyLoose} ones (${lvl.total}).`
+        );
+        SFX.boing();
+        setBloop('warmup-bloop', 'warmup-speech', `Count the blue packs by 10 (${candyBundles * 10}), then add ${candyLoose} loose candies!`, 'oops');
+      }
+    }
+
+    function checkSorter(pickedBig) {
+      const item = SORTER_ITEMS[sorterIndex];
+      if (pickedBig === item.isBig) {
+        recordAttempt(true);
+        SFX.pop(4 + sorterIndex);
+        showComicBurst('ZAP! ✓', '#34D399');
+        sorterIndex++;
+        if (sorterIndex >= SORTER_ITEMS.length) {
+          state.warmup.stars = 3;
+          state.warmup.done = true;
+          saveState();
+          SFX.win();
+          launchConfetti(80);
+          setTimeout(() => {
+            warmupStep = 'done';
+            renderWarmupStage();
+          }, 600);
+        } else {
+          setTimeout(renderWarmupStage, 480);
+        }
+      } else {
+        recordAttempt(false, 'Comparing to 10', `Sorted ${item.num} into wrong gate.`);
+        SFX.boing();
+        setBloop('warmup-bloop', 'warmup-speech',
+          item.isBig
+            ? `Look closely! ${item.num} has a tall blue 10-rod, so it is 10 OR BIGGER!`
+            : `Look closely! ${item.num} has NO blue 10-rod yet, so it is SMALLER than 10!`,
+          'oops'
+        );
+      }
+    }
+
+    /* =====================================================================
+       7. APP 2 ENGINE: DISCOVER & LEARN STUDIO (Tens-Machine 3000 + Slow-Mo)
+       ===================================================================== */
+    let discoverMode = 'launch'; // 'launch' | 'ido' | 'wedo' | 'youdo' | 'sandbox' | 'done'
+    let machineTens = 0;
+    let machineOnes = 0; // Can reach 10 to trigger Slow-Mo Auto-Bundle!
+    let slowMoSpeed = 1; // 1 = normal, 0.5 = slow-mo
+    let slowMoTimer = null;
+    let slowMoPaused = false;
+    let slowMoPhase = 0; // 0 = idle, 1 = counting 10, 2 = fusing, 3 = moved to tens
+    let youDoIndex = 0;
+    let idoStepIndex = 0;
+
+    const YOU_DO_TARGETS = [
+      { target: 14, prompt: 'Challenge 1: Build 14! (1 Ten and 4 Ones)' },
+      { target: 41, prompt: 'Challenge 2: Now build 41! Careful—don\'t flip the digits!' },
+      { target: 30, prompt: 'Challenge 3: Build 30! How many yellow ones do we need?' }
+    ];
+
+    function initDiscoverView() {
+      renderDiscoverStage();
+    }
+
+    function setDiscoverMode(mode) {
+      stopSlowMo();
+      discoverMode = mode;
+      machineTens = 0;
+      machineOnes = 0;
+      idoStepIndex = 0;
+
+      if (mode === 'wedo') {
+        machineTens = 3; // Bloop puts 3 tens, student adds 5 ones to make 35
+        machineOnes = 0;
+      }
+      if (mode === 'youdo') {
+        youDoIndex = state.discover.checkpointsDone.findIndex(d => !d);
+        if (youDoIndex === -1) youDoIndex = 0;
+      }
+      renderDiscoverStage();
+    }
+
+    function updateDiscoverTabs() {
+      const map = { ido: 'tab-ido', wedo: 'tab-wedo', youdo: 'tab-youdo', sandbox: 'tab-sandbox' };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const active = discoverMode === k;
+        el.classList.toggle('bg-yellow-400', active);
+        el.classList.toggle('bg-white', !active);
+      });
+    }
+
+    function renderDiscoverStage() {
+      updateDiscoverTabs();
+      const stage = document.getElementById('discover-stage');
+
+      if (discoverMode === 'launch') {
+        setBloop('discover-bloop', 'discover-speech', 'Welcome to my Lab! Watch how 10 little yellow cubes become 1 big blue Ten-Rod!', 'excited');
+        stage.innerHTML = `
+          <div class="text-center py-6 space-y-6 max-w-xl mx-auto">
+            <div class="flex items-center justify-center gap-4">
+              <div class="grid grid-cols-5 gap-1.5 p-3 bg-yellow-100 border-3 border-zinc-900 rounded-2xl">
+                ${Array.from({ length: 10 }).map(() => `<div class="mini-one-cube"></div>`).join('')}
+              </div>
+              <span class="font-comic text-5xl">➡</span>
+              <div class="p-3 bg-sky-100 border-3 border-zinc-900 rounded-2xl">
+                <div class="ten-rod">${Array.from({ length: 10 }).map(() => `<div class="ten-rod-seg"></div>`).join('')}</div>
+              </div>
+            </div>
+            <h2 class="font-comic text-4xl sm:text-5xl">THE TENS-MACHINE 3000</h2>
+            <p class="font-bold text-xl text-zinc-700">Watch me first, try together, then build 3 secret numbers!</p>
+            <button onclick="setDiscoverMode('ido')" class="comic-btn bg-sky-400 hover:bg-sky-300 text-zinc-900 text-2xl sm:text-3xl px-10 py-4">
+              OPEN TENS-MACHINE ▶
+            </button>
+          </div>`;
+        return;
+      }
+
+      if (discoverMode === 'done') {
+        setBloop('discover-bloop', 'discover-speech', `AWESOME ${state.studentName}! You mastered Tens and Ones! Ready for the Boss?`, 'party');
+        stage.innerHTML = `
+          <div class="text-center py-6 space-y-6 max-w-xl mx-auto">
+            <div class="inline-block bg-sky-300 border-4 border-zinc-900 rounded-3xl px-8 py-5 shadow-[6px_6px_0_#18181b] rotate-[2deg]">
+              <div class="text-6xl">🛠️</div>
+              <div class="font-comic text-4xl text-zinc-900 mt-1">MASTER BUILDER BADGE!</div>
+              <div class="font-fredoka font-bold text-xl">⭐⭐⭐ 3 / 3 STARS</div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-4">
+              <button onclick="navigateTo('practice')" class="comic-btn bg-rose-400 hover:bg-rose-300 text-zinc-900 text-2xl px-8 py-4">
+                NEXT: BOSS BATTLE ▶
+              </button>
+              <button onclick="setDiscoverMode('sandbox')" class="comic-btn bg-yellow-300 hover:bg-yellow-200 text-zinc-900 text-xl px-6 py-4">
+                ✨ FREE SANDBOX
+              </button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      // Compute current numeric value
+      const totalVal = machineTens * 10 + machineOnes;
+      const expandedText = `${machineTens * 10} + ${machineOnes} = ${totalVal}`;
+
+      // Mode-specific banner & instructions
+      let missionBanner = '';
+      if (discoverMode === 'ido') {
+        setBloop('discover-bloop', 'discover-speech', 'WATCH ME! Tap STEP or PLAY to see how I build 10 and 23 in slow motion!', 'happy');
+        missionBanner = `
+          <div class="bg-amber-100 border-3 border-zinc-900 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="font-fredoka font-bold text-lg sm:text-xl">👀 I DO: Watch Bloop Demo</div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="runIDoStep()" class="comic-btn-sm bg-emerald-400 hover:bg-emerald-300 px-4 text-base">⏭ NEXT STEP</button>
+              <button onclick="demoAutoBundle()" class="comic-btn-sm bg-purple-400 hover:bg-purple-300 text-white px-4 text-base">🐢 WATCH 10 SNAP!</button>
+              <button onclick="setDiscoverMode('wedo')" class="comic-btn-sm bg-yellow-400 hover:bg-yellow-300 px-4 text-base">TRY TOGETHER ▶</button>
+            </div>
+          </div>`;
+      } else if (discoverMode === 'wedo') {
+        setBloop('discover-bloop', 'discover-speech', 'WE DO: Let\'s make 35! I put 3 blue Tens (30). Tap +1 five times!', 'excited');
+        missionBanner = `
+          <div class="bg-sky-100 border-3 border-zinc-900 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="font-fredoka font-bold text-lg sm:text-xl">🤝 WE DO: Make <span class="text-sky-700 text-2xl">35</span> together!</div>
+            <button onclick="checkWeDo()" class="comic-btn-sm bg-emerald-400 hover:bg-emerald-300 px-5 text-lg">CHECK 35 ✓</button>
+          </div>`;
+      } else if (discoverMode === 'youdo') {
+        const task = YOU_DO_TARGETS[youDoIndex];
+        setBloop('discover-bloop', 'discover-speech', task.prompt, 'thinking');
+        missionBanner = `
+          <div class="bg-emerald-100 border-3 border-zinc-900 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="font-fredoka font-bold text-xl sm:text-2xl">
+              🎯 BUILD: <span class="inline-block bg-white border-3 border-zinc-900 rounded-xl px-4 py-0.5 text-3xl text-zinc-900 shadow-[3px_3px_0_#18181b]">${task.target}</span>
+              <span class="text-base ml-2">(${youDoIndex + 1}/3)</span>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="clearMachine()" class="comic-btn-sm bg-white px-3 text-base">CLEAR</button>
+              <button onclick="checkYouDo()" class="comic-btn-sm bg-emerald-400 hover:bg-emerald-300 px-6 text-xl">CHECK ✓</button>
+            </div>
+          </div>`;
+      } else {
+        setBloop('discover-bloop', 'discover-speech', 'FREE PLAY! Add 10 yellow cubes to trigger the Slow-Mo Bundle Magic!', 'happy');
+        missionBanner = `
+          <div class="bg-purple-100 border-3 border-zinc-900 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="font-fredoka font-bold text-lg sm:text-xl">✨ FREE SANDBOX — Explore any number!</div>
+            <button onclick="clearMachine()" class="comic-btn-sm bg-white px-4 text-base">🔄 CLEAR TO 0</button>
+          </div>`;
+      }
+
+      // Slow-Mo Bundle Bar (Shown whenever 10 yellow cubes are ready to snap!)
+      const bundleBar = machineOnes >= 10 ? `
+        <div class="bg-purple-200 border-4 border-zinc-900 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 animate-pulse">
+          <div class="font-comic text-2xl sm:text-3xl text-zinc-900">⚡ 10 YELLOW ONES = 1 BLUE TEN!</div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="startSlowMoBundle(1)" class="comic-btn-sm bg-emerald-400 px-4 text-base">▶ PLAY SNAP</button>
+            <button onclick="startSlowMoBundle(0.5)" class="comic-btn-sm bg-yellow-400 px-4 text-base">🐢 0.5x SLOW-MO</button>
+            <button onclick="togglePauseSlowMo()" class="comic-btn-sm bg-white px-3 text-base">${slowMoPaused ? '▶ RESUME' : '⏸ PAUSE'}</button>
+            <button onclick="stepSlowMoOnce()" class="comic-btn-sm bg-sky-300 px-3 text-base">⏭ STEP</button>
+          </div>
+        </div>` : '';
+
+      stage.innerHTML = `
+        <div class="space-y-4">
+          ${missionBanner}
+          ${bundleBar}
+
+          <!-- CPA Live Readout Bar (Pictorial + Abstract Sync) -->
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="bg-sky-200 border-3 border-zinc-900 rounded-2xl p-2.5 sm:p-3">
+              <div class="font-fredoka font-bold text-xs sm:text-sm text-sky-900">TENS</div>
+              <div class="font-comic text-4xl sm:text-5xl text-zinc-900">${machineTens}</div>
+            </div>
+            <div class="bg-yellow-200 border-3 border-zinc-900 rounded-2xl p-2.5 sm:p-3">
+              <div class="font-fredoka font-bold text-xs sm:text-sm text-amber-900">ONES</div>
+              <div class="font-comic text-4xl sm:text-5xl text-zinc-900">${machineOnes}</div>
+            </div>
+            <div class="bg-white border-3 border-zinc-900 rounded-2xl p-2.5 sm:p-3 flex flex-col justify-center">
+              <div class="font-fredoka font-bold text-xs sm:text-sm text-zinc-500">TOTAL NUMBER</div>
+              <div class="font-comic text-4xl sm:text-5xl text-zinc-900">${totalVal}</div>
+              <div class="font-fredoka font-bold text-xs sm:text-sm text-purple-700">${expandedText}</div>
+            </div>
+          </div>
+
+          <!-- Two Big Interactive Chambers (Tens Chute + Ones Tray) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- TENS CHUTE -->
+            <div class="bg-sky-50 border-4 border-zinc-900 rounded-2xl p-4 flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between">
+                <span class="font-comic text-2xl sm:text-3xl text-sky-900">BLUE TENS CHUTE</span>
+                <span class="font-fredoka font-bold text-lg bg-sky-300 border-2 border-zinc-900 px-3 rounded-full">${machineTens * 10}</span>
+              </div>
+              <div class="min-h-[130px] bg-white border-3 border-zinc-900 rounded-xl p-3 flex items-end justify-center gap-2.5 flex-wrap">
+                ${machineTens === 0
+                  ? `<span class="text-zinc-400 font-bold text-lg self-center">Tap +10 to add a rod!</span>`
+                  : Array.from({ length: machineTens }).map(() => `
+                      <div class="ten-rod">${Array.from({ length: 10 }).map(() => `<div class="ten-rod-seg"></div>`).join('')}</div>
+                    `).join('')}
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <button onclick="adjustMachine(1, 0)" class="comic-btn bg-sky-400 hover:bg-sky-300 text-zinc-900 text-2xl">+10 ROD</button>
+                <button onclick="adjustMachine(-1, 0)" class="comic-btn bg-white hover:bg-zinc-100 text-zinc-900 text-2xl" ${machineTens === 0 ? 'disabled' : ''}>-10</button>
+              </div>
+            </div>
+
+            <!-- ONES TRAY (10-Frame Grid) -->
+            <div class="bg-amber-50 border-4 border-zinc-900 rounded-2xl p-4 flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between">
+                <span class="font-comic text-2xl sm:text-3xl text-amber-900">YELLOW ONES TRAY</span>
+                <span class="font-fredoka font-bold text-lg bg-yellow-300 border-2 border-zinc-900 px-3 rounded-full">${machineOnes} / 10</span>
+              </div>
+              <div class="min-h-[130px] bg-white border-3 border-zinc-900 rounded-xl p-3 flex items-center justify-center">
+                <div class="grid grid-cols-5 gap-2.5">
+                  ${Array.from({ length: 10 }).map((_, idx) => `
+                    <div class="one-slot">
+                      ${idx < machineOnes
+                        ? `<div class="one-cube ${slowMoPhase >= 1 ? 'glow-bundle' : ''}">${idx + 1}</div>`
+                        : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <button onclick="adjustMachine(0, 1)" class="comic-btn bg-yellow-400 hover:bg-yellow-300 text-zinc-900 text-2xl" ${machineOnes >= 10 ? 'disabled' : ''}>+1 CUBE</button>
+                <button onclick="adjustMachine(0, -1)" class="comic-btn bg-white hover:bg-zinc-100 text-zinc-900 text-2xl" ${machineOnes === 0 ? 'disabled' : ''}>-1</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function adjustMachine(dTens, dOnes) {
+      stopSlowMo();
+      if (dTens !== 0) {
+        machineTens = Math.max(0, Math.min(9, machineTens + dTens));
+        if (dTens > 0) SFX.tenChime();
+        else SFX.pop(0);
+      }
+      if (dOnes !== 0) {
+        machineOnes = Math.max(0, Math.min(10, machineOnes + dOnes));
+        if (dOnes > 0) SFX.pop(machineOnes - 1);
+        else SFX.pop(0);
+      }
+      if (machineOnes === 10) {
+        SFX.bundleMagic();
+        showComicBurst('10 FULL! SNAP IT!', '#A78BFA');
+      }
+      renderDiscoverStage();
+    }
+
+    function clearMachine() {
+      stopSlowMo();
+      machineTens = 0;
+      machineOnes = 0;
+      SFX.pop(0);
+      renderDiscoverStage();
+    }
+
+    function stopSlowMo() {
+      if (slowMoTimer) clearTimeout(slowMoTimer);
+      slowMoTimer = null;
+      slowMoPaused = false;
+      slowMoPhase = 0;
+    }
+
+    function startSlowMoBundle(speed) {
+      if (machineOnes < 10) return;
+      stopSlowMo();
+      slowMoSpeed = speed;
+      slowMoPaused = false;
+      slowMoPhase = 1;
+      setBloop('discover-bloop', 'discover-speech', speed === 0.5 ? 'Slow-Mo ON! Watch 10 yellow cubes glow and glue together...' : 'Magnetizing all 10 cubes!', 'excited');
+      SFX.bundleMagic();
+      renderDiscoverStage();
+
+      const delay = speed === 0.5 ? 1600 : 750;
+      slowMoTimer = setTimeout(() => {
+        if (slowMoPaused) return;
+        finishBundleSnap();
+      }, delay);
+    }
+
+    function togglePauseSlowMo() {
+      if (slowMoPhase === 0) {
+        startSlowMoBundle(0.5);
+        return;
+      }
+      slowMoPaused = !slowMoPaused;
+      if (!slowMoPaused) {
+        slowMoTimer = setTimeout(finishBundleSnap, 900);
+      }
+      renderDiscoverStage();
+    }
+
+    function stepSlowMoOnce() {
+      if (machineOnes < 10) return;
+      if (slowMoPhase === 0) {
+        slowMoPhase = 1;
+        slowMoPaused = true;
+        SFX.pop(6);
+        setBloop('discover-bloop', 'discover-speech', 'Step 1: All 10 yellow cubes lock together! Tap STEP again to move them!', 'excited');
+        renderDiscoverStage();
+      } else {
+        finishBundleSnap();
+      }
+    }
+
+    function finishBundleSnap() {
+      stopSlowMo();
+      if (machineOnes >= 10 && machineTens < 9) {
+        machineOnes -= 10;
+        machineTens += 1;
+        SFX.tenChime();
+        showComicBurst('POOF! +1 TEN!', '#38BDF8');
+        setBloop('discover-bloop', 'discover-speech', 'BAM! 10 yellow cubes turned into 1 tall blue Ten-Rod!', 'party');
+      }
+      renderDiscoverStage();
+    }
+
+    function runIDoStep() {
+      const steps = [
+        () => { machineTens = 1; machineOnes = 0; SFX.tenChime(); setBloop('discover-bloop', 'discover-speech', 'Step 1: 1 Blue Rod is 10!', 'happy'); },
+        () => { machineTens = 2; machineOnes = 0; SFX.tenChime(); setBloop('discover-bloop', 'discover-speech', 'Step 2: 2 Blue Rods make 20!', 'happy'); },
+        () => { machineTens = 2; machineOnes = 3; SFX.pop(4); setBloop('discover-bloop', 'discover-speech', 'Step 3: Plus 3 Yellow Cubes... 20 + 3 = 23! Now tap TRY TOGETHER!', 'party'); }
+      ];
+      const fn = steps[idoStepIndex % steps.length];
+      idoStepIndex++;
+      fn();
+      renderDiscoverStage();
+    }
+
+    function demoAutoBundle() {
+      machineTens = 0;
+      machineOnes = 10;
+      renderDiscoverStage();
+      startSlowMoBundle(0.5);
+    }
+
+    function checkWeDo() {
+      const val = machineTens * 10 + machineOnes;
+      if (val === 35 && machineOnes < 10) {
+        recordAttempt(true);
+        SFX.win();
+        showComicBurst('TEAMWORK! 35!', '#34D399');
+        state.discover.stars = Math.max(state.discover.stars, 1);
+        saveState();
+        setTimeout(() => setDiscoverMode('youdo'), 900);
+      } else {
+        recordAttempt(false, 'We Do Co-Pilot (35)', `Built ${val} instead of 35.`);
+        SFX.boing();
+        setBloop('discover-bloop', 'discover-speech', `We have ${val} right now. Keep 3 blue rods (30) and make 5 yellow cubes!`, 'oops');
+      }
+    }
+
+    function checkYouDo() {
+      const task = YOU_DO_TARGETS[youDoIndex];
+      const val = machineTens * 10 + machineOnes;
+      if (val === task.target && machineOnes < 10) {
+        recordAttempt(true);
+        SFX.win();
+        showComicBurst(`NAILED ${task.target}!`, '#34D399');
+        state.discover.checkpointsDone[youDoIndex] = true;
+        const countDone = state.discover.checkpointsDone.filter(Boolean).length;
+        state.discover.stars = Math.max(state.discover.stars, Math.min(3, countDone));
+        saveState();
+
+        if (youDoIndex + 1 < YOU_DO_TARGETS.length) {
+          youDoIndex++;
+          machineTens = 0;
+          machineOnes = 0;
+          setTimeout(renderDiscoverStage, 800);
+        } else {
+          state.discover.done = true;
+          state.discover.stars = 3;
+          saveState();
+          launchConfetti(85);
+          setTimeout(() => {
+            discoverMode = 'done';
+            renderDiscoverStage();
+          }, 800);
+        }
+      } else {
+        const rev = Number(String(task.target).split('').reverse().join(''));
+        if (val === rev && task.target !== rev) {
+          recordAttempt(false, `Digit Reversal (${task.target} vs ${val})`, `Student built ${val} when asked for ${task.target}.`);
+          setBloop('discover-bloop', 'discover-speech', `Whoa! You flipped it! ${val} has ${machineTens} tens. For ${task.target}, put ${Math.floor(task.target / 10)} blue tens!`, 'oops');
+        } else if (task.target % 10 === 0 && machineOnes > 0) {
+          recordAttempt(false, 'Zero Placeholder Confusion', `Added ${machineOnes} ones for ${task.target}.`);
+          setBloop('discover-bloop', 'discover-speech', `Look at the 0 in ${task.target}! That means ZERO yellow cubes and ${Math.floor(task.target / 10)} blue rods!`, 'oops');
+        } else {
+          recordAttempt(false, `Building ${task.target}`, `Built ${val} instead of ${task.target}.`);
+          setBloop('discover-bloop', 'discover-speech', `You made ${val}! Check the left digit (${Math.floor(task.target / 10)} tens) and right digit (${task.target % 10} ones).`, 'oops');
+        }
+        SFX.boing();
+      }
+    }
+
+    /* =====================================================================
+       8. APP 3 ENGINE: PRACTICE (5 VARIED ROUNDS) + 3-STAGE BOSS BATTLE
+       ===================================================================== */
+    let practicePhase = 'launch'; // 'launch' | 'r1_match' | 'r2_bridge' | 'r3_bug' | 'r4_build' | 'r5_riddle' | 'boss' | 'victory'
+    let currentHintTier = 0;
+
+    // Round 1 (Match Twins) State
+    let r1SelectedLeft = null;
+    let r1Matched = [];
+
+    // Round 2 (Bridge Sequencing) State
+    const R2_TILES = [39, 19, 49, 29];
+    let r2Placed = [];
+
+    // Round 3, 4, 5 Mini-Builder State
+    let pTens = 0;
+    let pOnes = 0;
+
+    // Final Boss State
+    let bossShields = 3; // 3 -> 2 -> 1 -> 0
+    let bossSkipAnswers = [null, null];
+
+    const HINTS_BY_PHASE = {
+      r1_match: [
+        'Hint 1: Count the tall blue 10-rods first!',
+        'Hint 2: 1 blue rod + 6 cubes = 16. 6 blue rods + 1 cube = 61!',
+        'Hint 3: Tap a picture on the left, then tap its twin number on the right.'
+      ],
+      r2_bridge: [
+        'Hint 1: Smallest number goes FIRST on the left!',
+        'Hint 2: Look at the Tens digit: 1 ten (19) is smaller than 2 tens (29).',
+        'Hint 3: Order is 19, then 29, then 39, then 49!'
+      ],
+      r3_bug: [
+        'Hint 1: Bloop wants 42, NOT 24!',
+        'Hint 2: 42 needs 4 blue Ten-rods and 2 yellow Ones cubes.',
+        'Hint 3: Tap +10 twice to get 4 rods, and tap -1 twice to get 2 cubes!'
+      ],
+      r4_build: [
+        'Hint 1: Split 57 into Tens (left) and Ones (right).',
+        'Hint 2: Left digit is 5 → five blue rods (50).',
+        'Hint 3: Right digit is 7 → seven yellow cubes. 50 + 7 = 57!'
+      ],
+      r5_riddle: [
+        'Hint 1: Start by adding 3 blue Ten-rods!',
+        'Hint 2: Ones are 2 MORE than 3. What is 3 + 2?',
+        'Hint 3: 3 + 2 = 5! So build 3 Tens and 5 Ones (35)!'
+      ],
+      boss: [
+        'Hint 1: Check the left digit for Tens and right digit for Ones!',
+        'Hint 2: Skip counting by 10s adds 1 to the Tens digit every hop!',
+        'Hint 3: Shield 1 is 63, Shield 2 is 40, Shield 3 is 40 & 60!'
+      ]
+    };
+
+    function initPracticeView() {
+      renderPracticeStage();
+    }
+
+    function resetPractice() {
+      practicePhase = 'launch';
+      currentHintTier = 0;
+      r1SelectedLeft = null;
+      r1Matched = [];
+      r2Placed = [];
+      bossShields = 3;
+      bossSkipAnswers = [null, null];
+      renderPracticeStage();
+    }
+
+    function setPracticePhase(phase) {
+      practicePhase = phase;
+      currentHintTier = 0;
+      document.getElementById('practice-hint-box').classList.add('hidden');
+      document.getElementById('hint-counter').textContent = '0/3';
+
+      if (phase === 'r1_match') { r1SelectedLeft = null; r1Matched = []; }
+      if (phase === 'r2_bridge') { r2Placed = []; }
+      if (phase === 'r3_bug') { pTens = 2; pOnes = 4; } // Buggy 24 instead of 42!
+      if (phase === 'r4_build') { pTens = 0; pOnes = 0; }
+      if (phase === 'r5_riddle') { pTens = 0; pOnes = 0; }
+      if (phase === 'boss') { bossShields = 3; pTens = 0; pOnes = 0; bossSkipAnswers = [null, null]; }
+
+      renderPracticeStage();
+    }
+
+    function showNextHint() {
+      const list = HINTS_BY_PHASE[practicePhase];
+      if (!list) return;
+      if (currentHintTier < 3) {
+        currentHintTier++;
+        state.diagnostics.hintsUsed += 1;
+        saveState();
+      }
+      const box = document.getElementById('practice-hint-box');
+      box.textContent = `💡 ${list[currentHintTier - 1]}`;
+      box.classList.remove('hidden');
+      document.getElementById('hint-counter').textContent = `${currentHintTier}/3`;
+      SFX.pop(2);
+    }
+
+    function renderMiniBlocksHTML(num) {
+      const t = Math.floor(num / 10);
+      const o = num % 10;
+      return `
+        <div class="flex items-end justify-center gap-1.5">
+          ${Array.from({ length: t }).map(() => `<div class="mini-ten-rod"></div>`).join('')}
+          <div class="grid grid-cols-3 gap-1 ml-1">
+            ${Array.from({ length: o }).map(() => `<div class="mini-one-cube"></div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderPracticeStage() {
+      const stage = document.getElementById('practice-stage');
+      const pill = document.getElementById('practice-step-pill');
+      const hintBtn = document.getElementById('btn-hint-trigger');
+
+      const showHintBtn = ['r1_match', 'r2_bridge', 'r3_bug', 'r4_build', 'r5_riddle', 'boss'].includes(practicePhase);
+      hintBtn.classList.toggle('hidden', !showHintBtn);
+
+      // LAUNCH SCREEN
+      if (practicePhase === 'launch') {
+        pill.textContent = 'Mission Briefing';
+        setBloop('practice-bloop', 'practice-speech', 'Dr. Jumble scrambled our lab! Beat 5 fun puzzles to unlock the Boss Battle!', 'excited');
+        stage.innerHTML = `
+          <div class="text-center py-4 space-y-6 max-w-xl mx-auto">
+            <div class="w-36 h-36 mx-auto animate-bob">${getDrJumbleSVG(false)}</div>
+            <h2 class="font-comic text-4xl sm:text-5xl text-rose-600">STOP DR. JUMBLE!</h2>
+            <p class="font-bold text-xl text-zinc-800">Match, sequence, fix a bug, crack a riddle, then ZAP his 3 shields!</p>
+            <button onclick="setPracticePhase('r1_match')" class="comic-btn bg-rose-400 hover:bg-rose-300 text-zinc-900 text-2xl sm:text-3xl px-10 py-4">
+              START CHALLENGE 1 ▶
+            </button>
+          </div>`;
+        return;
+      }
+
+      // ROUND 1: MATCH THE TWINS (16, 61, 26)
+      if (practicePhase === 'r1_match') {
+        pill.textContent = 'Challenge 1 / 5 • Match';
+        setBloop('practice-bloop', 'practice-speech', 'Tap a block picture on the left, then tap its twin number on the right!', 'thinking');
+        const leftItems = [16, 61, 26];
+        const rightItems = [26, 16, 61];
+        stage.innerHTML = `
+          <div class="space-y-5">
+            <div class="font-comic text-3xl text-center">🔗 MATCH THE TWIN NUMBERS!</div>
+            <div class="grid grid-cols-2 gap-4 sm:gap-8 max-w-2xl mx-auto">
+              <div class="space-y-3">
+                ${leftItems.map(n => {
+                  const done = r1Matched.includes(n);
+                  const sel = r1SelectedLeft === n;
+                  return `
+                    <button onclick="selectR1Left(${n})" ${done ? 'disabled' : ''}
+                      class="comic-btn w-full py-3 px-2 ${done ? 'bg-emerald-200' : sel ? 'bg-yellow-300 ring-4 ring-purple-500' : 'bg-sky-50 hover:bg-sky-100'}">
+                      ${done ? `✅ ${n}` : renderMiniBlocksHTML(n)}
+                    </button>`;
+                }).join('')}
+              </div>
+              <div class="space-y-3">
+                ${rightItems.map(n => {
+                  const done = r1Matched.includes(n);
+                  return `
+                    <button onclick="selectR1Right(${n})" ${done ? 'disabled' : ''}
+                      class="comic-btn w-full py-4 text-4xl font-comic ${done ? 'bg-emerald-300' : 'bg-yellow-300 hover:bg-yellow-200'}">
+                      ${done ? `✅ ${n}` : n}
+                    </button>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      // ROUND 2: BRIDGE BUILDER (SEQUENCING)
+      if (practicePhase === 'r2_bridge') {
+        pill.textContent = 'Challenge 2 / 5 • Order';
+        setBloop('practice-bloop', 'practice-speech', 'Fix the broken bridge! Tap planks from SMALLEST to BIGGEST!', 'thinking');
+        stage.innerHTML = `
+          <div class="space-y-6 text-center max-w-2xl mx-auto">
+            <div class="font-comic text-3xl">🌉 REPAIR THE NUMBER BRIDGE!</div>
+
+            <!-- Bridge Slots -->
+            <div class="bg-sky-100 border-4 border-zinc-900 rounded-2xl p-4 flex items-center justify-center gap-3 flex-wrap">
+              <span class="font-fredoka font-bold text-sm">SMALLEST ➡</span>
+              ${[0, 1, 2, 3].map(idx => `
+                <div class="w-20 h-20 rounded-2xl border-4 ${r2Placed[idx] ? 'bg-emerald-300 border-zinc-900 shadow-[4px_4px_0_#18181b]' : 'bg-white border-dashed border-zinc-500'} flex items-center justify-center font-comic text-4xl">
+                  ${r2Placed[idx] || '?'}
+                </div>
+              `).join('')}
+              <span class="font-fredoka font-bold text-sm">➡ BIGGEST</span>
+            </div>
+
+            <!-- Scrambled Planks -->
+            <div class="flex justify-center gap-4 flex-wrap">
+              ${R2_TILES.map(n => {
+                const used = r2Placed.includes(n);
+                return `
+                  <button onclick="pickR2Tile(${n})" ${used ? 'disabled' : ''}
+                    class="comic-btn bg-amber-300 hover:bg-amber-200 text-zinc-900 font-comic text-4xl w-24 h-20">
+                    ${n}
+                  </button>`;
+              }).join('')}
+            </div>
+
+            ${r2Placed.length > 0 ? `<button onclick="r2Placed=[];renderPracticeStage();" class="comic-btn-sm bg-white px-4">🔄 CLEAR BRIDGE</button>` : ''}
+          </div>`;
+        return;
+      }
+
+      // ROUND 3: BUG HUNTING (Fix 24 -> 42)
+      if (practicePhase === 'r3_bug') {
+        pill.textContent = 'Challenge 3 / 5 • Bug Hunt';
+        setBloop('practice-bloop', 'practice-speech', 'WHOA, A BUG! I tried to make 42, but made 24! Fix my blocks!', 'oops');
+        stage.innerHTML = renderPracticeMiniBuilder({
+          title: '🐞 SPOT & FIX BLOOP\'S BUG!',
+          subtitle: 'Target: 42 (Bloop accidentally swapped the digits!)',
+          btnLabel: 'FIX THE BUG! 🔧',
+          onCheck: 'checkR3Bug()'
+        });
+        return;
+      }
+
+      // ROUND 4: TARGET BUILDER (Build 57)
+      if (practicePhase === 'r4_build') {
+        pill.textContent = 'Challenge 4 / 5 • Builder';
+        setBloop('practice-bloop', 'practice-speech', 'Power up the laser! Build the number 57 on the tray!', 'excited');
+        stage.innerHTML = renderPracticeMiniBuilder({
+          title: '⚡ BUILD SECRET CODE: 57',
+          subtitle: 'Use Blue +10 rods and Yellow +1 cubes!',
+          btnLabel: 'CHECK 57 ✓',
+          onCheck: 'checkR4Build()'
+        });
+        return;
+      }
+
+      // ROUND 5: MYSTERY RIDDLE (3 Tens, Ones are 2 more -> 35)
+      if (practicePhase === 'r5_riddle') {
+        pill.textContent = 'Challenge 5 / 5 • Riddle';
+        setBloop('practice-bloop', 'practice-speech', 'Riddle time! I have 3 TENS. My ONES are 2 MORE than my tens. Build me!', 'thinking');
+        stage.innerHTML = renderPracticeMiniBuilder({
+          title: '🕵️ MYSTERY NUMBER RIDDLE',
+          subtitle: 'Clue: 3 Tens + (2 more ones than tens) = ???',
+          btnLabel: 'SOLVE RIDDLE! 🔍',
+          onCheck: 'checkR5Riddle()'
+        });
+        return;
+      }
+
+      // FINAL BOSS BATTLE (3 Shields vs Dr. Jumble)
+      if (practicePhase === 'boss') {
+        pill.textContent = `FINAL BOSS • ${bossShields} Shields Left!`;
+        const stageNum = 4 - bossShields; // 1, 2, or 3
+
+        let bossPrompt = '';
+        let bossInteraction = '';
+
+        if (bossShields === 3) {
+          bossPrompt = 'SHIELD 1: Build 63 to zap Dr. Jumble\'s first shield!';
+          bossInteraction = renderPracticeMiniBuilder({
+            title: '⚡ ZAP SHIELD 1: BUILD 63!',
+            subtitle: 'Make 6 Tens and 3 Ones!',
+            btnLabel: 'FIRE LASER! ⚡',
+            onCheck: 'checkBossStage1()'
+          });
+        } else if (bossShields === 2) {
+          bossPrompt = 'SHIELD 2: Dr. Jumble says "4 Tens and 0 Ones is 4!" Pick the REAL number!';
+          bossInteraction = `
+            <div class="text-center space-y-5">
+              <div class="bg-rose-100 border-3 border-zinc-900 rounded-2xl p-4 font-fredoka font-bold text-xl sm:text-2xl">
+                Dr. Jumble laughs: "4 Tens and 0 Ones makes 4!" 😱<br/>
+                <span class="text-emerald-800">What is the REAL number?</span>
+              </div>
+              <div class="flex justify-center gap-4 flex-wrap">
+                ${[4, 40, 14, 41].map(opt => `
+                  <button onclick="checkBossStage2(${opt})" class="comic-btn bg-yellow-400 hover:bg-yellow-300 font-comic text-4xl sm:text-5xl px-8 py-4 min-w-[115px]">
+                    ${opt}
+                  </button>
+                `).join('')}
+              </div>
+            </div>`;
+        } else {
+          bossPrompt = 'FINAL SHIELD! Fill the missing 10s to blow up his Mix-Up Machine!';
+          const opts = [35, 40, 55, 60];
+          bossInteraction = `
+            <div class="text-center space-y-5">
+              <div class="font-comic text-3xl">🚀 COUNT BY 10s LASER!</div>
+              <div class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 bg-sky-200 border-4 border-zinc-900 rounded-2xl flex items-center justify-center font-comic text-3xl sm:text-4xl">20</div>
+                <div class="w-16 h-16 sm:w-20 sm:h-20 bg-sky-200 border-4 border-zinc-900 rounded-2xl flex items-center justify-center font-comic text-3xl sm:text-4xl">30</div>
+                <div class="w-16 h-16 sm:w-20 sm:h-20 ${bossSkipAnswers[0] ? 'bg-emerald-300' : 'bg-yellow-300 border-dashed'} border-4 border-zinc-900 rounded-2xl flex items-center justify-center font-comic text-3xl sm:text-4xl">
+                  ${bossSkipAnswers[0] || '?'}
+                </div>
+                <div class="w-16 h-16 sm:w-20 sm:h-20 bg-sky-200 border-4 border-zinc-900 rounded-2xl flex items-center justify-center font-comic text-3xl sm:text-4xl">50</div>
+                <div class="w-16 h-16 sm:w-20 sm:h-20 ${bossSkipAnswers[1] ? 'bg-emerald-300' : 'bg-yellow-300 border-dashed'} border-4 border-zinc-900 rounded-2xl flex items-center justify-center font-comic text-3xl sm:text-4xl">
+                  ${bossSkipAnswers[1] || '?'}
+                </div>
+              </div>
+              <div class="font-fredoka font-bold text-lg">TAP THE TWO MISSING NUMBERS:</div>
+              <div class="flex justify-center gap-4 flex-wrap">
+                ${opts.map(opt => `
+                  <button onclick="pickBossStage3(${opt})" class="comic-btn bg-purple-300 hover:bg-purple-200 font-comic text-4xl px-7 py-3 min-w-[100px]">
+                    ${opt}
+                  </button>
+                `).join('')}
+              </div>
+            </div>`;
+        }
+
+        setBloop('practice-bloop', 'practice-speech', bossPrompt, 'excited');
+
+        stage.innerHTML = `
+          <div class="space-y-5">
+            <!-- Boss Header Card -->
+            <div id="boss-banner" class="bg-gradient-to-r from-rose-200 via-purple-200 to-amber-200 border-4 border-zinc-900 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0">${getDrJumbleSVG(false)}</div>
+                <div>
+                  <div class="font-comic text-3xl text-rose-700">DR. JUMBLE'S MACHINE</div>
+                  <div class="font-fredoka font-bold text-base">Stage ${stageNum} of 3</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 bg-white border-3 border-zinc-900 rounded-xl px-4 py-2">
+                <span class="font-fredoka font-bold text-base mr-1">SHIELDS:</span>
+                ${[1, 2, 3].map(s => `<span class="text-3xl ${s <= bossShields ? '' : 'opacity-20 grayscale'}">🛡️</span>`).join('')}
+              </div>
+            </div>
+
+            ${bossInteraction}
+          </div>`;
+        return;
+      }
+
+      // VICTORY CERTIFICATE SCREEN
+      if (practicePhase === 'victory') {
+        pill.textContent = 'CHAMPION! 🏆';
+        setBloop('practice-bloop', 'practice-speech', `KABOOM! Dr. Jumble is dizzy! You saved the whole comic lab, ${state.studentName}!`, 'party');
+        const totalStars = state.warmup.stars + state.discover.stars + state.practice.stars;
+        stage.innerHTML = `
+          <div class="text-center space-y-6 max-w-2xl mx-auto">
+            <!-- Printable Comic Victory Certificate -->
+            <div class="comic-card bg-gradient-to-br from-yellow-100 via-white to-sky-100 p-6 sm:p-8 space-y-4">
+              <div class="flex justify-center items-center gap-4">
+                <div class="w-20 h-20">${getBloopSVG('party')}</div>
+                <div class="text-6xl">🏆</div>
+                <div class="w-20 h-20 opacity-80">${getDrJumbleSVG(true)}</div>
+              </div>
+              <div class="font-comic text-4xl sm:text-5xl text-zinc-900">OFFICIAL GRADE 2 HERO!</div>
+              <p class="font-fredoka font-bold text-2xl sm:text-3xl text-sky-800">${state.studentName}</p>
+              <p class="font-bold text-lg text-zinc-700">
+                Mastered Patterns, Tens &amp; Ones, and defeated Dr. Jumble on Day 1!
+              </p>
+              <div class="flex justify-center flex-wrap gap-3 pt-2">
+                <span class="px-4 py-1.5 bg-yellow-300 border-3 border-zinc-900 rounded-xl font-fredoka font-bold">⚡ Warm-up Spark</span>
+                <span class="px-4 py-1.5 bg-sky-300 border-3 border-zinc-900 rounded-xl font-fredoka font-bold">🛠️ Master Builder</span>
+                <span class="px-4 py-1.5 bg-emerald-300 border-3 border-zinc-900 rounded-xl font-fredoka font-bold">🏆 Boss Buster</span>
+              </div>
+              <div class="font-comic text-3xl text-amber-600">TOTAL STARS: ⭐ ${totalStars}</div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3">
+              <button onclick="toggleTeacherDrawer(true)" class="comic-btn bg-purple-300 hover:bg-purple-200 text-zinc-900 text-xl px-6 py-3">
+                📋 TEACHER REPORT
+              </button>
+              <button onclick="navigateTo('hub')" class="comic-btn bg-yellow-400 hover:bg-yellow-300 text-zinc-900 text-xl px-8 py-3">
+                🏠 BACK TO LAUNCH HUB
+              </button>
+            </div>
+          </div>`;
+      }
+    }
+
+    // Reusable Big Mini-Builder for Practice & Boss Stages
+    function renderPracticeMiniBuilder({ title, subtitle, btnLabel, onCheck }) {
+      const val = pTens * 10 + pOnes;
+      return `
+        <div class="space-y-4 max-w-3xl mx-auto">
+          <div class="text-center">
+            <div class="font-comic text-3xl text-zinc-900">${title}</div>
+            <p class="font-bold text-lg text-zinc-700">${subtitle}</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Tens Box -->
+            <div class="bg-sky-50 border-3 border-zinc-900 rounded-2xl p-3 flex flex-col justify-between gap-3">
+              <div class="flex justify-between font-fredoka font-bold text-lg">
+                <span>BLUE TENS</span>
+                <span class="bg-sky-300 border-2 border-zinc-900 px-2.5 rounded-full">${pTens} (${pTens * 10})</span>
+              </div>
+              <div class="min-h-[120px] bg-white border-2 border-zinc-900 rounded-xl p-2 flex items-end justify-center gap-2 flex-wrap">
+                ${pTens === 0 ? '<span class="text-zinc-400 font-bold self-center">0 Rods</span>' : Array.from({ length: pTens }).map(() => `<div class="ten-rod">${Array.from({ length: 10 }).map(() => `<div class="ten-rod-seg"></div>`).join('')}</div>`).join('')}
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="adjustPracticeBuilder(1, 0)" class="comic-btn bg-sky-400 hover:bg-sky-300 text-2xl">+10</button>
+                <button onclick="adjustPracticeBuilder(-1, 0)" class="comic-btn bg-white hover:bg-zinc-100 text-2xl" ${pTens === 0 ? 'disabled' : ''}>-10</button>
+              </div>
+            </div>
+
+            <!-- Ones Box -->
+            <div class="bg-amber-50 border-3 border-zinc-900 rounded-2xl p-3 flex flex-col justify-between gap-3">
+              <div class="flex justify-between font-fredoka font-bold text-lg">
+                <span>YELLOW ONES</span>
+                <span class="bg-yellow-300 border-2 border-zinc-900 px-2.5 rounded-full">${pOnes}</span>
+              </div>
+              <div class="min-h-[120px] bg-white border-2 border-zinc-900 rounded-xl p-2 flex items-center justify-center flex-wrap gap-2">
+                ${pOnes === 0 ? '<span class="text-zinc-400 font-bold">0 Cubes</span>' : Array.from({ length: pOnes }).map((_, i) => `<div class="one-cube">${i + 1}</div>`).join('')}
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="adjustPracticeBuilder(0, 1)" class="comic-btn bg-yellow-400 hover:bg-yellow-300 text-2xl" ${pOnes >= 9 ? 'disabled' : ''}>+1</button>
+                <button onclick="adjustPracticeBuilder(0, -1)" class="comic-btn bg-white hover:bg-zinc-100 text-2xl" ${pOnes === 0 ? 'disabled' : ''}>-1</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-zinc-100 border-3 border-zinc-900 rounded-2xl p-3 px-5">
+            <div class="font-fredoka font-bold text-2xl">
+              YOUR NUMBER: <span class="font-comic text-4xl text-purple-700 ml-1">${val}</span>
+            </div>
+            <button onclick="${onCheck}" class="comic-btn bg-emerald-400 hover:bg-emerald-300 text-zinc-900 text-2xl px-8">
+              ${btnLabel}
+            </button>
+          </div>
+        </div>`;
+    }
+
+    function adjustPracticeBuilder(dt, do1) {
+      if (dt) {
+        pTens = Math.max(0, Math.min(9, pTens + dt));
+        if (dt > 0) SFX.tenChime(); else SFX.pop(0);
+      }
+      if (do1) {
+        pOnes = Math.max(0, Math.min(9, pOnes + do1));
+        if (do1 > 0) SFX.pop(pOnes); else SFX.pop(0);
+      }
+      renderPracticeStage();
+    }
+
+    // Round 1 Handlers
+    function selectR1Left(num) {
+      r1SelectedLeft = num;
+      SFX.pop(2);
+      renderPracticeStage();
+    }
+
+    function selectR1Right(num) {
+      if (r1SelectedLeft === null) {
+        setBloop('practice-bloop', 'practice-speech', 'First tap a block picture on the LEFT!', 'thinking');
+        SFX.boing();
+        return;
+      }
+      if (r1SelectedLeft === num) {
+        recordAttempt(true);
+        r1Matched.push(num);
+        r1SelectedLeft = null;
+        SFX.win();
+        showComicBurst('MATCH! ⭐', '#34D399');
+        if (r1Matched.length === 3) {
+          state.practice.stars = Math.max(state.practice.stars, 1);
+          saveState();
+          setTimeout(() => setPracticePhase('r2_bridge'), 750);
+        } else {
+          renderPracticeStage();
+        }
+      } else {
+        recordAttempt(false, 'Matching Blocks to Digits', `Matched ${r1SelectedLeft} blocks with number ${num}.`);
+        SFX.boing();
+        setBloop('practice-bloop', 'practice-speech', `Not twins! Count the blue 10-rods on the left carefully!`, 'oops');
+        r1SelectedLeft = null;
+        renderPracticeStage();
+      }
+    }
+
+    // Round 2 Handler
+    function pickR2Tile(num) {
+      const expected = [19, 29, 39, 49][r2Placed.length];
+      if (num === expected) {
+        recordAttempt(true);
+        r2Placed.push(num);
+        SFX.pop(2 + r2Placed.length);
+        if (r2Placed.length === 4) {
+          showComicBurst('BRIDGE FIXED! 🌉', '#34D399');
+          SFX.win();
+          state.practice.stars = Math.max(state.practice.stars, 2);
+          saveState();
+          setTimeout(() => setPracticePhase('r3_bug'), 800);
+        } else {
+          renderPracticeStage();
+        }
+      } else {
+        recordAttempt(false, 'Ordering Two-Digit Numbers', `Picked ${num} when smallest remaining was ${expected}.`);
+        SFX.boing();
+        setBloop('practice-bloop', 'practice-speech', `Oops! Find the SMALLEST leftover plank first! Check the tens digit!`, 'oops');
+      }
+    }
+
+    // Round 3 Handler (Bug Fix: 42)
+    function checkR3Bug() {
+      const val = pTens * 10 + pOnes;
+      if (val === 42) {
+        recordAttempt(true);
+        SFX.win();
+        showComicBurst('BUG SQUASHED! 🐞', '#34D399');
+        state.practice.stars = Math.max(state.practice.stars, 3);
+        saveState();
+        setTimeout(() => setPracticePhase('r4_build'), 850);
+      } else {
+        recordAttempt(false, 'Bug-Fix Digit Reversal (42)', `Submitted ${val} instead of 42.`);
+        SFX.boing();
+        setBloop('practice-bloop', 'practice-speech', `Close! You have ${val}. Remember: 42 needs 4 blue rods and 2 yellow cubes!`, 'oops');
+      }
+    }
+
+    // Round 4 Handler (Build 57)
+    function checkR4Build() {
+      const val = pTens * 10 + pOnes;
+      if (val === 57) {
+        recordAttempt(true);
+        SFX.win();
+        showComicBurst('POWER UP! ⚡', '#FACC15');
+        state.practice.stars = Math.max(state.practice.stars, 4);
+        saveState();
+        setTimeout(() => setPracticePhase('r5_riddle'), 850);
+      } else {
+        recordAttempt(false, 'Building Target (57)', `Built ${val} instead of 57.`);
+        SFX.boing();
+        setBloop('practice-bloop', 'practice-speech', `You built ${val}! We need 5 blue tens (50) and 7 yellow ones!`, 'oops');
+      }
+    }
+
+    // Round 5 Handler (Riddle: 35)
+    function checkR5Riddle() {
+      const val = pTens * 10 + pOnes;
+      if (val === 35) {
+        recordAttempt(true);
+        SFX.win();
+        showComicBurst('GENIUS! 🕵️', '#A78BFA');
+        setTimeout(() => setPracticePhase('boss'), 900);
+      } else {
+        recordAttempt(false, 'Word Riddle Reasoning (35)', `Built ${val} for 3 tens and 3+2 ones.`);
+        SFX.boing();
+        setBloop('practice-bloop', 'practice-speech', `Almost! Put 3 blue tens. Now what is 2 MORE than 3? Tap +1 five times!`, 'oops');
+      }
+    }
+
+    // Boss Battle Handlers
+    function zapBossShield(burstText) {
+      SFX.zap();
+      showComicBurst(burstText, '#FB7185');
+      const banner = document.getElementById('boss-banner');
+      if (banner) {
+        banner.classList.add('animate-shake');
+      }
+      bossShields--;
+      pTens = 0;
+      pOnes = 0;
+
+      if (bossShields <= 0) {
+        state.practice.bossDefeated = true;
+        state.practice.done = true;
+        state.practice.stars = 5;
+        saveState();
+        SFX.win();
+        launchConfetti(120);
+        setTimeout(() => setPracticePhase('victory'), 900);
+      } else {
+        setTimeout(renderPracticeStage, 750);
+      }
+    }
+
+    function checkBossStage1() {
+      const val = pTens * 10 + pOnes;
+      if (val === 63) {
+        recordAttempt(true);
+        zapBossShield('ZAP! SHIELD 1 CRACKED!');
+      } else {
+        recordAttempt(false, 'Boss Stage 1 (63)', `Built ${val} instead of 63.`);
+        SFX.boing();
+        setBloop('practice-bloop', 'practice-speech', `Almost! 63 needs 6 blue tens and 3 yellow ones!`, 'oops');
+      }
+    }
+
+    function checkBossStage2(choice) {
+      if (choice === 40) {
+        recordAttempt(true);
+        zapBossShield('KABOOM! SHIELD 2 GONE!');
+      } else {
+        recordAttempt(false, 'Zero Placeholder Trap (40 vs 4)', `Picked ${choice} for 4 tens and 0 ones.`);
+        SFX.boing();
+        setBloop('practice-bloop', 'practice-speech', `Don't fall for his trick! 4 tens (10, 20, 30, 40) with 0 ones is 40!`, 'oops');
+      }
+    }
+
+    function pickBossStage3(num) {
+      if (!bossSkipAnswers[0]) {
+        if (num === 40) {
+          recordAttempt(true);
+          bossSkipAnswers[0] = 40;
+          SFX.pop(5);
+          renderPracticeStage();
+        } else {
+          recordAttempt(false, 'Skip Counting by 10s', `Picked ${num} after 20, 30.`);
+          SFX.boing();
+          setBloop('practice-bloop', 'practice-speech', 'Count by 10s: 20, 30... what comes right after 30?', 'oops');
+        }
+      } else if (!bossSkipAnswers[1]) {
+        if (num === 60) {
+          recordAttempt(true);
+          bossSkipAnswers[1] = 60;
+          renderPracticeStage();
+          setTimeout(() => zapBossShield('MEGA ZAP!! 💥'), 350);
+        } else {
+          recordAttempt(false, 'Skip Counting by 10s', `Picked ${num} after 50.`);
+          SFX.boing();
+          setBloop('practice-bloop', 'practice-speech', 'Almost there! Count by 10s: 20, 30, 40, 50... what is next?', 'oops');
+        }
+      }
+    }
+
+    /* =====================================================================
+       9. INITIALIZATION ON WINDOW LOAD
+       ===================================================================== */
+    window.onload = function () {
+      document.getElementById('hub-bloop-avatar').innerHTML = getBloopSVG('happy');
+      document.getElementById('student-name-input').value = state.studentName;
+      applyGlobalSettings();
+      refreshHubAndHeader();
+      navigateTo('hub');
+    };
+  </script>
+</body>
+</html>

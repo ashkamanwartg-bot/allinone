@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-[#080C14] text-slate-100 selection:bg-indigo-500/30 selection:text-indigo-200">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Increasing Array | LearnFun</title><meta name="description" content="Step through a greedy algorithm and count its moves."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+    
+    
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="../lib/tailwind.js"></script>
+    <!-- FontAwesome Icons -->
+    <script src="../lib/fastyle.js"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Fira Code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        gemini: {
+                            base: '#080C14',
+                            card: 'rgba(15, 23, 42, 0.65)',
+                            border: 'rgba(255, 255, 255, 0.08)',
+                            primary: '#6366F1',
+                            accent: '#8B5CF6',
+                            cyan: '#06B6D4',
+                            emerald: '#10B981',
+                            rose: '#F43F5E'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Greedy Ambient Mesh Background */
+        body {
+            background-color: #080C14;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 85% 75%, rgba(139, 92, 246, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.05) 0%, transparent 60%);
+            background-attachment: fixed;
+        }
+
+        /* Subtle grid background texture */
+        .bg-grid-pattern {
+            background-size: 32px 32px;
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+        }
+
+        /* Glassmorphism containers */
+        .glass-panel {
+            background: rgba(13, 18, 30, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        .glass-panel-interactive {
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .glass-panel-interactive:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.1);
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(8, 12, 20, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.4);
+        }
+
+        /* Added moves stripe texture */
+        .pattern-added-height {
+            background: repeating-linear-gradient(
+                135deg,
+                rgba(16, 185, 129, 0.9),
+                rgba(16, 185, 129, 0.9) 8px,
+                rgba(5, 150, 105, 0.9) 8px,
+                rgba(5, 150, 105, 0.9) 16px
+            );
+        }
+
+        /* Gemini Code Active Line Highlight */
+        .code-line-active {
+            background: linear-gradient(90deg, rgba(99, 102, 241, 0.25) 0%, rgba(99, 102, 241, 0.02) 100%);
+            border-left: 3px solid #6366F1;
+            padding-left: 12px !important;
+        }
+
+        /* Glowing Visualizer Bar States */
+        .bar-prev-glow {
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.5);
+            border-color: #F59E0B !important;
+        }
+        .bar-curr-glow {
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+            border-color: #8B5CF6 !important;
+        }
+        .bar-success-glow {
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.6);
+            border-color: #10B981 !important;
+        }
+
+        /* Greedy Gradient Text */
+        .gemini-gradient-text {
+            background: linear-gradient(135deg, #A5B4FC 0%, #6366F1 40%, #C084FC 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col font-sans antialiased bg-grid-pattern overflow-x-hidden text-slate-100">
+
+    <!-- Greedy Header Bar -->
+    <header class="border-b border-white/10 bg-[#080C14]/80 backdrop-blur-xl sticky top-0 z-50 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            
+            <!-- Logo & Title -->
+            <div class="flex items-center space-x-3.5">
+                <div class="relative flex items-center justify-center p-2.5 bg-indigo-500/10 border border-indigo-500/30 rounded-xl text-indigo-400 shadow-inner">
+                    <i class="fa-solid fa-sparkles text-lg animate-pulse"></i>
+                    <span class="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-indigo-500"></span>
+                    </span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-extrabold text-xl gemini-gradient-text tracking-tight">Increasing Array</h1>
+                        <span class="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 rounded-full font-semibold">Greedy</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Greedy Array Simulation</p>
+                </div>
+            </div>
+
+            <!-- Header Quick Stats -->
+            <div class="flex items-center gap-2 sm:gap-3 text-xs font-mono">
+                <div class="glass-panel px-3.5 py-1.5 rounded-xl flex items-center gap-2">
+                    <i class="fa-solid fa-bolt text-emerald-400 text-xs"></i>
+                    <span class="text-slate-400">Moves:</span>
+                    <span id="stat-total-moves" class="text-emerald-400 font-bold text-sm">0</span>
+                </div>
+                <div class="glass-panel px-3.5 py-1.5 rounded-xl flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-indigo-400 text-xs"></i>
+                    <span class="text-slate-400">N:</span>
+                    <span id="stat-array-len" class="text-indigo-300 font-bold text-sm">5</span>
+                </div>
+                <div class="glass-panel px-3.5 py-1.5 rounded-xl flex items-center gap-2">
+                    <i class="fa-solid fa-shoe-prints text-amber-400 text-xs"></i>
+                    <span class="text-slate-400">Step:</span>
+                    <span id="stat-step-num" class="text-amber-400 font-bold text-sm">0/0</span>
+                </div>
+
+                <!-- Sound Toggle -->
+                <button id="btn-sound-toggle" class="glass-panel p-2 rounded-xl text-slate-400 hover:text-white transition" title="Toggle Sound SFX">
+                    <i id="sound-icon" class="fa-solid fa-volume-high text-xs"></i>
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- Main Dashboard Body -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN: Visualizer Canvas & Controls (7 Cols on desktop) -->
+        <section class="lg:col-span-7 flex flex-col gap-6">
+
+            <!-- Chart / Canvas Visualizer Container -->
+            <div class="glass-panel rounded-2xl p-5 sm:p-6 shadow-2xl relative flex flex-col justify-between min-h-[420px]">
+                
+                <!-- Legend & Status Header -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10 text-xs">
+                    <div class="flex items-center gap-2 text-slate-300 font-semibold">
+                        <i class="fa-solid fa-chart-column text-indigo-400"></i>
+                        <span>Dynamic Array Elevation Map</span>
+                    </div>
+
+                    <!-- Visual Legend Flags -->
+                    <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded bg-amber-500 inline-block"></span>
+                            <span class="text-slate-300"><code class="text-amber-300 font-mono">arr[i-1]</code></span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded bg-purple-500 inline-block"></span>
+                            <span class="text-slate-300"><code class="text-purple-300 font-mono">arr[i]</code></span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded pattern-added-height inline-block border border-emerald-400/50"></span>
+                            <span class="text-emerald-400">Added Height</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Bar Chart Box -->
+                <div id="chart-container" class="my-8 flex items-end justify-center gap-2 sm:gap-4 h-64 px-2 relative transition-all duration-300">
+                    <!-- Dynamic Bars injected via JS -->
+                </div>
+
+                <!-- AI Execution Commentary Box -->
+                <div class="bg-indigo-950/30 border border-indigo-500/20 rounded-xl p-3.5 text-xs sm:text-sm flex items-start gap-3 backdrop-blur-md">
+                    <div class="p-2 bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 rounded-lg shrink-0 mt-0.5">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-[10px] uppercase font-bold tracking-wider text-indigo-400 mb-0.5 flex items-center justify-between">
+                            <span>What is happening</span>
+                            <span id="commentary-step-tag" class="text-slate-400 font-mono">Ready</span>
+                        </div>
+                        <p id="explanation-text" class="text-slate-200 leading-relaxed font-sans text-xs sm:text-sm">
+                            Click <strong class="text-indigo-300">Play</strong> or <strong class="text-indigo-300">Step Next</strong> to execute the greedy array visualizer algorithm.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls Card -->
+            <div class="glass-panel glass-panel-interactive rounded-2xl p-4 sm:p-5 space-y-4">
+                
+                <!-- Playback Buttons Row -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button id="btn-reset" class="px-3.5 py-2 bg-slate-800/80 hover:bg-slate-700/80 border border-white/10 text-slate-200 rounded-xl text-xs font-semibold transition flex items-center gap-2 active:scale-95">
+                            <i class="fa-solid fa-rotate-left"></i> Reset
+                        </button>
+                        <button id="btn-prev" class="px-3.5 py-2 bg-slate-800/80 hover:bg-slate-700/80 border border-white/10 text-slate-200 rounded-xl text-xs font-semibold transition flex items-center gap-2 active:scale-95">
+                            <i class="fa-solid fa-backward-step"></i> Prev
+                        </button>
+                        <button id="btn-play" class="px-5 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold rounded-xl text-xs transition flex items-center gap-2 shadow-lg shadow-indigo-600/30 active:scale-95">
+                            <i class="fa-solid fa-play" id="play-icon"></i> <span id="play-text">Play</span>
+                        </button>
+                        <button id="btn-next" class="px-3.5 py-2 bg-slate-800/80 hover:bg-slate-700/80 border border-white/10 text-slate-200 rounded-xl text-xs font-semibold transition flex items-center gap-2 active:scale-95">
+                            Next <i class="fa-solid fa-forward-step"></i>
+                        </button>
+                    </div>
+
+                    <!-- Speed Slider Controls -->
+                    <div class="flex items-center gap-2.5 text-xs text-slate-300 bg-slate-900/50 border border-white/10 px-3 py-1.5 rounded-xl font-mono">
+                        <i class="fa-solid fa-gauge-high text-indigo-400"></i>
+                        <span class="font-sans font-medium text-slate-400">Speed:</span>
+                        <input id="speed-slider" type="range" min="200" max="1800" step="100" value="800" class="w-20 h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500">
+                        <span id="speed-val" class="text-indigo-300 font-bold w-9 text-right">1.0x</span>
+                    </div>
+                </div>
+
+                <!-- Interactive Timeline Scrubber -->
+                <div class="space-y-1.5 pt-1">
+                    <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+                        <span>Start</span>
+                        <span id="timeline-label" class="text-indigo-300 font-semibold">Step 0 / 0</span>
+                        <span>Complete</span>
+                    </div>
+                    <input id="timeline-scrubber" type="range" min="0" max="0" value="0" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500 transition-all">
+                </div>
+            </div>
+
+            <!-- Array Element Cards Box -->
+            <div class="glass-panel glass-panel-interactive rounded-2xl p-4">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-cubes text-indigo-400"></i> Array State Breakdown <code class="text-indigo-300 text-[11px] font-mono">arr[0..N-1]</code>
+                </h3>
+                <div id="array-cards-container" class="flex flex-wrap gap-2.5">
+                    <!-- Cards generated dynamically -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- RIGHT COLUMN: Multi-Language Code View & Inputs (5 Cols on desktop) -->
+        <section class="lg:col-span-5 flex flex-col gap-6">
+
+            <!-- Custom Input & Quick Presets -->
+            <div class="glass-panel glass-panel-interactive rounded-2xl p-4 sm:p-5 space-y-3.5">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center justify-between">
+                    <span class="flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-indigo-400"></i> Input Data & Presets
+                    </span>
+                    <span class="text-[10px] text-slate-500 font-mono">1 &le; N &le; 20</span>
+                </h2>
+
+                <!-- Preset Quick Buttons -->
+                <div class="flex flex-wrap gap-1.5 text-xs">
+                    <button class="preset-btn bg-slate-800/80 hover:bg-slate-700/80 border border-white/10 text-slate-300 px-2.5 py-1 rounded-lg transition active:scale-95" data-array="3,2,5,1,7">Example (3,2,5,1,7)</button>
+                    <button class="preset-btn bg-slate-800/80 hover:bg-slate-700/80 border border-white/10 text-slate-300 px-2.5 py-1 rounded-lg transition active:scale-95" data-array="10,8,6,4,2">Worst (10..2)</button>
+                    <button class="preset-btn bg-slate-800/80 hover:bg-slate-700/80 border border-white/10 text-slate-300 px-2.5 py-1 rounded-lg transition active:scale-95" data-array="1,5,2,8,3">Valley (1,5,2,8,3)</button>
+                    <button id="btn-random" class="bg-indigo-950/60 hover:bg-indigo-900/80 border border-indigo-500/30 text-indigo-300 px-2.5 py-1 rounded-lg transition flex items-center gap-1 active:scale-95">
+                        <i class="fa-solid fa-shuffle"></i> Random
+                    </button>
+                </div>
+
+                <!-- Custom Array Input Field -->
+                <div class="flex gap-2">
+                    <input id="input-array-text" type="text" value="3, 2, 5, 1, 7" placeholder="e.g. 3, 2, 5, 1, 7" class="flex-1 bg-slate-950/80 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-slate-100 font-mono focus:outline-none focus:border-indigo-500 transition">
+                    <button id="btn-apply-input" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-semibold transition active:scale-95">Apply</button>
+                </div>
+            </div>
+
+            <!-- Code Viewer Card with Multi-Language Switcher -->
+            <div class="glass-panel glass-panel-interactive rounded-2xl overflow-hidden shadow-xl">
+                
+                <!-- Code Header & Language Tabs -->
+                <div class="bg-slate-950/80 px-4 py-2.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <div class="flex gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+                        </div>
+                        <span id="code-filename" class="text-xs font-mono text-slate-400 ml-2">solution.py</span>
+                    </div>
+
+                    <!-- Language Selector Tabs -->
+                    <div class="flex bg-slate-900 border border-white/10 rounded-lg p-0.5 text-[11px] font-mono">
+                        <button class="lang-tab px-2.5 py-0.5 rounded-md text-indigo-300 bg-indigo-600/30 font-semibold" data-lang="python">Python</button>
+                        <button class="lang-tab px-2.5 py-0.5 rounded-md text-slate-400 hover:text-slate-200" data-lang="cpp">C++</button>
+                        <button class="lang-tab px-2.5 py-0.5 rounded-md text-slate-400 hover:text-slate-200" data-lang="java">Java</button>
+                        <button class="lang-tab px-2.5 py-0.5 rounded-md text-slate-400 hover:text-slate-200" data-lang="rust">Rust</button>
+                    </div>
+                </div>
+
+                <!-- Code Container -->
+                <div class="p-3.5 font-mono text-xs overflow-x-auto bg-slate-950/90 text-slate-300">
+                    <pre class="leading-relaxed" id="code-block-container">
+                        <!-- Code lines rendered dynamically -->
+                    </pre>
+                </div>
+
+                <!-- Live Inspector State Monitor -->
+                <div class="border-t border-white/10 p-3 bg-slate-900/60 font-mono text-xs grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div class="bg-slate-950/80 p-2.5 rounded-xl border border-white/5">
+                        <div class="text-slate-500 text-[10px]">Index (i)</div>
+                        <div id="var-i" class="text-amber-400 font-bold">-</div>
+                    </div>
+                    <div class="bg-slate-950/80 p-2.5 rounded-xl border border-white/5">
+                        <div class="text-slate-500 text-[10px]">Compare</div>
+                        <div id="var-vals" class="text-indigo-300 font-bold text-[11px] truncate">-</div>
+                    </div>
+                    <div class="bg-slate-950/80 p-2.5 rounded-xl border border-white/5">
+                        <div class="text-slate-500 text-[10px]">Add Diff</div>
+                        <div id="var-diff" class="text-emerald-400 font-bold">-</div>
+                    </div>
+                    <div class="bg-slate-950/80 p-2.5 rounded-xl border border-white/5">
+                        <div class="text-slate-500 text-[10px]">Moves Sum</div>
+                        <div id="var-moves" class="text-purple-400 font-bold">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Algorithm Insights Panel -->
+            <div class="glass-panel glass-panel-interactive rounded-2xl p-4 sm:p-5 space-y-3 text-xs">
+                <h3 class="font-bold text-slate-200 flex items-center gap-2 text-sm">
+                    <i class="fa-solid fa-lightbulb text-amber-400"></i> Greedy logic
+                </h3>
+                <p class="text-slate-300 leading-relaxed">
+                    To make the array increasing (<span class="font-mono text-indigo-300">arr[i] &ge; arr[i-1]</span>) with minimum moves, we process sequentially from left to right:
+                </p>
+                <div class="space-y-2 text-slate-400">
+                    <div class="flex items-start gap-2">
+                        <i class="fa-solid fa-angle-right text-indigo-400 mt-0.5"></i>
+                        <span>If <span class="font-mono text-amber-300">arr[i] &lt; arr[i-1]</span>, elevate <span class="font-mono text-purple-300">arr[i]</span> to equal <span class="font-mono text-amber-300">arr[i-1]</span>.</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <i class="fa-solid fa-angle-right text-indigo-400 mt-0.5"></i>
+                        <span>Over-increasing beyond <span class="font-mono text-amber-300">arr[i-1]</span> would force subsequent items higher, breaking minimality.</span>
+                    </div>
+                </div>
+                <div class="pt-2 border-t border-white/10 flex justify-between text-[11px] font-mono text-slate-400">
+                    <div>Time: <span class="text-emerald-400 font-bold">O(N)</span></div>
+                    <div>Space: <span class="text-emerald-400 font-bold">O(1)</span></div>
+                    <div>Constraints: <span class="text-indigo-300 font-bold">1 &le; N &le; 2&middot;10⁵</span></div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // Visualizer State Variables
+        let initialArray = [3, 2, 5, 1, 7];
+        let steps = [];
+        let currentStepIndex = 0;
+        let isPlaying = false;
+        let playInterval = null;
+        let speed = 800; // ms per step
+        let soundEnabled = true;
+        let currentLanguage = 'python';
+
+        // Web Audio Synthesizer for SFX
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(freq, duration = 0.08) {
+            if (!soundEnabled || audioCtx.state === 'suspended' && audioCtx.resume()) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                // Audio fallback silence
+            }
+        }
+
+        // Code snippets mapping for supported languages
+        const codeTemplates = {
+            python: {
+                filename: 'solution.py',
+                lines: [
+                    `<span class="text-purple-400">def</span> <span class="text-blue-400">min_moves</span>(n, arr):`,
+                    `    moves = <span class="text-emerald-400">0</span>`,
+                    `    <span class="text-purple-400">for</span> i <span class="text-purple-400">in</span> <span class="text-yellow-400">range</span>(<span class="text-emerald-400">1</span>, n):`,
+                    `        <span class="text-purple-400">if</span> arr[i] &lt; arr[i - <span class="text-emerald-400">1</span>]:`,
+                    `            diff = arr[i - <span class="text-emerald-400">1</span>] - arr[i]`,
+                    `            moves += diff`,
+                    `            arr[i] = arr[i - <span class="text-emerald-400">1</span>]`,
+                    `    <span class="text-purple-400">return</span> moves`
+                ]
+            },
+            cpp: {
+                filename: 'solution.cpp',
+                lines: [
+                    `<span class="text-purple-400">long long</span> <span class="text-blue-400">min_moves</span>(<span class="text-purple-400">int</span> n, vector&lt;<span class="text-purple-400">long long</span>&gt;&amp; arr) {`,
+                    `    <span class="text-purple-400">long long</span> moves = <span class="text-emerald-400">0</span>;`,
+                    `    <span class="text-purple-400">for</span> (<span class="text-purple-400">int</span> i = <span class="text-emerald-400">1</span>; i &lt; n; i++) {`,
+                    `        <span class="text-purple-400">if</span> (arr[i] &lt; arr[i - <span class="text-emerald-400">1</span>]) {`,
+                    `            <span class="text-purple-400">long long</span> diff = arr[i - <span class="text-emerald-400">1</span>] - arr[i];`,
+                    `            moves += diff;`,
+                    `            arr[i] = arr[i - <span class="text-emerald-400">1</span>];`,
+                    `        }`,
+                    `    }`,
+                    `    <span class="text-purple-400">return</span> moves;`,
+                    `}`
+                ]
+            },
+            java: {
+                filename: 'Solution.java',
+                lines: [
+                    `<span class="text-purple-400">public static long</span> <span class="text-blue-400">minMoves</span>(<span class="text-purple-400">int</span> n, <span class="text-purple-400">long</span>[] arr) {`,
+                    `    <span class="text-purple-400">long</span> moves = <span class="text-emerald-400">0</span>;`,
+                    `    <span class="text-purple-400">for</span> (<span class="text-purple-400">int</span> i = <span class="text-emerald-400">1</span>; i &lt; n; i++) {`,
+                    `        <span class="text-purple-400">if</span> (arr[i] &lt; arr[i - <span class="text-emerald-400">1</span>]) {`,
+                    `            <span class="text-purple-400">long</span> diff = arr[i - <span class="text-emerald-400">1</span>] - arr[i];`,
+                    `            moves += diff;`,
+                    `            arr[i] = arr[i - <span class="text-emerald-400">1</span>];`,
+                    `        }`,
+                    `    }`,
+                    `    <span class="text-purple-400">return</span> moves;`,
+                    `}`
+                ]
+            },
+            rust: {
+                filename: 'solution.rs',
+                lines: [
+                    `<span class="text-purple-400">fn</span> <span class="text-blue-400">min_moves</span>(n: <span class="text-purple-400">usize</span>, arr: &amp;<span class="text-purple-400">mut</span> [<span class="text-purple-400">i64</span>]) -&gt; <span class="text-purple-400">i64</span> {`,
+                    `    <span class="text-purple-400">let mut</span> moves: <span class="text-purple-400">i64</span> = <span class="text-emerald-400">0</span>;`,
+                    `    <span class="text-purple-400">for</span> i <span class="text-purple-400">in</span> <span class="text-emerald-400">1</span>..n {`,
+                    `        <span class="text-purple-400">if</span> arr[i] &lt; arr[i - <span class="text-emerald-400">1</span>] {`,
+                    `            <span class="text-purple-400">let</span> diff = arr[i - <span class="text-emerald-400">1</span>] - arr[i];`,
+                    `            moves += diff;`,
+                    `            arr[i] = arr[i - <span class="text-emerald-400">1</span>];`,
+                    `        }`,
+                    `    }`,
+                    `    moves`,
+                    `}`
+                ]
+            }
+        };
+
+        // DOM Elements
+        const chartContainer = document.getElementById('chart-container');
+        const cardsContainer = document.getElementById('array-cards-container');
+        const explanationText = document.getElementById('explanation-text');
+        const commentaryStepTag = document.getElementById('commentary-step-tag');
+        
+        // Stat Counters
+        const statMoves = document.getElementById('stat-total-moves');
+        const statArrayLen = document.getElementById('stat-array-len');
+        const statStepNum = document.getElementById('stat-step-num');
+
+        // Inspector Variables
+        const varI = document.getElementById('var-i');
+        const varVals = document.getElementById('var-vals');
+        const varDiff = document.getElementById('var-diff');
+        const varMoves = document.getElementById('var-moves');
+
+        // Playback Controls
+        const btnReset = document.getElementById('btn-reset');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnPlay = document.getElementById('btn-play');
+        const btnNext = document.getElementById('btn-next');
+        const playIcon = document.getElementById('play-icon');
+        const playText = document.getElementById('play-text');
+        const speedSlider = document.getElementById('speed-slider');
+        const speedVal = document.getElementById('speed-val');
+        const timelineScrubber = document.getElementById('timeline-scrubber');
+        const timelineLabel = document.getElementById('timeline-label');
+        const btnSoundToggle = document.getElementById('btn-sound-toggle');
+        const soundIcon = document.getElementById('sound-icon');
+
+        // Code block container
+        const codeBlockContainer = document.getElementById('code-block-container');
+        const codeFilename = document.getElementById('code-filename');
+        const langTabs = document.querySelectorAll('.lang-tab');
+
+        // Inputs
+        const textInput = document.getElementById('input-array-text');
+        const btnApplyInput = document.getElementById('btn-apply-input');
+        const btnRandom = document.getElementById('btn-random');
+        const presetBtns = document.querySelectorAll('.preset-btn');
+
+        /**
+         * Simulates the Increasing Array Greedy Algorithm and generates history frames
+         */
+        function generateSteps(inputArr) {
+            const arr = [...inputArr];
+            const n = arr.length;
+            const history = [];
+
+            let moves = 0;
+
+            // Step 0: Initialization frame
+            history.push({
+                arr: [...arr],
+                added: new Array(n).fill(0),
+                i: null,
+                compareIndex: null,
+                diff: 0,
+                moves: 0,
+                codeLine: 2,
+                tag: 'Initialization',
+                explanation: `Algorithm initialized with N = ${n}. Moves count initialized to 0. Preparing loop from index i = 1.`
+            });
+
+            for (let i = 1; i < n; i++) {
+                const prevVal = arr[i - 1];
+                const currVal = arr[i];
+
+                // Frame: Compare condition
+                history.push({
+                    arr: [...arr],
+                    added: getAddedArray(arr, inputArr),
+                    i: i,
+                    compareIndex: i - 1,
+                    diff: 0,
+                    moves: moves,
+                    codeLine: 4,
+                    tag: `Index i = ${i}`,
+                    explanation: `Comparing <span class="font-mono text-purple-300">arr[${i}]</span> (${currVal}) with previous element <span class="font-mono text-amber-300">arr[${i-1}]</span> (${prevVal}).`
+                });
+
+                if (currVal < prevVal) {
+                    const diff = prevVal - currVal;
+                    moves += diff;
+                    arr[i] = prevVal; // Apply greedy adjustment
+
+                    // Frame: Increment added height & moves
+                    history.push({
+                        arr: [...arr],
+                        added: getAddedArray(arr, inputArr),
+                        i: i,
+                        compareIndex: i - 1,
+                        diff: diff,
+                        moves: moves,
+                        codeLine: 6,
+                        tag: `Added +${diff} Moves`,
+                        explanation: `Since ${currVal} &lt; ${prevVal}, we must add <strong class="text-emerald-400 font-mono">+${diff}</strong> move(s). Updating <span class="font-mono text-emerald-300">arr[${i}]</span> to ${prevVal}.`
+                    });
+                } else {
+                    // Frame: Already valid
+                    history.push({
+                        arr: [...arr],
+                        added: getAddedArray(arr, inputArr),
+                        i: i,
+                        compareIndex: i - 1,
+                        diff: 0,
+                        moves: moves,
+                        codeLine: 4,
+                        tag: `Index i = ${i} Valid`,
+                        explanation: `Since ${currVal} &ge; ${prevVal}, no moves required for index ${i}. Array remains sorted up to index ${i}.`
+                    });
+                }
+            }
+
+            // Final completion frame
+            history.push({
+                arr: [...arr],
+                added: getAddedArray(arr, inputArr),
+                i: null,
+                compareIndex: null,
+                diff: 0,
+                moves: moves,
+                codeLine: 8,
+                tag: 'Completed',
+                explanation: `Algorithm finished! Total minimum moves required to make the array non-decreasing = <strong class="text-emerald-400 font-mono">${moves}</strong>.`
+            });
+
+            return history;
+        }
+
+        function getAddedArray(currentArr, originalArr) {
+            return currentArr.map((val, idx) => val - originalArr[idx]);
+        }
+
+        /**
+         * Render active step state into visual chart & code panels
+         */
+        function renderStep(index) {
+            if (steps.length === 0) return;
+
+            const step = steps[index];
+            const maxVal = Math.max(...steps[steps.length - 1].arr, ...initialArray, 10);
+
+            // Update stats
+            statMoves.textContent = step.moves;
+            statArrayLen.textContent = initialArray.length;
+            statStepNum.textContent = `${index}/${steps.length - 1}`;
+            explanationText.innerHTML = step.explanation;
+            commentaryStepTag.textContent = step.tag;
+
+            // Timeline controls update
+            timelineScrubber.max = steps.length - 1;
+            timelineScrubber.value = index;
+            timelineLabel.textContent = `Step ${index} / ${steps.length - 1}`;
+
+            // Code Line Highlight
+            highlightCodeLine(step.codeLine);
+
+            // Update Inspector variables
+            varI.textContent = step.i !== null ? step.i : '-';
+            if (step.i !== null) {
+                varVals.textContent = `${step.arr[step.compareIndex]} vs ${initialArray[step.i]}`;
+            } else {
+                varVals.textContent = '-';
+            }
+            varDiff.textContent = step.diff > 0 ? `+${step.diff}` : '0';
+            varMoves.textContent = step.moves;
+
+            // SFX Playback
+            if (step.diff > 0 && step.codeLine === 6) {
+                playTone(520, 0.12);
+            } else if (step.i !== null) {
+                playTone(320, 0.05);
+            }
+
+            // Render Chart Bars
+            chartContainer.innerHTML = '';
+            step.arr.forEach((val, idx) => {
+                const origVal = initialArray[idx];
+                const addedVal = step.added[idx];
+
+                // Heights percentages
+                const totalHeightPct = (val / maxVal) * 100;
+                const origHeightPct = (origVal / val) * 100;
+                const addedHeightPct = 100 - origHeightPct;
+
+                // Determine bar glow & border states
+                let barGlowClass = 'border border-indigo-500/30';
+                let origColorClass = 'bg-gradient-to-t from-indigo-700 to-indigo-500';
+
+                if (idx === step.compareIndex) {
+                    barGlowClass = 'bar-prev-glow border-2';
+                    origColorClass = 'bg-gradient-to-t from-amber-600 to-amber-400';
+                } else if (idx === step.i) {
+                    if (step.diff > 0 && step.codeLine === 6) {
+                        barGlowClass = 'bar-success-glow border-2';
+                    } else {
+                        barGlowClass = 'bar-curr-glow border-2';
+                    }
+                    origColorClass = 'bg-gradient-to-t from-purple-700 to-purple-500';
+                }
+
+                // Bar element construction
+                const barCol = document.createElement('div');
+                barCol.className = 'flex-1 flex flex-col items-center justify-end h-full max-w-[64px] group transition-all duration-300';
+
+                barCol.innerHTML = `
+                    <!-- Value Label Top -->
+                    <div class="text-[11px] font-mono font-bold mb-1 text-slate-200 group-hover:scale-110 transition-transform">
+                        ${val}
+                    </div>
+
+                    <!-- Bar Body -->
+                    <div class="w-full rounded-t-xl overflow-hidden flex flex-col justify-end transition-all duration-300 ${barGlowClass}" style="height: ${Math.max(totalHeightPct, 6)}%;">
+                        ${addedVal > 0 ? `
+                            <div class="w-full pattern-added-height transition-all duration-300 flex items-center justify-center text-[10px] font-mono font-extrabold text-emerald-100 shadow-inner" style="height: ${addedHeightPct}%;">
+                                +${addedVal}
+                            </div>
+                        ` : ''}
+                        <div class="w-full ${origColorClass} transition-all duration-300" style="height: ${origHeightPct}%;"></div>
+                    </div>
+
+                    <!-- Index Label Bottom -->
+                    <div class="mt-2 text-[10px] font-mono text-slate-400 font-medium">
+                        [${idx}]
+                    </div>
+                `;
+
+                chartContainer.appendChild(barCol);
+            });
+
+            // Render Array Cards
+            cardsContainer.innerHTML = '';
+            step.arr.forEach((val, idx) => {
+                const addedVal = step.added[idx];
+                let cardBorder = 'border-white/10 bg-slate-950/60';
+
+                if (idx === step.compareIndex) cardBorder = 'border-amber-500/60 bg-amber-950/20 shadow-amber-500/10 shadow-lg';
+                if (idx === step.i) cardBorder = 'border-purple-500/60 bg-purple-950/20 shadow-purple-500/10 shadow-lg';
+
+                const card = document.createElement('div');
+                card.className = `p-2.5 rounded-xl border ${cardBorder} flex flex-col items-center min-w-[64px] transition-all hover:scale-105`;
+                card.innerHTML = `
+                    <span class="text-[10px] font-mono text-slate-500">i = ${idx}</span>
+                    <span class="text-sm font-mono font-bold text-slate-100">${val}</span>
+                    ${addedVal > 0 ? `<span class="text-[10px] font-mono text-emerald-400 font-bold">(+${addedVal})</span>` : `<span class="text-[10px] font-mono text-slate-600">+0</span>`}
+                `;
+                cardsContainer.appendChild(card);
+            });
+        }
+
+        /**
+         * Renders multi-language code lines and highlights the active line
+         */
+        function renderCodeBlock() {
+            const template = codeTemplates[currentLanguage];
+            codeFilename.textContent = template.filename;
+            
+            codeBlockContainer.innerHTML = template.lines.map((line, idx) => {
+                const lineNum = idx + 1;
+                return `<div id="code-line-${lineNum}" class="px-2 py-0.5 rounded transition-all duration-200 flex items-center gap-3">
+                    <span class="text-slate-600 text-[10px] select-none w-4 text-right">${lineNum}</span>
+                    <span>${line}</span>
+                </div>`;
+            }).join('');
+
+            if (steps.length > 0) {
+                highlightCodeLine(steps[currentStepIndex].codeLine);
+            }
+        }
+
+        function highlightCodeLine(lineNum) {
+            const totalLines = codeTemplates[currentLanguage].lines.length;
+            for (let l = 1; l <= totalLines; l++) {
+                const lineElem = document.getElementById(`code-line-${l}`);
+                if (lineElem) {
+                    if (l === lineNum) {
+                        lineElem.classList.add('code-line-active');
+                    } else {
+                        lineElem.classList.remove('code-line-active');
+                    }
+                }
+            }
+        }
+
+        function play() {
+            if (isPlaying) return;
+            isPlaying = true;
+            playIcon.className = 'fa-solid fa-pause';
+            playText.textContent = 'Pause';
+
+            playInterval = setInterval(() => {
+                if (currentStepIndex < steps.length - 1) {
+                    currentStepIndex++;
+                    renderStep(currentStepIndex);
+                } else {
+                    pause();
+                }
+            }, speed);
+        }
+
+        function pause() {
+            isPlaying = false;
+            playIcon.className = 'fa-solid fa-play';
+            playText.textContent = 'Play';
+            if (playInterval) clearInterval(playInterval);
+        }
+
+        function reset() {
+            pause();
+            currentStepIndex = 0;
+            renderStep(currentStepIndex);
+        }
+
+        function stepNext() {
+            pause();
+            if (currentStepIndex < steps.length - 1) {
+                currentStepIndex++;
+                renderStep(currentStepIndex);
+            }
+        }
+
+        function stepPrev() {
+            pause();
+            if (currentStepIndex > 0) {
+                currentStepIndex--;
+                renderStep(currentStepIndex);
+            }
+        }
+
+        function loadNewArray(arr) {
+            pause();
+            initialArray = arr;
+            textInput.value = arr.join(', ');
+            steps = generateSteps(initialArray);
+            currentStepIndex = 0;
+            renderStep(currentStepIndex);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `glass-panel px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 shadow-2xl transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto border-l-4 ${type === 'error' ? 'border-l-rose-500 text-rose-200' : 'border-l-indigo-500 text-indigo-200'}`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-triangle-exclamation' : 'fa-circle-info'}"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function parseInputText() {
+            const raw = textInput.value;
+            const parsed = raw
+                .split(/[\s,]+/)
+                .map(v => parseInt(v.trim(), 10))
+                .filter(v => !isNaN(v) && v > 0);
+
+            if (parsed.length >= 2) {
+                loadNewArray(parsed.slice(0, 20)); // Limit to max 20 elements for clarity
+                showToast(`Loaded ${parsed.length} element array`, 'info');
+            } else {
+                showToast('Please enter at least 2 positive integers separated by commas or spaces.', 'error');
+            }
+        }
+
+        function generateRandomArray() {
+            const size = Math.floor(Math.random() * 6) + 5; // 5 to 10 elements
+            const arr = [];
+            for (let k = 0; k < size; k++) {
+                arr.push(Math.floor(Math.random() * 12) + 1);
+            }
+            loadNewArray(arr);
+            showToast('Generated random array', 'info');
+        }
+
+        // Event Listeners
+        btnPlay.addEventListener('click', () => {
+            if (isPlaying) pause(); else play();
+        });
+        btnReset.addEventListener('click', reset);
+        btnNext.addEventListener('click', stepNext);
+        btnPrev.addEventListener('click', stepPrev);
+
+        // Sound Toggle
+        btnSoundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundIcon.className = soundEnabled ? 'fa-solid fa-volume-high text-xs text-indigo-400' : 'fa-solid fa-volume-xmark text-xs text-slate-500';
+            showToast(soundEnabled ? 'Audio SFX Enabled' : 'Audio SFX Muted', 'info');
+        });
+
+        // Speed Slider Listener
+        speedSlider.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value, 10);
+            speed = 2000 - val;
+            const mult = (1000 / speed).toFixed(1);
+            speedVal.textContent = `${mult}x`;
+
+            if (isPlaying) {
+                pause();
+                play();
+            }
+        });
+
+        // Timeline Scrubber Listener
+        timelineScrubber.addEventListener('input', (e) => {
+            pause();
+            currentStepIndex = parseInt(e.target.value, 10);
+            renderStep(currentStepIndex);
+        });
+
+        // Multi-Language Code Tab Switcher
+        langTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                langTabs.forEach(t => {
+                    t.classList.remove('text-indigo-300', 'bg-indigo-600/30', 'font-semibold');
+                    t.classList.add('text-slate-400');
+                });
+                tab.classList.remove('text-slate-400');
+                tab.classList.add('text-indigo-300', 'bg-indigo-600/30', 'font-semibold');
+                currentLanguage = tab.getAttribute('data-lang');
+                renderCodeBlock();
+            });
+        });
+
+        // Input Button Listeners
+        btnApplyInput.addEventListener('click', parseInputText);
+        btnRandom.addEventListener('click', generateRandomArray);
+
+        presetBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const arrStr = btn.getAttribute('data-array');
+                const arr = arrStr.split(',').map(Number);
+                loadNewArray(arr);
+                showToast(`Loaded preset (${arrStr})`, 'info');
+            });
+        });
+
+        // Keyboard Navigation Shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT') return;
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (isPlaying) pause(); else play();
+            } else if (e.code === 'ArrowRight') {
+                stepNext();
+            } else if (e.code === 'ArrowLeft') {
+                stepPrev();
+            } else if (e.code === 'KeyR') {
+                reset();
+            }
+        });
+
+        // Initialization
+        window.onload = function() {
+            renderCodeBlock();
+            loadNewArray(initialArray);
+        };
+    </script>
+</body>
+</html>
