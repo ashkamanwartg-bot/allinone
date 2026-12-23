@@ -76,7 +76,7 @@ window.COURSES = [
     ],
     aims: ["Add and subtract fractions with different denominators","Compare and calculate with decimals","Use divisibility tests, HCF and LCM","Solve problems with two or three steps","Find area, perimeter and volume"],
     stuck: [["Adding tops and bottoms of fractions","We show why with a picture, then find a common denominator."], ["Thinking 0.25 is bigger than 0.3","We line up the decimal points and use money."], ["Rushing","We estimate first, so a wrong answer stands out."]],
-    apps: ["bakery","gumslicer","repeat","constellation","longdiv","circleparts"]
+    apps: ["mathquest5","bakery","gumslicer","repeat","constellation","longdiv"]
   },
   {
     id: "c6", slug: "class-6-maths", group: "maths", tile: "6", name: "Class 6 maths",
@@ -110,7 +110,7 @@ window.COURSES = [
     ],
     aims: ["Solve simple equations and check them","Use the laws of exponents and standard form","Work out percentage, profit, loss, discount and interest","Use angle sums and test triangles for congruence","Find mean, median, mode and simple probability"],
     stuck: [["Doing the same to both sides","We solve on a balance scale first."], ["Percentage of what?","We name the whole amount before we calculate."], ["SSS, SAS, ASA and RHS look alike","We build the triangles and see which ones fit."]],
-    apps: ["balance","fraceq","angledet","statlab","negpowers","inequality"]
+    apps: ["mathquest7","balance","fraceq","angledet","statlab","negpowers"]
   },
   {
     id: "c8", slug: "class-8-maths", group: "maths", tile: "8", name: "Class 8 maths",
@@ -129,7 +129,7 @@ window.COURSES = [
     ],
     aims: ["Solve equations with the variable on both sides","Expand and factorise with identities","Find squares, cubes and roots","Calculate compound interest and percentage change","Find surface area and volume of solids"],
     stuck: [["Memorising (a + b)²","We cut a square into four pieces, so 2ab is something to see."], ["Factorising","We expand first, then run it backwards."], ["A dozen volume formulas","We build them all from base area × height."]],
-    apps: ["eqquest","turbo","areafactor","skater","congruent","functions"]
+    apps: ["mathquest8","eqquest","turbo","areafactor","skater","congruent"]
   },
   {
     id: "c9", slug: "class-9-maths", group: "maths", tile: "9", name: "Class 9 maths",

@@ -48,6 +48,10 @@ const UNBOUND = t => { const small = t.replace(/src="data:image\/png;base64,[^"]
 <meta property="og:title" content="How big is this infinity?"><meta property="og:description" content="A free animated maths lesson on sets, subsets and sizes of infinity."><meta property="og:type" content="website">
 <meta property="og:url" content="${ADDRESS}/play/how-big-is-infinity/"><meta property="og:image" content="${ADDRESS}/assets/thumbs/unbound.webp">`])(small); };
 
+// Math Quest 5, 7 and 8: this site's address, and no "her" for a child we do not know
+const MATHQUEST = (n, title, old) => (t, f) => f.endsWith("index.html") ? repair(title, ["https://learnfun.in/" + old + "/", `${ADDRESS}/play/math-quest-${n}/`])(t)
+  : f.endsWith("game.js") ? repair(['"https://learnfun.in"', JSON.stringify(ADDRESS + "/")], ['children:"learnfun.in"', 'children:"learnfunlive.com"'], ...(n === 8 ? [] : [["Her teacher", "Your child\u2019s teacher"]]))(t) : t;
+
 // name in play/, folder it comes from, the only files to take (or null for all), a change to make to each file, and a file to rename to index.html
 const APPS = [
   ["logic-quest", path.join(LOGIC, "logic-quest"), ["index.html", "img", "css", "js", "app1-mix-up", "app3-bridges", "junior1-film-reel", "ninja1-lanterns"]],
@@ -58,6 +62,7 @@ const APPS = [
   ["maths-cove", path.join(LAGOON, "maths-cove/dist"), null],
   ["warm-up", WARM, ["index.html", "css", "js", "assets", "math-warm-up", "manifest.webmanifest"], intoFolder("/play/warm-up/")],
   ["block-comics", path.join(LOGIC, "block-comics"), ["index.html", "teacher.html", "css", "js", "img"]],
+  ["noodle-python", path.join(LOGIC, "noodle-python"), ["index.html", "teacher.html", "css", "js", "img", "py"]],
   ["how-big-is-infinity", path.join(HOME, "Documents/ChatGPT/video/beth"), ["index.html", "NOTICES.txt", "source/staircase.png"], UNBOUND],
   ["ink-world", path.join(LOGIC, "ink-world"), ["index.html", "teacher.html", "css", "js", "img"], (t, f) => f.endsWith(".html") ? t.replaceAll('href="https://learnfun.in/ink-world/teacher.html"', `href="${ADDRESS}/play/ink-world/teacher.html"`) : t],
   ["puzzle-quest", path.join(LAGOON, "puzzle-quest"), ["index.html", ...["quest", "models"].map(n => n + ".css"), ...["books", "models", "adventures", "carnival", "orbit", "app", "motion", "replay", "play"].map(n => n + ".js"), "sky.webp", "stories.webp"], QUEST],
@@ -69,6 +74,9 @@ const APPS = [
     : f.endsWith("app.js") ? repair(["quest-v1", "scratch-quest-v1"])(t) : t],   // its own name for saved progress, because other apps here use similar ones
   ["math-quest", path.join(SCRATCH, "MathQuest"), ["index.html", "assets"], (t, f) => f.endsWith("index.html") ? repair(["Math Quest | Interactive Grade 6 Maths for IB MYP 1 | LearnFun", "Math Quest: Free Grade 6 Maths Games, IB MYP 1 Topics | LearnFun"])(t)
     : f.endsWith("game.js") ? repair(['"https://learnfun.in"', JSON.stringify(ADDRESS + "/")], ['children:"learnfun.in"', 'children:"learnfunlive.com"'])(t) : t],
+  ["math-quest-5", path.join(SCRATCH, "MathQuest5"), ["index.html", "assets"], MATHQUEST(5, ["Math Quest 5 | Montgomery, NJ Grade 5 Math Practice | LearnFun","Math Quest 5: Free Grade 5 Math Games, Montgomery NJ Topics | LearnFun"], "montgomery-math-5")],
+  ["math-quest-7", path.join(SCRATCH, "MathQuest7"), ["index.html", "assets"], MATHQUEST(7, ["Math Quest 7 | Montgomery, NJ Math 7 Integrated Practice | LearnFun","Math Quest 7: Free Grade 7 Math Games, Montgomery NJ Topics | LearnFun"], "montgomery-math-7-integrated")],
+  ["math-quest-8", path.join(SCRATCH, "MathQuest8"), ["index.html", "assets"], MATHQUEST(8, ["Math Quest 8 | Montgomery, NJ Grade 8 Algebra I Practice | LearnFun","Math Quest 8: Free Algebra 1 Games, Montgomery NJ Topics | LearnFun"], "montgomery-grade-8-algebra-1")],
   ["numo", NUMO, null, (t, f) => f.endsWith("index.html") ? repair(["<title>Numo – Times Tables</title>", "<title>Numo: Times Tables Games and Olympiad Maths | LearnFun</title>"], ["Numo — learn, practise and master your times tables, then take on the Olympiad Arena.", "Learn the 1 to 20 times tables planet by planet, with quick practice, four games, a daily Olympiad challenge and puzzles. Free, no sign-up. By LearnFun."])(t)
     : /index-[^/\\]*\.js$/.test(f) ? repair(["Works fully offline", "Free, no sign-up"], ["The app works completely offline and never sends information", "The app saves progress only in this browser and never sends it"])(t) : t],   // "offline" is true of the phone app only
   ["systems-quest", SYSTEMS, ["systems-quest-web.html"], null, "systems-quest-web.html"],
