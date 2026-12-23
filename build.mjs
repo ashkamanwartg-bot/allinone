@@ -258,6 +258,18 @@ for (const [topic, [s, h1, intro, title]] of Object.entries(TOPICS)) {
   });
 }
 
+// Every game on one page. Its address is the folder the games live in, so a shortened game link lands here.
+{
+  const first = ["mathquest", "numo", "scratchquest", "spellbeat", "picnic", "numbernights", "glim", "skyislands"].map(id => APPS.find(a => a.id === id)), topics = Object.fromEntries(Object.entries(TOPICS).map(([t, [s]]) => [t, `/${s}/`]));
+  pages.push({
+    path: "/play/", crumb: "All games", apps: APPS, tone: "yellow",
+    links: Object.entries(SUBJECTS).map(([s, name]) => [`${name} (${APPS.filter(a => a.subject === s).length})`, `#${s}`]),
+    h1: "All games", title: `All ${APPS.length} Free Learning Games for Grades 1 to 12 | LearnFun`,
+    intro: `Every free game and app on LearnFun, all ${APPS.length} of them, by subject and topic. Pick a grade above, or choose a game below and it opens straight away. No sign-up.`,
+    body: `<section class="topic"><h2>Good ones to start with</h2>${cards(first)}</section>` + Object.entries(SUBJECTS).map(([s, name]) => { const list = APPS.filter(a => a.subject === s); return `<section class="topic every" id="${s}"><h2><a href="/${s}/">${name}</a></h2><div class="every-topics">${[...new Set(list.map(a => a.topic))].map(t => `<div><h3>${topics[t] ? `<a href="${topics[t]}">${esc(t)}</a>` : esc(t)}</h3><ul>${list.filter(a => a.topic === t).map(a => `<li><a href="${esc(a.url)}" data-app="${a.id}">${esc(a.title)}</a> <small>${gradeText(a.grades)}</small></li>`).join("")}</ul></div>`).join("")}</div></section>`; }).join("")
+  });
+}
+
 // ---------- one page for families outside India ----------
 // Fees are worked out from site.js. Class times and school tests come from the country pages on learnfun.in, which each row links to.
 const ABROAD = {
@@ -683,7 +695,7 @@ function listing(p) {
   const chips = p.links ? `<nav class="chips" aria-label="Related pages">${p.links.map(([t, to]) => `<a class="maths" href="${to}">${esc(t)}</a>`).join("")}</nav>`
     : p.grade
     ? `<nav class="chips" aria-label="Subjects in Grade ${p.grade}"><button type="button" data-filter="" aria-pressed="true">All <small>${p.apps.length}</small></button>${counts.map(([s, n]) => `<button type="button" class="${s}" data-filter="${s}" aria-pressed="false">${SUBJECTS[s]} <small>${n}</small></button>`).join("")}</nav>`
-    : `<nav class="chips" aria-label="More topics">${pages.filter(o => !o.grade && o !== p && (p.topic ? o.topic && o.subject === p.subject : !o.topic || o.subject === p.subject)).map(o => `<a class="${o.subject}" href="${o.path}">${esc(o.crumb)}</a>`).join("")}</nav>`;
+    : `<nav class="chips" aria-label="More topics">${pages.filter(o => !o.grade && o !== p && (p.topic ? o.topic && o.subject === p.subject : !o.topic || o.subject === p.subject)).map(o => `<a class="${o.subject || ""}" href="${o.path}">${esc(o.crumb)}</a>`).join("")}</nav>`;
   return html({
     ...p, kind: "listing", description: `${p.intro} Free to play, with live online classes from LearnFun.`.slice(0, 300),
     schema: [ORG, {
@@ -723,7 +735,7 @@ function home() {
 <section class="grades" id="grades"><div class="wrap">
 <h2>Pick a grade</h2>
 <ul class="tiles">${Array.from({ length: 12 }, (_, i) => i + 1).map(g => `<li class="stage${g < 3 ? 1 : g < 6 ? 2 : g < 9 ? 3 : 4}"><a href="/grade-${g}/"><img src="/assets/thumbs/${peek[g - 1]}.webp" alt="" width="480" height="300" loading="lazy" decoding="async"><span class="tile"><span class="sr">Grade </span><b>${g}</b><small>${plural(inGrade(g).length)}</small></span></a></li>`).join("")}</ul>
-<nav class="chips" aria-label="Subjects">${pages.filter(p => p.subject && !p.topic).map(p => `<a class="${p.subject}" href="${p.path}">${p.crumb} <small>${p.apps.length}</small></a>`).join("")}</nav>
+<nav class="chips" aria-label="Subjects">${pages.filter(p => p.subject && !p.topic).map(p => `<a class="${p.subject}" href="${p.path}">${p.crumb} <small>${p.apps.length}</small></a>`).join("")}<a href="/play/">All games <small>${APPS.length}</small></a></nav>
 </div></section>
 
 <section class="gap" aria-labelledby="gap-title"><div class="wrap">
@@ -810,11 +822,11 @@ SKY.ISLANDS.forEach(t => write(skyLink(t) + "index.html", skyTopicPage(t)));
 SKY.SKILLS.forEach((s, i) => write(skyLink(s) + "index.html", skyPage(s, i)));
 for (const f of fs.readdirSync(ROOT).filter(f => /^google[0-9a-f]+\.html$/.test(f))) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f)); // Google Search Console
 write("404.html", html({ kind: "listing", noindex: true, path: "/404", title: "Page not found | LearnFun", description: "This page does not exist.", schema: [ORG] },
-  `<div class="lead yellow"><div class="wrap"><h1>This page is missing</h1><p class="intro">The address may have changed. Search above, or start again from the grades.</p><div class="actions"><a class="btn big ink" href="/#grades">Pick a grade</a></div></div></div>`));
+  `<div class="lead yellow"><div class="wrap"><h1>This page is missing</h1><p class="intro">The address may have changed. Search above, or start again from the grades.</p><div class="actions"><a class="btn big ink" href="/play/">See all games</a><a class="btn big" href="/#grades">Pick a grade</a></div></div></div>`));
 // The sitemap says when each page last changed. page-dates.json remembers what every page looked like, so a rebuild alone does not change a date.
 const DATES = path.join(ROOT, "page-dates.json"), seen = fs.existsSync(DATES) ? JSON.parse(fs.readFileSync(DATES, "utf8")) : {}, today = new Date().toISOString().slice(0, 10), dates = {};
 const changed = u => {
-  const text = fs.readFileSync(path.join(OUT, u, "index.html"), "utf8"), main = (/<main[\s\S]*<\/main>/.exec(u.startsWith("/play/") ? "" : text) || [text])[0].replace(/\?v=[0-9a-f]{8}/g, "");
+  const text = fs.readFileSync(path.join(OUT, u, "index.html"), "utf8"), main = (/<main[\s\S]*<\/main>/.exec(/^\/play\/./.test(u) ? "" : text) || [text])[0].replace(/\?v=[0-9a-f]{8}/g, "");
   const is = createHash("sha1").update(main).digest("hex").slice(0, 10);
   dates[u] = seen[u]?.[0] === is ? seen[u] : [is, today];
   return dates[u][1];
@@ -823,6 +835,7 @@ write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="htt
 if (!process.env.SITE_URL) fs.writeFileSync(DATES, JSON.stringify(dates, null, 0).replace(/\],/g, "],\n") + "\n");
 // Hostinger and other Apache-style hosts read this; Vercel uses vercel.json instead
 write(".htaccess", `ErrorDocument 404 /404.html
+ErrorDocument 403 /404.html
 Options -Indexes
 AddType font/woff2 .woff2
 AddType image/webp .webp
@@ -834,6 +847,7 @@ RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
 RewriteCond %{HTTPS} off
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+RewriteRule ^play/games/?$ /play/ [L,R=301]
 </IfModule>
 <IfModule mod_headers.c>
 Header set X-Content-Type-Options "nosniff"
