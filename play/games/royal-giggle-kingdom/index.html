@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Royal Giggle Kingdom | LearnFun</title><meta name="description" content="Fifteen tiny chess puzzles, from rook dashes to checkmate."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+  <!-- Load Tailwind CSS for responsive layout & clean utility classes -->
+  <script src="../lib/tailwind.js"></script>
+  <!-- Load Fredoka: a friendly, super-legible rounded font great for Grade 3 readers -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       CUSTOM GAME STYLES, ACCESSIBILITY & CINEMATIC ANIMATIONS
+       ============================================================ */
+    :root {
+      --bg-cream: #FFFDF5;
+      --square-light: #FFF8E1;
+      --square-dark: #74B743;
+      --square-select: #FDE047;
+      --square-last: #BBF7D0;
+      --ink-dark: #1E293B;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--ink-dark);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* Tactile bubbly 3D game buttons */
+    .btn-bubbly {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.22);
+    }
+    .btn-bubbly:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.04);
+    }
+    .btn-bubbly:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+    }
+
+    /* Chessboard wrapper with chunky storybook frame */
+    .board-frame {
+      background: linear-gradient(145deg, #8B5A2B, #6B421D);
+      padding: 10px;
+      border-radius: 22px;
+      box-shadow: 0 14px 32px rgba(30, 41, 59, 0.2), inset 0 2px 4px rgba(255, 255, 255, 0.25);
+    }
+
+    .chess-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 3px solid #4A2C11;
+      position: relative;
+    }
+
+    .square {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .square.light { background-color: var(--square-light); }
+    .square.dark  { background-color: var(--square-dark); }
+
+    .square.selected {
+      background-color: var(--square-select) !important;
+      box-shadow: inset 0 0 0 4px #EA580C;
+    }
+
+    .square.hint-piece {
+      animation: pulseGold 1.1s infinite ease-in-out;
+      box-shadow: inset 0 0 0 5px #F59E0B;
+    }
+
+    .square.hint-target {
+      animation: pulseEmerald 1s infinite ease-in-out;
+      box-shadow: inset 0 0 0 5px #0284C7;
+    }
+
+    /* Valid move indicators — big & unmistakable for kids */
+    .move-dot {
+      width: 38%;
+      height: 38%;
+      border-radius: 9999px;
+      background: rgba(14, 165, 233, 0.85);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 0 10px rgba(14, 165, 233, 0.7);
+      pointer-events: none;
+      animation: popIn 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .capture-ring {
+      position: absolute;
+      inset: 5%;
+      border-radius: 9999px;
+      border: 5px solid #F97316;
+      background: rgba(251, 146, 60, 0.22);
+      box-shadow: 0 0 14px rgba(249, 115, 22, 0.8);
+      pointer-events: none;
+      animation: ringPulse 0.9s infinite ease-in-out;
+    }
+
+    /* Danger flash square when a child steps into danger on Safe Squares */
+    .square.danger-flash {
+      background-color: #FCA5A5 !important;
+      box-shadow: inset 0 0 0 5px #DC2626;
+    }
+
+    /* Piece SVG container */
+    .piece-wrap {
+      width: 88%;
+      height: 88%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.25));
+      z-index: 2;
+    }
+
+    .square.selected .piece-wrap {
+      transform: scale(1.14) translateY(-3px);
+    }
+
+    /* Coordinate labels (subtle, clear, never messy) */
+    .coord-rank {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.72;
+      pointer-events: none;
+      line-height: 1;
+    }
+    .coord-file {
+      position: absolute;
+      bottom: 2px;
+      right: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.72;
+      pointer-events: none;
+      line-height: 1;
+    }
+    .square.light .coord-rank, .square.light .coord-file { color: #528A2A; }
+    .square.dark  .coord-rank, .square.dark  .coord-file { color: #FFF8E1; }
+
+    /* Comic pop-up burst over board */
+    .comic-pop {
+      position: absolute;
+      z-index: 30;
+      pointer-events: none;
+      font-weight: 700;
+      font-size: 28px;
+      color: #FFFFFF;
+      text-shadow: 0 3px 0 #1E293B, -2px -2px 0 #1E293B, 2px -2px 0 #1E293B, -2px 2px 0 #1E293B, 2px 2px 0 #1E293B;
+      background: linear-gradient(135deg, #F59E0B, #EF4444);
+      padding: 6px 18px;
+      border-radius: 9999px;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      animation: comicBurst 1.05s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      white-space: nowrap;
+    }
+
+    /* Keyframe Animations */
+    @keyframes popIn {
+      0%   { transform: scale(0.2); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes ringPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.95; }
+      50%      { transform: scale(1.04); opacity: 1; }
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { background-color: #FEF08A; }
+      50%      { background-color: #FACC15; }
+    }
+
+    @keyframes pulseEmerald {
+      0%, 100% { background-color: #BAE6FD; }
+      50%      { background-color: #38BDF8; }
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-7px); }
+    }
+    .animate-bob {
+      animation: floatBob 2.2s ease-in-out infinite;
+    }
+
+    @keyframes boingWobble {
+      0%   { transform: translateX(0) rotate(0deg); }
+      20%  { transform: translateX(-8px) rotate(-8deg); }
+      40%  { transform: translateX(8px) rotate(8deg); }
+      60%  { transform: translateX(-6px) rotate(-5deg); }
+      80%  { transform: translateX(5px) rotate(4deg); }
+      100% { transform: translateX(0) rotate(0deg); }
+    }
+    .animate-boing {
+      animation: boingWobble 0.45s ease-in-out;
+    }
+
+    @keyframes boardShake {
+      0%, 100% { transform: translate(0, 0); }
+      20%      { transform: translate(-5px, 3px); }
+      40%      { transform: translate(5px, -3px); }
+      60%      { transform: translate(-4px, -2px); }
+      80%      { transform: translate(4px, 2px); }
+    }
+    .animate-shake {
+      animation: boardShake 0.35s ease-in-out;
+    }
+
+    @keyframes comicBurst {
+      0%   { transform: translate(-50%, -20%) scale(0.3) rotate(-10deg); opacity: 0; }
+      25%  { transform: translate(-50%, -60%) scale(1.15) rotate(4deg); opacity: 1; }
+      75%  { transform: translate(-50%, -75%) scale(1) rotate(-2deg); opacity: 1; }
+      100% { transform: translate(-50%, -115%) scale(0.9) rotate(0deg); opacity: 0; }
+    }
+
+    /* Speech bubble pointer for desktop/mobile */
+    .speech-card {
+      background: #FFFFFF;
+      border: 4px solid #38BDF8;
+      border-radius: 26px;
+      box-shadow: 0 10px 24px rgba(14, 165, 233, 0.14);
+    }
+
+    /* Confetti canvas sits cleanly on top without blocking clicks */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Full-screen Confetti Canvas for Puzzle Wins & Champion Finale -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- ============================================================
+       TOP NAVIGATION & 15-MINUTE ADVENTURE TIMER BAR
+       ============================================================ -->
+  <header class="w-full bg-white border-b-4 border-amber-300 shadow-sm sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+      <!-- Kingdom Title & Puzzle Progress -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-11 h-11 rounded-2xl bg-amber-100 border-2 border-amber-400 flex items-center justify-center text-2xl shadow-sm">
+          👑
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-bold text-slate-800 leading-tight">
+            Royal Giggle Kingdom
+          </h1>
+          <p id="header-progress-label" class="text-sm sm:text-base font-semibold text-emerald-700 leading-tight">
+            Puzzle 1 of 15
+          </p>
+        </div>
+      </div>
+
+      <!-- 15-Minute Friendly Adventure Timer -->
+      <div class="flex items-center gap-2 sm:gap-3 bg-sky-50 border-2 border-sky-300 rounded-2xl px-3 py-1.5">
+        <span class="text-xl sm:text-2xl" aria-hidden="true">⏱️</span>
+        <div class="flex flex-col min-w-[92px] sm:min-w-[120px]">
+          <div class="flex items-baseline justify-between gap-2">
+            <span id="timer-display" class="text-xl sm:text-2xl font-bold text-sky-900 tabular-nums leading-none">
+              15:00
+            </span>
+            <span class="text-xs font-bold text-sky-600 uppercase hidden sm:inline">Adventure</span>
+          </div>
+          <div class="w-full h-2.5 bg-sky-200 rounded-full overflow-hidden mt-1">
+            <div id="timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-sky-400 to-amber-400 rounded-full transition-all duration-500" style="width: 100%;"></div>
+          </div>
+        </div>
+        <button id="btn-pause" type="button" aria-label="Pause Timer"
+          class="btn-bubbly bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-base sm:text-lg px-3 py-1.5 rounded-xl border-2 border-amber-600">
+          ⏸️
+        </button>
+      </div>
+
+      <!-- Stars Earned + Sound Toggle -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 bg-amber-50 border-2 border-amber-300 rounded-2xl px-3 py-1.5">
+          <span class="text-xl sm:text-2xl">⭐</span>
+          <span id="star-count" class="text-xl sm:text-2xl font-bold text-amber-700 tabular-nums">0</span>
+        </div>
+        <button id="btn-sound" type="button" aria-label="Toggle Sound Effects"
+          class="btn-bubbly bg-violet-500 text-white font-bold text-base sm:text-lg px-3.5 py-2 rounded-2xl border-2 border-violet-700 flex items-center gap-1">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-text" class="hidden sm:inline">Sound</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       MAIN RESPONSIVE GAMEPLAY ARENA
+       Desktop: Balanced side-by-side | Mobile: Clean vertical stack
+       ============================================================ -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col lg:grid lg:grid-cols-12 gap-5 sm:gap-7 items-center lg:items-start">
+
+    <!-- LEFT/CENTER COLUMN: BIG, CLEAR INTERACTIVE CHESSBOARD -->
+    <section class="w-full lg:col-span-7 flex flex-col items-center">
+      <!-- Chapter Banner Pill above board -->
+      <div id="chapter-pill" class="mb-3 inline-flex items-center gap-2 bg-emerald-100 border-2 border-emerald-400 text-emerald-900 font-bold text-lg sm:text-xl px-5 py-1.5 rounded-full shadow-sm">
+        <span id="chapter-emoji">🧁</span>
+        <span id="chapter-name">Chapter 1: Move &amp; Munch!</span>
+      </div>
+
+      <!-- The Board Frame -->
+      <div id="board-frame" class="board-frame w-full max-w-[min(94vw,540px)] relative">
+        <div id="chess-board" class="chess-grid" role="grid" aria-label="Chess puzzle board">
+          <!-- 64 interactive squares generated by JavaScript -->
+        </div>
+      </div>
+
+      <!-- Visual Legend below board (Simple, big, friendly) -->
+      <div class="mt-3 flex flex-wrap items-center justify-center gap-4 text-base sm:text-lg font-semibold text-slate-700">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow"></span>
+          Safe Move
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block w-4 h-4 rounded-full border-4 border-orange-500 bg-orange-100"></span>
+          Catch / Munch!
+        </span>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: BIG-FONT CHARACTER SPEECH BUBBLE & CONTROLS -->
+    <section class="w-full lg:col-span-5 flex flex-col gap-4 max-w-[560px]">
+
+      <!-- Character + Big Speech Bubble Card -->
+      <div class="speech-card p-5 sm:p-6 flex flex-col gap-4">
+        <!-- Character Portrait & Name -->
+        <div class="flex items-center gap-4">
+          <div id="hero-avatar" class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-3xl bg-sky-100 border-4 border-sky-300 flex items-center justify-center p-2 animate-bob shadow-inner">
+            <!-- Hero SVG injected dynamically -->
+          </div>
+          <div>
+            <span id="puzzle-badge" class="inline-block bg-amber-200 text-amber-950 font-bold text-sm sm:text-base px-3 py-0.5 rounded-full mb-1">
+              Mission 1
+            </span>
+            <h2 id="puzzle-title" class="text-2xl sm:text-3xl font-bold text-slate-900 leading-tight">
+              Captain Rook's Cupcake Dash!
+            </h2>
+          </div>
+        </div>
+
+        <!-- BIG, CRYSTAL-CLEAR MISSION TEXT (22px - 26px) -->
+        <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 sm:p-5">
+          <p id="puzzle-instruction" class="text-[22px] sm:text-[25px] font-bold text-slate-800 leading-snug">
+            Tap Captain Rook, then zoom straight to munch the yummy cupcake!
+          </p>
+        </div>
+
+        <!-- COMICAL FEEDBACK BANNER (Updates on taps, wrong moves, hints, and wins) -->
+        <div id="feedback-box" class="rounded-2xl p-4 border-3 bg-emerald-50 border-emerald-300 text-emerald-950 transition-all">
+          <p id="feedback-text" class="text-[20px] sm:text-[22px] font-bold leading-snug">
+            👉 Tap your glowing hero to see where they can go!
+          </p>
+        </div>
+
+        <!-- VICTORY NEXT BUTTON (Appears big & glowing right after winning a puzzle!) -->
+        <button id="btn-next-win" type="button"
+          class="hidden btn-bubbly w-full bg-gradient-to-r from-emerald-500 to-green-500 text-white font-bold text-2xl sm:text-3xl py-4 px-6 rounded-2xl border-4 border-emerald-700">
+          🎉 Next Adventure! ➡️
+        </button>
+      </div>
+
+      <!-- BIG, KID-FRIENDLY ACTION BUTTONS -->
+      <div class="grid grid-cols-3 gap-3">
+        <button id="btn-hint" type="button"
+          class="btn-bubbly bg-amber-400 text-slate-900 font-bold text-xl sm:text-2xl py-3.5 px-3 rounded-2xl border-3 border-amber-600 flex flex-col sm:flex-row items-center justify-center gap-1.5">
+          <span>💡</span>
+          <span>Hint</span>
+        </button>
+        <button id="btn-retry" type="button"
+          class="btn-bubbly bg-sky-500 text-white font-bold text-xl sm:text-2xl py-3.5 px-3 rounded-2xl border-3 border-sky-700 flex flex-col sm:flex-row items-center justify-center gap-1.5">
+          <span>🔄</span>
+          <span>Retry</span>
+        </button>
+        <button id="btn-skip" type="button"
+          class="btn-bubbly bg-slate-200 text-slate-800 font-bold text-xl sm:text-2xl py-3.5 px-3 rounded-2xl border-3 border-slate-400 flex flex-col sm:flex-row items-center justify-center gap-1.5">
+          <span>⏭️</span>
+          <span>Skip</span>
+        </button>
+      </div>
+
+      <!-- Mini Progress Dots (Shows 15 missions cleanly) -->
+      <div class="bg-white border-2 border-slate-200 rounded-2xl p-3.5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-base sm:text-lg font-bold text-slate-700">Kingdom Map</span>
+          <span id="solved-summary" class="text-base sm:text-lg font-bold text-emerald-700">0 / 15 Solved</span>
+        </div>
+        <div id="progress-dots" class="grid grid-cols-15 gap-1.5" style="grid-template-columns: repeat(15, minmax(0, 1fr));">
+          <!-- 15 progress gems populated by JS -->
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ============================================================
+       OVERLAY 1: CINEMATIC WELCOME STORYBOOK SPLASH SCREEN
+       ============================================================ -->
+  <div id="modal-welcome" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white max-w-2xl w-full rounded-[32px] border-8 border-amber-400 p-6 sm:p-9 text-center shadow-2xl my-auto">
+      <div class="flex justify-center items-center gap-3 sm:gap-5 mb-4">
+        <div id="welcome-hero-1" class="w-16 h-16 sm:w-20 sm:h-20 animate-bob"></div>
+        <div id="welcome-hero-2" class="w-20 h-20 sm:w-24 sm:h-24 animate-bob" style="animation-delay: 0.25s;"></div>
+        <div id="welcome-hero-3" class="w-16 h-16 sm:w-20 sm:h-20 animate-bob" style="animation-delay: 0.5s;"></div>
+      </div>
+
+      <span class="inline-block bg-emerald-100 text-emerald-900 border-2 border-emerald-400 font-bold text-lg sm:text-xl px-4 py-1 rounded-full mb-3">
+        🏰 15-Minute Chess Adventure!
+      </span>
+
+      <h2 class="text-4xl sm:text-5xl font-bold text-slate-900 leading-tight mb-4">
+        The Royal Giggle Kingdom
+      </h2>
+
+      <p class="text-[22px] sm:text-[26px] font-semibold text-slate-700 leading-snug mb-6 bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+        Oh no! Silly purple Giggle-Goblins stole the royal cupcakes! Help Captain Rook, Sir Knight, and Queen Sparkle save the kingdom in 15 fun puzzles!
+      </p>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-7 text-lg font-bold text-slate-800">
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-2.5">🧁 Munch!</div>
+        <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-2.5">🎯 Catch!</div>
+        <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-2.5">🛡️ Dodge!</div>
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-2.5">👑 Mate!</div>
+      </div>
+
+      <button id="btn-start-game" type="button"
+        class="btn-bubbly w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-2xl sm:text-3xl py-4 px-10 rounded-3xl border-4 border-emerald-700">
+        🚀 Let's Play!
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       OVERLAY 2: CINEMATIC CHAPTER INTRO CARD
+       ============================================================ -->
+  <div id="modal-chapter" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white max-w-xl w-full rounded-[32px] border-8 border-sky-400 p-6 sm:p-8 text-center shadow-2xl">
+      <div id="chapter-modal-avatar" class="w-28 h-28 mx-auto mb-3 rounded-3xl bg-sky-100 border-4 border-sky-300 flex items-center justify-center p-3 animate-bob">
+      </div>
+      <span id="chapter-modal-tag" class="inline-block bg-amber-200 text-amber-950 font-bold text-lg sm:text-xl px-4 py-1 rounded-full mb-2">
+        Chapter 1
+      </span>
+      <h2 id="chapter-modal-title" class="text-3xl sm:text-4xl font-bold text-slate-900 mb-3">
+        Move &amp; Munch!
+      </h2>
+      <p id="chapter-modal-story" class="text-[22px] sm:text-[25px] font-semibold text-slate-700 leading-snug bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 mb-6">
+        Time to warm up! Move your chess heroes to gobble up the cupcakes and shiny stars!
+      </p>
+      <button id="btn-chapter-go" type="button"
+        class="btn-bubbly w-full sm:w-auto bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold text-2xl sm:text-3xl py-4 px-10 rounded-3xl border-4 border-blue-800">
+        🌟 Ready! Let's Go!
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       OVERLAY 3: PAUSE / SNACK BREAK MODAL
+       ============================================================ -->
+  <div id="modal-pause" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white max-w-md w-full rounded-[32px] border-8 border-amber-400 p-7 text-center shadow-2xl">
+      <div class="text-6xl mb-3">🧃</div>
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 mb-3">
+        Giggle Break!
+      </h2>
+      <p class="text-[22px] font-semibold text-slate-700 mb-6">
+        Your 15-minute adventure clock is paused. Stretch your arms and wiggle your fingers!
+      </p>
+      <div class="flex flex-col gap-3">
+        <button id="btn-resume" type="button"
+          class="btn-bubbly w-full bg-emerald-500 text-white font-bold text-2xl py-4 rounded-2xl border-4 border-emerald-700">
+          ▶️ Keep Playing!
+        </button>
+        <button id="btn-restart-all" type="button"
+          class="btn-bubbly w-full bg-amber-300 text-slate-900 font-bold text-xl py-3 rounded-2xl border-3 border-amber-500">
+          🔄 Start New 15-Min Adventure
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       OVERLAY 4: GRAND 15-MINUTE CHAMPION CELEBRATION SCREEN
+       ============================================================ -->
+  <div id="modal-champion" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white max-w-xl w-full rounded-[32px] border-8 border-amber-400 p-6 sm:p-9 text-center shadow-2xl my-auto">
+      <div class="text-7xl mb-2 animate-bob">🏆</div>
+      <span id="champ-banner" class="inline-block bg-amber-200 text-amber-950 font-bold text-lg sm:text-xl px-5 py-1 rounded-full mb-2">
+        15-Minute Chess Champion!
+      </span>
+      <h2 id="champ-title" class="text-3xl sm:text-4xl font-bold text-slate-900 mb-3">
+        Grandmaster of Giggles!
+      </h2>
+      <p id="champ-message" class="text-[22px] sm:text-[24px] font-semibold text-slate-700 bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mb-5 leading-snug">
+        You zoomed, hopped, dodged, and checkmated like a true chess hero!
+      </p>
+
+      <div class="grid grid-cols-2 gap-4 mb-6">
+        <div class="bg-sky-50 border-3 border-sky-300 rounded-2xl p-4">
+          <div class="text-4xl font-bold text-sky-800" id="champ-stars">⭐ 15</div>
+          <div class="text-lg font-bold text-sky-700">Stars Earned</div>
+        </div>
+        <div class="bg-emerald-50 border-3 border-emerald-300 rounded-2xl p-4">
+          <div class="text-4xl font-bold text-emerald-800" id="champ-solved">15 / 15</div>
+          <div class="text-lg font-bold text-emerald-700">Puzzles Solved</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button id="btn-keep-playing" type="button"
+          class="hidden btn-bubbly bg-sky-500 text-white font-bold text-2xl py-3.5 px-6 rounded-2xl border-4 border-sky-700">
+          ➕ Finish Puzzles!
+        </button>
+        <button id="btn-play-again" type="button"
+          class="btn-bubbly bg-gradient-to-r from-emerald-500 to-green-500 text-white font-bold text-2xl py-3.5 px-8 rounded-2xl border-4 border-emerald-700">
+          🎉 Play Again!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MAIN GAME ENGINE, CHESS LOGIC, PUZZLES, SVGS & AUDIO
+       ============================================================ -->
+  <script>
+    "use strict";
+
+    /* ============================================================
+       1. PLAYFUL WEB AUDIO API SOUND EFFECTS (Zero external URLs!)
+       ============================================================ */
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (err) {
+          // Gracefully ignore audio errors on restricted devices
+        }
+      }
+
+      playTone(freq, duration, type = 'sine', volume = 0.18, delay = 0, slideTo = null) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + duration);
+          }
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {}
+      }
+
+      // Cheerful tap pop
+      select() {
+        this.playTone(440, 0.1, 'triangle', 0.18, 0, 620);
+      }
+
+      // Playful slide swoosh
+      move() {
+        this.playTone(320, 0.13, 'sine', 0.16, 0, 540);
+      }
+
+      // Comic capture bonk + sparkle
+      capture() {
+        this.playTone(220, 0.12, 'square', 0.12, 0, 110);
+        this.playTone(587, 0.15, 'triangle', 0.18, 0.08, 880);
+      }
+
+      // Silly cartoon spring "BOING!" for wrong moves
+      boing() {
+        this.playTone(260, 0.14, 'sawtooth', 0.12, 0, 150);
+        this.playTone(170, 0.22, 'triangle', 0.18, 0.1, 310);
+        this.playTone(290, 0.2, 'sine', 0.14, 0.22, 160);
+      }
+
+      // Magical twinkle for hints
+      hint() {
+        this.playTone(660, 0.12, 'sine', 0.15, 0);
+        this.playTone(880, 0.16, 'sine', 0.16, 0.1);
+        this.playTone(1174, 0.22, 'triangle', 0.15, 0.2);
+      }
+
+      // Joyful fanfare when solving a puzzle
+      win() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => {
+          this.playTone(n, i === 3 ? 0.42 : 0.15, 'triangle', 0.2, i * 0.11);
+        });
+      }
+
+      // Heroic short trumpet intro for a new chapter
+      chapter() {
+        this.playTone(392, 0.14, 'triangle', 0.18, 0);
+        this.playTone(523.25, 0.14, 'triangle', 0.18, 0.14);
+        this.playTone(659.25, 0.28, 'triangle', 0.2, 0.28);
+      }
+
+      // Grand victory melody for 15-Minute Champion
+      champion() {
+        const melody = [
+          [523.25, 0.14, 0],
+          [523.25, 0.14, 0.16],
+          [523.25, 0.14, 0.32],
+          [659.25, 0.25, 0.48],
+          [587.33, 0.18, 0.76],
+          [659.25, 0.18, 0.96],
+          [783.99, 0.45, 1.16],
+          [1046.5, 0.55, 1.62]
+        ];
+        melody.forEach(([f, d, t]) => this.playTone(f, d, 'triangle', 0.22, t));
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    /* ============================================================
+       2. ADORABLE COMICAL INLINE SVG PIECES & TARGETS
+       Clear chess silhouettes + goofy expressive cartoon faces!
+       ============================================================ */
+    function getPieceSVG(code) {
+      if (!code) return '';
+
+      // Special Chapter 1 munchable targets!
+      if (code === 'cupcake') {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full animate-bob">
+            <!-- Wrapper -->
+            <path d="M24 56 L76 56 L68 88 L32 88 Z" fill="#F59E0B" stroke="#78350F" stroke-width="4" stroke-linejoin="round"/>
+            <line x1="38" y1="56" x2="41" y2="88" stroke="#B45309" stroke-width="3"/>
+            <line x1="50" y1="56" x2="50" y2="88" stroke="#B45309" stroke-width="3"/>
+            <line x1="62" y1="56" x2="59" y2="88" stroke="#B45309" stroke-width="3"/>
+            <!-- Frosting swirl -->
+            <path d="M20 56 C16 40 30 30 38 30 C40 18 62 18 64 30 C74 30 84 40 80 56 Z" fill="#F472B6" stroke="#9D174D" stroke-width="4" stroke-linejoin="round"/>
+            <!-- Cherry on top -->
+            <circle cx="50" cy="18" r="9" fill="#EF4444" stroke="#7F1D1D" stroke-width="3.5"/>
+            <circle cx="47" cy="15" r="2.5" fill="#FCA5A5"/>
+            <!-- Cute happy face on frosting -->
+            <circle cx="40" cy="43" r="3.5" fill="#1E293B"/>
+            <circle cx="60" cy="43" r="3.5" fill="#1E293B"/>
+            <path d="M44 48 Q50 54 56 48" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>`;
+      }
+
+      if (code === 'star') {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full animate-bob">
+            <polygon points="50,8 63,35 93,39 71,60 76,90 50,76 24,90 29,60 7,39 37,35"
+              fill="#FACC15" stroke="#B45309" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="41" cy="50" r="4" fill="#1E293B"/>
+            <circle cx="59" cy="50" r="4" fill="#1E293B"/>
+            <circle cx="42" cy="48.5" r="1.4" fill="#FFFFFF"/>
+            <circle cx="60" cy="48.5" r="1.4" fill="#FFFFFF"/>
+            <path d="M43 60 Q50 67 57 60" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>`;
+      }
+
+      const isWhite = code === code.toUpperCase();
+      const type = code.toLowerCase();
+
+      // Color palette: Bright ivory/sky heroes vs goofy royal-purple villains
+      const fillMain   = isWhite ? '#FFFFFF' : '#5B21B6';
+      const fillAccent = isWhite ? '#FDE68A' : '#A78BFA';
+      const strokeCol  = isWhite ? '#1E293B' : '#1E1B4B';
+      const eyeBg      = '#FFFFFF';
+      const pupil      = '#0F172A';
+      const cheek      = isWhite ? '#FDA4AF' : '#C084FC';
+
+      // Expressive cute face helper (heroes smile, goblins have cheeky grins & goofy brows)
+      const face = (y) => isWhite
+        ? `
+          <circle cx="40" cy="${y}" r="5.5" fill="${eyeBg}" stroke="${strokeCol}" stroke-width="2.2"/>
+          <circle cx="60" cy="${y}" r="5.5" fill="${eyeBg}" stroke="${strokeCol}" stroke-width="2.2"/>
+          <circle cx="41" cy="${y}" r="2.7" fill="${pupil}"/>
+          <circle cx="61" cy="${y}" r="2.7" fill="${pupil}"/>
+          <circle cx="33" cy="${y+6}" r="3.5" fill="${cheek}" opacity="0.75"/>
+          <circle cx="67" cy="${y+6}" r="3.5" fill="${cheek}" opacity="0.75"/>
+          <path d="M43 ${y+8} Q50 ${y+15} 57 ${y+8}" fill="none" stroke="${strokeCol}" stroke-width="3.2" stroke-linecap="round"/>
+        `
+        : `
+          <circle cx="40" cy="${y}" r="5.5" fill="${eyeBg}" stroke="${strokeCol}" stroke-width="2.2"/>
+          <circle cx="60" cy="${y}" r="5.5" fill="${eyeBg}" stroke="${strokeCol}" stroke-width="2.2"/>
+          <circle cx="41" cy="${y+1}" r="2.8" fill="${pupil}"/>
+          <circle cx="59" cy="${y+1}" r="2.8" fill="${pupil}"/>
+          <line x1="34" y1="${y-7}" x2="45" y2="${y-4}" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="66" y1="${y-7}" x2="55" y2="${y-4}" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M41 ${y+10} Q50 ${y+6} 59 ${y+10}" fill="none" stroke="#FDE047" stroke-width="3.2" stroke-linecap="round"/>
+        `;
+
+      switch (type) {
+        case 'r': // Captain Rook (Zooming Castle)
+          return `
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              <!-- Base -->
+              <rect x="20" y="78" width="60" height="13" rx="6" fill="${fillAccent}" stroke="${strokeCol}" stroke-width="4.5"/>
+              <!-- Tower body -->
+              <path d="M26 78 L29 36 L71 36 L74 78 Z" fill="${fillMain}" stroke="${strokeCol}" stroke-width="4.5" stroke-linejoin="round"/>
+              <!-- Battlements -->
+              <path d="M22 36 L22 18 L34 18 L34 26 L44 26 L44 18 L56 18 L56 26 L66 26 L66 18 L78 18 L78 36 Z"
+                fill="${fillAccent}" stroke="${strokeCol}" stroke-width="4.5" stroke-linejoin="round"/>
+              ${face(54)}
+            </svg>`;
+
+        case 'b': // Wizard Bishop (Pointy Mitre Hat)
+          return `
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              <rect x="22" y="79" width="56" height="12" rx="6" fill="${fillAccent}" stroke="${strokeCol}" stroke-width="4.5"/>
+              <!-- Robe & Hat -->
+              <path d="M28 79 C28 56 32 32 50 18 C68 32 72 56 72 79 Z" fill="${fillMain}" stroke="${strokeCol}" stroke-width="4.5" stroke-linejoin="round"/>
+              <!-- Pom-pom on top -->
+              <circle cx="50" cy="14" r="7" fill="${fillAccent}" stroke="${strokeCol}" stroke-width="4"/>
+              <!-- Wizard star badge -->
+              <path d="M44 33 L56 33" stroke="${isWhite ? '#0284C7' : '#FDE047'}" stroke-width="4" stroke-linecap="round"/>
+              <path d="M50 27 L50 39" stroke="${isWhite ? '#0284C7' : '#FDE047'}" stroke-width="4" stroke-linecap="round"/>
+              ${face(55)}
+            </svg>`;
+
+        case 'n': // Sir Knight (Bouncy Horse)
+          return `
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              <rect x="20" y="79" width="60" height="12" rx="6" fill="${fillAccent}" stroke="${strokeCol}" stroke-width="4.5"/>
+              <!-- Mane -->
+              <path d="M55 20 C76 26 82 48 75 79 L60 79 C65 55 62 35 50 26 Z" fill="${fillAccent}" stroke="${strokeCol}" stroke-width="4" stroke-linejoin="round"/>
+              <!-- Horse Head & Neck -->
+              <path d="M30 79 C32 58 36 52 24 46 C18 43 18 33 26 28 L38 22 L42 12 L52 20 C66 25 68 48 66 79 Z"
+                fill="${fillMain}" stroke="${strokeCol}" stroke-width="4.5" stroke-linejoin="round"/>
+              <!-- Goofy horse eye & grin -->
+              <circle cx="43" cy="34" r="6" fill="#FFFFFF" stroke="${strokeCol}" stroke-width="2.5"/>
+              <circle cx="41" cy="34" r="3" fill="${pupil}"/>
+              <circle cx="26" cy="37" r="2.2" fill="${strokeCol}"/>
+              <path d="M25 44 Q34 49 42 44" fill="none" stroke="${isWhite ? strokeCol : '#FDE047'}" stroke-width="3.2" stroke-linecap="round"/>
+            </svg>`;
+
+        case 'q': // Queen Sparkle (Tiara + Big Smile)
+          return `
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              <rect x="20" y="79" width="60" height="12" rx="6" fill="${fillAccent}" stroke="${strokeCol}" stroke-width="4.5"/>
+              <!-- Dress -->
+              <path d="M26 79 L32 39 L68 39 L74 79 Z" fill="${fillMain}" stroke="${strokeCol}" stroke-width="4.5" stroke-linejoin="round"/>
+              <!-- Crown points -->
+              <path d="M24 40 L18 19 L36 30 L50 13 L64 30 L82 19 L76 40 Z"
+                fill="${isWhite ? '#FACC15' : '#C084FC'}" stroke="${strokeCol}" stroke-width="4" stroke-linejoin="round"/>
+              <!-- Crown jewels -->
+              <circle cx="18" cy="18" r="4.5" fill="#F472B6" stroke="${strokeCol}" stroke-width="2.5"/>
+              <circle cx="50" cy="12" r="5" fill="#38BDF8" stroke="${strokeCol}" stroke-width="2.5"/>
+              <circle cx="82" cy="18" r="4.5" fill="#F472B6" stroke="${strokeCol}" stroke-width="2.5"/>
+              ${face(56)}
+            </svg>`;
+
+        case 'k': // Sleepy King / King Grumpy-Pants
+          return `
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              <rect x="20" y="79" width="60" height="12" rx="6" fill="${fillAccent}" stroke="${strokeCol}" stroke-width="4.5"/>
+              <!-- Royal Body -->
+              <path d="M25 79 L29 40 L71 40 L75 79 Z" fill="${fillMain}" stroke="${strokeCol}" stroke-width="4.5" stroke-linejoin="round"/>
+              <!-- Crown -->
+              <path d="M26 40 L24 22 L40 28 L50 20 L60 28 L76 22 L74 40 Z"
+                fill="${isWhite ? '#F59E0B' : '#F43F5E'}" stroke="${strokeCol}" stroke-width="4" stroke-linejoin="round"/>
+              <!-- Royal Cross on Top -->
+              <line x1="50" y1="6" x2="50" y2="21" stroke="${strokeCol}" stroke-width="5.5" stroke-linecap="round"/>
+              <line x1="42" y1="12" x2="58" y2="12" stroke="${strokeCol}" stroke-width="5.5" stroke-linecap="round"/>
+              ${face(57)}
+            </svg>`;
+
+        case 'p': // Pip the Pawn
+        default:
+          return `
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              <rect x="24" y="79" width="52" height="12" rx="6" fill="${fillAccent}" stroke="${strokeCol}" stroke-width="4.5"/>
+              <path d="M30 79 C32 60 36 52 50 52 C64 52 68 60 70 79 Z" fill="${fillMain}" stroke="${strokeCol}" stroke-width="4.5" stroke-linejoin="round"/>
+              <circle cx="50" cy="36" r="21" fill="${fillMain}" stroke="${strokeCol}" stroke-width="4.5"/>
+              ${face(35)}
+            </svg>`;
+      }
+    }
+
+    /* ============================================================
+       3. STRICT, ACCURATE CHESS LOGIC ENGINE
+       ============================================================ */
+    const ChessLogic = {
+      inBounds(r, c) {
+        return r >= 0 && r < 8 && c >= 0 && c < 8;
+      },
+
+      isPiece(val) {
+        return typeof val === 'string' && val.length === 1;
+      },
+
+      getColor(val) {
+        if (!this.isPiece(val)) return null;
+        return val === val.toUpperCase() ? 'w' : 'b';
+      },
+
+      cloneBoard(board) {
+        return board.map(row => row.slice());
+      },
+
+      // Returns all squares attacked by pieces of `byColor`
+      isSquareAttacked(board, targetR, targetC, byColor) {
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = board[r][c];
+            if (!this.isPiece(p) || this.getColor(p) !== byColor) continue;
+            const attacks = this.getPseudoMoves(board, r, c, true);
+            if (attacks.some(m => m.r === targetR && m.c === targetC)) {
+              return true;
+            }
+          }
+        }
+        return false;
+      },
+
+      findKing(board, color) {
+        const kingChar = color === 'w' ? 'K' : 'k';
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if (board[r][c] === kingChar) return { r, c };
+          }
+        }
+        return null;
+      },
+
+      // Generate pseudo-legal moves (or pure attack squares if attacksOnly = true)
+      getPseudoMoves(board, r, c, attacksOnly = false) {
+        const piece = board[r][c];
+        if (!this.isPiece(piece)) return [];
+        const color = this.getColor(piece);
+        const type = piece.toLowerCase();
+        const moves = [];
+
+        const addSlide = (dr, dc) => {
+          let nr = r + dr;
+          let nc = c + dc;
+          while (this.inBounds(nr, nc)) {
+            const target = board[nr][nc];
+            if (!target) {
+              moves.push({ r: nr, c: nc });
+            } else if (!this.isPiece(target)) {
+              // Special item (cupcake / star) — hero can land on it and stops there
+              moves.push({ r: nr, c: nc });
+              break;
+            } else {
+              if (this.getColor(target) !== color || attacksOnly) {
+                moves.push({ r: nr, c: nc });
+              }
+              break;
+            }
+            nr += dr;
+            nc += dc;
+          }
+        };
+
+        if (type === 'r' || type === 'q') {
+          addSlide(-1, 0); addSlide(1, 0); addSlide(0, -1); addSlide(0, 1);
+        }
+        if (type === 'b' || type === 'q') {
+          addSlide(-1, -1); addSlide(-1, 1); addSlide(1, -1); addSlide(1, 1);
+        }
+        if (type === 'n') {
+          const jumps = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+          for (const [dr, dc] of jumps) {
+            const nr = r + dr, nc = c + dc;
+            if (!this.inBounds(nr, nc)) continue;
+            const target = board[nr][nc];
+            if (!target || !this.isPiece(target) || this.getColor(target) !== color || attacksOnly) {
+              moves.push({ r: nr, c: nc });
+            }
+          }
+        }
+        if (type === 'k') {
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+              if (dr === 0 && dc === 0) continue;
+              const nr = r + dr, nc = c + dc;
+              if (!this.inBounds(nr, nc)) continue;
+              const target = board[nr][nc];
+              if (!target || !this.isPiece(target) || this.getColor(target) !== color || attacksOnly) {
+                moves.push({ r: nr, c: nc });
+              }
+            }
+          }
+        }
+        if (type === 'p') {
+          const dir = color === 'w' ? -1 : 1;
+          const startRow = color === 'w' ? 6 : 1;
+          // Diagonal captures (and attack squares)
+          for (const dc of [-1, 1]) {
+            const nr = r + dir, nc = c + dc;
+            if (!this.inBounds(nr, nc)) continue;
+            if (attacksOnly) {
+              moves.push({ r: nr, c: nc });
+            } else {
+              const target = board[nr][nc];
+              if (target && (!this.isPiece(target) || this.getColor(target) !== color)) {
+                moves.push({ r: nr, c: nc });
+              }
+            }
+          }
+          // Forward steps (only if not attacksOnly)
+          if (!attacksOnly) {
+            const nr1 = r + dir;
+            if (this.inBounds(nr1, c) && (!board[nr1][c] || !this.isPiece(board[nr1][c]))) {
+              moves.push({ r: nr1, c });
+              const nr2 = r + dir * 2;
+              if (r === startRow && !board[nr1][c] && this.inBounds(nr2, c) && !board[nr2][c]) {
+                moves.push({ r: nr2, c });
+              }
+            }
+          }
+        }
+        return moves;
+      },
+
+      // Strict legal moves (ensures own King is never left in check!)
+      getLegalMoves(board, r, c) {
+        const piece = board[r][c];
+        if (!this.isPiece(piece)) return [];
+        const color = this.getColor(piece);
+        const enemy = color === 'w' ? 'b' : 'w';
+        const pseudo = this.getPseudoMoves(board, r, c, false);
+
+        return pseudo.filter(m => {
+          const next = this.cloneBoard(board);
+          next[m.r][m.c] = piece;
+          next[r][c] = null;
+          const kingPos = this.findKing(next, color);
+          if (!kingPos) return true; // Chapters 1-3 may not have a King on the board
+          return !this.isSquareAttacked(next, kingPos.r, kingPos.c, enemy);
+        });
+      },
+
+      // True Checkmate Verification for Chapter 4
+      isCheckmate(board, defenderColor) {
+        const kingPos = this.findKing(board, defenderColor);
+        if (!kingPos) return false;
+        const attacker = defenderColor === 'w' ? 'b' : 'w';
+        // 1. King MUST be currently in check
+        if (!this.isSquareAttacked(board, kingPos.r, kingPos.c, attacker)) return false;
+        // 2. Defender MUST have ZERO legal moves with any piece
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = board[r][c];
+            if (this.isPiece(p) && this.getColor(p) === defenderColor) {
+              if (this.getLegalMoves(board, r, c).length > 0) return false;
+            }
+          }
+        }
+        return true;
+      }
+    };
+
+    /* ============================================================
+       4. CHAPTER DEFINITIONS & 15 VERIFIED KID-FRIENDLY PUZZLES
+       ============================================================ */
+    const CHAPTERS = [
+      {
+        id: 1,
+        name: "Chapter 1: Move & Munch!",
+        emoji: "🧁",
+        hero: "R",
+        story: "Let's warm up our chess heroes! Tap a hero to light up their magic path, then zoom or hop to munch the yummy treats!"
+      },
+      {
+        id: 2,
+        name: "Chapter 2: Catch the Goblins!",
+        emoji: "🎯",
+        hero: "N",
+        story: "Uh-oh! Cheeky purple Giggle-Goblins snuck onto the board! Tap a hero and BONK the goblin in 1 clever move!"
+      },
+      {
+        id: 3,
+        name: "Chapter 3: Watch Out! Safe Squares!",
+        emoji: "🛡️",
+        hero: "Q",
+        story: "Yikes! A purple goblin is aiming right at our hero! Use your detective eyes and zoom to a SAFE square!"
+      },
+      {
+        id: 4,
+        name: "Chapter 4: Mini Checkmate Heroes!",
+        emoji: "👑",
+        hero: "K",
+        story: "Grand Finale! Trap King Grumpy-Pants in 1 move so he has nowhere to wiggle! Ready to yell CHECKMATE?"
+      }
+    ];
+
+    // Helper to build clean 8x8 boards from compact coordinate lists
+    function makeBoard(items) {
+      const b = Array.from({ length: 8 }, () => Array(8).fill(null));
+      for (const [r, c, piece] of items) {
+        b[r][c] = piece;
+      }
+      return b;
+    }
+
+    const PUZZLES = [
+      // ===================== CHAPTER 1: MOVE & MUNCH =====================
+      {
+        chapter: 1,
+        title: "Captain Rook's Cupcake Dash!",
+        hero: "R",
+        mode: "munch",
+        instruction: "Tap Captain Rook, then zoom straight sideways to munch the cupcake!",
+        hintPiece: { r: 5, c: 1 },
+        hintTarget: { r: 5, c: 6 },
+        hintText: "Captain Rook zooms straight! Tap the castle, then tap the cupcake on the right!",
+        wrongMoveTip: "Oops! Captain Rook zoomed past the snack—aim straight for the cupcake!",
+        winBurst: "NOM NOM! 🧁",
+        winQuote: "YUM! Captain Rook loves frosting! Rooks zoom straight up, down, left, or right!",
+        items: [
+          [5, 1, 'R'],
+          [5, 6, 'cupcake']
+        ]
+      },
+      {
+        chapter: 1,
+        title: "Wizard Bishop's Star Slide!",
+        hero: "B",
+        mode: "munch",
+        instruction: "Tap Wizard Bishop and slide diagonally to grab the glowing star!",
+        hintPiece: { r: 6, c: 1 },
+        hintTarget: { r: 2, c: 5 },
+        hintText: "Wizard Bishop slides like an X! Tap the Bishop, then tap the shiny star!",
+        wrongMoveTip: "Whoa! Slide all the way diagonally right onto the golden star!",
+        winBurst: "SPARKLE! ⭐",
+        winQuote: "WHOOSH! Wizard Bishop caught the star! Bishops ALWAYS slide diagonally!",
+        items: [
+          [6, 1, 'B'],
+          [2, 5, 'star']
+        ]
+      },
+      {
+        chapter: 1,
+        title: "Queen Sparkle's Super Zoom!",
+        hero: "Q",
+        mode: "munch",
+        instruction: "Queen Sparkle can move straight OR diagonally! Grab the royal cupcake!",
+        hintPiece: { r: 6, c: 2 },
+        hintTarget: { r: 2, c: 6 },
+        hintText: "Queen Sparkle is the strongest hero! Tap her, then zoom diagonally to the cupcake!",
+        wrongMoveTip: "Almost! Look for the glowing orange ring around the cupcake!",
+        winBurst: "TA-DA! ✨",
+        winQuote: "FABULOUS! Queen Sparkle is like a Rook and a Bishop combined!",
+        items: [
+          [6, 2, 'Q'],
+          [2, 6, 'cupcake']
+        ]
+      },
+      {
+        chapter: 1,
+        title: "Sir Knight's Bouncy Jump!",
+        hero: "N",
+        mode: "munch",
+        instruction: "Sir Knight jumps in an L-shape right OVER other pieces! Hop to the cupcake!",
+        hintPiece: { r: 5, c: 3 },
+        hintTarget: { r: 3, c: 4 },
+        hintText: "Boing! Tap Sir Knight (the horse), then hop over the pawns onto the cupcake!",
+        wrongMoveTip: "Boing! Close, but jump right onto the square with the yummy cupcake!",
+        winBurst: "BOING! 🐴",
+        winQuote: "BOING-TASTIC! Sir Knight is the ONLY piece that can jump over others!",
+        items: [
+          [5, 3, 'N'],
+          [4, 3, 'P'],
+          [4, 4, 'P'],
+          [3, 4, 'cupcake']
+        ]
+      },
+
+      // ===================== CHAPTER 2: CATCH THE GOBLINS =====================
+      {
+        chapter: 2,
+        title: "Catch the Sneaky Pawn!",
+        hero: "R",
+        mode: "capture",
+        instruction: "A purple Pawn is sneaking up! Zoom Captain Rook straight up to catch it!",
+        hintPiece: { r: 6, c: 2 },
+        hintTarget: { r: 2, c: 2 },
+        hintText: "Tap Captain Rook at the bottom, then tap the purple Pawn straight above!",
+        wrongMoveTip: "Hey, don't let that sneaky Pawn escape! Land right on top of it!",
+        winBurst: "BONK! 💥",
+        winQuote: "GOTCHA! Captain Rook zoomed up the lane and caught the sneaky Pawn!",
+        items: [
+          [6, 2, 'R'],
+          [2, 2, 'p']
+        ]
+      },
+      {
+        chapter: 2,
+        title: "Snag the Silly Castle!",
+        hero: "B",
+        mode: "capture",
+        instruction: "Wizard Bishop spots a sneaky purple Rook! Slide diagonally to catch it!",
+        hintPiece: { r: 5, c: 1 },
+        hintTarget: { r: 1, c: 5 },
+        hintText: "Look diagonally up and right! Tap Wizard Bishop, then tap the purple Rook!",
+        wrongMoveTip: "Oops! Follow the diagonal line straight to the purple Rook!",
+        winBurst: "ZAP! ⚡",
+        winQuote: "WIZARD POWER! You snagged the purple Rook from way across the board!",
+        items: [
+          [5, 1, 'B'],
+          [1, 5, 'r'],
+          [4, 5, 'p']
+        ]
+      },
+      {
+        chapter: 2,
+        title: "Sir Knight's Surprise Boing!",
+        hero: "N",
+        mode: "capture",
+        instruction: "Whoa! The purple Queen isn't looking! Hop Sir Knight to catch the Queen!",
+        hintPiece: { r: 4, c: 3 },
+        hintTarget: { r: 2, c: 2 },
+        hintText: "Tap Sir Knight, then hop up-2 and left-1 to bonk the purple Queen!",
+        wrongMoveTip: "Boing! Look for the big orange target ring around the purple Queen!",
+        winBurst: "MEGA BONK! 🐴",
+        winQuote: "WOOHOO! Sir Knight leaped right over the Pawn and caught the purple Queen!",
+        items: [
+          [4, 3, 'N'],
+          [3, 3, 'p'],
+          [2, 2, 'q']
+        ]
+      },
+      {
+        chapter: 2,
+        title: "Which Hero Can Catch It?",
+        hero: "B",
+        mode: "capture",
+        instruction: "You have TWO heroes! Pick the hero that can catch the purple Knight in 1 move!",
+        hintPiece: { r: 6, c: 5 },
+        hintTarget: { r: 3, c: 2 },
+        hintText: "Captain Rook can't reach it—try tapping Wizard Bishop on the right!",
+        wrongMoveTip: "Hmm! Try tapping the OTHER hero to see who can reach the purple Knight!",
+        winBurst: "BULLSEYE! 🎯",
+        winQuote: "SUPER DETECTIVE! Wizard Bishop had the secret diagonal path!",
+        items: [
+          [6, 1, 'R'],
+          [6, 5, 'B'],
+          [3, 2, 'n']
+        ]
+      },
+
+      // ===================== CHAPTER 3: WATCH OUT! SAFE SQUARES =====================
+      {
+        chapter: 3,
+        title: "Dodge the Laser Beams!",
+        hero: "R",
+        mode: "safe",
+        heroPos: { r: 4, c: 3 },
+        instruction: "Watch out! The purple Bishop is aiming at Captain Rook! Move Rook to a SAFE square!",
+        hintPiece: { r: 4, c: 3 },
+        hintTarget: { r: 4, c: 1 },
+        hintText: "Move Captain Rook to the left (away from the purple Rook's row and column too!)",
+        wrongMoveTip: "Yikes! A purple goblin can still bonk Captain Rook there! Pick a safer spot!",
+        winBurst: "SAFE! 🛡️",
+        winQuote: "PHEW! Great eyes! You dodged BOTH the purple Bishop AND the purple Rook!",
+        items: [
+          [4, 3, 'R'],
+          [1, 6, 'b'],
+          [6, 6, 'r']
+        ]
+      },
+      {
+        chapter: 3,
+        title: "Watch Out for the Guard!",
+        hero: "Q",
+        mode: "safe",
+        heroPos: { r: 4, c: 4 },
+        instruction: "Danger! The purple Rook is aiming at Queen Sparkle—and a Pawn guards it! Escape safely!",
+        hintPiece: { r: 4, c: 4 },
+        hintTarget: { r: 2, c: 4 },
+        hintText: "Don't capture the guarded Rook! Zoom Queen Sparkle straight UP to safety!",
+        wrongMoveTip: "Watch out! A purple piece can still catch Queen Sparkle on that square!",
+        winBurst: "WHOOSH! ✨",
+        winQuote: "SMART MOVE! You noticed the Pawn was guarding the Rook and escaped safely!",
+        items: [
+          [4, 4, 'Q'],
+          [4, 1, 'r'],
+          [3, 0, 'p']
+        ]
+      },
+      {
+        chapter: 3,
+        title: "Sir Knight's Great Escape!",
+        hero: "N",
+        mode: "safe",
+        heroPos: { r: 5, c: 4 },
+        instruction: "Oh no! The purple Queen is zooming at Sir Knight! Hop to a SAFE square away from her!",
+        hintPiece: { r: 5, c: 4 },
+        hintTarget: { r: 3, c: 5 },
+        hintText: "Hop to the RIGHT! The purple Queen watches the diagonals on the left!",
+        wrongMoveTip: "Yikes! The purple Queen can slide diagonally and bonk Sir Knight there! Try hopping right!",
+        winBurst: "SAFE HOP! 🐴",
+        winQuote: "SUPER ESCAPE! Sir Knight bounced right out of the purple Queen's reach!",
+        items: [
+          [5, 4, 'N'],
+          [5, 1, 'q']
+        ]
+      },
+
+      // ===================== CHAPTER 4: MINI CHECKMATE HEROES =====================
+      {
+        chapter: 4,
+        title: "Captain Rook's Top-Row Trap!",
+        hero: "R",
+        mode: "checkmate",
+        instruction: "King Grumpy-Pants is stuck behind his Pawns! Zoom Captain Rook to the top row for CHECKMATE!",
+        hintPiece: { r: 5, c: 2 },
+        hintTarget: { r: 0, c: 2 },
+        hintText: "Tap Captain Rook, then zoom ALL the way up to the top row (c8)!",
+        wrongMoveTip: "Almost! Send Captain Rook to the very top row to trap King Grumpy-Pants!",
+        winBurst: "CHECKMATE! 👑",
+        winQuote: "BOOM! That's a Back-Rank Checkmate! King Grumpy-Pants has nowhere to go!",
+        items: [
+          [0, 6, 'k'],
+          [1, 5, 'p'],
+          [1, 6, 'p'],
+          [1, 7, 'p'],
+          [5, 2, 'R'],
+          [7, 6, 'K']
+        ]
+      },
+      {
+        chapter: 4,
+        title: "Queen Sparkle's Royal Surprise!",
+        hero: "Q",
+        mode: "checkmate",
+        instruction: "Our Sleepy King is backing you up! Move Queen Sparkle right in front of King Grumpy-Pants!",
+        hintPiece: { r: 4, c: 1 },
+        hintTarget: { r: 1, c: 4 },
+        hintText: "Tap Queen Sparkle, then slide diagonally to e7—right between the two Kings!",
+        wrongMoveTip: "Good try! Move Queen Sparkle right in front of King Grumpy-Pants (our King protects her)!",
+        winBurst: "CHECKMATE! 👑",
+        winQuote: "ROYAL TEAMWORK! King Grumpy-Pants can't touch Queen Sparkle because our King guards her!",
+        items: [
+          [0, 4, 'k'],
+          [2, 4, 'K'],
+          [4, 1, 'Q']
+        ]
+      },
+      {
+        chapter: 4,
+        title: "The Double Castle Ladder!",
+        hero: "R",
+        mode: "checkmate",
+        instruction: "One Rook guards row 7! Send your OTHER Rook to the top row for a Double-Castle Checkmate!",
+        hintPiece: { r: 4, c: 6 },
+        hintTarget: { r: 0, c: 6 },
+        hintText: "Leave the Rook on row 7! Tap the Rook on the right and zoom it straight up to the top row!",
+        wrongMoveTip: "Oops! Keep the left Rook guarding row 7, and zoom the RIGHT Rook to the very top!",
+        winBurst: "CHECKMATE! 🏰",
+        winQuote: "LADDER MATE MASTER! Two Rooks working together are unstoppable!",
+        items: [
+          [0, 3, 'k'],
+          [1, 0, 'R'],
+          [4, 6, 'R'],
+          [7, 4, 'K']
+        ]
+      },
+      {
+        chapter: 4,
+        title: "Grand Finale: Super Team Mate!",
+        hero: "Q",
+        mode: "checkmate",
+        instruction: "Wizard Bishop is aiming at g7! Zoom Queen Sparkle straight up to g7 for the GRAND FINALE CHECKMATE!",
+        hintPiece: { r: 5, c: 6 },
+        hintTarget: { r: 1, c: 6 },
+        hintText: "Tap Queen Sparkle, then zoom straight up right in front of King Grumpy-Pants (g7)!",
+        wrongMoveTip: "So close! Zoom Queen Sparkle straight up to g7 where Wizard Bishop guards her!",
+        winBurst: "CHAMPION! 🏆",
+        winQuote: "UNBELIEVABLE! Queen Sparkle + Wizard Bishop saved the entire Royal Giggle Kingdom!",
+        items: [
+          [0, 6, 'k'],
+          [1, 5, 'p'],
+          [1, 7, 'p'],
+          [4, 3, 'B'],
+          [5, 6, 'Q'],
+          [7, 4, 'K']
+        ]
+      }
+    ];
+
+    /* ============================================================
+       5. CONFETTI PARTICLE SYSTEM (Responsive Canvas)
+       ============================================================ */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiAnimId = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function launchConfetti(count = 75) {
+      resizeConfetti();
+      const colors = ['#FACC15', '#34D399', '#38BDF8', '#F472B6', '#FB923C', '#A78BFA'];
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 140,
+          w: 9 + Math.random() * 9,
+          h: 6 + Math.random() * 7,
+          vx: (Math.random() - 0.5) * 5,
+          vy: 3.5 + Math.random() * 5,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 160 + Math.random() * 60
+        });
+      }
+      if (!confettiAnimId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces = confettiPieces.filter(p => p.life > 0 && p.y < confettiCanvas.height + 40);
+      for (const p of confettiPieces) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.06; // gentle gravity
+        p.rot += p.vrot;
+        p.life--;
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate(p.rot);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        confettiCtx.restore();
+      }
+      if (confettiPieces.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimId = null;
+      }
+    }
+
+    /* ============================================================
+       6. GAME STATE & 15-MINUTE ADVENTURE TIMER
+       ============================================================ */
+    const SESSION_SECONDS = 15 * 60; // 15:00 friendly session
+
+    const state = {
+      puzzleIndex: 0,
+      board: [],
+      selected: null,        // { r, c }
+      legalMoves: [],        // [{ r, c }, ...]
+      puzzleSolved: false,
+      solvedFlags: Array(PUZZLES.length).fill(false),
+      stars: 0,
+      hintLevel: 0,          // 0 = none, 1 = highlight piece, 2 = highlight piece + target
+      shownChapters: new Set(),
+      secondsLeft: SESSION_SECONDS,
+      timerRunning: false,
+      timerInterval: null,
+      championShownForTimer: false,
+      dangerSquare: null
+    };
+
+    // Cached DOM elements
+    const els = {
+      board: document.getElementById('chess-board'),
+      boardFrame: document.getElementById('board-frame'),
+      headerProgress: document.getElementById('header-progress-label'),
+      timerDisplay: document.getElementById('timer-display'),
+      timerBar: document.getElementById('timer-bar'),
+      starCount: document.getElementById('star-count'),
+      chapterPill: document.getElementById('chapter-pill'),
+      chapterEmoji: document.getElementById('chapter-emoji'),
+      chapterName: document.getElementById('chapter-name'),
+      heroAvatar: document.getElementById('hero-avatar'),
+      puzzleBadge: document.getElementById('puzzle-badge'),
+      puzzleTitle: document.getElementById('puzzle-title'),
+      puzzleInstruction: document.getElementById('puzzle-instruction'),
+      feedbackBox: document.getElementById('feedback-box'),
+      feedbackText: document.getElementById('feedback-text'),
+      btnNextWin: document.getElementById('btn-next-win'),
+      progressDots: document.getElementById('progress-dots'),
+      solvedSummary: document.getElementById('solved-summary'),
+      // Modals
+      modalWelcome: document.getElementById('modal-welcome'),
+      modalChapter: document.getElementById('modal-chapter'),
+      modalPause: document.getElementById('modal-pause'),
+      modalChampion: document.getElementById('modal-champion'),
+      // Chapter modal pieces
+      chapterModalAvatar: document.getElementById('chapter-modal-avatar'),
+      chapterModalTag: document.getElementById('chapter-modal-tag'),
+      chapterModalTitle: document.getElementById('chapter-modal-title'),
+      chapterModalStory: document.getElementById('chapter-modal-story'),
+      // Champion modal pieces
+      champBanner: document.getElementById('champ-banner'),
+      champTitle: document.getElementById('champ-title'),
+      champMessage: document.getElementById('champ-message'),
+      champStars: document.getElementById('champ-stars'),
+      champSolved: document.getElementById('champ-solved'),
+      btnKeepPlaying: document.getElementById('btn-keep-playing'),
+      // Sound toggle
+      soundIcon: document.getElementById('sound-icon'),
+      soundText: document.getElementById('sound-text')
+    };
+
+    /* ============================================================
+       7. TIMER FUNCTIONS
+       ============================================================ */
+    function formatTime(secs) {
+      const m = Math.floor(Math.max(0, secs) / 60);
+      const s = Math.max(0, secs) % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      els.timerDisplay.textContent = formatTime(state.secondsLeft);
+      const pct = Math.max(0, (state.secondsLeft / SESSION_SECONDS) * 100);
+      els.timerBar.style.width = `${pct}%`;
+    }
+
+    function startTimer() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.timerRunning = true;
+      state.timerInterval = setInterval(() => {
+        if (!state.timerRunning) return;
+        if (state.secondsLeft > 0) {
+          state.secondsLeft--;
+          updateTimerUI();
+          if (state.secondsLeft === 0 && !state.championShownForTimer) {
+            state.championShownForTimer = true;
+            pauseTimer();
+            showChampionModal(true);
+          }
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      state.timerRunning = false;
+    }
+
+    /* ============================================================
+       8. UI FEEDBACK & COMIC EFFECTS
+       ============================================================ */
+    function setFeedback(text, style = 'info') {
+      const styles = {
+        info:    'bg-sky-50 border-sky-300 text-sky-950',
+        win:     'bg-emerald-100 border-emerald-500 text-emerald-950',
+        oops:    'bg-amber-100 border-amber-500 text-amber-950',
+        hint:    'bg-violet-100 border-violet-400 text-violet-950'
+      };
+      els.feedbackBox.className = `rounded-2xl p-4 border-4 transition-all ${styles[style] || styles.info}`;
+      els.feedbackText.textContent = text;
+    }
+
+    function showComicPop(text, r, c) {
+      const pop = document.createElement('div');
+      pop.className = 'comic-pop';
+      pop.textContent = text;
+      const xPct = ((c + 0.5) / 8) * 100;
+      const yPct = ((r + 0.5) / 8) * 100;
+      pop.style.left = `${Math.min(82, Math.max(18, xPct))}%`;
+      pop.style.top = `${Math.min(82, Math.max(20, yPct))}%`;
+      els.boardFrame.appendChild(pop);
+      setTimeout(() => pop.remove(), 1100);
+    }
+
+    function shakeBoard() {
+      els.boardFrame.classList.remove('animate-shake');
+      void els.boardFrame.offsetWidth; // trigger reflow
+      els.boardFrame.classList.add('animate-shake');
+    }
+
+    function updateProgressUI() {
+      const solvedCount = state.solvedFlags.filter(Boolean).length;
+      els.starCount.textContent = state.stars;
+      els.headerProgress.textContent = `Puzzle ${state.puzzleIndex + 1} of ${PUZZLES.length}`;
+      els.solvedSummary.textContent = `${solvedCount} / ${PUZZLES.length} Solved`;
+
+      els.progressDots.innerHTML = '';
+      PUZZLES.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.title = `Jump to Puzzle ${idx + 1}`;
+        dot.setAttribute('aria-label', `Puzzle ${idx + 1}`);
+        const isCurrent = idx === state.puzzleIndex;
+        const isDone = state.solvedFlags[idx];
+        dot.className = `h-4 sm:h-5 rounded-full transition-all border-2 ${
+          isCurrent
+            ? 'bg-sky-500 border-sky-800 scale-110'
+            : isDone
+              ? 'bg-emerald-400 border-emerald-600'
+              : 'bg-slate-200 border-slate-300 hover:bg-amber-200'
+        }`;
+        dot.addEventListener('click', () => {
+          sfx.select();
+          loadPuzzle(idx, false);
+        });
+        els.progressDots.appendChild(dot);
+      });
+    }
+
+    /* ============================================================
+       9. LOADING PUZZLES & CHAPTER INTROS
+       ============================================================ */
+    function loadPuzzle(index, checkChapterIntro = true) {
+      if (index >= PUZZLES.length) {
+        pauseTimer();
+        showChampionModal(false);
+        return;
+      }
+
+      state.puzzleIndex = index;
+      const puz = PUZZLES[index];
+      const chap = CHAPTERS.find(c => c.id === puz.chapter);
+
+      state.board = makeBoard(puz.items);
+      state.selected = null;
+      state.legalMoves = [];
+      state.puzzleSolved = false;
+      state.hintLevel = 0;
+      state.dangerSquare = null;
+
+      // Update Chapter & Mission Texts (Big, Clear Font)
+      els.chapterEmoji.textContent = chap.emoji;
+      els.chapterName.textContent = chap.name;
+      els.heroAvatar.innerHTML = getPieceSVG(puz.hero);
+      els.puzzleBadge.textContent = `Mission ${index + 1} of ${PUZZLES.length}`;
+      els.puzzleTitle.textContent = puz.title;
+      els.puzzleInstruction.textContent = puz.instruction;
+      els.btnNextWin.classList.add('hidden');
+
+      setFeedback("👉 Tap your glowing white hero to see where they can move!", 'info');
+      updateProgressUI();
+      renderBoard();
+
+      // Show cinematic Chapter Intro card the first time we enter each chapter!
+      if (checkChapterIntro && !state.shownChapters.has(chap.id)) {
+        state.shownChapters.add(chap.id);
+        showChapterModal(chap);
+      }
+    }
+
+    function showChapterModal(chap) {
+      pauseTimer();
+      sfx.chapter();
+      els.chapterModalAvatar.innerHTML = getPieceSVG(chap.hero);
+      els.chapterModalTag.textContent = `Chapter ${chap.id} of 4`;
+      els.chapterModalTitle.textContent = `${chap.emoji} ${chap.name.replace(/^Chapter \d+: /, '')}`;
+      els.chapterModalStory.textContent = chap.story;
+      els.modalChapter.classList.remove('hidden');
+    }
+
+    /* ============================================================
+       10. BOARD RENDERING & TAP-TO-MOVE INTERACTION
+       ============================================================ */
+    const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+
+    function renderBoard() {
+      els.board.innerHTML = '';
+      const puz = PUZZLES[state.puzzleIndex];
+
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const sq = document.createElement('div');
+          const isLight = (r + c) % 2 === 0;
+          sq.className = `square ${isLight ? 'light' : 'dark'}`;
+          sq.setAttribute('role', 'gridcell');
+          sq.setAttribute('aria-label', `${FILES[c]}${8 - r}`);
+
+          // Selected square highlight
+          if (state.selected && state.selected.r === r && state.selected.c === c) {
+            sq.classList.add('selected');
+          }
+
+          // Hint highlights (Level 1 = piece, Level 2 = piece + target)
+          if (!state.puzzleSolved && state.hintLevel >= 1 && puz.hintPiece.r === r && puz.hintPiece.c === c) {
+            sq.classList.add('hint-piece');
+          }
+          if (!state.puzzleSolved && state.hintLevel >= 2 && puz.hintTarget.r === r && puz.hintTarget.c === c) {
+            sq.classList.add('hint-target');
+          }
+
+          // Danger flash square
+          if (state.dangerSquare && state.dangerSquare.r === r && state.dangerSquare.c === c) {
+            sq.classList.add('danger-flash');
+          }
+
+          // Clean coordinate labels on left & bottom edges
+          if (c === 0) {
+            const rankLbl = document.createElement('span');
+            rankLbl.className = 'coord-rank';
+            rankLbl.textContent = 8 - r;
+            sq.appendChild(rankLbl);
+          }
+          if (r === 7) {
+            const fileLbl = document.createElement('span');
+            fileLbl.className = 'coord-file';
+            fileLbl.textContent = FILES[c];
+            sq.appendChild(fileLbl);
+          }
+
+          const cellVal = state.board[r][c];
+          const isLegalTarget = state.legalMoves.some(m => m.r === r && m.c === c);
+
+          // Valid move indicator (dot for empty square, glowing ring for capture/treat)
+          if (isLegalTarget) {
+            if (cellVal) {
+              const ring = document.createElement('div');
+              ring.className = 'capture-ring';
+              sq.appendChild(ring);
+            } else {
+              const dot = document.createElement('div');
+              dot.className = 'move-dot';
+              sq.appendChild(dot);
+            }
+          }
+
+          // Render piece or treat SVG
+          if (cellVal) {
+            const wrap = document.createElement('div');
+            wrap.className = 'piece-wrap';
+            wrap.dataset.pos = `${r}-${c}`;
+            wrap.innerHTML = getPieceSVG(cellVal);
+            sq.appendChild(wrap);
+          }
+
+          sq.addEventListener('click', () => handleSquareTap(r, c));
+          els.board.appendChild(sq);
+        }
+      }
+    }
+
+    function handleSquareTap(r, c) {
+      if (state.puzzleSolved) return;
+      sfx.init();
+
+      const cellVal = state.board[r][c];
+
+      // 1. If a hero is selected and tapped square is a LEGAL move -> Execute move!
+      if (state.selected && state.legalMoves.some(m => m.r === r && m.c === c)) {
+        attemptPuzzleMove(state.selected.r, state.selected.c, r, c);
+        return;
+      }
+
+      // 2. If tapped a White Hero piece -> Select it and show glowing legal destinations!
+      if (ChessLogic.isPiece(cellVal) && ChessLogic.getColor(cellVal) === 'w') {
+        sfx.select();
+        state.selected = { r, c };
+        state.legalMoves = ChessLogic.getLegalMoves(state.board, r, c);
+        state.dangerSquare = null;
+
+        const pieceNames = {
+          R: 'Captain Rook',
+          B: 'Wizard Bishop',
+          Q: 'Queen Sparkle',
+          N: 'Sir Knight',
+          K: 'Sleepy King',
+          P: 'Pip the Pawn'
+        };
+        const name = pieceNames[cellVal] || 'Your hero';
+        setFeedback(`✨ ${name} is ready! Tap a glowing blue dot or orange ring!`, 'info');
+        renderBoard();
+        return;
+      }
+
+      // 3. If tapped a purple goblin without selecting a hero first -> Helpful giggle tip!
+      if (ChessLogic.isPiece(cellVal) && ChessLogic.getColor(cellVal) === 'b') {
+        sfx.boing();
+        setFeedback("😜 That's a sneaky purple goblin! Tap YOUR white hero first!", 'oops');
+        return;
+      }
+
+      // 4. If tapped a cupcake/star directly without selecting hero first -> Helpful tip!
+      if (cellVal === 'cupcake' || cellVal === 'star') {
+        sfx.select();
+        setFeedback("😋 Yummy! First tap your white hero, THEN tap the treat!", 'info');
+        return;
+      }
+
+      // 5. If a piece IS selected and child tapped an ILLEGAL square -> Friendly movement tip!
+      if (state.selected) {
+        const selPiece = state.board[state.selected.r][state.selected.c];
+        const moveRules = {
+          R: "Boing! Captain Rook only zooms straight — up, down, left, or right!",
+          B: "Boing! Wizard Bishop only slides diagonally (like an X)!",
+          Q: "Boing! Queen Sparkle zooms straight or diagonally, just follow the glowing dots!",
+          N: "Boing! Sir Knight hops in an L-shape — tap one of the glowing blue dots!",
+          K: "Boing! Sleepy King only steps 1 square at a time!",
+          P: "Boing! Pip the Pawn only steps forward!"
+        };
+        sfx.boing();
+        wobblePieceAt(state.selected.r, state.selected.c);
+        setFeedback(moveRules[selPiece] || "Boing! Tap one of the glowing dots!", 'oops');
+      }
+    }
+
+    function wobblePieceAt(r, c) {
+      const el = els.board.querySelector(`[data-pos="${r}-${c}"]`);
+      if (el) {
+        el.classList.remove('animate-boing');
+        void el.offsetWidth;
+        el.classList.add('animate-boing');
+      }
+    }
+
+    /* ============================================================
+       11. PUZZLE VERIFICATION LOGIC (100% ACCURATE PER CHAPTER)
+       ============================================================ */
+    function attemptPuzzleMove(fromR, fromC, toR, toC) {
+      const puz = PUZZLES[state.puzzleIndex];
+      const movingPiece = state.board[fromR][fromC];
+      const captured = state.board[toR][toC];
+
+      // Build the resulting board
+      const nextBoard = ChessLogic.cloneBoard(state.board);
+      nextBoard[toR][toC] = movingPiece;
+      nextBoard[fromR][fromC] = null;
+
+      let won = false;
+      let customOops = puz.wrongMoveTip;
+
+      if (puz.mode === 'munch') {
+        // Win if hero munched a cupcake or star!
+        won = (captured === 'cupcake' || captured === 'star');
+      } else if (puz.mode === 'capture') {
+        // Win if hero captured an enemy purple piece!
+        won = (ChessLogic.isPiece(captured) && ChessLogic.getColor(captured) === 'b');
+      } else if (puz.mode === 'safe') {
+        // Win if the threatened hero moved to a square NOT attacked by ANY black piece!
+        const isSafe = !ChessLogic.isSquareAttacked(nextBoard, toR, toC, 'b');
+        if (isSafe) {
+          won = true;
+        } else {
+          // Highlight the danger square briefly so the child learns WHY it wasn't safe!
+          state.dangerSquare = { r: toR, c: toC };
+          if (ChessLogic.isPiece(captured) && ChessLogic.getColor(captured) === 'b') {
+            customOops = "Whoa! That purple piece was GUARDED by a sneaky teammate! Escape to a safe empty square!";
+          }
+        }
+      } else if (puz.mode === 'checkmate') {
+        // Win if the move delivers 100% genuine chess CHECKMATE!
+        won = ChessLogic.isCheckmate(nextBoard, 'b');
+        if (!won) {
+          // Check if it was at least a Check (King could still wiggle away!)
+          const bKing = ChessLogic.findKing(nextBoard, 'b');
+          if (bKing && ChessLogic.isSquareAttacked(nextBoard, bKing.r, bKing.c, 'w')) {
+            customOops = "Ooh, CHECK! Almost! King Grumpy-Pants can still wiggle away—find the true CHECKMATE!";
+          }
+        }
+      }
+
+      if (won) {
+        // COMMIT WINNING MOVE!
+        state.board = nextBoard;
+        state.selected = null;
+        state.legalMoves = [];
+        state.dangerSquare = null;
+        state.puzzleSolved = true;
+
+        if (!state.solvedFlags[state.puzzleIndex]) {
+          state.solvedFlags[state.puzzleIndex] = true;
+          state.stars++;
+        }
+
+        if (captured) sfx.capture(); else sfx.move();
+        setTimeout(() => sfx.win(), 150);
+
+        renderBoard();
+        shakeBoard();
+        showComicPop(puz.winBurst, toR, toC);
+        launchConfetti(80);
+        setFeedback(`🎉 ${puz.winQuote}`, 'win');
+        updateProgressUI();
+
+        // Show big glowing Next button!
+        const isLast = state.puzzleIndex === PUZZLES.length - 1;
+        els.btnNextWin.textContent = isLast ? "🏆 Claim Champion Trophy!" : "🎉 Next Adventure! ➡️";
+        els.btnNextWin.classList.remove('hidden');
+      } else {
+        // COMICAL BOING & GENTLE BOUNCE BACK!
+        sfx.boing();
+        state.board = nextBoard; // briefly show landing
+        renderBoard();
+        wobblePieceAt(toR, toC);
+        setFeedback(`🤪 ${customOops}`, 'oops');
+
+        // Bounce piece cleanly back after 480ms so the child sees what happened!
+        setTimeout(() => {
+          if (!state.puzzleSolved) {
+            state.board = makeBoard(puz.items);
+            state.selected = { r: fromR, c: fromC };
+            state.legalMoves = ChessLogic.getLegalMoves(state.board, fromR, fromC);
+            state.dangerSquare = null;
+            renderBoard();
+          }
+        }, 520);
+      }
+    }
+
+    /* ============================================================
+       12. CHAMPION CELEBRATION MODAL
+       ============================================================ */
+    function showChampionModal(triggeredByTimer) {
+      sfx.champion();
+      launchConfetti(140);
+      setTimeout(() => launchConfetti(90), 700);
+
+      const solvedCount = state.solvedFlags.filter(Boolean).length;
+
+      // Pick a hilarious, encouraging champion title based on stars!
+      let funnyTitle = "Captain Cupcake Knight!";
+      if (solvedCount >= 14) funnyTitle = "Supreme Grandmaster of Giggles!";
+      else if (solvedCount >= 10) funnyTitle = "Super Checkmate Wizard!";
+      else if (solvedCount >= 6) funnyTitle = "Bouncy Castle Champion!";
+      else funnyTitle = "Brave Kingdom Explorer!";
+
+      els.champBanner.textContent = triggeredByTimer
+        ? "⏱️ Time's Up — 15-Minute Chess Champion!"
+        : "👑 You Beat All 15 Puzzles!";
+      els.champTitle.textContent = funnyTitle;
+      els.champMessage.textContent = triggeredByTimer
+        ? "High five! You played 15 awesome minutes of brain-boosting chess!"
+        : "Hooray! The Royal Giggle Kingdom is saved and all the cupcakes are safe!";
+      els.champStars.textContent = `⭐ ${state.stars}`;
+      els.champSolved.textContent = `${solvedCount} / ${PUZZLES.length}`;
+
+      // If timer ran out before finishing all puzzles, offer "Finish Puzzles!" too!
+      if (triggeredByTimer && solvedCount < PUZZLES.length) {
+        els.btnKeepPlaying.classList.remove('hidden');
+      } else {
+        els.btnKeepPlaying.classList.add('hidden');
+      }
+
+      els.modalChampion.classList.remove('hidden');
+    }
+
+    function resetEntireAdventure() {
+      state.puzzleIndex = 0;
+      state.solvedFlags = Array(PUZZLES.length).fill(false);
+      state.stars = 0;
+      state.shownChapters.clear();
+      state.secondsLeft = SESSION_SECONDS;
+      state.championShownForTimer = false;
+      updateTimerUI();
+      els.modalPause.classList.add('hidden');
+      els.modalChampion.classList.add('hidden');
+      loadPuzzle(0, true);
+    }
+
+    /* ============================================================
+       13. EVENT LISTENERS FOR ALL BUTTONS & CONTROLS
+       ============================================================ */
+    document.getElementById('btn-start-game').addEventListener('click', () => {
+      sfx.init();
+      sfx.win();
+      els.modalWelcome.classList.add('hidden');
+      loadPuzzle(0, true);
+    });
+
+    document.getElementById('btn-chapter-go').addEventListener('click', () => {
+      sfx.select();
+      els.modalChapter.classList.add('hidden');
+      startTimer();
+    });
+
+    document.getElementById('btn-next-win').addEventListener('click', () => {
+      sfx.select();
+      loadPuzzle(state.puzzleIndex + 1, true);
+    });
+
+    // Progressive 2-step Hint Button
+    document.getElementById('btn-hint').addEventListener('click', () => {
+      if (state.puzzleSolved) return;
+      const puz = PUZZLES[state.puzzleIndex];
+      sfx.hint();
+      state.hintLevel = Math.min(2, state.hintLevel + 1);
+      state.selected = { r: puz.hintPiece.r, c: puz.hintPiece.c };
+      state.legalMoves = ChessLogic.getLegalMoves(state.board, puz.hintPiece.r, puz.hintPiece.c);
+
+      if (state.hintLevel === 1) {
+        setFeedback(`💡 Hint: ${puz.hintText}`, 'hint');
+      } else {
+        setFeedback(`🌟 Super Hint: Tap the glowing BLUE target square to win!`, 'hint');
+      }
+      renderBoard();
+    });
+
+    // Retry current puzzle
+    document.getElementById('btn-retry').addEventListener('click', () => {
+      sfx.select();
+      loadPuzzle(state.puzzleIndex, false);
+      setFeedback("🔄 Fresh start! Tap your hero to try again!", 'info');
+    });
+
+    // Skip to next puzzle so child never feels stuck
+    document.getElementById('btn-skip').addEventListener('click', () => {
+      sfx.select();
+      if (state.puzzleIndex < PUZZLES.length - 1) {
+        loadPuzzle(state.puzzleIndex + 1, true);
+      } else {
+        pauseTimer();
+        showChampionModal(false);
+      }
+    });
+
+    // Pause & Resume Timer
+    document.getElementById('btn-pause').addEventListener('click', () => {
+      sfx.select();
+      pauseTimer();
+      els.modalPause.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-resume').addEventListener('click', () => {
+      sfx.select();
+      els.modalPause.classList.add('hidden');
+      startTimer();
+    });
+
+    document.getElementById('btn-restart-all').addEventListener('click', () => {
+      sfx.select();
+      resetEntireAdventure();
+    });
+
+    // Champion modal buttons
+    document.getElementById('btn-play-again').addEventListener('click', () => {
+      sfx.select();
+      resetEntireAdventure();
+    });
+
+    document.getElementById('btn-keep-playing').addEventListener('click', () => {
+      sfx.select();
+      els.modalChampion.classList.add('hidden');
+      // Give 5 bonus free-play minutes if they want to finish!
+      state.secondsLeft = 5 * 60;
+      updateTimerUI();
+      startTimer();
+    });
+
+    // Sound Mute/Unmute Toggle
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      sfx.muted = !sfx.muted;
+      els.soundIcon.textContent = sfx.muted ? '🔇' : '🔊';
+      els.soundText.textContent = sfx.muted ? 'Muted' : 'Sound';
+      if (!sfx.muted) sfx.select();
+    });
+
+    // Keep confetti canvas responsive on resize
+    window.addEventListener('resize', resizeConfetti);
+
+    /* ============================================================
+       14. INITIALIZE ON WINDOW LOAD
+       ============================================================ */
+    window.onload = function () {
+      resizeConfetti();
+      // Populate welcome splash hero mascots
+      document.getElementById('welcome-hero-1').innerHTML = getPieceSVG('R');
+      document.getElementById('welcome-hero-2').innerHTML = getPieceSVG('N');
+      document.getElementById('welcome-hero-3').innerHTML = getPieceSVG('Q');
+      // Prepare board silently behind welcome screen
+      updateTimerUI();
+      loadPuzzle(0, false);
+    };
+  </script>
+</body>
+</html>

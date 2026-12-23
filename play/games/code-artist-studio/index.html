@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Code Artist Studio | LearnFun</title><meta name="description" content="Turn the artist through the right angle to draw with code."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+  <script src="../lib/tailwind.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #f4f6fb;
+      color: #1e293b;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom scrollbar for workspace */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+    /* Playful button press effect */
+    .btn-3d {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(2px);
+    }
+    /* Subtle pop animation */
+    @keyframes popIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Banner (Inspired by Code.org Artist) -->
+  <header class="bg-gradient-to-r from-indigo-700 via-purple-700 to-indigo-800 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/25 shadow-inner">
+          <!-- Paintbrush Icon -->
+          <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-xs uppercase tracking-wider text-indigo-200 font-bold">Drawing with code</div>
+          <h1 class="text-lg sm:text-xl font-black leading-tight">Creating Art with Code</h1>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <nav class="flex bg-indigo-950/40 p-1 rounded-xl border border-white/15">
+        <button id="tab-recap" onclick="switchTab('recap')" class="px-3 sm:px-4 py-2 rounded-lg text-sm font-extrabold transition-all bg-white text-indigo-800 shadow">
+          1. How it works
+        </button>
+        <button id="tab-challenges" onclick="switchTab('challenges')" class="px-3 sm:px-4 py-2 rounded-lg text-sm font-extrabold transition-all text-indigo-100 hover:bg-white/10">
+          2. Coding Challenges
+        </button>
+      </nav>
+
+      <!-- Progress & Audio Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5 bg-amber-400/20 border border-amber-300/40 px-3 py-1.5 rounded-xl">
+          <span class="text-amber-300 text-base">★</span>
+          <span id="star-count" class="font-extrabold text-sm text-amber-100">0 / 5</span>
+        </div>
+        <button id="sound-toggle" onclick="toggleSound()" title="Toggle Sound Effects" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition">
+          <span id="sound-icon" class="text-base">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Container (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =================================================================== -->
+  <!-- VIEW 1: SESSION RECAP & INTERACTIVE ANGLE LAB                       -->
+  <!-- =================================================================== -->
+  <main id="view-recap" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 space-y-8">
+    <!-- Hero Recap Card -->
+    <section class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="space-y-3 max-w-2xl">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700">
+          ✓ What you learn
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900">
+          Become a Code Artist! 🎨
+        </h2>
+        <p class="text-slate-600 text-base leading-relaxed">
+          Here you learn to guide the Artist across the screen using precise instructions. Instead of drawing freehand, you use <strong>pixels</strong> for distance, <strong>degrees</strong> for angles, and <strong>jumps</strong> to move without leaving a line!
+        </p>
+      </div>
+      <div class="shrink-0">
+        <button onclick="switchTab('challenges')" class="btn-3d bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold px-6 py-3.5 rounded-2xl shadow-lg shadow-indigo-200 flex items-center gap-2 text-base">
+          <span>Jump to Challenges</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 4 Key Concepts Grid -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+        <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-xl font-black mb-3">📏</div>
+        <h3 class="font-extrabold text-slate-900 text-lg mb-1">Pixels (Distance)</h3>
+        <p class="text-sm text-slate-600">
+          A <strong>pixel</strong> is a tiny dot on the screen. Telling the Artist to move forward <span class="font-mono-code bg-slate-100 px-1.5 py-0.5 rounded text-sky-700 font-bold">100 px</span> draws a line 100 dots long.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+        <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl font-black mb-3">📐</div>
+        <h3 class="font-extrabold text-slate-900 text-lg mb-1">Angles (Degrees)</h3>
+        <p class="text-sm text-slate-600">
+          To make corners, we turn by <strong>degrees</strong>. A sharp square corner is <span class="font-mono-code bg-slate-100 px-1.5 py-0.5 rounded text-amber-700 font-bold">90°</span>, and a full spin all the way around is <span class="font-mono-code bg-slate-100 px-1.5 py-0.5 rounded text-amber-700 font-bold">360°</span>.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+        <div class="w-11 h-11 rounded-xl bg-teal-100 text-teal-600 flex items-center justify-center text-xl font-black mb-3">🦘</div>
+        <h3 class="font-extrabold text-slate-900 text-lg mb-1">Move vs. Jump</h3>
+        <p class="text-sm text-slate-600">
+          <strong>Move Forward</strong> keeps the paintbrush down to draw a line. <strong>Jump Forward</strong> lifts the brush up so you can leave an empty gap!
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+        <div class="w-11 h-11 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-xl font-black mb-3">🔁</div>
+        <h3 class="font-extrabold text-slate-900 text-lg mb-1">Patterns & Loops</h3>
+        <p class="text-sm text-slate-600">
+          Shapes like squares and hexagons repeat the same move-and-turn pattern. A <strong>Repeat</strong> block saves time and keeps code clean!
+        </p>
+      </div>
+    </section>
+
+    <!-- Interactive Angle Lab + Quick Check -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Interactive Angle Lab -->
+      <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-md p-6 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-xl font-black text-slate-900">Interactive Angle Lab</h3>
+            <p class="text-sm text-slate-500">Slide to see how the Artist turns — try 90° first!</p>
+          </div>
+          <span id="angle-readout" class="font-mono-code text-2xl font-black text-indigo-600 bg-indigo-50 px-4 py-1.5 rounded-2xl border border-indigo-100">90°</span>
+        </div>
+
+        <div class="relative w-full h-64 bg-slate-900 rounded-2xl overflow-hidden border-2 border-slate-800 mb-4">
+          <canvas id="angle-lab-canvas" class="w-full h-full block"></canvas>
+          <div id="angle-tip" class="absolute bottom-3 left-3 right-3 bg-slate-800/90 backdrop-blur text-slate-100 text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-slate-700">
+            <strong>90° Right Angle:</strong> Used to draw squares and rectangles! (4 turns × 90° = 360°)
+          </div>
+        </div>
+
+        <!-- Slider & Presets -->
+        <div class="space-y-3">
+          <input id="angle-slider" type="range" min="0" max="360" value="90" step="5"
+            class="w-full h-3 bg-indigo-100 rounded-lg appearance-none cursor-pointer accent-indigo-600" />
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setLabAngle(45)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 font-bold text-xs sm:text-sm transition">45° (Octagon)</button>
+            <button onclick="setLabAngle(60)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 font-bold text-xs sm:text-sm transition">60° (Hexagon)</button>
+            <button onclick="setLabAngle(90)" class="px-3 py-1.5 rounded-xl bg-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm transition">90° (Square)</button>
+            <button onclick="setLabAngle(120)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 font-bold text-xs sm:text-sm transition">120° (Triangle)</button>
+            <button onclick="setLabAngle(180)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 font-bold text-xs sm:text-sm transition">180° (Turn Around)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick 3-Question Knowledge Check -->
+      <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-md p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-black text-slate-900">Quick Warm-Up Quiz</h3>
+            <span id="quiz-progress" class="text-xs font-extrabold uppercase tracking-wider bg-purple-100 text-purple-700 px-3 py-1 rounded-full">Q 1 / 3</span>
+          </div>
+
+          <div id="quiz-box" class="space-y-4">
+            <p id="quiz-question" class="text-base font-bold text-slate-800 leading-snug"></p>
+            <div id="quiz-options" class="space-y-2.5"></div>
+            <div id="quiz-feedback" class="hidden p-3.5 rounded-2xl text-sm font-bold"></div>
+          </div>
+        </div>
+
+        <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
+          <span id="quiz-score-label" class="text-sm font-bold text-slate-500">Score: 0 / 3</span>
+          <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden btn-3d bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold px-4 py-2 rounded-xl text-sm">
+            Next Question →
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- VIEW 2: INTERACTIVE CODING CHALLENGES & FREE DRAW STUDIO            -->
+  <!-- =================================================================== -->
+  <main id="view-challenges" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-4">
+    <!-- Challenge Selector Strip -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2" id="challenge-tabs">
+        <!-- Populated dynamically by JS -->
+      </div>
+      <div class="flex items-center gap-2">
+        <label class="text-xs font-extrabold text-slate-500 uppercase">Speed:</label>
+        <select id="speed-select" class="bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="slow">🐢 Slow</option>
+          <option value="normal" selected>🏃 Normal</option>
+          <option value="fast">⚡ Fast</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Active Challenge Mission Banner -->
+    <div class="bg-gradient-to-r from-indigo-50 via-purple-50 to-sky-50 rounded-2xl border border-indigo-200/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <span id="challenge-badge" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-indigo-600 text-white">Level 1</span>
+          <h2 id="challenge-title" class="text-lg font-black text-slate-900">The Perfect Square</h2>
+        </div>
+        <p id="challenge-desc" class="text-sm text-slate-700 font-medium"></p>
+        <div id="challenge-hint-box" class="hidden mt-2 text-xs sm:text-sm bg-amber-100/80 text-amber-900 border border-amber-300 px-3 py-2 rounded-xl font-bold"></div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="hint-btn" onclick="toggleHint()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-xs sm:text-sm transition border border-amber-300">
+          💡 Hint
+        </button>
+        <button onclick="loadStarterExample()" id="starter-btn" class="hidden px-3.5 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 font-extrabold text-xs sm:text-sm transition border border-purple-300">
+          ✨ Load Spiral Idea
+        </button>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Coding Studio -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- LEFT COLUMN: Block Palette + Program Workspace -->
+      <div class="lg:col-span-5 flex flex-col gap-4">
+        <!-- Block Palette -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-black uppercase tracking-wider text-slate-400">1. Tap Blocks to Add</h3>
+            <span id="target-indicator" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+              Adding to: Main Program
+            </span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2">
+            <button onclick="addBlock('move')" class="btn-3d flex items-center gap-2 px-3 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs sm:text-sm shadow-sm">
+              <span>➡️</span> <span>Move Forward</span>
+            </button>
+            <button onclick="addBlock('jump')" class="btn-3d flex items-center gap-2 px-3 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-600 text-white font-extrabold text-xs sm:text-sm shadow-sm">
+              <span>🦘</span> <span>Jump Forward</span>
+            </button>
+            <button onclick="addBlock('turnRight')" class="btn-3d flex items-center gap-2 px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs sm:text-sm shadow-sm">
+              <span>↻</span> <span>Turn Right</span>
+            </button>
+            <button onclick="addBlock('turnLeft')" class="btn-3d flex items-center gap-2 px-3 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs sm:text-sm shadow-sm">
+              <span>↺</span> <span>Turn Left</span>
+            </button>
+            <button onclick="addBlock('color')" class="btn-3d flex items-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs sm:text-sm shadow-sm">
+              <span>🎨</span> <span>Set Color</span>
+            </button>
+            <button onclick="addBlock('repeat')" class="btn-3d flex items-center gap-2 px-3 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs sm:text-sm shadow-sm">
+              <span>🔁</span> <span>Repeat Loop</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Program Workspace -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <h3 class="text-xs font-black uppercase tracking-wider text-slate-400">2. Your Code</h3>
+              <span id="block-count" class="text-xs font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full">0 blocks</span>
+            </div>
+            <button onclick="clearProgram()" class="text-xs font-extrabold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition">
+              🗑 Clear All
+            </button>
+          </div>
+
+          <!-- Start Block Header -->
+          <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-t-2xl rounded-br-2xl bg-amber-400 text-amber-950 font-black text-xs uppercase tracking-wide w-fit shadow-sm mb-2">
+            <span>▶</span> When Run
+          </div>
+
+          <!-- Code List Container -->
+          <div id="workspace-list" class="space-y-2 min-h-[200px] max-h-[340px] overflow-y-auto pr-1 pb-2">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="pt-3 mt-3 border-t border-slate-100 flex flex-wrap gap-2">
+            <button id="run-btn" onclick="runProgram()" class="btn-3d flex-1 bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white font-black py-3 px-4 rounded-2xl shadow-md shadow-emerald-200 flex items-center justify-center gap-2 text-base">
+              <span>▶</span> <span>Run Program</span>
+            </button>
+            <button onclick="resetCanvasOnly()" class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold py-3 px-4 rounded-2xl text-sm">
+              ↺ Reset
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: Artist Canvas Stage -->
+      <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-md p-4 flex flex-col">
+        <!-- Stage Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2 text-xs font-bold text-slate-600">
+            <span class="bg-slate-100 px-2.5 py-1 rounded-lg font-mono-code">Grid: 50px</span>
+            <span id="hud-angle" class="bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-lg font-mono-code">Facing: 0° (Right)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleGrid()" id="grid-toggle-btn" class="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              # Grid: ON
+            </button>
+            <button onclick="downloadArt()" class="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
+              💾 Save PNG
+            </button>
+          </div>
+        </div>
+
+        <!-- Responsive Canvas Wrapper -->
+        <div class="relative w-full aspect-[4/3] sm:aspect-[16/11] bg-slate-50 rounded-2xl overflow-hidden border-2 border-slate-200 shadow-inner">
+          <canvas id="artist-canvas" class="w-full h-full block"></canvas>
+
+          <!-- Success Celebration Overlay -->
+          <div id="success-overlay" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-20">
+            <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl animate-pop space-y-4">
+              <div class="text-5xl">🎉</div>
+              <h3 class="text-2xl font-black text-slate-900">Challenge Complete!</h3>
+              <p id="success-message" class="text-sm text-slate-600 font-semibold"></p>
+              <div class="flex gap-2 justify-center pt-2">
+                <button onclick="closeSuccessOverlay()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm">
+                  Admire Art
+                </button>
+                <button id="next-level-btn" onclick="goToNextChallenge()" class="btn-3d px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-extrabold text-sm shadow-md">
+                  Next Challenge →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 font-semibold px-1">
+          <div class="flex items-center gap-4">
+            <span class="flex items-center gap-1.5">
+              <span class="w-4 h-0.5 border-t-2 border-dashed border-slate-400 inline-block"></span>
+              Target Guide
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-indigo-600 inline-block"></span>
+              Your Drawing
+            </span>
+          </div>
+          <span>Each dashed grid square = <strong>50 pixels</strong></span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. AUDIO ENGINE (Web Audio API - No external files needed)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.08, type = 'sine', volume = 0.08) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(volume, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {
+        // Ignore audio errors on restricted devices
+      }
+    }
+
+    function playSuccessFanfare() {
+      if (!soundEnabled) return;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+        setTimeout(() => playTone(freq, 0.22, 'triangle', 0.12), idx * 100);
+      });
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playTone(600, 0.07);
+    }
+
+    // =========================================================================
+    // 2. TOAST HELPER (Friendly message box instead of alert)
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        info: 'bg-slate-800 text-white border-slate-700',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        warn: 'bg-amber-500 text-white border-amber-400',
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border font-bold text-sm animate-pop ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 3. TAB NAVIGATION
+    // =========================================================================
+    function switchTab(tab) {
+      const recapView = document.getElementById('view-recap');
+      const chalView = document.getElementById('view-challenges');
+      const recapBtn = document.getElementById('tab-recap');
+      const chalBtn = document.getElementById('tab-challenges');
+
+      if (tab === 'recap') {
+        recapView.classList.remove('hidden');
+        chalView.classList.add('hidden');
+        recapBtn.className = 'px-3 sm:px-4 py-2 rounded-lg text-sm font-extrabold transition-all bg-white text-indigo-800 shadow';
+        chalBtn.className = 'px-3 sm:px-4 py-2 rounded-lg text-sm font-extrabold transition-all text-indigo-100 hover:bg-white/10';
+        resizeAngleLabCanvas();
+      } else {
+        recapView.classList.add('hidden');
+        chalView.classList.remove('hidden');
+        chalBtn.className = 'px-3 sm:px-4 py-2 rounded-lg text-sm font-extrabold transition-all bg-white text-indigo-800 shadow';
+        recapBtn.className = 'px-3 sm:px-4 py-2 rounded-lg text-sm font-extrabold transition-all text-indigo-100 hover:bg-white/10';
+        resizeArtistCanvas();
+      }
+      playTone(480, 0.05);
+    }
+
+    // =========================================================================
+    // 4. INTERACTIVE ANGLE LAB (Session Recap)
+    // =========================================================================
+    let labAngle = 90;
+
+    function getAngleTip(deg) {
+      if (deg === 0 || deg === 360) return `<strong>${deg}°:</strong> Facing straight ahead! A 360° turn spins the Artist in a full circle.`;
+      if (deg === 45) return `<strong>45° Turn:</strong> Half of a right angle! Repeating 8 times draws an <strong>Octagon</strong>.`;
+      if (deg === 60) return `<strong>60° Turn:</strong> Great for honeycombs! Repeating 6 times draws a <strong>Hexagon</strong>.`;
+      if (deg === 90) return `<strong>90° Right Angle:</strong> Just like the video! Repeating 4 times draws a <strong>Square</strong>.`;
+      if (deg === 120) return `<strong>120° Turn:</strong> The secret to an <strong>Equilateral Triangle</strong>! (3 × 120° = 360°)`;
+      if (deg === 180) return `<strong>180° Straight Turn:</strong> Turns the Artist completely around to face the opposite direction!`;
+      if (deg < 90) return `<strong>${deg}° (Sharp / Acute Turn):</strong> A gentle turn — smaller than a square corner.`;
+      if (deg < 180) return `<strong>${deg}° (Wide / Obtuse Turn):</strong> Bigger than a square corner!`;
+      return `<strong>${deg}° (Reflex Turn):</strong> Turning more than halfway around the circle!`;
+    }
+
+    function setLabAngle(deg) {
+      labAngle = deg;
+      document.getElementById('angle-slider').value = deg;
+      document.getElementById('angle-readout').textContent = `${deg}°`;
+      document.getElementById('angle-tip').innerHTML = getAngleTip(deg);
+      drawAngleLab();
+      playTone(300 + deg, 0.05);
+    }
+
+    function resizeAngleLabCanvas() {
+      const canvas = document.getElementById('angle-lab-canvas');
+      if (!canvas || !canvas.parentElement) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawAngleLab();
+    }
+
+    function drawAngleLab() {
+      const canvas = document.getElementById('angle-lab-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.parentElement.clientWidth;
+      const h = canvas.parentElement.clientHeight;
+      if (w === 0 || h === 0) return;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.42;
+      const cy = h * 0.56;
+      const len = Math.min(w, h) * 0.34;
+
+      // Subtle background grid
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 25) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y < h; y += 25) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      // Dashed reference line (0° East)
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + len + 30, cy);
+      ctx.stroke();
+      ctx.restore();
+
+      // Incoming line from left (like the video)
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - len * 0.85, cy);
+      ctx.lineTo(cx, cy);
+      ctx.stroke();
+
+      // Shaded angle sector (counter-clockwise up from 0° like the video)
+      const rad = (labAngle * Math.PI) / 180;
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.18)';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, len * 0.65, 0, -rad, true);
+      ctx.closePath();
+      ctx.fill();
+
+      // Dashed arc
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, len * 0.65, 0, -rad, true);
+      ctx.stroke();
+      ctx.restore();
+
+      // Turned yellow ray
+      const ex = cx + Math.cos(-rad) * len;
+      const ey = cy + Math.sin(-rad) * len;
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+
+      // Arrowhead at end of turned ray
+      const headLen = 11;
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(ex - headLen * Math.cos(-rad - Math.PI / 6), ey - headLen * Math.sin(-rad - Math.PI / 6));
+      ctx.lineTo(ex - headLen * Math.cos(-rad + Math.PI / 6), ey - headLen * Math.sin(-rad + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      // Little Artist Avatar at vertex
+      drawArtistAvatar(ctx, cx, cy, -labAngle, 0.9);
+
+      // Degree label in upper right
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 28px "JetBrains Mono", monospace';
+      ctx.fillText(`${labAngle}°`, cx + len * 0.72, cy - len * 0.55);
+    }
+
+    // =========================================================================
+    // 5. QUICK WARM-UP QUIZ
+    // =========================================================================
+    const quizData = [
+      {
+        q: "If the Artist draws a line and turns 90° four times, what shape will it make?",
+        options: ["A Triangle", "A Square", "A Circle"],
+        correct: 1,
+        explanation: "Spot on! A square has 4 equal sides and four 90° corners."
+      },
+      {
+        q: "Which block moves the Artist forward WITHOUT drawing a line?",
+        options: ["Move Forward", "Turn Right", "Jump Forward"],
+        correct: 2,
+        explanation: "Yes! Jump Forward lifts the paintbrush so you can leave empty space."
+      },
+      {
+        q: "A full circle is 360°. To draw a 3-sided equilateral triangle, how many degrees should the Artist turn at each corner?",
+        options: ["60°", "90°", "120°"],
+        correct: 2,
+        explanation: "Awesome math! 360° ÷ 3 corners = 120° turn at each corner!"
+      }
+    ];
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    function renderQuiz() {
+      const item = quizData[quizIdx];
+      document.getElementById('quiz-progress').textContent = `Q ${quizIdx + 1} / ${quizData.length}`;
+      document.getElementById('quiz-question').textContent = item.q;
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+      quizAnswered = false;
+
+      const optWrap = document.getElementById('quiz-options');
+      optWrap.innerHTML = '';
+      item.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left px-4 py-3 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 font-bold text-slate-700 text-sm transition';
+        btn.textContent = opt;
+        btn.onclick = () => selectQuizOption(i, btn);
+        optWrap.appendChild(btn);
+      });
+    }
+
+    function selectQuizOption(idx, btnEl) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const item = quizData[quizIdx];
+      const feedback = document.getElementById('quiz-feedback');
+      const allBtns = document.getElementById('quiz-options').querySelectorAll('button');
+
+      if (idx === item.correct) {
+        quizScore++;
+        btnEl.className = 'w-full text-left px-4 py-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-extrabold text-emerald-800 text-sm';
+        feedback.className = 'p-3.5 rounded-2xl text-sm font-bold bg-emerald-100 text-emerald-800';
+        feedback.textContent = `✓ ${item.explanation}`;
+        playTone(660, 0.12, 'triangle');
+      } else {
+        btnEl.className = 'w-full text-left px-4 py-3 rounded-2xl border-2 border-rose-400 bg-rose-50 font-bold text-rose-700 text-sm';
+        allBtns[item.correct].className = 'w-full text-left px-4 py-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-extrabold text-emerald-800 text-sm';
+        feedback.className = 'p-3.5 rounded-2xl text-sm font-bold bg-amber-100 text-amber-900';
+        feedback.textContent = `Not quite! ${item.explanation}`;
+        playTone(220, 0.15, 'sawtooth', 0.05);
+      }
+      feedback.classList.remove('hidden');
+      document.getElementById('quiz-score-label').textContent = `Score: ${quizScore} / ${quizData.length}`;
+
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.textContent = quizIdx < quizData.length - 1 ? 'Next Question →' : 'Start Coding Challenges →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      if (quizIdx < quizData.length - 1) {
+        quizIdx++;
+        renderQuiz();
+      } else {
+        switchTab('challenges');
+      }
+    }
+
+    // =========================================================================
+    // 6. CODING CHALLENGES DATA & GEOMETRY HELPERS
+    // =========================================================================
+    // Logical coordinate system: (0,0) is canvas center, +X is Right, +Y is Down.
+    // Angles: 0° = Right, 90° = Down, 180° = Left, -90°/270° = Up.
+    function makePolygonSegments(startX, startY, startAngleDeg, sides, sideLen, turnDeg) {
+      const segs = [];
+      let x = startX, y = startY, ang = startAngleDeg;
+      for (let i = 0; i < sides; i++) {
+        const rad = (ang * Math.PI) / 180;
+        const nx = x + Math.cos(rad) * sideLen;
+        const ny = y + Math.sin(rad) * sideLen;
+        segs.push({ x1: x, y1: y, x2: nx, y2: ny });
+        x = nx; y = ny;
+        ang += turnDeg;
+      }
+      return segs;
+    }
+
+    const challenges = [
+      {
+        id: 0,
+        badge: 'Level 1',
+        title: 'The Perfect Square',
+        desc: 'Draw a square where every side is 100 pixels long! Remember the 90° turn.',
+        hint: 'Use a Repeat [4] block with "Move Forward 100 px" and "Turn Right 90°" inside it (or add them 4 times)!',
+        startX: -50, startY: -50, startAngle: 0,
+        targetSegments: makePolygonSegments(-50, -50, 0, 4, 100, 90),
+        forbiddenPoints: []
+      },
+      {
+        id: 1,
+        badge: 'Level 2',
+        title: 'Equilateral Triangle',
+        desc: 'Draw a triangle with 3 equal sides of 100 pixels. Think carefully about the turn angle!',
+        hint: 'To make a sharp triangle corner, the Artist turns 120° to the Left (or Right if starting differently). Try Repeat [3]: Move Forward 100 px, Turn Left 120°!',
+        startX: -50, startY: 45, startAngle: 0,
+        targetSegments: makePolygonSegments(-50, 45, 0, 3, 100, -120),
+        forbiddenPoints: []
+      },
+      {
+        id: 2,
+        badge: 'Level 3',
+        title: 'Stepping Stones (Jump!)',
+        desc: 'Draw TWO dashes that are each 50 pixels long, with a 50 pixel empty gap in between!',
+        hint: 'Move Forward 50 px → Jump Forward 50 px → Move Forward 50 px. Don’t draw through the middle gap!',
+        startX: -75, startY: 0, startAngle: 0,
+        targetSegments: [
+          { x1: -75, y1: 0, x2: -25, y2: 0 },
+          { x1: 25, y1: 0, x2: 75, y2: 0 }
+        ],
+        forbiddenPoints: [{ x: 0, y: 0 }]
+      },
+      {
+        id: 3,
+        badge: 'Level 4',
+        title: 'Staircase Steps',
+        desc: 'Climb up two steps! Each horizontal and vertical step is 50 pixels long.',
+        hint: 'Start facing Right: Move 50 → Turn Left 90° → Move 50 → Turn Right 90°. Repeat that pattern 2 times!',
+        startX: -50, startY: 50, startAngle: 0,
+        targetSegments: [
+          { x1: -50, y1: 50, x2: 0, y2: 50 },
+          { x1: 0, y1: 50, x2: 0, y2: 0 },
+          { x1: 0, y1: 0, x2: 50, y2: 0 },
+          { x1: 50, y1: 0, x2: 50, y2: -50 }
+        ],
+        forbiddenPoints: []
+      },
+      {
+        id: 4,
+        badge: 'Level 5',
+        title: 'Honeycomb Hexagon',
+        desc: 'Master the Repeat loop! Draw a 6-sided hexagon where each side is 75 pixels long.',
+        hint: 'A hexagon has 6 sides: 360° ÷ 6 = 60°! Put "Move Forward 75 px" and "Turn Right 60°" inside a Repeat [6] loop.',
+        startX: -37.5, startY: -65, startAngle: 0,
+        targetSegments: makePolygonSegments(-37.5, -65, 0, 6, 75, 60),
+        forbiddenPoints: []
+      },
+      {
+        id: 5,
+        badge: 'Free Draw',
+        title: 'Creative Art Studio',
+        desc: 'No rules, no limits! Experiment with colors, loops, and cool angles to invent your own masterpiece.',
+        hint: 'Try repeating a square 12 times, or turning 144° five times to make a 5-pointed star!',
+        startX: 0, startY: 0, startAngle: 0,
+        targetSegments: [],
+        forbiddenPoints: [],
+        isFreeDraw: true
+      }
+    ];
+
+    let currentChallengeIdx = 0;
+    let completedChallenges = new Set();
+    let showGrid = true;
+
+    // =========================================================================
+    // 7. BLOCK PROGRAM STATE & WORKSPACE RENDERING
+    // =========================================================================
+    // Each block: { id, type, value, children?: [] }
+    let program = [];
+    let activeRepeatId = null; // If set, new blocks are added inside this repeat loop
+    let nextBlockId = 1;
+
+    const COLOR_PALETTE = [
+      { name: 'Indigo', hex: '#4f46e5' },
+      { name: 'Coral Red', hex: '#ef4444' },
+      { name: 'Emerald', hex: '#10b981' },
+      { name: 'Amber', hex: '#f59e0b' },
+      { name: 'Magenta', hex: '#ec4899' },
+      { name: 'Sky Blue', hex: '#0ea5e9' },
+      { name: 'Random', hex: 'RANDOM' }
+    ];
+
+    function addBlock(type) {
+      let newBlock;
+      const id = nextBlockId++;
+      switch (type) {
+        case 'move': newBlock = { id, type: 'move', value: 100 }; break;
+        case 'jump': newBlock = { id, type: 'jump', value: 50 }; break;
+        case 'turnRight': newBlock = { id, type: 'turnRight', value: 90 }; break;
+        case 'turnLeft': newBlock = { id, type: 'turnLeft', value: 90 }; break;
+        case 'color': newBlock = { id, type: 'color', value: 'RANDOM' }; break;
+        case 'repeat':
+          newBlock = { id, type: 'repeat', value: 4, children: [] };
+          program.push(newBlock);
+          activeRepeatId = id; // Automatically target the new loop!
+          renderWorkspace();
+          playTone(540, 0.06);
+          return;
+      }
+
+      if (activeRepeatId !== null) {
+        const parent = program.find(b => b.id === activeRepeatId && b.type === 'repeat');
+        if (parent) {
+          parent.children.push(newBlock);
+        } else {
+          activeRepeatId = null;
+          program.push(newBlock);
+        }
+      } else {
+        program.push(newBlock);
+      }
+
+      renderWorkspace();
+      playTone(440, 0.05);
+    }
+
+    function toggleRepeatTarget(id) {
+      activeRepeatId = (activeRepeatId === id) ? null : id;
+      renderWorkspace();
+      playTone(500, 0.04);
+    }
+
+    function deleteBlock(id, parentId = null) {
+      if (parentId !== null) {
+        const parent = program.find(b => b.id === parentId);
+        if (parent) parent.children = parent.children.filter(c => c.id !== id);
+      } else {
+        program = program.filter(b => b.id !== id);
+        if (activeRepeatId === id) activeRepeatId = null;
+      }
+      renderWorkspace();
+      playTone(260, 0.05);
+    }
+
+    function moveBlock(id, dir, parentId = null) {
+      const arr = parentId !== null
+        ? (program.find(b => b.id === parentId)?.children || [])
+        : program;
+      const idx = arr.findIndex(b => b.id === id);
+      const targetIdx = idx + dir;
+      if (idx < 0 || targetIdx < 0 || targetIdx >= arr.length) return;
+      [arr[idx], arr[targetIdx]] = [arr[targetIdx], arr[idx]];
+      renderWorkspace();
+    }
+
+    function updateBlockValue(id, val, parentId = null) {
+      const arr = parentId !== null
+        ? (program.find(b => b.id === parentId)?.children || [])
+        : program;
+      const block = arr.find(b => b.id === id);
+      if (!block) return;
+      if (block.type === 'color') {
+        block.value = val;
+      } else {
+        const num = parseFloat(val);
+        if (!isNaN(num)) {
+          block.value = Math.max(1, Math.min(360, num));
+        }
+      }
+    }
+
+    function clearProgram() {
+      program = [];
+      activeRepeatId = null;
+      renderWorkspace();
+      resetCanvasOnly();
+      playTone(220, 0.06);
+    }
+
+    function countTotalBlocks() {
+      let count = 0;
+      program.forEach(b => {
+        count++;
+        if (b.children) count += b.children.length;
+      });
+      return count;
+    }
+
+    function renderSingleBlockHTML(block, parentId = null) {
+      const pArg = parentId === null ? 'null' : parentId;
+      const styles = {
+        move: { bg: 'bg-sky-500', label: '➡️ Move Forward', unit: 'px', presets: [25, 50, 75, 100, 150] },
+        jump: { bg: 'bg-teal-500', label: '🦘 Jump Forward', unit: 'px', presets: [25, 50, 75, 100] },
+        turnRight: { bg: 'bg-amber-500', label: '↻ Turn Right', unit: '°', presets: [30, 45, 60, 90, 120, 144, 180] },
+        turnLeft: { bg: 'bg-orange-500', label: '↺ Turn Left', unit: '°', presets: [30, 45, 60, 90, 120, 144, 180] },
+        color: { bg: 'bg-emerald-500', label: '🎨 Set Color', unit: '' }
+      };
+
+      const cfg = styles[block.type];
+      let inputControl = '';
+
+      if (block.type === 'color') {
+        const opts = COLOR_PALETTE.map(c =>
+          `<option value="${c.hex}" ${block.value === c.hex ? 'selected' : ''}>${c.name}</option>`
+        ).join('');
+        inputControl = `
+          <select onchange="updateBlockValue(${block.id}, this.value, ${pArg})"
+            class="bg-white/95 text-slate-800 font-bold text-xs rounded-lg px-2 py-1 focus:outline-none">
+            ${opts}
+          </select>
+        `;
+      } else {
+        inputControl = `
+          <div class="flex items-center gap-1">
+            <input type="number" value="${block.value}" min="1" max="360"
+              onchange="updateBlockValue(${block.id}, this.value, ${pArg})"
+              class="w-16 bg-white/95 text-slate-900 font-mono-code font-bold text-xs rounded-lg px-2 py-1 text-center focus:outline-none" />
+            <span class="text-xs font-extrabold text-white/90">${cfg.unit}</span>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="${cfg.bg} text-white rounded-xl px-3 py-2 flex items-center justify-between gap-2 shadow-sm">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-extrabold text-xs sm:text-sm">${cfg.label}</span>
+            ${inputControl}
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="moveBlock(${block.id}, -1, ${pArg})" title="Move Up" class="w-6 h-6 rounded-md bg-black/15 hover:bg-black/25 text-xs font-bold">↑</button>
+            <button onclick="moveBlock(${block.id}, 1, ${pArg})" title="Move Down" class="w-6 h-6 rounded-md bg-black/15 hover:bg-black/25 text-xs font-bold">↓</button>
+            <button onclick="deleteBlock(${block.id}, ${pArg})" title="Delete" class="w-6 h-6 rounded-md bg-black/15 hover:bg-rose-600 text-xs font-bold">✕</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWorkspace() {
+      const list = document.getElementById('workspace-list');
+      const countEl = document.getElementById('block-count');
+      const targetEl = document.getElementById('target-indicator');
+
+      countEl.textContent = `${countTotalBlocks()} block${countTotalBlocks() === 1 ? '' : 's'}`;
+      if (activeRepeatId !== null) {
+        targetEl.textContent = 'Adding to: Inside Repeat Loop';
+        targetEl.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700 border border-purple-300';
+      } else {
+        targetEl.textContent = 'Adding to: Main Program';
+        targetEl.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+      }
+
+      if (program.length === 0) {
+        list.innerHTML = `
+          <div class="border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center text-slate-400 text-sm font-semibold">
+            Tap any colorful block above to start building your art code!
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = program.map(block => {
+        if (block.type !== 'repeat') {
+          return renderSingleBlockHTML(block, null);
+        }
+
+        const isTargeted = activeRepeatId === block.id;
+        const childrenHTML = block.children.length > 0
+          ? block.children.map(c => renderSingleBlockHTML(c, block.id)).join('')
+          : `<div class="text-xs text-purple-200 italic py-2 px-2">Tap blocks above to place them inside this loop...</div>`;
+
+        return `
+          <div class="bg-purple-600 text-white rounded-2xl p-2.5 shadow-sm border-2 ${isTargeted ? 'border-amber-300 ring-2 ring-amber-300/50' : 'border-purple-700'}">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-extrabold text-xs sm:text-sm">🔁 Repeat</span>
+                <input type="number" value="${block.value}" min="1" max="100"
+                  onchange="updateBlockValue(${block.id}, this.value, null)"
+                  class="w-14 bg-white text-slate-900 font-mono-code font-bold text-xs rounded-lg px-2 py-1 text-center focus:outline-none" />
+                <span class="text-xs font-bold text-purple-100">times</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="toggleRepeatTarget(${block.id})" class="px-2 py-1 rounded-lg text-[11px] font-extrabold transition ${isTargeted ? 'bg-amber-300 text-purple-950' : 'bg-white/15 hover:bg-white/25 text-white'}">
+                  ${isTargeted ? '✓ Adding Inside' : '+ Add Inside'}
+                </button>
+                <button onclick="moveBlock(${block.id}, -1, null)" class="w-6 h-6 rounded-md bg-black/15 hover:bg-black/25 text-xs font-bold">↑</button>
+                <button onclick="moveBlock(${block.id}, 1, null)" class="w-6 h-6 rounded-md bg-black/15 hover:bg-black/25 text-xs font-bold">↓</button>
+                <button onclick="deleteBlock(${block.id}, null)" class="w-6 h-6 rounded-md bg-black/15 hover:bg-rose-600 text-xs font-bold">✕</button>
+              </div>
+            </div>
+            <div class="pl-3 border-l-4 border-purple-400/70 space-y-1.5">
+              ${childrenHTML}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. ARTIST CANVAS ENGINE & ANIMATION
+    // =========================================================================
+    let drawnSegments = []; // { x1, y1, x2, y2, color }
+    let artistState = { x: 0, y: 0, angle: 0, color: '#4f46e5' };
+    let animationTimer = null;
+    let isRunning = false;
+
+    function resizeArtistCanvas() {
+      const canvas = document.getElementById('artist-canvas');
+      if (!canvas || !canvas.parentElement) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderArtistCanvas();
+    }
+
+    function drawArtistAvatar(ctx, x, y, angleDeg, scale = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate((angleDeg * Math.PI) / 180);
+      ctx.scale(scale, scale);
+
+      // Direction pointer cone
+      ctx.fillStyle = 'rgba(79, 70, 229, 0.22)';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(24, -10);
+      ctx.lineTo(24, 10);
+      ctx.closePath();
+      ctx.fill();
+
+      // Artist body (circle)
+      ctx.fillStyle = '#0ea5e9';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Cute directional arrow / paintbrush tip
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.moveTo(17, 0);
+      ctx.lineTo(8, -5);
+      ctx.lineTo(8, 5);
+      ctx.closePath();
+      ctx.fill();
+
+      // Eyes facing forward
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(3, -3.5, 1.8, 0, Math.PI * 2);
+      ctx.arc(3, 3.5, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function renderArtistCanvas() {
+      const canvas = document.getElementById('artist-canvas');
+      if (!canvas || !canvas.parentElement) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.parentElement.clientWidth;
+      const h = canvas.parentElement.clientHeight;
+      if (w === 0 || h === 0) return;
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const chal = challenges[currentChallengeIdx];
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. Optional 50px Grid centered on canvas
+      if (showGrid) {
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        for (let x = cx % 50; x < w; x += 50) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = cy % 50; y < h; y += 50) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+        // Center crosshair
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+      }
+
+      // 2. Target Guide Segments (dashed)
+      if (chal.targetSegments && chal.targetSegments.length > 0) {
+        ctx.save();
+        ctx.setLineDash([7, 6]);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        chal.targetSegments.forEach(s => {
+          ctx.beginPath();
+          ctx.moveTo(cx + s.x1, cy + s.y1);
+          ctx.lineTo(cx + s.x2, cy + s.y2);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      // 3. Student's Drawn Segments
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 4.5;
+      drawnSegments.forEach(seg => {
+        ctx.strokeStyle = seg.color;
+        ctx.beginPath();
+        ctx.moveTo(cx + seg.x1, cy + seg.y1);
+        ctx.lineTo(cx + seg.x2, cy + seg.y2);
+        ctx.stroke();
+      });
+
+      // 4. Artist Avatar
+      drawArtistAvatar(ctx, cx + artistState.x, cy + artistState.y, artistState.angle, 1);
+
+      // Update Angle HUD
+      const normAngle = ((Math.round(artistState.angle) % 360) + 360) % 360;
+      const dirNames = { 0: 'Right', 90: 'Down', 180: 'Left', 270: 'Up' };
+      const label = dirNames[normAngle] ? ` (${dirNames[normAngle]})` : '';
+      document.getElementById('hud-angle').textContent = `Facing: ${normAngle}°${label}`;
+    }
+
+    function toggleGrid() {
+      showGrid = !showGrid;
+      document.getElementById('grid-toggle-btn').textContent = showGrid ? '# Grid: ON' : '# Grid: OFF';
+      renderArtistCanvas();
+    }
+
+    function resetCanvasOnly() {
+      if (animationTimer) {
+        clearTimeout(animationTimer);
+        animationTimer = null;
+      }
+      isRunning = false;
+      const chal = challenges[currentChallengeIdx];
+      drawnSegments = [];
+      artistState = {
+        x: chal.startX,
+        y: chal.startY,
+        angle: chal.startAngle,
+        color: '#4f46e5'
+      };
+      document.getElementById('success-overlay').classList.add('hidden');
+      renderArtistCanvas();
+    }
+
+    // Flatten nested repeat blocks into a linear list of executable steps
+    function compileProgram() {
+      const steps = [];
+      const MAX_STEPS = 400;
+
+      function emit(block) {
+        if (steps.length >= MAX_STEPS) return;
+        if (block.type === 'repeat') {
+          const times = Math.max(1, Math.min(100, Math.round(block.value || 1)));
+          for (let i = 0; i < times; i++) {
+            for (const child of block.children) {
+              emit(child);
+              if (steps.length >= MAX_STEPS) return;
+            }
+          }
+        } else {
+          steps.push({ type: block.type, value: block.value });
+        }
+      }
+
+      program.forEach(emit);
+      return steps;
+    }
+
+    function getRandomColor() {
+      const colors = ['#4f46e5', '#ef4444', '#10b981', '#f59e0b', '#ec4899', '#0ea5e9', '#8b5cf6'];
+      return colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    function runProgram() {
+      if (program.length === 0) {
+        showToast('Add some blocks to your code first!', 'warn');
+        return;
+      }
+
+      resetCanvasOnly();
+      const steps = compileProgram();
+      if (steps.length === 0) {
+        showToast('Put some movement blocks inside your Repeat loop!', 'warn');
+        return;
+      }
+
+      isRunning = true;
+      const speedVal = document.getElementById('speed-select').value;
+      const stepDelay = speedVal === 'slow' ? 420 : speedVal === 'normal' ? 180 : 45;
+
+      let i = 0;
+      function executeNext() {
+        if (i >= steps.length) {
+          isRunning = false;
+          checkChallengeCompletion();
+          return;
+        }
+
+        const step = steps[i++];
+        const rad = (artistState.angle * Math.PI) / 180;
+
+        if (step.type === 'move') {
+          const nx = artistState.x + Math.cos(rad) * step.value;
+          const ny = artistState.y + Math.sin(rad) * step.value;
+          drawnSegments.push({
+            x1: artistState.x, y1: artistState.y,
+            x2: nx, y2: ny,
+            color: artistState.color
+          });
+          artistState.x = nx;
+          artistState.y = ny;
+          playTone(380 + (i % 6) * 40, 0.05, 'sine', 0.06);
+        } else if (step.type === 'jump') {
+          artistState.x += Math.cos(rad) * step.value;
+          artistState.y += Math.sin(rad) * step.value;
+          playTone(580, 0.04, 'triangle', 0.05);
+        } else if (step.type === 'turnRight') {
+          artistState.angle += step.value;
+          playTone(310, 0.04, 'sine', 0.04);
+        } else if (step.type === 'turnLeft') {
+          artistState.angle -= step.value;
+          playTone(340, 0.04, 'sine', 0.04);
+        } else if (step.type === 'color') {
+          artistState.color = step.value === 'RANDOM' ? getRandomColor() : step.value;
+        }
+
+        renderArtistCanvas();
+        animationTimer = setTimeout(executeNext, stepDelay);
+      }
+
+      executeNext();
+    }
+
+    // =========================================================================
+    // 9. CHALLENGE VERIFICATION ENGINE
+    // =========================================================================
+    function distPointToSegment(px, py, s) {
+      const dx = s.x2 - s.x1;
+      const dy = s.y2 - s.y1;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq === 0) return Math.hypot(px - s.x1, py - s.y1);
+      let t = ((px - s.x1) * dx + (py - s.y1) * dy) / lenSq;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (s.x1 + t * dx), py - (s.y1 + t * dy));
+    }
+
+    function checkChallengeCompletion() {
+      const chal = challenges[currentChallengeIdx];
+      if (chal.isFreeDraw) {
+        showToast('Looking awesome! Keep experimenting or save your art!', 'success');
+        return;
+      }
+
+      const tolerance = 9; // pixels
+      let allCovered = true;
+
+      for (const target of chal.targetSegments) {
+        // Sample 5 interior points along each target line
+        for (const t of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+          const sx = target.x1 + (target.x2 - target.x1) * t;
+          const sy = target.y1 + (target.y2 - target.y1) * t;
+          const covered = drawnSegments.some(d => distPointToSegment(sx, sy, d) <= tolerance);
+          if (!covered) {
+            allCovered = false;
+            break;
+          }
+        }
+        if (!allCovered) break;
+      }
+
+      // Check forbidden points (e.g., making sure they actually Jumped over the gap!)
+      let hitForbidden = false;
+      if (chal.forbiddenPoints && chal.forbiddenPoints.length > 0) {
+        for (const fp of chal.forbiddenPoints) {
+          if (drawnSegments.some(d => distPointToSegment(fp.x, fp.y, d) <= 6)) {
+            hitForbidden = true;
+            break;
+          }
+        }
+      }
+
+      if (allCovered && !hitForbidden) {
+        completedChallenges.add(chal.id);
+        updateStarCount();
+        renderChallengeTabs();
+        playSuccessFanfare();
+
+        const msg = currentChallengeIdx < 4
+          ? `You nailed "${chal.title}"! Ready to level up your coding art skills?`
+          : `You completed ALL 5 Artist Challenges! Time to create anything you imagine in Free Draw!`;
+        document.getElementById('success-message').textContent = msg;
+        document.getElementById('success-overlay').classList.remove('hidden');
+      } else if (hitForbidden) {
+        showToast('Oops! You drew across the gap — try using "Jump Forward" instead!', 'warn');
+      } else {
+        showToast('Almost there! Check the dashed target guide or tap 💡 Hint.', 'info');
+      }
+    }
+
+    function closeSuccessOverlay() {
+      document.getElementById('success-overlay').classList.add('hidden');
+    }
+
+    function goToNextChallenge() {
+      closeSuccessOverlay();
+      if (currentChallengeIdx < challenges.length - 1) {
+        selectChallenge(currentChallengeIdx + 1);
+      }
+    }
+
+    function updateStarCount() {
+      document.getElementById('star-count').textContent = `${completedChallenges.size} / 5`;
+    }
+
+    // =========================================================================
+    // 10. CHALLENGE SELECTION & FREE DRAW HELPERS
+    // =========================================================================
+    function renderChallengeTabs() {
+      const container = document.getElementById('challenge-tabs');
+      container.innerHTML = challenges.map((c, idx) => {
+        const active = idx === currentChallengeIdx;
+        const done = completedChallenges.has(c.id);
+        const base = active
+          ? 'bg-indigo-600 text-white shadow-sm'
+          : done
+            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+            : 'bg-slate-100 text-slate-700 hover:bg-slate-200';
+        return `
+          <button onclick="selectChallenge(${idx})" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 ${base}">
+            <span>${done ? '★' : c.isFreeDraw ? '🎨' : idx + 1}</span>
+            <span class="hidden sm:inline">${c.isFreeDraw ? 'Free Draw' : 'Lvl ' + (idx + 1)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectChallenge(idx) {
+      currentChallengeIdx = idx;
+      const chal = challenges[idx];
+      document.getElementById('challenge-badge').textContent = chal.badge;
+      document.getElementById('challenge-title').textContent = chal.title;
+      document.getElementById('challenge-desc').textContent = chal.desc;
+
+      const hintBox = document.getElementById('challenge-hint-box');
+      hintBox.textContent = `💡 Hint: ${chal.hint}`;
+      hintBox.classList.add('hidden');
+
+      const starterBtn = document.getElementById('starter-btn');
+      if (chal.isFreeDraw) {
+        starterBtn.classList.remove('hidden');
+      } else {
+        starterBtn.classList.add('hidden');
+      }
+
+      program = [];
+      activeRepeatId = null;
+      renderChallengeTabs();
+      renderWorkspace();
+      resetCanvasOnly();
+    }
+
+    function toggleHint() {
+      const box = document.getElementById('challenge-hint-box');
+      box.classList.toggle('hidden');
+      playTone(520, 0.05);
+    }
+
+    function loadStarterExample() {
+      // Fun rainbow star/pinwheel starter for Free Draw
+      program = [
+        {
+          id: nextBlockId++,
+          type: 'repeat',
+          value: 12,
+          children: [
+            { id: nextBlockId++, type: 'color', value: 'RANDOM' },
+            { id: nextBlockId++, type: 'move', value: 90 },
+            { id: nextBlockId++, type: 'turnRight', value: 150 }
+          ]
+        }
+      ];
+      activeRepeatId = null;
+      renderWorkspace();
+      runProgram();
+    }
+
+    function downloadArt() {
+      try {
+        const canvas = document.getElementById('artist-canvas');
+        const link = document.createElement('a');
+        link.download = `artist-code-creation.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Artwork downloaded as PNG!', 'success');
+      } catch (e) {
+        showToast('Could not export image in this browser.', 'warn');
+      }
+    }
+
+    // =========================================================================
+    // 11. INITIALIZATION
+    // =========================================================================
+    window.onload = function () {
+      // Angle Lab slider listener
+      document.getElementById('angle-slider').addEventListener('input', (e) => {
+        setLabAngle(parseInt(e.target.value, 10));
+      });
+
+      renderQuiz();
+      selectChallenge(0);
+      resizeAngleLabCanvas();
+
+      window.addEventListener('resize', () => {
+        resizeAngleLabCanvas();
+        resizeArtistCanvas();
+      });
+    };
+  </script>
+</body>
+</html>

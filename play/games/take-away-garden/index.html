@@ -1,0 +1,3539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Take-Away Garden | LearnFun</title><meta name="description" content="Pick, pop and hop to see what taking away means."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+
+  <!-- Google Fonts: Fredoka, Baloo 2, Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="../lib/tailwind.js"></script>
+
+  <!-- GSAP for slow, smooth, child-friendly mathematical animations -->
+  <script src="../lib/gsap.js"></script>
+
+  <!-- Tone.js for gentle xylophone, marimba, bells & optional lullaby music -->
+  <script src="../lib/tone.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Baloo 2"', 'Fredoka', 'cursive'],
+            heading: ['Fredoka', 'sans-serif'],
+            body: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            skyTop: '#BAE6FD',
+            skyMid: '#FEF9C3',
+            meadowLight: '#BBF7D0',
+            meadowDark: '#4ADE80',
+            comicCream: '#FFFDF7',
+            sunny: '#FACC15',
+            berry: '#FB7185',
+            tangerine: '#FB923C',
+            grape: '#A78BFA',
+            ocean: '#38BDF8',
+            leaf: '#22C55E',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ============================================================
+       CUSTOM CARTOON & TACTILE STYLES
+       ============================================================ */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(180deg, #9CE5FF 0%, #D9F7FF 42%, #FFF9D6 72%, #C7F2A4 100%);
+      color: #2D3748;
+    }
+
+    /* Animated sunny garden sky & rolling hills backdrop */
+    .garden-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .cloud-float {
+      animation: driftCloud 36s linear infinite;
+    }
+    .cloud-float-slow {
+      animation: driftCloud 52s linear infinite;
+    }
+    @keyframes driftCloud {
+      0% { transform: translateX(-18vw); }
+      100% { transform: translateX(118vw); }
+    }
+
+    /* Gentle background ambient particles (always behind stage, never distracting) */
+    .ambient-sparkle {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0.45;
+      animation: floatUp 12s ease-in-out infinite;
+    }
+    @keyframes floatUp {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(0.95); opacity: 0.35; }
+      50% { transform: translateY(-20px) rotate(12deg) scale(1.1); opacity: 0.65; }
+    }
+
+    /* Comic card surface with warm depth */
+    .comic-card {
+      background: rgba(255, 253, 247, 0.96);
+      border: 4px solid #FFF2CC;
+      box-shadow:
+        0 14px 32px rgba(45, 74, 34, 0.14),
+        0 6px 0 rgba(234, 179, 8, 0.28),
+        inset 0 2px 0 rgba(255, 255, 255, 0.9);
+      border-radius: 2rem;
+    }
+
+    /* Chunky 3D tactile buttons for small fingers */
+    .btn-comic {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      border-radius: 1.4rem;
+      border-width: 3px;
+      border-style: solid;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.15s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      touch-action: manipulation;
+    }
+    .btn-comic:active:not(:disabled) {
+      transform: translateY(4px) scale(0.97);
+    }
+    .btn-comic:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      filter: grayscale(0.2);
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #4ADE80 0%, #22C55E 100%);
+      border-color: #16A34A;
+      color: #FFFFFF;
+      box-shadow: 0 6px 0 #15803D, 0 10px 18px rgba(22, 163, 74, 0.25);
+    }
+    .btn-green:active:not(:disabled) {
+      box-shadow: 0 2px 0 #15803D;
+    }
+
+    .btn-sunny {
+      background: linear-gradient(180deg, #FDE047 0%, #FACC15 100%);
+      border-color: #CA8A04;
+      color: #5C3A00;
+      box-shadow: 0 6px 0 #CA8A04, 0 10px 18px rgba(202, 138, 4, 0.25);
+    }
+    .btn-sunny:active:not(:disabled) {
+      box-shadow: 0 2px 0 #CA8A04;
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #60A5FA 0%, #3B82F6 100%);
+      border-color: #2563EB;
+      color: #FFFFFF;
+      box-shadow: 0 6px 0 #1D4ED8, 0 10px 18px rgba(37, 99, 235, 0.24);
+    }
+    .btn-blue:active:not(:disabled) {
+      box-shadow: 0 2px 0 #1D4ED8;
+    }
+
+    .btn-orange {
+      background: linear-gradient(180deg, #FDBA74 0%, #F97316 100%);
+      border-color: #EA580C;
+      color: #FFFFFF;
+      box-shadow: 0 6px 0 #C2410C, 0 10px 18px rgba(234, 88, 12, 0.24);
+    }
+    .btn-orange:active:not(:disabled) {
+      box-shadow: 0 2px 0 #C2410C;
+    }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #C4B5FD 0%, #8B5CF6 100%);
+      border-color: #7C3AED;
+      color: #FFFFFF;
+      box-shadow: 0 6px 0 #6D28D9, 0 10px 18px rgba(124, 58, 237, 0.24);
+    }
+    .btn-purple:active:not(:disabled) {
+      box-shadow: 0 2px 0 #6D28D9;
+    }
+
+    .btn-pink {
+      background: linear-gradient(180deg, #FDA4AF 0%, #F43F5E 100%);
+      border-color: #E11D48;
+      color: #FFFFFF;
+      box-shadow: 0 6px 0 #BE123C, 0 10px 18px rgba(225, 29, 72, 0.22);
+    }
+    .btn-pink:active:not(:disabled) {
+      box-shadow: 0 2px 0 #BE123C;
+    }
+
+    .btn-soft {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+      border-color: #CBD5E1;
+      color: #334155;
+      box-shadow: 0 5px 0 #94A3B8;
+    }
+    .btn-soft:active:not(:disabled) {
+      box-shadow: 0 1px 0 #94A3B8;
+    }
+
+    /* Big tactile number answer bubbles */
+    .answer-bubble {
+      min-width: 68px;
+      min-height: 68px;
+      font-family: 'Baloo 2', cursive;
+      font-size: 2.2rem;
+      line-height: 1;
+      border-radius: 1.5rem;
+      border: 4px solid #38BDF8;
+      background: linear-gradient(180deg, #FFFFFF 0%, #E0F2FE 100%);
+      color: #0369A1;
+      box-shadow: 0 7px 0 #0284C7, 0 10px 18px rgba(2, 132, 199, 0.2);
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease, background 0.2s ease;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .answer-bubble:active:not(:disabled) {
+      transform: translateY(4px) scale(0.95);
+      box-shadow: 0 2px 0 #0284C7;
+    }
+    .answer-bubble.correct-pick {
+      border-color: #16A34A;
+      background: linear-gradient(180deg, #86EFAC 0%, #22C55E 100%);
+      color: #FFFFFF;
+      box-shadow: 0 7px 0 #15803D, 0 0 24px rgba(34, 197, 94, 0.45);
+      transform: scale(1.1);
+    }
+    .answer-bubble.gentle-dim {
+      opacity: 0.42;
+      border-color: #CBD5E1;
+      background: #F8FAFC;
+      color: #94A3B8;
+      box-shadow: 0 3px 0 #CBD5E1;
+    }
+
+    /* Math object interactive wrapper */
+    .math-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+      transition: filter 0.2s ease;
+    }
+    .math-item.interactive-pulse {
+      animation: gentleInvite 2s ease-in-out infinite;
+    }
+    @keyframes gentleInvite {
+      0%, 100% { transform: scale(1) translateY(0px); }
+      50% { transform: scale(1.07) translateY(-5px); }
+    }
+
+    .math-item.counted-glow {
+      filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.9));
+    }
+
+    .math-item.removed-ghost {
+      opacity: 0.18;
+      filter: grayscale(0.7);
+      pointer-events: none;
+    }
+
+    .count-badge {
+      position: absolute;
+      top: -10px;
+      right: -6px;
+      min-width: 32px;
+      height: 32px;
+      padding: 0 6px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #FDE047, #F59E0B);
+      border: 3px solid #FFFFFF;
+      color: #78350F;
+      font-family: 'Baloo 2', cursive;
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(180, 83, 9, 0.35);
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    /* Wooden garden table surface */
+    .garden-table {
+      background: linear-gradient(180deg, #FDE68A 0%, #F59E0B 14%, #D97706 100%);
+      border: 4px solid #B45309;
+      border-radius: 1.5rem;
+      box-shadow: 0 8px 0 #92400E, 0 14px 24px rgba(146, 64, 14, 0.22);
+    }
+
+    /* Drop basket highlight */
+    .basket-zone {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .basket-zone.drag-over {
+      transform: scale(1.07);
+      box-shadow: 0 0 0 6px rgba(74, 222, 128, 0.55);
+      background-color: rgba(220, 252, 231, 0.95);
+    }
+
+    /* Speech bubble tail */
+    .speech-bubble {
+      position: relative;
+      background: #FFFFFF;
+      border: 3px solid #FDE68A;
+      border-radius: 1.5rem;
+      box-shadow: 0 6px 16px rgba(180, 83, 9, 0.1);
+    }
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      left: -12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 10px 12px 10px 0;
+      border-style: solid;
+      border-color: transparent #FDE68A transparent transparent;
+    }
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      left: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 8px 10px 8px 0;
+      border-style: solid;
+      border-color: transparent #FFFFFF transparent transparent;
+    }
+
+    /* Owl gentle breathing & blinking */
+    .owl-bob {
+      animation: owlFloat 3.4s ease-in-out infinite;
+    }
+    @keyframes owlFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .owl-eye-blink {
+      transform-origin: center;
+      animation: blinkEyes 4.5s infinite;
+    }
+    @keyframes blinkEyes {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95%, 97% { transform: scaleY(0.1); }
+    }
+
+    /* Celebration star burst */
+    .confetti-piece {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Number path lily pads */
+    .lily-pad {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .lily-pad.pad-active {
+      box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.75);
+      transform: scale(1.08);
+    }
+    .lily-pad.pad-target {
+      animation: pulsePad 1.4s ease-in-out infinite;
+    }
+    @keyframes pulsePad {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.5); }
+      50% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0.9); }
+    }
+
+    /* Equation part highlight cards */
+    .eq-part {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+    .eq-part:active {
+      transform: scale(0.95);
+    }
+    .eq-part.eq-lit {
+      transform: scale(1.1);
+      box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.75), 0 12px 24px rgba(0, 0, 0, 0.14);
+    }
+
+    /* Stay-group glowing frame for missing number tasks */
+    .stay-frame {
+      border: 4px dashed #22C55E;
+      background: rgba(220, 252, 231, 0.5);
+      border-radius: 1.5rem;
+    }
+
+    /* Responsive adjustments for smaller mobile screens */
+    @media (max-width: 480px) {
+      .answer-bubble {
+        min-width: 58px;
+        min-height: 58px;
+        font-size: 1.9rem;
+      }
+    }
+  </style>
+</head>
+
+<body class="flex flex-col min-h-[100dvh] relative">
+
+  <!-- ============================================================
+       CINEMATIC CARTOON GARDEN BACKDROP (Non-distracting layers)
+       ============================================================ -->
+  <div class="garden-backdrop" aria-hidden="true">
+    <!-- Warm Smiling Sun -->
+    <svg class="absolute top-3 right-4 w-20 h-20 sm:w-28 sm:h-28 opacity-90" viewBox="0 0 120 120">
+      <g>
+        <circle cx="60" cy="60" r="34" fill="#FDE047" />
+        <circle cx="60" cy="60" r="27" fill="#FEF08A" />
+        <g stroke="#FACC15" stroke-width="6" stroke-linecap="round">
+          <line x1="60" y1="8" x2="60" y2="18" />
+          <line x1="60" y1="102" x2="60" y2="112" />
+          <line x1="8" y1="60" x2="18" y2="60" />
+          <line x1="102" y1="60" x2="112" y2="60" />
+          <line x1="23" y1="23" x2="30" y2="30" />
+          <line x1="90" y1="90" x2="97" y2="97" />
+          <line x1="97" y1="23" x2="90" y2="30" />
+          <line x1="30" y1="90" x2="23" y2="97" />
+        </g>
+        <circle cx="50" cy="57" r="3.5" fill="#92400E" />
+        <circle cx="70" cy="57" r="3.5" fill="#92400E" />
+        <path d="M51 67 Q60 75 69 67" stroke="#92400E" stroke-width="3.5" fill="none" stroke-linecap="round" />
+      </g>
+    </svg>
+
+    <!-- Drifting Soft Clouds -->
+    <svg class="cloud-float absolute top-8 left-0 w-28 sm:w-40 opacity-80" viewBox="0 0 180 80">
+      <path d="M35 65 H145 C160 65 170 55 170 43 C170 32 160 23 148 23 C144 10 130 2 114 2 C98 2 85 11 80 23 C75 19 68 17 61 17 C45 17 32 29 31 44 C20 45 12 53 12 63 C12 64 22 65 35 65 Z" fill="#FFFFFF" />
+    </svg>
+    <svg class="cloud-float-slow absolute top-24 left-0 w-24 sm:w-32 opacity-65" style="animation-delay: -22s;" viewBox="0 0 180 80">
+      <path d="M35 65 H145 C160 65 170 55 170 43 C170 32 160 23 148 23 C144 10 130 2 114 2 C98 2 85 11 80 23 C75 19 68 17 61 17 C45 17 32 29 31 44 C20 45 12 53 12 63 C12 64 22 65 35 65 Z" fill="#FFFFFF" />
+    </svg>
+
+    <!-- Soft Floating Ambient Stars/Petals in outer margins -->
+    <div class="ambient-sparkle top-1/4 left-3 text-2xl">✨</div>
+    <div class="ambient-sparkle top-2/3 right-4 text-2xl" style="animation-delay: -4s;">🍃</div>
+    <div class="ambient-sparkle top-1/2 left-5 text-xl" style="animation-delay: -7s;">🫧</div>
+    <div class="ambient-sparkle top-1/3 right-6 text-xl" style="animation-delay: -2s;">⭐</div>
+
+    <!-- Rolling Green Cartoon Hills at Bottom -->
+    <svg class="absolute bottom-0 left-0 w-full h-36 sm:h-48" preserveAspectRatio="none" viewBox="0 0 1440 240">
+      <path d="M0,120 C260,30 520,180 860,90 C1120,25 1300,90 1440,65 L1440,240 L0,240 Z" fill="#86EFAC" />
+      <path d="M0,165 C340,95 660,210 1040,125 C1240,80 1360,130 1440,115 L1440,240 L0,240 Z" fill="#4ADE80" />
+      <circle cx="140" cy="195" r="8" fill="#FEF08A" />
+      <circle cx="380" cy="182" r="7" fill="#FDA4AF" />
+      <circle cx="1120" cy="186" r="8" fill="#FEF08A" />
+      <circle cx="1310" cy="175" r="7" fill="#F9A8D4" />
+    </svg>
+  </div>
+
+  <!-- ============================================================
+       TOP NAVIGATION & AUDIO CONTROLS BAR
+       ============================================================ -->
+  <header class="relative z-20 w-full max-w-4xl mx-auto px-3 pt-2.5 pb-1.5 flex flex-wrap items-center justify-between gap-2">
+    <!-- Brand / Home Button -->
+    <button id="btn-home" class="btn-comic btn-sunny px-3 py-1.5 text-sm sm:text-base rounded-2xl" aria-label="Go to Garden Map">
+      <span class="text-xl">🌻</span>
+      <span class="hidden xs:inline sm:inline font-display">Take-Away Garden</span>
+    </button>
+
+    <!-- 3 Clear Learning Areas Pill Tabs -->
+    <nav class="flex items-center gap-1.5 bg-white/85 backdrop-blur-sm p-1 rounded-2xl border-2 border-amber-200 shadow-sm" aria-label="Learning Areas">
+      <button id="nav-discover" class="mode-tab px-3 py-1.5 rounded-xl font-heading font-bold text-xs sm:text-sm transition-all flex items-center gap-1">
+        <span>🌱</span><span>Discover</span>
+      </button>
+      <button id="nav-play" class="mode-tab px-3 py-1.5 rounded-xl font-heading font-bold text-xs sm:text-sm transition-all flex items-center gap-1">
+        <span>🎮</span><span>Play</span>
+      </button>
+      <button id="nav-adventure" class="mode-tab px-3 py-1.5 rounded-xl font-heading font-bold text-xs sm:text-sm transition-all flex items-center gap-1">
+        <span>🌟</span><span>Adventure</span>
+      </button>
+    </nav>
+
+    <!-- Audio, Music, Voice & Parent Summary Controls -->
+    <div class="flex items-center gap-1.5">
+      <button id="btn-sfx" class="btn-comic btn-soft w-10 h-10 p-0 text-lg rounded-xl" title="Sound Effects On/Off" aria-label="Toggle Sound Effects">
+        🔊
+      </button>
+      <button id="btn-music" class="btn-comic btn-soft w-10 h-10 p-0 text-lg rounded-xl" title="Gentle Music On/Off" aria-label="Toggle Background Music">
+        🎵
+      </button>
+      <button id="btn-voice" class="btn-comic btn-soft w-10 h-10 p-0 text-lg rounded-xl" title="Owl Voice Reading On/Off" aria-label="Toggle Voice Reading">
+        🗣️
+      </button>
+      <button id="btn-parents" class="btn-comic btn-purple px-2.5 h-10 text-xs sm:text-sm rounded-xl" title="Progress & Parent Summary" aria-label="Open Parent Summary">
+        <span>⭐</span>
+        <span id="star-count-badge" class="font-display text-base">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       MAIN LEARNING STAGE CONTAINER
+       ============================================================ -->
+  <main class="relative z-10 flex-1 w-full max-w-4xl mx-auto px-3 pb-4 flex flex-col justify-center">
+
+    <!-- Progress Strip (Visible inside active learning modes) -->
+    <div id="progress-bar-wrap" class="hidden w-full mb-2 flex items-center justify-between gap-2 px-1">
+      <div id="progress-label" class="font-heading font-bold text-xs sm:text-sm text-emerald-900 bg-white/80 px-3 py-1 rounded-full border border-emerald-200 shadow-sm">
+        Scene 1 of 6
+      </div>
+      <div id="progress-dots" class="flex items-center gap-1.5 flex-wrap justify-end"></div>
+    </div>
+
+    <!-- Main Comic Stage Card -->
+    <section id="main-stage" class="comic-card w-full p-3.5 sm:p-6 flex flex-col justify-between min-h-[76dvh] sm:min-h-[72dvh] relative overflow-hidden">
+      <!-- Dynamic Scene Content Injected Here -->
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       PARENT SUMMARY & PROGRESS MODAL (No alert/confirm!)
+       ============================================================ -->
+  <div id="parent-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="comic-card w-full max-w-xl max-h-[90dvh] overflow-y-auto p-5 sm:p-6 relative">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-3xl">🦉</span>
+          <div>
+            <h2 class="font-display text-2xl text-emerald-800 leading-tight">Explorer's Garden Journal</h2>
+            <p class="text-xs sm:text-sm text-slate-500 font-semibold">Parent & Teacher Progress Summary</p>
+          </div>
+        </div>
+        <button id="btn-close-parent" class="btn-comic btn-soft w-11 h-11 p-0 text-xl rounded-2xl" aria-label="Close">✕</button>
+      </div>
+
+      <div id="parent-summary-body" class="space-y-4">
+        <!-- Populated dynamically from localStorage -->
+      </div>
+
+      <!-- Inline gentle reset progress confirmation -->
+      <div class="mt-6 pt-4 border-t-2 border-amber-100 flex flex-wrap items-center justify-between gap-3">
+        <div id="reset-confirm-area" class="flex items-center gap-2">
+          <button id="btn-ask-reset" class="text-xs sm:text-sm font-bold text-slate-400 hover:text-rose-500 underline px-2 py-1">
+            Reset saved progress
+          </button>
+        </div>
+        <button id="btn-close-parent-bottom" class="btn-comic btn-green px-6 py-2.5 text-base">
+          Back to Garden 🌻
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       APPLICATION JAVASCRIPT (Complete Self-Contained Engine)
+       ============================================================ -->
+  <script>
+  (() => {
+    'use strict';
+
+    /* ============================================================
+       1. SVG ARTWORK FACTORY (Adorable Expressive Cartoon Assets)
+       ============================================================ */
+    const SVG = {
+      // Pip the Gentle Garden Owl (Cartoon Teacher)
+      owl(mood = 'happy') {
+        const mouth = mood === 'cheer'
+          ? `<path d="M54 64 Q60 73 66 64 Z" fill="#F59E0B" stroke="#B45309" stroke-width="2" />`
+          : mood === 'think'
+            ? `<ellipse cx="60" cy="65" rx="5" ry="4" fill="#F59E0B" stroke="#B45309" stroke-width="2" />`
+            : `<polygon points="55,61 65,61 60,69" fill="#F59E0B" stroke="#B45309" stroke-width="2" stroke-linejoin="round" />`;
+        const leftWing = mood === 'cheer'
+          ? `<path d="M24 68 Q6 42 22 36 Q34 48 33 70 Z" fill="#8B5CF6" stroke="#6D28D9" stroke-width="2.5" />`
+          : `<path d="M25 65 Q10 78 20 92 Q32 88 34 72 Z" fill="#8B5CF6" stroke="#6D28D9" stroke-width="2.5" />`;
+        const rightWing = mood === 'cheer'
+          ? `<path d="M96 68 Q114 42 98 36 Q86 48 87 70 Z" fill="#8B5CF6" stroke="#6D28D9" stroke-width="2.5" />`
+          : `<path d="M95 65 Q110 78 100 92 Q88 88 86 72 Z" fill="#8B5CF6" stroke="#6D28D9" stroke-width="2.5" />`;
+
+        return `
+          <svg viewBox="0 0 120 120" class="w-full h-full owl-bob drop-shadow-md" aria-hidden="true">
+            <!-- Ear tufts -->
+            <path d="M30 34 Q24 14 42 24 Z" fill="#7C3AED" stroke="#5B21B6" stroke-width="2.5" />
+            <path d="M90 34 Q96 14 78 24 Z" fill="#7C3AED" stroke="#5B21B6" stroke-width="2.5" />
+            <!-- Body -->
+            <ellipse cx="60" cy="68" rx="37" ry="40" fill="#A78BFA" stroke="#6D28D9" stroke-width="3" />
+            <!-- Soft Cream Belly -->
+            <ellipse cx="60" cy="82" rx="24" ry="23" fill="#FEF3C7" />
+            <path d="M48 76 Q53 81 58 76 M62 76 Q67 81 72 76 M55 86 Q60 91 65 86" stroke="#D97706" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.6" />
+            <!-- Wings -->
+            ${leftWing}
+            ${rightWing}
+            <!-- Cute Eyes -->
+            <g class="owl-eye-blink">
+              <circle cx="45" cy="52" r="14" fill="#FFFFFF" stroke="#6D28D9" stroke-width="2.5" />
+              <circle cx="75" cy="52" r="14" fill="#FFFFFF" stroke="#6D28D9" stroke-width="2.5" />
+              <circle cx="47" cy="52" r="6.5" fill="#1E293B" />
+              <circle cx="73" cy="52" r="6.5" fill="#1E293B" />
+              <circle cx="49" cy="49" r="2.5" fill="#FFFFFF" />
+              <circle cx="75" cy="49" r="2.5" fill="#FFFFFF" />
+            </g>
+            <!-- Rosy Cheeks -->
+            <ellipse cx="32" cy="63" rx="5.5" ry="3.5" fill="#FDA4AF" opacity="0.8" />
+            <ellipse cx="88" cy="63" rx="5.5" ry="3.5" fill="#FDA4AF" opacity="0.8" />
+            <!-- Beak -->
+            ${mouth}
+            <!-- Little Feet -->
+            <path d="M44 106 L40 114 M48 107 L48 115 M52 106 L55 113" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" />
+            <path d="M68 106 L65 113 M72 107 L72 115 M76 106 L80 114" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" />
+            <!-- Little Leaf Hat -->
+            <path d="M58 24 Q65 10 76 16 Q70 28 58 24 Z" fill="#4ADE80" stroke="#16A34A" stroke-width="2" />
+          </svg>`;
+      },
+
+      // Shiny Red Apple
+      apple() {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+            <path d="M50 24 Q52 11 60 8" stroke="#78350F" stroke-width="5" fill="none" stroke-linecap="round" />
+            <path d="M54 18 Q72 8 78 20 Q66 30 54 18 Z" fill="#4ADE80" stroke="#16A34A" stroke-width="2.5" />
+            <path d="M50 28 C34 19 14 31 15 54 C16 78 34 92 48 88 C50 87 50 87 52 88 C66 92 84 78 85 54 C86 31 66 19 50 28 Z" fill="#EF4444" stroke="#B91C1C" stroke-width="3" />
+            <ellipse cx="34" cy="46" rx="7" ry="13" transform="rotate(-18 34 46)" fill="#FCA5A5" opacity="0.7" />
+            <circle cx="38" cy="60" r="2.8" fill="#7F1D1D" opacity="0.85" />
+            <circle cx="62" cy="60" r="2.8" fill="#7F1D1D" opacity="0.85" />
+            <path d="M44 67 Q50 73 56 67" stroke="#7F1D1D" stroke-width="2.8" fill="none" stroke-linecap="round" />
+          </svg>`;
+      },
+
+      // Glossy Colorful Balloon
+      balloon(colorIdx = 0) {
+        const palettes = [
+          { main: '#FB7185', dark: '#E11D48', light: '#FFE4E6' },
+          { main: '#38BDF8', dark: '#0284C7', light: '#E0F2FE' },
+          { main: '#FACC15', dark: '#CA8A04', light: '#FEF9C3' },
+          { main: '#C084FC', dark: '#9333EA', light: '#F3E8FF' },
+          { main: '#4ADE80', dark: '#16A34A', light: '#DCFCE7' }
+        ];
+        const p = palettes[colorIdx % palettes.length];
+        return `
+          <svg viewBox="0 0 100 115" class="w-full h-full drop-shadow-md">
+            <path d="M50 84 Q42 96 54 103 Q60 108 48 113" stroke="#94A3B8" stroke-width="3" fill="none" stroke-linecap="round" />
+            <polygon points="45,84 55,84 50,76" fill="${p.dark}" />
+            <ellipse cx="50" cy="44" rx="31" ry="36" fill="${p.main}" stroke="${p.dark}" stroke-width="3" />
+            <ellipse cx="36" cy="32" rx="7" ry="13" transform="rotate(-20 36 32)" fill="${p.light}" opacity="0.75" />
+            <circle cx="40" cy="46" r="2.6" fill="#1E293B" />
+            <circle cx="60" cy="46" r="2.6" fill="#1E293B" />
+            <path d="M44 53 Q50 59 56 53" stroke="#1E293B" stroke-width="2.6" fill="none" stroke-linecap="round" />
+          </svg>`;
+      },
+
+      // Cuddly Teddy Bear
+      teddy() {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+            <!-- Ears -->
+            <circle cx="27" cy="26" r="13" fill="#B45309" stroke="#78350F" stroke-width="3" />
+            <circle cx="27" cy="26" r="6.5" fill="#FDE68A" />
+            <circle cx="73" cy="26" r="13" fill="#B45309" stroke="#78350F" stroke-width="3" />
+            <circle cx="73" cy="26" r="6.5" fill="#FDE68A" />
+            <!-- Body -->
+            <ellipse cx="50" cy="73" rx="24" ry="21" fill="#D97706" stroke="#78350F" stroke-width="3" />
+            <ellipse cx="50" cy="74" rx="14" ry="13" fill="#FEF3C7" />
+            <!-- Arms & Paws -->
+            <ellipse cx="25" cy="68" rx="9" ry="7" fill="#B45309" stroke="#78350F" stroke-width="2.5" />
+            <ellipse cx="75" cy="68" rx="9" ry="7" fill="#B45309" stroke="#78350F" stroke-width="2.5" />
+            <!-- Head -->
+            <circle cx="50" cy="44" r="25" fill="#D97706" stroke="#78350F" stroke-width="3" />
+            <!-- Snout -->
+            <ellipse cx="50" cy="51" rx="11" ry="8.5" fill="#FEF3C7" />
+            <ellipse cx="50" cy="48" rx="4.5" ry="3.2" fill="#451A03" />
+            <path d="M45 54 Q50 58 55 54" stroke="#451A03" stroke-width="2.2" fill="none" stroke-linecap="round" />
+            <!-- Eyes -->
+            <circle cx="40" cy="40" r="3.2" fill="#1E293B" />
+            <circle cx="60" cy="40" r="3.2" fill="#1E293B" />
+            <circle cx="41" cy="39" r="1" fill="#FFFFFF" />
+            <circle cx="61" cy="39" r="1" fill="#FFFFFF" />
+            <!-- Cute Bow -->
+            <circle cx="50" cy="64" r="4" fill="#FB7185" />
+            <polygon points="46,64 38,60 38,68" fill="#FB7185" />
+            <polygon points="54,64 62,60 62,68" fill="#FB7185" />
+          </svg>`;
+      },
+
+      // Yummy Chocolate Chip Cookie
+      cookie() {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+            <circle cx="50" cy="50" r="38" fill="#F59E0B" stroke="#B45309" stroke-width="3.5" />
+            <circle cx="50" cy="50" r="32" fill="#FBBF24" />
+            <!-- Choco Chips -->
+            <circle cx="33" cy="36" r="5" fill="#5C2D0C" />
+            <circle cx="65" cy="33" r="5.5" fill="#5C2D0C" />
+            <circle cx="71" cy="58" r="5" fill="#5C2D0C" />
+            <circle cx="30" cy="64" r="5.5" fill="#5C2D0C" />
+            <circle cx="52" cy="72" r="4.8" fill="#5C2D0C" />
+            <circle cx="51" cy="27" r="4" fill="#5C2D0C" />
+            <!-- Friendly Face -->
+            <circle cx="41" cy="49" r="2.8" fill="#451A03" />
+            <circle cx="59" cy="49" r="2.8" fill="#451A03" />
+            <path d="M44 56 Q50 61 56 56" stroke="#451A03" stroke-width="2.6" fill="none" stroke-linecap="round" />
+          </svg>`;
+      },
+
+      // Sweet Strawberry
+      strawberry() {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+            <path d="M50 88 C26 78 18 52 24 34 C30 22 70 22 76 34 C82 52 74 78 50 88 Z" fill="#F43F5E" stroke="#BE123C" stroke-width="3" />
+            <path d="M30 30 Q40 16 50 28 Q60 16 70 30 Q58 34 50 31 Q42 34 30 30 Z" fill="#22C55E" stroke="#15803D" stroke-width="2.5" />
+            <ellipse cx="36" cy="44" rx="2" ry="3.2" fill="#FDE047" />
+            <ellipse cx="64" cy="44" rx="2" ry="3.2" fill="#FDE047" />
+            <ellipse cx="38" cy="68" rx="2" ry="3.2" fill="#FDE047" />
+            <ellipse cx="62" cy="68" rx="2" ry="3.2" fill="#FDE047" />
+            <ellipse cx="50" cy="76" rx="2" ry="3" fill="#FDE047" />
+            <circle cx="42" cy="52" r="2.8" fill="#4C0519" />
+            <circle cx="58" cy="52" r="2.8" fill="#4C0519" />
+            <path d="M45 59 Q50 64 55 59" stroke="#4C0519" stroke-width="2.5" fill="none" stroke-linecap="round" />
+          </svg>`;
+      },
+
+      // Rubber Duck
+      duck() {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+            <ellipse cx="52" cy="68" rx="32" ry="22" fill="#FACC15" stroke="#CA8A04" stroke-width="3" />
+            <circle cx="38" cy="42" r="21" fill="#FDE047" stroke="#CA8A04" stroke-width="3" />
+            <ellipse cx="18" cy="46" rx="10" ry="6" fill="#FB923C" stroke="#C2410C" stroke-width="2.5" />
+            <circle cx="34" cy="38" r="3.2" fill="#1E293B" />
+            <circle cx="35" cy="37" r="1.1" fill="#FFFFFF" />
+            <path d="M44 64 Q60 58 68 70 Q56 78 44 64 Z" fill="#FEF08A" stroke="#CA8A04" stroke-width="2.2" />
+          </svg>`;
+      },
+
+      // Cupcake
+      cupcake() {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+            <polygon points="24,56 76,56 68,88 32,88" fill="#FDBA74" stroke="#C2410C" stroke-width="3" stroke-linejoin="round" />
+            <line x1="40" y1="58" x2="42" y2="86" stroke="#EA580C" stroke-width="2.5" />
+            <line x1="50" y1="58" x2="50" y2="86" stroke="#EA580C" stroke-width="2.5" />
+            <line x1="60" y1="58" x2="58" y2="86" stroke="#EA580C" stroke-width="2.5" />
+            <path d="M20 56 C18 38 35 34 38 28 C44 18 64 20 66 32 C76 34 84 42 80 56 Z" fill="#F9A8D4" stroke="#DB2777" stroke-width="3" />
+            <circle cx="52" cy="20" r="8" fill="#EF4444" stroke="#B91C1C" stroke-width="2.2" />
+            <circle cx="42" cy="45" r="2.6" fill="#831843" />
+            <circle cx="58" cy="45" r="2.6" fill="#831843" />
+            <path d="M46 50 Q50 54 54 50" stroke="#831843" stroke-width="2.2" fill="none" stroke-linecap="round" />
+          </svg>`;
+      },
+
+      // Golden Star
+      star() {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+            <polygon points="50,10 62,36 90,39 69,58 75,86 50,72 25,86 31,58 10,39 38,36" fill="#FDE047" stroke="#CA8A04" stroke-width="3.5" stroke-linejoin="round" />
+            <circle cx="42" cy="50" r="3" fill="#78350F" />
+            <circle cx="58" cy="50" r="3" fill="#78350F" />
+            <path d="M45 58 Q50 63 55 58" stroke="#78350F" stroke-width="2.6" fill="none" stroke-linecap="round" />
+          </svg>`;
+      },
+
+      // Binky the Bunny
+      bunny() {
+        return `
+          <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+            <ellipse cx="44" cy="28" rx="10" ry="25" transform="rotate(-10 44 28)" fill="#FFFBEB" stroke="#D97706" stroke-width="3" />
+            <ellipse cx="44" cy="29" rx="5" ry="17" transform="rotate(-10 44 29)" fill="#FBCFE8" />
+            <ellipse cx="76" cy="28" rx="10" ry="25" transform="rotate(10 76 28)" fill="#FFFBEB" stroke="#D97706" stroke-width="3" />
+            <ellipse cx="76" cy="29" rx="5" ry="17" transform="rotate(10 76 29)" fill="#FBCFE8" />
+            <ellipse cx="60" cy="88" rx="28" ry="24" fill="#FFFBEB" stroke="#D97706" stroke-width="3" />
+            <circle cx="60" cy="58" r="24" fill="#FFFBEB" stroke="#D97706" stroke-width="3" />
+            <circle cx="51" cy="54" r="3.5" fill="#1E293B" />
+            <circle cx="69" cy="54" r="3.5" fill="#1E293B" />
+            <ellipse cx="60" cy="61" rx="4" ry="3" fill="#FB7185" />
+            <path d="M54 66 Q60 71 66 66" stroke="#78350F" stroke-width="2.4" fill="none" stroke-linecap="round" />
+            <ellipse cx="41" cy="62" rx="4.5" ry="3" fill="#FDA4AF" opacity="0.7" />
+            <ellipse cx="79" cy="62" rx="4.5" ry="3" fill="#FDA4AF" opacity="0.7" />
+          </svg>`;
+      },
+
+      // Munchy the Friendly Cookie Monster
+      monster() {
+        return `
+          <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+            <path d="M22 96 Q14 55 32 34 Q44 20 60 22 Q76 20 88 34 Q106 55 98 96 Q84 108 60 106 Q36 108 22 96 Z" fill="#8B5CF6" stroke="#5B21B6" stroke-width="3.5" />
+            <!-- Cute Horns -->
+            <path d="M34 30 Q24 14 40 20 Z" fill="#FDE047" stroke="#CA8A04" stroke-width="2.5" />
+            <path d="M86 30 Q96 14 80 20 Z" fill="#FDE047" stroke="#CA8A04" stroke-width="2.5" />
+            <!-- Big Googly Eyes -->
+            <circle cx="46" cy="48" r="12" fill="#FFFFFF" stroke="#5B21B6" stroke-width="2.5" />
+            <circle cx="74" cy="48" r="12" fill="#FFFFFF" stroke="#5B21B6" stroke-width="2.5" />
+            <circle cx="49" cy="48" r="5.5" fill="#1E293B" />
+            <circle cx="71" cy="48" r="5.5" fill="#1E293B" />
+            <!-- Happy Chomp Mouth -->
+            <path d="M36 70 Q60 94 84 70 Q60 74 36 70 Z" fill="#4C1D95" stroke="#3B0764" stroke-width="2.5" />
+            <polygon points="44,72 50,72 47,79" fill="#FFFFFF" />
+            <polygon points="70,72 76,72 73,79" fill="#FFFFFF" />
+          </svg>`;
+      },
+
+      // Cozy Little Sleeping House
+      house() {
+        return `
+          <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+            <rect x="24" y="54" width="72" height="54" rx="8" fill="#FEF3C7" stroke="#B45309" stroke-width="3.5" />
+            <polygon points="14,58 60,18 106,58" fill="#FB7185" stroke="#BE123C" stroke-width="3.5" stroke-linejoin="round" />
+            <rect x="46" y="72" width="28" height="36" rx="12" fill="#92400E" stroke="#78350F" stroke-width="3" />
+            <circle cx="67" cy="90" r="2.8" fill="#FDE047" />
+            <circle cx="60" cy="42" r="9" fill="#BAE6FD" stroke="#0284C7" stroke-width="2.5" />
+            <text x="86" y="30" font-family="Fredoka" font-size="16" font-weight="700" fill="#6366F1">Zzz</text>
+          </svg>`;
+      },
+
+      // Woven Garden Basket
+      basket() {
+        return `
+          <svg viewBox="0 0 140 96" class="w-full h-full drop-shadow-md">
+            <path d="M30 34 C30 6 110 6 110 34" stroke="#B45309" stroke-width="7" fill="none" stroke-linecap="round" />
+            <path d="M16 36 L124 36 L110 86 C108 91 102 93 96 93 L44 93 C38 93 32 91 30 86 Z" fill="#F59E0B" stroke="#92400E" stroke-width="3.5" />
+            <rect x="12" y="30" width="116" height="14" rx="7" fill="#D97706" stroke="#92400E" stroke-width="3" />
+            <line x1="25" y1="56" x2="115" y2="56" stroke="#B45309" stroke-width="3" />
+            <line x1="29" y1="73" x2="111" y2="73" stroke="#B45309" stroke-width="3" />
+            <line x1="48" y1="44" x2="52" y2="91" stroke="#B45309" stroke-width="3" />
+            <line x1="70" y1="44" x2="70" y2="91" stroke="#B45309" stroke-width="3" />
+            <line x1="92" y1="44" x2="88" y2="91" stroke="#B45309" stroke-width="3" />
+          </svg>`;
+      },
+
+      // Hoppy the Green Frog
+      frog() {
+        return `
+          <svg viewBox="0 0 110 100" class="w-full h-full drop-shadow-md">
+            <!-- Legs -->
+            <ellipse cx="26" cy="78" rx="16" ry="10" fill="#16A34A" stroke="#14532D" stroke-width="3" />
+            <ellipse cx="84" cy="78" rx="16" ry="10" fill="#16A34A" stroke="#14532D" stroke-width="3" />
+            <!-- Body -->
+            <ellipse cx="55" cy="60" rx="34" ry="27" fill="#4ADE80" stroke="#15803D" stroke-width="3" />
+            <ellipse cx="55" cy="68" rx="22" ry="15" fill="#DCFCE7" />
+            <!-- Big Frog Eyes -->
+            <circle cx="38" cy="34" r="13" fill="#4ADE80" stroke="#15803D" stroke-width="3" />
+            <circle cx="72" cy="34" r="13" fill="#4ADE80" stroke="#15803D" stroke-width="3" />
+            <circle cx="38" cy="34" r="8.5" fill="#FFFFFF" />
+            <circle cx="72" cy="34" r="8.5" fill="#FFFFFF" />
+            <circle cx="38" cy="34" r="4.5" fill="#1E293B" />
+            <circle cx="72" cy="34" r="4.5" fill="#1E293B" />
+            <!-- Big Smile -->
+            <path d="M36 56 Q55 68 74 56" stroke="#14532D" stroke-width="3.2" fill="none" stroke-linecap="round" />
+            <ellipse cx="32" cy="54" rx="4.5" ry="3" fill="#FDA4AF" opacity="0.8" />
+            <ellipse cx="78" cy="54" rx="4.5" ry="3" fill="#FDA4AF" opacity="0.8" />
+          </svg>`;
+      }
+    };
+
+    const OBJECT_TYPES = [
+      { key: 'apple', singular: 'apple', plural: 'apples', render: () => SVG.apple() },
+      { key: 'balloon', singular: 'balloon', plural: 'balloons', render: (i) => SVG.balloon(i) },
+      { key: 'teddy', singular: 'teddy bear', plural: 'teddy bears', render: () => SVG.teddy() },
+      { key: 'cookie', singular: 'cookie', plural: 'cookies', render: () => SVG.cookie() },
+      { key: 'strawberry', singular: 'strawberry', plural: 'strawberries', render: () => SVG.strawberry() },
+      { key: 'duck', singular: 'rubber duck', plural: 'rubber ducks', render: () => SVG.duck() },
+      { key: 'cupcake', singular: 'cupcake', plural: 'cupcakes', render: () => SVG.cupcake() },
+      { key: 'star', singular: 'star', plural: 'stars', render: () => SVG.star() },
+    ];
+
+    function getObjectInfo(key) {
+      return OBJECT_TYPES.find(o => o.key === key) || OBJECT_TYPES[0];
+    }
+
+    function pluralize(count, objKey) {
+      const info = getObjectInfo(objKey);
+      return count === 1 ? info.singular : info.plural;
+    }
+
+    const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+    const NUMBER_WORDS_CAP = ['ZERO', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'TEN'];
+
+    /* ============================================================
+       2. GENTLE AUDIO & VOICE ENGINE (Tone.js + SpeechSynthesis)
+       ============================================================ */
+    const AudioEngine = {
+      unlocked: false,
+      sfxEnabled: true,
+      musicEnabled: false, // Gentle optional music, never autoplays!
+      voiceEnabled: true,
+      marimba: null,
+      bell: null,
+      noise: null,
+      musicLoop: null,
+      musicSynth: null,
+
+      async init() {
+        if (this.unlocked) return;
+        try {
+          if (typeof Tone === 'undefined') return;
+          await Tone.start();
+
+          // Soft xylophone / marimba for counting & taps
+          this.marimba = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.008, decay: 0.28, sustain: 0.05, release: 0.45 }
+          }).toDestination();
+          this.marimba.volume.value = -7;
+
+          // Sparkling celebration bells
+          this.bell = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.01, decay: 0.5, sustain: 0.1, release: 0.9 }
+          }).toDestination();
+          this.bell.volume.value = -9;
+
+          // Gentle filtered whoosh for objects moving away
+          const filter = new Tone.Filter(750, 'bandpass').toDestination();
+          this.noise = new Tone.NoiseSynth({
+            noise: { type: 'pink' },
+            envelope: { attack: 0.08, decay: 0.35, sustain: 0 }
+          }).connect(filter);
+          this.noise.volume.value = -16;
+
+          // Very soft lullaby background melody (opt-in)
+          this.musicSynth = new Tone.Synth({
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.05, decay: 0.6, sustain: 0.1, release: 1.2 }
+          }).toDestination();
+          this.musicSynth.volume.value = -24;
+
+          const notes = ['C4', 'E4', 'G4', 'A4', 'G4', 'E4', 'D4', 'G4', 'F4', 'A4', 'G4', 'E4'];
+          let step = 0;
+          this.musicLoop = new Tone.Loop((time) => {
+            if (this.musicEnabled && this.musicSynth) {
+              this.musicSynth.triggerAttackRelease(notes[step % notes.length], '4n', time);
+              step++;
+            }
+          }, '2n');
+          Tone.Transport.bpm.value = 84;
+          Tone.Transport.start();
+
+          this.unlocked = true;
+        } catch (err) {
+          console.warn('Audio init skipped:', err);
+        }
+      },
+
+      ensureReady() {
+        if (!this.unlocked) this.init();
+      },
+
+      playCount(n) {
+        this.ensureReady();
+        if (!this.sfxEnabled || !this.marimba) return;
+        const scale = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F5'];
+        const note = scale[Math.max(0, Math.min(scale.length - 1, (n || 1) - 1))];
+        try {
+          this.marimba.triggerAttackRelease(note, '8n');
+        } catch (_) {}
+      },
+
+      playPop() {
+        this.ensureReady();
+        if (!this.sfxEnabled || !this.marimba) return;
+        try {
+          this.marimba.triggerAttackRelease('G4', '16n');
+        } catch (_) {}
+      },
+
+      playWhoosh() {
+        this.ensureReady();
+        if (!this.sfxEnabled || !this.noise) return;
+        try {
+          this.noise.triggerAttackRelease('8n');
+        } catch (_) {}
+      },
+
+      playHop() {
+        this.ensureReady();
+        if (!this.sfxEnabled || !this.marimba) return;
+        try {
+          const now = Tone.now();
+          this.marimba.triggerAttackRelease('D4', '16n', now);
+          this.marimba.triggerAttackRelease('A4', '16n', now + 0.08);
+        } catch (_) {}
+      },
+
+      playChomp() {
+        this.ensureReady();
+        if (!this.sfxEnabled || !this.marimba) return;
+        try {
+          const now = Tone.now();
+          this.marimba.triggerAttackRelease('C3', '16n', now);
+          this.marimba.triggerAttackRelease('E3', '16n', now + 0.12);
+        } catch (_) {}
+      },
+
+      playSuccess() {
+        this.ensureReady();
+        if (!this.sfxEnabled || !this.bell) return;
+        try {
+          const now = Tone.now();
+          ['C5', 'E5', 'G5', 'C6'].forEach((n, idx) => {
+            this.bell.triggerAttackRelease(n, '8n', now + idx * 0.11);
+          });
+        } catch (_) {}
+      },
+
+      playGentleTryAgain() {
+        this.ensureReady();
+        if (!this.sfxEnabled || !this.marimba) return;
+        try {
+          const now = Tone.now();
+          this.marimba.triggerAttackRelease('E4', '8n', now);
+          this.marimba.triggerAttackRelease('D4', '4n', now + 0.18);
+        } catch (_) {}
+      },
+
+      playFanfare() {
+        this.ensureReady();
+        if (!this.sfxEnabled || !this.bell) return;
+        try {
+          const now = Tone.now();
+          this.bell.triggerAttackRelease(['C5', 'E5', 'G5'], '4n', now);
+          this.bell.triggerAttackRelease(['D5', 'F5', 'A5'], '4n', now + 0.22);
+          this.bell.triggerAttackRelease(['E5', 'G5', 'C6'], '2n', now + 0.44);
+        } catch (_) {}
+      },
+
+      toggleMusic() {
+        this.ensureReady();
+        this.musicEnabled = !this.musicEnabled;
+        if (this.musicLoop) {
+          if (this.musicEnabled) {
+            this.musicLoop.start(0);
+          } else {
+            this.musicLoop.stop();
+          }
+        }
+        return this.musicEnabled;
+      },
+
+      speak(text) {
+        if (!this.voiceEnabled || typeof window.speechSynthesis === 'undefined') return;
+        try {
+          window.speechSynthesis.cancel();
+          const clean = text.replace(/−/g, ' minus ').replace(/=/g, ' equals ');
+          const u = new SpeechSynthesisUtterance(clean);
+          u.rate = 0.9;
+          u.pitch = 1.12;
+          u.volume = 0.9;
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      },
+
+      stopSpeech() {
+        try {
+          if (typeof window.speechSynthesis !== 'undefined') {
+            window.speechSynthesis.cancel();
+          }
+        } catch (_) {}
+      }
+    };
+
+    /* ============================================================
+       3. PROGRESS TRACKING & LOCALSTORAGE PERSISTENCE
+       ============================================================ */
+    const STORAGE_KEY = 'magical_takeaway_garden_v1';
+
+    const defaultProgress = () => ({
+      activitiesAttempted: 0,
+      correctAnswers: 0,
+      questionsRequiringHelp: 0,
+      starsEarned: 0,
+      scenesCompleted: [],
+      guidedCompleted: [],
+      visualCorrectCount: 0,
+      symbolicCorrectCount: 0,
+      adventureLevel: 1, // 1: 0-5, 2: 0-7, 3: 0-10
+      correctStreak: 0,
+      struggleStreak: 0,
+      milestones: {
+        understandsTakingAway: false,
+        recognizesMinusSign: false,
+        solvesVisually: false,
+        solvesSymbolically: false
+      }
+    });
+
+    let progress = loadProgress();
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultProgress();
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultProgress(),
+          ...parsed,
+          milestones: { ...defaultProgress().milestones, ...(parsed.milestones || {}) }
+        };
+      } catch (_) {
+        return defaultProgress();
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch (_) {}
+      updateStarBadge();
+    }
+
+    function updateStarBadge() {
+      const badge = document.getElementById('star-count-badge');
+      if (badge) badge.textContent = progress.starsEarned;
+    }
+
+    function awardStars(amount = 1) {
+      progress.starsEarned += amount;
+      saveProgress();
+    }
+
+    function markSceneComplete(sceneNum) {
+      if (!progress.scenesCompleted.includes(sceneNum)) {
+        progress.scenesCompleted.push(sceneNum);
+        awardStars(2);
+      }
+      if (progress.scenesCompleted.includes(2) && progress.scenesCompleted.includes(3)) {
+        progress.milestones.understandsTakingAway = true;
+      }
+      if (progress.scenesCompleted.includes(4)) {
+        progress.milestones.recognizesMinusSign = true;
+      }
+      saveProgress();
+    }
+
+    function recordAnswerResult({ isCorrect, neededHelp, isSymbolic }) {
+      progress.activitiesAttempted += 1;
+      if (isCorrect) {
+        progress.correctAnswers += 1;
+        progress.correctStreak += 1;
+        progress.struggleStreak = 0;
+        awardStars(1);
+
+        if (isSymbolic) {
+          progress.symbolicCorrectCount += 1;
+          if (progress.symbolicCorrectCount >= 3) {
+            progress.milestones.solvesSymbolically = true;
+          }
+        } else {
+          progress.visualCorrectCount += 1;
+          if (progress.visualCorrectCount >= 3) {
+            progress.milestones.solvesVisually = true;
+          }
+        }
+
+        // Gentle level progression in Adventure mode (never rushed)
+        if (progress.correctStreak >= 5 && progress.adventureLevel < 3) {
+          progress.adventureLevel += 1;
+          progress.correctStreak = 0;
+        }
+      } else {
+        if (neededHelp) progress.questionsRequiringHelp += 1;
+        progress.correctStreak = 0;
+        progress.struggleStreak += 1;
+
+        // Gentle simplification if child struggles repeatedly
+        if (progress.struggleStreak >= 2 && progress.adventureLevel > 1) {
+          progress.adventureLevel -= 1;
+          progress.struggleStreak = 0;
+        }
+      }
+      saveProgress();
+    }
+
+    /* ============================================================
+       4. CELEBRATION CONFETTI & ASYNC TIMING HELPERS
+       ============================================================ */
+    let sceneToken = 0; // Incremented on scene transitions to safely cancel animations
+
+    function nextToken() {
+      sceneToken += 1;
+      AudioEngine.stopSpeech();
+      if (typeof gsap !== 'undefined') {
+        gsap.killTweensOf('*');
+      }
+      return sceneToken;
+    }
+
+    function wait(ms, token) {
+      return new Promise((resolve) => {
+        setTimeout(() => resolve(token === sceneToken), ms);
+      });
+    }
+
+    function celebrateBurst() {
+      const emojis = ['⭐', '✨', '🌟', '🎉', '🌸', '💛'];
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece text-2xl sm:text-3xl';
+        el.textContent = emojis[i % emojis.length];
+        el.style.left = `${15 + Math.random() * 70}vw`;
+        el.style.top = `${25 + Math.random() * 25}vh`;
+        document.body.appendChild(el);
+
+        if (typeof gsap !== 'undefined') {
+          gsap.fromTo(el,
+            { scale: 0.3, opacity: 1, y: 0, x: 0, rotation: 0 },
+            {
+              scale: 1.2 + Math.random() * 0.5,
+              opacity: 0,
+              y: -90 - Math.random() * 140,
+              x: (Math.random() - 0.5) * 180,
+              rotation: (Math.random() - 0.5) * 260,
+              duration: 1.2 + Math.random() * 0.6,
+              ease: 'power2.out',
+              onComplete: () => el.remove()
+            }
+          );
+        } else {
+          setTimeout(() => el.remove(), 1200);
+        }
+      }
+    }
+
+    /* ============================================================
+       5. SHARED UI BUILDERS (Owl Guide Header, Stage, Controls)
+       ============================================================ */
+    const stageEl = document.getElementById('main-stage');
+    const progressWrap = document.getElementById('progress-bar-wrap');
+    const progressLabel = document.getElementById('progress-label');
+    const progressDots = document.getElementById('progress-dots');
+
+    let currentArea = 'home'; // 'home' | 'discover' | 'play' | 'adventure'
+    let discoverSceneIndex = 0; // 0..5 for Scenes 1..6
+    let scene3SubIndex = 0; // 0: Balloons, 1: Teddies, 2: Cookies
+    let guidedIndex = 0; // 0..7 for the 8 core guided tasks
+
+    function updateNavHighlight() {
+      const tabs = {
+        discover: document.getElementById('nav-discover'),
+        play: document.getElementById('nav-play'),
+        adventure: document.getElementById('nav-adventure')
+      };
+      Object.entries(tabs).forEach(([key, el]) => {
+        if (!el) return;
+        if (currentArea === key) {
+          el.className = 'mode-tab px-3 py-1.5 rounded-xl font-heading font-bold text-xs sm:text-sm transition-all flex items-center gap-1 bg-gradient-to-b from-emerald-400 to-emerald-500 text-white shadow-sm';
+        } else {
+          el.className = 'mode-tab px-3 py-1.5 rounded-xl font-heading font-bold text-xs sm:text-sm transition-all flex items-center gap-1 text-slate-600 hover:bg-amber-50';
+        }
+      });
+    }
+
+    function setProgressBar(visible, labelText = '', total = 0, currentIdx = 0, completedSet = []) {
+      if (!visible) {
+        progressWrap.classList.add('hidden');
+        return;
+      }
+      progressWrap.classList.remove('hidden');
+      progressLabel.textContent = labelText;
+      progressDots.innerHTML = '';
+      for (let i = 0; i < total; i++) {
+        const dot = document.createElement('div');
+        const isCurrent = i === currentIdx;
+        const isDone = completedSet.includes(i);
+        dot.className = `h-3.5 rounded-full transition-all duration-300 ${
+          isCurrent
+            ? 'w-8 bg-amber-400 border-2 border-amber-600'
+            : isDone
+              ? 'w-3.5 bg-emerald-500 border-2 border-emerald-600'
+              : 'w-3.5 bg-white/90 border-2 border-amber-300'
+        }`;
+        progressDots.appendChild(dot);
+      }
+    }
+
+    function renderOwlHeader(message, mood = 'happy') {
+      return `
+        <div class="flex items-center gap-3 sm:gap-4 w-full mb-3">
+          <div id="owl-avatar" class="w-16 h-16 sm:w-20 sm:h-20 shrink-0">
+            ${SVG.owl(mood)}
+          </div>
+          <div class="speech-bubble flex-1 px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+            <p id="owl-speech-text" class="font-heading font-bold text-base sm:text-xl text-slate-800 leading-snug">
+              ${message}
+            </p>
+            <button id="btn-hear-again" class="shrink-0 w-10 h-10 rounded-full bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 flex items-center justify-center text-lg active:scale-95 transition-transform" title="Hear Pip again" aria-label="Hear instruction again">
+              🔈
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateOwlSpeech(message, mood = 'happy', speakIt = true) {
+      const textEl = document.getElementById('owl-speech-text');
+      const avatarEl = document.getElementById('owl-avatar');
+      if (textEl) {
+        textEl.innerHTML = message;
+        if (typeof gsap !== 'undefined') {
+          gsap.fromTo(textEl, { opacity: 0.4, y: 4 }, { opacity: 1, y: 0, duration: 0.3 });
+        }
+      }
+      if (avatarEl) {
+        avatarEl.innerHTML = SVG.owl(mood);
+      }
+      if (speakIt) {
+        const plain = message.replace(/<[^>]*>/g, '');
+        AudioEngine.speak(plain);
+      }
+      const hearBtn = document.getElementById('btn-hear-again');
+      if (hearBtn) {
+        hearBtn.onclick = () => {
+          AudioEngine.playPop();
+          const plain = message.replace(/<[^>]*>/g, '');
+          AudioEngine.speak(plain);
+        };
+      }
+    }
+
+    /* ============================================================
+       6. WELCOME HUB SCREEN (Gentle Entry Point)
+       ============================================================ */
+    function renderHome() {
+      nextToken();
+      currentArea = 'home';
+      updateNavHighlight();
+      setProgressBar(false);
+
+      const started = progress.scenesCompleted.length > 0;
+      const startLabel = started ? 'Continue Exploring! 🌱' : 'Start Your First Adventure! 🌱';
+
+      stageEl.innerHTML = `
+        <div class="flex flex-col items-center justify-center text-center my-auto py-2 gap-4 sm:gap-6">
+          <div class="w-28 h-28 sm:w-36 sm:h-36">
+            ${SVG.owl('cheer')}
+          </div>
+
+          <div class="space-y-1.5 max-w-xl">
+            <div class="inline-block px-4 py-1 rounded-full bg-amber-100 border-2 border-amber-300 text-amber-800 font-heading font-bold text-xs sm:text-sm">
+              ✨ Kindergarten Math Adventure ✨
+            </div>
+            <h1 class="font-display text-3xl sm:text-5xl text-emerald-700 leading-tight drop-shadow-sm">
+              The Magical Take-Away Garden
+            </h1>
+            <p class="font-body font-bold text-base sm:text-lg text-slate-600">
+              Hi, I'm <span class="text-violet-600">Pip the Owl</span>! Let's play with apples, bunnies, and frogs to learn what <span class="text-rose-500">taking away</span> means!
+            </p>
+          </div>
+
+          <!-- Primary Gentle First Button -->
+          <button id="home-start-discover" class="btn-comic btn-green px-8 py-4 text-xl sm:text-2xl w-full sm:w-auto">
+            ${startLabel}
+          </button>
+
+          <!-- Three Clear Areas Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-2xl mt-1">
+            <button id="card-discover" class="btn-comic btn-sunny flex-col py-4 px-3 gap-1 text-center">
+              <span class="text-3xl">🌱</span>
+              <span class="text-lg font-display">1. DISCOVER</span>
+              <span class="text-xs font-body font-bold opacity-85">Watch &amp; learn slowly</span>
+            </button>
+            <button id="card-play" class="btn-comic btn-blue flex-col py-4 px-3 gap-1 text-center">
+              <span class="text-3xl">🎮</span>
+              <span class="text-lg font-display">2. PLAY</span>
+              <span class="text-xs font-body font-bold opacity-90">Your turn, little explorer!</span>
+            </button>
+            <button id="card-adventure" class="btn-comic btn-purple flex-col py-4 px-3 gap-1 text-center">
+              <span class="text-3xl">🌟</span>
+              <span class="text-lg font-display">3. ADVENTURE</span>
+              <span class="text-xs font-body font-bold opacity-90">Infinite fun practice!</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('home-start-discover').onclick = () => {
+        AudioEngine.playPop();
+        startDiscover(0);
+      };
+      document.getElementById('card-discover').onclick = () => {
+        AudioEngine.playPop();
+        startDiscover(0);
+      };
+      document.getElementById('card-play').onclick = () => {
+        AudioEngine.playPop();
+        startGuidedPractice(guidedIndex);
+      };
+      document.getElementById('card-adventure').onclick = () => {
+        AudioEngine.playPop();
+        startAdventureMode();
+      };
+    }
+
+    /* ============================================================
+       7. AREA 1: DISCOVER — THE 6 GENTLE LEARNING SCENES
+       ============================================================ */
+    function startDiscover(sceneIdx = 0) {
+      currentArea = 'discover';
+      discoverSceneIndex = Math.max(0, Math.min(5, sceneIdx));
+      updateNavHighlight();
+
+      const completedIdx = progress.scenesCompleted.map(s => s - 1);
+      setProgressBar(true, `Discover: Scene ${discoverSceneIndex + 1} of 6`, 6, discoverSceneIndex, completedIdx);
+
+      switch (discoverSceneIndex) {
+        case 0: renderScene1Welcome(); break;
+        case 1: renderScene2FirstDiscovery(); break;
+        case 2: renderScene3Stories(0); break;
+        case 3: renderScene4MinusSign(); break;
+        case 4: renderScene5Laboratory(); break;
+        case 5: renderScene6NumberPath(); break;
+      }
+    }
+
+    /* ------------------------------------------------------------
+       SCENE 1: Welcome to the Garden (Count 1... 2... 3! No subtraction yet)
+       ------------------------------------------------------------ */
+    async function renderScene1Welcome() {
+      const token = nextToken();
+      let counted = new Set();
+
+      stageEl.innerHTML = `
+        ${renderOwlHeader("Hello, little explorer! Let's play with our apples!", 'cheer')}
+
+        <div class="flex-1 flex flex-col items-center justify-center gap-5 my-2">
+          <!-- Big live count display -->
+          <div id="s1-count-banner" class="h-14 flex items-center justify-center">
+            <span class="font-display text-3xl sm:text-4xl text-emerald-700 bg-emerald-50 border-2 border-emerald-200 px-6 py-1 rounded-full opacity-0 transition-opacity">
+              Count: <span id="s1-count-num">0</span>
+            </span>
+          </div>
+
+          <!-- Wooden Table with 3 Large Apples -->
+          <div class="garden-table w-full max-w-lg px-5 py-6 sm:py-8 flex items-center justify-around gap-4">
+            ${[0, 1, 2].map(i => `
+              <button id="s1-apple-${i}" class="math-item w-20 h-20 sm:w-28 sm:h-28 opacity-0 scale-50" aria-label="Apple ${i + 1}">
+                ${SVG.apple()}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t-2 border-amber-100">
+          <button id="s1-replay" class="btn-comic btn-soft px-4 py-2.5 text-sm sm:text-base">🔄 Replay</button>
+          <button id="s1-next" class="btn-comic btn-green px-7 py-3 text-lg sm:text-xl hidden">Next Adventure ➔</button>
+        </div>
+      `;
+
+      document.getElementById('s1-replay').onclick = () => { AudioEngine.playPop(); renderScene1Welcome(); };
+      document.getElementById('s1-next').onclick = () => { AudioEngine.playPop(); startDiscover(1); };
+
+      // Display each apple one at a time slowly with gentle sound
+      updateOwlSpeech("Hello, little explorer! Let's play with our toys!", 'cheer', true);
+      if (!await wait(1100, token)) return;
+
+      for (let i = 0; i < 3; i++) {
+        const el = document.getElementById(`s1-apple-${i}`);
+        if (!el) return;
+        AudioEngine.playCount(i + 1);
+        gsap.to(el, { opacity: 1, scale: 1, duration: 0.55, ease: 'back.out(1.7)' });
+        if (!await wait(700, token)) return;
+      }
+
+      updateOwlSpeech("Can you tap each apple to count them?", 'happy', true);
+      const bannerSpan = document.querySelector('#s1-count-banner span');
+      if (bannerSpan) bannerSpan.classList.remove('opacity-0');
+
+      [0, 1, 2].forEach(i => {
+        const el = document.getElementById(`s1-apple-${i}`);
+        if (!el) return;
+        el.classList.add('interactive-pulse');
+        el.onclick = () => {
+          if (counted.has(i)) {
+            AudioEngine.playPop();
+            gsap.fromTo(el, { scale: 1.15 }, { scale: 1, duration: 0.3 });
+            return;
+          }
+          counted.add(i);
+          const n = counted.size;
+          el.classList.remove('interactive-pulse');
+          el.classList.add('counted-glow');
+          AudioEngine.playCount(n);
+          AudioEngine.speak(NUMBER_WORDS[n]);
+
+          const badge = document.createElement('div');
+          badge.className = 'count-badge';
+          badge.textContent = n;
+          el.appendChild(badge);
+          gsap.fromTo(badge, { scale: 0 }, { scale: 1, duration: 0.35, ease: 'back.out(2)' });
+          gsap.fromTo(el, { scale: 1.2 }, { scale: 1, duration: 0.4, ease: 'elastic.out(1, 0.5)' });
+
+          document.getElementById('s1-count-num').textContent = n;
+
+          if (n === 3) {
+            markSceneComplete(1);
+            setTimeout(() => {
+              if (token !== sceneToken) return;
+              AudioEngine.playSuccess();
+              celebrateBurst();
+              updateOwlSpeech("Yay! 1... 2... 3! We have THREE shiny apples!", 'cheer', true);
+              const nextBtn = document.getElementById('s1-next');
+              if (nextBtn) {
+                nextBtn.classList.remove('hidden');
+                gsap.fromTo(nextBtn, { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.7)' });
+              }
+            }, 550);
+          }
+        };
+      });
+    }
+
+    /* ------------------------------------------------------------
+       SCENE 2: THE FIRST DISCOVERY (3 Apples, Rabbit takes 1 -> 2 Left!)
+       The most unforgettable scene of the entire app.
+       ------------------------------------------------------------ */
+    async function renderScene2FirstDiscovery() {
+      const token = nextToken();
+      let tappedRemaining = new Set();
+      let phase = 'intro'; // 'intro' | 'animating' | 'count_left' | 'pick_answer' | 'done'
+
+      stageEl.innerHTML = `
+        ${renderOwlHeader("I have THREE yummy apples!", 'happy')}
+
+        <div class="flex-1 flex flex-col items-center justify-center gap-3 sm:gap-4 my-1 relative">
+          <!-- Big prominent starting number -->
+          <div id="s2-number-spotlight" class="flex items-center gap-3">
+            <span class="font-display text-5xl sm:text-6xl text-rose-500 bg-rose-50 border-4 border-rose-200 px-6 py-1 rounded-3xl shadow-sm">3</span>
+            <span class="font-heading font-bold text-lg sm:text-xl text-slate-600">yummy apples!</span>
+          </div>
+
+          <!-- Stage: Table + Bunny with Basket -->
+          <div class="w-full max-w-2xl flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 relative py-2">
+            <!-- Wooden Table -->
+            <div id="s2-table" class="garden-table flex-1 w-full px-4 py-5 sm:py-7 flex items-center justify-around gap-3 min-h-[126px] sm:min-h-[146px]">
+              ${[0, 1, 2].map(i => `
+                <button id="s2-apple-${i}" class="math-item w-20 h-20 sm:w-24 sm:h-24" aria-label="Apple ${i + 1}">
+                  ${SVG.apple()}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Cute Rabbit + Basket (slides in gently) -->
+            <div id="s2-bunny-area" class="flex items-center gap-1 opacity-0 translate-x-10 shrink-0">
+              <div class="w-20 h-20 sm:w-24 sm:h-24">${SVG.bunny()}</div>
+              <div id="s2-basket" class="relative w-24 h-20 sm:w-28 sm:h-22 flex items-center justify-center">
+                ${SVG.basket()}
+                <div id="s2-basket-slot" class="absolute -top-3 w-14 h-14 flex items-center justify-center pointer-events-none"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Action / Answer Area -->
+          <div id="s2-action-area" class="min-h-[82px] flex flex-wrap items-center justify-center gap-3">
+            <button id="s2-watch-btn" class="btn-comic btn-orange px-7 py-3.5 text-lg sm:text-xl">
+              🐰 See Who Visits!
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t-2 border-amber-100">
+          <div class="flex gap-2">
+            <button id="s2-back" class="btn-comic btn-soft px-4 py-2.5 text-sm sm:text-base">⬅ Back</button>
+            <button id="s2-replay" class="btn-comic btn-soft px-4 py-2.5 text-sm sm:text-base">🔄 Replay</button>
+          </div>
+          <button id="s2-next" class="btn-comic btn-green px-7 py-3 text-lg sm:text-xl hidden">Next Stories ➔</button>
+        </div>
+      `;
+
+      updateOwlSpeech("I have THREE yummy apples! Tap the orange button to see who visits!", 'happy', true);
+
+      document.getElementById('s2-back').onclick = () => { AudioEngine.playPop(); startDiscover(0); };
+      document.getElementById('s2-replay').onclick = () => { AudioEngine.playPop(); renderScene2FirstDiscovery(); };
+      document.getElementById('s2-next').onclick = () => { AudioEngine.playPop(); startDiscover(2); };
+
+      const watchBtn = document.getElementById('s2-watch-btn');
+      watchBtn.onclick = async () => {
+        if (phase !== 'intro') return;
+        phase = 'animating';
+        AudioEngine.playPop();
+        watchBtn.disabled = true;
+        watchBtn.classList.add('hidden');
+
+        // 1. Bunny hops in gently
+        updateOwlSpeech("Look! Binky the Bunny is hopping over!", 'happy', true);
+        const bunnyArea = document.getElementById('s2-bunny-area');
+        gsap.to(bunnyArea, { opacity: 1, x: 0, duration: 1.0, ease: 'back.out(1.2)' });
+        AudioEngine.playHop();
+        if (!await wait(1400, token)) return;
+
+        // 2. Bunny takes ONE apple SLOWLY into basket
+        updateOwlSpeech("Binky takes ONE apple into his basket...", 'think', true);
+        const apple2 = document.getElementById('s2-apple-2');
+        const slot = document.getElementById('s2-basket-slot');
+        const appleRect = apple2.getBoundingClientRect();
+        const slotRect = slot.getBoundingClientRect();
+        const dx = (slotRect.left + slotRect.width / 2) - (appleRect.left + appleRect.width / 2);
+        const dy = (slotRect.top + slotRect.height / 2) - (appleRect.top + appleRect.height / 2);
+
+        AudioEngine.playWhoosh();
+        await new Promise((res) => {
+          gsap.to(apple2, {
+            x: dx,
+            y: dy - 26,
+            scale: 0.72,
+            rotation: 16,
+            duration: 1.65,
+            ease: 'power1.inOut',
+            onComplete: () => {
+              gsap.to(apple2, { y: dy, duration: 0.4, ease: 'bounce.out', onComplete: res });
+            }
+          });
+        });
+        if (token !== sceneToken) return;
+
+        // Pause clearly so child observes before, taken away, and remaining
+        const spotlight = document.getElementById('s2-number-spotlight');
+        spotlight.innerHTML = `
+          <span class="font-heading font-bold text-base sm:text-lg text-amber-800 bg-amber-100 border-2 border-amber-300 px-4 py-1.5 rounded-full">
+            We had 3 • Binky took 1 away!
+          </span>`;
+        if (!await wait(1200, token)) return;
+
+        // 3. Invite child to tap each remaining apple!
+        phase = 'count_left';
+        updateOwlSpeech("How many apples are LEFT on the table? Tap each apple to count!", 'happy', true);
+
+        [0, 1].forEach(i => {
+          const el = document.getElementById(`s2-apple-${i}`);
+          el.classList.add('interactive-pulse');
+          el.onclick = () => {
+            if (phase !== 'count_left' && phase !== 'pick_answer') return;
+            if (tappedRemaining.has(i)) {
+              AudioEngine.playCount(i + 1);
+              gsap.fromTo(el, { scale: 1.15 }, { scale: 1, duration: 0.3 });
+              return;
+            }
+            tappedRemaining.add(i);
+            const n = tappedRemaining.size;
+            el.classList.remove('interactive-pulse');
+            el.classList.add('counted-glow');
+            AudioEngine.playCount(n);
+            AudioEngine.speak(NUMBER_WORDS[n]);
+
+            const badge = document.createElement('div');
+            badge.className = 'count-badge';
+            badge.textContent = n;
+            el.appendChild(badge);
+            gsap.fromTo(badge, { scale: 0 }, { scale: 1, duration: 0.35, ease: 'back.out(2)' });
+
+            if (tappedRemaining.size === 2 && phase === 'count_left') {
+              phase = 'pick_answer';
+              showScene2AnswerPicker();
+            }
+          };
+        });
+      };
+
+      function showScene2AnswerPicker() {
+        updateOwlSpeech("Tap the number that shows how many apples are LEFT!", 'happy', true);
+        const area = document.getElementById('s2-action-area');
+        area.innerHTML = [1, 2, 3].map(num => `
+          <button data-val="${num}" class="answer-bubble">${num}</button>
+        `).join('');
+
+        area.querySelectorAll('.answer-bubble').forEach(btn => {
+          btn.onclick = () => {
+            const val = Number(btn.dataset.val);
+            if (val === 2) {
+              phase = 'done';
+              btn.classList.add('correct-pick');
+              AudioEngine.playSuccess();
+              celebrateBurst();
+              markSceneComplete(2);
+
+              document.getElementById('s2-number-spotlight').innerHTML = `
+                <span class="font-display text-2xl sm:text-3xl text-emerald-700 bg-emerald-100 border-3 border-emerald-400 px-5 py-1.5 rounded-full">
+                  🎉 TWO apples are left!
+                </span>`;
+              updateOwlSpeech("Yay! TWO apples are left! We had 3, took 1 away, and 2 are left!", 'cheer', true);
+
+              const nextBtn = document.getElementById('s2-next');
+              nextBtn.classList.remove('hidden');
+              gsap.fromTo(nextBtn, { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.7)' });
+            } else {
+              // Gentle encouragement, never harsh!
+              AudioEngine.playGentleTryAgain();
+              btn.classList.add('gentle-dim');
+              updateOwlSpeech("Let's count the apples on the table together: ONE... TWO! Tap 2!", 'happy', true);
+              [0, 1].forEach((idx, order) => {
+                const a = document.getElementById(`s2-apple-${idx}`);
+                setTimeout(() => {
+                  if (a) gsap.fromTo(a, { scale: 1.2 }, { scale: 1, duration: 0.4 });
+                }, order * 450);
+              });
+            }
+          };
+        });
+      }
+    }
+
+    /* ------------------------------------------------------------
+       SCENE 3: Understand the Action (3 Stories: Balloons, Teddies, Cookies)
+       ------------------------------------------------------------ */
+    const SCENE3_STORIES = [
+      {
+        title: 'Story 1 of 3: Floating Balloons',
+        objKey: 'balloon',
+        start: 4,
+        take: 1,
+        actionType: 'float',
+        introText: 'Look at these FOUR colorful balloons! Tap each balloon to count them!',
+        actionPrompt: '🎈 Watch One Float Away!',
+        takingText: 'Whoosh! ONE balloon floats up into the sky...',
+        askText: 'How many balloons are LEFT? Tap each one to count!',
+        celebrateText: 'Hooray! THREE balloons are left!'
+      },
+      {
+        title: 'Story 2 of 3: Sleepy Teddy Bears',
+        objKey: 'teddy',
+        start: 3,
+        take: 1,
+        actionType: 'house',
+        introText: 'Here are THREE cuddly teddy bears! Tap each teddy bear to count!',
+        actionPrompt: '🏠 Time for a Nap!',
+        takingText: 'Shhh... ONE sleepy teddy bear goes into the cozy house...',
+        askText: 'How many teddy bears are still OUTSIDE? Tap to count!',
+        celebrateText: 'Awesome! TWO teddy bears are still outside!'
+      },
+      {
+        title: 'Story 3 of 3: Yummy Cookies',
+        objKey: 'cookie',
+        start: 5,
+        take: 2,
+        actionType: 'monster',
+        introText: 'Yum! FIVE chocolate chip cookies! Tap each cookie to count them!',
+        actionPrompt: '👾 Meet Munchy Monster!',
+        takingText: 'Chomp, chomp! Funny Munchy eats TWO cookies!',
+        askText: 'How many cookies are LEFT? Tap each cookie to count!',
+        celebrateText: 'Yay! THREE yummy cookies are left!'
+      }
+    ];
+
+    async function renderScene3Stories(storyIdx = 0) {
+      const token = nextToken();
+      scene3SubIndex = storyIdx;
+      const story = SCENE3_STORIES[storyIdx];
+      const remaining = story.start - story.take;
+      const objInfo = getObjectInfo(story.objKey);
+
+      let phase = 'count_start'; // 'count_start' | 'ready_remove' | 'animating' | 'count_left' | 'pick' | 'done'
+      let startCounted = new Set();
+      let leftCounted = new Set();
+
+      const sidePropHTML = story.actionType === 'house'
+        ? `<div id="s3-prop" class="w-24 h-24 sm:w-32 sm:h-32 shrink-0">${SVG.house()}</div>`
+        : story.actionType === 'monster'
+          ? `<div id="s3-prop" class="w-24 h-24 sm:w-32 sm:h-32 shrink-0 opacity-0 translate-x-8">${SVG.monster()}</div>`
+          : '';
+
+      stageEl.innerHTML = `
+        ${renderOwlHeader(story.introText, 'happy')}
+
+        <div class="flex-1 flex flex-col items-center justify-center gap-3 my-1">
+          <div class="flex items-center gap-2">
+            <span class="font-heading font-bold text-xs sm:text-sm text-sky-800 bg-sky-100 border-2 border-sky-200 px-4 py-1 rounded-full">
+              ${story.title}
+            </span>
+          </div>
+
+          <div class="w-full max-w-2xl flex flex-col sm:flex-row items-center justify-center gap-4 py-2 relative">
+            <!-- Objects Display Tray -->
+            <div id="s3-tray" class="flex-1 w-full bg-amber-50/90 border-4 border-amber-200 rounded-3xl px-4 py-6 flex flex-wrap items-center justify-center gap-3 sm:gap-5 min-h-[138px]">
+              ${Array.from({ length: story.start }, (_, i) => `
+                <button id="s3-item-${i}" class="math-item interactive-pulse w-16 h-16 sm:w-22 sm:h-22" aria-label="${objInfo.singular} ${i + 1}">
+                  ${objInfo.render(i)}
+                </button>
+              `).join('')}
+            </div>
+
+            ${sidePropHTML}
+          </div>
+
+          <div id="s3-action-area" class="min-h-[80px] flex flex-wrap items-center justify-center gap-3">
+            <span class="font-heading font-bold text-base text-slate-500">Tap each ${objInfo.singular} to count!</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t-2 border-amber-100">
+          <div class="flex gap-2">
+            <button id="s3-back" class="btn-comic btn-soft px-4 py-2.5 text-sm sm:text-base">⬅ Back</button>
+            <button id="s3-replay" class="btn-comic btn-soft px-4 py-2.5 text-sm sm:text-base">🔄 Replay</button>
+          </div>
+          <button id="s3-next" class="btn-comic btn-green px-7 py-3 text-lg sm:text-xl hidden">
+            ${storyIdx < 2 ? 'Next Story ➔' : 'Meet the Minus Sign! ➔'}
+          </button>
+        </div>
+      `;
+
+      updateOwlSpeech(story.introText, 'happy', true);
+
+      document.getElementById('s3-back').onclick = () => {
+        AudioEngine.playPop();
+        if (storyIdx > 0) renderScene3Stories(storyIdx - 1);
+        else startDiscover(1);
+      };
+      document.getElementById('s3-replay').onclick = () => {
+        AudioEngine.playPop();
+        renderScene3Stories(storyIdx);
+      };
+      document.getElementById('s3-next').onclick = () => {
+        AudioEngine.playPop();
+        if (storyIdx < 2) renderScene3Stories(storyIdx + 1);
+        else startDiscover(3);
+      };
+
+      // Step 1: Child counts starting quantity
+      for (let i = 0; i < story.start; i++) {
+        const el = document.getElementById(`s3-item-${i}`);
+        el.onclick = () => handleItemTap(i);
+      }
+
+      function handleItemTap(i) {
+        const el = document.getElementById(`s3-item-${i}`);
+        if (phase === 'count_start') {
+          if (startCounted.has(i)) return;
+          startCounted.add(i);
+          const n = startCounted.size;
+          el.classList.remove('interactive-pulse');
+          el.classList.add('counted-glow');
+          AudioEngine.playCount(n);
+          AudioEngine.speak(NUMBER_WORDS[n]);
+          addBadge(el, n);
+
+          if (n === story.start) {
+            phase = 'ready_remove';
+            const area = document.getElementById('s3-action-area');
+            area.innerHTML = `
+              <button id="s3-go-remove" class="btn-comic btn-orange px-7 py-3.5 text-lg sm:text-xl">
+                ${story.actionPrompt}
+              </button>
+            `;
+            updateOwlSpeech(`Great counting! We have ${NUMBER_WORDS_CAP[story.start]}! Now tap the button to see what happens!`, 'cheer', true);
+            document.getElementById('s3-go-remove').onclick = runRemovalAnimation;
+          }
+        } else if (phase === 'count_left' || phase === 'pick') {
+          if (i >= remaining) return; // already removed
+          if (leftCounted.has(i)) {
+            AudioEngine.playCount(leftCounted.size);
+            gsap.fromTo(el, { scale: 1.15 }, { scale: 1, duration: 0.3 });
+            return;
+          }
+          leftCounted.add(i);
+          const n = leftCounted.size;
+          el.classList.remove('interactive-pulse');
+          el.classList.add('counted-glow');
+          AudioEngine.playCount(n);
+          AudioEngine.speak(NUMBER_WORDS[n]);
+          addBadge(el, n);
+
+          if (n === remaining && phase === 'count_left') {
+            phase = 'pick';
+            showAnswerChoices();
+          }
+        }
+      }
+
+      function addBadge(el, num) {
+        const old = el.querySelector('.count-badge');
+        if (old) old.remove();
+        const badge = document.createElement('div');
+        badge.className = 'count-badge';
+        badge.textContent = num;
+        el.appendChild(badge);
+        gsap.fromTo(badge, { scale: 0 }, { scale: 1, duration: 0.3, ease: 'back.out(2)' });
+      }
+
+      async function runRemovalAnimation() {
+        phase = 'animating';
+        AudioEngine.playPop();
+        document.getElementById('s3-action-area').innerHTML = '';
+
+        // Clear initial badges gently
+        for (let i = 0; i < story.start; i++) {
+          const el = document.getElementById(`s3-item-${i}`);
+          el.classList.remove('counted-glow');
+          const b = el.querySelector('.count-badge');
+          if (b) b.remove();
+        }
+
+        updateOwlSpeech(story.takingText, 'think', true);
+
+        const propEl = document.getElementById('s3-prop');
+        if (story.actionType === 'monster' && propEl) {
+          gsap.to(propEl, { opacity: 1, x: 0, duration: 0.8, ease: 'back.out(1.4)' });
+          if (!await wait(900, token)) return;
+        }
+
+        // Remove items slowly one by one from the right
+        for (let idx = story.start - 1; idx >= remaining; idx--) {
+          const el = document.getElementById(`s3-item-${idx}`);
+          if (!el) return;
+
+          if (story.actionType === 'float') {
+            AudioEngine.playWhoosh();
+            await new Promise(res => {
+              gsap.to(el, { y: -180, x: 35, rotation: 15, opacity: 0, duration: 1.8, ease: 'power1.in', onComplete: res });
+            });
+          } else if (story.actionType === 'house' && propEl) {
+            AudioEngine.playWhoosh();
+            const r1 = el.getBoundingClientRect();
+            const r2 = propEl.getBoundingClientRect();
+            await new Promise(res => {
+              gsap.to(el, {
+                x: (r2.left + r2.width / 2) - (r1.left + r1.width / 2),
+                y: (r2.top + r2.height / 2) - (r1.top + r1.height / 2),
+                scale: 0.25,
+                opacity: 0,
+                duration: 1.6,
+                ease: 'power1.inOut',
+                onComplete: res
+              });
+            });
+          } else if (story.actionType === 'monster' && propEl) {
+            const r1 = el.getBoundingClientRect();
+            const r2 = propEl.getBoundingClientRect();
+            AudioEngine.playChomp();
+            gsap.fromTo(propEl, { scale: 1 }, { scale: 1.16, yoyo: true, repeat: 1, duration: 0.3 });
+            await new Promise(res => {
+              gsap.to(el, {
+                x: (r2.left + r2.width / 2) - (r1.left + r1.width / 2),
+                y: (r2.top + r2.height / 2) - (r1.top + r1.height / 2),
+                scale: 0.2,
+                opacity: 0,
+                duration: 1.25,
+                ease: 'power2.in',
+                onComplete: res
+              });
+            });
+          }
+
+          if (token !== sceneToken) return;
+          el.style.pointerEvents = 'none';
+          if (!await wait(550, token)) return;
+        }
+
+        // Pause clearly so child observes what remains
+        if (!await wait(900, token)) return;
+
+        phase = 'count_left';
+        updateOwlSpeech(story.askText, 'happy', true);
+        for (let i = 0; i < remaining; i++) {
+          const el = document.getElementById(`s3-item-${i}`);
+          el.classList.add('interactive-pulse');
+        }
+      }
+
+      function showAnswerChoices() {
+        const choices = Array.from(new Set([remaining, Math.max(1, remaining - 1), remaining + 1])).sort((a, b) => a - b);
+        updateOwlSpeech(`Tap the number for how many ${pluralize(remaining, story.objKey)} are LEFT!`, 'happy', true);
+        const area = document.getElementById('s3-action-area');
+        area.innerHTML = choices.map(c => `<button data-val="${c}" class="answer-bubble">${c}</button>`).join('');
+
+        area.querySelectorAll('.answer-bubble').forEach(btn => {
+          btn.onclick = () => {
+            const val = Number(btn.dataset.val);
+            if (val === remaining) {
+              phase = 'done';
+              btn.classList.add('correct-pick');
+              AudioEngine.playSuccess();
+              celebrateBurst();
+              if (storyIdx === 2) markSceneComplete(3);
+              else awardStars(1);
+
+              updateOwlSpeech(story.celebrateText, 'cheer', true);
+              const nextBtn = document.getElementById('s3-next');
+              nextBtn.classList.remove('hidden');
+              gsap.fromTo(nextBtn, { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.7)' });
+            } else {
+              AudioEngine.playGentleTryAgain();
+              btn.classList.add('gentle-dim');
+              updateOwlSpeech(`Let's count what is left! Count the glowing ${objInfo.plural}!`, 'happy', true);
+              for (let i = 0; i < remaining; i++) {
+                const el = document.getElementById(`s3-item-${i}`);
+                setTimeout(() => gsap.fromTo(el, { scale: 1.2 }, { scale: 1, duration: 0.35 }), i * 420);
+              }
+            }
+          };
+        });
+      }
+    }
+
+    /* ------------------------------------------------------------
+       SCENE 4: Introduce the Minus Sign (3 − 1 = 2)
+       ------------------------------------------------------------ */
+    async function renderScene4MinusSign() {
+      const token = nextToken();
+      let explored = new Set();
+
+      stageEl.innerHTML = `
+        ${renderOwlHeader("Now let's learn a magic math symbol!", 'cheer')}
+
+        <div class="flex-1 flex flex-col items-center justify-center gap-4 my-1">
+          <!-- Visual Apples Recap -->
+          <div class="w-full max-w-lg flex items-center justify-center gap-4 sm:gap-6 py-2">
+            <div id="s4-left-group" class="flex items-center gap-3 sm:gap-5 px-5 py-4 rounded-3xl bg-emerald-50 border-4 border-emerald-200 transition-all">
+              <div id="s4-a0" class="w-16 h-16 sm:w-20 sm:h-20">${SVG.apple()}</div>
+              <div id="s4-a1" class="w-16 h-16 sm:w-20 sm:h-20">${SVG.apple()}</div>
+            </div>
+
+            <div id="s4-taken-group" class="flex flex-col items-center px-4 py-3 rounded-3xl bg-rose-50 border-4 border-dashed border-rose-300 opacity-0 transition-all">
+              <div id="s4-a2" class="w-16 h-16 sm:w-20 sm:h-20">${SVG.apple()}</div>
+              <span class="font-heading font-bold text-xs text-rose-600 mt-1">Taken away</span>
+            </div>
+          </div>
+
+          <!-- Big Interactive Equation: 3 − 1 = 2 -->
+          <div id="s4-equation" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 opacity-0">
+            <button id="eq-part-start" class="eq-part bg-sky-100 border-4 border-sky-400 rounded-3xl px-5 py-3 text-center">
+              <div class="font-display text-4xl sm:text-6xl text-sky-700 leading-none">3</div>
+              <div class="font-heading font-bold text-xs sm:text-sm text-sky-800 mt-1">Had at start</div>
+            </button>
+
+            <button id="eq-part-minus" class="eq-part bg-rose-100 border-4 border-rose-400 rounded-3xl px-5 py-3 text-center">
+              <div class="font-display text-4xl sm:text-6xl text-rose-600 leading-none">− 1</div>
+              <div class="font-heading font-bold text-xs sm:text-sm text-rose-700 mt-1">Take away 1</div>
+            </button>
+
+            <button id="eq-part-left" class="eq-part bg-emerald-100 border-4 border-emerald-400 rounded-3xl px-5 py-3 text-center">
+              <div class="font-display text-4xl sm:text-6xl text-emerald-700 leading-none">= 2</div>
+              <div class="font-heading font-bold text-xs sm:text-sm text-emerald-800 mt-1">Left over!</div>
+            </button>
+          </div>
+
+          <!-- Explanation Pill -->
+          <div id="s4-explain-pill" class="min-h-[48px] flex items-center justify-center">
+            <span class="font-heading font-bold text-base sm:text-lg text-amber-800 bg-amber-100 border-2 border-amber-300 px-5 py-2 rounded-full">
+              Tap each colored card above to hear what it means!
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t-2 border-amber-100">
+          <div class="flex gap-2">
+            <button id="s4-back" class="btn-comic btn-soft px-4 py-2.5 text-sm sm:text-base">⬅ Back</button>
+            <button id="s4-replay" class="btn-comic btn-soft px-4 py-2.5 text-sm sm:text-base">🔄 Replay</button>
+          </div>
+          <button id="s4-next" class="btn-comic btn-green px-7 py-3 text-lg sm:text-xl">Try the Apple Lab! ➔</button>
+        </div>
+      `;
+
+      document.getElementById('s4-back').onclick = () => { AudioEngine.playPop(); startDiscover(2); };
+      document.getElementById('s4-replay').onclick = () => { AudioEngine.playPop(); renderScene4MinusSign(); };
+      document.getElementById('s4-next').onclick = () => {
+        AudioEngine.playPop();
+        markSceneComplete(4);
+        startDiscover(4);
+      };
+
+      // Animate visual reveal slowly
+      updateOwlSpeech("Remember our 3 apples? When 1 apple goes away, 2 are left!", 'happy', true);
+      if (!await wait(1200, token)) return;
+
+      const takenGroup = document.getElementById('s4-taken-group');
+      AudioEngine.playWhoosh();
+      gsap.fromTo(takenGroup, { x: -70, opacity: 0 }, { x: 0, opacity: 1, duration: 1.2, ease: 'power2.out' });
+      if (!await wait(1200, token)) return;
+
+      const eqEl = document.getElementById('s4-equation');
+      AudioEngine.playSuccess();
+      gsap.fromTo(eqEl, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'back.out(1.4)' });
+
+      // Highlight minus sign with gentle pulse
+      const minusCard = document.getElementById('eq-part-minus');
+      gsap.fromTo(minusCard, { scale: 1 }, { scale: 1.12, yoyo: true, repeat: 3, duration: 0.45 });
+      updateOwlSpeech("The minus sign means TAKE AWAY! Tap each card to explore!", 'cheer', true);
+
+      const cards = {
+        start: document.getElementById('eq-part-start'),
+        minus: document.getElementById('eq-part-minus'),
+        left: document.getElementById('eq-part-left')
+      };
+
+      function clearLit() {
+        Object.values(cards).forEach(c => c.classList.remove('eq-lit'));
+      }
+
+      cards.start.onclick = () => {
+        clearLit();
+        cards.start.classList.add('eq-lit');
+        explored.add('start');
+        AudioEngine.playCount(3);
+        updateOwlSpeech("THREE is how many apples we had at the start!", 'happy', true);
+        ['s4-a0', 's4-a1', 's4-a2'].forEach((id, i) => {
+          setTimeout(() => gsap.fromTo(`#${id}`, { scale: 1.22 }, { scale: 1, duration: 0.35 }), i * 200);
+        });
+        checkAllExplored();
+      };
+
+      cards.minus.onclick = () => {
+        clearLit();
+        cards.minus.classList.add('eq-lit');
+        explored.add('minus');
+        AudioEngine.playWhoosh();
+        updateOwlSpeech("The MINUS sign means TAKE AWAY! Minus 1 means we took ONE apple away!", 'think', true);
+        gsap.fromTo('#s4-a2', { rotation: -12, scale: 1.2 }, { rotation: 0, scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.5)' });
+        checkAllExplored();
+      };
+
+      cards.left.onclick = () => {
+        clearLit();
+        cards.left.classList.add('eq-lit');
+        explored.add('left');
+        AudioEngine.playSuccess();
+        updateOwlSpeech("EQUALS TWO means TWO apples are left!", 'cheer', true);
+        ['s4-a0', 's4-a1'].forEach((id, i) => {
+          setTimeout(() => gsap.fromTo(`#${id}`, { y: -14 }, { y: 0, duration: 0.45, ease: 'bounce.out' }), i * 180);
+        });
+        checkAllExplored();
+      };
+
+      function checkAllExplored() {
+        if (explored.size === 3) {
+          markSceneComplete(4);
+          celebrateBurst();
+        }
+      }
+    }
+
+    /* ------------------------------------------------------------
+       SCENE 5: Interactive Subtraction Laboratory (5 − 2 = ?)
+       Supports BOTH Tap AND Touch/Mouse Drag into Basket!
+       ------------------------------------------------------------ */
+    function renderScene5Laboratory() {
+      nextToken();
+      renderInteractiveLab({
+        objKey: 'apple',
+        start: 5,
+        take: 2,
+        mode: 'discover',
+        titleText: 'Apple Subtraction Lab',
+        introMsg: "Let's take TWO apples away! Tap or drag 2 apples into the basket!",
+        onBack: () => startDiscover(3),
+        onReplay: () => renderScene5Laboratory(),
+        onComplete: () => {
+          markSceneComplete(5);
+        },
+        onNext: () => startDiscover(5),
+        nextLabel: 'Hop with Froggy! ➔'
+      });
+    }
+
+    /* ------------------------------------------------------------
+       SCENE 6: The Number Path (0 to 5 with Hoppy the Frog)
+       Part A: Watch 5 − 1 = 4 | Part B: Child hops 4 − 2 = ?
+       ------------------------------------------------------------ */
+    async function renderScene6NumberPath() {
+      const token = nextToken();
+      let part = 'demo'; // 'demo' | 'try'
+
+      function buildNumberPathScene(isDemo) {
+        const startPos = isDemo ? 5 : 4;
+        const jumpsNeeded = isDemo ? 1 : 2;
+        const targetAns = startPos - jumpsNeeded;
+        let currentPos = startPos;
+        let jumpsDone = 0;
+        let hopping = false;
+
+        stageEl.innerHTML = `
+          ${renderOwlHeader(
+            isDemo
+              ? "Meet Hoppy the Frog! We start at FIVE and jump BACK one step!"
+              : "Your turn! Hoppy starts at FOUR. Jump BACK two steps!",
+            'happy'
+          )}
+
+          <div class="flex-1 flex flex-col items-center justify-center gap-4 my-1">
+            <!-- Equation Preview -->
+            <div id="s6-eq" class="font-display text-3xl sm:text-5xl text-emerald-700 bg-emerald-50 border-4 border-emerald-200 px-6 py-2 rounded-3xl">
+              ${startPos} − ${jumpsNeeded} = <span id="s6-ans-slot" class="text-amber-500">?</span>
+            </div>
+
+            <!-- Colorful Lily Pad Number Path 0..5 -->
+            <div class="w-full max-w-2xl bg-sky-100/90 border-4 border-sky-300 rounded-3xl px-3 sm:px-5 pt-16 pb-5 relative overflow-visible">
+              <!-- Hoppy Frog positioned dynamically above current pad -->
+              <div id="s6-frog" class="absolute w-14 h-14 sm:w-20 sm:h-20 z-20 pointer-events-none" style="top: 8px; left: 0;">
+                ${SVG.frog()}
+              </div>
+
+              <!-- Lily Pads Grid -->
+              <div class="grid grid-cols-6 gap-2 sm:gap-3 relative z-10">
+                ${[0, 1, 2, 3, 4, 5].map(num => `
+                  <button id="s6-pad-${num}" data-num="${num}" class="lily-pad rounded-full aspect-square bg-gradient-to-b from-emerald-300 to-emerald-500 border-4 border-emerald-700 flex items-center justify-center font-display text-2xl sm:text-4xl text-white shadow-md">
+                    ${num}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div id="s6-controls" class="min-h-[82px] flex flex-wrap items-center justify-center gap-3">
+              ${isDemo
+                ? `<button id="s6-hop-btn" class="btn-comic btn-orange px-7 py-3.5 text-lg sm:text-xl">🐸 Watch Hoppy Jump Back 1!</button>`
+                : `<button id="s6-hop-btn" class="btn-comic btn-green px-7 py-3.5 text-lg sm:text-xl">🐸 Jump Back! (<span id="s6-jumps-left">2</span> left)</button>`
+              }
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t-2 border-amber-100">
+            <div class="flex gap-2">
+              <button id="s6-back" class="btn-comic btn-soft px-4 py-2.5 text-sm sm:text-base">⬅ Back</button>
+              <button id="s6-replay" class="btn-comic btn-soft px-4 py-2.5 text-sm sm:text-base">🔄 Replay</button>
+            </div>
+            <button id="s6-next" class="btn-comic btn-green px-7 py-3 text-lg sm:text-xl hidden">
+              ${isDemo ? 'Now My Turn! 🐸' : 'Play Practice Games! 🎮'}
+            </button>
+          </div>
+        `;
+
+        // Position frog over startPos
+        function placeFrog(pos, animate = false) {
+          const pad = document.getElementById(`s6-pad-${pos}`);
+          const frog = document.getElementById('s6-frog');
+          if (!pad || !frog) return;
+          const parentRect = frog.parentElement.getBoundingClientRect();
+          const padRect = pad.getBoundingClientRect();
+          const targetX = (padRect.left - parentRect.left) + (padRect.width / 2) - (frog.offsetWidth / 2);
+
+          document.querySelectorAll('.lily-pad').forEach(p => p.classList.remove('pad-active', 'pad-target'));
+          pad.classList.add('pad-active');
+          if (!isDemo && jumpsDone < jumpsNeeded && pos > 0) {
+            const prevPad = document.getElementById(`s6-pad-${pos - 1}`);
+            if (prevPad) prevPad.classList.add('pad-target');
+          }
+
+          if (!animate) {
+            gsap.set(frog, { x: targetX, y: 0 });
+          } else {
+            AudioEngine.playHop();
+            return new Promise(res => {
+              const tl = gsap.timeline({ onComplete: res });
+              tl.to(frog, { x: targetX, duration: 0.85, ease: 'power1.inOut' }, 0);
+              tl.to(frog, { y: -34, duration: 0.42, ease: 'power2.out' }, 0);
+              tl.to(frog, { y: 0, duration: 0.43, ease: 'bounce.out' }, 0.42);
+            });
+          }
+        }
+
+        // Wait one frame for layout measurement
+        requestAnimationFrame(() => placeFrog(startPos, false));
+        window.addEventListener('resize', () => placeFrog(currentPos, false), { once: true });
+
+        updateOwlSpeech(
+          isDemo
+            ? "We start at FIVE. Let's watch Hoppy jump BACK one step!"
+            : "Now YOU help Hoppy! Start at FOUR and jump BACK two steps!",
+          'happy', true
+        );
+
+        document.getElementById('s6-back').onclick = () => { AudioEngine.playPop(); startDiscover(4); };
+        document.getElementById('s6-replay').onclick = () => { AudioEngine.playPop(); buildNumberPathScene(isDemo); };
+        document.getElementById('s6-next').onclick = () => {
+          AudioEngine.playPop();
+          if (isDemo) {
+            buildNumberPathScene(false);
+          } else {
+            startGuidedPractice(0);
+          }
+        };
+
+        async function doOneJump() {
+          if (hopping || jumpsDone >= jumpsNeeded) return;
+          hopping = true;
+          currentPos -= 1;
+          jumpsDone += 1;
+          await placeFrog(currentPos, true);
+          if (token !== sceneToken) return;
+          hopping = false;
+
+          if (isDemo) {
+            document.getElementById('s6-ans-slot').textContent = targetAns;
+            document.getElementById('s6-controls').innerHTML = `
+              <span class="font-display text-2xl text-emerald-700 bg-emerald-100 px-5 py-2 rounded-full border-2 border-emerald-300">
+                5 − 1 = 4! Hoppy landed on FOUR!
+              </span>`;
+            AudioEngine.playSuccess();
+            celebrateBurst();
+            updateOwlSpeech("Awesome! Starting at 5 and jumping back 1 lands on FOUR! 5 minus 1 equals 4!", 'cheer', true);
+            const nextBtn = document.getElementById('s6-next');
+            nextBtn.classList.remove('hidden');
+            gsap.fromTo(nextBtn, { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.7)' });
+          } else {
+            const left = jumpsNeeded - jumpsDone;
+            if (left > 0) {
+              document.getElementById('s6-jumps-left').textContent = left;
+              updateOwlSpeech(`Great hop! Jump back ONE more step!`, 'happy', true);
+            } else {
+              // Ask child where Hoppy landed!
+              updateOwlSpeech("Where did Hoppy land? Tap the number!", 'happy', true);
+              const controls = document.getElementById('s6-controls');
+              controls.innerHTML = [1, 2, 3, 4].map(n => `<button data-val="${n}" class="answer-bubble">${n}</button>`).join('');
+              controls.querySelectorAll('.answer-bubble').forEach(btn => {
+                btn.onclick = () => {
+                  const val = Number(btn.dataset.val);
+                  if (val === targetAns) {
+                    btn.classList.add('correct-pick');
+                    document.getElementById('s6-ans-slot').textContent = targetAns;
+                    AudioEngine.playFanfare();
+                    celebrateBurst();
+                    markSceneComplete(6);
+                    updateOwlSpeech("Woohoo! 4 minus 2 equals 2! You finished all Discover scenes!", 'cheer', true);
+                    const nextBtn = document.getElementById('s6-next');
+                    nextBtn.classList.remove('hidden');
+                    gsap.fromTo(nextBtn, { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.7)' });
+                  } else {
+                    AudioEngine.playGentleTryAgain();
+                    btn.classList.add('gentle-dim');
+                    updateOwlSpeech("Look under Hoppy's feet! Which lily pad number is Hoppy standing on?", 'happy', true);
+                    gsap.fromTo(`#s6-pad-${targetAns}`, { scale: 1.2 }, { scale: 1, duration: 0.5 });
+                  }
+                };
+              });
+            }
+          }
+        }
+
+        document.getElementById('s6-hop-btn').onclick = doOneJump;
+        // Also allow tapping the target lily pad directly!
+        [0, 1, 2, 3, 4, 5].forEach(num => {
+          document.getElementById(`s6-pad-${num}`).onclick = () => {
+            if (!isDemo && num === currentPos - 1 && jumpsDone < jumpsNeeded) {
+              doOneJump();
+            }
+          };
+        });
+      }
+
+      buildNumberPathScene(true);
+    }
+
+    /* ============================================================
+       8. REUSABLE INTERACTIVE LAB & UNIFIED ACTIVITY ENGINE
+       Handles ALL 7 Practice Formats (A–G) + Scene 5 + Adventure!
+       ============================================================ */
+
+    /**
+     * Format A & B & E & Scene 5: Tap OR Drag objects into the basket!
+     */
+    function renderInteractiveLab(cfg) {
+      const token = nextToken();
+      const objInfo = getObjectInfo(cfg.objKey);
+      const expectedAns = cfg.start - cfg.take;
+
+      let removedSet = new Set();
+      let phase = cfg.take === 0 ? 'answer' : 'remove'; // Handle take=0 gracefully!
+      let hadMistake = false;
+      let isReTeaching = false;
+
+      const isAdventure = cfg.mode === 'adventure';
+      const isPlay = cfg.mode === 'play';
+
+      stageEl.innerHTML = `
+        ${renderOwlHeader(cfg.introMsg, 'happy')}
+
+        <div class="flex-1 flex flex-col items-center justify-center gap-3 my-1">
+          <!-- Header Badge & Live Equation -->
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <span class="font-heading font-bold text-xs sm:text-sm text-emerald-800 bg-emerald-100 border-2 border-emerald-200 px-3.5 py-1 rounded-full">
+              ${cfg.titleText}
+            </span>
+            <div id="lab-eq-pill" class="font-display text-2xl sm:text-4xl text-sky-700 bg-sky-50 border-3 border-sky-200 px-4 py-0.5 rounded-2xl ${cfg.showEquationEarly ? '' : 'hidden'}">
+              ${cfg.start} − ${cfg.take} = <span id="lab-eq-ans" class="text-amber-500">?</span>
+            </div>
+          </div>
+
+          <!-- Row(s) of Objects (clean 5-frame grouping for numbers > 5) -->
+          <div id="lab-tray" class="garden-table w-full max-w-xl px-4 py-5 flex flex-wrap items-center justify-center gap-3 sm:gap-4 min-h-[118px]">
+            ${Array.from({ length: cfg.start }, (_, i) => `
+              <div id="lab-item-${i}" data-idx="${i}" class="math-item ${cfg.take > 0 ? 'interactive-pulse' : ''} ${cfg.start > 6 ? 'w-14 h-14 sm:w-16 sm:h-16' : 'w-16 h-16 sm:w-22 sm:h-22'}" role="button" tabindex="0" aria-label="${objInfo.singular} ${i + 1}">
+                ${objInfo.render(i)}
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Basket Drop Zone + Taken Counter (or Helper Character) -->
+          <div class="flex flex-wrap items-center justify-center gap-4 w-full max-w-xl">
+            <div id="lab-basket-zone" class="basket-zone flex items-center gap-3 px-5 py-2.5 rounded-3xl bg-amber-50/90 border-4 border-dashed border-amber-300">
+              ${cfg.helperChar ? `<div class="w-16 h-16 sm:w-20 sm:h-20">${SVG[cfg.helperChar]()}</div>` : ''}
+              <div class="relative w-20 h-16 sm:w-24 sm:h-18">
+                ${SVG.basket()}
+              </div>
+              <div class="text-left">
+                <div class="font-heading font-bold text-sm sm:text-base text-amber-900">
+                  ${cfg.take === 0 ? 'Take away: 0' : `In basket: <span id="lab-taken-count" class="text-rose-600 text-xl">0</span> / ${cfg.take}`}
+                </div>
+                <div class="text-xs font-bold text-amber-700">
+                  ${cfg.take === 0 ? 'Nothing goes in!' : 'Tap or drag here!'}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Answer Selector Area -->
+          <div id="lab-answer-area" class="min-h-[78px] flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"></div>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t-2 border-amber-100">
+          <div class="flex flex-wrap gap-2">
+            ${cfg.onBack ? `<button id="lab-back" class="btn-comic btn-soft px-3.5 py-2 text-sm sm:text-base">⬅ Back</button>` : ''}
+            <button id="lab-replay" class="btn-comic btn-soft px-3.5 py-2 text-sm sm:text-base">🔄 Reset</button>
+            ${(isAdventure || isPlay) ? `<button id="lab-showme" class="btn-comic btn-sunny px-3.5 py-2 text-sm sm:text-base">💡 Show Me</button>` : ''}
+          </div>
+          <div class="flex gap-2">
+            ${isAdventure ? `<button id="lab-newq" class="btn-comic btn-blue px-4 py-2 text-sm sm:text-base">🎲 New Question</button>` : ''}
+            <button id="lab-next" class="btn-comic btn-green px-6 py-2.5 text-base sm:text-lg hidden">${cfg.nextLabel || 'Next ➔'}</button>
+          </div>
+        </div>
+      `;
+
+      updateOwlSpeech(cfg.introMsg, 'happy', true);
+
+      // Wire Navigation Buttons
+      if (cfg.onBack) document.getElementById('lab-back').onclick = () => { AudioEngine.playPop(); cfg.onBack(); };
+      document.getElementById('lab-replay').onclick = () => { AudioEngine.playPop(); cfg.onReplay(); };
+      if (isAdventure) document.getElementById('lab-newq').onclick = () => { AudioEngine.playPop(); cfg.onNext(); };
+      document.getElementById('lab-next').onclick = () => { AudioEngine.playPop(); cfg.onNext(); };
+
+      const showMeBtn = document.getElementById('lab-showme');
+      if (showMeBtn) {
+        showMeBtn.onclick = () => runPatientReTeach();
+      }
+
+      const basketZone = document.getElementById('lab-basket-zone');
+
+      // Remove a single item cleanly into the basket
+      function sendToBasket(idx) {
+        if (phase !== 'remove' || removedSet.has(idx) || removedSet.size >= cfg.take) return;
+        removedSet.add(idx);
+
+        const el = document.getElementById(`lab-item-${idx}`);
+        const elRect = el.getBoundingClientRect();
+        const bRect = basketZone.getBoundingClientRect();
+        const dx = (bRect.left + bRect.width / 2) - (elRect.left + elRect.width / 2);
+        const dy = (bRect.top + bRect.height / 2) - (elRect.top + elRect.height / 2);
+
+        el.classList.remove('interactive-pulse');
+        AudioEngine.playWhoosh();
+
+        gsap.to(el, {
+          x: dx,
+          y: dy,
+          scale: 0.35,
+          opacity: 0,
+          duration: 0.75,
+          ease: 'power2.inOut',
+          onComplete: () => {
+            el.classList.add('removed-ghost');
+            gsap.set(el, { x: 0, y: 0, scale: 1, opacity: 0.16 });
+          }
+        });
+
+        gsap.fromTo(basketZone, { scale: 1.07 }, { scale: 1, duration: 0.35, ease: 'back.out(2)' });
+
+        const takenEl = document.getElementById('lab-taken-count');
+        if (takenEl) takenEl.textContent = removedSet.size;
+
+        if (removedSet.size === cfg.take) {
+          phase = 'answer';
+          setTimeout(() => {
+            if (token !== sceneToken) return;
+            revealAnswerStage();
+          }, 750);
+        } else {
+          const leftToTake = cfg.take - removedSet.size;
+          updateOwlSpeech(`Nice! Take away ${NUMBER_WORDS_CAP[leftToTake]} more ${pluralize(leftToTake, cfg.objKey)}!`, 'happy', true);
+        }
+      }
+
+      // Pointer-based Drag-and-Drop + Tap Hybrid (super smooth on mobile & desktop)
+      for (let i = 0; i < cfg.start; i++) {
+        const el = document.getElementById(`lab-item-${i}`);
+        let startX = 0, startY = 0, moved = false, dragging = false;
+
+        el.addEventListener('pointerdown', (e) => {
+          if (phase === 'answer' && !removedSet.has(i)) {
+            // Allow tapping remaining objects to count them!
+            AudioEngine.playCount(i + 1);
+            gsap.fromTo(el, { scale: 1.2 }, { scale: 1, duration: 0.35 });
+            return;
+          }
+          if (phase !== 'remove' || removedSet.has(i)) return;
+          dragging = true;
+          moved = false;
+          startX = e.clientX;
+          startY = e.clientY;
+          el.setPointerCapture(e.pointerId);
+          el.style.zIndex = '40';
+          el.classList.remove('interactive-pulse');
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (Math.hypot(dx, dy) > 8) moved = true;
+          if (moved) {
+            gsap.set(el, { x: dx, y: dy, scale: 1.12 });
+            const bRect = basketZone.getBoundingClientRect();
+            const over = e.clientX >= bRect.left - 24 && e.clientX <= bRect.right + 24 && e.clientY >= bRect.top - 24 && e.clientY <= bRect.bottom + 24;
+            basketZone.classList.toggle('drag-over', over);
+          }
+        });
+
+        el.addEventListener('pointerup', (e) => {
+          if (!dragging) return;
+          dragging = false;
+          el.style.zIndex = '';
+          basketZone.classList.remove('drag-over');
+
+          if (!moved) {
+            // Simple tap sends it straight into the basket!
+            sendToBasket(i);
+          } else {
+            const bRect = basketZone.getBoundingClientRect();
+            const over = e.clientX >= bRect.left - 35 && e.clientX <= bRect.right + 35 && e.clientY >= bRect.top - 35 && e.clientY <= bRect.bottom + 35;
+            if (over) {
+              sendToBasket(i);
+            } else {
+              gsap.to(el, { x: 0, y: 0, scale: 1, duration: 0.35, ease: 'back.out(1.7)' });
+              el.classList.add('interactive-pulse');
+            }
+          }
+        });
+      }
+
+      function revealAnswerStage() {
+        document.getElementById('lab-eq-pill').classList.remove('hidden');
+
+        // Highlight remaining items & let child tap to count
+        let remCount = 0;
+        for (let i = 0; i < cfg.start; i++) {
+          const el = document.getElementById(`lab-item-${i}`);
+          el.classList.remove('interactive-pulse');
+          if (!removedSet.has(i)) {
+            remCount++;
+            el.classList.add('counted-glow');
+          }
+        }
+
+        const askLine = expectedAns === 0
+          ? `Oh! All ${objInfo.plural} went into the basket! How many are left?`
+          : cfg.take === 0
+            ? `We took ZERO away! How many ${objInfo.plural} are still here?`
+            : `Look at what is left! ${cfg.start} minus ${cfg.take} equals how many?`;
+
+        updateOwlSpeech(askLine, 'happy', true);
+
+        const choices = generateAnswerChoices(expectedAns, cfg.start);
+        const area = document.getElementById('lab-answer-area');
+        area.innerHTML = choices.map(c => `<button data-val="${c}" class="answer-bubble">${c}</button>`).join('');
+
+        area.querySelectorAll('.answer-bubble').forEach(btn => {
+          btn.onclick = () => {
+            if (phase === 'done' || isReTeaching) return;
+            const val = Number(btn.dataset.val);
+            if (val === expectedAns) {
+              phase = 'done';
+              btn.classList.add('correct-pick');
+              document.getElementById('lab-eq-ans').textContent = expectedAns;
+              AudioEngine.playSuccess();
+              celebrateBurst();
+
+              recordAnswerResult({ isCorrect: true, neededHelp: hadMistake, isSymbolic: !!cfg.showEquationEarly });
+              if (cfg.onComplete) cfg.onComplete();
+
+              const praise = expectedAns === 0
+                ? `Yay! ${cfg.start} minus ${cfg.take} equals ZERO! None are left!`
+                : `Yay! ${cfg.start} minus ${cfg.take} equals ${NUMBER_WORDS_CAP[expectedAns]}! ${NUMBER_WORDS_CAP[expectedAns]} ${pluralize(expectedAns, cfg.objKey)} left!`;
+              updateOwlSpeech(praise, 'cheer', true);
+
+              const nextBtn = document.getElementById('lab-next');
+              nextBtn.classList.remove('hidden');
+              gsap.fromTo(nextBtn, { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.7)' });
+            } else {
+              // Patient adaptive re-teaching! Never say "Wrong!"
+              hadMistake = true;
+              recordAnswerResult({ isCorrect: false, neededHelp: true, isSymbolic: !!cfg.showEquationEarly });
+              AudioEngine.playGentleTryAgain();
+              btn.classList.add('gentle-dim');
+              runPatientReTeach();
+            }
+          };
+        });
+      }
+
+      // Slow, patient tutoring sequence: restore -> count together -> remove -> highlight left
+      async function runPatientReTeach() {
+        if (isReTeaching) return;
+        isReTeaching = true;
+        hadMistake = true;
+        updateOwlSpeech("Let's look closely together! First, let's count all of them...", 'happy', true);
+
+        // 1. Restore all objects visually
+        for (let i = 0; i < cfg.start; i++) {
+          const el = document.getElementById(`lab-item-${i}`);
+          el.classList.remove('removed-ghost', 'counted-glow', 'interactive-pulse');
+          const oldB = el.querySelector('.count-badge');
+          if (oldB) oldB.remove();
+          gsap.set(el, { x: 0, y: 0, scale: 1, opacity: 1 });
+        }
+        if (!await wait(700, token)) return;
+
+        // 2. Count original objects together slowly
+        for (let i = 0; i < cfg.start; i++) {
+          const el = document.getElementById(`lab-item-${i}`);
+          AudioEngine.playCount(i + 1);
+          gsap.fromTo(el, { scale: 1.2 }, { scale: 1, duration: 0.35 });
+          if (!await wait(420, token)) return;
+        }
+
+        // 3. Slowly animate taking away cfg.take
+        removedSet.clear();
+        if (cfg.take > 0) {
+          updateOwlSpeech(`Now we take ${NUMBER_WORDS_CAP[cfg.take]} away...`, 'think', true);
+          if (!await wait(600, token)) return;
+          for (let idx = cfg.start - 1; idx >= expectedAns; idx--) {
+            removedSet.add(idx);
+            const el = document.getElementById(`lab-item-${idx}`);
+            AudioEngine.playWhoosh();
+            gsap.to(el, { y: 40, opacity: 0.16, scale: 0.85, duration: 0.7 });
+            if (!await wait(650, token)) return;
+          }
+          const takenEl = document.getElementById('lab-taken-count');
+          if (takenEl) takenEl.textContent = cfg.take;
+        }
+
+        // 4. Highlight remaining objects one by one with number badges
+        if (expectedAns > 0) {
+          updateOwlSpeech("Now let's count how many are LEFT!", 'happy', true);
+          if (!await wait(550, token)) return;
+          for (let i = 0; i < expectedAns; i++) {
+            const el = document.getElementById(`lab-item-${i}`);
+            el.classList.add('counted-glow');
+            AudioEngine.playCount(i + 1);
+            const badge = document.createElement('div');
+            badge.className = 'count-badge';
+            badge.textContent = i + 1;
+            el.appendChild(badge);
+            gsap.fromTo(badge, { scale: 0 }, { scale: 1, duration: 0.35, ease: 'back.out(2)' });
+            if (!await wait(550, token)) return;
+          }
+        } else {
+          updateOwlSpeech("Look! ZERO are left!", 'happy', true);
+        }
+
+        phase = 'answer';
+        isReTeaching = false;
+        if (!document.querySelector('#lab-answer-area .answer-bubble')) {
+          revealAnswerStage();
+        } else {
+          updateOwlSpeech("Now tap the number that shows how many are LEFT!", 'happy', true);
+        }
+      }
+
+      // If take === 0, go straight to observing & answering after a brief moment
+      if (cfg.take === 0) {
+        setTimeout(() => {
+          if (token === sceneToken) revealAnswerStage();
+        }, 900);
+      }
+    }
+
+    /**
+     * Format C & D: Watch Slow Animated Removal, Count What Remains & Complete Equation
+     */
+    async function renderWatchAndCountActivity(cfg) {
+      const token = nextToken();
+      const objInfo = getObjectInfo(cfg.objKey);
+      const expectedAns = cfg.start - cfg.take;
+      let hadMistake = false;
+      let isBusy = false;
+      let phase = 'animating';
+
+      const animStyles = ['bunny', 'monster', 'float', 'house'];
+      const animStyle = cfg.animStyle || animStyles[Math.floor(Math.random() * animStyles.length)];
+
+      stageEl.innerHTML = `
+        ${renderOwlHeader(cfg.introMsg, 'happy')}
+
+        <div class="flex-1 flex flex-col items-center justify-center gap-3 my-1">
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <span class="font-heading font-bold text-xs sm:text-sm text-indigo-800 bg-indigo-100 border-2 border-indigo-200 px-3.5 py-1 rounded-full">
+              ${cfg.titleText}
+            </span>
+            <div id="wc-eq" class="font-display text-3xl sm:text-4xl text-sky-700 bg-sky-50 border-3 border-sky-200 px-5 py-0.5 rounded-2xl">
+              ${cfg.start} − ${cfg.take} = <span id="wc-ans-slot" class="text-amber-500">?</span>
+            </div>
+          </div>
+
+          <div class="w-full max-w-2xl flex flex-col sm:flex-row items-center justify-center gap-4 py-2">
+            <div id="wc-tray" class="flex-1 w-full bg-amber-50/90 border-4 border-amber-200 rounded-3xl px-4 py-5 flex flex-wrap items-center justify-center gap-3 sm:gap-4 min-h-[126px]">
+              ${Array.from({ length: cfg.start }, (_, i) => `
+                <button id="wc-item-${i}" class="math-item ${cfg.start > 6 ? 'w-14 h-14 sm:w-16 sm:h-16' : 'w-16 h-16 sm:w-22 sm:h-22'}" aria-label="${objInfo.singular} ${i + 1}">
+                  ${objInfo.render(i)}
+                </button>
+              `).join('')}
+            </div>
+
+            ${animStyle !== 'float' ? `
+              <div id="wc-prop" class="w-22 h-22 sm:w-28 sm:h-28 shrink-0">
+                ${SVG[animStyle === 'bunny' ? 'bunny' : animStyle === 'monster' ? 'monster' : 'house']()}
+              </div>` : ''}
+          </div>
+
+          <div id="wc-answer-area" class="min-h-[78px] flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t-2 border-amber-100">
+          <div class="flex flex-wrap gap-2">
+            <button id="wc-replay" class="btn-comic btn-soft px-3.5 py-2 text-sm sm:text-base">🔄 Replay</button>
+            <button id="wc-showme" class="btn-comic btn-sunny px-3.5 py-2 text-sm sm:text-base">💡 Show Me</button>
+          </div>
+          <div class="flex gap-2">
+            ${cfg.mode === 'adventure' ? `<button id="wc-newq" class="btn-comic btn-blue px-4 py-2 text-sm sm:text-base">🎲 New Question</button>` : ''}
+            <button id="wc-next" class="btn-comic btn-green px-6 py-2.5 text-base sm:text-lg hidden">${cfg.nextLabel || 'Next ➔'}</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('wc-replay').onclick = () => { AudioEngine.playPop(); runDemoSequence(false); };
+      document.getElementById('wc-showme').onclick = () => { AudioEngine.playPop(); hadMistake = true; runDemoSequence(true); };
+      if (cfg.mode === 'adventure') document.getElementById('wc-newq').onclick = () => { AudioEngine.playPop(); cfg.onNext(); };
+      document.getElementById('wc-next').onclick = () => { AudioEngine.playPop(); cfg.onNext(); };
+
+      // Allow tapping remaining items to count
+      for (let i = 0; i < cfg.start; i++) {
+        const el = document.getElementById(`wc-item-${i}`);
+        el.onclick = () => {
+          if (i < expectedAns && phase === 'answer') {
+            AudioEngine.playCount(i + 1);
+            gsap.fromTo(el, { scale: 1.2 }, { scale: 1, duration: 0.35 });
+          }
+        };
+      }
+
+      async function runDemoSequence(withCountBadges) {
+        if (isBusy) return;
+        isBusy = true;
+        phase = 'animating';
+
+        // Reset all items cleanly
+        for (let i = 0; i < cfg.start; i++) {
+          const el = document.getElementById(`wc-item-${i}`);
+          el.classList.remove('counted-glow', 'removed-ghost');
+          const b = el.querySelector('.count-badge');
+          if (b) b.remove();
+          gsap.set(el, { x: 0, y: 0, scale: 1, opacity: 1, rotation: 0 });
+        }
+
+        updateOwlSpeech(`We start with ${NUMBER_WORDS_CAP[cfg.start]} ${pluralize(cfg.start, cfg.objKey)}!`, 'happy', true);
+        if (!await wait(950, token)) return;
+
+        if (withCountBadges) {
+          for (let i = 0; i < cfg.start; i++) {
+            AudioEngine.playCount(i + 1);
+            gsap.fromTo(`#wc-item-${i}`, { scale: 1.2 }, { scale: 1, duration: 0.35 });
+            if (!await wait(380, token)) return;
+          }
+        }
+
+        if (cfg.take > 0) {
+          updateOwlSpeech(`Now ${NUMBER_WORDS_CAP[cfg.take]} ${cfg.take === 1 ? 'goes' : 'go'} away! Watch carefully!`, 'think', true);
+          if (!await wait(700, token)) return;
+
+          const prop = document.getElementById('wc-prop');
+          for (let idx = cfg.start - 1; idx >= expectedAns; idx--) {
+            const el = document.getElementById(`wc-item-${idx}`);
+            if (animStyle === 'float') {
+              AudioEngine.playWhoosh();
+              await new Promise(res => gsap.to(el, { y: -130, opacity: 0, rotation: 14, duration: 1.1, ease: 'power1.in', onComplete: res }));
+            } else if (prop) {
+              if (animStyle === 'monster') AudioEngine.playChomp();
+              else AudioEngine.playWhoosh();
+              const r1 = el.getBoundingClientRect();
+              const r2 = prop.getBoundingClientRect();
+              gsap.fromTo(prop, { scale: 1 }, { scale: 1.12, yoyo: true, repeat: 1, duration: 0.28 });
+              await new Promise(res => gsap.to(el, {
+                x: (r2.left + r2.width / 2) - (r1.left + r1.width / 2),
+                y: (r2.top + r2.height / 2) - (r1.top + r1.height / 2),
+                scale: 0.25, opacity: 0, duration: 1.0, ease: 'power1.inOut', onComplete: res
+              }));
+            }
+            if (token !== sceneToken) return;
+            if (!await wait(250, token)) return;
+          }
+        } else {
+          updateOwlSpeech(`We take ZERO away! Nothing leaves!`, 'happy', true);
+          if (!await wait(950, token)) return;
+        }
+
+        // Highlight remaining
+        for (let i = 0; i < expectedAns; i++) {
+          const el = document.getElementById(`wc-item-${i}`);
+          el.classList.add('counted-glow');
+          if (withCountBadges) {
+            AudioEngine.playCount(i + 1);
+            const b = document.createElement('div');
+            b.className = 'count-badge';
+            b.textContent = i + 1;
+            el.appendChild(b);
+            gsap.fromTo(b, { scale: 0 }, { scale: 1, duration: 0.3, ease: 'back.out(2)' });
+            if (!await wait(450, token)) return;
+          }
+        }
+
+        phase = 'answer';
+        isBusy = false;
+        updateOwlSpeech(`How many ${objInfo.plural} are LEFT? Tap the answer!`, 'happy', true);
+
+        const area = document.getElementById('wc-answer-area');
+        if (!area.querySelector('.answer-bubble')) {
+          const choices = generateAnswerChoices(expectedAns, cfg.start);
+          area.innerHTML = choices.map(c => `<button data-val="${c}" class="answer-bubble">${c}</button>`).join('');
+          area.querySelectorAll('.answer-bubble').forEach(btn => {
+            btn.onclick = () => {
+              if (phase !== 'answer' || isBusy) return;
+              const val = Number(btn.dataset.val);
+              if (val === expectedAns) {
+                phase = 'done';
+                btn.classList.add('correct-pick');
+                document.getElementById('wc-ans-slot').textContent = expectedAns;
+                AudioEngine.playSuccess();
+                celebrateBurst();
+                recordAnswerResult({ isCorrect: true, neededHelp: hadMistake, isSymbolic: true });
+                if (cfg.onComplete) cfg.onComplete();
+                updateOwlSpeech(`Awesome! ${cfg.start} minus ${cfg.take} equals ${NUMBER_WORDS_CAP[expectedAns]}!`, 'cheer', true);
+                const nextBtn = document.getElementById('wc-next');
+                nextBtn.classList.remove('hidden');
+                gsap.fromTo(nextBtn, { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.7)' });
+              } else {
+                hadMistake = true;
+                recordAnswerResult({ isCorrect: false, neededHelp: true, isSymbolic: true });
+                AudioEngine.playGentleTryAgain();
+                btn.classList.add('gentle-dim');
+                runDemoSequence(true);
+              }
+            };
+          });
+        }
+      }
+
+      runDemoSequence(false);
+    }
+
+    /**
+     * Format F: Find the Missing Number (e.g., 5 − ? = 3) with Visual Grouping!
+     */
+    function renderMissingNumberActivity(cfg) {
+      const token = nextToken();
+      const objInfo = getObjectInfo(cfg.objKey);
+      const stays = cfg.start - cfg.take;
+      const missingTake = cfg.take;
+      let tappedExtra = new Set();
+      let hadMistake = false;
+      let phase = 'explore';
+
+      stageEl.innerHTML = `
+        ${renderOwlHeader(`Mystery time! We have ${NUMBER_WORDS_CAP[cfg.start]} ${pluralize(cfg.start, cfg.objKey)}, and we want ${NUMBER_WORDS_CAP[stays]} to stay!`, 'think')}
+
+        <div class="flex-1 flex flex-col items-center justify-center gap-3 my-1">
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <span class="font-heading font-bold text-xs sm:text-sm text-purple-800 bg-purple-100 border-2 border-purple-200 px-3.5 py-1 rounded-full">
+              🔍 Find the Missing Number
+            </span>
+            <div class="font-display text-3xl sm:text-5xl text-purple-700 bg-purple-50 border-3 border-purple-200 px-5 py-1 rounded-2xl">
+              ${cfg.start} − <span id="mn-slot" class="text-rose-500">?</span> = ${stays}
+            </div>
+          </div>
+
+          <!-- Visual Split: Stay Frame vs Extra Objects to Take Away -->
+          <div class="w-full max-w-2xl flex flex-wrap items-center justify-center gap-4 py-2">
+            <!-- Objects that STAY -->
+            <div class="stay-frame px-4 py-4 flex flex-col items-center gap-2">
+              <span class="font-heading font-bold text-xs sm:text-sm text-emerald-700 bg-white px-3 py-0.5 rounded-full border border-emerald-300">
+                ${stays} ${pluralize(stays, cfg.objKey)} stay here!
+              </span>
+              <div class="flex flex-wrap items-center justify-center gap-2.5 min-h-[72px]">
+                ${stays === 0
+                  ? `<span class="font-heading font-bold text-emerald-600/70 px-3">Empty (0 stay)</span>`
+                  : Array.from({ length: stays }, (_, i) => `
+                    <div class="${cfg.start > 6 ? 'w-12 h-12 sm:w-15 sm:h-15' : 'w-15 h-15 sm:w-20 sm:h-20'}">
+                      ${objInfo.render(i)}
+                    </div>
+                  `).join('')}
+              </div>
+            </div>
+
+            <!-- Extra Objects (Tap to count how many go away!) -->
+            <div class="bg-rose-50/80 border-4 border-dashed border-rose-300 rounded-3xl px-4 py-4 flex flex-col items-center gap-2">
+              <span class="font-heading font-bold text-xs sm:text-sm text-rose-700 bg-white px-3 py-0.5 rounded-full border border-rose-200">
+                How many go away? Tap to count!
+              </span>
+              <div class="flex flex-wrap items-center justify-center gap-2.5 min-h-[72px]">
+                ${missingTake === 0
+                  ? `<span class="font-heading font-bold text-rose-500 px-3">None go away (0)!</span>`
+                  : Array.from({ length: missingTake }, (_, i) => `
+                    <button id="mn-extra-${i}" class="math-item interactive-pulse ${cfg.start > 6 ? 'w-12 h-12 sm:w-15 sm:h-15' : 'w-15 h-15 sm:w-20 sm:h-20'}">
+                      ${objInfo.render(stays + i)}
+                    </button>
+                  `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div id="mn-answer-area" class="min-h-[78px] flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t-2 border-amber-100">
+          <div class="flex flex-wrap gap-2">
+            <button id="mn-replay" class="btn-comic btn-soft px-3.5 py-2 text-sm sm:text-base">🔄 Replay</button>
+            <button id="mn-showme" class="btn-comic btn-sunny px-3.5 py-2 text-sm sm:text-base">💡 Show Me</button>
+          </div>
+          <div class="flex gap-2">
+            ${cfg.mode === 'adventure' ? `<button id="mn-newq" class="btn-comic btn-blue px-4 py-2 text-sm sm:text-base">🎲 New Question</button>` : ''}
+            <button id="mn-next" class="btn-comic btn-green px-6 py-2.5 text-base sm:text-lg hidden">${cfg.nextLabel || 'Next ➔'}</button>
+          </div>
+        </div>
+      `;
+
+      updateOwlSpeech(`We start with ${NUMBER_WORDS_CAP[cfg.start]}. Look at the pink box! How many must go away so ${NUMBER_WORDS_CAP[stays]} stay?`, 'think', true);
+
+      document.getElementById('mn-replay').onclick = () => { AudioEngine.playPop(); renderMissingNumberActivity(cfg); };
+      if (cfg.mode === 'adventure') document.getElementById('mn-newq').onclick = () => { AudioEngine.playPop(); cfg.onNext(); };
+      document.getElementById('mn-next').onclick = () => { AudioEngine.playPop(); cfg.onNext(); };
+
+      // Let child tap extra objects to count them
+      for (let i = 0; i < missingTake; i++) {
+        const el = document.getElementById(`mn-extra-${i}`);
+        el.onclick = () => {
+          if (tappedExtra.has(i)) {
+            AudioEngine.playPop();
+            return;
+          }
+          tappedExtra.add(i);
+          el.classList.remove('interactive-pulse');
+          el.classList.add('counted-glow');
+          AudioEngine.playCount(tappedExtra.size);
+          const b = document.createElement('div');
+          b.className = 'count-badge';
+          b.textContent = tappedExtra.size;
+          el.appendChild(b);
+          gsap.fromTo(b, { scale: 0 }, { scale: 1, duration: 0.3, ease: 'back.out(2)' });
+        };
+      }
+
+      async function showMeMissing() {
+        hadMistake = true;
+        updateOwlSpeech(`Let's count the ones in the pink box together!`, 'happy', true);
+        for (let i = 0; i < missingTake; i++) {
+          const el = document.getElementById(`mn-extra-${i}`);
+          if (!el) continue;
+          AudioEngine.playCount(i + 1);
+          el.classList.add('counted-glow');
+          const old = el.querySelector('.count-badge');
+          if (old) old.remove();
+          const b = document.createElement('div');
+          b.className = 'count-badge';
+          b.textContent = i + 1;
+          el.appendChild(b);
+          gsap.fromTo(el, { scale: 1.2 }, { scale: 1, duration: 0.4 });
+          if (!await wait(550, token)) return;
+        }
+        updateOwlSpeech(`${NUMBER_WORDS_CAP[missingTake]} go away! Tap ${missingTake}!`, 'happy', true);
+      }
+
+      document.getElementById('mn-showme').onclick = showMeMissing;
+
+      // Render answer bubbles
+      const choices = generateAnswerChoices(missingTake, cfg.start);
+      const area = document.getElementById('mn-answer-area');
+      area.innerHTML = choices.map(c => `<button data-val="${c}" class="answer-bubble">${c}</button>`).join('');
+      area.querySelectorAll('.answer-bubble').forEach(btn => {
+        btn.onclick = () => {
+          if (phase === 'done') return;
+          const val = Number(btn.dataset.val);
+          if (val === missingTake) {
+            phase = 'done';
+            btn.classList.add('correct-pick');
+            document.getElementById('mn-slot').textContent = missingTake;
+            AudioEngine.playSuccess();
+            celebrateBurst();
+            recordAnswerResult({ isCorrect: true, neededHelp: hadMistake, isSymbolic: true });
+            if (cfg.onComplete) cfg.onComplete();
+            updateOwlSpeech(`You solved the mystery! ${cfg.start} minus ${missingTake} equals ${stays}!`, 'cheer', true);
+            const nextBtn = document.getElementById('mn-next');
+            nextBtn.classList.remove('hidden');
+            gsap.fromTo(nextBtn, { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.7)' });
+          } else {
+            hadMistake = true;
+            recordAnswerResult({ isCorrect: false, neededHelp: true, isSymbolic: true });
+            AudioEngine.playGentleTryAgain();
+            btn.classList.add('gentle-dim');
+            showMeMissing();
+          }
+        };
+      });
+    }
+
+    /**
+     * Format G: Number Path Frog Hopping Practice (works for 0–5 and up to 0–10!)
+     */
+    function renderNumberPathActivity(cfg) {
+      const token = nextToken();
+      const maxNum = cfg.start <= 5 ? 5 : 10;
+      const targetAns = cfg.start - cfg.take;
+      let currentPos = cfg.start;
+      let jumpsDone = 0;
+      let hopping = false;
+      let hadMistake = false;
+      let phase = cfg.take === 0 ? 'answer' : 'hop';
+
+      stageEl.innerHTML = `
+        ${renderOwlHeader(
+          cfg.take === 0
+            ? `Hoppy starts at ${NUMBER_WORDS_CAP[cfg.start]} and jumps ZERO steps!`
+            : `Help Hoppy start at ${NUMBER_WORDS_CAP[cfg.start]} and jump BACK ${NUMBER_WORDS_CAP[cfg.take]} ${cfg.take === 1 ? 'step' : 'steps'}!`,
+          'happy'
+        )}
+
+        <div class="flex-1 flex flex-col items-center justify-center gap-4 my-1">
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <span class="font-heading font-bold text-xs sm:text-sm text-emerald-800 bg-emerald-100 border-2 border-emerald-200 px-3.5 py-1 rounded-full">
+              🐸 Frog Number Path
+            </span>
+            <div class="font-display text-3xl sm:text-4xl text-emerald-700 bg-emerald-50 border-3 border-emerald-200 px-5 py-0.5 rounded-2xl">
+              ${cfg.start} − ${cfg.take} = <span id="np-ans-slot" class="text-amber-500">?</span>
+            </div>
+          </div>
+
+          <!-- Number Path Container -->
+          <div class="w-full max-w-2xl bg-sky-100/90 border-4 border-sky-300 rounded-3xl px-2 sm:px-4 pt-14 pb-4 relative">
+            <div id="np-frog" class="absolute w-12 h-12 sm:w-16 sm:h-16 z-20 pointer-events-none" style="top: 6px; left: 0;">
+              ${SVG.frog()}
+            </div>
+
+            <div class="grid ${maxNum === 5 ? 'grid-cols-6 gap-2 sm:gap-3' : 'grid-cols-6 sm:grid-cols-11 gap-1.5'} relative z-10">
+              ${Array.from({ length: maxNum + 1 }, (_, n) => `
+                <button id="np-pad-${n}" class="lily-pad rounded-full aspect-square bg-gradient-to-b from-emerald-300 to-emerald-500 border-3 border-emerald-700 flex items-center justify-center font-display ${maxNum === 5 ? 'text-2xl sm:text-3xl' : 'text-lg sm:text-2xl'} text-white shadow-md">
+                  ${n}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div id="np-controls" class="min-h-[78px] flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+            ${cfg.take > 0 ? `
+              <button id="np-hop-btn" class="btn-comic btn-orange px-7 py-3 text-lg sm:text-xl">
+                🐸 Jump Back! (<span id="np-left">${cfg.take}</span> left)
+              </button>
+            ` : ''}
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t-2 border-amber-100">
+          <div class="flex flex-wrap gap-2">
+            <button id="np-replay" class="btn-comic btn-soft px-3.5 py-2 text-sm sm:text-base">🔄 Replay</button>
+            <button id="np-showme" class="btn-comic btn-sunny px-3.5 py-2 text-sm sm:text-base">💡 Show Me</button>
+          </div>
+          <div class="flex gap-2">
+            ${cfg.mode === 'adventure' ? `<button id="np-newq" class="btn-comic btn-blue px-4 py-2 text-sm sm:text-base">🎲 New Question</button>` : ''}
+            <button id="np-next" class="btn-comic btn-green px-6 py-2.5 text-base sm:text-lg hidden">${cfg.nextLabel || 'Next ➔'}</button>
+          </div>
+        </div>
+      `;
+
+      function placeFrog(pos, animate = false) {
+        const pad = document.getElementById(`np-pad-${pos}`);
+        const frog = document.getElementById('np-frog');
+        if (!pad || !frog) return Promise.resolve();
+        const parentRect = frog.parentElement.getBoundingClientRect();
+        const padRect = pad.getBoundingClientRect();
+        const tx = (padRect.left - parentRect.left) + (padRect.width / 2) - (frog.offsetWidth / 2);
+        const ty = (padRect.top - parentRect.top) - frog.offsetHeight + 14;
+
+        document.querySelectorAll('#main-stage .lily-pad').forEach(p => p.classList.remove('pad-active', 'pad-target'));
+        pad.classList.add('pad-active');
+        if (jumpsDone < cfg.take && pos > 0) {
+          const prev = document.getElementById(`np-pad-${pos - 1}`);
+          if (prev) prev.classList.add('pad-target');
+        }
+
+        if (!animate) {
+          gsap.set(frog, { x: tx, y: ty });
+          return Promise.resolve();
+        }
+        AudioEngine.playHop();
+        return new Promise(res => {
+          const tl = gsap.timeline({ onComplete: res });
+          tl.to(frog, { x: tx, duration: 0.72, ease: 'power1.inOut' }, 0);
+          tl.to(frog, { y: ty - 30, duration: 0.36, ease: 'power2.out' }, 0);
+          tl.to(frog, { y: ty, duration: 0.36, ease: 'bounce.out' }, 0.36);
+        });
+      }
+
+      requestAnimationFrame(() => placeFrog(currentPos, false));
+
+      document.getElementById('np-replay').onclick = () => { AudioEngine.playPop(); renderNumberPathActivity(cfg); };
+      if (cfg.mode === 'adventure') document.getElementById('np-newq').onclick = () => { AudioEngine.playPop(); cfg.onNext(); };
+      document.getElementById('np-next').onclick = () => { AudioEngine.playPop(); cfg.onNext(); };
+
+      async function doJump() {
+        if (hopping || jumpsDone >= cfg.take) return;
+        hopping = true;
+        currentPos -= 1;
+        jumpsDone += 1;
+        await placeFrog(currentPos, true);
+        if (token !== sceneToken) return;
+        hopping = false;
+
+        const left = cfg.take - jumpsDone;
+        if (left > 0) {
+          const leftEl = document.getElementById('np-left');
+          if (leftEl) leftEl.textContent = left;
+        } else {
+          phase = 'answer';
+          showAnswerBubbles();
+        }
+      }
+
+      function showAnswerBubbles() {
+        updateOwlSpeech("Where did Hoppy land? Tap the number!", 'happy', true);
+        const choices = generateAnswerChoices(targetAns, maxNum);
+        const area = document.getElementById('np-controls');
+        area.innerHTML = choices.map(c => `<button data-val="${c}" class="answer-bubble">${c}</button>`).join('');
+        area.querySelectorAll('.answer-bubble').forEach(btn => {
+          btn.onclick = () => {
+            if (phase === 'done') return;
+            const val = Number(btn.dataset.val);
+            if (val === targetAns) {
+              phase = 'done';
+              btn.classList.add('correct-pick');
+              document.getElementById('np-ans-slot').textContent = targetAns;
+              AudioEngine.playSuccess();
+              celebrateBurst();
+              recordAnswerResult({ isCorrect: true, neededHelp: hadMistake, isSymbolic: true });
+              if (cfg.onComplete) cfg.onComplete();
+              updateOwlSpeech(`Hop-tastic! ${cfg.start} minus ${cfg.take} equals ${NUMBER_WORDS_CAP[targetAns]}!`, 'cheer', true);
+              const nextBtn = document.getElementById('np-next');
+              nextBtn.classList.remove('hidden');
+              gsap.fromTo(nextBtn, { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.7)' });
+            } else {
+              hadMistake = true;
+              recordAnswerResult({ isCorrect: false, neededHelp: true, isSymbolic: true });
+              AudioEngine.playGentleTryAgain();
+              btn.classList.add('gentle-dim');
+              updateOwlSpeech("Look right under Hoppy! Tap the lily pad number Hoppy is on!", 'happy', true);
+              gsap.fromTo(`#np-pad-${targetAns}`, { scale: 1.25 }, { scale: 1, duration: 0.5 });
+            }
+          };
+        });
+      }
+
+      document.getElementById('np-showme').onclick = async () => {
+        hadMistake = true;
+        currentPos = cfg.start;
+        jumpsDone = 0;
+        await placeFrog(currentPos, false);
+        updateOwlSpeech(`Watch Hoppy start at ${cfg.start} and jump back ${cfg.take}!`, 'happy', true);
+        if (!await wait(700, token)) return;
+        for (let k = 0; k < cfg.take; k++) {
+          await doJump();
+          if (!await wait(450, token)) return;
+        }
+        if (cfg.take === 0) showAnswerBubbles();
+      };
+
+      const hopBtn = document.getElementById('np-hop-btn');
+      if (hopBtn) hopBtn.onclick = doJump;
+
+      for (let n = 0; n <= maxNum; n++) {
+        const pad = document.getElementById(`np-pad-${n}`);
+        pad.onclick = () => {
+          if (n === currentPos - 1 && jumpsDone < cfg.take) doJump();
+        };
+      }
+
+      if (cfg.take === 0) {
+        setTimeout(() => { if (token === sceneToken) showAnswerBubbles(); }, 800);
+      }
+    }
+
+    // Generate clean, non-negative, unique answer choices around expectedAns
+    function generateAnswerChoices(correct, maxBound) {
+      const set = new Set([correct]);
+      const candidates = [correct - 1, correct + 1, correct - 2, correct + 2, 0, 1, 2, 3, 4, 5];
+      for (const c of candidates) {
+        if (set.size >= 4) break;
+        if (c >= 0 && c <= Math.max(5, maxBound)) set.add(c);
+      }
+      return Array.from(set).sort((a, b) => a - b);
+    }
+
+    /* ============================================================
+       9. AREA 2: PLAY — "YOUR TURN, LITTLE EXPLORER!" (Guided Practice)
+       Covers all 8 core facts & all 7 interactive formats (A–G)!
+       ============================================================ */
+    const GUIDED_TASKS = [
+      // 1. 2 − 1 (Format A: Tap to remove)
+      { start: 2, take: 1, format: 'tap_drag', objKey: 'apple', title: 'Tap to Take Away', intro: 'We have 2 apples. Tap 1 apple to put it in the basket!' },
+      // 2. 3 − 1 (Format B: Drag to basket)
+      { start: 3, take: 1, format: 'tap_drag', objKey: 'strawberry', title: 'Drag to the Basket', intro: 'Drag (or tap) 1 sweet strawberry into the basket!' },
+      // 3. 3 − 2 (Format C: Count what remains)
+      { start: 3, take: 2, format: 'watch_count', objKey: 'balloon', animStyle: 'float', title: 'Count What Remains', intro: 'Watch 2 balloons float away, then count what is left!' },
+      // 4. 4 − 1 (Format D: Complete the equation)
+      { start: 4, take: 1, format: 'equation_lab', objKey: 'duck', title: 'Complete the Equation', intro: 'Solve 4 − 1! Tap or drag 1 rubber duck into the basket!' },
+      // 5. 4 − 2 (Format E: Help the character)
+      { start: 4, take: 2, format: 'help_char', objKey: 'cookie', helperChar: 'bunny', title: 'Help Binky the Bunny!', intro: 'Binky has 4 cookies and wants to pack 2 in his basket! Help Binky!' },
+      // 6. 5 − 1 (Format G: Number path)
+      { start: 5, take: 1, format: 'number_path', objKey: 'apple', title: 'Frog Number Path', intro: 'Help Hoppy jump back 1 step from 5!' },
+      // 7. 5 − 2 (Format F: Find the missing number)
+      { start: 5, take: 2, format: 'missing_num', objKey: 'cupcake', title: 'Find the Missing Number', intro: 'We have 5 cupcakes and 3 stay. How many go away?' },
+      // 8. 5 − 3 (Format E/D: Help Monster & Equation)
+      { start: 5, take: 3, format: 'watch_count', objKey: 'cookie', animStyle: 'monster', title: 'Munchy Snack Time!', intro: 'Munchy eats 3 of the 5 cookies! How many are left?' }
+    ];
+
+    function startGuidedPractice(idx = 0) {
+      currentArea = 'play';
+      guidedIndex = idx % GUIDED_TASKS.length;
+      updateNavHighlight();
+
+      setProgressBar(true, `Play: Activity ${guidedIndex + 1} of ${GUIDED_TASKS.length}`, GUIDED_TASKS.length, guidedIndex, progress.guidedCompleted);
+
+      const task = GUIDED_TASKS[guidedIndex];
+      const isLast = guidedIndex === GUIDED_TASKS.length - 1;
+      const nextAction = () => {
+        if (isLast) startAdventureMode();
+        else startGuidedPractice(guidedIndex + 1);
+      };
+      const markDone = () => {
+        if (!progress.guidedCompleted.includes(guidedIndex)) {
+          progress.guidedCompleted.push(guidedIndex);
+          saveProgress();
+        }
+      };
+
+      const baseCfg = {
+        mode: 'play',
+        start: task.start,
+        take: task.take,
+        objKey: task.objKey,
+        titleText: `Your Turn! • ${task.title}`,
+        introMsg: task.intro,
+        helperChar: task.helperChar,
+        animStyle: task.animStyle,
+        showEquationEarly: task.format === 'equation_lab',
+        onReplay: () => startGuidedPractice(guidedIndex),
+        onComplete: markDone,
+        onNext: nextAction,
+        nextLabel: isLast ? 'Enter Infinite Adventure! 🌟' : 'Next Activity ➔'
+      };
+
+      if (task.format === 'tap_drag' || task.format === 'equation_lab' || task.format === 'help_char') {
+        renderInteractiveLab(baseCfg);
+      } else if (task.format === 'watch_count') {
+        renderWatchAndCountActivity(baseCfg);
+      } else if (task.format === 'missing_num') {
+        renderMissingNumberActivity(baseCfg);
+      } else if (task.format === 'number_path') {
+        renderNumberPathActivity(baseCfg);
+      }
+    }
+
+    /* ============================================================
+       10. AREA 3: ADVENTURE — INFINITE VISUAL PRACTICE GENERATOR
+       Mathematically verified, adaptive, anti-repetition, zero & all!
+       ============================================================ */
+    const recentQuestions = [];
+
+    function generateAdventureQuestion() {
+      const level = progress.adventureLevel; // 1: 0-5, 2: 0-7, 3: 0-10
+      const maxStart = level === 1 ? 5 : level === 2 ? 7 : 10;
+      const minStart = level === 1 ? 1 : 2;
+
+      let start = 3, take = 1, format = 'tap_drag';
+      let attempts = 0;
+
+      while (attempts < 30) {
+        attempts++;
+        start = Math.floor(Math.random() * (maxStart - minStart + 1)) + minStart;
+
+        // Include taking away 0 (~14% chance) and taking away ALL (~14% chance)
+        const roll = Math.random();
+        if (roll < 0.14) {
+          take = 0;
+        } else if (roll < 0.28) {
+          take = start;
+        } else {
+          take = Math.floor(Math.random() * start) + 1;
+          if (take > start) take = start;
+        }
+
+        // Mathematical validity check (strictly non-negative)
+        const ans = start - take;
+        if (ans < 0 || take < 0 || take > start) continue;
+
+        const formats = ['tap_drag', 'watch_count', 'number_path', 'missing_num'];
+        format = formats[Math.floor(Math.random() * formats.length)];
+
+        // Avoid repeating exact same question recently
+        const sig = `${start}-${take}-${format}`;
+        if (!recentQuestions.includes(sig)) {
+          recentQuestions.push(sig);
+          if (recentQuestions.length > 6) recentQuestions.shift();
+          break;
+        }
+      }
+
+      const obj = OBJECT_TYPES[Math.floor(Math.random() * OBJECT_TYPES.length)];
+      const helpers = ['bunny', 'monster', null];
+      const helperChar = helpers[Math.floor(Math.random() * helpers.length)];
+
+      return { start, take, ans: start - take, format, objKey: obj.key, helperChar };
+    }
+
+    function startAdventureMode() {
+      currentArea = 'adventure';
+      updateNavHighlight();
+
+      const levelNames = { 1: 'Level 1: Sprout (0–5)', 2: 'Level 2: Explorer (0–7)', 3: 'Level 3: Master (0–10)' };
+      setProgressBar(true, `🌟 Infinite Adventure • ${levelNames[progress.adventureLevel]}`, 3, progress.adventureLevel - 1, progress.adventureLevel > 1 ? [0, ...(progress.adventureLevel > 2 ? [1] : [])] : []);
+
+      const q = generateAdventureQuestion();
+      const objInfo = getObjectInfo(q.objKey);
+
+      const baseCfg = {
+        mode: 'adventure',
+        start: q.start,
+        take: q.take,
+        objKey: q.objKey,
+        helperChar: q.helperChar,
+        titleText: `Adventure Challenge (${levelNames[progress.adventureLevel]})`,
+        showEquationEarly: true,
+        introMsg: q.take === 0
+          ? `We have ${NUMBER_WORDS_CAP[q.start]} ${pluralize(q.start, q.objKey)} and take ZERO away! How many are left?`
+          : `We have ${NUMBER_WORDS_CAP[q.start]} ${pluralize(q.start, q.objKey)}! Take ${NUMBER_WORDS_CAP[q.take]} away into the basket!`,
+        onReplay: () => runSpecificAdventure(q),
+        onNext: () => startAdventureMode(),
+        nextLabel: 'Next Challenge! 🌟'
+      };
+
+      runSpecificAdventure(q, baseCfg);
+    }
+
+    function runSpecificAdventure(q, existingCfg) {
+      const levelNames = { 1: 'Level 1: Sprout (0–5)', 2: 'Level 2: Explorer (0–7)', 3: 'Level 3: Master (0–10)' };
+      const cfg = existingCfg || {
+        mode: 'adventure',
+        start: q.start,
+        take: q.take,
+        objKey: q.objKey,
+        helperChar: q.helperChar,
+        titleText: `Adventure Challenge (${levelNames[progress.adventureLevel]})`,
+        showEquationEarly: true,
+        introMsg: q.take === 0
+          ? `We have ${NUMBER_WORDS_CAP[q.start]} ${pluralize(q.start, q.objKey)} and take ZERO away!`
+          : `We have ${NUMBER_WORDS_CAP[q.start]} ${pluralize(q.start, q.objKey)}! Take ${NUMBER_WORDS_CAP[q.take]} away!`,
+        onReplay: () => runSpecificAdventure(q),
+        onNext: () => startAdventureMode(),
+        nextLabel: 'Next Challenge! 🌟'
+      };
+
+      if (q.format === 'tap_drag') renderInteractiveLab(cfg);
+      else if (q.format === 'watch_count') renderWatchAndCountActivity(cfg);
+      else if (q.format === 'missing_num') renderMissingNumberActivity(cfg);
+      else renderNumberPathActivity(cfg);
+    }
+
+    /* ============================================================
+       11. PARENT SUMMARY & PROGRESS JOURNAL MODAL
+       ============================================================ */
+    const parentModal = document.getElementById('parent-modal');
+    const parentBody = document.getElementById('parent-summary-body');
+
+    function openParentSummary() {
+      AudioEngine.playPop();
+      const m = progress.milestones;
+      const levelNames = { 1: 'Sprout (Numbers 0–5)', 2: 'Explorer (Numbers 0–7)', 3: 'Master (Numbers 0–10)' };
+
+      const milestoneRow = (done, title, desc) => `
+        <div class="flex items-start gap-3 p-3 rounded-2xl border-2 ${done ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
+          <div class="text-2xl mt-0.5">${done ? '🌟' : '🌱'}</div>
+          <div>
+            <div class="font-heading font-bold text-sm sm:text-base ${done ? 'text-emerald-800' : 'text-slate-700'}">${title}</div>
+            <div class="text-xs sm:text-sm text-slate-600">${desc}</div>
+          </div>
+        </div>
+      `;
+
+      parentBody.innerHTML = `
+        <!-- Celebration Stats (No speed metrics!) -->
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3">
+            <div class="font-display text-3xl text-amber-600">${progress.starsEarned}</div>
+            <div class="text-xs font-bold text-amber-800">Garden Stars</div>
+          </div>
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3">
+            <div class="font-display text-3xl text-emerald-600">${progress.correctAnswers}</div>
+            <div class="text-xs font-bold text-emerald-800">Solved</div>
+          </div>
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3">
+            <div class="font-display text-3xl text-sky-600">${progress.scenesCompleted.length}/6</div>
+            <div class="text-xs font-bold text-sky-800">Story Scenes</div>
+          </div>
+        </div>
+
+        <!-- Plain-language Learning Summary -->
+        <div class="bg-violet-50 border-2 border-violet-200 rounded-2xl p-4">
+          <div class="font-heading font-bold text-violet-800 text-sm sm:text-base mb-1">
+            Current Adventure Level: ${levelNames[progress.adventureLevel]}
+          </div>
+          <p class="text-xs sm:text-sm text-violet-900 leading-relaxed">
+            Your little explorer has tried <strong>${progress.activitiesAttempted}</strong> subtraction activities
+            ${progress.questionsRequiringHelp > 0 ? `and practiced patiently with Pip's visual helper <strong>${progress.questionsRequiringHelp}</strong> times.` : 'with wonderful curiosity!'}
+            Every mistake triggers a gentle visual replay rather than an error message, building deep confidence.
+          </p>
+        </div>
+
+        <!-- Learning Milestones -->
+        <div class="space-y-2">
+          <h3 class="font-heading font-bold text-base text-slate-700">Subtraction Milestones</h3>
+          ${milestoneRow(m.understandsTakingAway, 'Understands "Taking Away"', m.understandsTakingAway ? 'Experienced objects being taken away and counted what remains!' : 'Explore Discover Scenes 1–3 to build this foundation.')}
+          ${milestoneRow(m.recognizesMinusSign, 'Recognizes the Minus Sign (−)', m.recognizesMinusSign ? 'Knows that the minus sign means taking things away.' : 'Visit Scene 4 to meet the friendly minus sign.')}
+          ${milestoneRow(m.solvesVisually, 'Solves Visual Subtraction', m.solvesVisually ? 'Confidently takes away toys/fruits and counts how many are left.' : 'Try 3 visual activities in Play or Adventure.')}
+          ${milestoneRow(m.solvesSymbolically, 'Connects Objects to Equations (e.g. 4 − 1 = 3)', m.solvesSymbolically ? 'Matches real visual stories with simple subtraction equations!' : 'Keep playing equation and number-path challenges.')}
+        </div>
+
+        <!-- Gentle Level Selector for Parents -->
+        <div class="bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-3.5">
+          <div class="font-heading font-bold text-sm text-amber-900 mb-2">Adjust Adventure Number Range</div>
+          <div class="flex flex-wrap gap-2">
+            ${[1, 2, 3].map(lvl => `
+              <button data-lvl="${lvl}" class="lvl-pick-btn btn-comic ${progress.adventureLevel === lvl ? 'btn-green' : 'btn-soft'} px-3.5 py-1.5 text-xs sm:text-sm">
+                ${lvl === 1 ? '0–5 (Gentle)' : lvl === 2 ? '0–7 (Growing)' : '0–10 (Ready!)'}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      parentBody.querySelectorAll('.lvl-pick-btn').forEach(btn => {
+        btn.onclick = () => {
+          AudioEngine.playPop();
+          progress.adventureLevel = Number(btn.dataset.lvl);
+          saveProgress();
+          openParentSummary();
+          if (currentArea === 'adventure') startAdventureMode();
+        };
+      });
+
+      // Reset confirmation UI restore
+      const resetArea = document.getElementById('reset-confirm-area');
+      resetArea.innerHTML = `<button id="btn-ask-reset" class="text-xs sm:text-sm font-bold text-slate-400 hover:text-rose-500 underline px-2 py-1">Reset saved progress</button>`;
+      document.getElementById('btn-ask-reset').onclick = () => {
+        resetArea.innerHTML = `
+          <span class="text-xs font-bold text-rose-600">Start fresh?</span>
+          <button id="btn-do-reset" class="btn-comic btn-pink px-3 py-1 text-xs">Yes, Reset</button>
+          <button id="btn-cancel-reset" class="btn-comic btn-soft px-3 py-1 text-xs">Cancel</button>
+        `;
+        document.getElementById('btn-do-reset').onclick = () => {
+          progress = defaultProgress();
+          saveProgress();
+          openParentSummary();
+        };
+        document.getElementById('btn-cancel-reset').onclick = () => openParentSummary();
+      };
+
+      parentModal.classList.remove('hidden');
+    }
+
+    function closeParentSummary() {
+      AudioEngine.playPop();
+      parentModal.classList.add('hidden');
+    }
+
+    /* ============================================================
+       12. WIRE TOP-LEVEL CONTROLS & INITIALIZATION
+       ============================================================ */
+    document.getElementById('btn-home').onclick = () => { AudioEngine.playPop(); renderHome(); };
+    document.getElementById('nav-discover').onclick = () => { AudioEngine.playPop(); startDiscover(discoverSceneIndex); };
+    document.getElementById('nav-play').onclick = () => { AudioEngine.playPop(); startGuidedPractice(guidedIndex); };
+    document.getElementById('nav-adventure').onclick = () => { AudioEngine.playPop(); startAdventureMode(); };
+
+    const sfxBtn = document.getElementById('btn-sfx');
+    sfxBtn.onclick = () => {
+      AudioEngine.sfxEnabled = !AudioEngine.sfxEnabled;
+      sfxBtn.textContent = AudioEngine.sfxEnabled ? '🔊' : '🔇';
+      if (AudioEngine.sfxEnabled) AudioEngine.playPop();
+    };
+
+    const musicBtn = document.getElementById('btn-music');
+    musicBtn.onclick = () => {
+      const on = AudioEngine.toggleMusic();
+      musicBtn.classList.toggle('btn-sunny', on);
+      musicBtn.classList.toggle('btn-soft', !on);
+      musicBtn.textContent = on ? '🎶' : '🎵';
+    };
+
+    const voiceBtn = document.getElementById('btn-voice');
+    voiceBtn.onclick = () => {
+      AudioEngine.voiceEnabled = !AudioEngine.voiceEnabled;
+      voiceBtn.textContent = AudioEngine.voiceEnabled ? '🗣️' : '🤫';
+      if (!AudioEngine.voiceEnabled) AudioEngine.stopSpeech();
+      else AudioEngine.speak('Hello little explorer!');
+    };
+
+    document.getElementById('btn-parents').onclick = openParentSummary;
+    document.getElementById('btn-close-parent').onclick = closeParentSummary;
+    document.getElementById('btn-close-parent-bottom').onclick = closeParentSummary;
+    parentModal.addEventListener('click', (e) => {
+      if (e.target === parentModal) closeParentSummary();
+    });
+
+    // Unlock audio smoothly on first user gesture anywhere
+    window.addEventListener('pointerdown', () => AudioEngine.init(), { once: true });
+
+    // Initialize on load
+    window.onload = () => {
+      updateStarBadge();
+      renderHome();
+    };
+  })();
+  </script>
+</body>
+</html>

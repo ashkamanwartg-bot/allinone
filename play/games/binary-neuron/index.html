@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inside a Neuron | LearnFun</title><meta name="description" content="Tilt a line to build AND and OR, then find out why XOR will not fit."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+  <!-- Tailwind CSS -->
+  <script src="../lib/tailwind.js"></script>
+  <!-- Three.js for 3D visualization -->
+  <script src="../lib/threeold.js"></script>
+  <!-- Tone.js for soothing ambient generative sound -->
+  <script src="../lib/tone.js"></script>
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            zen: {
+              900: '#0c0f17',
+              850: '#111726',
+              800: '#172033',
+              700: '#1e2942',
+              600: '#2d3b5b',
+              accent: '#38bdf8',
+              pos: '#34d399',
+              neg: '#f87171',
+              glow: '#818cf8'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+    
+    body {
+      background-color: #0c0f17;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* Custom range sliders styling */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: #1e2942;
+      border-radius: 9999px;
+      height: 6px;
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+      background: #7dd3fc;
+    }
+
+    /* Glassmorphism panel styling */
+    .zen-panel {
+      background: rgba(17, 23, 38, 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    
+    .glow-pulse {
+      animation: pulseGlow 4s infinite alternate ease-in-out;
+    }
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 15px rgba(99, 102, 241, 0.2); }
+      100% { box-shadow: 0 0 28px rgba(56, 189, 248, 0.35); }
+    }
+
+    /* Smooth transitions */
+    .smooth-fade {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-sky-500/30">
+
+  <!-- Top Header Bar -->
+  <header class="w-full zen-panel border-b border-white/10 px-5 py-3.5 z-30 sticky top-0 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-sky-400 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+        <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="font-semibold text-slate-100 text-base md:text-lg tracking-tight flex items-center gap-2">
+          Geometric View of Binary Threshold Neurons
+          <span class="text-xs px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-mono border border-sky-500/30">Interactive</span>
+        </h1>
+        <p class="text-xs text-slate-400 hidden sm:block">Perpendicular hyperplanes, threshold offsets, and the fundamental XOR boundary limits</p>
+      </div>
+    </div>
+
+    <!-- Mode Selector & Audio Toggle -->
+    <div class="flex items-center gap-2.5">
+      <div class="inline-flex rounded-xl bg-zen-800 p-1 border border-white/5 text-xs font-medium">
+        <button id="view2dBtn" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 transition-all font-medium flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/></svg>
+          2D Data-Space
+        </button>
+        <button id="view3dBtn" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition-all flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"/></svg>
+          3D Solution Space
+        </button>
+      </div>
+
+      <!-- Soothing Sound Chimes Toggle -->
+      <button id="soundToggleBtn" title="Toggle soothing zen acoustic chimes" class="px-3 py-1.5 rounded-xl zen-panel border border-white/10 hover:border-sky-500/40 text-slate-300 hover:text-white transition flex items-center gap-2 text-xs">
+        <span id="soundIcon" class="text-sky-400">🔇</span>
+        <span id="soundLabel" class="hidden md:inline">Ambient Audio: Off</span>
+      </button>
+
+      <!-- Guided tour button -->
+      <button id="guideBtn" class="px-3 py-1.5 rounded-xl bg-indigo-600/30 border border-indigo-400/30 hover:bg-indigo-600/40 text-indigo-200 transition flex items-center gap-1.5 text-xs">
+        <span>📖</span> Guided Tour
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Grid Workspace -->
+  <main class="flex-1 w-full max-w-7xl mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    
+    <!-- Left Visualization Viewport (7 cols) -->
+    <section class="lg:col-span-7 flex flex-col gap-4">
+      
+      <!-- Preset Logic Function Selector -->
+      <div class="zen-panel rounded-2xl p-3 border border-white/5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider pl-1">Function Target:</span>
+          <div class="flex flex-wrap gap-1.5" id="presetButtonsContainer">
+            <button data-preset="xor" class="preset-btn px-3 py-1 rounded-lg text-xs font-medium bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-sm transition">
+              XOR
+            </button>
+            <button data-preset="and" class="preset-btn px-3 py-1 rounded-lg text-xs font-medium bg-zen-800 text-slate-300 hover:bg-zen-700 border border-white/5 transition">
+              AND Gate
+            </button>
+            <button data-preset="or" class="preset-btn px-3 py-1 rounded-lg text-xs font-medium bg-zen-800 text-slate-300 hover:bg-zen-700 border border-white/5 transition">
+              OR Gate
+            </button>
+            <button data-preset="nand" class="preset-btn px-3 py-1 rounded-lg text-xs font-medium bg-zen-800 text-slate-300 hover:bg-zen-700 border border-white/5 transition">
+              NAND Gate
+            </button>
+            <button data-preset="custom" class="preset-btn px-3 py-1 rounded-lg text-xs font-medium bg-zen-800 text-slate-300 hover:bg-zen-700 border border-white/5 transition">
+              Custom Points
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 text-xs text-slate-400">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Class 1
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-400 ml-2"></span> Class 0
+        </div>
+      </div>
+
+      <!-- Interactive Visualizer Card -->
+      <div class="zen-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden glow-pulse flex flex-col items-center">
+        
+        <!-- Live Status Floating Badge -->
+        <div id="statusBadge" class="absolute top-4 left-4 z-20 px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-2 backdrop-blur-md transition-all duration-300 bg-rose-950/70 border border-rose-500/30 text-rose-200">
+          <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
+          <span id="statusText">Linearly Inseparable (0/4 correct)</span>
+        </div>
+
+        <!-- Canvas Controls Hint -->
+        <div class="absolute bottom-4 right-4 z-20 text-[11px] text-slate-400 bg-zen-900/80 px-2.5 py-1 rounded-lg border border-white/5 pointer-events-none backdrop-blur-sm">
+          💡 Click points to toggle • Drag line or vector to rotate
+        </div>
+
+        <!-- 2D Canvas Container -->
+        <div id="container2D" class="w-full flex justify-center items-center relative aspect-square max-w-[480px]">
+          <canvas id="geometryCanvas" class="w-full h-full rounded-xl cursor-crosshair touch-none"></canvas>
+        </div>
+
+        <!-- 3D Lifting Canvas Container (Hidden by default) -->
+        <div id="container3D" class="w-full hidden relative aspect-square max-w-[480px] rounded-xl overflow-hidden bg-zen-900">
+          <div class="absolute top-3 right-3 z-10 text-[11px] text-sky-300 bg-zen-800/90 px-2 py-1 rounded-md border border-sky-500/20">
+            Rotate with mouse / touch
+          </div>
+          <div id="threeCanvasHolder" class="w-full h-full"></div>
+        </div>
+
+        <!-- Interactive Drag Tip / Equation Summary -->
+        <div class="w-full mt-3 pt-3 border-t border-white/5 flex flex-wrap items-center justify-between text-xs text-slate-300 gap-2 font-mono">
+          <div class="flex items-center gap-2">
+            <span class="text-sky-400">Boundary Equation:</span>
+            <span id="equationDisplay" class="bg-zen-800 px-2 py-0.5 rounded text-sky-200 font-semibold">1.00·x₁ + 1.00·x₂ = 0.50</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-indigo-400">Threshold distance |θ|/||w||:</span>
+            <span id="distanceDisplay" class="text-slate-300 font-semibold">0.354</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide Context & Philosophical Breakdown (Directly addressing image concepts) -->
+      <div id="guidedTourCard" class="zen-panel rounded-2xl p-4 sm:p-5 text-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-slate-200 font-semibold flex items-center gap-2 text-sm">
+            <span class="text-sky-400">✦</span> 
+            <span id="tourTitle">The Perpendicular Weight Plane</span>
+          </h2>
+          <div class="flex items-center gap-1.5 text-xs text-slate-400 font-mono">
+            <button id="prevTourStep" class="px-2 py-0.5 rounded bg-zen-800 hover:bg-zen-700 text-slate-300 transition">←</button>
+            <span id="tourStepIndicator">1/4</span>
+            <button id="nextTourStep" class="px-2 py-0.5 rounded bg-zen-800 hover:bg-zen-700 text-slate-300 transition">→</button>
+          </div>
+        </div>
+        <p id="tourDescription" class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+          Imagine <strong class="text-sky-300">"data-space"</strong> in which each input vector <span class="font-mono text-xs">(x₁, x₂)</span> represents a coordinate. The weight vector <strong class="text-indigo-300">w</strong> points in the direction of maximum activation. The boundary separating <span class="text-emerald-400">output = 1</span> from <span class="text-rose-400">output = 0</span> is always perpendicular to <strong class="text-indigo-300">w</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Right Panel: Controls, Sliders, Mathematical Truth Table (5 cols) -->
+    <aside class="lg:col-span-5 flex flex-col gap-4">
+      
+      <!-- Interactive Parameter Sliders -->
+      <div class="zen-panel rounded-2xl p-5 border border-white/5 space-y-4">
+        <div class="flex items-center justify-between pb-2 border-b border-white/5">
+          <h2 class="font-semibold text-sm text-slate-100 flex items-center gap-2">
+            <svg class="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+            </svg>
+            Neuron Parameters
+          </h2>
+          <button id="autoFitBtn" class="text-xs px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 hover:bg-sky-500/30 transition flex items-center gap-1">
+            <span>✨</span> Try Auto-Fit
+          </button>
+        </div>
+
+        <!-- Slider 1: Weight 1 (w1) -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-medium">
+            <span class="text-slate-300 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-sm bg-sky-400"></span> Input Weight 1 (w₁)
+            </span>
+            <span id="w1ValueText" class="font-mono text-sky-400 font-semibold">-0.80</span>
+          </div>
+          <input type="range" id="w1Slider" min="-3" max="3" step="0.05" value="-0.80" class="w-full">
+        </div>
+
+        <!-- Slider 2: Weight 2 (w2) -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-medium">
+            <span class="text-slate-300 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-sm bg-indigo-400"></span> Input Weight 2 (w₂)
+            </span>
+            <span id="w2ValueText" class="font-mono text-indigo-400 font-semibold">1.40</span>
+          </div>
+          <input type="range" id="w2Slider" min="-3" max="3" step="0.05" value="1.40" class="w-full">
+        </div>
+
+        <!-- Slider 3: Threshold θ (Theta) -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-medium">
+            <span class="text-slate-300 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span> Threshold (θ)
+            </span>
+            <span id="thetaValueText" class="font-mono text-amber-400 font-semibold">0.50</span>
+          </div>
+          <input type="range" id="thetaSlider" min="-3" max="3" step="0.05" value="0.50" class="w-full">
+          <p class="text-[11px] text-slate-400">Equation: y = 1 if w₁x₁ + w₂x₂ ≥ θ, else 0.</p>
+        </div>
+
+        <!-- Normal Plane Geometry Details -->
+        <div class="bg-zen-800/80 rounded-xl p-3 border border-white/5 text-xs space-y-1.5">
+          <div class="text-slate-300 font-medium">Geometric Properties:</div>
+          <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-400">
+            <div>• Vector Norm: <span id="vectorNormText" class="font-mono text-slate-200">1.61</span></div>
+            <div>• Slope (m): <span id="slopeText" class="font-mono text-slate-200">0.57</span></div>
+            <div>• Angle: <span id="angleText" class="font-mono text-slate-200">119.7°</span></div>
+            <div>• Normal Dist: <span id="normalDistText" class="font-mono text-slate-200">0.31</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Truth Table & Real-Time Performance -->
+      <div class="zen-panel rounded-2xl p-5 border border-white/5 space-y-3">
+        <h2 class="font-semibold text-sm text-slate-100 flex items-center justify-between">
+          <span class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Truth Table & Activation
+          </span>
+          <span id="accuracyBadge" class="text-xs px-2 py-0.5 rounded font-mono bg-rose-500/20 text-rose-300 border border-rose-500/30">
+            Score: 50%
+          </span>
+        </h2>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left font-mono">
+            <thead class="text-slate-400 border-b border-white/10 uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="py-2 px-2">Point</th>
+                <th class="py-2 px-2">w·x</th>
+                <th class="py-2 px-2">Target</th>
+                <th class="py-2 px-2">Neuron</th>
+                <th class="py-2 px-2 text-right">Result</th>
+              </tr>
+            </thead>
+            <tbody id="truthTableBody" class="divide-y divide-white/5">
+              <!-- Dynamically populated rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Why Single Neurons Fail: The XOR Proof -->
+      <div class="zen-panel rounded-2xl p-5 border border-white/5 space-y-2.5">
+        <div class="flex items-center gap-2 text-sm font-semibold text-rose-300">
+          <span>⚠️</span> Why Binary Threshold Neurons Fail on XOR
+        </div>
+        <div class="text-xs text-slate-300 leading-relaxed space-y-2">
+          <p>
+            For XOR, simultaneous classification requires four contradicting linear inequalities:
+          </p>
+          <div class="bg-zen-900/90 rounded-lg p-2.5 border border-white/5 font-mono text-[11px] text-slate-300 space-y-1">
+            <div>(0,0) → 0: 0 &lt; θ  <span class="text-slate-500">⟹  θ &gt; 0</span></div>
+            <div>(1,1) → 0: w₁ + w₂ &lt; θ</div>
+            <div>(1,0) → 1: w₁ ≥ θ</div>
+            <div>(0,1) → 1: w₂ ≥ θ</div>
+          </div>
+          <p class="text-[11px] text-slate-400">
+            Adding (1,0) and (0,1) gives <span class="text-sky-300 font-mono">w₁ + w₂ ≥ 2θ</span>. But since <span class="text-sky-300 font-mono">θ &gt; 0</span>, it implies <span class="text-sky-300 font-mono">w₁ + w₂ &gt; θ</span>, which directly contradicts the requirement for (1,1)!
+          </p>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- Ambient Audio Indicator & Footer -->
+  <footer class="w-full zen-panel border-t border-white/5 py-3 px-6 mt-4 flex flex-wrap items-center justify-between text-xs text-slate-500 gap-2">
+    <div>Inspired by Marvin Minsky & Seymour Papert (1969) <em>Perceptrons</em> & Geoffrey Hinton's Deep Learning lectures.</div>
+    <div class="flex items-center gap-4">
+      <span id="audioStatusText" class="text-slate-400">Acoustic chimes ready</span>
+      <span>•</span>
+      <span class="text-slate-400">Single File Zero-Dependency Bundle</span>
+    </div>
+  </footer>
+
+  <!-- Interactive JavaScript Engine -->
+  <script>
+    // --- Audio Synthesis via Tone.js ---
+    let soundEnabled = false;
+    let synth = null;
+    let ambientSynth = null;
+    let toneInitialized = false;
+
+    // Pentatonic soothing frequencies (C Major Pentatonic in gentle octaves)
+    const chimes = ["C4", "D4", "E4", "G4", "A4", "C5", "D5", "E5"];
+
+    async function initAudio() {
+      if (toneInitialized) return;
+      try {
+        await Tone.start();
+        synth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: "sine" },
+          envelope: { attack: 0.05, decay: 0.8, sustain: 0.1, release: 1.2 }
+        }).toDestination();
+        
+        // Add subtle chorus & reverb for a zen feel
+        const reverb = new Tone.Reverb({ decay: 3, wet: 0.5 }).toDestination();
+        synth.connect(reverb);
+        synth.volume.value = -12;
+
+        toneInitialized = true;
+      } catch (e) {
+        console.warn("Audio Context init pending user interaction", e);
+      }
+    }
+
+    function playChime(success = true) {
+      if (!soundEnabled || !synth) return;
+      try {
+        if (success) {
+          const note = chimes[Math.floor(Math.random() * chimes.length)];
+          synth.triggerAttackRelease(note, "8n");
+        } else {
+          synth.triggerAttackRelease("A3", "16n");
+        }
+      } catch (err) {}
+    }
+
+    // State of the 2D Data Space
+    const state = {
+      w1: -0.80,
+      w2: 1.40,
+      theta: 0.50,
+      points: [
+        { x: 0, y: 0, target: 0, label: "0,0" },
+        { x: 0, y: 1, target: 1, label: "0,1" },
+        { x: 1, y: 0, target: 1, label: "1,0" },
+        { x: 1, y: 1, target: 0, label: "1,1" }
+      ],
+      currentPreset: 'xor',
+      isDraggingVector: false,
+      isDraggingLine: false,
+      mode: '2d' // '2d' or '3d'
+    };
+
+    // Pre-configured classic logic gates
+    const presets = {
+      xor: [
+        { x: 0, y: 0, target: 0, label: "0,0" },
+        { x: 0, y: 1, target: 1, label: "0,1" },
+        { x: 1, y: 0, target: 1, label: "1,0" },
+        { x: 1, y: 1, target: 0, label: "1,1" }
+      ],
+      and: [
+        { x: 0, y: 0, target: 0, label: "0,0" },
+        { x: 0, y: 1, target: 0, label: "0,1" },
+        { x: 1, y: 0, target: 0, label: "1,0" },
+        { x: 1, y: 1, target: 1, label: "1,1" }
+      ],
+      or: [
+        { x: 0, y: 0, target: 0, label: "0,0" },
+        { x: 0, y: 1, target: 1, label: "0,1" },
+        { x: 1, y: 0, target: 1, label: "1,0" },
+        { x: 1, y: 1, target: 1, label: "1,1" }
+      ],
+      nand: [
+        { x: 0, y: 0, target: 1, label: "0,0" },
+        { x: 0, y: 1, target: 1, label: "0,1" },
+        { x: 1, y: 0, target: 1, label: "1,0" },
+        { x: 1, y: 1, target: 0, label: "1,1" }
+      ],
+      custom: [
+        { x: 0, y: 0, target: 0, label: "0,0" },
+        { x: 0, y: 1, target: 1, label: "0,1" },
+        { x: 1, y: 0, target: 1, label: "1,0" },
+        { x: 1, y: 1, target: 0, label: "1,1" }
+      ]
+    };
+
+    const tourSteps = [
+      {
+        title: "Idea 1: Input Vectors as Points in Space",
+        desc: "In our 2-input data-space, the horizontal axis is x₁ and vertical is x₂. The 4 possible binary inputs form the vertices of a unit square: (0,0), (0,1), (1,0), and (1,1). Filled dots give 1 and hollow circles give 0.",
+        action: () => setPreset('xor')
+      },
+      {
+        title: "Idea 2: The Weight Plane is Perpendicular to w",
+        desc: "A weight vector w = (w₁, w₂) sets the orientation of the separating hyperplane. The decision boundary is the line where w₁x₁ + w₂x₂ = θ. Notice how the blue boundary line is strictly perpendicular (90°) to the glowing weight vector w.",
+        action: () => {
+          state.w1 = 1.0; state.w2 = 1.0; state.theta = 1.5;
+          syncSliders();
+        }
+      },
+      {
+        title: "Idea 3: Threshold Misses Origin by θ / ||w||",
+        desc: "The scalar threshold θ dictates how far the plane is shifted from the origin (0,0). Geometrically, the perpendicular distance from the origin to the line is exactly d = |θ| / √(w₁² + w₂²).",
+        action: () => {
+          state.w1 = 1.2; state.w2 = 0.5; state.theta = 0.8;
+          syncSliders();
+        }
+      },
+      {
+        title: "Idea 4: The Inherent XOR Inseparability",
+        desc: "Because the positive cases (0,1) and (1,0) lie on opposite diagonal vertices from negative cases (0,0) and (1,1), NO single straight line (plane in 2D) can ever divide space such that both positive points lie on one side and both negative points on the other!",
+        action: () => setPreset('xor')
+      }
+    ];
+    let currentTourIdx = 0;
+
+    const canvas = document.getElementById('geometryCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = 0;
+    let height = 0;
+    let dpr = window.devicePixelRatio || 1;
+
+    // Coordinate mapping parameters
+    // We map [xMin, xMax] = [-0.4, 1.4] to fit points nicely with margin
+    const xMin = -0.35;
+    const xMax = 1.35;
+    const yMin = -0.35;
+    const yMax = 1.35;
+
+    function toScreenX(x) {
+      return ((x - xMin) / (xMax - xMin)) * width;
+    }
+    function toScreenY(y) {
+      // Invert Y for standard math cartesian plane
+      return height - ((y - yMin) / (yMax - yMin)) * height;
+    }
+    function toMathX(px) {
+      return xMin + (px / width) * (xMax - xMin);
+    }
+    function toMathY(py) {
+      return yMin + ((height - py) / height) * (yMax - yMin);
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+      render2D();
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function evaluateNeuron(x, y) {
+      const sum = state.w1 * x + state.w2 * y;
+      const output = sum >= state.theta ? 1 : 0;
+      return { sum, output };
+    }
+
+    function updateTruthTableAndMetrics() {
+      const tbody = document.getElementById('truthTableBody');
+      tbody.innerHTML = '';
+      let correctCount = 0;
+
+      state.points.forEach((pt) => {
+        const { sum, output } = evaluateNeuron(pt.x, pt.y);
+        const isCorrect = output === pt.target;
+        if (isCorrect) correctCount++;
+
+        const tr = document.createElement('tr');
+        tr.className = `transition-colors ${isCorrect ? 'bg-emerald-500/5' : 'bg-rose-500/10'}`;
+        tr.innerHTML = `
+          <td class="py-2 px-2 font-semibold text-slate-200">(${pt.x}, ${pt.y})</td>
+          <td class="py-2 px-2 ${sum >= state.theta ? 'text-sky-300' : 'text-slate-400'}">${sum.toFixed(2)}</td>
+          <td class="py-2 px-2">
+            <span class="inline-block px-1.5 py-0.5 rounded text-[10px] ${pt.target === 1 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'}">
+              ${pt.target}
+            </span>
+          </td>
+          <td class="py-2 px-2 font-bold ${output === 1 ? 'text-emerald-400' : 'text-rose-400'}">${output}</td>
+          <td class="py-2 px-2 text-right">
+            ${isCorrect 
+              ? '<span class="text-emerald-400">✓ Match</span>' 
+              : '<span class="text-rose-400">✗ Fail</span>'}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const accuracy = (correctCount / state.points.length) * 100;
+      const accBadge = document.getElementById('accuracyBadge');
+      accBadge.textContent = `Score: ${accuracy}% (${correctCount}/4)`;
+      
+      const statusBadge = document.getElementById('statusBadge');
+      const statusText = document.getElementById('statusText');
+
+      if (accuracy === 100) {
+        accBadge.className = 'text-xs px-2 py-0.5 rounded font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        statusBadge.className = 'absolute top-4 left-4 z-20 px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-2 backdrop-blur-md transition-all duration-300 bg-emerald-950/80 border border-emerald-500/40 text-emerald-200';
+        statusText.textContent = 'Linearly Separable! (All points classified correctly)';
+      } else {
+        accBadge.className = 'text-xs px-2 py-0.5 rounded font-mono bg-rose-500/20 text-rose-300 border border-rose-500/30';
+        statusBadge.className = 'absolute top-4 left-4 z-20 px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-2 backdrop-blur-md transition-all duration-300 bg-rose-950/80 border border-rose-500/40 text-rose-200';
+        statusText.textContent = `Not Separable (${correctCount}/4 correct) - Need Non-linear boundary`;
+      }
+
+      // Update text values
+      document.getElementById('w1ValueText').textContent = state.w1.toFixed(2);
+      document.getElementById('w2ValueText').textContent = state.w2.toFixed(2);
+      document.getElementById('thetaValueText').textContent = state.theta.toFixed(2);
+
+      const norm = Math.hypot(state.w1, state.w2);
+      const normalDist = norm > 0.0001 ? Math.abs(state.theta) / norm : 0;
+      const slope = Math.abs(state.w2) > 0.0001 ? -state.w1 / state.w2 : Infinity;
+      const angle = (Math.atan2(state.w2, state.w1) * 180 / Math.PI + 360) % 360;
+
+      document.getElementById('vectorNormText').textContent = norm.toFixed(2);
+      document.getElementById('slopeText').textContent = slope === Infinity ? 'Vertical' : slope.toFixed(2);
+      document.getElementById('angleText').textContent = angle.toFixed(1) + '°';
+      document.getElementById('normalDistText').textContent = normalDist.toFixed(2);
+
+      document.getElementById('equationDisplay').textContent = 
+        `${state.w1 >= 0 ? '' : '-'}${Math.abs(state.w1).toFixed(2)}·x₁ ${state.w2 >= 0 ? '+' : '-'} ${Math.abs(state.w2).toFixed(2)}·x₂ = ${state.theta.toFixed(2)}`;
+      document.getElementById('distanceDisplay').textContent = normalDist.toFixed(3);
+    }
+
+    function render2D() {
+      if (!ctx || width === 0) return;
+      ctx.clearRect(0, 0, width, height);
+
+      // 1. Draw subtle background coordinate grid
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.lineWidth = 1;
+      for (let x = -0.2; x <= 1.2; x += 0.2) {
+        ctx.beginPath();
+        ctx.moveTo(toScreenX(x), 0);
+        ctx.lineTo(toScreenX(x), height);
+        ctx.stroke();
+      }
+      for (let y = -0.2; y <= 1.2; y += 0.2) {
+        ctx.beginPath();
+        ctx.moveTo(0, toScreenY(y));
+        ctx.lineTo(width, toScreenY(y));
+        ctx.stroke();
+      }
+
+      // 2. Draw Main Axes
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.lineWidth = 1.5;
+      // X Axis
+      ctx.beginPath();
+      ctx.moveTo(0, toScreenY(0));
+      ctx.lineTo(width, toScreenY(0));
+      ctx.stroke();
+      // Y Axis
+      ctx.beginPath();
+      ctx.moveTo(toScreenX(0), 0);
+      ctx.lineTo(toScreenX(0), height);
+      ctx.stroke();
+
+      // Axis Labels
+      ctx.font = '11px JetBrains Mono';
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('x₁ axis', width - 52, toScreenY(0) + 16);
+      ctx.fillText('x₂ axis', toScreenX(0) + 8, 18);
+
+      // 3. Draw Unit Input Region Rectangle (0,0 to 1,1 box as in the slide)
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.strokeRect(toScreenX(0), toScreenY(1), toScreenX(1) - toScreenX(0), toScreenY(0) - toScreenY(1));
+      ctx.setLineDash([]);
+
+      // 4. Draw Shaded Decision Regions (Output = 1 vs Output = 0)
+      // We calculate polygon vertices by clipping the line w1*x + w2*y = theta against canvas borders
+      const w1 = state.w1;
+      const w2 = state.w2;
+      const theta = state.theta;
+
+      // Sample a background grid to create a lush, soothing gradient fill of positive space
+      const sampleStep = 6;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.04)';
+      for (let px = 0; px < width; px += sampleStep) {
+        const mx = toMathX(px);
+        for (let py = 0; py < height; py += sampleStep) {
+          const my = toMathY(py);
+          if (w1 * mx + w2 * my >= theta) {
+            ctx.fillRect(px, py, sampleStep, sampleStep);
+          }
+        }
+      }
+
+      // 5. Draw the Decision Hyperplane (Weight Plane line)
+      // Find two points on boundary line: w1*x + w2*y = theta
+      let p1 = null, p2 = null;
+      if (Math.abs(w2) > 0.001) {
+        // Intersect with x = xMin and x = xMax
+        p1 = { x: xMin, y: (theta - w1 * xMin) / w2 };
+        p2 = { x: xMax, y: (theta - w1 * xMax) / w2 };
+      } else if (Math.abs(w1) > 0.001) {
+        // Vertical line
+        p1 = { x: theta / w1, y: yMin };
+        p2 = { x: theta / w1, y: yMax };
+      }
+
+      if (p1 && p2) {
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3;
+        ctx.shadowColor = 'rgba(56, 189, 248, 0.6)';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.moveTo(toScreenX(p1.x), toScreenY(p1.y));
+        ctx.lineTo(toScreenX(p2.x), toScreenY(p2.y));
+        ctx.stroke();
+        ctx.shadowBlur = 0; // reset shadow
+
+        // Label on the hyperplane
+        const midX = (p1.x + p2.x) / 2;
+        const midY = (p1.y + p2.y) / 2;
+        const angleRad = Math.atan2(toScreenY(p2.y) - toScreenY(p1.y), toScreenX(p2.x) - toScreenX(p1.x));
+
+        ctx.save();
+        ctx.translate(toScreenX(midX), toScreenY(midY));
+        ctx.rotate(angleRad);
+        ctx.font = '600 11px Inter';
+        ctx.fillStyle = '#bae6fd';
+        ctx.fillText('weight plane (wᵀx = θ)', -65, -8);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText('output = 1 ➔', 70, -8);
+        ctx.fillStyle = '#f87171';
+        ctx.fillText('⟵ output = 0', -140, 16);
+        ctx.restore();
+      }
+
+      // 6. Draw Weight Vector (w) starting from Origin & Normal Drop
+      const norm = Math.hypot(w1, w2);
+      if (norm > 0.001) {
+        const ox = toScreenX(0);
+        const oy = toScreenY(0);
+
+        // Vector w endpoint
+        const scale = 0.5; // Visual scaling factor for vector arrow
+        const wx = toScreenX(w1 * scale);
+        const wy = toScreenY(w2 * scale);
+
+        // Draw Weight Vector Arrow
+        ctx.strokeStyle = '#818cf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(wx, wy);
+        ctx.stroke();
+
+        // Arrow head
+        const arrowAngle = Math.atan2(wy - oy, wx - ox);
+        ctx.fillStyle = '#818cf8';
+        ctx.beginPath();
+        ctx.moveTo(wx, wy);
+        ctx.lineTo(wx - 10 * Math.cos(arrowAngle - Math.PI / 6), wy - 10 * Math.sin(arrowAngle - Math.PI / 6));
+        ctx.lineTo(wx - 10 * Math.cos(arrowAngle + Math.PI / 6), wy - 10 * Math.sin(arrowAngle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+
+        // Label for w
+        ctx.font = 'bold 12px JetBrains Mono';
+        ctx.fillStyle = '#a5b4fc';
+        ctx.fillText('w (weight vector)', wx + 8, wy - 6);
+
+        // 7. Distance from origin to hyperplane (the threshold offset)
+        // Closest point on line from origin is: (theta / ||w||^2) * (w1, w2)
+        const projFactor = theta / (w1 * w1 + w2 * w2);
+        const projX = projFactor * w1;
+        const projY = projFactor * w2;
+
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(toScreenX(projX), toScreenY(projY));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Small perpendicular angle icon
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(toScreenX(projX), toScreenY(projY), 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = '10px JetBrains Mono';
+        ctx.fillText(`d = θ/||w||`, (ox + toScreenX(projX)) / 2 + 5, (oy + toScreenY(projY)) / 2 - 5);
+      }
+
+      // 8. Draw the 4 Data Points (Exact styling corresponding to the user's slide)
+      state.points.forEach((pt) => {
+        const sx = toScreenX(pt.x);
+        const sy = toScreenY(pt.y);
+        const { sum, output } = evaluateNeuron(pt.x, pt.y);
+        const isCorrect = output === pt.target;
+
+        // Halo / pulse if correctly classified
+        ctx.beginPath();
+        ctx.arc(sx, sy, 14, 0, Math.PI * 2);
+        ctx.fillStyle = isCorrect ? 'rgba(52, 211, 153, 0.15)' : 'rgba(248, 113, 113, 0.18)';
+        ctx.fill();
+
+        // Point border & fill
+        ctx.beginPath();
+        ctx.arc(sx, sy, 8, 0, Math.PI * 2);
+
+        if (pt.target === 1) {
+          // Slide uses solid black for 1; we use an aesthetic glowing obsidian/emerald
+          ctx.fillStyle = '#0f172a';
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#34d399'; // Emerald ring
+          ctx.stroke();
+        } else {
+          // Slide uses hollow light circle for 0
+          ctx.fillStyle = '#f8fafc';
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#94a3b8';
+          ctx.stroke();
+        }
+
+        // Coordinate Label (e.g. "0,1", "1,0")
+        ctx.font = 'bold 12px JetBrains Mono';
+        // Match slide color highlights: slide uses red text for 0,1 and 1,0 in XOR
+        if (state.currentPreset === 'xor' && ((pt.x === 0 && pt.y === 1) || (pt.x === 1 && pt.y === 0))) {
+          ctx.fillStyle = '#f87171'; // Red highlight from slide
+        } else {
+          ctx.fillStyle = '#4ade80'; // Green highlight from slide
+        }
+
+        // Offset labels to prevent overlapping
+        const labelOffsetX = pt.x === 0 ? -36 : 14;
+        const labelOffsetY = pt.y === 0 ? 18 : -10;
+        ctx.fillText(pt.label, sx + labelOffsetX, sy + labelOffsetY);
+
+        // Output comparison tag
+        ctx.font = '10px Inter';
+        ctx.fillStyle = isCorrect ? '#34d399' : '#f87171';
+        ctx.fillText(`y=${output}`, sx - 12, sy + 24);
+      });
+
+      updateTruthTableAndMetrics();
+    }
+
+    // Allow users to click points to toggle target 0 <-> 1
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const clickY = e.clientY - rect.top;
+
+      let pointToggled = false;
+      state.points.forEach((pt) => {
+        const sx = toScreenX(pt.x);
+        const sy = toScreenY(pt.y);
+        const dist = Math.hypot(clickX - sx, clickY - sy);
+
+        if (dist <= 20) {
+          pt.target = pt.target === 1 ? 0 : 1;
+          pointToggled = true;
+          setPresetButtonActive('custom');
+          playChime(true);
+        }
+      });
+
+      if (!pointToggled) {
+        // Clicking canvas rotates weight vector toward click location
+        const targetMathX = toMathX(clickX);
+        const targetMathY = toMathY(clickY);
+        state.w1 = parseFloat(targetMathX.toFixed(2));
+        state.w2 = parseFloat(targetMathY.toFixed(2));
+        syncSliders();
+        playChime(false);
+      }
+
+      render2D();
+    });
+
+    const w1Slider = document.getElementById('w1Slider');
+    const w2Slider = document.getElementById('w2Slider');
+    const thetaSlider = document.getElementById('thetaSlider');
+
+    function syncSliders() {
+      w1Slider.value = state.w1;
+      w2Slider.value = state.w2;
+      thetaSlider.value = state.theta;
+      render2D();
+      if (threePlane) update3DView();
+    }
+
+    w1Slider.addEventListener('input', (e) => {
+      state.w1 = parseFloat(e.target.value);
+      render2D();
+      if (threePlane) update3DView();
+    });
+
+    w2Slider.addEventListener('input', (e) => {
+      state.w2 = parseFloat(e.target.value);
+      render2D();
+      if (threePlane) update3DView();
+    });
+
+    thetaSlider.addEventListener('input', (e) => {
+      state.theta = parseFloat(e.target.value);
+      render2D();
+      if (threePlane) update3DView();
+    });
+
+    function setPreset(name) {
+      state.currentPreset = name;
+      state.points = JSON.parse(JSON.stringify(presets[name]));
+      setPresetButtonActive(name);
+
+      // Set optimal or illustrative parameters per preset
+      if (name === 'and') {
+        state.w1 = 1.0; state.w2 = 1.0; state.theta = 1.5;
+      } else if (name === 'or') {
+        state.w1 = 1.0; state.w2 = 1.0; state.theta = 0.5;
+      } else if (name === 'nand') {
+        state.w1 = -1.0; state.w2 = -1.0; state.theta = -1.5;
+      } else if (name === 'xor') {
+        // Default slide view showing inseparability
+        state.w1 = -0.30; state.w2 = 1.0; state.theta = 0.50;
+      }
+      syncSliders();
+      playChime(true);
+    }
+
+    function setPresetButtonActive(name) {
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        if (btn.dataset.preset === name) {
+          btn.className = 'preset-btn px-3 py-1 rounded-lg text-xs font-medium bg-sky-500/20 text-sky-300 border border-sky-500/40 shadow-sm transition';
+        } else {
+          btn.className = 'preset-btn px-3 py-1 rounded-lg text-xs font-medium bg-zen-800 text-slate-300 hover:bg-zen-700 border border-white/5 transition';
+        }
+      });
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => setPreset(btn.dataset.preset));
+    });
+
+    // Auto-fit perceptron learning attempt
+    document.getElementById('autoFitBtn').addEventListener('click', () => {
+      let lr = 0.1;
+      let iterations = 300;
+      // Perceptron learning rule
+      for (let iter = 0; iter < iterations; iter++) {
+        let errorFound = false;
+        for (let pt of state.points) {
+          const sum = state.w1 * pt.x + state.w2 * pt.y;
+          const pred = sum >= state.theta ? 1 : 0;
+          const error = pt.target - pred;
+          if (error !== 0) {
+            state.w1 += lr * error * pt.x;
+            state.w2 += lr * error * pt.y;
+            state.theta -= lr * error; // threshold moves inversely to bias
+            errorFound = true;
+          }
+        }
+        if (!errorFound) break;
+      }
+      // Bound values to slider range
+      state.w1 = Math.max(-3, Math.min(3, state.w1));
+      state.w2 = Math.max(-3, Math.min(3, state.w2));
+      state.theta = Math.max(-3, Math.min(3, state.theta));
+      syncSliders();
+      playChime(true);
+    });
+
+    const tourTitle = document.getElementById('tourTitle');
+    const tourDesc = document.getElementById('tourDescription');
+    const tourIndicator = document.getElementById('tourStepIndicator');
+
+    function updateTour() {
+      const step = tourSteps[currentTourIdx];
+      tourTitle.textContent = step.title;
+      tourDesc.textContent = step.desc;
+      tourIndicator.textContent = `${currentTourIdx + 1}/${tourSteps.length}`;
+      step.action();
+    }
+
+    document.getElementById('nextTourStep').addEventListener('click', () => {
+      currentTourIdx = (currentTourIdx + 1) % tourSteps.length;
+      updateTour();
+    });
+    document.getElementById('prevTourStep').addEventListener('click', () => {
+      currentTourIdx = (currentTourIdx - 1 + tourSteps.length) % tourSteps.length;
+      updateTour();
+    });
+    document.getElementById('guideBtn').addEventListener('click', () => {
+      currentTourIdx = 0;
+      updateTour();
+    });
+
+    let threeScene, threeCamera, threeRenderer, threePlane, threePointsGroup;
+    let is3DInit = false;
+
+    function init3D() {
+      if (is3DInit) return;
+      const holder = document.getElementById('threeCanvasHolder');
+      const w = holder.clientWidth || 400;
+      const h = holder.clientHeight || 400;
+
+      threeScene = new THREE.Scene();
+      threeScene.background = new THREE.Color(0x0c0f17);
+
+      threeCamera = new THREE.PerspectiveCamera(45, w / h, 0.1, 1000);
+      threeCamera.position.set(3, 2.8, 3.5);
+      threeCamera.lookAt(0.5, 0.3, 0.5);
+
+      threeRenderer = new THREE.WebGLRenderer({ antialias: true });
+      threeRenderer.setSize(w, h);
+      threeRenderer.setPixelRatio(window.devicePixelRatio);
+      holder.appendChild(threeRenderer.domElement);
+
+      // Ambient & Directional Lighting
+      const ambLight = new THREE.AmbientLight(0xffffff, 0.8);
+      threeScene.add(ambLight);
+      const dirLight = new THREE.DirectionalLight(0x38bdf8, 1.2);
+      dirLight.position.set(5, 10, 7);
+      threeScene.add(dirLight);
+
+      // Coordinate axes helper (soft colors)
+      const grid = new THREE.GridHelper(2, 6, 0x38bdf8, 0x1e2942);
+      grid.position.set(0.5, 0, 0.5);
+      threeScene.add(grid);
+
+      // Points Group
+      threePointsGroup = new THREE.Group();
+      threeScene.add(threePointsGroup);
+
+      // 3D Separating Plane: z = x1 * x2
+      const planeGeo = new THREE.PlaneGeometry(2.4, 2.4);
+      const planeMat = new THREE.MeshPhongMaterial({
+        color: 0x38bdf8,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.45,
+        wireframe: false
+      });
+      threePlane = new THREE.Mesh(planeGeo, planeMat);
+      threePlane.rotation.x = Math.PI / 2;
+      threePlane.position.set(0.5, 0.5, 0.5);
+      threeScene.add(threePlane);
+
+      // Mouse drag controls for 3D camera rotation
+      let isMouseDown = false;
+      let prevMouseX = 0, prevMouseY = 0;
+      holder.addEventListener('mousedown', (e) => {
+        isMouseDown = true;
+        prevMouseX = e.clientX;
+        prevMouseY = e.clientY;
+      });
+      window.addEventListener('mouseup', () => isMouseDown = false);
+      window.addEventListener('mousemove', (e) => {
+        if (!isMouseDown) return;
+        const dx = e.clientX - prevMouseX;
+        const dy = e.clientY - prevMouseY;
+        prevMouseX = e.clientX;
+        prevMouseY = e.clientY;
+
+        threeCamera.position.x = threeCamera.position.x * Math.cos(dx * 0.005) - threeCamera.position.z * Math.sin(dx * 0.005);
+        threeCamera.position.z = threeCamera.position.x * Math.sin(dx * 0.005) + threeCamera.position.z * Math.cos(dx * 0.005);
+        threeCamera.position.y = Math.max(0.5, Math.min(6, threeCamera.position.y + dy * 0.01));
+        threeCamera.lookAt(0.5, 0.3, 0.5);
+      });
+
+      // Touch controls for mobile
+      holder.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 0) {
+          const t = e.touches[0];
+          if (prevMouseX) {
+            const dx = t.clientX - prevMouseX;
+            threeCamera.position.x = threeCamera.position.x * Math.cos(dx * 0.01) - threeCamera.position.z * Math.sin(dx * 0.01);
+            threeCamera.position.z = threeCamera.position.x * Math.sin(dx * 0.01) + threeCamera.position.z * Math.cos(dx * 0.01);
+            threeCamera.lookAt(0.5, 0.3, 0.5);
+          }
+          prevMouseX = t.clientX;
+        }
+      });
+
+      update3DView();
+      is3DInit = true;
+
+      function animate3D() {
+        requestAnimationFrame(animate3D);
+        if (state.mode === '3d') {
+          threeRenderer.render(threeScene, threeCamera);
+        }
+      }
+      animate3D();
+    }
+
+    function update3DView() {
+      if (!threePointsGroup) return;
+      // Clear previous spheres
+      while (threePointsGroup.children.length > 0) {
+        threePointsGroup.remove(threePointsGroup.children[0]);
+      }
+
+      // Feature lift: z = x1 * x2 (The famous kernel / hidden layer multiplication)
+      state.points.forEach((pt) => {
+        const liftedZ = pt.x * pt.y; // 0 for (0,0),(0,1),(1,0), and 1 for (1,1)!
+        const geo = new THREE.SphereGeometry(0.08, 16, 16);
+        const mat = new THREE.MeshStandardMaterial({
+          color: pt.target === 1 ? 0x34d399 : 0xf87171,
+          roughness: 0.2,
+          metalness: 0.5
+        });
+        const sphere = new THREE.Mesh(geo, mat);
+        sphere.position.set(pt.x, liftedZ, pt.y);
+        threePointsGroup.add(sphere);
+
+        // Guide pole from ground to lifted height
+        const lineMat = new THREE.LineBasicMaterial({ color: 0x475569 });
+        const lineGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(pt.x, 0, pt.y),
+          new THREE.Vector3(pt.x, liftedZ, pt.y)
+        ]);
+        const pole = new THREE.Line(lineGeo, lineMat);
+        threePointsGroup.add(pole);
+      });
+    }
+
+    const view2dBtn = document.getElementById('view2dBtn');
+    const view3dBtn = document.getElementById('view3dBtn');
+    const container2D = document.getElementById('container2D');
+    const container3D = document.getElementById('container3D');
+
+    view2dBtn.addEventListener('click', () => {
+      state.mode = '2d';
+      container2D.classList.remove('hidden');
+      container3D.classList.add('hidden');
+      view2dBtn.className = 'px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 transition-all font-medium flex items-center gap-1.5';
+      view3dBtn.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition-all flex items-center gap-1.5';
+      render2D();
+    });
+
+    view3dBtn.addEventListener('click', () => {
+      state.mode = '3d';
+      container2D.classList.add('hidden');
+      container3D.classList.remove('hidden');
+      view3dBtn.className = 'px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 transition-all font-medium flex items-center gap-1.5';
+      view2dBtn.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition-all flex items-center gap-1.5';
+      init3D();
+      update3DView();
+    });
+
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const soundIcon = document.getElementById('soundIcon');
+    const soundLabel = document.getElementById('soundLabel');
+    const audioStatusText = document.getElementById('audioStatusText');
+
+    soundToggleBtn.addEventListener('click', async () => {
+      await initAudio();
+      soundEnabled = !soundEnabled;
+      if (soundEnabled) {
+        soundIcon.textContent = '🔔';
+        soundLabel.textContent = 'Ambient Audio: Active';
+        audioStatusText.textContent = 'Pentatonic harmonic chimes enabled';
+        playChime(true);
+      } else {
+        soundIcon.textContent = '🔇';
+        soundLabel.textContent = 'Ambient Audio: Off';
+        audioStatusText.textContent = 'Audio muted';
+      }
+    });
+
+    // Window Load bootstrap
+    window.onload = function() {
+      resizeCanvas();
+      syncSliders();
+      render2D();
+    };
+  </script>
+</body>
+</html>

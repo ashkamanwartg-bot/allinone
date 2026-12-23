@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Copy-Paste Catastrophe | LearnFun</title><meta name="description" content="Swap copied lines for a for loop in four quick missions."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+
+  <!-- Google Fonts: Fredoka (Comic Display), Nunito (Playful Readable Body), Fira Code (Kid-Friendly Code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="../lib/tailwind.js"></script>
+
+  <!-- GSAP for Comic-Book Animations -->
+  <script src="../lib/gsap.js"></script>
+
+  <!-- Tone.js for Synthesized Arcade & Comic Sound Effects (No external audio URLs) -->
+  <script src="../lib/tone.js"></script>
+
+  <style>
+    /* ============================================================
+       POP-ART COMIC DESIGN SYSTEM
+       ============================================================ */
+    :root {
+      --ink: #18181b;
+      --yellow: #ffe033;
+      --cyan: #22d3ee;
+      --magenta: #f43f8e;
+      --lime: #84cc16;
+      --orange: #fb923c;
+      --purple: #a855f7;
+      --paper: #fffdf5;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      color: var(--ink);
+      background-color: #fef08a;
+      background-image:
+        radial-gradient(rgba(24, 24, 27, 0.1) 2px, transparent 2px),
+        radial-gradient(rgba(244, 63, 142, 0.08) 2px, transparent 2px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, .font-comic {
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    .font-code {
+      font-family: 'Fira Code', monospace;
+    }
+
+    /* Bold Comic Panels & Hard Shadows */
+    .comic-panel {
+      background: var(--paper);
+      border: 4px solid var(--ink);
+      border-radius: 1.5rem;
+      box-shadow: 7px 7px 0px var(--ink);
+    }
+
+    .comic-panel-sm {
+      border: 3px solid var(--ink);
+      border-radius: 1.1rem;
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .halftone-cyan {
+      background-color: #cffafe;
+      background-image: radial-gradient(rgba(6, 182, 212, 0.25) 2px, transparent 2px);
+      background-size: 14px 14px;
+    }
+
+    .halftone-pink {
+      background-color: #fce7f3;
+      background-image: radial-gradient(rgba(236, 72, 153, 0.22) 2px, transparent 2px);
+      background-size: 14px 14px;
+    }
+
+    .halftone-yellow {
+      background-color: #fef9c3;
+      background-image: radial-gradient(rgba(234, 179, 8, 0.28) 2px, transparent 2px);
+      background-size: 14px 14px;
+    }
+
+    .halftone-purple {
+      background-color: #f3e8ff;
+      background-image: radial-gradient(rgba(168, 85, 247, 0.22) 2px, transparent 2px);
+      background-size: 14px 14px;
+    }
+
+    /* Tactile Comic Buttons */
+    .comic-btn {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      border: 4px solid var(--ink);
+      border-radius: 1.15rem;
+      box-shadow: 5px 5px 0px var(--ink);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .comic-btn:hover:not(:disabled) {
+      transform: translate(-1px, -2px);
+      box-shadow: 6px 7px 0px var(--ink);
+      filter: brightness(1.04);
+    }
+
+    .comic-btn:active:not(:disabled) {
+      transform: translate(4px, 4px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+
+    .comic-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(0.2);
+    }
+
+    /* Comic Speech Bubble */
+    .speech-bubble {
+      position: relative;
+      background: #ffffff;
+      border: 4px solid var(--ink);
+      border-radius: 1.4rem;
+      box-shadow: 5px 5px 0px var(--ink);
+    }
+
+    .speech-bubble-left::after {
+      content: "";
+      position: absolute;
+      left: -16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 12px solid transparent;
+      border-bottom: 12px solid transparent;
+      border-right: 16px solid var(--ink);
+    }
+
+    .speech-bubble-left::before {
+      content: "";
+      position: absolute;
+      left: -10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 9px solid transparent;
+      border-bottom: 9px solid transparent;
+      border-right: 13px solid #ffffff;
+      z-index: 2;
+    }
+
+    @media (max-width: 640px) {
+      .speech-bubble-left::after,
+      .speech-bubble-left::before {
+        display: none;
+      }
+    }
+
+    /* Comic Text Stroke Effect */
+    .comic-title {
+      -webkit-text-stroke: 2px var(--ink);
+      text-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .comic-title-lg {
+      -webkit-text-stroke: 2.5px var(--ink);
+      text-shadow: 6px 6px 0px var(--ink);
+    }
+
+    /* Chunky Comic Range Slider (Mission 1) */
+    input[type="range"].comic-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 24px;
+      background: #ffffff;
+      border: 4px solid var(--ink);
+      border-radius: 999px;
+      outline: none;
+      box-shadow: 4px 4px 0px var(--ink);
+      cursor: pointer;
+    }
+
+    input[type="range"].comic-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--magenta);
+      border: 4px solid var(--ink);
+      box-shadow: 3px 3px 0px var(--ink);
+      cursor: grab;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"].comic-slider::-webkit-slider-thumb:active {
+      cursor: grabbing;
+      transform: scale(1.12);
+      background: var(--yellow);
+    }
+
+    input[type="range"].comic-slider::-moz-range-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--magenta);
+      border: 4px solid var(--ink);
+      box-shadow: 3px 3px 0px var(--ink);
+      cursor: grab;
+    }
+
+    /* Drag & Drop Card States (Mission 2) */
+    .drag-card {
+      cursor: grab;
+      touch-action: manipulation;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .drag-card:active {
+      cursor: grabbing;
+    }
+    .drag-card.selected-card {
+      outline: 5px solid #facc15;
+      transform: scale(1.04) rotate(-1deg);
+      box-shadow: 8px 8px 0px var(--ink);
+    }
+    .drop-zone.drag-over {
+      background-color: #fef08a !important;
+      transform: scale(1.03);
+      border-style: solid !important;
+    }
+
+    /* Rotating Sunburst Background for Finale */
+    .sunburst-bg {
+      background: repeating-conic-gradient(
+        from 0deg,
+        #fde047 0deg 15deg,
+        #fb923c 15deg 30deg
+      );
+      animation: spinSlow 24s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* Floating Gentle Bob */
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-bob {
+      animation: floatBob 2.4s ease-in-out infinite;
+    }
+
+    /* Subtle Pulse Cue */
+    @keyframes ringPulse {
+      0%, 100% { box-shadow: 5px 5px 0px var(--ink), 0 0 0 0 rgba(244, 63, 142, 0.65); }
+      50% { box-shadow: 5px 5px 0px var(--ink), 0 0 0 12px rgba(244, 63, 142, 0); }
+    }
+    .pulse-cue {
+      animation: ringPulse 1.7s infinite;
+    }
+
+    /* Screen visibility helper */
+    .arcade-screen {
+      display: none;
+    }
+    .arcade-screen.active {
+      display: block;
+    }
+
+    /* Laser beam effect */
+    .laser-beam {
+      position: absolute;
+      height: 10px;
+      background: linear-gradient(90deg, #ffe033, #f43f8e, #22d3ee);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      pointer-events: none;
+      transform-origin: left center;
+      z-index: 30;
+    }
+
+    /* Code syntax highlight colours on dark terminal */
+    .tok-kw { color: #f472b6; font-weight: 700; }
+    .tok-fn { color: #38bdf8; font-weight: 700; }
+    .tok-str { color: #a3e635; }
+    .tok-num { color: #facc15; font-weight: 700; }
+    .tok-op { color: #fb923c; font-weight: 700; }
+  </style>
+</head>
+<body class="pb-10">
+
+  <!-- ============================================================
+       CONFETTI CANVAS & COMIC ACTION BURST OVERLAYS
+       ============================================================ -->
+  <canvas id="confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-50"></canvas>
+  <div id="burst-layer" class="fixed inset-0 pointer-events-none z-40 overflow-hidden"></div>
+
+  <!-- ============================================================
+       TOP ARCADE HUD (Persistent across Missions)
+       ============================================================ -->
+  <header id="arcade-hud" class="sticky top-0 z-30 px-3 pt-3 pb-2 max-w-5xl mx-auto">
+    <div class="comic-panel bg-white px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand Badge -->
+      <button onclick="App.goToScreen('intro')" class="flex items-center gap-2 group focus:outline-none" title="Back to Comic Cover">
+        <span class="w-10 h-10 rounded-xl bg-yellow-300 border-3 border-zinc-900 flex items-center justify-center text-2xl shadow-[3px_3px_0px_#18181b] group-hover:rotate-6 transition-transform">⚡</span>
+        <div class="text-left leading-tight">
+          <div class="font-comic font-bold text-lg sm:text-xl text-zinc-900 tracking-wide">LEARNFUN</div>
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-pink-600 -mt-1">Warm-Up Arcade</div>
+        </div>
+      </button>
+
+      <!-- 4 Mission Progress Badges -->
+      <nav aria-label="Missions" class="flex items-center gap-1.5 sm:gap-2.5">
+        <button id="hud-m1" onclick="App.jumpToMission(1)" class="hud-badge w-10 h-10 sm:w-11 sm:h-11 rounded-full border-3 border-zinc-900 bg-zinc-100 font-comic font-bold text-base flex items-center justify-center shadow-[3px_3px_0px_#18181b] transition-transform hover:scale-105" title="Mission 1: Bubble Blaster">1</button>
+        <div class="w-3 sm:w-5 h-1.5 bg-zinc-900 rounded-full"></div>
+        <button id="hud-m2" onclick="App.jumpToMission(2)" class="hud-badge w-10 h-10 sm:w-11 sm:h-11 rounded-full border-3 border-zinc-900 bg-zinc-100 font-comic font-bold text-base flex items-center justify-center shadow-[3px_3px_0px_#18181b] transition-transform hover:scale-105" title="Mission 2: Power-Up Sorter">2</button>
+        <div class="w-3 sm:w-5 h-1.5 bg-zinc-900 rounded-full"></div>
+        <button id="hud-m3" onclick="App.jumpToMission(3)" class="hud-badge w-10 h-10 sm:w-11 sm:h-11 rounded-full border-3 border-zinc-900 bg-zinc-100 font-comic font-bold text-base flex items-center justify-center shadow-[3px_3px_0px_#18181b] transition-transform hover:scale-105" title="Mission 3: Robo-Track">3</button>
+        <div class="w-3 sm:w-5 h-1.5 bg-zinc-900 rounded-full"></div>
+        <button id="hud-m4" onclick="App.jumpToMission(4)" class="hud-badge w-10 h-10 sm:w-11 sm:h-11 rounded-full border-3 border-zinc-900 bg-zinc-100 font-comic font-bold text-base flex items-center justify-center shadow-[3px_3px_0px_#18181b] transition-transform hover:scale-105" title="Mission 4: Mystery Vault">4</button>
+      </nav>
+
+      <!-- Score & Sound Toggle -->
+      <div class="flex items-center gap-2">
+        <div class="comic-panel-sm bg-yellow-300 px-3 py-1.5 flex items-center gap-1.5">
+          <span class="text-lg">⭐</span>
+          <span id="hud-score" class="font-comic font-bold text-lg text-zinc-900">0</span>
+        </div>
+        <button id="btn-mute" onclick="SoundFX.toggleMute()" aria-label="Toggle Sound" class="comic-btn bg-cyan-300 hover:bg-cyan-200 px-3 py-1.5 text-lg">
+          <span id="mute-icon">🔊</span>
+          <span id="mute-label" class="hidden sm:inline text-sm">SFX ON</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       MAIN STAGE CONTAINER
+       ============================================================ -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-4 mt-3">
+
+    <!-- ==========================================================
+         SCREEN 0: CINEMATIC COMIC-BOOK OPENING
+         ========================================================== -->
+    <section id="screen-intro" class="arcade-screen active">
+      <div class="comic-panel bg-white p-4 sm:p-7 relative overflow-hidden">
+        <!-- Issue Banner -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b-4 border-zinc-900">
+          <span class="bg-pink-500 text-white font-comic font-bold px-3 py-1 rounded-lg border-3 border-zinc-900 shadow-[3px_3px_0px_#18181b] text-sm sm:text-base">
+            ISSUE #5 • GRADE 5 PYTHON ADVENTURE
+          </span>
+          <span class="bg-cyan-300 text-zinc-900 font-comic font-bold px-3 py-1 rounded-lg border-3 border-zinc-900 shadow-[3px_3px_0px_#18181b] text-sm sm:text-base">
+            4 MINI-MISSIONS • 5–10 MIN
+          </span>
+        </div>
+
+        <!-- Giant Comic Cover Headline -->
+        <div class="text-center mb-6">
+          <h1 class="font-comic font-bold text-4xl sm:text-6xl text-yellow-300 comic-title-lg leading-tight tracking-wide">
+            THE COPY-PASTE CATASTROPHE!
+          </h1>
+          <p class="mt-2 text-lg sm:text-xl font-extrabold text-zinc-800">
+            Meet <span class="text-emerald-600 underline decoration-4 decoration-pink-500">Pip the Python-Bot</span> — and help him find Python's secret repeating superpower!
+          </p>
+        </div>
+
+        <!-- 3-Panel Comic Strip Storyboard -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-7">
+          <!-- Panel 1 -->
+          <div class="intro-panel comic-panel-sm halftone-cyan p-4 flex flex-col justify-between relative">
+            <span class="absolute -top-3 -left-2 bg-yellow-300 border-3 border-zinc-900 px-2.5 py-0.5 rounded-lg font-comic font-bold text-sm shadow-[2px_2px_0px_#18181b]">PANEL 1</span>
+            <div class="flex justify-center my-2" id="intro-pip-1"></div>
+            <div class="bg-white border-3 border-zinc-900 rounded-xl p-3 text-center">
+              <p class="font-extrabold text-sm sm:text-base text-zinc-900">
+                "Hey coder! I already know <code class="bg-zinc-900 text-lime-300 px-1.5 py-0.5 rounded font-code text-xs">print()</code>, <code class="bg-zinc-900 text-cyan-300 px-1.5 py-0.5 rounded font-code text-xs">input()</code>, math, and <code class="bg-zinc-900 text-pink-300 px-1.5 py-0.5 rounded font-code text-xs">if/else</code>!"
+              </p>
+            </div>
+          </div>
+
+          <!-- Panel 2 -->
+          <div class="intro-panel comic-panel-sm halftone-pink p-4 flex flex-col justify-between relative">
+            <span class="absolute -top-3 -left-2 bg-pink-500 text-white border-3 border-zinc-900 px-2.5 py-0.5 rounded-lg font-comic font-bold text-sm shadow-[2px_2px_0px_#18181b]">PANEL 2</span>
+            <div class="flex justify-center my-2" id="intro-pip-2"></div>
+            <div class="bg-white border-3 border-zinc-900 rounded-xl p-3 text-center">
+              <p class="font-extrabold text-sm sm:text-base text-zinc-900">
+                "OH NO! Dr. Repeat-O unleashed <span class="text-pink-600">Slime Bubbles</span>! Typing <code class="bg-zinc-900 text-yellow-300 px-1.5 py-0.5 rounded font-code text-xs">print("POP!")</code> 100 times hurts my fingers!!"
+              </p>
+            </div>
+          </div>
+
+          <!-- Panel 3 -->
+          <div class="intro-panel comic-panel-sm halftone-yellow p-4 flex flex-col justify-between relative">
+            <span class="absolute -top-3 -left-2 bg-lime-400 border-3 border-zinc-900 px-2.5 py-0.5 rounded-lg font-comic font-bold text-sm shadow-[2px_2px_0px_#18181b]">PANEL 3</span>
+            <div class="flex justify-center my-2" id="intro-pip-3"></div>
+            <div class="bg-white border-3 border-zinc-900 rounded-xl p-3 text-center">
+              <p class="font-extrabold text-sm sm:text-base text-zinc-900">
+                "Beat <span class="text-purple-700">4 Arcade Missions</span> to unlock the Mystery Vault and discover today's secret Python superpower!"
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Giant Start CTA -->
+        <div class="text-center">
+          <button id="btn-start-adventure" onclick="App.startAdventure()" class="comic-btn pulse-cue bg-lime-400 hover:bg-lime-300 text-zinc-900 text-2xl sm:text-3xl px-8 sm:px-12 py-4">
+            🚀 START MISSION 1!
+          </button>
+          <p class="text-xs sm:text-sm font-bold text-zinc-500 mt-3">
+            Tip: Click Pip anytime for a funny beep! Turn sound on or off in the top right.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         MISSION 1: VISUAL DISCOVERY PUZZLE
+         "THE COPY-PASTE TRAFFIC JAM!"
+         ========================================================== -->
+    <section id="screen-mission-1" class="arcade-screen">
+      <div class="comic-panel bg-white p-4 sm:p-6">
+        <!-- Mission Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="bg-cyan-400 border-3 border-zinc-900 px-3 py-1 rounded-xl font-comic font-bold text-base shadow-[3px_3px_0px_#18181b]">MISSION 1 OF 4</span>
+            <h2 class="font-comic font-bold text-2xl sm:text-3xl text-zinc-900">The Bubble-Pop Traffic Jam!</h2>
+          </div>
+          <button onclick="Mission1.showHint()" class="comic-btn bg-yellow-300 px-4 py-2 text-base">
+            💡 Hint
+          </button>
+        </div>
+
+        <!-- Pip Dialogue Banner -->
+        <div class="flex flex-col sm:flex-row items-center gap-3 mb-5">
+          <div id="m1-pip" onclick="App.boopPip(this)" class="w-24 h-24 flex-shrink-0 cursor-pointer hover:scale-105 transition-transform" title="Tap Pip!"></div>
+          <div class="speech-bubble speech-bubble-left p-3.5 sm:p-4 flex-1 w-full">
+            <p id="m1-instruction" class="font-extrabold text-base sm:text-lg text-zinc-900 leading-snug">
+              <span class="bg-pink-500 text-white px-2 py-0.5 rounded-md font-comic mr-1">STEP 1:</span>
+              3 Slime Bubbles are floating in! Click <strong>TYPE &amp; FIRE</strong> to write <code class="bg-zinc-900 text-lime-300 px-1.5 py-0.5 rounded font-code text-sm">print("POP!")</code> for each bubble!
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive Arena + Live Code Monitor -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <!-- Visual Arena (7 cols) -->
+          <div id="m1-arena" class="lg:col-span-7 comic-panel-sm halftone-cyan p-4 relative min-h-[250px] flex flex-col justify-between overflow-hidden">
+            <div class="flex items-center justify-between">
+              <span class="bg-white border-2 border-zinc-900 px-2.5 py-0.5 rounded-lg font-comic font-bold text-sm">
+                🫧 SLIME BUBBLES LEFT: <span id="m1-bubbles-left" class="text-pink-600 text-lg">3</span>
+              </span>
+              <span id="m1-phase-badge" class="bg-orange-400 text-zinc-900 border-2 border-zinc-900 px-2.5 py-0.5 rounded-lg font-comic font-bold text-xs uppercase">
+                Manual Mode
+              </span>
+            </div>
+
+            <!-- Pip Cannon + Bubbles Row -->
+            <div class="flex items-center justify-between gap-3 my-4 relative z-10">
+              <!-- Blaster Cannon -->
+              <div id="m1-cannon" class="flex-shrink-0 flex flex-col items-center">
+                <div class="text-5xl sm:text-6xl select-none transform -scale-x-100">🔫</div>
+                <span class="text-xs font-comic font-bold bg-yellow-300 border-2 border-zinc-900 px-2 rounded-md -mt-1">POP-BOT</span>
+              </div>
+
+              <!-- Dynamic Bubbles Container -->
+              <div id="m1-bubble-grid" class="flex-1 flex flex-wrap items-center justify-center gap-3 sm:gap-4 min-h-[120px]">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+            <!-- Live Zap Counter Toast -->
+            <div id="m1-zap-bar" class="h-8 flex items-center justify-center">
+              <span id="m1-zap-text" class="font-comic font-bold text-base text-purple-800"></span>
+            </div>
+          </div>
+
+          <!-- Python Code Box (5 cols) -->
+          <div class="lg:col-span-5 comic-panel-sm bg-zinc-900 text-white p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-2 mb-3 border-b-2 border-zinc-700">
+                <span class="font-comic text-sm text-cyan-300 tracking-wide">🐍 PIP'S PYTHON CODE</span>
+                <span id="m1-line-count" class="text-xs font-code bg-zinc-800 text-yellow-300 px-2 py-0.5 rounded">0 lines</span>
+              </div>
+              <div id="m1-code-display" class="font-code text-sm sm:text-base space-y-1.5 min-h-[125px] max-h-[180px] overflow-y-auto pr-1">
+                <div class="text-zinc-500 italic">// Click the button to add code!</div>
+              </div>
+            </div>
+
+            <!-- Controls Area (Swaps between Phase A Manual Button & Phase B Magic Slider!) -->
+            <div class="mt-4 pt-3 border-t-2 border-zinc-700">
+              <!-- Phase A Control -->
+              <div id="m1-controls-manual">
+                <button id="m1-btn-manual" onclick="Mission1.fireManual()" class="comic-btn pulse-cue bg-pink-500 hover:bg-pink-400 text-white w-full py-3 text-lg sm:text-xl">
+                  ⌨️ TYPE <code class="bg-zinc-900/40 px-1.5 rounded font-code text-base">print("POP!")</code> &amp; FIRE!
+                </button>
+              </div>
+
+              <!-- Phase B Control: Magic Repeat Slider -->
+              <div id="m1-controls-slider" class="hidden space-y-3">
+                <div class="flex items-center justify-between">
+                  <label for="m1-slider" class="font-comic font-bold text-yellow-300 text-base sm:text-lg">
+                    🎛️ MAGIC REPEAT DIAL:
+                  </label>
+                  <span id="m1-slider-val" class="font-comic font-bold text-2xl bg-yellow-300 text-zinc-900 border-3 border-white px-3 py-0.5 rounded-xl">1</span>
+                </div>
+                <input id="m1-slider" type="range" min="1" max="8" value="1" oninput="Mission1.onSlide(this.value)" class="comic-slider" />
+                <div class="flex justify-between text-xs font-code text-zinc-400 px-1">
+                  <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span>
+                </div>
+                <button id="m1-btn-super" onclick="Mission1.fireSuper()" class="comic-btn pulse-cue bg-lime-400 hover:bg-lime-300 text-zinc-900 w-full py-3 text-xl">
+                  ⚡ RUN SUPER-CODE!
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mission 1 Complete Footer Banner -->
+        <div id="m1-complete-banner" class="hidden mt-5 comic-panel-sm bg-lime-300 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div>
+            <div class="font-comic font-bold text-2xl text-zinc-900">🎉 POW! MISSION 1 CLEARED!</div>
+            <p class="font-extrabold text-zinc-800 text-sm sm:text-base">
+              Whoa! Instead of typing <code class="bg-white px-1.5 rounded font-code">print("POP!")</code> 6 times, ONE repeating line did the entire job!
+            </p>
+          </div>
+          <button onclick="App.goToScreen('mission-2')" class="comic-btn bg-yellow-300 hover:bg-yellow-200 px-6 py-3 text-xl flex-shrink-0">
+            NEXT MISSION ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         MISSION 2: DRAG-AND-DROP / TAP-TO-MATCH CHALLENGE
+         "THE PYTHON POWER-UP SORTER!"
+         ========================================================== -->
+    <section id="screen-mission-2" class="arcade-screen">
+      <div class="comic-panel bg-white p-4 sm:p-6">
+        <!-- Mission Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="bg-pink-500 text-white border-3 border-zinc-900 px-3 py-1 rounded-xl font-comic font-bold text-base shadow-[3px_3px_0px_#18181b]">MISSION 2 OF 4</span>
+            <h2 class="font-comic font-bold text-2xl sm:text-3xl text-zinc-900">The Python Power-Up Sorter!</h2>
+          </div>
+          <button onclick="Mission2.showHint()" class="comic-btn bg-yellow-300 px-4 py-2 text-base">
+            💡 Hint
+          </button>
+        </div>
+
+        <!-- Pip Instruction -->
+        <div class="flex flex-col sm:flex-row items-center gap-3 mb-5">
+          <div id="m2-pip" onclick="App.boopPip(this)" class="w-24 h-24 flex-shrink-0 cursor-pointer hover:scale-105 transition-transform"></div>
+          <div class="speech-bubble speech-bubble-left p-3.5 sm:p-4 flex-1 w-full">
+            <p id="m2-instruction" class="font-extrabold text-base sm:text-lg text-zinc-900 leading-snug">
+              Charge my Utility Belt! <strong>Drag</strong> each Python Code Card into its matching Power-Up Box — <em>or tap a card, then tap a box!</em>
+            </p>
+          </div>
+        </div>
+
+        <!-- Progress Meter -->
+        <div class="mb-4 flex items-center gap-3">
+          <span class="font-comic font-bold text-sm sm:text-base whitespace-nowrap">BELT POWER:</span>
+          <div class="flex-1 h-6 bg-zinc-200 border-3 border-zinc-900 rounded-full overflow-hidden p-0.5">
+            <div id="m2-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 via-lime-400 to-yellow-300 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <span id="m2-match-count" class="font-comic font-bold text-lg text-pink-600">0/4</span>
+        </div>
+
+        <!-- Sorter Columns -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Left: Draggable Code Cards -->
+          <div class="comic-panel-sm halftone-yellow p-4">
+            <h3 class="font-comic font-bold text-lg mb-3 flex items-center gap-2">
+              <span class="bg-zinc-900 text-yellow-300 px-2 py-0.5 rounded-lg text-sm">1</span>
+              PYTHON CODE CARDS
+            </h3>
+            <div id="m2-cards" class="space-y-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Right: Power-Up Drop Zones -->
+          <div class="comic-panel-sm halftone-purple p-4">
+            <h3 class="font-comic font-bold text-lg mb-3 flex items-center gap-2">
+              <span class="bg-zinc-900 text-cyan-300 px-2 py-0.5 rounded-lg text-sm">2</span>
+              WHAT DOES IT DO?
+            </h3>
+            <div id="m2-zones" class="space-y-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Mission 2 Complete Footer -->
+        <div id="m2-complete-banner" class="hidden mt-5 comic-panel-sm bg-lime-300 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div>
+            <div class="font-comic font-bold text-2xl text-zinc-900">⚡ ZAP! UTILITY BELT 100% CHARGED!</div>
+            <p class="font-extrabold text-zinc-800 text-sm sm:text-base">
+              You already mastered <code class="bg-white px-1 rounded font-code">input</code>, <code class="bg-white px-1 rounded font-code">print</code> math, and <code class="bg-white px-1 rounded font-code">if</code> — and now you spotted the <strong>Mystery Repeat Power</strong>!
+            </p>
+          </div>
+          <button onclick="App.goToScreen('mission-3')" class="comic-btn bg-yellow-300 hover:bg-yellow-200 px-6 py-3 text-xl flex-shrink-0">
+            NEXT MISSION ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         MISSION 3: QUICK THINKING CHALLENGE
+         "ROBO-TRACK COUNTER!"
+         ========================================================== -->
+    <section id="screen-mission-3" class="arcade-screen">
+      <div class="comic-panel bg-white p-4 sm:p-6">
+        <!-- Mission Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="bg-orange-400 border-3 border-zinc-900 px-3 py-1 rounded-xl font-comic font-bold text-base shadow-[3px_3px_0px_#18181b]">MISSION 3 OF 4</span>
+            <h2 class="font-comic font-bold text-2xl sm:text-3xl text-zinc-900">Robo-Track Speed Counter!</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="m3-round-pill" class="bg-purple-200 border-3 border-zinc-900 px-3 py-1.5 rounded-xl font-comic font-bold text-sm">
+              ROUND 1 / 3
+            </span>
+            <button onclick="Mission3.showHint()" class="comic-btn bg-yellow-300 px-4 py-2 text-base">
+              💡 Hint
+            </button>
+          </div>
+        </div>
+
+        <!-- Pip Dialogue -->
+        <div class="flex flex-col sm:flex-row items-center gap-3 mb-5">
+          <div id="m3-pip" onclick="App.boopPip(this)" class="w-24 h-24 flex-shrink-0 cursor-pointer hover:scale-105 transition-transform"></div>
+          <div class="speech-bubble speech-bubble-left p-3.5 sm:p-4 flex-1 w-full">
+            <p id="m3-instruction" class="font-extrabold text-base sm:text-lg text-zinc-900 leading-snug">
+              Read the Python code on the screen and predict what Pip's hoverboard will do!
+            </p>
+          </div>
+        </div>
+
+        <!-- Code + Output Screen Row -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <!-- Python Mystery Code Display -->
+          <div class="comic-panel-sm bg-zinc-900 text-white p-4">
+            <div class="text-xs font-comic text-pink-400 uppercase tracking-wider mb-2">🔍 READ THIS PYTHON CODE:</div>
+            <pre id="m3-code" class="font-code text-base sm:text-lg leading-relaxed whitespace-pre-wrap"></pre>
+          </div>
+
+          <!-- Live Output Console -->
+          <div class="comic-panel-sm bg-emerald-950 text-lime-300 p-4 flex flex-col justify-between">
+            <div class="text-xs font-comic text-cyan-300 uppercase tracking-wider mb-2">📺 SCREEN OUTPUT:</div>
+            <div id="m3-output" class="font-code text-base sm:text-lg min-h-[76px] flex flex-wrap items-center gap-2">
+              <span class="text-emerald-600 italic">Waiting for your answer...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Animated Robo-Track Visual -->
+        <div class="comic-panel-sm halftone-cyan p-4 mb-4 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-comic font-bold text-sm bg-white border-2 border-zinc-900 px-2.5 py-0.5 rounded-lg">🛸 ROBO-TRACK</span>
+            <span id="m3-track-status" class="font-comic font-bold text-sm text-purple-800">Ready to roll!</span>
+          </div>
+          <div id="m3-track" class="relative flex items-center justify-around gap-2 py-4 min-h-[92px]">
+            <!-- Track Tiles Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Question + Big Interactive Choices -->
+        <div id="m3-question-box" class="comic-panel-sm bg-yellow-100 p-4 text-center">
+          <h3 id="m3-question-text" class="font-comic font-bold text-xl sm:text-2xl text-zinc-900 mb-3"></h3>
+          <div id="m3-choices" class="flex flex-wrap justify-center gap-3">
+            <!-- Buttons rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Mission 3 Complete Banner -->
+        <div id="m3-complete-banner" class="hidden mt-5 comic-panel-sm bg-lime-300 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div>
+            <div class="font-comic font-bold text-2xl text-zinc-900">🏆 ZOOM! ALL 3 TRACKS CONQUERED!</div>
+            <p class="font-extrabold text-zinc-800 text-sm sm:text-base">
+              You predicted counting, math inside repeating code, AND an <code class="bg-white px-1 rounded font-code">if</code> check inside a loop! Now for the final Mystery Vault!
+            </p>
+          </div>
+          <button onclick="App.goToScreen('mission-4')" class="comic-btn bg-yellow-300 hover:bg-yellow-200 px-6 py-3 text-xl flex-shrink-0">
+            OPEN THE VAULT ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         MISSION 4: MYSTERY CHALLENGE
+         "CRACK THE SECRET CODE VAULT!"
+         ========================================================== -->
+    <section id="screen-mission-4" class="arcade-screen">
+      <div class="comic-panel bg-white p-4 sm:p-6">
+        <!-- Mission Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="bg-purple-500 text-white border-3 border-zinc-900 px-3 py-1 rounded-xl font-comic font-bold text-base shadow-[3px_3px_0px_#18181b]">FINAL MISSION 4 OF 4</span>
+            <h2 class="font-comic font-bold text-2xl sm:text-3xl text-zinc-900">Crack the Mystery Code Vault!</h2>
+          </div>
+          <button onclick="Mission4.showHint()" class="comic-btn bg-yellow-300 px-4 py-2 text-base">
+            💡 Hint
+          </button>
+        </div>
+
+        <!-- Pip Dialogue -->
+        <div class="flex flex-col sm:flex-row items-center gap-3 mb-5">
+          <div id="m4-pip" onclick="App.boopPip(this)" class="w-24 h-24 flex-shrink-0 cursor-pointer hover:scale-105 transition-transform"></div>
+          <div class="speech-bubble speech-bubble-left p-3.5 sm:p-4 flex-1 w-full">
+            <p id="m4-instruction" class="font-extrabold text-base sm:text-lg text-zinc-900 leading-snug">
+              We found the Secret Vault! Build a <strong>2-line Python code</strong> to make Pip march <strong>5 steps</strong> and shout <code class="bg-zinc-900 text-lime-300 px-1.5 py-0.5 rounded font-code text-sm">"OPEN!"</code> on every step!
+            </p>
+          </div>
+        </div>
+
+        <!-- Vault Visual Stage -->
+        <div id="m4-vault-stage" class="comic-panel-sm halftone-pink p-4 mb-5 relative overflow-hidden">
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <!-- Marching Track (5 Bolt Steps) -->
+            <div class="flex-1 w-full">
+              <div class="text-xs font-comic font-bold uppercase text-zinc-700 mb-2">🤖 PIP'S MARCH TO THE VAULT (NEED 5 BOLTS LIT!):</div>
+              <div class="relative flex items-center justify-between gap-1.5 sm:gap-2 bg-white/80 border-3 border-zinc-900 rounded-2xl p-3">
+                <!-- Runner Pip Avatar -->
+                <div id="m4-runner" class="text-3xl sm:text-4xl transition-all duration-300 z-10">🤖</div>
+                <!-- 5 Lock Bolts -->
+                <div id="m4-bolt-1" class="m4-bolt flex-1 h-12 rounded-xl border-3 border-zinc-900 bg-zinc-200 flex flex-col items-center justify-center font-comic font-bold text-sm">
+                  <span>🔒</span><span class="text-[11px]">Step 1</span>
+                </div>
+                <div id="m4-bolt-2" class="m4-bolt flex-1 h-12 rounded-xl border-3 border-zinc-900 bg-zinc-200 flex flex-col items-center justify-center font-comic font-bold text-sm">
+                  <span>🔒</span><span class="text-[11px]">Step 2</span>
+                </div>
+                <div id="m4-bolt-3" class="m4-bolt flex-1 h-12 rounded-xl border-3 border-zinc-900 bg-zinc-200 flex flex-col items-center justify-center font-comic font-bold text-sm">
+                  <span>🔒</span><span class="text-[11px]">Step 3</span>
+                </div>
+                <div id="m4-bolt-4" class="m4-bolt flex-1 h-12 rounded-xl border-3 border-zinc-900 bg-zinc-200 flex flex-col items-center justify-center font-comic font-bold text-sm">
+                  <span>🔒</span><span class="text-[11px]">Step 4</span>
+                </div>
+                <div id="m4-bolt-5" class="m4-bolt flex-1 h-12 rounded-xl border-3 border-zinc-900 bg-zinc-200 flex flex-col items-center justify-center font-comic font-bold text-sm">
+                  <span>🔒</span><span class="text-[11px]">Step 5</span>
+                </div>
+              </div>
+              <div id="m4-console" class="mt-2 min-h-[28px] font-code text-sm font-bold text-purple-900 flex flex-wrap gap-1.5 items-center">
+                <span class="text-zinc-500">Vault Terminal: Ready...</span>
+              </div>
+            </div>
+
+            <!-- Giant Vault Door SVG -->
+            <div id="m4-vault-door" class="flex-shrink-0 w-32 h-32 sm:w-36 sm:h-36 comic-panel-sm bg-zinc-800 flex flex-col items-center justify-center relative overflow-hidden">
+              <div id="m4-vault-wheel" class="text-5xl sm:text-6xl">🔐</div>
+              <span id="m4-vault-label" class="font-comic font-bold text-xs text-yellow-300 mt-1 tracking-wider">LOCKED</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive 3-Slot Python Code Builder -->
+        <div class="comic-panel-sm bg-zinc-900 text-white p-4 sm:p-5 mb-4">
+          <div class="text-xs font-comic text-cyan-300 uppercase tracking-wider mb-3">
+            🛠️ TAP THE BLOCKS BELOW TO FILL IN ALL 3 BLANKS:
+          </div>
+
+          <!-- Live Code Preview with 3 Highlighted Slots -->
+          <div class="bg-zinc-950 border-2 border-zinc-700 rounded-xl p-4 font-code text-base sm:text-xl leading-loose mb-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="slot-preview-1" class="px-3 py-0.5 rounded-lg border-2 border-dashed border-pink-400 text-pink-300 bg-pink-950/50 min-w-[72px] text-center">???</span>
+              <span class="text-white">step</span>
+              <span class="tok-kw">in</span>
+              <span id="slot-preview-2" class="px-3 py-0.5 rounded-lg border-2 border-dashed border-yellow-400 text-yellow-300 bg-yellow-950/50 min-w-[105px] text-center">???</span>
+              <span class="text-white font-bold">:</span>
+            </div>
+            <div class="pl-8 sm:pl-10 mt-2 flex items-center gap-2">
+              <span id="slot-preview-3" class="px-3 py-0.5 rounded-lg border-2 border-dashed border-lime-400 text-lime-300 bg-lime-950/50 min-w-[160px] text-center">???</span>
+            </div>
+          </div>
+
+          <!-- 3 Choice Trays -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- Tray 1: Keyword -->
+            <div class="bg-zinc-800/90 border-2 border-pink-400 rounded-xl p-3">
+              <div class="font-comic text-sm text-pink-300 mb-2">1️⃣ SECRET REPEAT WORD:</div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="Mission4.pick(1, 'if')" data-slot="1" data-val="if" class="m4-chip comic-btn bg-white text-zinc-900 px-3 py-1.5 text-base font-code">if</button>
+                <button onclick="Mission4.pick(1, 'for')" data-slot="1" data-val="for" class="m4-chip comic-btn bg-white text-zinc-900 px-3 py-1.5 text-base font-code">for</button>
+                <button onclick="Mission4.pick(1, 'input')" data-slot="1" data-val="input" class="m4-chip comic-btn bg-white text-zinc-900 px-3 py-1.5 text-base font-code">input</button>
+              </div>
+            </div>
+
+            <!-- Tray 2: Count -->
+            <div class="bg-zinc-800/90 border-2 border-yellow-400 rounded-xl p-3">
+              <div class="font-comic text-sm text-yellow-300 mb-2">2️⃣ HOW MANY STEPS?</div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="Mission4.pick(2, 'range(2)')" data-slot="2" data-val="range(2)" class="m4-chip comic-btn bg-white text-zinc-900 px-3 py-1.5 text-base font-code">range(2)</button>
+                <button onclick="Mission4.pick(2, 'range(5)')" data-slot="2" data-val="range(5)" class="m4-chip comic-btn bg-white text-zinc-900 px-3 py-1.5 text-base font-code">range(5)</button>
+                <button onclick="Mission4.pick(2, 'range(1)')" data-slot="2" data-val="range(1)" class="m4-chip comic-btn bg-white text-zinc-900 px-3 py-1.5 text-base font-code">range(1)</button>
+              </div>
+            </div>
+
+            <!-- Tray 3: Action -->
+            <div class="bg-zinc-800/90 border-2 border-lime-400 rounded-xl p-3">
+              <div class="font-comic text-sm text-lime-300 mb-2">3️⃣ WHAT TO REPEAT?</div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="Mission4.pick(3, 'print(&quot;OPEN!&quot;)')" data-slot="3" data-val='print("OPEN!")' class="m4-chip comic-btn bg-white text-zinc-900 px-3 py-1.5 text-sm font-code">print("OPEN!")</button>
+                <button onclick="Mission4.pick(3, 'print(2 + 2)')" data-slot="3" data-val="print(2 + 2)" class="m4-chip comic-btn bg-white text-zinc-900 px-3 py-1.5 text-sm font-code">print(2 + 2)</button>
+                <button onclick="Mission4.pick(3, 'else:')" data-slot="3" data-val="else:" class="m4-chip comic-btn bg-white text-zinc-900 px-3 py-1.5 text-sm font-code">else:</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Run Vault Code Button -->
+        <div class="text-center">
+          <button id="m4-run-btn" onclick="Mission4.runVaultCode()" class="comic-btn pulse-cue bg-lime-400 hover:bg-lime-300 text-zinc-900 text-xl sm:text-2xl px-8 sm:px-12 py-3.5">
+            🚀 RUN VAULT CODE!
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         SCREEN 5: CINEMATIC REVEAL FINALE
+         "TODAY'S MISSION: PYTHON FOR LOOPS!"
+         ========================================================== -->
+    <section id="screen-reveal" class="arcade-screen">
+      <div class="comic-panel bg-white relative overflow-hidden p-5 sm:p-8 text-center">
+        <!-- Spinning Comic Sunburst Behind Content -->
+        <div class="sunburst-bg absolute top-1/2 left-1/2 w-[1600px] h-[1600px] opacity-25 pointer-events-none"></div>
+
+        <div class="relative z-10">
+          <!-- Unlocked Tag -->
+          <div class="inline-block bg-pink-500 text-white border-4 border-zinc-900 px-5 py-1.5 rounded-full font-comic font-bold text-base sm:text-lg shadow-[4px_4px_0px_#18181b] mb-4 reveal-pop">
+            🔓 MYSTERY VAULT UNLOCKED!
+          </div>
+
+          <!-- Superhero Mascot -->
+          <div id="reveal-pip" class="w-36 h-36 sm:w-44 sm:h-44 mx-auto my-2 animate-bob cursor-pointer" onclick="App.celebrateExtra()" title="Tap Superhero Pip!"></div>
+
+          <!-- Cinematic Topic Headline -->
+          <div class="mt-2 mb-5">
+            <div class="font-comic font-bold text-2xl sm:text-3xl text-zinc-900 tracking-wide reveal-pop">
+              TODAY'S MISSION:
+            </div>
+            <h1 class="font-comic font-bold text-4xl sm:text-7xl text-yellow-300 comic-title-lg mt-1 reveal-slam">
+              PYTHON <span class="text-cyan-300 font-code">for</span> LOOPS!
+            </h1>
+          </div>
+
+          <!-- Code Trophy Card -->
+          <div class="max-w-xl mx-auto comic-panel-sm bg-zinc-900 text-white p-5 mb-6 text-left reveal-pop">
+            <div class="text-xs font-comic text-yellow-300 uppercase tracking-wider mb-2">⚡ THE SUPERPOWER YOU JUST DISCOVERED:</div>
+            <pre class="font-code text-lg sm:text-2xl leading-relaxed"><span class="tok-kw">for</span> step <span class="tok-kw">in</span> <span class="tok-fn">range</span>(<span class="tok-num">5</span>):
+    <span class="tok-fn">print</span>(<span class="tok-str">"OPEN!"</span>)</pre>
+          </div>
+
+          <!-- 3 Quick Comic Discovery Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-7 text-left">
+            <div class="comic-panel-sm bg-pink-100 p-4 reveal-pop">
+              <div class="text-3xl mb-1">🔁</div>
+              <div class="font-comic font-bold text-xl text-pink-700"><code class="font-code">for</code> = Repeat!</div>
+              <p class="font-extrabold text-sm text-zinc-800 mt-1">No more copy-pasting 100 lines! A loop repeats your code automatically.</p>
+            </div>
+            <div class="comic-panel-sm bg-yellow-100 p-4 reveal-pop">
+              <div class="text-3xl mb-1">🔢</div>
+              <div class="font-comic font-bold text-xl text-amber-700"><code class="font-code">range(5)</code> = Count!</div>
+              <p class="font-extrabold text-sm text-zinc-800 mt-1">Tells Python exactly how many times to run the loop (5 times!).</p>
+            </div>
+            <div class="comic-panel-sm bg-cyan-100 p-4 reveal-pop">
+              <div class="text-3xl mb-1">➡️</div>
+              <div class="font-comic font-bold text-xl text-cyan-800">Indented = Action!</div>
+              <p class="font-extrabold text-sm text-zinc-800 mt-1">The spaced-in code (like <code class="font-code">print()</code> or <code class="font-code">if</code>) runs every single round!</p>
+            </div>
+          </div>
+
+          <!-- Final Score & Actions -->
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <div class="comic-panel-sm bg-yellow-300 px-5 py-3 font-comic font-bold text-xl">
+              ⭐ TOTAL SCORE: <span id="reveal-score">0</span>
+            </div>
+            <button onclick="App.celebrateExtra()" class="comic-btn bg-pink-500 hover:bg-pink-400 text-white px-6 py-3 text-xl">
+              🎉 BLAST CONFETTI!
+            </button>
+            <button onclick="App.resetAll()" class="comic-btn bg-cyan-300 hover:bg-cyan-200 text-zinc-900 px-6 py-3 text-xl">
+              🔁 PLAY AGAIN
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       JAVASCRIPT: AUDIO, CONFETTI, MASCOT, ROUTER & 4 MISSIONS
+       ============================================================ -->
+  <script>
+    /* ============================================================
+       1. SOUND EFFECTS ENGINE (Tone.js with Safe Audio Unlock)
+       ============================================================ */
+    const SoundFX = {
+      muted: false,
+      ready: false,
+      synth: null,
+      poly: null,
+
+      /** Initialize Tone.js synths after first user interaction */
+      async unlock() {
+        if (this.ready) return;
+        try {
+          if (typeof Tone !== 'undefined') {
+            await Tone.start();
+            this.synth = new Tone.Synth({
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.18 }
+            }).toDestination();
+            this.poly = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'square' },
+              volume: -10,
+              envelope: { attack: 0.01, decay: 0.15, sustain: 0.1, release: 0.3 }
+            }).toDestination();
+            this.ready = true;
+          }
+        } catch (err) {
+          console.warn('Audio init skipped:', err);
+        }
+      },
+
+      toggleMute() {
+        this.muted = !this.muted;
+        document.getElementById('mute-icon').textContent = this.muted ? '🔇' : '🔊';
+        document.getElementById('mute-label').textContent = this.muted ? 'MUTED' : 'SFX ON';
+        if (!this.muted) {
+          this.unlock().then(() => this.playPop());
+        }
+      },
+
+      playPop(pitch = 'C5') {
+        if (this.muted) return;
+        this.unlock().then(() => {
+          try {
+            if (this.synth) this.synth.triggerAttackRelease(pitch, '16n');
+          } catch (e) {}
+        });
+      },
+
+      playZap(step = 0) {
+        if (this.muted) return;
+        const notes = ['C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'B5', 'C6'];
+        const note = notes[step % notes.length];
+        this.unlock().then(() => {
+          try {
+            if (this.synth) this.synth.triggerAttackRelease(note, '16n');
+          } catch (e) {}
+        });
+      },
+
+      playBoing() {
+        if (this.muted) return;
+        this.unlock().then(() => {
+          try {
+            if (!this.synth) return;
+            const now = Tone.now();
+            this.synth.triggerAttackRelease('G3', '16n', now);
+            this.synth.triggerAttackRelease('D3', '8n', now + 0.09);
+          } catch (e) {}
+        });
+      },
+
+      playCorrect() {
+        if (this.muted) return;
+        this.unlock().then(() => {
+          try {
+            if (!this.poly) return;
+            const now = Tone.now();
+            this.poly.triggerAttackRelease(['C5', 'E5'], '16n', now);
+            this.poly.triggerAttackRelease(['G5', 'C6'], '8n', now + 0.1);
+          } catch (e) {}
+        });
+      },
+
+      playFanfare() {
+        if (this.muted) return;
+        this.unlock().then(() => {
+          try {
+            if (!this.poly) return;
+            const now = Tone.now();
+            this.poly.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now);
+            this.poly.triggerAttackRelease(['D5', 'F5', 'A5'], '8n', now + 0.14);
+            this.poly.triggerAttackRelease(['E5', 'G5', 'B5'], '8n', now + 0.28);
+            this.poly.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '2n', now + 0.42);
+          } catch (e) {}
+        });
+      }
+    };
+
+    /* ============================================================
+       2. RESPONSIVE CONFETTI PARTICLE ENGINE
+       ============================================================ */
+    const ConfettiFX = {
+      canvas: null,
+      ctx: null,
+      particles: [],
+      running: false,
+
+      init() {
+        this.canvas = document.getElementById('confetti-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+      },
+
+      resize() {
+        if (!this.canvas) return;
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      },
+
+      launch(count = 75) {
+        const colors = ['#ffe033', '#22d3ee', '#f43f8e', '#84cc16', '#fb923c', '#a855f7'];
+        for (let i = 0; i < count; i++) {
+          this.particles.push({
+            x: window.innerWidth * (0.2 + Math.random() * 0.6),
+            y: window.innerHeight * 0.35 + (Math.random() - 0.5) * 100,
+            vx: (Math.random() - 0.5) * 16,
+            vy: -Math.random() * 14 - 4,
+            size: 8 + Math.random() * 10,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 14,
+            life: 1
+          });
+        }
+        if (!this.running) {
+          this.running = true;
+          this.loop();
+        }
+      },
+
+      loop() {
+        if (!this.ctx) return;
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.42; // gravity
+          p.rot += p.vRot;
+          p.life -= 0.012;
+
+          if (p.life <= 0 || p.y > this.canvas.height + 40) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+
+          this.ctx.save();
+          this.ctx.globalAlpha = Math.max(0, p.life);
+          this.ctx.translate(p.x, p.y);
+          this.ctx.rotate((p.rot * Math.PI) / 180);
+          this.ctx.fillStyle = p.color;
+          this.ctx.strokeStyle = '#18181b';
+          this.ctx.lineWidth = 2;
+          this.ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+          this.ctx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+          this.ctx.restore();
+        }
+
+        if (this.particles.length > 0) {
+          requestAnimationFrame(() => this.loop());
+        } else {
+          this.running = false;
+        }
+      }
+    };
+
+    /* ============================================================
+       3. COMIC ACTION BURST POPUPS ("POW!", "ZAP!", "BOOM!")
+       ============================================================ */
+    const ComicFX = {
+      burst(word = 'POW!', bgColor = '#ffe033') {
+        const layer = document.getElementById('burst-layer');
+        const el = document.createElement('div');
+        el.className = 'fixed font-comic font-bold text-3xl sm:text-5xl px-5 py-2 rounded-2xl border-4 border-zinc-900 shadow-[6px_6px_0px_#18181b] select-none';
+        el.style.backgroundColor = bgColor;
+        el.style.color = '#18181b';
+        el.style.left = (35 + Math.random() * 30) + '%';
+        el.style.top = (25 + Math.random() * 25) + '%';
+        el.style.transform = 'translate(-50%, -50%)';
+        el.textContent = word;
+        layer.appendChild(el);
+
+        gsap.fromTo(el,
+          { scale: 0.2, rotation: -18, opacity: 0 },
+          {
+            scale: 1.15,
+            rotation: (Math.random() - 0.5) * 18,
+            opacity: 1,
+            duration: 0.28,
+            ease: 'back.out(2.2)',
+            onComplete: () => {
+              gsap.to(el, {
+                y: -50,
+                opacity: 0,
+                scale: 0.85,
+                duration: 0.45,
+                delay: 0.35,
+                onComplete: () => el.remove()
+              });
+            }
+          }
+        );
+      }
+    };
+
+    /* ============================================================
+       4. MASCOT SVG GENERATOR: PIP THE PYTHON-BOT
+       ============================================================ */
+    function getPipSVG(mood = 'happy') {
+      // Eye & Mouth expressions per mood
+      let eyes = `
+        <circle cx="42" cy="48" r="10" fill="#ffffff" stroke="#18181b" stroke-width="3.5"/>
+        <circle cx="70" cy="48" r="10" fill="#ffffff" stroke="#18181b" stroke-width="3.5"/>
+        <circle cx="44" cy="48" r="4.5" fill="#18181b"/>
+        <circle cx="72" cy="48" r="4.5" fill="#18181b"/>
+        <circle cx="46" cy="46" r="1.8" fill="#ffffff"/>
+        <circle cx="74" cy="46" r="1.8" fill="#ffffff"/>
+      `;
+      let mouth = `<path d="M44 68 Q56 79 68 68" fill="none" stroke="#18181b" stroke-width="4" stroke-linecap="round"/>`;
+      let extra = '';
+
+      if (mood === 'tired') {
+        eyes = `
+          <circle cx="42" cy="48" r="10" fill="#ffffff" stroke="#18181b" stroke-width="3.5"/>
+          <circle cx="70" cy="48" r="10" fill="#ffffff" stroke="#18181b" stroke-width="3.5"/>
+          <path d="M36 46 L48 50" stroke="#18181b" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M76 46 L64 50" stroke="#18181b" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="42" cy="52" r="3" fill="#18181b"/>
+          <circle cx="70" cy="52" r="3" fill="#18181b"/>
+        `;
+        mouth = `<path d="M45 73 Q56 65 67 73" fill="none" stroke="#18181b" stroke-width="4" stroke-linecap="round"/>`;
+        extra = `<path d="M88 34 Q95 44 88 48 Q81 44 88 34Z" fill="#38bdf8" stroke="#18181b" stroke-width="2.5"/>`;
+      } else if (mood === 'excited' || mood === 'hero') {
+        eyes = `
+          <circle cx="42" cy="48" r="10.5" fill="#fef08a" stroke="#18181b" stroke-width="3.5"/>
+          <circle cx="70" cy="48" r="10.5" fill="#fef08a" stroke="#18181b" stroke-width="3.5"/>
+          <text x="42" y="53" text-anchor="middle" font-size="13" font-weight="bold" fill="#18181b">★</text>
+          <text x="70" y="53" text-anchor="middle" font-size="13" font-weight="bold" fill="#18181b">★</text>
+        `;
+        mouth = `<path d="M41 66 Q56 82 71 66 Z" fill="#f43f8e" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round"/>`;
+        if (mood === 'hero') {
+          extra = `<path d="M18 76 L6 105 L34 94 Z" fill="#f43f8e" stroke="#18181b" stroke-width="3.5"/>
+                   <path d="M94 76 L108 105 L78 94 Z" fill="#f43f8e" stroke="#18181b" stroke-width="3.5"/>`;
+        }
+      } else if (mood === 'thinking') {
+        eyes = `
+          <circle cx="42" cy="48" r="10" fill="#ffffff" stroke="#18181b" stroke-width="3.5"/>
+          <circle cx="70" cy="48" r="10" fill="#ffffff" stroke="#18181b" stroke-width="3.5"/>
+          <circle cx="45" cy="44" r="4" fill="#18181b"/>
+          <circle cx="73" cy="44" r="4" fill="#18181b"/>
+        `;
+        mouth = `<path d="M47 71 Q56 68 65 72" fill="none" stroke="#18181b" stroke-width="4" stroke-linecap="round"/>`;
+        extra = `<text x="90" y="34" font-family="Fredoka" font-size="22" font-weight="bold" fill="#a855f7" stroke="#18181b" stroke-width="1">?</text>`;
+      }
+
+      return `
+        <svg viewBox="0 0 112 112" class="w-full h-full drop-shadow-[3px_3px_0px_#18181b]" aria-label="Pip the Python-Bot">
+          ${extra}
+          <!-- Antenna -->
+          <line x1="56" y1="22" x2="56" y2="10" stroke="#18181b" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="56" cy="9" r="6" fill="#ffe033" stroke="#18181b" stroke-width="3.5"/>
+          <!-- Curly Robot Tail -->
+          <path d="M84 88 Q103 88 101 74 Q99 64 90 68" fill="none" stroke="#22d3ee" stroke-width="9" stroke-linecap="round"/>
+          <path d="M84 88 Q103 88 101 74 Q99 64 90 68" fill="none" stroke="#18181b" stroke-width="3" stroke-linecap="round"/>
+          <!-- Body / Head -->
+          <rect x="20" y="22" width="72" height="68" rx="26" fill="#4ade80" stroke="#18181b" stroke-width="4.5"/>
+          <!-- Belly Screen -->
+          <rect x="31" y="79" width="50" height="16" rx="8" fill="#22d3ee" stroke="#18181b" stroke-width="3.5"/>
+          <text x="56" y="91" text-anchor="middle" font-family="Fira Code" font-size="9.5" font-weight="bold" fill="#18181b">PIP.py</text>
+          <!-- Goggle Strap -->
+          <rect x="19" y="43" width="74" height="10" fill="#ffe033" stroke="#18181b" stroke-width="3"/>
+          <!-- Eyes & Mouth -->
+          ${eyes}
+          ${mouth}
+          <!-- Cute Python Tongue -->
+          <path d="M56 76 L56 83 M56 83 L52 86 M56 83 L60 86" stroke="#f43f8e" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    /* ============================================================
+       5. CORE APP ROUTER & STATE MANAGER
+       ============================================================ */
+    const App = {
+      currentScreen: 'intro',
+      score: 0,
+      completed: { 1: false, 2: false, 3: false, 4: false },
+
+      init() {
+        ConfettiFX.init();
+        // Render Intro Comic Pip portraits
+        document.getElementById('intro-pip-1').innerHTML = `<div class="w-24 h-24">${getPipSVG('happy')}</div>`;
+        document.getElementById('intro-pip-2').innerHTML = `<div class="w-24 h-24">${getPipSVG('tired')}</div>`;
+        document.getElementById('intro-pip-3').innerHTML = `<div class="w-24 h-24">${getPipSVG('hero')}</div>`;
+
+        // Animate intro panels
+        gsap.from('.intro-panel', {
+          y: 30,
+          opacity: 0,
+          duration: 0.5,
+          stagger: 0.14,
+          ease: 'back.out(1.6)'
+        });
+
+        this.updateHUD();
+      },
+
+      addScore(pts) {
+        this.score += pts;
+        const scoreEl = document.getElementById('hud-score');
+        scoreEl.textContent = this.score;
+        gsap.fromTo(scoreEl, { scale: 1.5 }, { scale: 1, duration: 0.35, ease: 'back.out(2)' });
+      },
+
+      markComplete(missionNum) {
+        if (!this.completed[missionNum]) {
+          this.completed[missionNum] = true;
+          this.addScore(100);
+        }
+        this.updateHUD();
+      },
+
+      updateHUD() {
+        for (let i = 1; i <= 4; i++) {
+          const badge = document.getElementById(`hud-m${i}`);
+          const isCurrent = this.currentScreen === `mission-${i}`;
+          if (this.completed[i]) {
+            badge.className = 'hud-badge w-10 h-10 sm:w-11 sm:h-11 rounded-full border-3 border-zinc-900 bg-lime-400 font-comic font-bold text-base flex items-center justify-center shadow-[3px_3px_0px_#18181b] transition-transform hover:scale-105';
+            badge.textContent = '★';
+          } else if (isCurrent) {
+            badge.className = 'hud-badge w-10 h-10 sm:w-11 sm:h-11 rounded-full border-3 border-zinc-900 bg-yellow-300 font-comic font-bold text-base flex items-center justify-center shadow-[3px_3px_0px_#18181b] scale-110 transition-transform';
+            badge.textContent = String(i);
+          } else {
+            badge.className = 'hud-badge w-10 h-10 sm:w-11 sm:h-11 rounded-full border-3 border-zinc-900 bg-zinc-100 font-comic font-bold text-base flex items-center justify-center shadow-[3px_3px_0px_#18181b] transition-transform hover:scale-105';
+            badge.textContent = String(i);
+          }
+        }
+      },
+
+      startAdventure() {
+        SoundFX.playCorrect();
+        ComicFX.burst('LET\'S GO!', '#84cc16');
+        this.goToScreen('mission-1');
+      },
+
+      jumpToMission(num) {
+        SoundFX.playPop();
+        this.goToScreen(`mission-${num}`);
+      },
+
+      goToScreen(name) {
+        this.currentScreen = name;
+        document.querySelectorAll('.arcade-screen').forEach(s => s.classList.remove('active'));
+        const target = document.getElementById(`screen-${name}`);
+        if (target) {
+          target.classList.add('active');
+          gsap.fromTo(target, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' });
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        // Initialize mission cleanly on entry
+        if (name === 'mission-1') Mission1.init();
+        if (name === 'mission-2') Mission2.init();
+        if (name === 'mission-3') Mission3.init();
+        if (name === 'mission-4') Mission4.init();
+        if (name === 'reveal') Finale.init();
+
+        this.updateHUD();
+      },
+
+      boopPip(el) {
+        SoundFX.playPop('G5');
+        gsap.fromTo(el, { scale: 0.85, rotate: -10 }, { scale: 1, rotate: 0, duration: 0.4, ease: 'elastic.out(1, 0.35)' });
+      },
+
+      celebrateExtra() {
+        SoundFX.playFanfare();
+        ConfettiFX.launch(100);
+        ComicFX.burst('LOOP HERO!', '#22d3ee');
+      },
+
+      resetAll() {
+        SoundFX.playPop();
+        this.score = 0;
+        this.completed = { 1: false, 2: false, 3: false, 4: false };
+        document.getElementById('hud-score').textContent = '0';
+        Mission1.initialized = false;
+        Mission2.initialized = false;
+        Mission3.initialized = false;
+        Mission4.initialized = false;
+        this.goToScreen('intro');
+      }
+    };
+
+    /* ============================================================
+       MISSION 1: VISUAL DISCOVERY PUZZLE
+       ("The Bubble-Pop Traffic Jam!")
+       ============================================================ */
+    const Mission1 = {
+      initialized: false,
+      phase: 'manual', // 'manual' -> 'slider' -> 'done'
+      manualCount: 0,
+      manualTarget: 3,
+      sliderTarget: 6,
+      sliderValue: 1,
+      busy: false,
+      hintLevel: 0,
+
+      init() {
+        if (this.initialized) return;
+        this.initialized = true;
+        this.phase = 'manual';
+        this.manualCount = 0;
+        this.sliderValue = 1;
+        this.busy = false;
+        this.hintLevel = 0;
+
+        document.getElementById('m1-pip').innerHTML = getPipSVG('happy');
+        document.getElementById('m1-complete-banner').classList.add('hidden');
+        document.getElementById('m1-controls-manual').classList.remove('hidden');
+        document.getElementById('m1-controls-slider').classList.add('hidden');
+        document.getElementById('m1-phase-badge').textContent = 'MANUAL MODE';
+        document.getElementById('m1-phase-badge').className = 'bg-orange-400 text-zinc-900 border-2 border-zinc-900 px-2.5 py-0.5 rounded-lg font-comic font-bold text-xs uppercase';
+        document.getElementById('m1-instruction').innerHTML = `
+          <span class="bg-pink-500 text-white px-2 py-0.5 rounded-md font-comic mr-1">STEP 1:</span>
+          3 Slime Bubbles floated in! Click <strong>TYPE &amp; FIRE</strong> to write <code class="bg-zinc-900 text-lime-300 px-1.5 py-0.5 rounded font-code text-sm">print("POP!")</code> for each bubble!
+        `;
+        document.getElementById('m1-code-display').innerHTML = `<div class="text-zinc-500 italic">// Click TYPE &amp; FIRE to add a line!</div>`;
+        document.getElementById('m1-line-count').textContent = '0 lines';
+        document.getElementById('m1-zap-text').textContent = '';
+
+        this.renderBubbles(this.manualTarget);
+      },
+
+      renderBubbles(total, showReticles = 0) {
+        const grid = document.getElementById('m1-bubble-grid');
+        grid.innerHTML = '';
+        for (let i = 0; i < total; i++) {
+          const targeted = i < showReticles;
+          const b = document.createElement('div');
+          b.id = `m1-bub-${i}`;
+          b.className = `relative w-14 h-14 sm:w-16 sm:h-16 rounded-full border-4 border-zinc-900 flex items-center justify-center text-2xl sm:text-3xl shadow-[4px_4px_0px_#18181b] transition-transform select-none ${
+            targeted ? 'bg-pink-400 scale-105 ring-4 ring-yellow-300' : 'bg-lime-300'
+          }`;
+          b.innerHTML = `👾${targeted ? '<span class="absolute -top-2 -right-2 bg-yellow-300 border-2 border-zinc-900 text-xs font-comic font-bold w-6 h-6 rounded-full flex items-center justify-center">' + (i + 1) + '</span>' : ''}`;
+          grid.appendChild(b);
+        }
+
+        // If slider aims past total bubbles, show warning empty-air targets!
+        if (showReticles > total) {
+          for (let j = total; j < showReticles; j++) {
+            const extra = document.createElement('div');
+            extra.className = 'w-12 h-12 rounded-full border-3 border-dashed border-red-500 bg-red-100/80 flex items-center justify-center text-xs font-comic font-bold text-red-600';
+            extra.textContent = 'AIR?';
+            grid.appendChild(extra);
+          }
+        }
+        document.getElementById('m1-bubbles-left').textContent = total;
+      },
+
+      fireManual() {
+        if (this.busy || this.phase !== 'manual') return;
+        this.busy = true;
+        SoundFX.playZap(this.manualCount);
+
+        const idx = this.manualCount;
+        this.manualCount++;
+
+        // Add line to code monitor
+        const codeBox = document.getElementById('m1-code-display');
+        if (this.manualCount === 1) codeBox.innerHTML = '';
+        const line = document.createElement('div');
+        line.className = 'bg-zinc-800 px-2 py-1 rounded border-l-4 border-lime-400';
+        line.innerHTML = `<span class="text-zinc-500 mr-2">${this.manualCount}.</span><span class="tok-fn">print</span>(<span class="tok-str">"POP!"</span>)`;
+        codeBox.appendChild(line);
+        document.getElementById('m1-line-count').textContent = `${this.manualCount} ${this.manualCount === 1 ? 'line' : 'lines'}`;
+
+        // Pop bubble visually
+        const bub = document.getElementById(`m1-bub-${idx}`);
+        if (bub) {
+          gsap.to(bub, {
+            scale: 1.45,
+            opacity: 0,
+            duration: 0.28,
+            onComplete: () => {
+              bub.innerHTML = '💥';
+              gsap.to(bub, { scale: 0.6, opacity: 0.35, duration: 0.15 });
+            }
+          });
+        }
+        document.getElementById('m1-bubbles-left').textContent = Math.max(0, this.manualTarget - this.manualCount);
+        document.getElementById('m1-zap-text').textContent = `POP #${this.manualCount}! (You typed ${this.manualCount} lines...)`;
+
+        setTimeout(() => {
+          this.busy = false;
+          if (this.manualCount >= this.manualTarget) {
+            this.unlockSliderPhase();
+          }
+        }, 380);
+      },
+
+      unlockSliderPhase() {
+        this.phase = 'slider';
+        this.hintLevel = 0;
+        SoundFX.playCorrect();
+        ComicFX.burst('WAIT A SEC!', '#ffe033');
+
+        document.getElementById('m1-pip').innerHTML = getPipSVG('tired');
+        document.getElementById('m1-controls-manual').classList.add('hidden');
+        document.getElementById('m1-controls-slider').classList.remove('hidden');
+        document.getElementById('m1-phase-badge').textContent = '✨ SUPER REPEAT MODE';
+        document.getElementById('m1-phase-badge').className = 'bg-yellow-300 text-zinc-900 border-2 border-zinc-900 px-2.5 py-0.5 rounded-lg font-comic font-bold text-xs uppercase';
+        document.getElementById('m1-instruction').innerHTML = `
+          <span class="bg-purple-600 text-white px-2 py-0.5 rounded-md font-comic mr-1">STEP 2:</span>
+          PHEW! Typing over and over is tiring! Now <strong>6 new bubbles</strong> appeared! Slide the <strong>MAGIC REPEAT DIAL</strong> to match all 6 bubbles, then hit <strong>RUN SUPER-CODE</strong>!
+        `;
+
+        const slider = document.getElementById('m1-slider');
+        slider.value = 1;
+        this.onSlide(1);
+      },
+
+      onSlide(val) {
+        this.sliderValue = parseInt(val, 10);
+        document.getElementById('m1-slider-val').textContent = this.sliderValue;
+        SoundFX.playPop(['C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'B5', 'C6'][this.sliderValue - 1]);
+
+        // Update live smart code preview
+        document.getElementById('m1-line-count').textContent = 'ONLY 2 LINES!';
+        document.getElementById('m1-code-display').innerHTML = `
+          <div class="bg-purple-950/80 px-2.5 py-1.5 rounded border-l-4 border-yellow-300">
+            <span class="tok-kw">Repeat</span> <span class="bg-yellow-300 text-zinc-900 px-2 py-0.5 rounded font-bold">${this.sliderValue}</span> <span class="tok-kw">times:</span>
+          </div>
+          <div id="m1-repeat-line" class="pl-6 bg-zinc-800 px-2.5 py-1.5 rounded border-l-4 border-lime-400 transition-colors">
+            <span class="tok-fn">print</span>(<span class="tok-str">"POP!"</span>)
+          </div>
+          <div class="text-xs text-cyan-300 pt-2">👆 Same 1 print line — repeated ${this.sliderValue} time${this.sliderValue > 1 ? 's' : ''}!</div>
+        `;
+
+        this.renderBubbles(this.sliderTarget, this.sliderValue);
+      },
+
+      fireSuper() {
+        if (this.busy || this.phase !== 'slider') return;
+        this.busy = true;
+        const count = this.sliderValue;
+        const btn = document.getElementById('m1-btn-super');
+        btn.disabled = true;
+
+        let step = 0;
+        const runStep = () => {
+          if (step >= count) {
+            this.finishSuperRun(count);
+            return;
+          }
+
+          SoundFX.playZap(step);
+          const repLine = document.getElementById('m1-repeat-line');
+          if (repLine) {
+            gsap.fromTo(repLine, { backgroundColor: '#84cc16', color: '#18181b' }, { backgroundColor: '#27272a', color: '#ffffff', duration: 0.25 });
+          }
+
+          const bub = document.getElementById(`m1-bub-${step}`);
+          if (bub) {
+            gsap.to(bub, {
+              scale: 1.4,
+              opacity: 0.15,
+              duration: 0.22,
+              onComplete: () => { bub.innerHTML = '💥'; }
+            });
+            document.getElementById('m1-bubbles-left').textContent = Math.max(0, this.sliderTarget - (step + 1));
+            document.getElementById('m1-zap-text').textContent = `⚡ SUPER-POP #${step + 1}!`;
+          } else {
+            document.getElementById('m1-zap-text').textContent = `💨 ZAP #${step + 1} hit empty air!`;
+          }
+
+          step++;
+          setTimeout(runStep, 260);
+        };
+
+        runStep();
+      },
+
+      finishSuperRun(count) {
+        const btn = document.getElementById('m1-btn-super');
+        btn.disabled = false;
+        this.busy = false;
+
+        if (count === this.sliderTarget) {
+          this.phase = 'done';
+          SoundFX.playFanfare();
+          ConfettiFX.launch(70);
+          ComicFX.burst('BOOM! 6/6!', '#84cc16');
+          document.getElementById('m1-pip').innerHTML = getPipSVG('hero');
+          document.getElementById('m1-zap-text').textContent = '✨ ALL 6 BUBBLES POPPED WITH JUST 1 PRINT LINE!';
+          document.getElementById('m1-instruction').innerHTML = `
+            <strong>AWESOME DISCOVERY!</strong> You didn't have to copy-paste <code class="bg-zinc-900 text-lime-300 px-1.5 rounded font-code text-sm">print("POP!")</code> 6 times — repeating it automatically saved the day!
+          `;
+          document.getElementById('m1-complete-banner').classList.remove('hidden');
+          App.markComplete(1);
+        } else if (count < this.sliderTarget) {
+          SoundFX.playBoing();
+          document.getElementById('m1-pip').innerHTML = getPipSVG('thinking');
+          document.getElementById('m1-instruction').innerHTML = `
+            <strong>Almost!</strong> You only popped <strong>${count}</strong> bubbles, so <strong>${this.sliderTarget - count}</strong> escaped! Slide the Magic Repeat Dial higher to match ALL 6 bubbles!
+          `;
+          setTimeout(() => this.renderBubbles(this.sliderTarget, this.sliderValue), 650);
+        } else {
+          SoundFX.playBoing();
+          document.getElementById('m1-pip').innerHTML = getPipSVG('thinking');
+          document.getElementById('m1-instruction').innerHTML = `
+            <strong>Whoa, laser overload!</strong> You fired <strong>${count}</strong> times, so you zapped empty air! Count the bubbles carefully and slide the dial back to <strong>6</strong>!
+          `;
+          setTimeout(() => this.renderBubbles(this.sliderTarget, this.sliderValue), 650);
+        }
+      },
+
+      showHint() {
+        SoundFX.playPop('A5');
+        document.getElementById('m1-pip').innerHTML = getPipSVG('thinking');
+        if (this.phase === 'manual') {
+          document.getElementById('m1-instruction').innerHTML = `💡 <strong>PIP'S HINT:</strong> Click the big pink <strong>TYPE &amp; FIRE</strong> button 3 times to pop the first 3 bubbles!`;
+        } else if (this.phase === 'slider') {
+          this.hintLevel++;
+          const msg = this.hintLevel === 1
+            ? `💡 <strong>PIP'S HINT:</strong> Count every green Slime Bubble on the screen! Move the pink slider knob until every bubble has a yellow number on it (and no red "AIR?" spots!).`
+            : `💡 <strong>SUPER HINT:</strong> There are exactly <strong>6</strong> Slime Bubbles! Slide the Magic Repeat Dial to <strong>6</strong> and press <strong>RUN SUPER-CODE!</strong>`;
+          document.getElementById('m1-instruction').innerHTML = msg;
+        }
+      }
+    };
+
+    /* ============================================================
+       MISSION 2: DRAG-AND-DROP & TAP-TO-MATCH CHALLENGE
+       ("The Python Power-Up Sorter!")
+       ============================================================ */
+    const Mission2 = {
+      initialized: false,
+      selectedCardId: null,
+      matchedIds: new Set(),
+
+      items: [
+        {
+          id: 'input',
+          codeHtml: `name = <span class="tok-fn">input</span>(<span class="tok-str">"Hero? "</span>)`,
+          slotTitle: 'Ask a Question',
+          slotDesc: 'Listens for what the player types',
+          icon: '🎤',
+          hint: 'Look for the word input() — that asks the player a question!'
+        },
+        {
+          id: 'math',
+          codeHtml: `<span class="tok-fn">print</span>(<span class="tok-num">4</span> <span class="tok-op">+</span> <span class="tok-num">6</span>)`,
+          slotTitle: 'Do Math & Show It',
+          slotDesc: 'Solves the math and prints 10',
+          icon: '🧮',
+          hint: 'Which code card has numbers and a + sign inside print()?'
+        },
+        {
+          id: 'if',
+          codeHtml: `<span class="tok-kw">if</span> score > <span class="tok-num">5</span>: <span class="tok-fn">print</span>(<span class="tok-str">"WIN!"</span>)`,
+          slotTitle: 'Make a Smart Choice',
+          slotDesc: 'Checks a rule before deciding',
+          icon: '🚦',
+          hint: 'An if statement checks a rule to make a choice!'
+        },
+        {
+          id: 'repeat',
+          codeHtml: `<span class="tok-kw">Repeat</span> <span class="tok-num">5</span> <span class="tok-kw">times:</span> <span class="tok-fn">print</span>(<span class="tok-str">"ZAP!"</span>)`,
+          slotTitle: 'MYSTERY: Repeat Action!',
+          slotDesc: 'Runs the same code again & again',
+          icon: '🌀',
+          hint: 'Which card does the exact same print() action 5 times in a row?'
+        }
+      ],
+
+      init() {
+        if (this.initialized) return;
+        this.initialized = true;
+        this.selectedCardId = null;
+        this.matchedIds = new Set();
+
+        document.getElementById('m2-pip').innerHTML = getPipSVG('happy');
+        document.getElementById('m2-complete-banner').classList.add('hidden');
+        this.updateProgress();
+        this.renderBoard();
+      },
+
+      renderBoard() {
+        // Shuffled order for cards so it's a real puzzle
+        const cardOrder = [this.items[2], this.items[3], this.items[0], this.items[1]];
+        const cardsEl = document.getElementById('m2-cards');
+        const zonesEl = document.getElementById('m2-zones');
+        cardsEl.innerHTML = '';
+        zonesEl.innerHTML = '';
+
+        // Build Draggable + Tappable Code Cards
+        cardOrder.forEach(item => {
+          const card = document.createElement('div');
+          card.id = `m2-card-${item.id}`;
+          card.draggable = true;
+          card.dataset.id = item.id;
+          card.className = 'drag-card comic-panel-sm bg-zinc-900 text-white p-3.5 font-code text-sm sm:text-base flex items-center justify-between gap-2 select-none';
+          card.innerHTML = `
+            <div class="leading-snug">${item.codeHtml}</div>
+            <span class="text-xs font-comic bg-yellow-300 text-zinc-900 px-2 py-0.5 rounded-md flex-shrink-0">DRAG / TAP</span>
+          `;
+
+          // Drag Events
+          card.addEventListener('dragstart', e => {
+            if (this.matchedIds.has(item.id)) return e.preventDefault();
+            e.dataTransfer.setData('text/plain', item.id);
+            this.selectCard(item.id);
+          });
+
+          // Tap/Click Support (Effortless on tablets & Chromebooks!)
+          card.addEventListener('click', () => {
+            if (this.matchedIds.has(item.id)) return;
+            SoundFX.playPop('E5');
+            this.selectCard(item.id);
+          });
+
+          cardsEl.appendChild(card);
+        });
+
+        // Build Drop Zones
+        this.items.forEach(item => {
+          const zone = document.createElement('div');
+          zone.id = `m2-zone-${item.id}`;
+          zone.dataset.id = item.id;
+          zone.className = `drop-zone comic-panel-sm bg-white p-3.5 border-dashed cursor-pointer transition-all ${
+            item.id === 'repeat' ? 'ring-3 ring-pink-400' : ''
+          }`;
+          zone.innerHTML = `
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl bg-yellow-200 border-3 border-zinc-900 flex items-center justify-center text-2xl flex-shrink-0">${item.icon}</div>
+              <div class="flex-1">
+                <div class="font-comic font-bold text-lg text-zinc-900 leading-tight">${item.slotTitle}</div>
+                <div class="text-xs sm:text-sm font-bold text-zinc-600">${item.slotDesc}</div>
+              </div>
+              <span class="m2-status text-xl">⬜</span>
+            </div>
+            <div class="m2-slotted hidden mt-2 bg-zinc-900 text-white rounded-lg px-3 py-1.5 font-code text-xs sm:text-sm"></div>
+          `;
+
+          zone.addEventListener('dragover', e => {
+            e.preventDefault();
+            if (!this.matchedIds.has(item.id)) zone.classList.add('drag-over');
+          });
+
+          zone.addEventListener('dragleave', () => {
+            zone.classList.remove('drag-over');
+          });
+
+          zone.addEventListener('drop', e => {
+            e.preventDefault();
+            zone.classList.remove('drag-over');
+            const draggedId = e.dataTransfer.getData('text/plain') || this.selectedCardId;
+            if (draggedId) this.tryMatch(draggedId, item.id);
+          });
+
+          zone.addEventListener('click', () => {
+            if (this.matchedIds.has(item.id)) return;
+            if (this.selectedCardId) {
+              this.tryMatch(this.selectedCardId, item.id);
+            } else {
+              SoundFX.playPop('C4');
+              document.getElementById('m2-instruction').innerHTML = `👆 First <strong>tap a dark Python Code Card</strong> on the left, then tap this box to match them!`;
+            }
+          });
+
+          zonesEl.appendChild(zone);
+        });
+      },
+
+      selectCard(id) {
+        document.querySelectorAll('.drag-card').forEach(c => c.classList.remove('selected-card'));
+        this.selectedCardId = id;
+        const card = document.getElementById(`m2-card-${id}`);
+        if (card) card.classList.add('selected-card');
+        document.getElementById('m2-instruction').innerHTML = `✨ Nice! Now <strong>drop or tap the matching Power-Up Box</strong> on the right!`;
+      },
+
+      tryMatch(cardId, zoneId) {
+        if (this.matchedIds.has(zoneId) || this.matchedIds.has(cardId)) return;
+
+        const cardEl = document.getElementById(`m2-card-${cardId}`);
+        const zoneEl = document.getElementById(`m2-zone-${zoneId}`);
+
+        if (cardId === zoneId) {
+          // Correct Match!
+          this.matchedIds.add(cardId);
+          this.selectedCardId = null;
+          SoundFX.playCorrect();
+          ComicFX.burst(cardId === 'repeat' ? 'MYSTERY FOUND!' : 'ZAP!', '#84cc16');
+          App.addScore(25);
+
+          // Lock card as done
+          cardEl.classList.remove('selected-card');
+          cardEl.classList.add('opacity-35', 'pointer-events-none');
+          cardEl.draggable = false;
+
+          // Fill zone with celebratory style
+          const item = this.items.find(x => x.id === cardId);
+          zoneEl.classList.remove('bg-white', 'border-dashed');
+          zoneEl.classList.add('bg-lime-200');
+          zoneEl.querySelector('.m2-status').textContent = '✅';
+          const slotBox = zoneEl.querySelector('.m2-slotted');
+          slotBox.innerHTML = item.codeHtml;
+          slotBox.classList.remove('hidden');
+
+          gsap.fromTo(zoneEl, { scale: 1.08 }, { scale: 1, duration: 0.35, ease: 'back.out(2)' });
+
+          document.getElementById('m2-pip').innerHTML = getPipSVG('excited');
+          document.getElementById('m2-instruction').innerHTML = `<strong>BOOM!</strong> Spot on! ${4 - this.matchedIds.size > 0 ? `Only ${4 - this.matchedIds.size} more to go!` : 'All 4 gadgets powered up!'}`;
+
+          this.updateProgress();
+
+          if (this.matchedIds.size === this.items.length) {
+            setTimeout(() => {
+              SoundFX.playFanfare();
+              ConfettiFX.launch(80);
+              document.getElementById('m2-pip').innerHTML = getPipSVG('hero');
+              document.getElementById('m2-complete-banner').classList.remove('hidden');
+              App.markComplete(2);
+            }, 350);
+          }
+        } else {
+          // Wrong Match!
+          SoundFX.playBoing();
+          document.getElementById('m2-pip').innerHTML = getPipSVG('thinking');
+          gsap.fromTo(zoneEl, { x: -8 }, { x: 0, duration: 0.35, ease: 'elastic.out(1, 0.25)' });
+          const targetItem = this.items.find(x => x.id === cardId);
+          document.getElementById('m2-instruction').innerHTML = `<strong>Oops, bouncy bolt!</strong> Look closely at your code card: <em>${targetItem.hint}</em>`;
+        }
+      },
+
+      updateProgress() {
+        const count = this.matchedIds.size;
+        document.getElementById('m2-match-count').textContent = `${count}/4`;
+        document.getElementById('m2-progress-bar').style.width = `${(count / 4) * 100}%`;
+      },
+
+      showHint() {
+        SoundFX.playPop('A5');
+        const nextUnmatched = this.items.find(item => !this.matchedIds.has(item.id));
+        if (!nextUnmatched) return;
+        this.selectCard(nextUnmatched.id);
+        document.getElementById('m2-pip').innerHTML = getPipSVG('thinking');
+        document.getElementById('m2-instruction').innerHTML = `💡 <strong>PIP'S HINT:</strong> I highlighted a card for you! ${nextUnmatched.hint}`;
+      }
+    };
+
+    /* ============================================================
+       MISSION 3: QUICK THINKING CHALLENGE
+       ("Robo-Track Speed Counter!")
+       ============================================================ */
+    const Mission3 = {
+      initialized: false,
+      round: 0,
+      busy: false,
+
+      rounds: [
+        {
+          codeHtml: `<span class="tok-kw">for</span> step <span class="tok-kw">in</span> <span class="tok-fn">range</span>(<span class="tok-num">4</span>):\n    <span class="tok-fn">print</span>(<span class="tok-str">"ZOOM!"</span>)`,
+          question: 'Quick! How many times will Pip shout "ZOOM!"?',
+          type: 'buttons',
+          choices: [
+            { label: '1 time', val: 1 },
+            { label: '4 times', val: 4 },
+            { label: '8 times', val: 8 }
+          ],
+          correct: 4,
+          tiles: ['Pad 1', 'Pad 2', 'Pad 3', 'Pad 4'],
+          outputs: ['ZOOM!', 'ZOOM!', 'ZOOM!', 'ZOOM!'],
+          hint: 'Look at the number inside range(4) — that tells Python how many times to repeat!'
+        },
+        {
+          codeHtml: `<span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-fn">range</span>(<span class="tok-num">3</span>):\n    <span class="tok-fn">print</span>(<span class="tok-num">5</span> <span class="tok-op">+</span> <span class="tok-num">5</span>)`,
+          question: 'Remember math inside print()! What will appear on the screen?',
+          type: 'buttons',
+          choices: [
+            { label: '10 (just once)', val: 'once' },
+            { label: '10, 10, 10 (3 times!)', val: 'three10' },
+            { label: '5+5, 5+5, 5+5', val: 'raw' }
+          ],
+          correct: 'three10',
+          tiles: ['Round 1', 'Round 2', 'Round 3'],
+          outputs: ['10', '10', '10'],
+          hint: 'Python solves 5 + 5 = 10 because there are no quotes, and range(3) repeats it 3 times!'
+        },
+        {
+          codeHtml: `<span class="tok-kw">for</span> tile <span class="tok-kw">in</span> [<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>]:\n    <span class="tok-kw">if</span> tile <span class="tok-op">==</span> <span class="tok-num">2</span>:\n        <span class="tok-fn">print</span>(<span class="tok-str">"💎 GEM!"</span>)`,
+          question: 'Pip checks every tile with an if! Click the tile where the GEM drops!',
+          type: 'tiles',
+          choices: [
+            { label: 'Tile 1', val: 1 },
+            { label: 'Tile 2', val: 2 },
+            { label: 'Tile 3', val: 3 }
+          ],
+          correct: 2,
+          tiles: ['Tile 1', 'Tile 2', 'Tile 3'],
+          outputs: ['(skip 1)', '💎 GEM!', '(skip 3)'],
+          hint: 'Look at the if line: if tile == 2. Which tile number makes that TRUE?'
+        }
+      ],
+
+      init() {
+        if (this.initialized) return;
+        this.initialized = true;
+        this.round = 0;
+        this.busy = false;
+        document.getElementById('m3-complete-banner').classList.add('hidden');
+        document.getElementById('m3-question-box').classList.remove('hidden');
+        this.loadRound(0);
+      },
+
+      loadRound(idx) {
+        this.round = idx;
+        this.busy = false;
+        const r = this.rounds[idx];
+
+        document.getElementById('m3-round-pill').textContent = `ROUND ${idx + 1} / ${this.rounds.length}`;
+        document.getElementById('m3-pip').innerHTML = getPipSVG('happy');
+        document.getElementById('m3-instruction').innerHTML = `<strong>Round ${idx + 1}:</strong> Read the Python code and pick your prediction! Watch Pip test it live on the Robo-Track!`;
+        document.getElementById('m3-code').innerHTML = r.codeHtml;
+        document.getElementById('m3-output').innerHTML = `<span class="text-emerald-500 italic">Waiting for your prediction...</span>`;
+        document.getElementById('m3-track-status').textContent = 'Ready to roll!';
+        document.getElementById('m3-question-text').textContent = r.question;
+
+        // Render Track Tiles
+        const track = document.getElementById('m3-track');
+        track.innerHTML = `<div id="m3-rider" class="text-4xl sm:text-5xl transition-all duration-200 select-none">🛸</div>`;
+        r.tiles.forEach((label, i) => {
+          const tile = document.createElement('div');
+          tile.id = `m3-tile-${i}`;
+          tile.className = `flex-1 max-w-[140px] h-16 rounded-2xl border-3 border-zinc-900 bg-white flex flex-col items-center justify-center font-comic font-bold text-sm sm:text-base shadow-[4px_4px_0px_#18181b] transition-all ${
+            r.type === 'tiles' ? 'cursor-pointer hover:bg-yellow-200 hover:-translate-y-1' : ''
+          }`;
+          tile.innerHTML = `<span>${label}</span><span class="m3-tile-badge text-xs text-zinc-400">...</span>`;
+          if (r.type === 'tiles') {
+            tile.onclick = () => this.answer(i + 1);
+          }
+          track.appendChild(tile);
+        });
+
+        // Render Choice Buttons
+        const choicesEl = document.getElementById('m3-choices');
+        choicesEl.innerHTML = '';
+        const btnColors = ['bg-cyan-300', 'bg-yellow-300', 'bg-pink-300'];
+        r.choices.forEach((c, i) => {
+          const btn = document.createElement('button');
+          btn.className = `comic-btn ${btnColors[i % btnColors.length]} px-6 py-3 text-lg sm:text-xl text-zinc-900`;
+          btn.textContent = c.label;
+          btn.onclick = () => this.answer(c.val, btn);
+          choicesEl.appendChild(btn);
+        });
+      },
+
+      answer(val, btnEl = null) {
+        if (this.busy) return;
+        const r = this.rounds[this.round];
+
+        if (val === r.correct) {
+          this.busy = true;
+          SoundFX.playCorrect();
+          ComicFX.burst('TURBO RIGHT!', '#22d3ee');
+          App.addScore(35);
+          document.getElementById('m3-pip').innerHTML = getPipSVG('excited');
+          document.getElementById('m3-instruction').innerHTML = `<strong>YES!! Watch the code run step-by-step on the Robo-Track!</strong>`;
+          document.getElementById('m3-output').innerHTML = '';
+
+          // Animate Pip stepping across every tile in the loop!
+          let step = 0;
+          const runTile = () => {
+            if (step >= r.tiles.length) {
+              document.getElementById('m3-track-status').textContent = '🏁 LOOP FINISHED!';
+              setTimeout(() => {
+                if (this.round + 1 < this.rounds.length) {
+                  this.loadRound(this.round + 1);
+                } else {
+                  SoundFX.playFanfare();
+                  ConfettiFX.launch(85);
+                  document.getElementById('m3-pip').innerHTML = getPipSVG('hero');
+                  document.getElementById('m3-question-box').classList.add('hidden');
+                  document.getElementById('m3-complete-banner').classList.remove('hidden');
+                  App.markComplete(3);
+                }
+              }, 950);
+              return;
+            }
+
+            SoundFX.playZap(step);
+            const tile = document.getElementById(`m3-tile-${step}`);
+            const outText = r.outputs[step];
+            const isSkip = outText.startsWith('(skip');
+
+            if (tile) {
+              tile.classList.remove('bg-white');
+              tile.classList.add(isSkip ? 'bg-zinc-200' : 'bg-lime-300');
+              tile.querySelector('.m3-tile-badge').textContent = isSkip ? 'if = False' : outText;
+              tile.querySelector('.m3-tile-badge').className = `m3-tile-badge text-xs font-extrabold ${isSkip ? 'text-zinc-500' : 'text-purple-800'}`;
+              gsap.fromTo(tile, { scale: 1.15 }, { scale: 1, duration: 0.3, ease: 'back.out(2)' });
+            }
+
+            document.getElementById('m3-track-status').textContent = `Running step ${step + 1} of ${r.tiles.length}...`;
+
+            if (!isSkip) {
+              const chip = document.createElement('span');
+              chip.className = 'bg-lime-400 text-zinc-900 px-2.5 py-1 rounded-lg font-bold border-2 border-zinc-900';
+              chip.textContent = outText;
+              document.getElementById('m3-output').appendChild(chip);
+              gsap.fromTo(chip, { scale: 0.3 }, { scale: 1, duration: 0.25, ease: 'back.out(2)' });
+            }
+
+            step++;
+            setTimeout(runTile, 480);
+          };
+
+          runTile();
+        } else {
+          SoundFX.playBoing();
+          document.getElementById('m3-pip').innerHTML = getPipSVG('thinking');
+          if (btnEl) {
+            gsap.fromTo(btnEl, { x: -8 }, { x: 0, duration: 0.3, ease: 'elastic.out(1, 0.2)' });
+          }
+          document.getElementById('m3-instruction').innerHTML = `<strong>Not quite!</strong> ${r.hint} Try again!`;
+        }
+      },
+
+      showHint() {
+        SoundFX.playPop('A5');
+        const r = this.rounds[this.round];
+        document.getElementById('m3-pip').innerHTML = getPipSVG('thinking');
+        document.getElementById('m3-instruction').innerHTML = `💡 <strong>PIP'S HINT:</strong> ${r.hint}`;
+      }
+    };
+
+    /* ============================================================
+       MISSION 4: MYSTERY CHALLENGE
+       ("Crack the Secret Code Vault!")
+       ============================================================ */
+    const Mission4 = {
+      initialized: false,
+      slots: { 1: null, 2: null, 3: null },
+      busy: false,
+
+      init() {
+        if (this.initialized) return;
+        this.initialized = true;
+        this.slots = { 1: null, 2: null, 3: null };
+        this.busy = false;
+
+        document.getElementById('m4-pip').innerHTML = getPipSVG('happy');
+        document.getElementById('m4-instruction').innerHTML = `
+          We found the Secret Vault! Build a <strong>2-line Python code</strong> to make Pip march <strong>5 steps</strong> and shout <code class="bg-zinc-900 text-lime-300 px-1.5 py-0.5 rounded font-code text-sm">"OPEN!"</code> on every step!
+        `;
+        document.getElementById('m4-run-btn').disabled = false;
+        this.resetVaultVisuals();
+        this.renderSlots();
+      },
+
+      resetVaultVisuals() {
+        for (let i = 1; i <= 5; i++) {
+          const bolt = document.getElementById(`m4-bolt-${i}`);
+          bolt.className = 'm4-bolt flex-1 h-12 rounded-xl border-3 border-zinc-900 bg-zinc-200 flex flex-col items-center justify-center font-comic font-bold text-sm';
+          bolt.innerHTML = `<span>🔒</span><span class="text-[11px]">Step ${i}</span>`;
+        }
+        document.getElementById('m4-vault-wheel').textContent = '🔐';
+        document.getElementById('m4-vault-label').textContent = 'LOCKED';
+        document.getElementById('m4-console').innerHTML = `<span class="text-zinc-500">Vault Terminal: Waiting for code...</span>`;
+      },
+
+      pick(slotNum, val) {
+        if (this.busy) return;
+        SoundFX.playPop(['D5', 'F#5', 'A5'][slotNum - 1]);
+        this.slots[slotNum] = val;
+        this.renderSlots();
+      },
+
+      renderSlots() {
+        // Highlight selected buttons
+        document.querySelectorAll('.m4-chip').forEach(btn => {
+          const s = parseInt(btn.dataset.slot, 10);
+          const v = btn.dataset.val;
+          if (this.slots[s] === v) {
+            btn.classList.remove('bg-white');
+            btn.classList.add('bg-yellow-300', 'ring-4', 'ring-cyan-400');
+          } else {
+            btn.classList.add('bg-white');
+            btn.classList.remove('bg-yellow-300', 'ring-4', 'ring-cyan-400');
+          }
+        });
+
+        // Update Live Code Preview
+        const p1 = document.getElementById('slot-preview-1');
+        const p2 = document.getElementById('slot-preview-2');
+        const p3 = document.getElementById('slot-preview-3');
+
+        p1.textContent = this.slots[1] || '???';
+        p2.textContent = this.slots[2] || '???';
+        p3.textContent = this.slots[3] || '???';
+
+        p1.className = this.slots[1]
+          ? 'px-3 py-0.5 rounded-lg border-2 border-pink-400 text-pink-300 bg-pink-900/60 font-bold'
+          : 'px-3 py-0.5 rounded-lg border-2 border-dashed border-pink-400 text-pink-300 bg-pink-950/50 min-w-[72px] text-center';
+
+        p2.className = this.slots[2]
+          ? 'px-3 py-0.5 rounded-lg border-2 border-yellow-400 text-yellow-300 bg-yellow-900/60 font-bold'
+          : 'px-3 py-0.5 rounded-lg border-2 border-dashed border-yellow-400 text-yellow-300 bg-yellow-950/50 min-w-[105px] text-center';
+
+        p3.className = this.slots[3]
+          ? 'px-3 py-0.5 rounded-lg border-2 border-lime-400 text-lime-300 bg-lime-900/60 font-bold'
+          : 'px-3 py-0.5 rounded-lg border-2 border-dashed border-lime-400 text-lime-300 bg-lime-950/50 min-w-[160px] text-center';
+      },
+
+      runVaultCode() {
+        if (this.busy) return;
+        const { 1: kw, 2: rng, 3: act } = this.slots;
+
+        // Check if any blank is empty
+        if (!kw || !rng || !act) {
+          SoundFX.playBoing();
+          document.getElementById('m4-pip').innerHTML = getPipSVG('thinking');
+          document.getElementById('m4-instruction').innerHTML = `<strong>Fill all 3 blanks first!</strong> Tap one white code block in Box 1️⃣, Box 2️⃣, and Box 3️⃣!`;
+          return;
+        }
+
+        // Check Blank 1 (Must be 'for')
+        if (kw !== 'for') {
+          SoundFX.playBoing();
+          document.getElementById('m4-pip').innerHTML = getPipSVG('thinking');
+          gsap.fromTo('#m4-vault-door', { x: -8 }, { x: 0, duration: 0.35, ease: 'elastic.out(1, 0.25)' });
+          const reason = kw === 'if'
+            ? `<code class="bg-zinc-900 text-pink-300 px-1.5 rounded font-code">if</code> only checks a rule once — it doesn't repeat!`
+            : `<code class="bg-zinc-900 text-cyan-300 px-1.5 rounded font-code">input</code> asks a question — it doesn't repeat!`;
+          document.getElementById('m4-instruction').innerHTML = `<strong>BZZZT!</strong> ${reason} Pick the secret repeating word in Box 1️⃣!`;
+          return;
+        }
+
+        // Check Blank 3 (Syntax check for else:)
+        if (act === 'else:') {
+          SoundFX.playBoing();
+          document.getElementById('m4-pip').innerHTML = getPipSVG('thinking');
+          document.getElementById('m4-instruction').innerHTML = `<strong>Oops!</strong> <code class="bg-zinc-900 text-pink-300 px-1.5 rounded font-code">else:</code> only works with <code class="bg-zinc-900 text-pink-300 px-1.5 rounded font-code">if</code>! What should Pip shout on every step?`;
+          return;
+        }
+
+        // Actually simulate Pip marching `steps` times!
+        this.busy = true;
+        this.resetVaultVisuals();
+        const steps = rng === 'range(5)' ? 5 : rng === 'range(2)' ? 2 : 1;
+        const shoutText = act === 'print("OPEN!")' ? 'OPEN!' : '4';
+        const consoleEl = document.getElementById('m4-console');
+        consoleEl.innerHTML = '';
+
+        let current = 0;
+        const march = () => {
+          if (current >= steps) {
+            this.evaluateVaultResult(steps, act);
+            return;
+          }
+
+          SoundFX.playZap(current);
+          const bolt = document.getElementById(`m4-bolt-${current + 1}`);
+          const goodShout = act === 'print("OPEN!")';
+          bolt.className = `m4-bolt flex-1 h-12 rounded-xl border-3 border-zinc-900 ${goodShout ? 'bg-lime-300' : 'bg-orange-300'} flex flex-col items-center justify-center font-comic font-bold text-sm`;
+          bolt.innerHTML = `<span>${goodShout ? '🔓' : '❓'}</span><span class="text-[11px]">${shoutText}</span>`;
+          gsap.fromTo(bolt, { scale: 1.2 }, { scale: 1, duration: 0.25, ease: 'back.out(2)' });
+
+          const chip = document.createElement('span');
+          chip.className = `${goodShout ? 'bg-lime-300' : 'bg-orange-300'} border-2 border-zinc-900 px-2 py-0.5 rounded text-xs`;
+          chip.textContent = shoutText;
+          consoleEl.appendChild(chip);
+
+          current++;
+          setTimeout(march, 340);
+        };
+
+        march();
+      },
+
+      evaluateVaultResult(steps, act) {
+        this.busy = false;
+        if (steps === 5 && act === 'print("OPEN!")') {
+          // VICTORY! OPEN THE VAULT & LAUNCH CINEMATIC REVEAL!
+          SoundFX.playFanfare();
+          ComicFX.burst('VAULT OPEN!!', '#ffe033');
+          ConfettiFX.launch(110);
+          document.getElementById('m4-run-btn').disabled = true;
+          document.getElementById('m4-pip').innerHTML = getPipSVG('hero');
+          document.getElementById('m4-vault-wheel').textContent = '🌟';
+          document.getElementById('m4-vault-label').textContent = 'UNLOCKED!';
+          gsap.to('#m4-vault-door', { scale: 1.12, backgroundColor: '#84cc16', duration: 0.4, ease: 'back.out(2)' });
+          App.markComplete(4);
+
+          setTimeout(() => {
+            App.goToScreen('reveal');
+          }, 1250);
+        } else if (act !== 'print("OPEN!")') {
+          SoundFX.playBoing();
+          document.getElementById('m4-pip').innerHTML = getPipSVG('thinking');
+          document.getElementById('m4-instruction').innerHTML = `<strong>Haha!</strong> Pip shouted <strong>"4"</strong> instead of the secret password! Change Box 3️⃣ so Pip prints <strong>"OPEN!"</strong>!`;
+        } else {
+          SoundFX.playBoing();
+          document.getElementById('m4-pip').innerHTML = getPipSVG('thinking');
+          document.getElementById('m4-instruction').innerHTML = `<strong>So close!</strong> Pip only marched <strong>${steps}</strong> step${steps > 1 ? 's' : ''}, so the other bolts stayed locked! Change Box 2️⃣ to march all <strong>5</strong> steps!`;
+        }
+      },
+
+      showHint() {
+        SoundFX.playPop('A5');
+        document.getElementById('m4-pip').innerHTML = getPipSVG('thinking');
+        if (this.slots[1] !== 'for') {
+          document.getElementById('m4-instruction').innerHTML = `💡 <strong>PIP'S HINT:</strong> In Box 1️⃣, pick the brand-new repeating word you saw in Mission 3: <code class="bg-zinc-900 text-pink-300 px-1.5 rounded font-code">for</code>!`;
+        } else if (this.slots[2] !== 'range(5)') {
+          document.getElementById('m4-instruction').innerHTML = `💡 <strong>PIP'S HINT:</strong> We need <strong>5</strong> steps to light all 5 bolts! Pick <code class="bg-zinc-900 text-yellow-300 px-1.5 rounded font-code">range(5)</code> in Box 2️⃣!`;
+        } else {
+          document.getElementById('m4-instruction').innerHTML = `💡 <strong>PIP'S HINT:</strong> In Box 3️⃣, pick <code class="bg-zinc-900 text-lime-300 px-1.5 rounded font-code">print("OPEN!")</code>, then smash <strong>RUN VAULT CODE!</strong>`;
+        }
+      }
+    };
+
+    /* ============================================================
+       FINALE: CINEMATIC REVEAL CONTROLLER
+       ============================================================ */
+    const Finale = {
+      init() {
+        document.getElementById('reveal-pip').innerHTML = getPipSVG('hero');
+        document.getElementById('reveal-score').textContent = App.score;
+
+        SoundFX.playFanfare();
+        ConfettiFX.launch(120);
+
+        // Cinematic GSAP Reveal Choreography
+        gsap.fromTo('.reveal-slam',
+          { scale: 2.2, opacity: 0, rotation: -6 },
+          { scale: 1, opacity: 1, rotation: 0, duration: 0.65, ease: 'bounce.out' }
+        );
+        gsap.fromTo('.reveal-pop',
+          { y: 25, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.45, stagger: 0.1, delay: 0.2, ease: 'back.out(1.6)' }
+        );
+      }
+    };
+
+    /* ============================================================
+       BOOT APPLICATION ON WINDOW LOAD
+       ============================================================ */
+    window.onload = function () {
+      App.init();
+    };
+  </script>
+</body>
+</html>

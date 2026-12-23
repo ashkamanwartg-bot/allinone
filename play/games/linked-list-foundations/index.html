@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Linked List Foundations | LearnFun</title><meta name="description" content="Add, remove and follow nodes to see how a linked list works."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+  <script src="../lib/tailwind.js"></script>
+  <script src="../lib/tone.js"></script>
+  <script src="../lib/confetti.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"Fira Code"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            },
+            accent: {
+              cyan: '#06b6d4',
+              amber: '#f59e0b',
+              purple: '#8b5cf6',
+              rose: '#f43f5e'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      user-select: none;
+    }
+    .code-font {
+      font-family: 'Fira Code', monospace;
+    }
+    /* Smooth pointer arrows */
+    .pointer-arrow {
+      stroke-dasharray: 6;
+      animation: dash 1.5s linear infinite;
+    }
+    @keyframes dash {
+      to {
+        stroke-dashoffset: -12;
+      }
+    }
+    /* Pulsing active pointer marker */
+    .pulse-glow {
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-white">
+
+  <header class="sticky top-0 z-50 backdrop-blur-md bg-slate-950/85 border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <!-- Logo / Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 via-emerald-500 to-accent-cyan flex items-center justify-center shadow-lg shadow-brand-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-400 bg-brand-500/10 px-2 py-0.5 rounded-full border border-brand-500/20">DSA Python</span>
+            <span class="text-xs text-slate-400">Interactive Track</span>
+          </div>
+          <h1 class="text-base sm:text-lg font-bold text-white tracking-tight leading-snug">Linked List Foundations</h1>
+        </div>
+      </div>
+
+      <!-- Gamification Stats & Sound Toggle -->
+      <div class="flex items-center gap-3 sm:gap-4">
+        <!-- Streak -->
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs font-semibold text-amber-400 shadow-sm">
+          <span>🔥</span>
+          <span id="streak-counter">Step by step</span>
+        </div>
+        <!-- XP -->
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs font-semibold text-emerald-400 shadow-sm">
+          <span>⚡</span>
+          <span id="xp-counter">Quiz at the end</span>
+        </div>
+        <!-- Audio Mute Button -->
+        <button id="sound-btn" onclick="toggleAudio()" class="w-9 h-9 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300 hover:text-white hover:border-slate-700 transition" title="Toggle Sound">
+          <svg id="sound-icon-on" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="sound-icon-off" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Indicator Bar -->
+    <div class="w-full bg-slate-900 h-1 relative">
+      <div id="module-progress" class="bg-gradient-to-r from-brand-500 to-accent-cyan h-full transition-all duration-500" style="width: 20%;"></div>
+    </div>
+  </header>
+
+  <div class="border-b border-slate-800/80 bg-slate-900/40">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="flex items-center gap-2 overflow-x-auto py-3 no-scrollbar text-xs font-medium">
+        <button onclick="switchTab(0)" class="tab-btn active-tab px-3.5 py-1.5 rounded-lg flex items-center gap-2 border whitespace-nowrap transition" data-index="0">
+          <span class="w-5 h-5 rounded-full bg-brand-500/20 text-brand-400 flex items-center justify-center text-[10px] font-bold">1</span>
+          <span>Mental Model</span>
+        </button>
+        <button onclick="switchTab(1)" class="tab-btn px-3.5 py-1.5 rounded-lg flex items-center gap-2 border whitespace-nowrap transition text-slate-400 border-transparent hover:bg-slate-800" data-index="1">
+          <span class="w-5 h-5 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-[10px] font-bold">2</span>
+          <span>Node in Python</span>
+        </button>
+        <button onclick="switchTab(2)" class="tab-btn px-3.5 py-1.5 rounded-lg flex items-center gap-2 border whitespace-nowrap transition text-slate-400 border-transparent hover:bg-slate-800" data-index="2">
+          <span class="w-5 h-5 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-[10px] font-bold">3</span>
+          <span>Insertion & Memory</span>
+        </button>
+        <button onclick="switchTab(3)" class="tab-btn px-3.5 py-1.5 rounded-lg flex items-center gap-2 border whitespace-nowrap transition text-slate-400 border-transparent hover:bg-slate-800" data-index="3">
+          <span class="w-5 h-5 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-[10px] font-bold">4</span>
+          <span>Deletion & Pointer Rewire</span>
+        </button>
+        <button onclick="switchTab(4)" class="tab-btn px-3.5 py-1.5 rounded-lg flex items-center gap-2 border whitespace-nowrap transition text-slate-400 border-transparent hover:bg-slate-800" data-index="4">
+          <span class="w-5 h-5 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-[10px] font-bold">5</span>
+          <span>Two Pointers (Cycle Detection)</span>
+        </button>
+        <button onclick="switchTab(5)" class="tab-btn px-3.5 py-1.5 rounded-lg flex items-center gap-2 border whitespace-nowrap transition text-slate-400 border-transparent hover:bg-slate-800" data-index="5">
+          <span class="w-5 h-5 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-[10px] font-bold">6</span>
+          <span>Interactive Sandbox</span>
+        </button>
+        <button onclick="switchTab(6)" class="tab-btn px-3.5 py-1.5 rounded-lg flex items-center gap-2 border whitespace-nowrap transition text-slate-400 border-transparent hover:bg-slate-800" data-index="6">
+          <span class="w-5 h-5 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-[10px] font-bold">7</span>
+          <span>Mastery Quiz</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
+    
+    <!-- LESSON 1: Mental Model (Treasure Hunt vs Apartment Row) -->
+    <section id="section-0" class="tab-section block space-y-8">
+      <div class="max-w-3xl">
+        <span class="text-xs uppercase tracking-widest font-bold text-brand-400">Concept 01 · Intuition First</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">The Scavenger Hunt Analogy</h2>
+        <p class="text-slate-300 text-base leading-relaxed mt-2">
+          An <strong class="text-white">Array</strong> is like row houses in a neighborhood: to visit house #3, you just jump directly by index <code class="text-emerald-400 font-mono">arr[3]</code> because houses are glued side-by-side in continuous memory.
+          <br><br>
+          A <strong class="text-brand-400">Singly Linked List</strong> is a <strong class="text-white">scavenger hunt</strong>. You start with only a clue to the first box (<code class="text-amber-400 font-mono">head</code>). Inside each box is some treasure (<code class="text-cyan-400 font-mono">val</code>) and a handwritten note telling you the exact GPS address of where the next box is buried (<code class="text-emerald-400 font-mono">next</code>)!
+        </p>
+      </div>
+
+      <!-- Interactive Scavenger Hunt Simulation -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-5 border-b border-slate-800 gap-3">
+          <div>
+            <h3 class="font-bold text-white text-lg">Compare Memory Allocation</h3>
+            <p class="text-slate-400 text-xs mt-0.5">Click each memory card to step through lookup time complexity.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="setMemoryMode('array')" id="mode-arr-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white shadow">Contiguous Array (O(1) Access)</button>
+            <button onclick="setMemoryMode('linkedlist')" id="mode-ll-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Linked List (O(N) Traversal)</button>
+          </div>
+        </div>
+
+        <div id="memory-visualizer" class="py-8 flex flex-col items-center justify-center min-h-[220px]">
+          <!-- Dynamic rendering via JS -->
+        </div>
+
+        <div id="memory-explanation" class="mt-4 p-4 rounded-xl bg-slate-950/70 border border-slate-800/80 text-sm text-slate-300 flex items-start gap-3">
+          <span class="text-brand-400 text-lg">💡</span>
+          <div>
+            <span class="font-semibold text-white" id="mem-expl-title">Direct Index Jump:</span>
+            <span id="mem-expl-text">Array addresses are computed instantly: <code class="font-mono text-emerald-400 text-xs">base_address + index * item_size</code>. No pointers needed!</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Concept Check Card -->
+      <div class="bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 rounded-2xl p-6">
+        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400">
+          <span>🧠 Quick Check</span>
+        </div>
+        <h4 class="text-base sm:text-lg font-bold text-white mt-1">If you have a Singly Linked List with 1,000,000 nodes, how many steps does it take to access the 500,000th node?</h4>
+        
+        <div class="grid sm:grid-cols-2 gap-3 mt-4">
+          <button onclick="answerQuickCheck(this, false, 'In a linked list you cannot jump! You don\'t know where node 500,000 is until you walk through 499,999 next pointers.')" class="w-full text-left p-4 rounded-xl bg-slate-800/50 hover:bg-slate-800 border border-slate-700 text-sm font-medium text-slate-200 transition">
+            A) Exactly 1 step (<code class="text-emerald-400">O(1)</code>)
+          </button>
+          <button onclick="answerQuickCheck(this, true, 'Spot on! Linked lists have no index math. To reach node K, you must step through exactly K pointer dereferences.')" class="w-full text-left p-4 rounded-xl bg-slate-800/50 hover:bg-slate-800 border border-slate-700 text-sm font-medium text-slate-200 transition">
+            B) 500,000 pointer hops (<code class="text-brand-400">O(N)</code>)
+          </button>
+        </div>
+        <div id="quickcheck-feedback" class="mt-4 hidden p-4 rounded-xl text-sm font-medium"></div>
+      </div>
+    </section>
+
+    <!-- LESSON 2: Node in Python -->
+    <section id="section-1" class="tab-section hidden space-y-8">
+      <div class="max-w-3xl">
+        <span class="text-xs uppercase tracking-widest font-bold text-brand-400">Concept 02 · Object References in Python</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Python's Secret: Variables are Pointers!</h2>
+        <p class="text-slate-300 text-base leading-relaxed mt-2">
+          In Python, variables do not "store" values directly like boxes; they are <strong class="text-emerald-400">name tags holding memory addresses</strong> of objects on the Heap.
+          A single <code class="font-mono text-cyan-400">Node</code> is simply an object with two attributes:
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Python Code Window with interactive line focus -->
+        <div class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+          <div class="flex items-center justify-between px-4 py-3 bg-slate-950 border-b border-slate-800 text-xs font-mono text-slate-400">
+            <span class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+              <span class="ml-2 text-slate-300">node.py</span>
+            </span>
+            <span class="text-[11px] text-slate-500">Python 3.12</span>
+          </div>
+
+          <div class="p-4 font-mono text-xs sm:text-sm text-slate-200 leading-relaxed overflow-x-auto">
+            <div class="py-1 px-2 rounded hover:bg-slate-800/80 transition" id="pyline-1"><span class="text-slate-600 select-none mr-3">1</span><span class="text-purple-400">class</span> <span class="text-amber-300 font-bold">Node</span>:</div>
+            <div class="py-1 px-2 rounded hover:bg-slate-800/80 transition" id="pyline-2"><span class="text-slate-600 select-none mr-3">2</span>    <span class="text-purple-400">def</span> <span class="text-blue-400">__init__</span>(<span class="text-rose-400">self</span>, val=<span class="text-emerald-400">0</span>, next=<span class="text-amber-400">None</span>):</div>
+            <div class="py-1 px-2 rounded hover:bg-slate-800/80 transition" id="pyline-3"><span class="text-slate-600 select-none mr-3">3</span>        <span class="text-rose-400">self</span>.val = val        <span class="text-slate-500"># Payload data</span></div>
+            <div class="py-1 px-2 rounded hover:bg-slate-800/80 transition" id="pyline-4"><span class="text-slate-600 select-none mr-3">4</span>        <span class="text-rose-400">self</span>.next = next      <span class="text-slate-500"># Reference to next Node or None</span></div>
+            <div class="py-1 px-2 rounded hover:bg-slate-800/80 transition" id="pyline-5"><span class="text-slate-600 select-none mr-3">5</span></div>
+            <div class="py-1 px-2 rounded hover:bg-slate-800/80 transition" id="pyline-6"><span class="text-slate-600 select-none mr-3">6</span><span class="text-slate-500"># Connecting 3 nodes by hand:</span></div>
+            <div class="py-1 px-2 rounded hover:bg-slate-800/80 transition" id="pyline-7"><span class="text-slate-600 select-none mr-3">7</span>head = <span class="text-amber-300">Node</span>(<span class="text-emerald-400">10</span>)</div>
+            <div class="py-1 px-2 rounded hover:bg-slate-800/80 transition" id="pyline-8"><span class="text-slate-600 select-none mr-3">8</span>head.next = <span class="text-amber-300">Node</span>(<span class="text-emerald-400">20</span>)</div>
+            <div class="py-1 px-2 rounded hover:bg-slate-800/80 transition" id="pyline-9"><span class="text-slate-600 select-none mr-3">9</span>head.next.next = <span class="text-amber-300">Node</span>(<span class="text-emerald-400">30</span>)</div>
+          </div>
+        </div>
+
+        <!-- Interactive Node Anatomy Inspector -->
+        <div class="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-white text-base">Interactive Node Anatomy</h3>
+            <span class="text-xs px-2.5 py-1 rounded bg-slate-800 text-slate-400 font-mono">id(node) ≈ 0x7FA9</span>
+          </div>
+
+          <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 flex flex-col items-center justify-center relative">
+            <div class="text-[11px] font-mono uppercase tracking-widest text-slate-500 mb-3">Python Heap Object: instance of Node</div>
+            
+            <div class="flex items-stretch border-2 border-emerald-500/80 rounded-xl overflow-hidden bg-slate-900 shadow-lg shadow-emerald-500/10">
+              <!-- Value Section -->
+              <div class="px-5 py-4 text-center border-r border-slate-700">
+                <span class="text-[10px] font-bold uppercase text-slate-400 block mb-1">.val</span>
+                <input id="node-val-input" oninput="updateNodeAnatomy()" type="number" value="42" class="w-16 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-center font-mono font-bold text-emerald-400 focus:outline-none focus:border-brand-500 text-lg" />
+              </div>
+              <!-- Next Pointer Section -->
+              <div class="px-5 py-4 text-center flex flex-col justify-center items-center">
+                <span class="text-[10px] font-bold uppercase text-slate-400 block mb-1">.next</span>
+                <div id="node-anatomy-next" class="px-3 py-1 rounded bg-cyan-950/80 border border-cyan-700/60 font-mono text-cyan-300 text-xs font-semibold flex items-center gap-1.5">
+                  <span>→ 0x81B2</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Arrow connecting to next node -->
+            <div class="w-full flex items-center justify-center my-3 text-slate-500">
+              <svg class="w-6 h-6 text-brand-400 pointer-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+              </svg>
+            </div>
+
+            <!-- Target Object -->
+            <div class="w-full bg-slate-900/60 border border-dashed border-slate-700 rounded-lg p-3 text-center text-xs text-slate-400 font-mono">
+              Memory Address <span class="text-cyan-400 font-bold">0x81B2</span>: Node(val=99, next=None)
+            </div>
+          </div>
+
+          <div class="space-y-2 text-xs text-slate-300">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span><strong>self.val:</strong> Can hold integers, strings, tuples, or even another nested data structure.</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+              <span><strong>self.next:</strong> Points to another instance of <code class="font-mono text-amber-300">Node</code>. When it reaches the end, it points to <code class="font-mono text-amber-400">None</code>.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSON 3: Insertion & Traversal -->
+    <section id="section-2" class="tab-section hidden space-y-8">
+      <div class="max-w-3xl">
+        <span class="text-xs uppercase tracking-widest font-bold text-brand-400">Concept 03 · Surgical Pointer Rewiring</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Insert at Head: O(1) Magic</h2>
+        <p class="text-slate-300 text-base leading-relaxed mt-2">
+          In an array, prepending an item requires shifting all <code class="font-mono text-amber-400">N</code> elements one spot to the right (<code class="font-mono text-rose-400">O(N)</code>).
+          In a Linked List, prepending takes only <strong class="text-brand-400">2 pointer operations</strong> regardless of whether there are 5 or 5,000,000 nodes!
+        </p>
+      </div>
+
+      <!-- Interactive Stepper Component -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-800">
+          <div>
+            <h3 class="font-bold text-white text-lg flex items-center gap-2">
+              <span>Inserting Node(5) at Head</span>
+              <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-brand-400 border border-emerald-500/30">O(1) Time</span>
+            </h3>
+            <p class="text-xs text-slate-400 mt-1">Follow each line of Python execution step-by-step.</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="stepInsertion(-1)" id="step-prev-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 disabled:opacity-40 transition">← Step Back</button>
+            <span id="step-counter" class="text-xs font-mono px-3 py-1.5 rounded bg-slate-950 text-brand-400 font-bold border border-slate-800">Step 1 of 3</span>
+            <button onclick="stepInsertion(1)" id="step-next-btn" class="px-4 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-xs font-bold text-white shadow-lg shadow-brand-500/20 transition">Next Step →</button>
+          </div>
+        </div>
+
+        <!-- Visual Canvas for Insertion -->
+        <div class="py-10 overflow-x-auto min-h-[220px] flex items-center justify-center">
+          <div id="insertion-canvas" class="flex items-center gap-2 sm:gap-4 transition-all duration-500">
+            <!-- Dynamic nodes rendered in JS -->
+          </div>
+        </div>
+
+        <!-- Code and step explanation dual panel -->
+        <div class="grid md:grid-cols-12 gap-4 mt-4 pt-4 border-t border-slate-800">
+          <div class="md:col-span-5 bg-slate-950 p-3 rounded-xl border border-slate-800 font-mono text-xs space-y-1">
+            <div id="ins-code-1" class="p-1.5 rounded bg-brand-500/20 text-brand-300 font-bold border-l-2 border-brand-500">new_node = Node(5)</div>
+            <div id="ins-code-2" class="p-1.5 rounded text-slate-400">new_node.next = self.head</div>
+            <div id="ins-code-3" class="p-1.5 rounded text-slate-400">self.head = new_node</div>
+          </div>
+          <div class="md:col-span-7 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 flex items-center gap-3 text-xs sm:text-sm text-slate-300">
+            <div class="w-8 h-8 rounded-full bg-brand-500/10 text-brand-400 flex items-center justify-center font-bold text-base shrink-0">ℹ️</div>
+            <div id="insertion-explanation">
+              <strong>Step 1:</strong> Allocate our new node in memory with value 5. Its <code class="font-mono text-cyan-400">.next</code> currently defaults to <code class="font-mono text-amber-400">None</code>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSON 4: Deletion -->
+    <section id="section-3" class="tab-section hidden space-y-8">
+      <div class="max-w-3xl">
+        <span class="text-xs uppercase tracking-widest font-bold text-brand-400">Concept 04 · Deletion Pitfall</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Don't Break the Chain: Relinking</h2>
+        <p class="text-slate-300 text-base leading-relaxed mt-2">
+          The most famous bug in Linked List coding interviews is <strong class="text-rose-400">losing your reference to the rest of the list</strong>.
+          To delete a node, you tell its predecessor to leapfrog over it!
+        </p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+          <div>
+            <h3 class="font-bold text-white text-base sm:text-lg">Interactive Puzzle: Bypass Node (20)</h3>
+            <p class="text-xs text-slate-400">Current list: <code class="text-brand-400 font-mono">10 -> 20 -> 30 -> None</code></p>
+          </div>
+          <button onclick="resetDeletionPuzzle()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Reset</button>
+        </div>
+
+        <!-- Graphic Chain -->
+        <div class="py-8 flex flex-col sm:flex-row items-center justify-center gap-4 relative">
+          <!-- Node 10 -->
+          <div class="flex items-center">
+            <div class="px-4 py-3 bg-slate-800 border-2 border-emerald-500 rounded-xl text-center shadow-lg">
+              <span class="text-[10px] text-slate-400 block uppercase font-mono">prev</span>
+              <span class="text-lg font-bold text-emerald-400 font-mono">10</span>
+            </div>
+            <div id="wire-1" class="w-12 h-1 bg-emerald-500 relative transition-all duration-500">
+              <span class="absolute -top-3 right-0 text-emerald-500 font-bold text-xs">►</span>
+            </div>
+          </div>
+
+          <!-- Target Node 20 -->
+          <div id="target-node-box" class="flex items-center transition-all duration-500">
+            <div id="node-20-card" class="px-4 py-3 bg-slate-800 border-2 border-amber-500 rounded-xl text-center shadow-lg transition-all duration-500">
+              <span class="text-[10px] text-rose-400 block uppercase font-mono">curr (delete me)</span>
+              <span class="text-lg font-bold text-amber-400 font-mono">20</span>
+            </div>
+            <div id="wire-2" class="w-12 h-1 bg-amber-500 relative transition-all duration-500">
+              <span class="absolute -top-3 right-0 text-amber-500 font-bold text-xs">►</span>
+            </div>
+          </div>
+
+          <!-- Node 30 -->
+          <div class="flex items-center">
+            <div class="px-4 py-3 bg-slate-800 border-2 border-cyan-500 rounded-xl text-center shadow-lg">
+              <span class="text-[10px] text-slate-400 block uppercase font-mono">curr.next</span>
+              <span class="text-lg font-bold text-cyan-400 font-mono">30</span>
+            </div>
+            <div class="w-8 h-1 bg-slate-600 relative">
+              <span class="absolute -top-3 right-0 text-slate-600 font-bold text-xs">►</span>
+            </div>
+            <span class="ml-2 font-mono text-xs text-slate-500">None</span>
+          </div>
+        </div>
+
+        <!-- Choice buttons -->
+        <div class="mt-6 space-y-3">
+          <p class="text-xs font-bold text-slate-300 uppercase tracking-wider">Which line of Python safely deletes Node(20) without losing Node(30)?</p>
+          <div class="grid sm:grid-cols-3 gap-3">
+            <button onclick="testDeletionOption(1)" class="p-3 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-left font-mono text-xs transition hover:border-brand-500">
+              <span class="text-amber-400 font-bold block mb-1">Option A</span>
+              prev.next = curr.next
+            </button>
+            <button onclick="testDeletionOption(2)" class="p-3 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-left font-mono text-xs transition hover:border-brand-500">
+              <span class="text-amber-400 font-bold block mb-1">Option B (Deadly!)</span>
+              curr.next = None
+            </button>
+            <button onclick="testDeletionOption(3)" class="p-3 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-left font-mono text-xs transition hover:border-brand-500">
+              <span class="text-amber-400 font-bold block mb-1">Option C</span>
+              prev = curr.next
+            </button>
+          </div>
+          <div id="deletion-feedback" class="mt-3 hidden p-4 rounded-xl text-xs font-mono"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSON 5: Two Pointers & Cycle Finding -->
+    <section id="section-4" class="tab-section hidden space-y-8">
+      <div class="max-w-3xl">
+        <span class="text-xs uppercase tracking-widest font-bold text-brand-400">Concept 05 · LeetCode Favorite</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Floyd’s Cycle-Finding Algorithm</h2>
+        <p class="text-slate-300 text-base leading-relaxed mt-2">
+          How do you detect if a linked list loops forever in <strong class="text-brand-400 font-mono">O(1) Auxiliary Space</strong> without a hash set?
+          Send two runners: <strong class="text-emerald-400">Tortoise (slow, 1 step)</strong> and <strong class="text-cyan-400">Hare (fast, 2 steps)</strong>. If a loop exists, the Hare <em class="text-white">must</em> lap and collide with the Tortoise!
+        </p>
+      </div>
+
+      <!-- Cycle Race Simulation Card -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-800">
+          <div>
+            <h3 class="font-bold text-white text-lg">Tortoise vs Hare on Looped Track</h3>
+            <p class="text-xs text-slate-400">Watch the relative speed difference <code class="text-amber-400 font-mono">(2 - 1 = 1)</code> close the gap.</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="stepFloyd()" id="floyd-step-btn" class="px-4 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs shadow-md transition">Advance 1 Tick 🏃</button>
+            <button onclick="resetFloyd()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold">Reset Race</button>
+          </div>
+        </div>
+
+        <!-- Interactive Loop Visualizer -->
+        <div class="py-8 flex flex-col items-center justify-center">
+          <div id="floyd-track" class="flex flex-wrap items-center justify-center gap-3 max-w-xl">
+            <!-- Rendered in JS -->
+          </div>
+
+          <div class="mt-6 flex items-center gap-6 text-xs font-semibold">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+              <span class="text-emerald-400">Slow (1 step/turn): Node <span id="slow-pos-val" class="font-mono font-bold text-white">0</span></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-cyan-400"></span>
+              <span class="text-cyan-300">Fast (2 steps/turn): Node <span id="fast-pos-val" class="font-mono font-bold text-white">0</span></span>
+            </div>
+          </div>
+
+          <div id="floyd-status" class="mt-4 px-4 py-2 rounded-full text-xs font-mono font-bold bg-slate-950 border border-slate-800 text-slate-400">
+            Race ready: Press "Advance 1 Tick" to step through the while-loop.
+          </div>
+        </div>
+
+        <!-- Python Implementation Snippet -->
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 leading-relaxed overflow-x-auto">
+          <span class="text-purple-400">def</span> <span class="text-blue-400">hasCycle</span>(head: Node) -> <span class="text-cyan-400">bool</span>:<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;slow = fast = head<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-purple-400">while</span> fast <span class="text-purple-400">and</span> fast.next:<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;slow = slow.next          <span class="text-slate-500"># 1 leap</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fast = fast.next.next     <span class="text-slate-500"># 2 leaps</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-purple-400">if</span> slow == fast:<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-purple-400">return</span> <span class="text-brand-400">True</span>          <span class="text-slate-500"># Fast caught Slow inside the cycle!</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-purple-400">return</span> <span class="text-rose-400">False</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSON 6: Interactive Sandbox -->
+    <section id="section-5" class="tab-section hidden space-y-8">
+      <div class="max-w-3xl">
+        <span class="text-xs uppercase tracking-widest font-bold text-brand-400">Concept 06 · Full Hands-On Sandbox</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Linked List Visual Laboratory</h2>
+        <p class="text-slate-300 text-base leading-relaxed mt-2">
+          Build your own singly linked list in real-time. Insert at head or tail, delete by value, or reverse the entire list in-place!
+        </p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-6">
+        <!-- Control Bar -->
+        <div class="flex flex-wrap items-center gap-3">
+          <input id="sandbox-val" type="number" value="50" placeholder="Value" class="w-24 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-center text-sm font-mono text-emerald-400 font-bold focus:outline-none focus:border-brand-500" />
+          
+          <button onclick="sandboxInsertHead()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+            <span>+</span> Insert Head
+          </button>
+          <button onclick="sandboxInsertTail()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+            <span>+</span> Insert Tail
+          </button>
+          <button onclick="sandboxDeleteVal()" class="px-3.5 py-2 rounded-xl bg-rose-800 hover:bg-rose-700 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+            <span>✕</span> Delete Value
+          </button>
+          <button onclick="sandboxReverse()" class="px-3.5 py-2 rounded-xl bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+            <span>↻</span> Reverse List O(N)
+          </button>
+          <button onclick="sandboxClear()" class="ml-auto px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">
+            Clear All
+          </button>
+        </div>
+
+        <!-- Node List Screen -->
+        <div class="min-h-[160px] bg-slate-950 p-6 rounded-xl border border-slate-800/80 flex items-center overflow-x-auto">
+          <div id="sandbox-canvas" class="flex items-center gap-2 sm:gap-3 transition-all duration-300">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Live Code Execution Trace Log -->
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+          <div class="flex items-center justify-between text-xs font-mono text-slate-500 mb-2">
+            <span>Python Operations Log</span>
+            <span id="sandbox-length" class="text-brand-400">Length: 4 nodes</span>
+          </div>
+          <div id="sandbox-log" class="font-mono text-xs text-slate-300 space-y-1 max-h-32 overflow-y-auto">
+            <div class="text-slate-500"># Initialized list: Node(10) -> Node(20) -> Node(30) -> Node(40)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSON 7: Brilliant Quiz Challenge -->
+    <section id="section-6" class="tab-section hidden space-y-8">
+      <div class="max-w-3xl">
+        <span class="text-xs uppercase tracking-widest font-bold text-brand-400">Final Mastery Challenge</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Final Quiz</h2>
+        <p class="text-slate-300 text-base leading-relaxed mt-2">
+          Test your pointer intuition with tricky interview scenarios. Each question breaks down the mental model step-by-step.
+        </p>
+      </div>
+
+      <!-- Quiz Card Box -->
+      <div id="quiz-container" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl relative">
+        <div class="flex items-center justify-between text-xs text-slate-400 border-b border-slate-800 pb-4 mb-6">
+          <span id="quiz-question-num" class="font-mono text-brand-400 font-bold">Question 1 of 3</span>
+          <span id="quiz-score" class="font-semibold text-white">Score: 0 / 3</span>
+        </div>
+
+        <div id="quiz-content">
+          <!-- Populated dynamically via renderQuizQuestion() -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2 border">
+    <span id="toast-icon">✨</span>
+    <span id="toast-msg">Well done!</span>
+  </div>
+
+  <script>
+    // --- SOUND ENGINE (Tone.js) ---
+    let soundEnabled = true;
+    let synth = null;
+
+    function initAudio() {
+      if (!synth && window.Tone) {
+        try {
+          synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: "triangle" },
+            envelope: { attack: 0.005, decay: 0.1, sustain: 0.05, release: 0.2 }
+          }).toDestination();
+          synth.volume.value = -8;
+        } catch (e) {
+          console.warn("Audio init deferred");
+        }
+      }
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!synth) return;
+
+      try {
+        if (Tone.context.state !== 'running') {
+          Tone.context.resume();
+        }
+        const now = Tone.now();
+        if (type === 'success') {
+          synth.triggerAttackRelease(["C5", "E5", "G5"], "16n", now);
+        } else if (type === 'step') {
+          synth.triggerAttackRelease("A4", "32n", now);
+        } else if (type === 'error') {
+          synth.triggerAttackRelease(["D3", "C#3"], "16n", now);
+        } else if (type === 'rewire') {
+          synth.triggerAttackRelease(["F4", "A4", "C5"], "16n", now);
+        }
+      } catch (err) {
+        // Audio policy ignore
+      }
+    }
+
+    function toggleAudio() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon-on').classList.toggle('hidden', !soundEnabled);
+      document.getElementById('sound-icon-off').classList.toggle('hidden', soundEnabled);
+      showToast(soundEnabled ? "Sound Effects Enabled 🔊" : "Sound Muted 🔇", "info");
+    }
+
+    function showToast(msg, type = "success") {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      const iconEl = document.getElementById('toast-icon');
+
+      msgEl.innerText = msg;
+      if (type === 'success') {
+        toast.className = "fixed bottom-6 right-6 z-50 transition-all duration-300 px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2 border bg-emerald-950/95 border-emerald-600 text-emerald-200 translate-y-0 opacity-100";
+        iconEl.innerText = "🎉";
+      } else if (type === 'error') {
+        toast.className = "fixed bottom-6 right-6 z-50 transition-all duration-300 px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2 border bg-rose-950/95 border-rose-600 text-rose-200 translate-y-0 opacity-100";
+        iconEl.innerText = "⚠️";
+      } else {
+        toast.className = "fixed bottom-6 right-6 z-50 transition-all duration-300 px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2 border bg-slate-900/95 border-slate-700 text-slate-200 translate-y-0 opacity-100";
+        iconEl.innerText = "ℹ️";
+      }
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 2500);
+    }
+
+    // --- TAB SWITCHER ---
+    let currentTab = 0;
+    const totalTabs = 7;
+
+    function switchTab(index) {
+      currentTab = index;
+      document.querySelectorAll('.tab-section').forEach((sec, i) => {
+        sec.classList.toggle('hidden', i !== index);
+      });
+      document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+        if (i === index) {
+          btn.className = "tab-btn active-tab px-3.5 py-1.5 rounded-lg flex items-center gap-2 border whitespace-nowrap transition bg-brand-500/10 border-brand-500/40 text-brand-400 font-semibold";
+          btn.querySelector('span:first-child').className = "w-5 h-5 rounded-full bg-brand-500/20 text-brand-400 flex items-center justify-center text-[10px] font-bold";
+        } else {
+          btn.className = "tab-btn px-3.5 py-1.5 rounded-lg flex items-center gap-2 border whitespace-nowrap transition text-slate-400 border-transparent hover:bg-slate-800";
+          btn.querySelector('span:first-child').className = "w-5 h-5 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-[10px] font-bold";
+        }
+      });
+
+      // Update progress bar
+      const progressPercent = Math.min(100, Math.round(((index + 1) / totalTabs) * 100));
+      document.getElementById('module-progress').style.width = `${progressPercent}%`;
+
+      playSound('step');
+    }
+
+    // --- LESSON 1: MEMORY VISUALIZER ---
+    let currentMemMode = 'array';
+    function setMemoryMode(mode) {
+      currentMemMode = mode;
+      const arrBtn = document.getElementById('mode-arr-btn');
+      const llBtn = document.getElementById('mode-ll-btn');
+      const title = document.getElementById('mem-expl-title');
+      const text = document.getElementById('mem-expl-text');
+
+      if (mode === 'array') {
+        arrBtn.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white shadow";
+        llBtn.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700";
+        title.innerText = "Contiguous RAM Slots:";
+        text.innerHTML = "Array memory is allocated in one single contiguous chunk: <code class='font-mono text-emerald-400 text-xs'>arr[i] = Base + i * size</code>. Direct <code class='text-brand-400 font-mono'>O(1)</code> constant time access!";
+      } else {
+        llBtn.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white shadow";
+        arrBtn.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700";
+        title.innerText = "Scattered Heap Memory:";
+        text.innerHTML = "Each node is allocated whenever and wherever RAM has space. Notice how memory addresses jump around randomly! To reach node 3, you MUST hop through 0x10A -> 0x8BF -> 0x4D2.";
+      }
+      renderMemorySlots();
+      playSound('step');
+    }
+
+    function renderMemorySlots() {
+      const container = document.getElementById('memory-visualizer');
+      if (currentMemMode === 'array') {
+        container.innerHTML = `
+          <div class="flex flex-col items-center">
+            <div class="text-xs font-mono text-slate-400 mb-2">Memory Block: 0x1000 - 0x1018 (Continuous)</div>
+            <div class="flex items-center border-2 border-emerald-500 rounded-xl overflow-hidden shadow-xl bg-slate-900">
+              <div class="p-4 sm:p-5 text-center border-r border-slate-700 bg-emerald-500/10">
+                <span class="text-[10px] text-slate-400 font-mono block">Index [0]</span>
+                <span class="text-lg font-bold text-white font-mono">10</span>
+                <span class="text-[9px] text-emerald-400 font-mono block mt-1">0x1000</span>
+              </div>
+              <div class="p-4 sm:p-5 text-center border-r border-slate-700 bg-emerald-500/10">
+                <span class="text-[10px] text-slate-400 font-mono block">Index [1]</span>
+                <span class="text-lg font-bold text-white font-mono">20</span>
+                <span class="text-[9px] text-emerald-400 font-mono block mt-1">0x1008</span>
+              </div>
+              <div class="p-4 sm:p-5 text-center border-r border-slate-700 bg-emerald-500/10">
+                <span class="text-[10px] text-slate-400 font-mono block">Index [2]</span>
+                <span class="text-lg font-bold text-white font-mono">30</span>
+                <span class="text-[9px] text-emerald-400 font-mono block mt-1">0x1010</span>
+              </div>
+              <div class="p-4 sm:p-5 text-center bg-emerald-500/10">
+                <span class="text-[10px] text-slate-400 font-mono block">Index [3]</span>
+                <span class="text-lg font-bold text-white font-mono">40</span>
+                <span class="text-[9px] text-emerald-400 font-mono block mt-1">0x1018</span>
+              </div>
+            </div>
+            <div class="mt-3 text-xs text-brand-400 font-semibold flex items-center gap-1">
+              <span>⚡ Fast lookup:</span> <code class="bg-slate-950 px-2 py-0.5 rounded border border-slate-800">arr[2] → 30 instantly</code>
+            </div>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-6 max-w-2xl">
+            <!-- Node 1 -->
+            <div class="bg-slate-900 border-2 border-brand-500 rounded-xl p-3 shadow-lg flex items-center gap-3">
+              <div>
+                <span class="text-[9px] text-slate-400 font-mono block">Head @ 0x10A</span>
+                <span class="text-base font-bold text-white font-mono">val: 10</span>
+              </div>
+              <div class="px-2 py-1 bg-cyan-950/80 border border-cyan-700 text-cyan-300 font-mono text-[10px] rounded">
+                .next: 0x8BF
+              </div>
+            </div>
+
+            <div class="text-brand-400 font-bold text-lg hidden sm:block">➔</div>
+
+            <!-- Node 2 (Scattered) -->
+            <div class="bg-slate-900 border-2 border-brand-500 rounded-xl p-3 shadow-lg flex items-center gap-3">
+              <div>
+                <span class="text-[9px] text-slate-400 font-mono block">Node @ 0x8BF</span>
+                <span class="text-base font-bold text-white font-mono">val: 20</span>
+              </div>
+              <div class="px-2 py-1 bg-cyan-950/80 border border-cyan-700 text-cyan-300 font-mono text-[10px] rounded">
+                .next: 0x4D2
+              </div>
+            </div>
+
+            <div class="text-brand-400 font-bold text-lg hidden sm:block">➔</div>
+
+            <!-- Node 3 -->
+            <div class="bg-slate-900 border-2 border-brand-500 rounded-xl p-3 shadow-lg flex items-center gap-3">
+              <div>
+                <span class="text-[9px] text-slate-400 font-mono block">Node @ 0x4D2</span>
+                <span class="text-base font-bold text-white font-mono">val: 30</span>
+              </div>
+              <div class="px-2 py-1 bg-amber-950/80 border border-amber-700 text-amber-300 font-mono text-[10px] rounded">
+                .next: None
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function answerQuickCheck(btn, isCorrect, explanation) {
+      const feedback = document.getElementById('quickcheck-feedback');
+      feedback.classList.remove('hidden');
+      if (isCorrect) {
+        feedback.className = "mt-4 p-4 rounded-xl text-sm font-medium bg-emerald-950/80 border border-emerald-600 text-emerald-200";
+        feedback.innerHTML = `✅ <strong>Correct!</strong> ${explanation}`;
+        playSound('success');
+        confetti({ particleCount: 35, spread: 60, origin: { y: 0.8 } });
+      } else {
+        feedback.className = "mt-4 p-4 rounded-xl text-sm font-medium bg-rose-950/80 border border-rose-600 text-rose-200";
+        feedback.innerHTML = `❌ <strong>Not quite!</strong> ${explanation}`;
+        playSound('error');
+      }
+    }
+
+    function updateNodeAnatomy() {
+      playSound('step');
+    }
+
+    // --- LESSON 3: INSERTION STEPPER ---
+    let insertionStep = 1;
+    function renderInsertionVisual() {
+      const canvas = document.getElementById('insertion-canvas');
+      const counter = document.getElementById('step-counter');
+      const prevBtn = document.getElementById('step-prev-btn');
+      const nextBtn = document.getElementById('step-next-btn');
+      const expl = document.getElementById('insertion-explanation');
+
+      counter.innerText = `Step ${insertionStep} of 3`;
+      prevBtn.disabled = insertionStep === 1;
+      nextBtn.disabled = insertionStep === 3;
+
+      // Update code highlights
+      document.getElementById('ins-code-1').className = insertionStep === 1 ? 'p-1.5 rounded bg-brand-500/20 text-brand-300 font-bold border-l-2 border-brand-500' : 'p-1.5 rounded text-slate-400';
+      document.getElementById('ins-code-2').className = insertionStep === 2 ? 'p-1.5 rounded bg-brand-500/20 text-brand-300 font-bold border-l-2 border-brand-500' : 'p-1.5 rounded text-slate-400';
+      document.getElementById('ins-code-3').className = insertionStep === 3 ? 'p-1.5 rounded bg-brand-500/20 text-brand-300 font-bold border-l-2 border-brand-500' : 'p-1.5 rounded text-slate-400';
+
+      if (insertionStep === 1) {
+        expl.innerHTML = `<strong>Step 1:</strong> Allocate <code class="font-mono text-brand-400">new_node = Node(5)</code>. It floats in memory detached from the existing chain. <code class="font-mono text-cyan-400">new_node.next</code> is currently <code class="font-mono text-amber-400">None</code>.`;
+        canvas.innerHTML = `
+          <!-- New Floating Node -->
+          <div class="flex flex-col items-center mr-4">
+            <span class="text-[10px] font-mono text-brand-400 uppercase font-bold mb-1">new_node</span>
+            <div class="px-4 py-3 bg-slate-900 border-2 border-brand-400 rounded-xl text-center shadow-lg shadow-brand-500/20 pulse-glow">
+              <span class="text-lg font-mono font-bold text-white">5</span>
+              <span class="text-[9px] text-amber-400 block font-mono">next: None</span>
+            </div>
+          </div>
+
+          <div class="h-10 border-r border-dashed border-slate-700 mx-2"></div>
+
+          <!-- Existing Chain -->
+          <div class="flex items-center gap-2">
+            <div class="flex flex-col items-center">
+              <span class="text-[10px] font-mono text-slate-400 uppercase mb-1">head</span>
+              <div class="px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-center">
+                <span class="text-base font-mono font-bold text-slate-200">10</span>
+              </div>
+            </div>
+            <span class="text-slate-500 font-bold">➔</span>
+            <div class="px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-center">
+              <span class="text-base font-mono font-bold text-slate-200">20</span>
+            </div>
+            <span class="text-slate-500 font-bold">➔</span>
+            <span class="font-mono text-xs text-slate-500">None</span>
+          </div>
+        `;
+      } else if (insertionStep === 2) {
+        expl.innerHTML = `<strong>Step 2:</strong> Rewire pointer! <code class="font-mono text-brand-400">new_node.next = self.head</code>. Crucial: We must point to the old head <em>before</em> we overwrite self.head, otherwise we orphan the rest of the list!`;
+        canvas.innerHTML = `
+          <!-- New Node now connected -->
+          <div class="flex items-center gap-2">
+            <div class="flex flex-col items-center">
+              <span class="text-[10px] font-mono text-brand-400 uppercase font-bold mb-1">new_node</span>
+              <div class="px-4 py-3 bg-slate-900 border-2 border-brand-400 rounded-xl text-center shadow-lg">
+                <span class="text-lg font-mono font-bold text-white">5</span>
+                <span class="text-[9px] text-emerald-400 block font-mono">next: → 10</span>
+              </div>
+            </div>
+            <div class="w-8 h-1 bg-brand-400 relative">
+              <span class="absolute -top-3 right-0 text-brand-400 font-bold text-xs">►</span>
+            </div>
+
+            <div class="flex flex-col items-center">
+              <span class="text-[10px] font-mono text-slate-400 uppercase mb-1">current head</span>
+              <div class="px-4 py-3 bg-slate-800 border-2 border-emerald-500 rounded-xl text-center">
+                <span class="text-base font-mono font-bold text-emerald-300">10</span>
+              </div>
+            </div>
+            <span class="text-slate-500 font-bold">➔</span>
+            <div class="px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-center">
+              <span class="text-base font-mono font-bold text-slate-200">20</span>
+            </div>
+            <span class="text-slate-500 font-bold">➔</span>
+            <span class="font-mono text-xs text-slate-500">None</span>
+          </div>
+        `;
+      } else if (insertionStep === 3) {
+        expl.innerHTML = `<strong>Step 3:</strong> Finalize: <code class="font-mono text-brand-400">self.head = new_node</code>. The head pointer is shifted to node 5. Insertion complete in <strong>O(1) time and space!</strong>`;
+        canvas.innerHTML = `
+          <div class="flex items-center gap-2">
+            <div class="flex flex-col items-center">
+              <span class="text-[10px] font-mono text-emerald-400 uppercase font-bold mb-1">NEW HEAD ✨</span>
+              <div class="px-5 py-3.5 bg-brand-950/70 border-2 border-brand-400 rounded-xl text-center shadow-xl shadow-brand-500/20">
+                <span class="text-xl font-mono font-bold text-white">5</span>
+              </div>
+            </div>
+            <div class="w-8 h-1 bg-brand-400 relative">
+              <span class="absolute -top-3 right-0 text-brand-400 font-bold text-xs">►</span>
+            </div>
+
+            <div class="flex flex-col items-center">
+              <span class="text-[10px] font-mono text-slate-400 uppercase mb-1">node 2</span>
+              <div class="px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-center">
+                <span class="text-base font-mono font-bold text-slate-200">10</span>
+              </div>
+            </div>
+            <span class="text-slate-500 font-bold">➔</span>
+            <div class="px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-center">
+              <span class="text-base font-mono font-bold text-slate-200">20</span>
+            </div>
+            <span class="text-slate-500 font-bold">➔</span>
+            <span class="font-mono text-xs text-slate-500">None</span>
+          </div>
+        `;
+        playSound('success');
+      }
+    }
+
+    function stepInsertion(delta) {
+      insertionStep = Math.max(1, Math.min(3, insertionStep + delta));
+      renderInsertionVisual();
+      playSound('step');
+    }
+
+    // --- LESSON 4: DELETION PUZZLE ---
+    function testDeletionOption(opt) {
+      const feedback = document.getElementById('deletion-feedback');
+      const targetBox = document.getElementById('target-node-box');
+      const card20 = document.getElementById('node-20-card');
+      const wire1 = document.getElementById('wire-1');
+
+      feedback.classList.remove('hidden');
+
+      if (opt === 1) {
+        // Correct
+        feedback.className = "mt-3 p-4 rounded-xl text-xs font-mono bg-emerald-950/80 border border-emerald-600 text-emerald-200";
+        feedback.innerHTML = `<strong>✨ PERFECT! prev.next = curr.next</strong><br>Node(10)'s next pointer re-routes directly to Node(30). Node(20) has no remaining incoming references and Python's Garbage Collector frees its memory.`;
+        
+        card20.style.opacity = '0.2';
+        card20.style.transform = 'translateY(24px) scale(0.9)';
+        wire1.style.width = '120px';
+        wire1.style.backgroundColor = '#10b981';
+        
+        playSound('rewire');
+        confetti({ particleCount: 30, spread: 60 });
+      } else if (opt === 2) {
+        // Deadly
+        feedback.className = "mt-3 p-4 rounded-xl text-xs font-mono bg-rose-950/80 border border-rose-600 text-rose-200";
+        feedback.innerHTML = `<strong>🚨 DISASTER! curr.next = None</strong><br>You severed Node(20)'s connection to Node(30), but Node(10) STILL points to 20! You failed to delete Node 20 and lost Node 30 forever!`;
+        playSound('error');
+      } else {
+        feedback.className = "mt-3 p-4 rounded-xl text-xs font-mono bg-amber-950/80 border border-amber-600 text-amber-200";
+        feedback.innerHTML = `<strong>⚠️ Misunderstanding! prev = curr.next</strong><br>This only reassigned a local variable name tag <code class='text-amber-300'>prev</code>. It did NOT modify any <code class='text-amber-300'>.next</code> object reference on the heap!`;
+        playSound('error');
+      }
+    }
+
+    function resetDeletionPuzzle() {
+      const card20 = document.getElementById('node-20-card');
+      const wire1 = document.getElementById('wire-1');
+      const feedback = document.getElementById('deletion-feedback');
+      
+      card20.style.opacity = '1';
+      card20.style.transform = 'none';
+      wire1.style.width = '48px';
+      wire1.style.backgroundColor = '#10b981';
+      feedback.classList.add('hidden');
+      playSound('step');
+    }
+
+    // --- LESSON 5: FLOYD'S CYCLE DETECTION ---
+    const floydNodes = [
+      { id: 0, val: 1 },
+      { id: 1, val: 2 },
+      { id: 2, val: 3 },
+      { id: 3, val: 4 },
+      { id: 4, val: 5 },
+      { id: 5, val: 6 }
+    ];
+    // Cycle loops from 5 back to 2
+    const cycleNext = { 0: 1, 1: 2, 2: 3, 3: 4, 4: 5, 5: 2 };
+
+    let slowPos = 0;
+    let fastPos = 0;
+    let raceTick = 0;
+    let collisionDetected = false;
+
+    function renderFloyd() {
+      const track = document.getElementById('floyd-track');
+      document.getElementById('slow-pos-val').innerText = `${floydNodes[slowPos].val} (idx ${slowPos})`;
+      document.getElementById('fast-pos-val').innerText = `${floydNodes[fastPos].val} (idx ${fastPos})`;
+
+      let html = '';
+      floydNodes.forEach((node, idx) => {
+        const isSlow = slowPos === idx;
+        const isFast = fastPos === idx;
+        const isLoopEntry = idx === 2;
+
+        let badge = '';
+        if (isSlow && isFast && raceTick > 0) {
+          badge = `<span class="absolute -top-3 bg-amber-500 text-slate-950 font-black text-[9px] px-1.5 py-0.5 rounded-full shadow animate-bounce">COLLISION! 💥</span>`;
+        } else if (isSlow) {
+          badge = `<span class="absolute -top-3 bg-emerald-500 text-slate-950 font-bold text-[9px] px-1.5 py-0.5 rounded-full">SLOW 🐢</span>`;
+        } else if (isFast) {
+          badge = `<span class="absolute -top-3 bg-cyan-400 text-slate-950 font-bold text-[9px] px-1.5 py-0.5 rounded-full">FAST 🐇</span>`;
+        }
+
+        html += `
+          <div class="relative flex items-center">
+            ${badge}
+            <div class="w-14 h-14 rounded-xl flex flex-col items-center justify-center border-2 ${isSlow && isFast && raceTick > 0 ? 'border-amber-400 bg-amber-500/20' : isSlow ? 'border-emerald-400 bg-emerald-500/20' : isFast ? 'border-cyan-400 bg-cyan-500/20' : isLoopEntry ? 'border-purple-500 bg-purple-950/30' : 'border-slate-800 bg-slate-950'} transition-all duration-300 shadow">
+              <span class="text-xs font-mono text-slate-400">${idx === 2 ? 'Loop' : 'Node'}</span>
+              <span class="text-sm font-bold font-mono text-white">${node.val}</span>
+            </div>
+            ${idx < floydNodes.length - 1 ? '<span class="text-slate-600 font-bold mx-1">➔</span>' : '<span class="text-purple-400 font-bold text-xs mx-1">↺ Loop back</span>'}
+          </div>
+        `;
+      });
+      track.innerHTML = html;
+    }
+
+    function stepFloyd() {
+      if (collisionDetected) {
+        showToast("Cycle was already confirmed! Resetting...", "info");
+        resetFloyd();
+        return;
+      }
+
+      raceTick++;
+      slowPos = cycleNext[slowPos];
+      fastPos = cycleNext[cycleNext[fastPos]]; // 2 steps
+
+      const status = document.getElementById('floyd-status');
+
+      if (slowPos === fastPos) {
+        collisionDetected = true;
+        status.innerHTML = `<span class="text-amber-400 font-bold">🎉 BOOM! Collision at Node ${floydNodes[slowPos].val}! Cycle confirmed in O(N) time and O(1) space!</span>`;
+        playSound('success');
+        confetti({ particleCount: 50, spread: 70 });
+      } else {
+        status.innerHTML = `Tick ${raceTick}: Tortoise stepped to Node ${floydNodes[slowPos].val}, Hare leaped to Node ${floydNodes[fastPos].val}. Distance closing...`;
+        playSound('step');
+      }
+      renderFloyd();
+    }
+
+    function resetFloyd() {
+      slowPos = 0;
+      fastPos = 0;
+      raceTick = 0;
+      collisionDetected = false;
+      document.getElementById('floyd-status').innerText = 'Race reset: Slow and Fast at Head (Node 1).';
+      renderFloyd();
+      playSound('step');
+    }
+
+    // --- LESSON 6: INTERACTIVE SANDBOX ENGINE ---
+    let sandboxList = [10, 20, 30, 40];
+
+    function renderSandbox() {
+      const canvas = document.getElementById('sandbox-canvas');
+      const lengthEl = document.getElementById('sandbox-length');
+      lengthEl.innerText = `Length: ${sandboxList.length} nodes`;
+
+      if (sandboxList.length === 0) {
+        canvas.innerHTML = `<span class="font-mono text-sm text-slate-500 italic">List is empty! (head = None)</span>`;
+        return;
+      }
+
+      let html = '';
+      sandboxList.forEach((val, idx) => {
+        const isHead = idx === 0;
+        const isTail = idx === sandboxList.length - 1;
+
+        html += `
+          <div class="flex items-center">
+            <div class="flex flex-col items-center">
+              <span class="text-[9px] font-mono uppercase mb-1 font-bold ${isHead ? 'text-emerald-400' : isTail ? 'text-amber-400' : 'text-slate-500'}">
+                ${isHead ? 'HEAD' : isTail ? 'TAIL' : `node[${idx}]`}
+              </span>
+              <div class="px-4 py-3 rounded-xl border-2 ${isHead ? 'border-emerald-500 bg-emerald-950/30' : isTail ? 'border-amber-500 bg-amber-950/30' : 'border-slate-700 bg-slate-900'} text-center shadow-lg transition">
+                <span class="text-base font-bold font-mono text-white">${val}</span>
+              </div>
+            </div>
+            <div class="mx-2 flex items-center text-slate-500">
+              <svg class="w-5 h-5 text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </div>
+          </div>
+        `;
+      });
+      html += `<span class="font-mono text-xs text-slate-500 font-bold">None</span>`;
+      canvas.innerHTML = html;
+    }
+
+    function appendSandboxLog(msg) {
+      const log = document.getElementById('sandbox-log');
+      const item = document.createElement('div');
+      item.className = "text-slate-300 font-mono text-xs";
+      item.innerHTML = `> ${msg}`;
+      log.prepend(item);
+    }
+
+    function sandboxInsertHead() {
+      const input = document.getElementById('sandbox-val');
+      const val = parseInt(input.value) || Math.floor(Math.random() * 90 + 10);
+      sandboxList.unshift(val);
+      renderSandbox();
+      appendSandboxLog(`<span class="text-emerald-400">new_node = Node(${val}); new_node.next = head; head = new_node</span>`);
+      playSound('rewire');
+      input.value = Math.floor(Math.random() * 90 + 10);
+    }
+
+    function sandboxInsertTail() {
+      const input = document.getElementById('sandbox-val');
+      const val = parseInt(input.value) || Math.floor(Math.random() * 90 + 10);
+      sandboxList.push(val);
+      renderSandbox();
+      appendSandboxLog(`<span class="text-brand-400">curr.next = Node(${val}) [Appended at tail]</span>`);
+      playSound('rewire');
+      input.value = Math.floor(Math.random() * 90 + 10);
+    }
+
+    function sandboxDeleteVal() {
+      const input = document.getElementById('sandbox-val');
+      const val = parseInt(input.value);
+      const index = sandboxList.indexOf(val);
+      if (index === -1) {
+        showToast(`Value ${val} not found in the list!`, "error");
+        playSound('error');
+        return;
+      }
+      sandboxList.splice(index, 1);
+      renderSandbox();
+      appendSandboxLog(`<span class="text-rose-400">Removed Node(${val}) by leapfrogging pointers</span>`);
+      playSound('step');
+    }
+
+    function sandboxReverse() {
+      if (sandboxList.length <= 1) {
+        showToast("Need at least 2 nodes to reverse!", "info");
+        return;
+      }
+      sandboxList.reverse();
+      renderSandbox();
+      appendSandboxLog(`<span class="text-purple-400">prev = None; curr = head; while curr: nxt = curr.next; curr.next = prev; prev = curr; curr = nxt</span>`);
+      playSound('success');
+      confetti({ particleCount: 30, spread: 50 });
+    }
+
+    function sandboxClear() {
+      sandboxList = [];
+      renderSandbox();
+      appendSandboxLog(`<span class="text-slate-500">head = None (Garbage collected all nodes)</span>`);
+      playSound('step');
+    }
+
+    // --- LESSON 7: BRILLIANT-STYLE QUIZ DATA & ENGINE ---
+    const quizQuestions = [
+      {
+        question: "Consider this reverse linked list loop snippet. What is the fatal flaw?",
+        code: `prev = None\ncurr = head\nwhile curr:\n    curr.next = prev    # Line A\n    prev = curr         # Line B\n    curr = curr.next    # Line C`,
+        options: [
+          { text: "Line A causes an infinite loop immediately.", correct: false, reason: "No, Line A successfully points backward to prev." },
+          { text: "Line C assigns curr to prev, destroying traversal!", correct: true, reason: "BINGO! Because Line A set curr.next = prev, calling curr = curr.next on Line C walks backwards instead of advancing forward! You must save temp = curr.next before modifying curr.next." },
+          { text: "Python raises a TypeError on Line B.", correct: false, reason: "Variable reassignment in Python is completely valid." },
+          { text: "Memory leaks occur because head was not deleted.", correct: false, reason: "Python is garbage-collected; as long as references exist or die cleanly, it is fine." }
+        ]
+      },
+      {
+        question: "Why does a Doubly Linked List take O(1) time to delete a given node if you are already handed the Node pointer, whereas a Singly Linked List takes O(N)?",
+        code: null,
+        options: [
+          { text: "Doubly linked lists have built-in hashing indices.", correct: false, reason: "No, doubly linked lists do not have hash indexes." },
+          { text: "In a singly list, you must scan from head to find the node right BEFORE it to update .next.", correct: true, reason: "Spot on! In a singly linked list, pointers only go forward. To update prev.next, you must traverse from head to locate prev. Doubly linked lists have node.prev right there in O(1)!" },
+          { text: "Python optimizes doubly linked lists in C automatically.", correct: false, reason: "Not related to the algorithmic data structure definition." }
+        ]
+      },
+      {
+        question: "When using Floyd's Tortoise and Hare for cycle detection, if the cycle contains C nodes, at most how many steps will the Hare take inside the cycle before catching the Tortoise?",
+        code: null,
+        options: [
+          { text: "At most C steps", correct: true, reason: "Exact! The Hare closes the distance to the Tortoise by 1 node per iteration (2 - 1 = 1). Since the maximum distance between them on the loop is C - 1, they are guaranteed to meet in fewer than C steps!" },
+          { text: "Exactly C^2 steps", correct: false, reason: "Too pessimistic. The relative closing velocity is 1 step per turn." },
+          { text: "2 * C steps", correct: false, reason: "Since the gap shrinks every single iteration by 1, it will never exceed C." }
+        ]
+      }
+    ];
+
+    let currentQuizIndex = 0;
+    let quizScore = 0;
+
+    function renderQuizQuestion() {
+      const q = quizQuestions[currentQuizIndex];
+      const container = document.getElementById('quiz-content');
+      document.getElementById('quiz-question-num').innerText = `Question ${currentQuizIndex + 1} of ${quizQuestions.length}`;
+      document.getElementById('quiz-score').innerText = `Score: ${quizScore} / ${quizQuestions.length}`;
+
+      let codeHtml = '';
+      if (q.code) {
+        codeHtml = `
+          <div class="my-3 p-3 bg-slate-950 border border-slate-800 rounded-xl font-mono text-xs text-brand-300 whitespace-pre">
+${q.code}
+          </div>
+        `;
+      }
+
+      let optionsHtml = '';
+      q.options.forEach((opt, idx) => {
+        optionsHtml += `
+          <button onclick="checkQuizAnswer(${idx})" class="quiz-opt-btn w-full text-left p-4 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/80 text-sm font-medium text-slate-200 transition">
+            <span class="font-mono text-brand-400 font-bold mr-2">${String.fromCharCode(65 + idx)}.</span>
+            ${opt.text}
+          </button>
+        `;
+      });
+
+      container.innerHTML = `
+        <h3 class="text-base sm:text-lg font-bold text-white mb-2 leading-snug">${q.question}</h3>
+        ${codeHtml}
+        <div class="space-y-3 mt-4">
+          ${optionsHtml}
+        </div>
+        <div id="quiz-feedback" class="mt-4 hidden p-4 rounded-xl text-sm leading-relaxed"></div>
+        <div id="quiz-next-container" class="mt-6 hidden flex justify-end">
+          <button onclick="nextQuizQuestion()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 font-bold text-white text-xs shadow-lg shadow-brand-500/20 transition">
+            ${currentQuizIndex === quizQuestions.length - 1 ? 'Finish Module 🎓' : 'Next Question →'}
+          </button>
+        </div>
+      `;
+    }
+
+    function checkQuizAnswer(selectedIdx) {
+      const q = quizQuestions[currentQuizIndex];
+      const opt = q.options[selectedIdx];
+      const feedback = document.getElementById('quiz-feedback');
+      const nextContainer = document.getElementById('quiz-next-container');
+      const buttons = document.querySelectorAll('.quiz-opt-btn');
+
+      buttons.forEach((b) => b.disabled = true);
+
+      feedback.classList.remove('hidden');
+      nextContainer.classList.remove('hidden');
+
+      if (opt.correct) {
+        quizScore++;
+        document.getElementById('quiz-score').innerText = `Score: ${quizScore} / ${quizQuestions.length}`;
+        feedback.className = "mt-4 p-4 rounded-xl text-sm leading-relaxed bg-emerald-950/80 border border-emerald-600 text-emerald-200";
+        feedback.innerHTML = `<strong>✨ Brilliant!</strong> ${opt.reason}`;
+        playSound('success');
+        confetti({ particleCount: 40, spread: 60 });
+      } else {
+        feedback.className = "mt-4 p-4 rounded-xl text-sm leading-relaxed bg-rose-950/80 border border-rose-600 text-rose-200";
+        feedback.innerHTML = `<strong>Incorrect.</strong> ${opt.reason}`;
+        playSound('error');
+      }
+    }
+
+    function nextQuizQuestion() {
+      if (currentQuizIndex < quizQuestions.length - 1) {
+        currentQuizIndex++;
+        renderQuizQuestion();
+        playSound('step');
+      } else {
+        // Finished
+        const container = document.getElementById('quiz-content');
+        container.innerHTML = `
+          <div class="text-center py-8 space-y-4">
+            <div class="w-16 h-16 rounded-full bg-brand-500/20 text-brand-400 mx-auto flex items-center justify-center text-3xl">
+              🏆
+            </div>
+            <h3 class="text-2xl font-extrabold text-white">Linked List Module Completed!</h3>
+            <p class="text-slate-300 text-sm max-w-md mx-auto">
+              You scored <strong class="text-emerald-400">${quizScore} out of ${quizQuestions.length}</strong> on the master exam! You now understand heap pointers, insertion rewiring, and Floyd's cycle detection.
+            </p>
+            <div class="pt-2">
+              <button onclick="resetQuizAll()" class="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
+                Retake Exam
+              </button>
+            </div>
+          </div>
+        `;
+        playSound('success');
+        confetti({ particleCount: 100, spread: 100, origin: { y: 0.6 } });
+      }
+    }
+
+    function resetQuizAll() {
+      currentQuizIndex = 0;
+      quizScore = 0;
+      renderQuizQuestion();
+      playSound('step');
+    }
+
+    window.onload = function () {
+      renderMemorySlots();
+      renderInsertionVisual();
+      renderFloyd();
+      renderSandbox();
+      renderQuizQuestion();
+    };
+  </script>
+</body>
+</html>

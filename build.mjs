@@ -128,12 +128,33 @@ Object.assign(HELP, {
     ["What is the difference between a synonym and an antonym?", ["Synonyms mean nearly the same thing, like <i>big</i> and <i>large</i>. Antonyms are opposites, like <i>big</i> and <i>small</i>."]]])
     + `<section class="topic help"><h2>What Ink World teaches</h2><p>There are 21 places in <a href="/play/ink-world/" data-app="inkworld">Ink World</a>, each with 24 words at three levels. Here is an easy, a medium and a hard word from each.</p>${facts([["Topic", "Easy", "Medium", "Hard"], ...INK.map(p => [esc(p.topic), ...[0, 8, 16].map(i => `<b>${esc(p.words[i][0])}</b>: ${esc(p.words[i][1])}`)])])}</section>`
 });
+Object.assign(TOPICS, {
+  "Calculus": ["calculus", "Calculus labs you can move", "Drag a point along a curve, watch the slope change and find where it is zero. Made for Class 12 and first-year students.", "Calculus Games: Derivatives, Maxima and Minima, Free"],
+  "AI and machine learning": ["ai-for-kids", "AI and machine learning for students", "See how a computer learns from examples. Move a line, shrink the error and find out what one artificial neuron can and cannot do.", "AI and Machine Learning Games for Students, Free"]
+});
+Object.assign(HELP, {
+  "Calculus": lesson([
+    ["What does a derivative tell you?", ["It is the slope of a curve at one point, or how fast something is changing at that moment. These are the ones to know first.", [["Function", "Derivative", "At x = 2"], ["x²", "2x", "4"], ["x³", "3x²", "12"], ["5x", "5", "5"], ["7", "0", "0"]]]],
+    ["How do I find a maximum or a minimum?", ["Find where the derivative is 0, then check the second derivative. For x² − 6x + 10, the derivative is 2x − 6, which is 0 at x = 3. The second derivative is 2. It is positive, so x = 3 gives a <b>minimum</b>, and the value there is 1."]],
+    ["The open box problem", ["Cut a square of side x from each corner of an 18 cm by 18 cm sheet and fold up the sides. The volume is x(18 − 2x)². It is largest at x = <b>3 cm</b>, where the box holds 432 cm³. You can test it in DerivLab."]],
+    ["A mistake to watch for", ["A derivative of 0 does not always mean a peak or a valley. The curve x³ is flat at 0, yet it keeps rising on both sides."]]]),
+  "AI and machine learning": lesson([
+    ["Words you will meet", [[["Word", "What it means"], ["Model", "A rule with numbers in it that the computer can change"], ["Weight", "How much one input matters"], ["Loss", "One number for how wrong the model is"], ["Learning rate", "How big a step it takes when it corrects itself"]]]],
+    ["How does a computer learn?", ["It makes a guess, measures how wrong the guess is, changes its numbers a little and tries again. If the steps are too big, it jumps past the best answer. If they are too small, it takes a very long time."]],
+    ["Why can one neuron not do XOR?", ["One neuron draws one straight line. XOR is true for (0, 1) and (1, 0) but false for (0, 0) and (1, 1), and no single line puts the first pair on one side and the second pair on the other. Two or more layers of neurons can do it."]],
+    ["Want a teacher?", ["We teach AI in <a href=\"/classes/coding-for-kids/\">live coding classes</a>, for ages 11 and up."]]]),
+  hindi: lesson([
+    ["The Hindi vowels (स्वर)", ["Each vowel has a letter, used at the start of a word, and a sign called a matra, used after a consonant.", [["Letter", "Sound", "Matra on क", "Example"], ["अ", "a, as in about", "क", "अनार (anaar), pomegranate"], ["आ", "aa, as in father", "का", "आम (aam), mango"], ["इ", "i, as in sit", "कि", "इमली (imli), tamarind"], ["ई", "ee, as in see", "की", "ईख (eekh), sugarcane"], ["उ", "u, as in put", "कु", "उल्लू (ulloo), owl"], ["ऊ", "oo, as in moon", "कू", "ऊन (oon), wool"], ["ऋ", "ri", "कृ", "ऋषि (rishi), sage"], ["ए", "ay, as in day", "के", "एक (ek), one"], ["ऐ", "ai, close to the a in cat", "कै", "ऐनक (ainak), glasses"], ["ओ", "o, as in go", "को", "ओस (os), dew"], ["औ", "au, close to the aw in saw", "कौ", "औरत (aurat), woman"]]]],
+    ["Where should a beginner start?", ["Start with short and long pairs, because they sound alike: अ and आ, इ and ई, उ and ऊ. Say both, stretch the long one, then choose a picture for each. SwarQuest teaches these six."]],
+    ["A mistake to watch for", ["The sign for इ is written before its consonant but spoken after it. कि is said <i>ki</i>, not <i>ik</i>."]]])
+});
 const SUBJECT_INFO = {
   maths: ["Maths games and apps", "From first counting to algebra and trigonometry. Every app gives the student something to move, build or test, then asks questions about it."],
   coding: ["Coding apps for kids and teens", "Start with what a computer does, write real Python in the browser, build websites with HTML, CSS and JavaScript, then watch algorithms run line by line."],
   logic: ["Logic puzzles for kids", "Clue grids, odd one out, number paths and picture sudoku. Short puzzles that train careful thinking."],
   science: ["Science apps", "Read a measuring cylinder, move electrons and explore the periodic table."],
   english: ["English games for kids", "Learn to spell by ear, then grow a bigger vocabulary. Children hear, build and use every word, and nothing needs a sign-up."],
+  hindi: ["Hindi games for kids", "Hear a sound, find its letter and build a word. Made for children who are starting to read Hindi, with help in English."],
   chess: ["Chess endgame practice", "Learn the checkmates every player needs, on a board that answers back."],
   typing: ["Typing games for kids", "Learn where each finger goes, one key at a time, then pop bubbles at speed."]
 };
@@ -211,9 +232,9 @@ ${SKY_CREDIT}`
 for (const [key, [h1, intro]] of Object.entries(SUBJECT_INFO)) {
   const apps = APPS.filter(a => a.subject === key);
   pages.push({
-    path: `/${key}/`, crumb: SUBJECTS[key], subject: key, apps, tone: { maths: "blue", coding: "purple", logic: "pink", science: "green", english: "pink", chess: "yellow", typing: "orange" }[key],
+    path: `/${key}/`, crumb: SUBJECTS[key], subject: key, apps, tone: { maths: "blue", coding: "purple", logic: "pink", science: "green", english: "pink", hindi: "orange", chess: "yellow", typing: "orange" }[key],
     h1, title: `${h1}: ${apps.length} Free Apps for ${span12(apps)} | LearnFun`, intro,
-    body: groups(apps, { pages: Object.fromEntries(Object.entries(TOPICS).map(([t, [s]]) => [t, `/${s}/`])) })
+    body: groups(apps, { pages: Object.fromEntries(Object.entries(TOPICS).map(([t, [s]]) => [t, `/${s}/`])) }) + (HELP[key] || "")
   });
 }
 const lessonList = list => `<ol class="lessons">${list.map(l => `<li value="${l.id}"><a href="${l.path}">${esc(l.q)}</a></li>`).join("")}</ol>`;

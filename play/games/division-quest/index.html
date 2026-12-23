@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Division Quest | LearnFun</title><meta name="description" content="Share items fairly and find the size of each group."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+    
+    
+    
+    <!-- Tailwind CSS -->
+    <script src="../lib/tailwind.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="../lib/confetti.js"></script>
+
+    <style>
+        * {
+            font-family: 'Fredoka', 'Quicksand', sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #3b82f6 0%, #06b6d4 50%, #10b981 100%);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(16px);
+            border: 4px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2), inset 0 2px 4px rgba(255, 255, 255, 0.9);
+        }
+
+        .btn-3d {
+            transition: all 0.1s ease;
+            box-shadow: 0 6px 0 var(--btn-shadow, #2563eb);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 var(--btn-shadow, #2563eb);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.6); opacity: 0; }
+            80% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .item-chip {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: grab;
+        }
+        .item-chip:active {
+            cursor: grabbing;
+            transform: scale(1.2);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.6);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between min-h-screen p-2 sm:p-4">
+
+    <header class="w-full max-w-5xl glass-panel rounded-3xl p-3 sm:p-4 mb-3 flex flex-wrap items-center justify-between gap-3 z-20">
+        <div class="flex items-center gap-3">
+            <button onclick="openProfileModal()" class="relative group focus:outline-none">
+                <div id="avatar-display" class="w-12 h-12 sm:w-14 sm:h-14 bg-cyan-300 rounded-2xl border-4 border-cyan-400 flex items-center justify-center text-2xl sm:text-3xl shadow-inner transition transform group-hover:scale-105">
+                    🦊
+                </div>
+                <span class="absolute -bottom-1 -right-1 bg-blue-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">Edit</span>
+            </button>
+            <div>
+                <h1 class="text-base sm:text-lg font-bold text-blue-950 leading-tight">
+                    Division: <span class="text-blue-600">Grade 3</span>
+                </h1>
+                <p class="text-xs font-bold text-emerald-600 flex items-center gap-1">
+                    <span class="bg-emerald-100 px-2 py-0.5 rounded-full">Lesson 1.5: Divide Size of Equal Groups ➗</span>
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Total Star Balance -->
+            <div class="flex items-center bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-2xl shadow-sm">
+                <span class="text-xl sm:text-2xl mr-1">⭐</span>
+                <span id="star-count" class="text-base sm:text-lg font-black text-amber-800">0</span>
+            </div>
+
+            <!-- Trophies & Badges Button -->
+            <button onclick="openTrophyModal()" class="bg-purple-500 hover:bg-purple-600 text-white p-2 sm:p-2.5 rounded-2xl shadow-md border-b-4 border-purple-700 active:translate-y-1 transition flex items-center gap-1 font-extrabold text-xs sm:text-sm">
+                <span class="text-lg">🏆</span>
+                <span class="hidden sm:inline">Badges</span>
+            </button>
+
+            <!-- Sound FX Toggle -->
+            <button id="sound-btn" onclick="toggleSound()" class="bg-blue-500 hover:bg-blue-600 text-white p-2 sm:p-2.5 rounded-2xl shadow-md border-b-4 border-blue-700 active:translate-y-1 transition text-lg">
+                🔊
+            </button>
+        </div>
+    </header>
+
+    <main class="w-full max-w-5xl flex-grow flex flex-col justify-center items-center relative z-10 my-1">
+
+        <!-- GAME MODE SELECTOR MENU SCREEN -->
+        <div id="menu-screen" class="w-full glass-panel rounded-3xl p-6 sm:p-8 flex flex-col items-center">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl sm:text-4xl font-black text-blue-950 mb-1">➗ Division Quest: Equal Groups</h2>
+                <p class="text-slate-600 text-xs sm:text-sm font-bold">Choose a mission mode to master division concepts step-by-step!</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+
+                <!-- Mode 1: Fair Share Lab -->
+                <div onclick="startMode(1)" class="cursor-pointer bg-gradient-to-br from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white rounded-3xl p-5 border-4 border-white shadow-xl transform hover:-translate-y-1 transition flex flex-col justify-between relative overflow-hidden group">
+                    <div class="absolute -right-3 -bottom-3 text-6xl opacity-20 group-hover:scale-110 transition">🧺</div>
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="bg-white/30 text-white text-[10px] font-black px-2.5 py-1 rounded-full uppercase">Mode 1</span>
+                            <span class="text-xl">⭐ <span id="mode-1-stars">0/5</span></span>
+                        </div>
+                        <h3 class="text-xl font-extrabold mb-1">The Fair Share Lab</h3>
+                        <p class="text-xs text-amber-100 font-semibold">Drag or share items evenly into boxes and write division equations!</p>
+                    </div>
+                    <button class="mt-4 bg-white text-orange-600 font-black py-2 px-4 rounded-xl shadow-md text-xs self-start">Play Mission ➔</button>
+                </div>
+
+                <!-- Mode 2: Tape Diagram Builder -->
+                <div onclick="startMode(2)" class="cursor-pointer bg-gradient-to-br from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-3xl p-5 border-4 border-white shadow-xl transform hover:-translate-y-1 transition flex flex-col justify-between relative overflow-hidden group">
+                    <div class="absolute -right-3 -bottom-3 text-6xl opacity-20 group-hover:scale-110 transition">📊</div>
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="bg-white/30 text-white text-[10px] font-black px-2.5 py-1 rounded-full uppercase">Mode 2</span>
+                            <span class="text-xl">⭐ <span id="mode-2-stars">0/5</span></span>
+                        </div>
+                        <h3 class="text-xl font-extrabold mb-1">Tape Diagram Builder</h3>
+                        <p class="text-xs text-blue-100 font-semibold">Visualize part-whole word problems using interactive bar models.</p>
+                    </div>
+                    <button class="mt-4 bg-white text-indigo-700 font-black py-2 px-4 rounded-xl shadow-md text-xs self-start">Play Mission ➔</button>
+                </div>
+
+                <!-- Mode 3: Rapid Fire Equation Vault -->
+                <div onclick="startMode(3)" class="cursor-pointer bg-gradient-to-br from-emerald-400 to-teal-600 hover:from-emerald-500 hover:to-teal-700 text-white rounded-3xl p-5 border-4 border-white shadow-xl transform hover:-translate-y-1 transition flex flex-col justify-between relative overflow-hidden group">
+                    <div class="absolute -right-3 -bottom-3 text-6xl opacity-20 group-hover:scale-110 transition">⚡</div>
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="bg-white/30 text-white text-[10px] font-black px-2.5 py-1 rounded-full uppercase">Mode 3</span>
+                            <span class="text-xl">⭐ <span id="mode-3-stars">0/5</span></span>
+                        </div>
+                        <h3 class="text-xl font-extrabold mb-1">Rapid Fire Vault</h3>
+                        <p class="text-xs text-emerald-100 font-semibold">Fast-paced division equation challenges to test your speed!</p>
+                    </div>
+                    <button class="mt-4 bg-white text-teal-700 font-black py-2 px-4 rounded-xl shadow-md text-xs self-start">Play Mission ➔</button>
+                </div>
+
+                <!-- Mode 4: Structure Explorer (Sandbox) -->
+                <div onclick="openExplorer()" class="cursor-pointer bg-gradient-to-br from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white rounded-3xl p-5 border-4 border-white shadow-xl transform hover:-translate-y-1 transition flex flex-col justify-between relative overflow-hidden group">
+                    <div class="absolute -right-3 -bottom-3 text-6xl opacity-20 group-hover:scale-110 transition">🔬</div>
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="bg-white/30 text-white text-[10px] font-black px-2.5 py-1 rounded-full uppercase">Bonus Lab</span>
+                            <span class="text-xl">🧪</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold mb-1">Structure Explorer</h3>
+                        <p class="text-xs text-purple-100 font-semibold">Slide the number of groups to see how group size shrinks live!</p>
+                    </div>
+                    <button class="mt-4 bg-white text-pink-700 font-black py-2 px-4 rounded-xl shadow-md text-xs self-start">Open Lab ➔</button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- GAMEPLAY WORKSPACE SCREEN -->
+        <div id="game-screen" class="w-full glass-panel rounded-3xl p-4 sm:p-6 flex-col items-center hidden animate-pop">
+
+            <!-- Top Header & Progress -->
+            <div class="w-full flex items-center justify-between mb-3 pb-2 border-b-2 border-slate-200">
+                <button onclick="returnToMenu()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold py-2 px-3 rounded-2xl text-xs flex items-center gap-1">
+                    ◀ Menu
+                </button>
+
+                <!-- Progress Bar -->
+                <div class="flex-grow mx-3 max-w-md">
+                    <div class="flex justify-between text-[11px] font-bold text-slate-500 mb-1">
+                        <span id="mission-title-text">Fair Share Lab</span>
+                        <span id="question-progress-text">1 of 5</span>
+                    </div>
+                    <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden p-0.5 border border-slate-300">
+                        <div id="progress-bar-fill" class="bg-gradient-to-r from-emerald-400 to-teal-500 h-full rounded-full transition-all duration-300" style="width: 20%;"></div>
+                    </div>
+                </div>
+
+                <!-- Streak Counter -->
+                <div class="flex items-center gap-1 bg-amber-100 text-amber-800 px-3 py-1 rounded-2xl font-black text-xs">
+                    <span class="text-sm">🔥</span>
+                    <span id="streak-counter">0</span>
+                </div>
+            </div>
+
+            <!-- Question & Interactive Sandbox Card -->
+            <div class="w-full max-w-3xl bg-white rounded-3xl p-4 sm:p-6 shadow-md border-2 border-slate-100 flex flex-col items-center text-center relative mb-4">
+
+                <!-- Text-To-Speech Button -->
+                <button onclick="readQuestionText()" class="absolute top-3 right-3 bg-blue-100 hover:bg-blue-200 text-blue-700 p-2 rounded-2xl transition" title="Read Aloud">
+                    🗣️
+                </button>
+
+                <!-- Concept Tag -->
+                <span id="concept-tag" class="bg-blue-100 text-blue-700 text-xs font-black px-3 py-1 rounded-full mb-2 uppercase">
+                    Equal Groups Model
+                </span>
+
+                <!-- Question Text -->
+                <h3 id="question-text" class="text-xl sm:text-2xl font-black text-blue-950 mb-3 leading-snug">
+                    Share 12 stars equally among 3 baskets. How many in each basket?
+                </h3>
+
+                <!-- Interactive Workspace Container -->
+                <div id="interactive-workspace" class="w-full min-h-[200px] flex flex-col items-center justify-center my-2 p-3 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300 relative overflow-x-auto">
+                    <!-- Dynamic interactive UI generated here -->
+                </div>
+
+                <!-- Answer Input or Choice Area -->
+                <div id="answer-workspace" class="w-full mt-3 flex flex-col items-center">
+                    <!-- Dynamic answer controls -->
+                </div>
+
+                <!-- Mascot Hint Banner -->
+                <div class="flex items-center gap-2 mt-3 bg-amber-50 px-4 py-2 rounded-2xl border border-amber-200 text-xs font-bold text-amber-900 w-full justify-center">
+                    <span id="mascot-avatar" class="text-xl">🦊</span>
+                    <span id="mascot-tip">Big Idea: Division means splitting a total into equal groups!</span>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- STRUCTURE EXPLORER (SANDBOX) MODAL -->
+    <div id="explorer-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 hidden">
+        <div class="glass-panel w-full max-w-3xl rounded-3xl p-5 flex flex-col max-h-[92vh] overflow-y-auto animate-pop">
+            <div class="flex justify-between items-center mb-3 pb-2 border-b-2 border-slate-200">
+                <h3 class="text-xl font-black text-blue-900 flex items-center gap-2">
+                    🔬 Structure Explorer: Groups & Size Relationship
+                </h3>
+                <button onclick="closeExplorer()" class="bg-rose-500 text-white font-black w-8 h-8 rounded-xl hover:bg-rose-600">✕</button>
+            </div>
+
+            <p class="text-xs font-bold text-slate-600 mb-4 text-center">
+                Watch what happens to the size of each group when you change the number of groups for a fixed total!
+            </p>
+
+            <div class="bg-white p-4 rounded-2xl border-2 border-slate-200 flex flex-col items-center gap-4">
+                <div class="flex flex-wrap gap-4 items-center justify-center bg-blue-50 p-3 rounded-xl border border-blue-200 w-full">
+                    <label class="text-xs font-bold text-blue-900">Total Items (Apples): 
+                        <select id="expl-total" onchange="updateExplorer()" class="font-black bg-white px-2 py-1 rounded-lg border">
+                            <option value="12">12</option>
+                            <option value="18">18</option>
+                            <option value="24" selected>24</option>
+                            <option value="30">30</option>
+                        </select>
+                    </label>
+                    <label class="text-xs font-bold text-blue-900">Number of Groups (Baskets): 
+                        <input type="range" min="1" max="8" value="4" id="expl-groups" oninput="updateExplorer()" class="accent-blue-600">
+                        <span id="expl-groups-val" class="font-black text-blue-600">4</span>
+                    </label>
+                </div>
+
+                <!-- Explorer Visual Workspace -->
+                <div id="expl-workspace" class="w-full min-h-[180px] flex flex-wrap items-center justify-center gap-3 p-3 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+                    <!-- Rendered by JS -->
+                </div>
+
+                <!-- Equation readout -->
+                <div id="expl-equation" class="text-base font-black text-emerald-700 bg-emerald-50 px-4 py-2 rounded-xl border border-emerald-200">
+                    24 ÷ 4 = 6 in each group
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TROPHY & BADGES MODAL -->
+    <div id="trophy-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="glass-panel w-full max-w-2xl rounded-3xl p-6 flex flex-col max-h-[90vh] animate-pop">
+            <div class="flex justify-between items-center mb-4 pb-2 border-b-2 border-slate-200">
+                <h3 class="text-2xl font-black text-blue-900 flex items-center gap-2">
+                    🏆 Division Mastery Badges
+                </h3>
+                <button onclick="closeTrophyModal()" class="bg-rose-500 text-white font-black w-8 h-8 rounded-xl hover:bg-rose-600">✕</button>
+            </div>
+
+            <p class="text-slate-600 text-xs font-extrabold mb-4">Complete mission modes to earn stars and unlock division badges!</p>
+
+            <div id="badges-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto p-1">
+                <!-- Badges rendered by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- PROFILE MODAL -->
+    <div id="profile-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="glass-panel w-full max-w-md rounded-3xl p-6 flex flex-col animate-pop">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-black text-blue-950">Choose Your Study Buddy</h3>
+                <button onclick="closeProfileModal()" class="bg-slate-200 text-slate-700 font-black w-8 h-8 rounded-xl">✕</button>
+            </div>
+            <div class="grid grid-cols-4 gap-3 mb-4">
+                <button onclick="selectAvatar('🦊')" class="p-3 text-3xl bg-white rounded-2xl border-2 hover:border-blue-500 hover:scale-105 transition">🦊</button>
+                <button onclick="selectAvatar('🦉')" class="p-3 text-3xl bg-white rounded-2xl border-2 hover:border-blue-500 hover:scale-105 transition">🦉</button>
+                <button onclick="selectAvatar('🐸')" class="p-3 text-3xl bg-white rounded-2xl border-2 hover:border-blue-500 hover:scale-105 transition">🐸</button>
+                <button onclick="selectAvatar('🐼')" class="p-3 text-3xl bg-white rounded-2xl border-2 hover:border-blue-500 hover:scale-105 transition">🐼</button>
+                <button onclick="selectAvatar('🦁')" class="p-3 text-3xl bg-white rounded-2xl border-2 hover:border-blue-500 hover:scale-105 transition">🦁</button>
+                <button onclick="selectAvatar('🦄')" class="p-3 text-3xl bg-white rounded-2xl border-2 hover:border-blue-500 hover:scale-105 transition">🦄</button>
+                <button onclick="selectAvatar('🚀')" class="p-3 text-3xl bg-white rounded-2xl border-2 hover:border-blue-500 hover:scale-105 transition">🚀</button>
+                <button onclick="selectAvatar('🤖')" class="p-3 text-3xl bg-white rounded-2xl border-2 hover:border-blue-500 hover:scale-105 transition">🤖</button>
+            </div>
+            <button onclick="closeProfileModal()" class="w-full bg-blue-600 text-white font-black py-3 rounded-2xl shadow-md">Done</button>
+        </div>
+    </div>
+
+    <!-- QUEST COMPLETE MODAL -->
+    <div id="complete-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="glass-panel w-full max-w-md rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center animate-pop">
+            <div class="text-6xl mb-2 animate-bounce">🎉</div>
+            <h3 class="text-3xl font-black text-blue-950 mb-1">Mission Accomplished!</h3>
+            <p class="text-slate-600 font-extrabold text-xs sm:text-sm mb-4">You mastered Lesson 1.5 Division equal groups!</p>
+
+            <div class="flex gap-2 my-2 text-4xl" id="stars-awarded">
+                <span>⭐</span><span>⭐</span><span>⭐</span>
+            </div>
+
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 w-full my-3">
+                <p class="text-amber-900 font-extrabold text-base">Score: <span id="final-score">5/5</span></p>
+                <p class="text-amber-700 text-xs font-bold mt-1" id="star-reward-msg">+3 Stars added to your account!</p>
+            </div>
+
+            <div class="flex gap-3 w-full">
+                <button onclick="returnToMenu()" class="w-1/2 bg-slate-200 text-slate-700 font-black py-3 rounded-2xl hover:bg-slate-300">Menu</button>
+                <button onclick="replayCurrentMode()" class="w-1/2 bg-blue-600 text-white font-black py-3 rounded-2xl shadow-lg hover:bg-blue-700">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class AudioEffects {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+
+            playCorrect() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const freqs = [523.25, 659.25, 783.99, 1046.50];
+                freqs.forEach((f, index) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(f, now + index * 0.07);
+                    gain.gain.setValueAtTime(0.15, now + index * 0.07);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.07 + 0.2);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + index * 0.07);
+                    osc.stop(now + index * 0.07 + 0.2);
+                });
+            }
+
+            playWrong() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, now);
+                osc.frequency.exponentialRampToValueAtTime(100, now + 0.25);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            }
+
+            playClick() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(450, now);
+                osc.frequency.exponentialRampToValueAtTime(850, now + 0.06);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.06);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.06);
+            }
+
+            playFanfare() {
+                if (!this.enabled) return;
+                this.init();
+                const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+                notes.forEach((f, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, this.ctx.currentTime + i * 0.1);
+                    gain.gain.setValueAtTime(0.2, this.ctx.currentTime + i * 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + i * 0.1 + 0.35);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(this.ctx.currentTime + i * 0.1);
+                    osc.stop(this.ctx.currentTime + i * 0.1 + 0.35);
+                });
+            }
+        }
+
+        const sound = new AudioEffects();
+
+        function toggleSound() {
+            sound.enabled = !sound.enabled;
+            document.getElementById('sound-btn').innerText = sound.enabled ? '🔊' : '🔇';
+            sound.playClick();
+        }
+
+        function readQuestionText() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const text = document.getElementById('question-text').innerText;
+                const speech = new SpeechSynthesisUtterance(text);
+                speech.rate = 0.9;
+                speech.pitch = 1.1;
+                window.speechSynthesis.speak(speech);
+            }
+        }
+    </script>
+
+    <script>
+        const gameState = {
+            avatar: "🦊",
+            stars: 0,
+            modeStars: { 1: 0, 2: 0, 3: 0 },
+            currentMode: 1,
+            currentIndex: 0,
+            totalQuestions: 5,
+            score: 0,
+            streak: 0,
+            questions: [],
+            currentQuestion: null,
+            unlockedBadges: [1]
+        };
+
+        const BADGES = [
+            { id: 1, name: "Fair Share Starter", icon: "🧺", starsNeeded: 0 },
+            { id: 2, name: "Tape Diagram Pro", icon: "📊", starsNeeded: 3 },
+            { id: 3, name: "Rapid Equation Wizard", icon: "⚡", starsNeeded: 6 },
+            { id: 4, name: "Structure Scientist", icon: "🔬", starsNeeded: 9 },
+            { id: 5, name: "Division Master", icon: "👑", starsNeeded: 12 }
+        ];
+
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function shuffle(arr) {
+            return arr.sort(() => Math.random() - 0.5);
+        }
+
+        /* Question Generators for Modes 1, 2, 3 */
+        function generateQuestions(mode) {
+            const list = [];
+            for (let i = 0; i < gameState.totalQuestions; i++) {
+                if (mode === 1) {
+                    // Mode 1: Fair Share Lab (Equal Groups Drag / Distribute)
+                    const groups = getRandomInt(2, 4);
+                    const size = getRandomInt(3, 6);
+                    const total = groups * size;
+                    const items = ["⭐", "🍎", "⚽", "🍪"][getRandomInt(0, 3)];
+                    list.push({
+                        concept: "Fair Share Equal Distribution",
+                        text: `Share ${total} ${items === '⭐' ? 'stars' : items === '🍎' ? 'apples' : items === '⚽' ? 'balls' : 'cookies'} equally into ${groups} baskets. How many in each basket?`,
+                        total: total,
+                        groups: groups,
+                        size: size,
+                        itemIcon: items,
+                        type: "fair_share"
+                    });
+                }
+                else if (mode === 2) {
+                    // Mode 2: Tape Diagram Builder
+                    const groups = getRandomInt(2, 5);
+                    const size = getRandomInt(3, 6);
+                    const total = groups * size;
+                    const items = ["stickers", "marbles", "pencils", "toy cars"][getRandomInt(0, 3)];
+                    list.push({
+                        concept: "Tape Diagram Part-Whole Model",
+                        text: `Sam has ${total} ${items} divided into ${groups} equal parts. What is the value of each part?`,
+                        total: total,
+                        groups: groups,
+                        size: size,
+                        itemIcon: items,
+                        type: "tape_diagram"
+                    });
+                }
+                else {
+                    // Mode 3: Rapid Fire Equation Vault
+                    const groups = getRandomInt(2, 6);
+                    const size = getRandomInt(2, 6);
+                    const total = groups * size;
+                    list.push({
+                        concept: "Division Equation Vault",
+                        text: `Solve the division equation: ${total} ÷ ${groups} = ?`,
+                        total: total,
+                        groups: groups,
+                        size: size,
+                        type: "vault",
+                        choices: shuffle([size, size + 1, Math.max(1, size - 1), size + 2])
+                    });
+                }
+            }
+            return list;
+        }
+
+        function startMode(modeNum) {
+            sound.playClick();
+            gameState.currentMode = modeNum;
+            gameState.currentIndex = 0;
+            gameState.score = 0;
+            gameState.streak = 0;
+            gameState.questions = generateQuestions(modeNum);
+
+            const titles = {
+                1: "Mode 1: The Fair Share Lab",
+                2: "Mode 2: Tape Diagram Builder",
+                3: "Mode 3: Rapid Fire Vault"
+            };
+
+            document.getElementById('mission-title-text').innerText = titles[modeNum];
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('game-screen').classList.add('flex');
+
+            loadQuestion();
+        }
+
+        function returnToMenu() {
+            sound.playClick();
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('complete-modal').classList.add('hidden');
+            document.getElementById('menu-screen').classList.remove('hidden');
+            updateMenuStarsUI();
+        }
+
+        function loadQuestion() {
+            const q = gameState.questions[gameState.currentIndex];
+            gameState.currentQuestion = q;
+
+            const progress = ((gameState.currentIndex + 1) / gameState.totalQuestions) * 100;
+            document.getElementById('progress-bar-fill').style.width = `${progress}%`;
+            document.getElementById('question-progress-text').innerText = `${gameState.currentIndex + 1} of ${gameState.totalQuestions}`;
+            document.getElementById('streak-counter').innerText = gameState.streak;
+
+            document.getElementById('concept-tag').innerText = q.concept;
+            document.getElementById('question-text').innerText = q.text;
+            document.getElementById('mascot-tip').innerText = `Big Idea: Total (${q.total}) ÷ Groups (${q.groups}) = Size of Each Group!`;
+
+            const workspace = document.getElementById('interactive-workspace');
+            const answerWorkspace = document.getElementById('answer-workspace');
+            workspace.innerHTML = '';
+            answerWorkspace.innerHTML = '';
+
+            if (q.type === "fair_share") {
+                // Fair Share Lab Interactive Workspace
+                workspace.innerHTML = `
+                    <div class="w-full flex flex-col items-center gap-3">
+                        <div class="text-xs font-black text-blue-800 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
+                            Total Unassigned Items: <span id="unassigned-count" class="text-amber-600 text-sm">${q.total}</span>
+                        </div>
+                        <div id="pool-area" class="flex flex-wrap gap-1.5 p-3 bg-amber-50 rounded-2xl border-2 border-amber-200 min-h-[60px] max-w-lg justify-center">
+                            ${Array.from({length: q.total}, (_, i) => `<span class="item-chip text-2xl cursor-pointer" onclick="distributeItem(${i})" title="Tap to distribute">${q.itemIcon}</span>`).join('')}
+                        </div>
+                        <p class="text-[11px] font-bold text-slate-500">Tap items above to share them evenly into the baskets below!</p>
+                        
+                        <div class="grid grid-cols-2 sm:grid-cols-${Math.min(q.groups, 4)} gap-3 w-full mt-2" id="baskets-container">
+                            ${Array.from({length: q.groups}, (_, i) => `
+                                <div class="bg-blue-50 border-2 border-blue-300 rounded-2xl p-3 flex flex-col items-center min-h-[90px] shadow-sm">
+                                    <span class="text-[10px] font-black bg-blue-600 text-white px-2 py-0.5 rounded-full mb-1">Basket ${i+1}</span>
+                                    <div id="basket-${i}" class="flex flex-wrap gap-1 items-center justify-center"></div>
+                                    <span id="count-basket-${i}" class="text-xs font-bold text-blue-900 mt-auto pt-1">0 items</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+
+                answerWorkspace.innerHTML = `
+                    <div id="fair-share-submit-area" class="w-full flex flex-col items-center gap-2 hidden">
+                        <p class="text-xs font-black text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">🎉 Baskets are equal! What is the division equation?</p>
+                        <div class="flex items-center gap-2 flex-wrap justify-center">
+                            <span class="text-lg font-black text-blue-950">${q.total} ÷ ${q.groups} =</span>
+                            <input type="number" id="eq-ans-input" class="w-16 text-center text-xl font-black py-1.5 rounded-xl border-2 border-blue-400 bg-blue-50" placeholder="?">
+                            <button onclick="submitFairShareAnswer()" class="bg-blue-600 hover:bg-blue-700 text-white font-black px-5 py-2 rounded-xl shadow">Check 🚀</button>
+                        </div>
+                    </div>
+                `;
+            }
+            else if (q.type === "tape_diagram") {
+                // Tape Diagram Builder
+                workspace.innerHTML = `
+                    <div class="w-full flex flex-col items-center gap-3">
+                        <p class="text-xs font-bold text-slate-600">Total Bar = ${q.total}. Split into ${q.groups} equal parts:</p>
+                        <div class="w-full max-w-xl bg-slate-200 h-14 rounded-2xl flex border-4 border-slate-300 overflow-hidden shadow-inner">
+                            ${Array.from({length: q.groups}, (_, i) => `
+                                <div class="flex-1 border-r-4 border-white flex items-center justify-center bg-blue-400 text-white font-black text-sm sm:text-base">
+                                    ?
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="text-xs font-bold text-indigo-800 bg-indigo-50 px-3 py-1 rounded-full">
+                            Equation: ${q.total} ÷ ${q.groups} = ?
+                        </div>
+                    </div>
+                `;
+
+                answerWorkspace.innerHTML = `
+                    <div class="flex flex-col items-center gap-2 w-full max-w-md">
+                        <label class="text-xs font-bold text-slate-700">Enter size of each group:</label>
+                        <div class="flex gap-2 w-full">
+                            <input type="number" id="tape-ans-input" class="flex-grow text-center text-xl font-black py-2 rounded-2xl border-2 border-blue-400 bg-blue-50" placeholder="Type answer...">
+                            <button onclick="submitTapeAnswer()" class="bg-blue-600 hover:bg-blue-700 text-white font-black px-6 py-2 rounded-2xl shadow">Submit 🚀</button>
+                        </div>
+                    </div>
+                `;
+            }
+            else {
+                // Rapid Fire Vault Choices
+                workspace.innerHTML = `
+                    <div class="flex items-center justify-center gap-3 p-4 bg-emerald-50 rounded-2xl border border-emerald-200 text-3xl font-black text-emerald-900">
+                        <span>➗ ${q.total} ÷ ${q.groups} = ?</span>
+                    </div>
+                `;
+
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-2 gap-3 w-full max-w-md';
+                q.choices.forEach(choice => {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-3D bg-gradient-to-b from-blue-400 to-indigo-600 hover:from-blue-500 hover:to-indigo-700 text-white font-black text-xl py-3 rounded-2xl border-b-4 border-indigo-700 shadow-md active:scale-95 transition';
+                    btn.innerText = choice;
+                    btn.onclick = () => checkVaultAnswer(choice, btn);
+                    grid.appendChild(btn);
+                });
+                answerWorkspace.appendChild(grid);
+            }
+        }
+
+        /* Fair Share Lab Interactive Sharing State */
+        let fairShareState = { remaining: 0, basketCounts: [] };
+
+        // Override loadQuestion setup for Fair Share tracking
+        const originalLoadQuestion = loadQuestion;
+        loadQuestion = function() {
+            originalLoadQuestion();
+            const q = gameState.questions[gameState.currentIndex];
+            if (q && q.type === "fair_share") {
+                fairShareState.remaining = q.total;
+                fairShareState.basketCounts = Array(q.groups).fill(0);
+            }
+        };
+
+        function distributeItem(index) {
+            const q = gameState.currentQuestion;
+            if (fairShareState.remaining <= 0) return;
+
+            sound.playClick();
+            fairShareState.remaining--;
+            document.getElementById('unassigned-count').innerText = fairShareState.remaining;
+
+            // Find basket with minimum items to guide equal distribution
+            let minBasket = 0;
+            let minVal = fairShareState.basketCounts[0];
+            for (let i = 1; i < q.groups; i++) {
+                if (fairShareState.basketCounts[i] < minVal) {
+                    minVal = fairShareState.basketCounts[i];
+                    minBasket = i;
+                }
+            }
+
+            fairShareState.basketCounts[minBasket]++;
+            
+            // Update basket UI
+            const basketDiv = document.getElementById(`basket-${minBasket}`);
+            basketDiv.innerHTML += `<span class="text-lg animate-pop">${q.itemIcon}</span>`;
+            document.getElementById(`count-basket-${minBasket}`).innerText = `${fairShareState.basketCounts[minBasket]} items`;
+
+            // Hide pool item visually
+            const poolArea = document.getElementById('pool-area');
+            if (poolArea.children[index]) {
+                poolArea.children[index].style.display = 'none';
+            }
+
+            // Check if all items distributed equally
+            if (fairShareState.remaining === 0) {
+                const targetSize = q.size;
+                const allEqual = fairShareState.basketCounts.every(c => c === targetSize);
+                if (allEqual) {
+                    sound.playCorrect();
+                    document.getElementById('fair-share-submit-area').classList.remove('hidden');
+                } else {
+                    sound.playWrong();
+                    document.getElementById('mascot-tip').innerText = "⚠️ Baskets are not equal yet! Resetting items...";
+                    setTimeout(() => loadQuestion(), 1500);
+                }
+            }
+        }
+
+        function submitFairShareAnswer() {
+            const q = gameState.currentQuestion;
+            const val = parseInt(document.getElementById('eq-ans-input').value);
+            if (val === q.size) {
+                handleCorrect();
+            } else {
+                handleIncorrect();
+            }
+        }
+
+        function submitTapeAnswer() {
+            const q = gameState.currentQuestion;
+            const val = parseInt(document.getElementById('tape-ans-input').value);
+            if (val === q.size) {
+                handleCorrect();
+            } else {
+                handleIncorrect();
+            }
+        }
+
+        function checkVaultAnswer(choice, btnElem) {
+            const q = gameState.currentQuestion;
+            if (choice === q.size) {
+                sound.playCorrect();
+                btnElem.classList.add('ring-4', 'ring-emerald-300', 'bg-emerald-500');
+                handleCorrect();
+            } else {
+                sound.playWrong();
+                btnElem.classList.add('bg-rose-500');
+                handleIncorrect();
+            }
+        }
+
+        function handleCorrect() {
+            sound.playCorrect();
+            gameState.score++;
+            gameState.streak++;
+
+            confetti({ particleCount: 35, spread: 60, origin: { y: 0.7 } });
+            document.getElementById('mascot-tip').innerText = "🎉 Awesome job! Equal groups mastered!";
+
+            setTimeout(() => {
+                gameState.currentIndex++;
+                if (gameState.currentIndex < gameState.totalQuestions) {
+                    loadQuestion();
+                } else {
+                    finishMission();
+                }
+            }, 1200);
+        }
+
+        function handleIncorrect() {
+            sound.playWrong();
+            gameState.streak = 0;
+            document.getElementById('mascot-tip').innerText = `Keep trying! Remember: Total ÷ Groups = Size of each group.`;
+        }
+
+        function finishMission() {
+            sound.playFanfare();
+            const score = gameState.score;
+            let starsEarned = score >= 4 ? 3 : score >= 2 ? 2 : 1;
+
+            if (starsEarned > gameState.modeStars[gameState.currentMode]) {
+                const diff = starsEarned - gameState.modeStars[gameState.currentMode];
+                gameState.stars += diff;
+                gameState.modeStars[gameState.currentMode] = starsEarned;
+            }
+
+            document.getElementById('star-count').innerText = gameState.stars;
+            document.getElementById('final-score').innerText = `${score} / ${gameState.totalQuestions}`;
+            document.getElementById('star-reward-msg').innerText = `+${starsEarned} Star(s) added to your profile!`;
+
+            const starContainer = document.getElementById('stars-awarded');
+            starContainer.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                starContainer.innerHTML += i < starsEarned ? '<span class="animate-bounce">⭐</span>' : '<span class="opacity-30">⭐</span>';
+            }
+
+            confetti({ particleCount: 90, spread: 100, origin: { y: 0.5 } });
+            checkBadgeUnlocks();
+            document.getElementById('complete-modal').classList.remove('hidden');
+        }
+
+        function replayCurrentMode() {
+            document.getElementById('complete-modal').classList.add('hidden');
+            startMode(gameState.currentMode);
+        }
+
+        function updateMenuStarsUI() {
+            for (let m = 1; m <= 3; m++) {
+                document.getElementById(`mode-${m}-stars`).innerText = `${gameState.modeStars[m]}/5`;
+            }
+        }
+
+        function checkBadgeUnlocks() {
+            BADGES.forEach(b => {
+                if (gameState.stars >= b.starsNeeded && !gameState.unlockedBadges.includes(b.id)) {
+                    gameState.unlockedBadges.push(b.id);
+                }
+            });
+        }
+    </script>
+
+    <script>
+        function openExplorer() {
+            sound.playClick();
+            document.getElementById('explorer-modal').classList.remove('hidden');
+            updateExplorer();
+        }
+
+        function closeExplorer() {
+            sound.playClick();
+            document.getElementById('explorer-modal').classList.add('hidden');
+        }
+
+        function updateExplorer() {
+            const total = parseInt(document.getElementById('expl-total').value);
+            const groups = parseInt(document.getElementById('expl-groups').value);
+            document.getElementById('expl-groups-val').innerText = groups;
+
+            const size = Math.floor(total / groups);
+            const remainder = total % groups;
+
+            document.getElementById('expl-equation').innerText = `${total} ÷ ${groups} = ${size} in each group ${remainder > 0 ? `(with ${remainder} left over)` : ''}`;
+
+            const workspace = document.getElementById('expl-workspace');
+            workspace.innerHTML = '';
+
+            for (let g = 0; g < groups; g++) {
+                const groupCard = document.createElement('div');
+                groupCard.className = "bg-blue-50 border-2 border-blue-300 rounded-2xl p-2.5 flex flex-col items-center min-w-[70px] shadow-xs";
+                groupCard.innerHTML = `
+                    <span class="text-[10px] font-black bg-blue-600 text-white px-2 py-0.5 rounded-full mb-1">Group ${g+1}</span>
+                    <div class="flex flex-wrap gap-1 items-center justify-center max-w-[120px]">
+                        ${'<span class="text-lg">🍎</span>'.repeat(size)}
+                    </div>
+                `;
+                workspace.appendChild(groupCard);
+            }
+        }
+
+        function openTrophyModal() {
+            sound.playClick();
+            checkBadgeUnlocks();
+            const grid = document.getElementById('badges-grid');
+            grid.innerHTML = '';
+
+            BADGES.forEach(b => {
+                const unlocked = gameState.unlockedBadges.includes(b.id);
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-2xl border-2 flex flex-col items-center text-center ${
+                    unlocked ? 'bg-white border-purple-300 shadow-md' : 'bg-slate-100 border-slate-300 opacity-60'
+                }`;
+
+                card.innerHTML = `
+                    <div class="text-3xl mb-1 ${unlocked ? 'animate-bounce' : 'filter grayscale'}">${unlocked ? b.icon : '🔒'}</div>
+                    <span class="font-extrabold text-xs text-slate-800">${b.name}</span>
+                    <span class="text-[9px] font-bold text-purple-600 mt-0.5">${unlocked ? 'Unlocked!' : `${b.starsNeeded} ⭐ Needed`}</span>
+                `;
+                grid.appendChild(card);
+            });
+
+            document.getElementById('trophy-modal').classList.remove('hidden');
+        }
+
+        function closeTrophyModal() {
+            sound.playClick();
+            document.getElementById('trophy-modal').classList.add('hidden');
+        }
+
+        function openProfileModal() {
+            sound.playClick();
+            document.getElementById('profile-modal').classList.remove('hidden');
+        }
+
+        function closeProfileModal() {
+            sound.playClick();
+            document.getElementById('profile-modal').classList.add('hidden');
+        }
+
+        function selectAvatar(emoji) {
+            sound.playClick();
+            gameState.avatar = emoji;
+            document.getElementById('avatar-display').innerText = emoji;
+            document.getElementById('mascot-avatar').innerText = emoji;
+        }
+
+        window.onload = function() {
+            updateMenuStarsUI();
+            document.getElementById('star-count').innerText = gameState.stars;
+        };
+    </script>
+</body>
+</html>

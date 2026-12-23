@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Machine Learning Warm-Up | LearnFun</title><meta name="description" content="Separate signals, shrink the error and watch a computer learn."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+
+  <!-- Fonts: Inter for crisp UI & JetBrains Mono for telemetry/math -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="../lib/tailwind.js"></script>
+
+  <!-- Tone.js for subtle synthesized sci-fi feedback sounds -->
+  <script src="../lib/tone.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#050811',
+            panel: '#0b1120',
+            cyanGlow: '#22d3ee',
+            magentaGlow: '#e879f9',
+            emeraldGlow: '#34d399',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base Cinematic Styling */
+    html, body {
+      background-color: #050811;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient Glowing Mesh Background */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(34, 211, 238, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.08), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.06), transparent 45%);
+    }
+
+    /* Glassmorphic Card Surface */
+    .glass-panel {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.78), rgba(7, 11, 22, 0.88));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .glass-subtle {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    /* Cinematic Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.9);
+      outline: none;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #22d3ee;
+      border: 3px solid #050811;
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.8);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      box-shadow: 0 0 22px rgba(34, 211, 238, 1);
+    }
+
+    input[type="range"].slider-violet::-webkit-slider-thumb {
+      background: #c084fc;
+      box-shadow: 0 0 16px rgba(192, 132, 252, 0.8);
+    }
+
+    input[type="range"].slider-amber::-webkit-slider-thumb {
+      background: #fbbf24;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.8);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #22d3ee;
+      border: 3px solid #050811;
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.8);
+    }
+
+    /* Glowing Button Effects */
+    .btn-primary {
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      box-shadow: 0 8px 25px rgba(6, 182, 212, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 32px rgba(6, 182, 212, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 8px 25px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: all 0.2s ease;
+    }
+    .btn-emerald:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(16, 185, 129, 0.55);
+    }
+
+    /* Stage Fade-In Transition */
+    .stage-view {
+      animation: stageEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes stageEnter {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Subtle Pulse Ring */
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.4); }
+      50% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+    }
+    .pulse-complete {
+      animation: pulseGlow 2s infinite;
+    }
+
+    /* Canvas Container crispness */
+    canvas.interactive-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050811;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen relative selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Ambient Neural Background Canvas & Gradient Mesh -->
+  <div class="ambient-bg"></div>
+  <canvas id="bgParticles" class="fixed inset-0 z-0 pointer-events-none opacity-45"></canvas>
+
+  <!-- Floating Toast Notification (Never uses alert) -->
+  <div id="toastBanner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-4">
+    <div class="glass-panel px-5 py-3 rounded-2xl flex items-center gap-3 border-emerald-400/40 shadow-2xl">
+      <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+      <span id="toastMessage" class="text-sm font-medium text-slate-100 whitespace-nowrap">Objective Complete!</span>
+    </div>
+  </div>
+
+  <!-- CINEMATIC LAUNCH OVERLAY -->
+  <div id="introOverlay" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-obsidian/92 backdrop-blur-xl transition-all duration-500">
+    <div class="max-w-2xl w-full glass-panel rounded-3xl p-7 sm:p-10 text-center relative overflow-hidden">
+      <!-- Top decorative glowing line -->
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 via-purple-500 to-emerald-400"></div>
+
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-mono tracking-widest uppercase mb-6">
+        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+        Interactive Lab // Module 01
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4 leading-tight">
+        Machine Learning
+        <span class="bg-gradient-to-r from-cyan-300 via-blue-400 to-purple-400 bg-clip-text text-transparent">Warm-Up Studio</span>
+      </h1>
+
+      <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto leading-relaxed mb-8">
+        Forget dry textbooks. Build deep intuition by touching the math directly. Separate real-time signals, minimize prediction errors, and watch an algorithm teach itself via Gradient Descent.
+      </p>
+
+      <!-- 3 Mini Preview Pillars -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8 text-left">
+        <div class="glass-subtle rounded-2xl p-4">
+          <div class="text-xs font-mono text-cyan-400 mb-1">01 // PATTERNS</div>
+          <div class="text-sm font-semibold text-white">Decision Boundary</div>
+          <p class="text-xs text-slate-400 mt-1">Separate classes visually & feel accuracy.</p>
+        </div>
+        <div class="glass-subtle rounded-2xl p-4">
+          <div class="text-xs font-mono text-purple-400 mb-1">02 // ERROR</div>
+          <div class="text-sm font-semibold text-white">Weights & Loss</div>
+          <p class="text-xs text-slate-400 mt-1">Tune <span class="font-mono text-slate-200">y = wx + b</span> to shrink error beams.</p>
+        </div>
+        <div class="glass-subtle rounded-2xl p-4">
+          <div class="text-xs font-mono text-emerald-400 mb-1">03 // LEARNING</div>
+          <div class="text-sm font-semibold text-white">Gradient Descent</div>
+          <p class="text-xs text-slate-400 mt-1">Roll down the Loss Valley automatically.</p>
+        </div>
+      </div>
+
+      <button id="startLabBtn" class="btn-primary px-8 py-4 rounded-2xl text-white font-semibold text-base tracking-wide inline-flex items-center gap-3 cursor-pointer">
+        <span>Initialize Module 01</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+        </svg>
+      </button>
+
+      <p class="text-[11px] font-mono text-slate-500 mt-5">
+        Complete all stages &amp; capture your Telemetry Card at the end to advance to Module 02.
+      </p>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col min-h-screen">
+
+    <!-- TOP NAVIGATION & MISSION STEPPER -->
+    <header class="glass-panel rounded-2xl px-4 py-3 sm:px-6 sm:py-4 mb-5 flex flex-col lg:flex-row items-center justify-between gap-4">
+      <!-- Brand Identity -->
+      <div class="flex items-center justify-between w-full lg:w-auto gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400/20 to-purple-500/20 border border-cyan-400/30 flex items-center justify-center shadow-[0_0_20px_rgba(34,211,238,0.2)]">
+            <svg class="w-5 h-5 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="6" cy="6" r="2.5"></circle>
+              <circle cx="18" cy="6" r="2.5"></circle>
+              <circle cx="12" cy="18" r="2.5"></circle>
+              <path stroke-linecap="round" d="M8 7.5L11 15.8M16 7.5L13 15.8M8.5 6h7"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="text-xs font-mono uppercase tracking-widest text-cyan-400">ML Warm-Up // Mod 01</div>
+            <div class="text-sm sm:text-base font-bold text-white leading-tight">Foundations Lab</div>
+          </div>
+        </div>
+
+        <!-- Sound Toggle (Mobile Right) -->
+        <button id="soundToggleMobile" class="lg:hidden p-2.5 rounded-xl glass-subtle text-slate-300 hover:text-cyan-300 transition" title="Toggle Audio">
+          <span class="sound-icon-text text-xs font-mono">SFX: ON</span>
+        </button>
+      </div>
+
+      <!-- Stage Stepper Navigation -->
+      <nav class="grid grid-cols-4 gap-1.5 sm:gap-2 w-full lg:w-auto" aria-label="Module Stages">
+        <button data-stage="1" class="stage-tab px-2.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer border border-cyan-400/40 bg-cyan-500/15 text-cyan-200">
+          <span class="stage-dot w-2 h-2 rounded-full bg-cyan-400"></span>
+          <span class="hidden sm:inline">01.</span><span>Boundary</span>
+        </button>
+        <button data-stage="2" class="stage-tab px-2.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer border border-slate-700/60 bg-slate-900/50 text-slate-400 hover:text-slate-200">
+          <span class="stage-dot w-2 h-2 rounded-full bg-slate-600"></span>
+          <span class="hidden sm:inline">02.</span><span>Loss</span>
+        </button>
+        <button data-stage="3" class="stage-tab px-2.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer border border-slate-700/60 bg-slate-900/50 text-slate-400 hover:text-slate-200">
+          <span class="stage-dot w-2 h-2 rounded-full bg-slate-600"></span>
+          <span class="hidden sm:inline">03.</span><span>Descent</span>
+        </button>
+        <button data-stage="4" class="stage-tab px-2.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer border border-slate-700/60 bg-slate-900/50 text-slate-400 hover:text-slate-200">
+          <span class="stage-dot w-2 h-2 rounded-full bg-slate-600"></span>
+          <span class="hidden sm:inline">04.</span><span>Report</span>
+        </button>
+      </nav>
+
+      <!-- Desktop Right: Overall Progress & Audio -->
+      <div class="hidden lg:flex items-center gap-4">
+        <div class="text-right">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Module Progress</div>
+          <div class="flex items-center gap-2">
+            <div class="w-24 h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div id="globalProgressBar" class="h-full w-0 bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-500"></div>
+            </div>
+            <span id="globalProgressText" class="text-xs font-mono font-bold text-emerald-400">0%</span>
+          </div>
+        </div>
+
+        <button id="soundToggleDesktop" class="px-3 py-2 rounded-xl glass-subtle text-xs font-mono text-slate-300 hover:text-cyan-300 hover:border-cyan-400/40 transition cursor-pointer">
+          <span class="sound-icon-text">SFX: ON</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 01: PATTERNS & THE DECISION BOUNDARY                            -->
+    <!-- ===================================================================== -->
+    <section id="stage1" class="stage-view flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Left: Interactive Canvas Viewport -->
+      <div class="lg:col-span-8 glass-panel rounded-3xl p-4 sm:p-5 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-widest text-cyan-400">Stage 01 // Classification Intuition</span>
+            <h2 class="text-lg sm:text-xl font-bold text-white">Find the Decision Boundary</h2>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-mono">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-cyan-300">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span> Class A (Safe)
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-fuchsia-500/15 border border-fuchsia-400/30 text-fuchsia-300">
+              <span class="w-2.5 h-2.5 rounded-full bg-fuchsia-400 shadow-[0_0_8px_#e879f9]"></span> Class B (Anomaly)
+            </span>
+          </div>
+        </div>
+
+        <!-- Responsive Interactive Canvas Container -->
+        <div class="relative w-full h-[320px] sm:h-[400px] lg:h-[440px] rounded-2xl overflow-hidden bg-slate-950/90 border border-slate-800/80">
+          <canvas id="canvasStage1" class="interactive-canvas cursor-grab active:cursor-grabbing"></canvas>
+          <div class="absolute bottom-3 left-3 pointer-events-none px-3 py-1.5 rounded-xl bg-slate-900/85 border border-slate-700/60 text-[11px] font-mono text-slate-300">
+            Tip: Drag the glowing white handles on the line OR use the sliders!
+          </div>
+        </div>
+
+        <!-- Bottom Action Row -->
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs text-slate-400">
+            Red pulsing rings indicate <span class="text-rose-400 font-semibold">misclassified</span> data points.
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="s1ShuffleBtn" class="px-3.5 py-2 rounded-xl glass-subtle text-xs font-medium text-slate-300 hover:text-white hover:border-slate-500 transition cursor-pointer">
+              New Dataset
+            </button>
+            <button id="s1ResetBtn" class="px-3.5 py-2 rounded-xl glass-subtle text-xs font-medium text-slate-300 hover:text-white hover:border-slate-500 transition cursor-pointer">
+              Reset Line
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Mission Controls & Concept Guide -->
+      <div class="lg:col-span-4 flex flex-col gap-4">
+
+        <!-- Live Telemetry Box -->
+        <div class="glass-panel rounded-3xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Live Accuracy</span>
+            <span id="s1StatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-500/15 text-amber-300 border border-amber-400/30">
+              Goal: &ge; 90%
+            </span>
+          </div>
+
+          <div class="flex items-baseline gap-2 mb-3">
+            <span id="s1AccuracyVal" class="text-4xl font-extrabold font-mono text-white">50%</span>
+            <span id="s1CorrectCount" class="text-xs font-mono text-slate-400">(12 / 24 correct)</span>
+          </div>
+
+          <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden mb-5">
+            <div id="s1AccuracyBar" class="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 transition-all duration-150" style="width: 50%"></div>
+          </div>
+
+          <!-- Interactive Parameter Sliders -->
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="font-medium text-slate-300">Boundary Slope (<span class="font-mono text-cyan-400">w</span>)</span>
+                <span id="s1SlopeVal" class="font-mono text-cyan-300 font-semibold">-0.50</span>
+              </div>
+              <input id="s1SlopeSlider" type="range" min="-2.5" max="2.5" step="0.02" value="-0.5" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="font-medium text-slate-300">Vertical Shift (<span class="font-mono text-purple-400">b</span>)</span>
+                <span id="s1BiasVal" class="font-mono text-purple-300 font-semibold">7.50</span>
+              </div>
+              <input id="s1BiasSlider" class="slider-violet" type="range" min="-4" max="14" step="0.05" value="7.5" />
+            </div>
+          </div>
+
+          <!-- Live Equation Readout -->
+          <div class="mt-5 p-3 rounded-xl bg-slate-950/70 border border-slate-800 text-center font-mono text-xs text-slate-300">
+            Rule: If <span class="text-slate-100">x₂ &gt; </span><span id="s1EqW" class="text-cyan-400">-0.50</span>·x₁ + <span id="s1EqB" class="text-purple-400">7.50</span> &rarr; <span class="text-cyan-300">Class A</span>
+          </div>
+        </div>
+
+        <!-- Concept Card -->
+        <div class="glass-panel rounded-3xl p-5 flex-1 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-mono uppercase tracking-wider text-cyan-400 mb-2">What You Are Learning</div>
+            <p class="text-sm text-slate-300 leading-relaxed mb-3">
+              In traditional coding, humans write rigid <span class="font-mono text-xs bg-slate-800 px-1.5 py-0.5 rounded text-cyan-200">if / else</span> rules. In <strong>Machine Learning</strong>, a model looks at <strong>Features</strong> (x₁, x₂) and learns a mathematical boundary that separates <strong>Labels</strong> automatically.
+            </p>
+            <div class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-400/20 text-xs text-cyan-200 leading-relaxed">
+              <strong>Warm-Up Mission:</strong> Tilt and shift the glowing line until at least <strong>90%</strong> of signals are classified cleanly.
+            </div>
+          </div>
+
+          <button id="toStage2Btn" class="mt-4 w-full py-3.5 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer bg-slate-800 text-slate-400 border border-slate-700 hover:text-white">
+            <span>Next: Stage 02 (Loss &amp; Error)</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 02: LINEAR REGRESSION & THE LOSS FUNCTION                       -->
+    <!-- ===================================================================== -->
+    <section id="stage2" class="stage-view hidden flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Left: Canvas Viewport -->
+      <div class="lg:col-span-8 glass-panel rounded-3xl p-4 sm:p-5 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-widest text-purple-400">Stage 02 // Prediction &amp; Error</span>
+            <h2 class="text-lg sm:text-xl font-bold text-white">Linear Regression &amp; Loss (MSE)</h2>
+          </div>
+
+          <!-- Visual Squares Toggle -->
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl glass-subtle text-xs text-slate-300 cursor-pointer select-none">
+            <input id="s2ShowSquares" type="checkbox" checked class="accent-purple-400 w-3.5 h-3.5 rounded" />
+            <span>Show Squared Error Areas</span>
+          </label>
+        </div>
+
+        <div class="relative w-full h-[320px] sm:h-[400px] lg:h-[440px] rounded-2xl overflow-hidden bg-slate-950/90 border border-slate-800/80">
+          <canvas id="canvasStage2" class="interactive-canvas"></canvas>
+          <div id="s2TutorHint" class="absolute top-3 right-3 max-w-[260px] pointer-events-none px-3 py-2 rounded-xl bg-slate-900/90 border border-purple-400/30 text-[11px] text-purple-200 shadow-lg">
+            Adjust Weight (w) and Bias (b) to shrink the glowing error beams!
+          </div>
+        </div>
+
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs text-slate-400">
+            Each vertical laser shows the <span class="text-rose-400 font-semibold">residual error</span> <span class="font-mono text-slate-300">(y - ŷ)</span>. Squaring it punishes big mistakes!
+          </div>
+          <button id="s2ResetBtn" class="px-3.5 py-2 rounded-xl glass-subtle text-xs font-medium text-slate-300 hover:text-white transition cursor-pointer">
+            Reset Parameters
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Controls & Loss Meter -->
+      <div class="lg:col-span-4 flex flex-col gap-4">
+        <div class="glass-panel rounded-3xl p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Mean Squared Error (Loss)</span>
+            <span id="s2StatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-500/15 text-amber-300 border border-amber-400/30">
+              Goal: &lt; 22.0
+            </span>
+          </div>
+
+          <div class="flex items-baseline justify-between mb-3">
+            <span id="s2MseVal" class="text-4xl font-extrabold font-mono text-rose-400">412.5</span>
+            <span class="text-xs font-mono text-slate-400">Best: <strong id="s2BestMse" class="text-emerald-400">--</strong></span>
+          </div>
+
+          <!-- Loss Meter Bar (Lower is better!) -->
+          <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden mb-5">
+            <div id="s2LossBar" class="h-full bg-rose-500 transition-all duration-150" style="width: 90%"></div>
+          </div>
+
+          <!-- Weight & Bias Sliders -->
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="font-medium text-slate-300">Weight / Slope (<span class="font-mono text-cyan-400">w</span>)</span>
+                <span id="s2WeightVal" class="font-mono text-cyan-300 font-semibold">1.50</span>
+              </div>
+              <input id="s2WeightSlider" type="range" min="0" max="14" step="0.1" value="1.5" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="font-medium text-slate-300">Bias / Intercept (<span class="font-mono text-purple-400">b</span>)</span>
+                <span id="s2BiasVal" class="font-mono text-purple-300 font-semibold">48.0</span>
+              </div>
+              <input id="s2BiasSlider" class="slider-violet" type="range" min="-10" max="65" step="0.5" value="48" />
+            </div>
+          </div>
+
+          <!-- Live Model Formula -->
+          <div class="mt-5 p-3 rounded-xl bg-slate-950/70 border border-slate-800 text-center font-mono text-xs text-slate-300">
+            Prediction: <span class="text-white font-semibold">ŷ = </span>
+            <span id="s2EqW" class="text-cyan-400 font-bold">1.5</span>·x +
+            <span id="s2EqB" class="text-purple-400 font-bold">48.0</span>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-5 flex-1 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-mono uppercase tracking-wider text-purple-400 mb-2">Why Loss Matters</div>
+            <p class="text-sm text-slate-300 leading-relaxed mb-3">
+              A machine doesn't "know" if its line looks good. It needs a single score called the <strong>Loss Function</strong>. Lower loss = smarter predictions.
+            </p>
+            <div class="p-3 rounded-xl bg-purple-500/10 border border-purple-400/20 text-xs text-purple-200 leading-relaxed">
+              <strong>Warm-Up Mission:</strong> Tune <strong>w</strong> and <strong>b</strong> manually until your Mean Squared Error drops below <strong>22.0</strong>.
+            </div>
+          </div>
+
+          <button id="toStage3Btn" class="mt-4 w-full py-3.5 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer bg-slate-800 text-slate-400 border border-slate-700 hover:text-white">
+            <span>Next: Stage 03 (Gradient Descent)</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 03: GRADIENT DESCENT (WATCH THE MACHINE LEARN!)                 -->
+    <!-- ===================================================================== -->
+    <section id="stage3" class="stage-view hidden flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Left: Dual Synchronized Visualizers -->
+      <div class="lg:col-span-8 flex flex-col gap-4">
+        <div class="glass-panel rounded-3xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-widest text-emerald-400">Stage 03 // Automated Optimization</span>
+              <h2 class="text-lg sm:text-xl font-bold text-white">Gradient Descent: Rolling Down the Loss Valley</h2>
+            </div>
+            <span id="s3StatePill" class="px-3 py-1 rounded-full text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">
+              READY TO TRAIN
+            </span>
+          </div>
+
+          <!-- Dual Canvases: Loss Valley + Synced Model Fit -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <!-- Loss Landscape Canvas -->
+            <div class="flex flex-col">
+              <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-1.5 px-1">
+                <span>1. LOSS LANDSCAPE L(w)</span>
+                <span id="s3GradLabel" class="text-amber-300">Gradient: --</span>
+              </div>
+              <div class="relative w-full h-[260px] sm:h-[320px] rounded-2xl overflow-hidden bg-slate-950/90 border border-slate-800">
+                <canvas id="canvasStage3Loss" class="interactive-canvas"></canvas>
+              </div>
+            </div>
+
+            <!-- Live Prediction Line Canvas -->
+            <div class="flex flex-col">
+              <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-1.5 px-1">
+                <span>2. LIVE MODEL FIT</span>
+                <span id="s3WeightLive" class="text-cyan-300">w = -1.50</span>
+              </div>
+              <div class="relative w-full h-[260px] sm:h-[320px] rounded-2xl overflow-hidden bg-slate-950/90 border border-slate-800">
+                <canvas id="canvasStage3Fit" class="interactive-canvas"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Playback Controls -->
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="s3PlayBtn" class="btn-emerald px-5 py-2.5 rounded-xl text-white font-semibold text-sm inline-flex items-center gap-2 cursor-pointer">
+                <svg id="s3PlayIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span id="s3PlayText">Auto-Train</span>
+              </button>
+              <button id="s3StepBtn" class="px-4 py-2.5 rounded-xl glass-subtle text-sm font-medium text-cyan-200 hover:border-cyan-400/50 hover:bg-cyan-500/10 transition cursor-pointer">
+                Take 1 Step
+              </button>
+              <button id="s3ResetBtn" class="px-4 py-2.5 rounded-xl glass-subtle text-sm font-medium text-slate-300 hover:text-white transition cursor-pointer">
+                Reset Orb
+              </button>
+            </div>
+
+            <div class="text-xs font-mono text-slate-400">
+              Epoch / Step: <span id="s3StepCount" class="text-white font-bold text-sm">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Learning Rate Lab -->
+      <div class="lg:col-span-4 flex flex-col gap-4">
+        <div class="glass-panel rounded-3xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Hyperparameter Control</span>
+            <span id="s3StatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-500/15 text-amber-300 border border-amber-400/30">
+              Goal: Converge!
+            </span>
+          </div>
+
+          <!-- Learning Rate Slider -->
+          <div class="mb-4">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="font-medium text-slate-200">Learning Rate (<span class="font-mono text-amber-400">&alpha;</span>)</span>
+              <span id="s3LrVal" class="font-mono text-amber-300 font-bold text-sm">0.060</span>
+            </div>
+            <input id="s3LrSlider" class="slider-amber" type="range" min="0.005" max="0.29" step="0.005" value="0.06" />
+          </div>
+
+          <!-- Quick Experiment Presets -->
+          <div class="grid grid-cols-2 gap-2 mb-4">
+            <button data-lr="0.01" class="lr-preset px-2.5 py-2 rounded-xl glass-subtle text-xs font-mono text-slate-300 hover:border-cyan-400/40 hover:text-cyan-200 transition cursor-pointer">
+              Slow (0.01)
+            </button>
+            <button data-lr="0.06" class="lr-preset px-2.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-xs font-mono text-emerald-300 transition cursor-pointer">
+              Optimal (0.06)
+            </button>
+            <button data-lr="0.22" class="lr-preset px-2.5 py-2 rounded-xl glass-subtle text-xs font-mono text-amber-300 hover:border-amber-400/40 transition cursor-pointer">
+              Bouncy (0.22)
+            </button>
+            <button data-lr="0.28" class="lr-preset px-2.5 py-2 rounded-xl glass-subtle text-xs font-mono text-rose-300 hover:border-rose-400/40 transition cursor-pointer">
+              Explode! (0.28)
+            </button>
+          </div>
+
+          <!-- Live Update Equation -->
+          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 font-mono text-xs space-y-1.5">
+            <div class="text-slate-400 text-[10px] uppercase tracking-wider">Update Rule</div>
+            <div class="text-slate-200">
+              w<sub class="text-cyan-400">new</sub> = w &minus; <span class="text-amber-400">&alpha;</span> · <span class="text-purple-400">Gradient</span>
+            </div>
+            <div id="s3LiveCalc" class="text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">
+              Click Step or Auto-Train to compute!
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-5 flex-1 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-mono uppercase tracking-wider text-emerald-400 mb-2">How Machines Teach Themselves</div>
+            <p class="text-sm text-slate-300 leading-relaxed mb-3">
+              Instead of dragging sliders by hand, AI calculates the <strong>slope (Gradient)</strong> of the Loss Valley and takes a step downhill. Try the <strong>Explode!</strong> preset to see what happens when step size is too big!
+            </p>
+            <div id="s3FeedbackBox" class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-400/20 text-xs text-emerald-200 leading-relaxed">
+              <strong>Warm-Up Mission:</strong> Tune &alpha; and run Gradient Descent until the orb settles cleanly at the bottom of the valley.
+            </div>
+          </div>
+
+          <button id="toStage4Btn" class="mt-4 w-full py-3.5 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer bg-slate-800 text-slate-400 border border-slate-700 hover:text-white">
+            <span>Final Stage: Check &amp; Progress Card</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 04: WARM-UP CHECK & SCREENSHOT TELEMETRY CARD                   -->
+    <!-- ===================================================================== -->
+    <section id="stage4" class="stage-view hidden flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Left: 3-Question Intuition Check -->
+      <div class="lg:col-span-7 glass-panel rounded-3xl p-5 sm:p-6 flex flex-col gap-4">
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-widest text-cyan-400">Stage 04 // Lock In Your Intuition</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white">Quick Warm-Up Check</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Answer these 3 quick intuition questions to finalize your Module 01 Telemetry Card.</p>
+        </div>
+
+        <div id="quizContainer" class="space-y-4">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Right: Screenshot-Ready Progress Telemetry Card -->
+      <div class="lg:col-span-5 flex flex-col">
+        <div id="telemetryCard" class="glass-panel rounded-3xl p-6 relative overflow-hidden border-cyan-400/30 shadow-[0_0_50px_rgba(34,211,238,0.12)]">
+          <!-- Top Cinematic Gradient Strip -->
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-cyan-400 via-purple-500 to-emerald-400"></div>
+
+          <div class="flex items-start justify-between gap-2 mb-5">
+            <div>
+              <div class="text-[10px] font-mono uppercase tracking-widest text-cyan-400">ML Warm-Up Studio // Progress SS</div>
+              <h3 class="text-xl font-extrabold text-white mt-0.5">Module 01 Telemetry</h3>
+            </div>
+            <span id="cardStatusBadge" class="px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30">
+              IN PROGRESS
+            </span>
+          </div>
+
+          <!-- Readiness Ring / Big Score -->
+          <div class="p-4 rounded-2xl bg-slate-950/75 border border-slate-800 mb-5 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-mono text-slate-400 uppercase">Warm-Up Mastery</div>
+              <div id="cardMasteryPct" class="text-3xl font-extrabold font-mono text-white mt-0.5">0%</div>
+              <div id="cardRankTitle" class="text-xs text-cyan-300 font-medium mt-0.5">Rank: Neural Apprentice</div>
+            </div>
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-cyan-400/30 flex items-center justify-center">
+              <span id="cardRankEmoji" class="text-2xl">&#x1F680;</span>
+            </div>
+          </div>
+
+          <!-- Individual Stage Metrics -->
+          <div class="space-y-2.5 mb-5 font-mono text-xs">
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+              <span class="text-slate-300">01. Boundary Accuracy</span>
+              <span id="repStage1" class="font-bold text-slate-400">Not Completed</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+              <span class="text-slate-300">02. Best Manual Loss (MSE)</span>
+              <span id="repStage2" class="font-bold text-slate-400">Not Completed</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+              <span class="text-slate-300">03. Gradient Descent</span>
+              <span id="repStage3" class="font-bold text-slate-400">Not Completed</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+              <span class="text-slate-300">04. Intuition Check</span>
+              <span id="repStage4" class="font-bold text-slate-400">0 / 3 Correct</span>
+            </div>
+          </div>
+
+          <!-- Screenshot Prompt Callout -->
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-cyan-500/10 via-purple-500/10 to-emerald-500/10 border border-cyan-400/25 text-center">
+            <div class="text-xs font-semibold text-white mb-1">Ready for Module 02?</div>
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              Take a screenshot of this <strong>Telemetry Card</strong> and send it in the chat to unlock <strong>Module 02: Perceptrons, Activation Functions &amp; Neural Networks</strong>!
+            </p>
+            <div id="cardTimestamp" class="text-[10px] font-mono text-slate-500 mt-2">SESSION ID: ML-01</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- INTERACTIVE ENGINE & VISUALIZATION LOGIC                                -->
+  <!-- ======================================================================= -->
+  <script>
+    /**
+     * ML Warm-Up Studio — Module 01 Interactive Engine
+     * Handles Audio Synthesis (Tone.js), Ambient Background, Stage Navigation,
+     * Stage 1 (Decision Boundary), Stage 2 (Linear Regression & Loss),
+     * Stage 3 (Gradient Descent), and Stage 4 (Quiz & Telemetry Report).
+     */
+
+    // -------------------------------------------------------------------------
+    // 1. GLOBAL STATE & AUDIO SYNTHESIS
+    // -------------------------------------------------------------------------
+    const AppState = {
+      currentStage: 1,
+      soundEnabled: true,
+      audioReady: false,
+
+      // Completion & Best Metrics for Telemetry Card
+      progress: {
+        stage1Done: false,
+        stage1BestAcc: 0,
+
+        stage2Done: false,
+        stage2BestMse: Infinity,
+
+        stage3Done: false,
+        stage3BestSteps: null,
+        stage3BestLr: null,
+
+        quizAnswers: [null, null, null],
+        quizScore: 0,
+      }
+    };
+
+    // Subtle Synthesized Audio Engine using Tone.js (wrapped in try/catch)
+    let synthClick = null;
+    let synthSuccess = null;
+    let synthAlert = null;
+
+    function initAudio() {
+      try {
+        if (AppState.audioReady || typeof Tone === 'undefined') return;
+        Tone.start();
+        synthClick = new Tone.Synth({
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.005, decay: 0.08, sustain: 0, release: 0.08 }
+        }).toDestination();
+        synthClick.volume.value = -18;
+
+        synthSuccess = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'triangle' },
+          envelope: { attack: 0.02, decay: 0.25, sustain: 0.1, release: 0.6 }
+        }).toDestination();
+        synthSuccess.volume.value = -14;
+
+        synthAlert = new Tone.Synth({
+          oscillator: { type: 'sawtooth' },
+          envelope: { attack: 0.01, decay: 0.18, sustain: 0, release: 0.1 }
+        }).toDestination();
+        synthAlert.volume.value = -20;
+
+        AppState.audioReady = true;
+      } catch (err) {
+        console.warn('Audio initialization skipped:', err);
+      }
+    }
+
+    function playTone(type, pitch = 'C5') {
+      if (!AppState.soundEnabled || !AppState.audioReady) return;
+      try {
+        if (type === 'tick' && synthClick) {
+          synthClick.triggerAttackRelease(pitch, '32n');
+        } else if (type === 'success' && synthSuccess) {
+          synthSuccess.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '4n');
+        } else if (type === 'alert' && synthAlert) {
+          synthAlert.triggerAttackRelease('A2', '16n');
+        }
+      } catch (e) { /* ignore audio scheduling overlap */ }
+    }
+
+    // Toast Feedback Helper (No alert() used anywhere)
+    let toastTimer = null;
+    function showToast(message, colorClass = 'bg-emerald-400') {
+      const banner = document.getElementById('toastBanner');
+      const msgEl = document.getElementById('toastMessage');
+      const iconEl = document.getElementById('toastIcon');
+      msgEl.textContent = message;
+      iconEl.className = `w-2.5 h-2.5 rounded-full ${colorClass}`;
+      banner.classList.remove('opacity-0', 'translate-y-4');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('opacity-0', 'translate-y-4');
+        banner.classList.remove('opacity-100', 'translate-y-0');
+      }, 3000);
+    }
+
+    // Responsive HiDPI Canvas Setup Helper
+    function fitCanvas(canvas) {
+      if (!canvas || !canvas.parentElement) return null;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return null;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. AMBIENT NEURAL CONSTELLATION BACKGROUND
+    // -------------------------------------------------------------------------
+    const bgCanvas = document.getElementById('bgParticles');
+    const bgNodes = [];
+
+    function initBgParticles() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      bgCanvas.width = w;
+      bgCanvas.height = h;
+      bgNodes.length = 0;
+      const count = Math.min(36, Math.floor((w * h) / 35000));
+      for (let i = 0; i < count; i++) {
+        bgNodes.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35,
+          r: Math.random() * 1.8 + 1
+        });
+      }
+    }
+
+    function animateBgParticles() {
+      const ctx = bgCanvas.getContext('2d');
+      const w = bgCanvas.width;
+      const h = bgCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      for (let i = 0; i < bgNodes.length; i++) {
+        const n = bgNodes[i];
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0 || n.x > w) n.vx *= -1;
+        if (n.y < 0 || n.y > h) n.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.45)';
+        ctx.fill();
+
+        for (let j = i + 1; j < bgNodes.length; j++) {
+          const m = bgNodes[j];
+          const dist = Math.hypot(n.x - m.x, n.y - m.y);
+          if (dist < 140) {
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(m.x, m.y);
+            ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 140) * 0.14})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animateBgParticles);
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. STAGE 01: DECISION BOUNDARY (CLASSIFICATION INTUITION)
+    // -------------------------------------------------------------------------
+    const Stage1 = {
+      points: [],
+      w: -0.5,
+      b: 7.5,
+      draggingHandle: null, // 'left' | 'right' | null
+      padding: { top: 26, right: 26, bottom: 40, left: 44 },
+
+      generateData() {
+        this.points = [];
+        // True hidden boundary: x2 = trueW * x1 + trueB
+        const trueW = 0.6 + Math.random() * 0.6;
+        const trueB = 1.0 + Math.random() * 2.0;
+
+        let countA = 0, countB = 0;
+        let attempts = 0;
+        while ((countA < 12 || countB < 12) && attempts < 400) {
+          attempts++;
+          const x1 = 0.7 + Math.random() * 8.6;
+          const x2 = 0.7 + Math.random() * 8.6;
+          const lineY = trueW * x1 + trueB;
+          const dist = x2 - lineY;
+
+          // Keep a clean visual margin so 100% accuracy is achievable
+          if (dist > 0.75 && countA < 12) {
+            this.points.push({ x1, x2, label: 1 }); // Class A (Cyan)
+            countA++;
+          } else if (dist < -0.75 && countB < 12) {
+            this.points.push({ x1, x2, label: 0 }); // Class B (Magenta)
+            countB++;
+          }
+        }
+        // Reset user boundary to an intentionally unaligned starting position
+        this.w = -0.45;
+        this.b = 7.4;
+        this.syncSliders();
+        this.render();
+      },
+
+      syncSliders() {
+        document.getElementById('s1SlopeSlider').value = this.w.toFixed(2);
+        document.getElementById('s1BiasSlider').value = this.b.toFixed(2);
+        document.getElementById('s1SlopeVal').textContent = this.w.toFixed(2);
+        document.getElementById('s1BiasVal').textContent = this.b.toFixed(2);
+        document.getElementById('s1EqW').textContent = this.w.toFixed(2);
+        document.getElementById('s1EqB').textContent = this.b.toFixed(2);
+      },
+
+      toPx(x1, x2, width, height) {
+        const p = this.padding;
+        const plotW = width - p.left - p.right;
+        const plotH = height - p.top - p.bottom;
+        return {
+          px: p.left + (x1 / 10) * plotW,
+          py: p.top + (1 - x2 / 10) * plotH
+        };
+      },
+
+      fromPx(px, py, width, height) {
+        const p = this.padding;
+        const plotW = width - p.left - p.right;
+        const plotH = height - p.top - p.bottom;
+        return {
+          x1: Math.max(0, Math.min(10, ((px - p.left) / plotW) * 10)),
+          x2: Math.max(0, Math.min(10, (1 - (py - p.top) / plotH) * 10))
+        };
+      },
+
+      getHandles() {
+        // Two draggable control points along the line at x1 = 1.5 and x1 = 8.5
+        const xLeft = 1.5, xRight = 8.5;
+        const yLeft = Math.max(0.2, Math.min(9.8, this.w * xLeft + this.b));
+        const yRight = Math.max(0.2, Math.min(9.8, this.w * xRight + this.b));
+        return {
+          left: { x1: xLeft, x2: yLeft },
+          right: { x1: xRight, x2: yRight }
+        };
+      },
+
+      render() {
+        const canvas = document.getElementById('canvasStage1');
+        const info = fitCanvas(canvas);
+        if (!info) return;
+        const { ctx, w: width, h: height } = info;
+        const p = this.padding;
+        const plotW = width - p.left - p.right;
+        const plotH = height - p.top - p.bottom;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // Clip to plot area for decision shading
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(p.left, p.top, plotW, plotH);
+        ctx.clip();
+
+        // Compute line intersections at x1 = 0 and x1 = 10
+        const yAt0 = this.w * 0 + this.b;
+        const yAt10 = this.w * 10 + this.b;
+        const pt0 = this.toPx(0, yAt0, width, height);
+        const pt10 = this.toPx(10, yAt10, width, height);
+
+        // Class A Shaded Region (above line)
+        ctx.beginPath();
+        ctx.moveTo(pt0.px, pt0.py);
+        ctx.lineTo(pt10.px, pt10.py);
+        ctx.lineTo(p.left + plotW, p.top);
+        ctx.lineTo(p.left, p.top);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.09)';
+        ctx.fill();
+
+        // Class B Shaded Region (below line)
+        ctx.beginPath();
+        ctx.moveTo(pt0.px, pt0.py);
+        ctx.lineTo(pt10.px, pt10.py);
+        ctx.lineTo(p.left + plotW, p.top + plotH);
+        ctx.lineTo(p.left, p.top + plotH);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(232, 121, 249, 0.09)';
+        ctx.fill();
+
+        // Subtle Coordinate Grid
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.09)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 10; i += 2) {
+          const gp = this.toPx(i, i, width, height);
+          ctx.beginPath();
+          ctx.moveTo(gp.px, p.top);
+          ctx.lineTo(gp.px, p.top + plotH);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(p.left, gp.py);
+          ctx.lineTo(p.left + plotW, gp.py);
+          ctx.stroke();
+        }
+
+        // Glowing Decision Boundary Line
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pt0.px, pt0.py);
+        ctx.lineTo(pt10.px, pt10.py);
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 3;
+        ctx.shadowColor = '#22d3ee';
+        ctx.shadowBlur = 14;
+        ctx.stroke();
+        ctx.restore();
+
+        // Evaluate & Draw Data Points
+        let correct = 0;
+        const pulse = (Math.sin(Date.now() / 220) + 1) / 2;
+
+        this.points.forEach(pt => {
+          const pred = pt.x2 > (this.w * pt.x1 + this.b) ? 1 : 0;
+          const isCorrect = pred === pt.label;
+          if (isCorrect) correct++;
+
+          const pos = this.toPx(pt.x1, pt.x2, width, height);
+
+          // Misclassified warning halo
+          if (!isCorrect) {
+            ctx.beginPath();
+            ctx.arc(pos.px, pos.py, 12 + pulse * 4, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(251, 113, 133, ${0.45 + pulse * 0.4})`;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+
+          // Main Glowing Dot
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(pos.px, pos.py, 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = pt.label === 1 ? '#22d3ee' : '#e879f9';
+          ctx.shadowColor = pt.label === 1 ? '#22d3ee' : '#e879f9';
+          ctx.shadowBlur = 12;
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = '#050811';
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Draw Draggable Line Handles
+        const handles = this.getHandles();
+        ['left', 'right'].forEach(key => {
+          const hp = this.toPx(handles[key].x1, handles[key].x2, width, height);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(hp.px, hp.py, 9, 0, Math.PI * 2);
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.5;
+          ctx.shadowColor = '#22d3ee';
+          ctx.shadowBlur = 12;
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(hp.px, hp.py, 3, 0, Math.PI * 2);
+          ctx.fillStyle = '#22d3ee';
+          ctx.fill();
+          ctx.restore();
+        });
+
+        ctx.restore(); // End clip
+
+        // Axes & Labels
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(p.left, p.top);
+        ctx.lineTo(p.left, p.top + plotH);
+        ctx.lineTo(p.left + plotW, p.top + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('Feature x₁ (Signal Frequency)', p.left + plotW / 2, height - 12);
+
+        ctx.save();
+        ctx.translate(15, p.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('Feature x₂ (Pulse Energy)', 0, 0);
+        ctx.restore();
+
+        // Update Telemetry UI
+        const acc = Math.round((correct / this.points.length) * 100);
+        document.getElementById('s1AccuracyVal').textContent = `${acc}%`;
+        document.getElementById('s1CorrectCount').textContent = `(${correct} / ${this.points.length} correct)`;
+        document.getElementById('s1AccuracyBar').style.width = `${acc}%`;
+
+        if (acc > AppState.progress.stage1BestAcc) {
+          AppState.progress.stage1BestAcc = acc;
+        }
+
+        const badge = document.getElementById('s1StatusBadge');
+        const nextBtn = document.getElementById('toStage2Btn');
+
+        if (acc >= 90) {
+          badge.textContent = 'OBJECTIVE MET ✓';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+          nextBtn.className = 'mt-4 w-full py-3.5 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer btn-emerald text-white pulse-complete';
+
+          if (!AppState.progress.stage1Done) {
+            AppState.progress.stage1Done = true;
+            playTone('success');
+            showToast('Stage 01 Complete! Boundary aligned at ' + acc + '% accuracy.');
+            updateGlobalProgress();
+          }
+        } else {
+          badge.textContent = 'Goal: ≥ 90%';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-500/15 text-amber-300 border border-amber-400/30';
+        }
+      },
+
+      initInteractions() {
+        const canvas = document.getElementById('canvasStage1');
+
+        const getPointerCoords = (evt) => {
+          const rect = canvas.getBoundingClientRect();
+          const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+          const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+          return { x: clientX - rect.left, y: clientY - rect.top, width: rect.width, height: rect.height };
+        };
+
+        const onStart = (evt) => {
+          const pos = getPointerCoords(evt);
+          const handles = this.getHandles();
+          const pLeft = this.toPx(handles.left.x1, handles.left.x2, pos.width, pos.height);
+          const pRight = this.toPx(handles.right.x1, handles.right.x2, pos.width, pos.height);
+
+          const dLeft = Math.hypot(pos.x - pLeft.px, pos.y - pLeft.py);
+          const dRight = Math.hypot(pos.x - pRight.px, pos.y - pRight.py);
+
+          if (dLeft < 28 && dLeft <= dRight) {
+            this.draggingHandle = 'left';
+          } else if (dRight < 28) {
+            this.draggingHandle = 'right';
+          }
+        };
+
+        const onMove = (evt) => {
+          if (!this.draggingHandle) return;
+          evt.preventDefault();
+          const pos = getPointerCoords(evt);
+          const dataPt = this.fromPx(pos.x, pos.y, pos.width, pos.height);
+          const handles = this.getHandles();
+
+          let p1 = handles.left;
+          let p2 = handles.right;
+          if (this.draggingHandle === 'left') {
+            p1 = { x1: 1.5, x2: dataPt.x2 };
+          } else {
+            p2 = { x1: 8.5, x2: dataPt.x2 };
+          }
+
+          const newW = (p2.x2 - p1.x2) / (p2.x1 - p1.x1);
+          const newB = p1.x2 - newW * p1.x1;
+
+          this.w = Math.max(-2.5, Math.min(2.5, newW));
+          this.b = Math.max(-4, Math.min(14, newB));
+          this.syncSliders();
+          this.render();
+        };
+
+        const onEnd = () => {
+          this.draggingHandle = null;
+        };
+
+        canvas.addEventListener('mousedown', onStart);
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onEnd);
+
+        canvas.addEventListener('touchstart', onStart, { passive: false });
+        window.addEventListener('touchmove', onMove, { passive: false });
+        window.addEventListener('touchend', onEnd);
+
+        document.getElementById('s1SlopeSlider').addEventListener('input', (e) => {
+          this.w = parseFloat(e.target.value);
+          this.syncSliders();
+          this.render();
+        });
+        document.getElementById('s1BiasSlider').addEventListener('input', (e) => {
+          this.b = parseFloat(e.target.value);
+          this.syncSliders();
+          this.render();
+        });
+        document.getElementById('s1ShuffleBtn').addEventListener('click', () => {
+          playTone('tick', 'E5');
+          this.generateData();
+        });
+        document.getElementById('s1ResetBtn').addEventListener('click', () => {
+          playTone('tick', 'C5');
+          this.w = -0.45;
+          this.b = 7.4;
+          this.syncSliders();
+          this.render();
+        });
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 4. STAGE 02: LINEAR REGRESSION & LOSS FUNCTION (MSE)
+    // -------------------------------------------------------------------------
+    const Stage2 = {
+      // Intuitive synthetic dataset: Practice Hours (x: 1..10) vs Mastery Score (y: 0..100)
+      points: [
+        { x: 1.0, y: 21 },
+        { x: 1.8, y: 31 },
+        { x: 2.6, y: 32 },
+        { x: 3.4, y: 42 },
+        { x: 4.3, y: 46 },
+        { x: 5.1, y: 56 },
+        { x: 6.0, y: 58 },
+        { x: 6.8, y: 69 },
+        { x: 7.7, y: 72 },
+        { x: 8.5, y: 81 },
+        { x: 9.2, y: 84 },
+        { x: 9.8, y: 90 }
+      ],
+      w: 1.5,
+      b: 48.0,
+      showSquares: true,
+      padding: { top: 26, right: 26, bottom: 42, left: 48 },
+
+      computeMSE(w, b) {
+        let sumSq = 0;
+        for (const pt of this.points) {
+          const pred = w * pt.x + b;
+          const err = pt.y - pred;
+          sumSq += err * err;
+        }
+        return sumSq / this.points.length;
+      },
+
+      toPx(x, y, width, height) {
+        const p = this.padding;
+        const plotW = width - p.left - p.right;
+        const plotH = height - p.top - p.bottom;
+        return {
+          px: p.left + (x / 10.5) * plotW,
+          py: p.top + (1 - y / 105) * plotH
+        };
+      },
+
+      syncSliders() {
+        document.getElementById('s2WeightSlider').value = this.w;
+        document.getElementById('s2BiasSlider').value = this.b;
+        document.getElementById('s2WeightVal').textContent = this.w.toFixed(1);
+        document.getElementById('s2BiasVal').textContent = this.b.toFixed(1);
+        document.getElementById('s2EqW').textContent = this.w.toFixed(1);
+        document.getElementById('s2EqB').textContent = this.b.toFixed(1);
+      },
+
+      render() {
+        const canvas = document.getElementById('canvasStage2');
+        const info = fitCanvas(canvas);
+        if (!info) return;
+        const { ctx, w: width, h: height } = info;
+        const p = this.padding;
+        const plotW = width - p.left - p.right;
+        const plotH = height - p.top - p.bottom;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // Grid
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.09)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= 10; x += 2) {
+          const gp = this.toPx(x, 0, width, height);
+          ctx.beginPath();
+          ctx.moveTo(gp.px, p.top);
+          ctx.lineTo(gp.px, p.top + plotH);
+          ctx.stroke();
+        }
+        for (let y = 0; y <= 100; y += 20) {
+          const gp = this.toPx(0, y, width, height);
+          ctx.beginPath();
+          ctx.moveTo(p.left, gp.py);
+          ctx.lineTo(p.left + plotW, gp.py);
+          ctx.stroke();
+
+          ctx.fillStyle = '#64748b';
+          ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'right';
+          ctx.fillText(y, p.left - 8, gp.py + 3);
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(p.left, p.top, plotW, plotH);
+        ctx.clip();
+
+        // Draw Residual Beams & Squared Error Areas
+        this.points.forEach(pt => {
+          const predY = this.w * pt.x + this.b;
+          const actualPx = this.toPx(pt.x, pt.y, width, height);
+          const predPx = this.toPx(pt.x, predY, width, height);
+          const absErr = Math.abs(pt.y - predY);
+          const pxDiff = Math.abs(actualPx.py - predPx.py);
+
+          // Color transitions from fiery rose to emerald as error shrinks
+          const isLowErr = absErr < 5.5;
+          const beamColor = isLowErr ? 'rgba(52, 211, 153, 0.85)' : absErr < 14 ? 'rgba(251, 191, 36, 0.8)' : 'rgba(251, 113, 133, 0.85)';
+          const sqFill = isLowErr ? 'rgba(52, 211, 153, 0.14)' : absErr < 14 ? 'rgba(251, 191, 36, 0.12)' : 'rgba(251, 113, 133, 0.14)';
+
+          // Squared Error Visual Box
+          if (this.showSquares && pxDiff > 2) {
+            const topY = Math.min(actualPx.py, predPx.py);
+            ctx.fillStyle = sqFill;
+            ctx.strokeStyle = beamColor;
+            ctx.lineWidth = 1;
+            ctx.fillRect(actualPx.px, topY, pxDiff, pxDiff);
+            ctx.strokeRect(actualPx.px, topY, pxDiff, pxDiff);
+          }
+
+          // Vertical Error Laser Beam
+          ctx.beginPath();
+          ctx.moveTo(actualPx.px, actualPx.py);
+          ctx.lineTo(predPx.px, predPx.py);
+          ctx.strokeStyle = beamColor;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        });
+
+        // Regression Prediction Line (y = wx + b)
+        const lineStart = this.toPx(0, this.b, width, height);
+        const lineEnd = this.toPx(10.5, this.w * 10.5 + this.b, width, height);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(lineStart.px, lineStart.py);
+        ctx.lineTo(lineEnd.px, lineEnd.py);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3.5;
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 14;
+        ctx.stroke();
+        ctx.restore();
+
+        // Data Points
+        this.points.forEach(pt => {
+          const pos = this.toPx(pt.x, pt.y, width, height);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(pos.px, pos.py, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = '#c084fc';
+          ctx.shadowBlur = 10;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#a855f7';
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        ctx.restore(); // End clip
+
+        // Axes
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(p.left, p.top);
+        ctx.lineTo(p.left, p.top + plotH);
+        ctx.lineTo(p.left + plotW, p.top + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('Practice Hours (x)', p.left + plotW / 2, height - 12);
+
+        ctx.save();
+        ctx.translate(15, p.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('Mastery Score (y)', 0, 0);
+        ctx.restore();
+
+        // Compute MSE & Update UI
+        const mse = this.computeMSE(this.w, this.b);
+        const mseEl = document.getElementById('s2MseVal');
+        mseEl.textContent = mse.toFixed(1);
+
+        if (mse < AppState.progress.stage2BestMse) {
+          AppState.progress.stage2BestMse = mse;
+          document.getElementById('s2BestMse').textContent = mse.toFixed(1);
+        }
+
+        // Dynamic Color & Progress Bar
+        const normalizedLoss = Math.min(100, (mse / 350) * 100);
+        const barEl = document.getElementById('s2LossBar');
+        barEl.style.width = `${Math.max(4, normalizedLoss)}%`;
+
+        if (mse < 22) {
+          mseEl.className = 'text-4xl font-extrabold font-mono text-emerald-400';
+          barEl.className = 'h-full bg-emerald-400 transition-all duration-150';
+        } else if (mse < 90) {
+          mseEl.className = 'text-4xl font-extrabold font-mono text-amber-400';
+          barEl.className = 'h-full bg-amber-400 transition-all duration-150';
+        } else {
+          mseEl.className = 'text-4xl font-extrabold font-mono text-rose-400';
+          barEl.className = 'h-full bg-rose-500 transition-all duration-150';
+        }
+
+        // Contextual Tutor Hint
+        const hintEl = document.getElementById('s2TutorHint');
+        if (mse < 22) {
+          hintEl.textContent = 'Awesome fit! Look how tiny those emerald error squares became!';
+          hintEl.className = 'absolute top-3 right-3 max-w-[260px] pointer-events-none px-3 py-2 rounded-xl bg-emerald-950/90 border border-emerald-400/40 text-[11px] text-emerald-200 shadow-lg';
+        } else if (this.w < 5.5) {
+          hintEl.textContent = 'Hint: Your slope (w) is too flat. Increase Weight (w) to tilt the line upward!';
+          hintEl.className = 'absolute top-3 right-3 max-w-[260px] pointer-events-none px-3 py-2 rounded-xl bg-slate-900/90 border border-purple-400/30 text-[11px] text-purple-200 shadow-lg';
+        } else if (this.w > 9.5) {
+          hintEl.textContent = 'Hint: Your slope (w) is too steep! Lower Weight (w) slightly.';
+        } else {
+          hintEl.textContent = 'Hint: Great slope! Now fine-tune Bias (b) to shift the line vertically onto the dots.';
+        }
+
+        // Check Objective Completion
+        const badge = document.getElementById('s2StatusBadge');
+        const nextBtn = document.getElementById('toStage3Btn');
+        if (mse < 22.0) {
+          badge.textContent = 'OBJECTIVE MET ✓';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+          nextBtn.className = 'mt-4 w-full py-3.5 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer btn-emerald text-white pulse-complete';
+
+          if (!AppState.progress.stage2Done) {
+            AppState.progress.stage2Done = true;
+            playTone('success');
+            showToast('Stage 02 Complete! You minimized Loss down to ' + mse.toFixed(1) + '!');
+            updateGlobalProgress();
+          }
+        }
+      },
+
+      initInteractions() {
+        document.getElementById('s2WeightSlider').addEventListener('input', (e) => {
+          this.w = parseFloat(e.target.value);
+          this.syncSliders();
+          this.render();
+        });
+        document.getElementById('s2BiasSlider').addEventListener('input', (e) => {
+          this.b = parseFloat(e.target.value);
+          this.syncSliders();
+          this.render();
+        });
+        document.getElementById('s2ShowSquares').addEventListener('change', (e) => {
+          this.showSquares = e.target.checked;
+          playTone('tick', 'G5');
+          this.render();
+        });
+        document.getElementById('s2ResetBtn').addEventListener('click', () => {
+          playTone('tick', 'C5');
+          this.w = 1.5;
+          this.b = 48.0;
+          this.syncSliders();
+          this.render();
+        });
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 5. STAGE 03: GRADIENT DESCENT (AUTOMATED OPTIMIZATION)
+    // -------------------------------------------------------------------------
+    const Stage3 = {
+      // Mean-centered synthetic dataset so MSE(w) is an exact smooth parabola!
+      // Variance(x_c) = 4.0 => dL/dw = 8 * (w - wStar)
+      // Critical stability learning rate: alpha < 0.25
+      wStar: 1.85,
+      varianceX: 4.0,
+      minLoss: 1.6,
+      points: [
+        { xc: -2.8, y: -4.6 },
+        { xc: -2.2, y: -4.9 },
+        { xc: -1.5, y: -1.9 },
+        { xc: -0.9, y: -2.4 },
+        { xc: -0.3, y:  0.4 },
+        { xc:  0.4, y:  0.2 },
+        { xc:  1.1, y:  2.8 },
+        { xc:  1.8, y:  2.7 },
+        { xc:  2.4, y:  4.9 },
+        { xc:  2.9, y:  4.7 }
+      ],
+
+      w: -1.5,
+      lr: 0.06,
+      steps: 0,
+      history: [-1.5],
+      isPlaying: false,
+      timer: null,
+      status: 'READY', // 'READY' | 'TRAINING' | 'CONVERGED' | 'DIVERGED'
+
+      lossAt(w) {
+        // Exact parabolic loss landscape: L(w) = 4*(w - wStar)^2 + minLoss
+        return this.varianceX * Math.pow(w - this.wStar, 2) + this.minLoss;
+      },
+
+      gradAt(w) {
+        // Derivative dL/dw = 2 * varianceX * (w - wStar)
+        return 2 * this.varianceX * (w - this.wStar);
+      },
+
+      reset() {
+        this.stopAuto();
+        this.w = -1.5;
+        this.steps = 0;
+        this.history = [this.w];
+        this.status = 'READY';
+        this.updateStatusUI();
+        document.getElementById('s3LiveCalc').textContent = 'Click Step or Auto-Train to watch Gradient Descent!';
+        this.renderAll();
+      },
+
+      step() {
+        if (this.status === 'DIVERGED') {
+          this.reset();
+        }
+        const grad = this.gradAt(this.w);
+        const oldW = this.w;
+        const nextW = this.w - this.lr * grad;
+
+        this.steps++;
+        this.w = nextW;
+        this.history.push(nextW);
+        if (this.history.length > 45) this.history.shift();
+
+        // Update Live Equation Readout
+        document.getElementById('s3LiveCalc').innerHTML =
+          `<span class="text-cyan-300">${nextW.toFixed(2)}</span> = ${oldW.toFixed(2)} &minus; <span class="text-amber-300">${this.lr.toFixed(3)}</span> · (<span class="text-purple-300">${grad.toFixed(2)}</span>)`;
+
+        // Check Convergence or Divergence
+        const dist = Math.abs(this.w - this.wStar);
+        if (Math.abs(this.w) > 6.2 || !isFinite(this.w)) {
+          this.status = 'DIVERGED';
+          this.stopAuto();
+          playTone('alert');
+          showToast('Overshoot! Learning Rate α is too large — try lowering it.', 'bg-rose-500');
+        } else if (dist < 0.08) {
+          this.status = 'CONVERGED';
+          this.stopAuto();
+          if (!AppState.progress.stage3Done) {
+            AppState.progress.stage3Done = true;
+            AppState.progress.stage3BestSteps = this.steps;
+            AppState.progress.stage3BestLr = this.lr;
+            playTone('success');
+            showToast(`Stage 03 Complete! Converged in ${this.steps} steps (α = ${this.lr}).`);
+            updateGlobalProgress();
+          } else {
+            playTone('success');
+            if (this.steps < (AppState.progress.stage3BestSteps || 999)) {
+              AppState.progress.stage3BestSteps = this.steps;
+              AppState.progress.stage3BestLr = this.lr;
+              updateGlobalProgress();
+            }
+          }
+        } else {
+          this.status = 'TRAINING';
+          // Pitch rises gently as orb gets closer to valley bottom!
+          const notes = ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5'];
+          const idx = Math.min(notes.length - 1, Math.max(0, Math.floor((1 - Math.min(1, dist / 3.5)) * notes.length)));
+          playTone('tick', notes[idx]);
+        }
+
+        this.updateStatusUI();
+        this.renderAll();
+      },
+
+      toggleAuto() {
+        if (this.isPlaying) {
+          this.stopAuto();
+        } else {
+          if (this.status === 'CONVERGED' || this.status === 'DIVERGED') {
+            this.reset();
+          }
+          this.isPlaying = true;
+          document.getElementById('s3PlayText').textContent = 'Pause';
+          this.step();
+          this.timer = setInterval(() => {
+            if (!this.isPlaying) return;
+            this.step();
+          }, 340);
+        }
+      },
+
+      stopAuto() {
+        this.isPlaying = false;
+        clearInterval(this.timer);
+        this.timer = null;
+        document.getElementById('s3PlayText').textContent = 'Auto-Train';
+      },
+
+      updateStatusUI() {
+        document.getElementById('s3StepCount').textContent = this.steps;
+        document.getElementById('s3WeightLive').textContent = `w = ${this.w.toFixed(2)}`;
+        document.getElementById('s3GradLabel').textContent = `Gradient: ${this.gradAt(this.w).toFixed(2)}`;
+
+        const pill = document.getElementById('s3StatePill');
+        const feedback = document.getElementById('s3FeedbackBox');
+        const badge = document.getElementById('s3StatusBadge');
+        const nextBtn = document.getElementById('toStage4Btn');
+
+        if (this.status === 'CONVERGED') {
+          pill.textContent = 'CONVERGED AT MINIMUM ✓';
+          pill.className = 'px-3 py-1 rounded-full text-xs font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+          feedback.innerHTML = `<strong>Success!</strong> The algorithm found the optimal weight (<strong>w ≈ ${this.wStar}</strong>) in <strong>${this.steps} steps</strong> without human guessing!`;
+          feedback.className = 'p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-xs text-emerald-200 leading-relaxed';
+
+          badge.textContent = 'OBJECTIVE MET ✓';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+          nextBtn.className = 'mt-4 w-full py-3.5 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer btn-primary text-white pulse-complete';
+        } else if (this.status === 'DIVERGED') {
+          pill.textContent = 'EXPLODED / DIVERGED!';
+          pill.className = 'px-3 py-1 rounded-full text-xs font-mono bg-rose-500/20 text-rose-300 border border-rose-400/40';
+          feedback.innerHTML = `<strong>Divergence Alert!</strong> With <strong>&alpha; = ${this.lr.toFixed(3)}</strong>, each step overshoots further up the opposite wall. Lower &alpha; (try 0.06) and Reset!`;
+          feedback.className = 'p-3 rounded-xl bg-rose-500/15 border border-rose-400/35 text-xs text-rose-200 leading-relaxed';
+        } else if (this.status === 'TRAINING') {
+          pill.textContent = 'DESCENDING...';
+          pill.className = 'px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/20 text-cyan-300 border border-cyan-400/40';
+        } else {
+          pill.textContent = 'READY TO TRAIN';
+          pill.className = 'px-3 py-1 rounded-full text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700';
+          feedback.innerHTML = '<strong>Warm-Up Mission:</strong> Tune &alpha; and run Gradient Descent until the orb settles cleanly at the bottom of the valley.';
+          feedback.className = 'p-3 rounded-xl bg-emerald-500/10 border border-emerald-400/20 text-xs text-emerald-200 leading-relaxed';
+        }
+      },
+
+      renderAll() {
+        this.renderLossLandscape();
+        this.renderFitCanvas();
+      },
+
+      renderLossLandscape() {
+        const canvas = document.getElementById('canvasStage3Loss');
+        const info = fitCanvas(canvas);
+        if (!info) return;
+        const { ctx, w: width, h: height } = info;
+        const pad = { top: 24, right: 20, bottom: 34, left: 36 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        // Display domain: w in [-2.5, 6.2], L in [0, 75]
+        const wMin = -2.5, wMax = 6.2;
+        const lMax = 75;
+        const mapW = (val) => pad.left + ((val - wMin) / (wMax - wMin)) * plotW;
+        const mapL = (val) => pad.top + (1 - Math.min(lMax, val) / lMax) * plotH;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // Subtle Grid
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const y = pad.top + (i / 4) * plotH;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + plotW, y);
+          ctx.stroke();
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(pad.left, pad.top, plotW, plotH);
+        ctx.clip();
+
+        // Draw Shaded Area Under Loss Parabola
+        ctx.beginPath();
+        let started = false;
+        for (let px = 0; px <= plotW; px += 3) {
+          const wVal = wMin + (px / plotW) * (wMax - wMin);
+          const lVal = this.lossAt(wVal);
+          const x = pad.left + px;
+          const y = mapL(lVal);
+          if (!started) { ctx.moveTo(x, y); started = true; }
+          else ctx.lineTo(x, y);
+        }
+        ctx.lineTo(pad.left + plotW, pad.top + plotH);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.closePath();
+
+        const gradFill = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+        gradFill.addColorStop(0, 'rgba(168, 85, 247, 0.25)');
+        gradFill.addColorStop(1, 'rgba(16, 185, 129, 0.03)');
+        ctx.fillStyle = gradFill;
+        ctx.fill();
+
+        // Draw Neon Loss Curve
+        ctx.beginPath();
+        for (let px = 0; px <= plotW; px += 2) {
+          const wVal = wMin + (px / plotW) * (wMax - wMin);
+          const lVal = this.lossAt(wVal);
+          const x = pad.left + px;
+          const y = mapL(lVal);
+          if (px === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 2.8;
+        ctx.shadowColor = '#a855f7';
+        ctx.shadowBlur = 10;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Global Minimum Beacon
+        const minX = mapW(this.wStar);
+        const minY = mapL(this.minLoss);
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.moveTo(minX, minY);
+        ctx.lineTo(minX, pad.top + plotH);
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.arc(minX, minY, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#34d399';
+        ctx.fill();
+
+        // Draw Jump Path Trail (History)
+        if (this.history.length > 1) {
+          ctx.beginPath();
+          this.history.forEach((hw, idx) => {
+            const x = mapW(hw);
+            const y = mapL(this.lossAt(hw));
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = this.status === 'DIVERGED' ? 'rgba(251, 113, 133, 0.7)' : 'rgba(34, 211, 238, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([3, 3]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Breadcrumb Dots
+          this.history.slice(0, -1).forEach(hw => {
+            ctx.beginPath();
+            ctx.arc(mapW(hw), mapL(this.lossAt(hw)), 3, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(34, 211, 238, 0.5)';
+            ctx.fill();
+          });
+        }
+
+        // Current Orb Position & Tangent Slope Vector
+        const curX = mapW(this.w);
+        const curL = this.lossAt(this.w);
+        const curY = mapL(curL);
+        const slope = this.gradAt(this.w);
+
+        // Tangent line segment
+        const dw = 0.85;
+        const tx1 = mapW(this.w - dw);
+        const ty1 = mapL(curL - slope * dw);
+        const tx2 = mapW(this.w + dw);
+        const ty2 = mapL(curL + slope * dw);
+        ctx.beginPath();
+        ctx.moveTo(tx1, ty1);
+        ctx.lineTo(tx2, ty2);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Glowing Plasma Orb
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(curX, curY, 8, 0, Math.PI * 2);
+        const orbColor = this.status === 'CONVERGED' ? '#34d399' : this.status === 'DIVERGED' ? '#fb7185' : '#22d3ee';
+        ctx.fillStyle = orbColor;
+        ctx.shadowColor = orbColor;
+        ctx.shadowBlur = 18;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore(); // End clip
+
+        // Axes & Labels
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.lineTo(pad.left + plotW, pad.top + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('Weight Parameter (w)', pad.left + plotW / 2, height - 10);
+        ctx.fillStyle = '#34d399';
+        ctx.fillText('min', minX, pad.top + plotH + 12);
+      },
+
+      renderFitCanvas() {
+        const canvas = document.getElementById('canvasStage3Fit');
+        const info = fitCanvas(canvas);
+        if (!info) return;
+        const { ctx, w: width, h: height } = info;
+        const pad = { top: 24, right: 20, bottom: 34, left: 36 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        const mapX = (xc) => pad.left + ((xc + 3.4) / 6.8) * plotW;
+        const mapY = (y) => pad.top + (1 - (y + 7.5) / 15) * plotH;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // Crosshair axes at (0,0)
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, mapY(0));
+        ctx.lineTo(pad.left + plotW, mapY(0));
+        ctx.moveTo(mapX(0), pad.top);
+        ctx.lineTo(mapX(0), pad.top + plotH);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(pad.left, pad.top, plotW, plotH);
+        ctx.clip();
+
+        // Residual Beams
+        this.points.forEach(pt => {
+          const pred = this.w * pt.xc;
+          const p1 = { x: mapX(pt.xc), y: mapY(pt.y) };
+          const p2 = { x: mapX(pt.xc), y: mapY(pred) };
+          const err = Math.abs(pt.y - pred);
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = err < 1.2 ? 'rgba(52, 211, 153, 0.7)' : 'rgba(251, 113, 133, 0.65)';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        });
+
+        // Live Fitted Line
+        const pStart = { x: mapX(-3.4), y: mapY(this.w * -3.4) };
+        const pEnd = { x: mapX(3.4), y: mapY(this.w * 3.4) };
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pStart.x, pStart.y);
+        ctx.lineTo(pEnd.x, pEnd.y);
+        ctx.strokeStyle = this.status === 'CONVERGED' ? '#34d399' : this.status === 'DIVERGED' ? '#fb7185' : '#22d3ee';
+        ctx.lineWidth = 3;
+        ctx.shadowColor = ctx.strokeStyle;
+        ctx.shadowBlur = 12;
+        ctx.stroke();
+        ctx.restore();
+
+        // Data Points
+        this.points.forEach(pt => {
+          ctx.beginPath();
+          ctx.arc(mapX(pt.xc), mapY(pt.y), 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fill();
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+
+        ctx.restore();
+
+        // Border Frame
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.lineTo(pad.left + plotW, pad.top + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('Centered Feature (x) vs Output (y)', pad.left + plotW / 2, height - 10);
+      },
+
+      initInteractions() {
+        const lrSlider = document.getElementById('s3LrSlider');
+        const lrVal = document.getElementById('s3LrVal');
+
+        const setLR = (val) => {
+          this.lr = val;
+          lrSlider.value = val;
+          lrVal.textContent = val.toFixed(3);
+          document.querySelectorAll('.lr-preset').forEach(btn => {
+            const bVal = parseFloat(btn.dataset.lr);
+            if (Math.abs(bVal - val) < 0.002) {
+              btn.classList.add('ring-2', 'ring-cyan-400/60');
+            } else {
+              btn.classList.remove('ring-2', 'ring-cyan-400/60');
+            }
+          });
+        };
+
+        lrSlider.addEventListener('input', (e) => {
+          setLR(parseFloat(e.target.value));
+        });
+
+        document.querySelectorAll('.lr-preset').forEach(btn => {
+          btn.addEventListener('click', () => {
+            playTone('tick', 'F5');
+            setLR(parseFloat(btn.dataset.lr));
+            this.reset();
+          });
+        });
+
+        document.getElementById('s3PlayBtn').addEventListener('click', () => this.toggleAuto());
+        document.getElementById('s3StepBtn').addEventListener('click', () => {
+          this.stopAuto();
+          this.step();
+        });
+        document.getElementById('s3ResetBtn').addEventListener('click', () => {
+          playTone('tick', 'C5');
+          this.reset();
+        });
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 6. STAGE 04: INTUITION QUIZ & TELEMETRY REPORT CARD
+    // -------------------------------------------------------------------------
+    const QuizQuestions = [
+      {
+        q: '1. What is the main purpose of a Loss Function (like MSE)?',
+        options: [
+          'To measure how wrong the model’s predictions are compared to real data',
+          'To delete noisy data points from the dataset automatically',
+          'To make the graphics render faster on a GPU'
+        ],
+        correct: 0,
+        explain: 'Exactly! Loss converts errors into a single score so the algorithm knows whether it is improving.'
+      },
+      {
+        q: '2. In a linear model y = wx + b, what do Weight (w) and Bias (b) control?',
+        options: [
+          'The color and thickness of the graph',
+          'The slope (tilt) and vertical shift of the prediction line',
+          'The number of data points in the training set'
+        ],
+        correct: 1,
+        explain: 'Spot on! Weight (w) rotates the slope, and Bias (b) slides the line up or down.'
+      },
+      {
+        q: '3. What happens if your Learning Rate (α) is set too high in Gradient Descent?',
+        options: [
+          'The model instantly reaches 100% accuracy every time',
+          'The orb stops moving completely',
+          'The steps overshoot the valley minimum and bounce/explode outward'
+        ],
+        correct: 2,
+        explain: 'Nailed it! Too big a step leaps right past the minimum and causes divergence.'
+      }
+    ];
+
+    function buildQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = '';
+
+      QuizQuestions.forEach((item, qIdx) => {
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl glass-subtle space-y-2.5';
+
+        const title = document.createElement('div');
+        title.className = 'text-sm font-semibold text-white';
+        title.textContent = item.q;
+        card.appendChild(title);
+
+        const optsWrap = document.createElement('div');
+        optsWrap.className = 'space-y-2';
+
+        const explainEl = document.createElement('div');
+        explainEl.className = 'hidden text-xs p-2.5 rounded-xl mt-2';
+
+        item.options.forEach((optText, oIdx) => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm bg-slate-900/75 border border-slate-700/70 text-slate-300 hover:border-cyan-400/50 hover:text-white transition cursor-pointer';
+          btn.textContent = optText;
+
+          btn.addEventListener('click', () => {
+            AppState.progress.quizAnswers[qIdx] = oIdx;
+
+            // Reset sibling button styles
+            Array.from(optsWrap.children).forEach((child, idx) => {
+              child.className = 'w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm bg-slate-900/75 border border-slate-700/70 text-slate-400 transition cursor-pointer';
+              if (idx === oIdx) {
+                if (oIdx === item.correct) {
+                  child.className = 'w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm bg-emerald-500/20 border border-emerald-400 text-emerald-200 font-medium transition cursor-pointer';
+                } else {
+                  child.className = 'w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm bg-rose-500/20 border border-rose-400 text-rose-200 font-medium transition cursor-pointer';
+                }
+              }
+            });
+
+            explainEl.classList.remove('hidden');
+            if (oIdx === item.correct) {
+              playTone('tick', 'G5');
+              explainEl.textContent = '✓ ' + item.explain;
+              explainEl.className = 'text-xs p-2.5 rounded-xl mt-2 bg-emerald-500/15 border border-emerald-400/30 text-emerald-200';
+            } else {
+              playTone('alert');
+              explainEl.textContent = 'Not quite — try another option!';
+              explainEl.className = 'text-xs p-2.5 rounded-xl mt-2 bg-rose-500/15 border border-rose-400/30 text-rose-200';
+            }
+
+            // Recompute Quiz Score
+            let score = 0;
+            AppState.progress.quizAnswers.forEach((ans, idx) => {
+              if (ans === QuizQuestions[idx].correct) score++;
+            });
+            AppState.progress.quizScore = score;
+            if (score === 3) {
+              playTone('success');
+              showToast('Perfect 3/3 on Intuition Check! Telemetry Card Updated.');
+            }
+            updateGlobalProgress();
+          });
+
+          optsWrap.appendChild(btn);
+        });
+
+        card.appendChild(optsWrap);
+        card.appendChild(explainEl);
+        container.appendChild(card);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. GLOBAL NAVIGATION & TELEMETRY SYNC
+    // -------------------------------------------------------------------------
+    function updateGlobalProgress() {
+      const p = AppState.progress;
+      let pct = 0;
+      if (p.stage1Done) pct += 25;
+      if (p.stage2Done) pct += 25;
+      if (p.stage3Done) pct += 25;
+      pct += Math.round((p.quizScore / 3) * 25);
+
+      // Header progress bar
+      document.getElementById('globalProgressBar').style.width = `${pct}%`;
+      document.getElementById('globalProgressText').textContent = `${pct}%`;
+
+      // Update Stepper Dots
+      const doneFlags = [p.stage1Done, p.stage2Done, p.stage3Done, p.quizScore === 3];
+      document.querySelectorAll('.stage-tab').forEach((tab, idx) => {
+        const dot = tab.querySelector('.stage-dot');
+        if (doneFlags[idx]) {
+          dot.className = 'stage-dot w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+        }
+      });
+
+      // Update Screenshot Telemetry Card
+      document.getElementById('cardMasteryPct').textContent = `${pct}%`;
+
+      const rep1 = document.getElementById('repStage1');
+      if (p.stage1Done) {
+        rep1.textContent = `${p.stage1BestAcc}% ✓`;
+        rep1.className = 'font-bold text-emerald-400';
+      } else if (p.stage1BestAcc > 0) {
+        rep1.textContent = `${p.stage1BestAcc}% (Goal 90%)`;
+        rep1.className = 'font-bold text-amber-300';
+      }
+
+      const rep2 = document.getElementById('repStage2');
+      if (p.stage2Done) {
+        rep2.textContent = `MSE ${p.stage2BestMse.toFixed(1)} ✓`;
+        rep2.className = 'font-bold text-emerald-400';
+      } else if (p.stage2BestMse < Infinity) {
+        rep2.textContent = `MSE ${p.stage2BestMse.toFixed(1)} (Goal <22)`;
+        rep2.className = 'font-bold text-amber-300';
+      }
+
+      const rep3 = document.getElementById('repStage3');
+      if (p.stage3Done) {
+        rep3.textContent = `${p.stage3BestSteps} steps (α=${p.stage3BestLr}) ✓`;
+        rep3.className = 'font-bold text-emerald-400';
+      }
+
+      const rep4 = document.getElementById('repStage4');
+      rep4.textContent = `${p.quizScore} / 3 Correct${p.quizScore === 3 ? ' ✓' : ''}`;
+      rep4.className = p.quizScore === 3 ? 'font-bold text-emerald-400' : 'font-bold text-cyan-300';
+
+      // Rank & Status Badge
+      const rankTitle = document.getElementById('cardRankTitle');
+      const rankEmoji = document.getElementById('cardRankEmoji');
+      const cardBadge = document.getElementById('cardStatusBadge');
+
+      if (pct === 100) {
+        rankTitle.textContent = 'Rank: Gradient Architect';
+        rankEmoji.innerHTML = '&#x1F3C6;';
+        cardBadge.textContent = 'MODULE 01 CLEARED ✓';
+        cardBadge.className = 'px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+      } else if (pct >= 50) {
+        rankTitle.textContent = 'Rank: Loss Explorer';
+        rankEmoji.innerHTML = '&#x26A1;';
+        cardBadge.textContent = 'STRONG PROGRESS';
+        cardBadge.className = 'px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40';
+      } else {
+        rankTitle.textContent = 'Rank: Neural Apprentice';
+        rankEmoji.innerHTML = '&#x1F680;';
+      }
+
+      const now = new Date();
+      document.getElementById('cardTimestamp').textContent =
+        `MODULE 01 // ${now.toLocaleDateString()} ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    }
+
+    function switchStage(stageNum) {
+      AppState.currentStage = stageNum;
+      Stage3.stopAuto();
+
+      // Show/Hide Stage Sections
+      for (let i = 1; i <= 4; i++) {
+        const sec = document.getElementById(`stage${i}`);
+        if (i === stageNum) sec.classList.remove('hidden');
+        else sec.classList.add('hidden');
+      }
+
+      // Highlight Active Nav Button
+      document.querySelectorAll('.stage-tab').forEach(tab => {
+        const s = parseInt(tab.dataset.stage, 10);
+        if (s === stageNum) {
+          tab.className = 'stage-tab px-2.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer border border-cyan-400/50 bg-cyan-500/15 text-cyan-200 shadow-[0_0_20px_rgba(34,211,238,0.15)]';
+        } else {
+          tab.className = 'stage-tab px-2.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer border border-slate-700/60 bg-slate-900/50 text-slate-400 hover:text-slate-200';
+        }
+      });
+
+      // Re-render newly visible canvas after browser layout pass
+      requestAnimationFrame(() => {
+        if (stageNum === 1) Stage1.render();
+        if (stageNum === 2) Stage2.render();
+        if (stageNum === 3) Stage3.renderAll();
+        if (stageNum === 4) updateGlobalProgress();
+      });
+    }
+
+    // Pulse animation loop specifically for Stage 1 misclassified rings
+    function stage1PulseLoop() {
+      if (AppState.currentStage === 1) {
+        Stage1.render();
+      }
+      requestAnimationFrame(stage1PulseLoop);
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. BOOTSTRAP ON WINDOW LOAD
+    // -------------------------------------------------------------------------
+    window.addEventListener('load', () => {
+      initBgParticles();
+      animateBgParticles();
+
+      Stage1.initInteractions();
+      Stage1.generateData();
+
+      Stage2.initInteractions();
+      Stage2.syncSliders();
+
+      Stage3.initInteractions();
+      buildQuiz();
+      updateGlobalProgress();
+      stage1PulseLoop();
+
+      // Launch Button (Initializes WebAudio safely on user interaction)
+      document.getElementById('startLabBtn').addEventListener('click', () => {
+        initAudio();
+        playTone('success');
+        const overlay = document.getElementById('introOverlay');
+        overlay.classList.add('opacity-0', 'pointer-events-none', 'scale-105');
+        setTimeout(() => overlay.classList.add('hidden'), 500);
+        Stage1.render();
+      });
+
+      // Navigation Tabs
+      document.querySelectorAll('.stage-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          initAudio();
+          playTone('tick', 'D5');
+          switchStage(parseInt(tab.dataset.stage, 10));
+        });
+      });
+
+      // Next Stage Buttons
+      document.getElementById('toStage2Btn').addEventListener('click', () => {
+        playTone('tick', 'E5');
+        switchStage(2);
+      });
+      document.getElementById('toStage3Btn').addEventListener('click', () => {
+        playTone('tick', 'F5');
+        switchStage(3);
+      });
+      document.getElementById('toStage4Btn').addEventListener('click', () => {
+        playTone('tick', 'G5');
+        switchStage(4);
+      });
+
+      // Sound Toggle Buttons (Desktop & Mobile)
+      const toggleSound = () => {
+        initAudio();
+        AppState.soundEnabled = !AppState.soundEnabled;
+        document.querySelectorAll('.sound-icon-text').forEach(el => {
+          el.textContent = AppState.soundEnabled ? 'SFX: ON' : 'SFX: OFF';
+        });
+        if (AppState.soundEnabled) playTone('tick', 'C5');
+      };
+      document.getElementById('soundToggleDesktop').addEventListener('click', toggleSound);
+      document.getElementById('soundToggleMobile').addEventListener('click', toggleSound);
+
+      // Handle Responsive Window Resize cleanly
+      window.addEventListener('resize', () => {
+        initBgParticles();
+        if (AppState.currentStage === 1) Stage1.render();
+        if (AppState.currentStage === 2) Stage2.render();
+        if (AppState.currentStage === 3) Stage3.renderAll();
+      });
+    });
+  </script>
+</body>
+</html>

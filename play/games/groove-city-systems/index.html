@@ -1,0 +1,2808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Groove City Systems | LearnFun</title><meta name="description" content="Warm up for systems of equations at a comic-book disco."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+  
+
+  <!-- Expressive Comic & Legible Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="../lib/tailwind.js"></script>
+
+  <!-- GSAP for Snappy Comic Animations -->
+  <script src="../lib/gsap.js"></script>
+
+  <!-- Tone.js for Interactive Musical Synthesis & Meditative Chill Groove -->
+  <script src="../lib/tone.js"></script>
+
+  <style>
+    /* =====================================================================
+       COMIC-BOOK DESIGN TOKENS & ACCESSIBLE SCALING
+       ===================================================================== */
+    :root {
+      --paper: #FFFDF5;
+      --ink: #18181B;
+      --cyan: #06B6D4;
+      --coral: #F43F5E;
+      --gold: #FACC15;
+      --mint: #22C55E;
+      --violet: #8B5CF6;
+      --sky: #E0F2FE;
+      --font-scale: 1;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--paper);
+      color: var(--ink);
+      /* Subtle comic halftone dot pattern */
+      background-image:
+        radial-gradient(rgba(24, 24, 27, 0.08) 1.4px, transparent 1.4px),
+        radial-gradient(rgba(6, 182, 212, 0.06) 1.4px, transparent 1.4px);
+      background-size: 22px 22px;
+      background-position: 0 0, 11px 11px;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    .font-comic-title {
+      font-family: 'Bangers', cursive;
+      letter-spacing: 0.06em;
+    }
+
+    .font-comic-ui {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Thick Ink Comic Panels */
+    .comic-panel {
+      background: #FFFFFF;
+      border: 3.5px solid var(--ink);
+      border-radius: 1.25rem;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    .comic-panel-soft {
+      background: #FFFDF5;
+      border: 3px solid var(--ink);
+      border-radius: 1.1rem;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    /* Tactile Comic Buttons (48px+ touch target) */
+    .comic-btn {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      border: 3px solid var(--ink);
+      border-radius: 0.95rem;
+      box-shadow: 4px 4px 0 var(--ink);
+      min-height: 48px;
+      min-width: 48px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    .comic-btn:hover:not(:disabled) {
+      transform: translate(-1.5px, -1.5px);
+      box-shadow: 5.5px 5.5px 0 var(--ink);
+    }
+
+    .comic-btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .comic-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Speech Bubble Pointer */
+    .speech-bubble {
+      position: relative;
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      border-radius: 1.15rem;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    /* Floating Comic Sound Burst Badge (ZAP! HARMONY! POOF!) */
+    .sfx-burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 90;
+      font-family: 'Bangers', cursive;
+      font-size: 2.3rem;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.9rem;
+      border: 3.5px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 4px 4px 0 var(--ink);
+      transform-origin: center;
+    }
+
+    /* Focus Mode: hides decorative chrome cleanly for live screen-share */
+    body.focus-mode .hide-in-focus {
+      display: none !important;
+    }
+
+    /* Custom Chunky Comic Range Sliders */
+    input[type="range"].comic-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 14px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      background: #FEF9C3;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].comic-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 3px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: grab;
+    }
+
+    input[type="range"].comic-slider::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 3px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: grab;
+    }
+
+    /* Responsive Canvas Container */
+    .stage-canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 410px;
+      border: 3.5px solid var(--ink);
+      border-radius: 1.15rem;
+      overflow: hidden;
+      background: #FFFFFF;
+      box-shadow: 4px 4px 0 var(--ink);
+      touch-action: none;
+    }
+
+    .stage-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Animated Equalizer Bars for Chill Groove Indicator */
+    .eq-bar {
+      width: 4px;
+      border-radius: 3px;
+      background: var(--ink);
+      animation: eqBounce 0.7s ease-in-out infinite alternate;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.15s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+    .eq-paused .eq-bar { animation-play-state: paused; height: 5px !important; }
+
+    @keyframes eqBounce {
+      0% { height: 5px; }
+      100% { height: 17px; }
+    }
+
+    /* Sticker Drag Glow */
+    .sticker-pill {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .sticker-pill.selected-sticker {
+      transform: scale(1.06) rotate(-2deg);
+      box-shadow: 0 0 0 4px #FACC15, 5px 5px 0 #18181B;
+    }
+
+    /* Cancelled Item Animation Class */
+    .cancelled-fade {
+      opacity: 0.25;
+      text-decoration: line-through;
+      transform: scale(0.85);
+      transition: all 0.35s ease;
+    }
+  </style>
+</head>
+<body class="p-2 sm:p-4 md:p-5">
+
+  <!-- =====================================================================
+       TOP COMIC CONTROL HEADER (Always Accessible, Screen-Share Ready)
+       ===================================================================== -->
+  <header class="max-w-6xl mx-auto mb-4">
+    <div class="comic-panel px-3 py-2.5 sm:px-5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5 bg-gradient-to-r from-amber-100 via-white to-cyan-100">
+      <!-- Left: Brand + Mission Badge -->
+      <div class="flex items-center gap-3">
+        <button id="btn-home-screen" class="comic-btn bg-yellow-300 px-3 py-1.5 text-sm sm:text-base" title="Back to Arcade Launch Screen">
+          <span>🎸</span>
+          <span class="font-comic-title text-xl tracking-wider">GROOVE CITY</span>
+        </button>
+        <div class="hide-in-focus hidden sm:block">
+          <p class="font-comic-ui font-bold text-sm leading-tight text-zinc-900">App 1: Warm-Up Arcade</p>
+          <p class="text-xs font-bold text-zinc-600">Algebra 1 • Systems of equations</p>
+        </div>
+      </div>
+
+      <!-- Center: Progress Stars -->
+      <div class="flex items-center gap-2 bg-white border-2 border-zinc-900 rounded-full px-3.5 py-1.5 shadow-[2px_2px_0_#18181B]">
+        <span class="text-lg">⭐</span>
+        <span class="font-comic-ui font-bold text-sm sm:text-base" id="header-stars">0 / 12 Stars</span>
+        <span class="hidden md:inline text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-200 border border-zinc-900" id="header-rank">Rookie Tuner</span>
+      </div>
+
+      <!-- Right: Audio, Font Scale, Focus Mode & Teacher Tools -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- Chill Beat Toggle -->
+        <button id="btn-beat-toggle" class="comic-btn bg-violet-200 px-2.5 py-1 text-xs sm:text-sm" aria-label="Toggle Chill Groove Beat" title="Toggle Meditative Chill-EDM Beat">
+          <div id="eq-indicator" class="flex items-end gap-0.5 h-4 eq-paused">
+            <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+          </div>
+          <span id="beat-label">Beat: Off</span>
+        </button>
+
+        <!-- SFX Mute Toggle -->
+        <button id="btn-sfx-toggle" class="comic-btn bg-cyan-200 px-2.5 py-1 text-xs sm:text-sm" aria-label="Toggle Instrument Sound Effects" title="Toggle Musical SFX">
+          <span id="sfx-icon">🔊</span>
+          <span class="hidden sm:inline" id="sfx-label">SFX On</span>
+        </button>
+
+        <!-- Font Scale A / A+ / A++ -->
+        <button id="btn-font-scale" class="comic-btn bg-white px-2.5 py-1 text-xs sm:text-sm" title="Change Text Size for Screen-Sharing">
+          <span id="font-scale-label">A</span>
+        </button>
+
+        <!-- Focus Mode Toggle -->
+        <button id="btn-focus-mode" class="comic-btn bg-amber-200 px-2.5 py-1 text-xs sm:text-sm" title="Focus Mode: Hide Extra Panels">
+          <span>🎯</span>
+          <span class="hidden md:inline" id="focus-label">Focus</span>
+        </button>
+
+        <!-- Teacher / Parent Drawer Button -->
+        <button id="btn-teacher-toggle" class="comic-btn bg-rose-200 px-2.5 py-1 text-xs sm:text-sm hide-in-focus" title="Teacher Diagnostics & Solutions">
+          <span>📋</span>
+          <span class="hidden md:inline">Teacher</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Game Mission Switcher Tabs (Visible when inside Arcade) -->
+    <nav id="arcade-nav" class="hidden mt-3 grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <button data-game="0" class="game-tab comic-btn bg-cyan-200 px-3 py-2 text-left justify-between text-sm sm:text-base">
+        <span>🌮 1. Balance Beat</span>
+        <span class="tab-stars text-xs bg-white border-2 border-zinc-900 rounded-full px-2 py-0.5">0/3⭐</span>
+      </button>
+      <button data-game="1" class="game-tab comic-btn bg-yellow-200 px-3 py-2 text-left justify-between text-sm sm:text-base">
+        <span>🎩 2. Mind-Reader Trick!</span>
+        <span class="tab-stars text-xs bg-white border-2 border-zinc-900 rounded-full px-2 py-0.5">0/3⭐</span>
+      </button>
+      <button data-game="2" class="game-tab comic-btn bg-rose-200 px-3 py-2 text-left justify-between text-sm sm:text-base">
+        <span>⚡ 3. Laser Stage</span>
+        <span class="tab-stars text-xs bg-white border-2 border-zinc-900 rounded-full px-2 py-0.5">0/3⭐</span>
+      </button>
+      <button data-game="3" class="game-tab comic-btn bg-emerald-200 px-3 py-2 text-left justify-between text-sm sm:text-base">
+        <span>🎟️ 4. Swap & VIP Rope</span>
+        <span class="tab-stars text-xs bg-white border-2 border-zinc-900 rounded-full px-2 py-0.5">0/3⭐</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- =====================================================================
+       MAIN APPLICATION STAGE
+       ===================================================================== -->
+  <main class="max-w-6xl mx-auto">
+
+    <!-- ================================================================
+         SCREEN 1: INDIVIDUAL LAUNCH SCREEN (Comic Mission Briefing)
+         ================================================================ -->
+    <section id="screen-launch" class="space-y-5">
+      <div class="comic-panel p-5 sm:p-8 bg-gradient-to-br from-yellow-100 via-white to-cyan-100 relative overflow-hidden">
+        <!-- Comic Issue Badge -->
+        <div class="inline-flex items-center gap-2 bg-rose-500 text-white border-3 border-zinc-900 rounded-full px-4 py-1 font-comic-ui font-bold text-sm shadow-[3px_3px_0_#18181B] mb-4">
+          <span>ISSUE #1</span>
+          <span>•</span>
+          <span>WARM-UP ARCADE + MATH MAGIC TRICK!</span>
+        </div>
+
+        <div class="grid md:grid-cols-12 gap-6 items-center">
+          <!-- Left Story & CTA -->
+          <div class="md:col-span-7 space-y-4">
+            <h1 class="font-comic-title text-4xl sm:text-6xl text-zinc-900 leading-none drop-shadow-[3px_3px_0_#FACC15]">
+              THE HARMONY SQUAD VS. DOCTOR MIS-SIGN!
+            </h1>
+            <p class="text-base sm:text-lg font-bold text-zinc-800 leading-relaxed">
+              Oh no! <span class="bg-rose-200 px-1.5 rounded border border-zinc-900">Doctor Mis-Sign</span> scrambled Groove City's snack truck prices, stage lasers, and VIP ropes! Before we open formal Algebra 1 equations, warm up your math superpowers—and learn the legendary <span class="bg-yellow-300 px-1.5 rounded border border-zinc-900 font-extrabold">Mind-Reader Sum &amp; Difference Trick</span>!
+            </p>
+
+            <!-- Student Name Quick Personalizer -->
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <label for="student-name-input" class="font-comic-ui font-bold text-sm text-zinc-700">Band Member Name:</label>
+              <input id="student-name-input" type="text" maxlength="24" placeholder="Explorer" class="border-3 border-zinc-900 rounded-xl px-3.5 py-2 font-comic-ui font-bold bg-white shadow-[3px_3px_0_#18181B] focus:outline-none focus:ring-4 focus:ring-cyan-300 w-48" />
+            </div>
+
+            <!-- Launch Buttons -->
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button id="btn-start-arcade" class="comic-btn bg-emerald-400 hover:bg-emerald-300 px-6 py-3.5 text-xl text-zinc-900">
+                <span>🚀</span>
+                <span>START WARM-UP ARCADE!</span>
+              </button>
+              <button id="btn-jump-trick" class="comic-btn bg-yellow-300 hover:bg-yellow-200 px-5 py-3.5 text-lg text-zinc-900">
+                <span>🎩</span>
+                <span>TRY THE MAGIC TRICK FIRST!</span>
+              </button>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-zinc-600">
+              🎵 Untimed &amp; chill • Every click makes music! • Turn on the Chill Beat anytime in the top bar.
+            </p>
+          </div>
+
+          <!-- Right: Comic Mascot Squad SVG Card -->
+          <div class="md:col-span-5">
+            <div class="comic-panel-soft p-4 bg-white">
+              <!-- Inline SVG Comic Band Illustration -->
+              <svg viewBox="0 0 360 230" class="w-full h-auto" role="img" aria-label="The Harmony Squad mascots: Captain Coord, Subby the Swap-Cat, and DJ Elimi-Nate">
+                <!-- Comic starburst backdrop -->
+                <rect x="6" y="6" width="348" height="218" rx="18" fill="#E0F2FE" stroke="#18181B" stroke-width="4" />
+                <polygon points="180,18 200,72 258,52 222,102 278,128 216,144 238,200 180,168 122,200 144,144 82,128 138,102 102,52 160,72" fill="#FEF08A" stroke="#18181B" stroke-width="3" />
+
+                <!-- Mascot 1: Captain Coord (Cyan) -->
+                <g transform="translate(36, 75)">
+                  <circle cx="42" cy="48" r="34" fill="#06B6D4" stroke="#18181B" stroke-width="4" />
+                  <!-- Grid Sunglasses -->
+                  <rect x="14" y="34" width="24" height="16" rx="4" fill="#18181B" />
+                  <rect x="46" y="34" width="24" height="16" rx="4" fill="#18181B" />
+                  <line x1="38" y1="42" x2="46" y2="42" stroke="#18181B" stroke-width="4" />
+                  <line x1="26" y1="34" x2="26" y2="50" stroke="#FACC15" stroke-width="2" />
+                  <line x1="58" y1="34" x2="58" y2="50" stroke="#FACC15" stroke-width="2" />
+                  <!-- Smile -->
+                  <path d="M28 60 Q42 74 56 60" fill="none" stroke="#18181B" stroke-width="4" stroke-linecap="round" />
+                  <rect x="12" y="90" width="60" height="22" rx="8" fill="#FFFFFF" stroke="#18181B" stroke-width="2.5" />
+                  <text x="42" y="105" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="11" font-weight="700" fill="#18181B">Coord</text>
+                </g>
+
+                <!-- Mascot 2: Subby the Swap-Cat (Gold/Magician Hat) -->
+                <g transform="translate(138, 52)">
+                  <!-- Magician Hat -->
+                  <rect x="20" y="-4" width="44" height="28" rx="4" fill="#8B5CF6" stroke="#18181B" stroke-width="3.5" />
+                  <rect x="10" y="20" width="64" height="10" rx="5" fill="#18181B" />
+                  <rect x="20" y="13" width="44" height="7" fill="#FACC15" />
+                  <!-- Cat Ears + Head -->
+                  <polygon points="16,44 26,24 38,40" fill="#FACC15" stroke="#18181B" stroke-width="3.5" />
+                  <polygon points="68,44 58,24 46,40" fill="#FACC15" stroke="#18181B" stroke-width="3.5" />
+                  <circle cx="42" cy="64" r="34" fill="#FACC15" stroke="#18181B" stroke-width="4" />
+                  <circle cx="30" cy="58" r="5" fill="#18181B" />
+                  <circle cx="54" cy="58" r="5" fill="#18181B" />
+                  <polygon points="42,64 37,70 47,70" fill="#F43F5E" />
+                  <path d="M32 76 Q42 84 52 76" fill="none" stroke="#18181B" stroke-width="3.5" stroke-linecap="round" />
+                  <rect x="12" y="108" width="60" height="22" rx="8" fill="#FFFFFF" stroke="#18181B" stroke-width="2.5" />
+                  <text x="42" y="123" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="11" font-weight="700" fill="#18181B">Subby</text>
+                </g>
+
+                <!-- Mascot 3: DJ Elimi-Nate (Coral) -->
+                <g transform="translate(242, 75)">
+                  <!-- Headphones -->
+                  <path d="M10 46 A32 32 0 0 1 74 46" fill="none" stroke="#18181B" stroke-width="6" />
+                  <rect x="2" y="36" width="12" height="24" rx="5" fill="#22C55E" stroke="#18181B" stroke-width="3" />
+                  <rect x="70" y="36" width="12" height="24" rx="5" fill="#22C55E" stroke="#18181B" stroke-width="3" />
+                  <circle cx="42" cy="48" r="32" fill="#F43F5E" stroke="#18181B" stroke-width="4" />
+                  <circle cx="31" cy="44" r="4.5" fill="#FFFFFF" stroke="#18181B" stroke-width="2.5" />
+                  <circle cx="53" cy="44" r="4.5" fill="#FFFFFF" stroke="#18181B" stroke-width="2.5" />
+                  <path d="M29 60 Q42 72 55 60" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+                  <rect x="8" y="90" width="68" height="22" rx="8" fill="#FFFFFF" stroke="#18181B" stroke-width="2.5" />
+                  <text x="42" y="105" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="11" font-weight="700" fill="#18181B">DJ Nate</text>
+                </g>
+
+                <!-- Musical Notes -->
+                <text x="26" y="42" font-size="24">🎵</text>
+                <text x="308" y="44" font-size="24">🎶</text>
+              </svg>
+              <div class="mt-3 grid grid-cols-2 gap-2 text-xs font-extrabold">
+                <div class="bg-cyan-100 border-2 border-zinc-900 rounded-lg p-2">🌮 Balance Beat</div>
+                <div class="bg-yellow-100 border-2 border-zinc-900 rounded-lg p-2">🎩 Mind-Reader Trick!</div>
+                <div class="bg-rose-100 border-2 border-zinc-900 rounded-lg p-2">⚡ Laser Stage</div>
+                <div class="bg-emerald-100 border-2 border-zinc-900 rounded-lg p-2">🎟️ Swap &amp; VIP</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SCREEN 2: ACTIVE ARCADE WORKSPACE
+         ================================================================ -->
+    <section id="screen-arcade" class="hidden space-y-4">
+
+      <!-- Inline Mascot Speech Bubble + Hint Controls (Never blocks workspace!) -->
+      <div class="speech-bubble p-3.5 sm:p-4 bg-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div id="mascot-avatar" class="w-12 h-12 shrink-0 rounded-2xl border-3 border-zinc-900 bg-yellow-300 flex items-center justify-center text-2xl shadow-[2px_2px_0_#18181B]">
+            🎩
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="mascot-name" class="font-comic-ui font-bold text-sm uppercase tracking-wide bg-zinc-900 text-yellow-300 px-2 py-0.5 rounded-md">DJ Elimi-Nate</span>
+              <span id="round-pill" class="font-comic-ui font-bold text-xs bg-cyan-200 border-2 border-zinc-900 px-2.5 py-0.5 rounded-full">Round 1 of 3 • Easy</span>
+            </div>
+            <p id="mascot-message" class="font-bold text-zinc-800 text-sm sm:text-base mt-1 leading-snug">
+              Let's warm up! Tap the matching items on both trays to slide them off and uncover the secret price!
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+          <button id="btn-hint" class="comic-btn bg-amber-300 px-3.5 py-1.5 text-sm">
+            <span>💡</span>
+            <span id="hint-btn-label">Hint (0/3)</span>
+          </button>
+          <button id="btn-reset-round" class="comic-btn bg-zinc-100 px-3 py-1.5 text-sm" title="Reset this round">
+            <span>🔄</span>
+            <span class="hidden sm:inline">Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Inline Hint Banner (Appears gently below speech bubble when requested) -->
+      <div id="hint-banner" class="hidden comic-panel-soft bg-amber-50 p-3 sm:px-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">💡</span>
+          <p id="hint-text" class="font-bold text-sm sm:text-base text-zinc-800"></p>
+        </div>
+        <button id="btn-close-hint" class="comic-btn bg-white px-2.5 py-1 text-xs min-h-[36px] min-w-[36px]">✕</button>
+      </div>
+
+      <!-- ==============================================================
+           GAME 1: TACO & SMOOTHIE BALANCE BEAT (Elimination Intuition)
+           ============================================================== -->
+      <div id="game-panel-0" class="game-panel hidden comic-panel p-4 sm:p-6 bg-gradient-to-b from-cyan-50 to-white space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-comic-title text-3xl sm:text-4xl text-zinc-900">🌮 GAME 1: TACO &amp; SMOOTHIE BALANCE BEAT</h2>
+            <p class="text-sm font-bold text-zinc-600">Elimination Warm-Up — Cancel duplicate combos to isolate ONE item!</p>
+          </div>
+          <div id="g1-round-dots" class="flex items-center gap-2"></div>
+        </div>
+
+        <!-- Two Musical Balance Trays -->
+        <div class="grid md:grid-cols-2 gap-4">
+          <!-- Tray A -->
+          <div class="comic-panel-soft p-4 bg-cyan-100/70">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-comic-ui font-bold text-sm bg-cyan-400 border-2 border-zinc-900 px-3 py-0.5 rounded-full">TRAY A (Equation 1)</span>
+              <span id="g1-trayA-total" class="font-comic-title text-3xl bg-white border-3 border-zinc-900 px-3 py-0.5 rounded-xl shadow-[2px_2px_0_#18181B]">$11</span>
+            </div>
+            <div id="g1-trayA-items" class="min-h-[86px] bg-white border-3 border-zinc-900 rounded-xl p-3 flex flex-wrap items-center justify-center gap-2.5 text-3xl sm:text-4xl"></div>
+            <p id="g1-trayA-eq" class="text-center font-comic-ui font-bold text-sm text-cyan-900 mt-2"></p>
+          </div>
+
+          <!-- Tray B -->
+          <div class="comic-panel-soft p-4 bg-rose-100/70">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-comic-ui font-bold text-sm bg-rose-400 text-white border-2 border-zinc-900 px-3 py-0.5 rounded-full">TRAY B (Equation 2)</span>
+              <span id="g1-trayB-total" class="font-comic-title text-3xl bg-white border-3 border-zinc-900 px-3 py-0.5 rounded-xl shadow-[2px_2px_0_#18181B]">$7</span>
+            </div>
+            <div id="g1-trayB-items" class="min-h-[86px] bg-white border-3 border-zinc-900 rounded-xl p-3 flex flex-wrap items-center justify-center gap-2.5 text-3xl sm:text-4xl"></div>
+            <p id="g1-trayB-eq" class="text-center font-comic-ui font-bold text-sm text-rose-900 mt-2"></p>
+          </div>
+        </div>
+
+        <!-- Step 1 Action Bar: Double Pedal (for Hard Round) & Cancel Matching Items -->
+        <div class="comic-panel-soft p-4 bg-amber-50 flex flex-wrap items-center justify-center gap-3">
+          <button id="g1-btn-double" class="hidden comic-btn bg-violet-400 text-white px-5 py-2.5 text-base">
+            <span>🎛️</span>
+            <span>x2 DOUBLER PEDAL ON TRAY B!</span>
+          </button>
+          <button id="g1-btn-cancel" class="comic-btn bg-yellow-300 px-5 py-2.5 text-base sm:text-lg">
+            <span>⚡</span>
+            <span>SLIDE OFF MATCHING PAIR (SUBTRACT!)</span>
+          </button>
+        </div>
+
+        <!-- Step 2: Reveal & Enter Prices -->
+        <div id="g1-reveal-box" class="hidden comic-panel-soft p-4 bg-emerald-50 space-y-4">
+          <div class="text-center">
+            <span class="inline-block bg-emerald-400 border-2 border-zinc-900 rounded-full px-3 py-0.5 font-comic-ui font-bold text-xs uppercase">POOF! Matching Combo Removed!</span>
+            <p id="g1-leftover-display" class="font-comic-ui font-bold text-xl sm:text-2xl mt-2 text-zinc-900"></p>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4 max-w-xl mx-auto">
+            <div class="bg-white border-3 border-zinc-900 rounded-xl p-3 flex items-center justify-between gap-2">
+              <label for="g1-input-a" id="g1-label-a" class="font-comic-ui font-bold text-lg">1 🌮 = $</label>
+              <input id="g1-input-a" type="number" class="w-24 border-3 border-zinc-900 rounded-lg px-2 py-1.5 text-center font-comic-ui font-bold text-xl bg-yellow-50 focus:outline-none focus:ring-4 focus:ring-cyan-300" placeholder="?" />
+            </div>
+            <div class="bg-white border-3 border-zinc-900 rounded-xl p-3 flex items-center justify-between gap-2">
+              <label for="g1-input-b" id="g1-label-b" class="font-comic-ui font-bold text-lg">1 🥤 = $</label>
+              <input id="g1-input-b" type="number" class="w-24 border-3 border-zinc-900 rounded-lg px-2 py-1.5 text-center font-comic-ui font-bold text-xl bg-yellow-50 focus:outline-none focus:ring-4 focus:ring-rose-300" placeholder="?" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="g1-btn-check" class="comic-btn bg-emerald-400 px-6 py-2.5 text-lg">
+              <span>✅</span>
+              <span>CHECK BOTH TRAYS!</span>
+            </button>
+            <button id="g1-btn-next" class="hidden comic-btn bg-cyan-400 px-6 py-2.5 text-lg">
+              <span>➡️</span>
+              <span>NEXT BALANCE ROUND!</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==============================================================
+           GAME 2: THE MIND-READER'S SUM & DIFFERENCE TRICK LAB!
+           ============================================================== -->
+      <div id="game-panel-1" class="game-panel hidden comic-panel p-4 sm:p-6 bg-gradient-to-b from-yellow-50 to-white space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-comic-title text-3xl sm:text-4xl text-zinc-900">🎩 GAME 2: THE MIND-READER'S MAGIC TRICK LAB!</h2>
+            <p class="text-sm font-bold text-zinc-600">Fun Logic &amp; Algebra Shortcut — Crack ANY "Sum &amp; Difference" System in 2 Seconds!</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="g2-mode-discover" class="comic-btn bg-yellow-300 px-3.5 py-1.5 text-sm">✨ 1. Learn the Trick</button>
+            <button id="g2-mode-play" class="comic-btn bg-violet-200 px-3.5 py-1.5 text-sm">⚡ 2. Mind-Reader Challenge</button>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW A: INTERACTIVE VISUAL MAGIC PROOF -->
+        <div id="g2-discover-view" class="space-y-4">
+          <div class="grid lg:grid-cols-12 gap-4">
+            <!-- Left: Secret Number Sliders -->
+            <div class="lg:col-span-5 comic-panel-soft p-4 bg-white space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="font-comic-ui font-bold text-sm bg-violet-200 border-2 border-zinc-900 px-2.5 py-0.5 rounded-full">STEP 1: PICK 2 SECRET NUMBERS</span>
+              </div>
+
+              <div>
+                <div class="flex justify-between font-comic-ui font-bold text-base mb-1">
+                  <span class="text-cyan-700">Big Number (x):</span>
+                  <span id="g2-val-x" class="bg-cyan-200 border-2 border-zinc-900 px-2.5 rounded-lg">11</span>
+                </div>
+                <input id="g2-slider-x" type="range" min="4" max="20" value="11" class="comic-slider w-full" />
+              </div>
+
+              <div>
+                <div class="flex justify-between font-comic-ui font-bold text-base mb-1">
+                  <span class="text-rose-600">Small Number (y):</span>
+                  <span id="g2-val-y" class="bg-rose-200 border-2 border-zinc-900 px-2.5 rounded-lg">5</span>
+                </div>
+                <input id="g2-slider-y" type="range" min="1" max="15" value="5" class="comic-slider w-full" />
+              </div>
+
+              <!-- What the Magician Hears -->
+              <div class="bg-yellow-100 border-3 border-zinc-900 rounded-xl p-3 space-y-1.5">
+                <p class="font-comic-ui font-bold text-xs uppercase text-zinc-600">You ONLY tell Subby these two clues:</p>
+                <div class="flex justify-between items-center font-comic-ui font-bold text-lg">
+                  <span>SUM (x + y):</span>
+                  <span id="g2-clue-sum" class="bg-white border-2 border-zinc-900 px-3 py-0.5 rounded-lg text-emerald-700">16</span>
+                </div>
+                <div class="flex justify-between items-center font-comic-ui font-bold text-lg">
+                  <span>DIFFERENCE (x − y):</span>
+                  <span id="g2-clue-diff" class="bg-white border-2 border-zinc-900 px-3 py-0.5 rounded-lg text-violet-700">6</span>
+                </div>
+              </div>
+
+              <button id="g2-btn-animate-magic" class="comic-btn bg-yellow-300 w-full py-3 text-lg">
+                <span>🪄</span>
+                <span>ANIMATE THE BAR-MAGIC PROOF!</span>
+              </button>
+            </div>
+
+            <!-- Right: Animated Visual Bar-Model Proof -->
+            <div class="lg:col-span-7 comic-panel-soft p-4 bg-gradient-to-br from-violet-50 to-cyan-50 flex flex-col justify-between space-y-4">
+              <div>
+                <span class="font-comic-ui font-bold text-sm bg-yellow-300 border-2 border-zinc-900 px-2.5 py-0.5 rounded-full">STEP 2: WATCH WHY THE TRICK ALWAYS WORKS!</span>
+                <p id="g2-magic-caption" class="font-bold text-sm sm:text-base text-zinc-800 mt-2">
+                  Look at the two bars below. Press <strong>ANIMATE THE BAR-MAGIC PROOF</strong> to slide the extra Difference block onto the short bar!
+                </p>
+              </div>
+
+              <!-- Visual Bar Diagram -->
+              <div class="bg-white border-3 border-zinc-900 rounded-xl p-4 space-y-3">
+                <!-- Bar X -->
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs font-extrabold">
+                    <span class="text-cyan-700">BIG BAR (x)</span>
+                    <span id="g2-bar-x-label">11</span>
+                  </div>
+                  <div class="h-10 bg-zinc-100 rounded-lg border-2 border-zinc-300 overflow-hidden flex">
+                    <div id="g2-bar-x" class="h-full bg-cyan-400 border-r-3 border-zinc-900 flex items-center justify-center font-comic-ui font-bold text-zinc-900 transition-all duration-500" style="width: 55%;">
+                      x = 11
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bar Y + Animated Difference Block -->
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs font-extrabold">
+                    <span class="text-rose-600">SMALL BAR (y) + MAGIC GAP</span>
+                    <span id="g2-bar-y-label">5</span>
+                  </div>
+                  <div class="h-10 bg-zinc-100 rounded-lg border-2 border-zinc-300 overflow-hidden flex">
+                    <div id="g2-bar-y" class="h-full bg-rose-400 border-r-3 border-zinc-900 flex items-center justify-center font-comic-ui font-bold text-white transition-all duration-500" style="width: 25%;">
+                      y = 5
+                    </div>
+                    <div id="g2-bar-gap" class="h-full bg-yellow-300 border-r-3 border-dashed border-zinc-900 flex items-center justify-center font-comic-ui font-bold text-xs sm:text-sm text-zinc-900 opacity-0 transition-all duration-500" style="width: 0%;">
+                      +Diff
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Secret Magician Formula Card -->
+              <div class="grid sm:grid-cols-2 gap-3">
+                <div class="bg-cyan-100 border-3 border-zinc-900 rounded-xl p-3">
+                  <p class="font-comic-ui font-bold text-xs uppercase text-cyan-900">✨ Instant Big Number</p>
+                  <p class="font-comic-ui font-bold text-base sm:text-lg mt-0.5">(Sum + Diff) ÷ 2</p>
+                  <p id="g2-formula-big" class="font-extrabold text-sm text-zinc-700 mt-1">(16 + 6) ÷ 2 = 11</p>
+                </div>
+                <div class="bg-rose-100 border-3 border-zinc-900 rounded-xl p-3">
+                  <p class="font-comic-ui font-bold text-xs uppercase text-rose-900">✨ Instant Small Number</p>
+                  <p class="font-comic-ui font-bold text-base sm:text-lg mt-0.5">(Sum − Diff) ÷ 2</p>
+                  <p id="g2-formula-small" class="font-extrabold text-sm text-zinc-700 mt-1">(16 − 6) ÷ 2 = 5</p>
+                </div>
+              </div>
+
+              <!-- Algebra 1 Secret Connection -->
+              <div class="bg-zinc-900 text-yellow-300 rounded-xl p-3 text-xs sm:text-sm font-bold flex flex-wrap items-center justify-between gap-2">
+                <span>🧠 ALGEBRA 1 SECRET: Adding <span class="text-cyan-300">(x + y = S)</span> and <span class="text-rose-300">(x − y = D)</span> cancels y &amp; gives <span class="text-white underline">2x = S + D</span>!</span>
+                <button id="g2-btn-go-challenge" class="comic-btn bg-emerald-400 text-zinc-900 px-4 py-1.5 text-sm">
+                  TRY IT ON 3 RIDDLES! ➡️
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW B: 3 MIND-READER RIDDLE ROUNDS -->
+        <div id="g2-challenge-view" class="hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="font-comic-ui font-bold text-sm bg-violet-200 border-2 border-zinc-900 px-3 py-1 rounded-full">YOUR TURN TO BE THE MIND-READER!</span>
+            <div id="g2-round-dots" class="flex items-center gap-2"></div>
+          </div>
+
+          <!-- Comic Riddle Story Card -->
+          <div class="comic-panel-soft p-5 bg-gradient-to-r from-yellow-100 via-white to-violet-100 space-y-3">
+            <p id="g2-riddle-story" class="font-comic-ui font-bold text-lg sm:text-xl text-zinc-900"></p>
+            <div class="flex flex-wrap gap-3">
+              <div class="bg-white border-3 border-zinc-900 rounded-xl px-4 py-2 font-comic-ui font-bold text-lg">
+                SUM (<span id="g2-var-sum">x + y</span>) = <span id="g2-riddle-sum" class="text-emerald-600 text-2xl">14</span>
+              </div>
+              <div class="bg-white border-3 border-zinc-900 rounded-xl px-4 py-2 font-comic-ui font-bold text-lg">
+                DIFFERENCE (<span id="g2-var-diff">x − y</span>) = <span id="g2-riddle-diff" class="text-violet-600 text-2xl">4</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Magic Workbench (Helps construct the trick step-by-step) -->
+          <div class="grid md:grid-cols-2 gap-4">
+            <!-- Big Number Workbench -->
+            <div class="comic-panel-soft p-4 bg-cyan-50 space-y-3">
+              <h3 class="font-comic-ui font-bold text-base text-cyan-900">🎩 Step A: Find the BIG Number</h3>
+              <button id="g2-helper-add" class="comic-btn bg-cyan-300 w-full py-2 text-sm">
+                🪄 Magic Tap: Add Sum + Diff!
+              </button>
+              <p id="g2-helper-add-out" class="text-center font-comic-ui font-bold text-sm text-zinc-700 min-h-[24px]"></p>
+              <div class="flex items-center justify-between bg-white border-3 border-zinc-900 rounded-xl p-2.5">
+                <label for="g2-ans-big" id="g2-ans-big-label" class="font-comic-ui font-bold text-base">Big Number =</label>
+                <input id="g2-ans-big" type="number" class="w-24 border-3 border-zinc-900 rounded-lg px-2 py-1 text-center font-comic-ui font-bold text-xl bg-yellow-50" placeholder="?" />
+              </div>
+            </div>
+
+            <!-- Small Number Workbench -->
+            <div class="comic-panel-soft p-4 bg-rose-50 space-y-3">
+              <h3 class="font-comic-ui font-bold text-base text-rose-900">🎩 Step B: Find the SMALL Number</h3>
+              <button id="g2-helper-sub" class="comic-btn bg-rose-300 w-full py-2 text-sm">
+                🪄 Magic Tap: Subtract Sum − Diff!
+              </button>
+              <p id="g2-helper-sub-out" class="text-center font-comic-ui font-bold text-sm text-zinc-700 min-h-[24px]"></p>
+              <div class="flex items-center justify-between bg-white border-3 border-zinc-900 rounded-xl p-2.5">
+                <label for="g2-ans-small" id="g2-ans-small-label" class="font-comic-ui font-bold text-base">Small Number =</label>
+                <input id="g2-ans-small" type="number" class="w-24 border-3 border-zinc-900 rounded-lg px-2 py-1 text-center font-comic-ui font-bold text-xl bg-yellow-50" placeholder="?" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="g2-btn-check" class="comic-btn bg-emerald-400 px-6 py-2.5 text-lg">
+              <span>✨</span>
+              <span>READ DOCTOR MIS-SIGN'S MIND!</span>
+            </button>
+            <button id="g2-btn-next" class="hidden comic-btn bg-yellow-300 px-6 py-2.5 text-lg">
+              <span>➡️</span>
+              <span>NEXT MIND-READER RIDDLE!</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==============================================================
+           GAME 3: LASER-BEAM STAGE CROSSING (Graphing & Special Systems)
+           ============================================================== -->
+      <div id="game-panel-2" class="game-panel hidden comic-panel p-4 sm:p-6 bg-gradient-to-b from-rose-50 to-white space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-comic-title text-3xl sm:text-4xl text-zinc-900">⚡ GAME 3: LASER-BEAM STAGE CROSSING</h2>
+            <p class="text-sm font-bold text-zinc-600">Graphing &amp; Special Systems Warm-Up — Tap or drag on the musical harp grid!</p>
+          </div>
+          <div id="g3-round-dots" class="flex items-center gap-2"></div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-4 items-start">
+          <!-- Interactive Musical Coordinate Canvas -->
+          <div class="lg:col-span-7">
+            <div class="stage-canvas-wrap" id="g3-canvas-wrap">
+              <canvas id="g3-canvas" aria-label="Interactive Laser Stage Coordinate Grid"></canvas>
+            </div>
+            <p class="text-xs font-extrabold text-zinc-600 mt-2 text-center">
+              🎵 Tip: Tap or drag directly on the grid to play harp notes &amp; test points!
+            </p>
+          </div>
+
+          <!-- Right: Laser Controls & Equation Readout -->
+          <div class="lg:col-span-5 space-y-3">
+            <!-- Live Equations Card -->
+            <div class="comic-panel-soft p-4 bg-white space-y-2.5">
+              <p class="font-comic-ui font-bold text-xs uppercase text-zinc-500">LIVE STAGE LASERS</p>
+              <div class="flex items-center justify-between bg-cyan-100 border-2 border-zinc-900 rounded-xl px-3 py-2 font-comic-ui font-bold text-base">
+                <span>🔵 Cyan Beam:</span>
+                <span id="g3-eq1-display">y = x + 1</span>
+              </div>
+              <div class="flex items-center justify-between bg-rose-100 border-2 border-zinc-900 rounded-xl px-3 py-2 font-comic-ui font-bold text-base">
+                <span>🔴 Coral Beam:</span>
+                <span id="g3-eq2-display">y = -x + 5</span>
+              </div>
+              <div id="g3-status-badge" class="text-center font-comic-ui font-bold text-sm bg-yellow-100 border-2 border-zinc-900 rounded-xl py-1.5 px-3">
+                Selected Point: (0, 0)
+              </div>
+            </div>
+
+            <!-- Turntable Controls (Active in Rounds 2 & 3) -->
+            <div id="g3-turntable-box" class="hidden comic-panel-soft p-4 bg-rose-50 space-y-3">
+              <p class="font-comic-ui font-bold text-xs uppercase text-rose-900">🎛️ TUNE THE CORAL LASER BEAM</p>
+              <div>
+                <div class="flex justify-between font-comic-ui font-bold text-sm mb-1">
+                  <span>Tilt (Slope m):</span>
+                  <span id="g3-m-val" class="bg-white border-2 border-zinc-900 px-2 rounded-md">1</span>
+                </div>
+                <input id="g3-slider-m" type="range" min="-2" max="2" step="1" value="0" class="comic-slider w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between font-comic-ui font-bold text-sm mb-1">
+                  <span>Start Height (y-intercept b):</span>
+                  <span id="g3-b-val" class="bg-white border-2 border-zinc-900 px-2 rounded-md">2</span>
+                </div>
+                <input id="g3-slider-b" type="range" min="-3" max="5" step="1" value="2" class="comic-slider w-full" />
+              </div>
+            </div>
+
+            <!-- Special System Selector (Active in Round 3) -->
+            <div id="g3-special-box" class="hidden comic-panel-soft p-3.5 bg-violet-50 space-y-2">
+              <p id="g3-special-goal" class="font-comic-ui font-bold text-sm text-violet-900"></p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap gap-2.5">
+              <button id="g3-btn-check" class="comic-btn bg-emerald-400 flex-1 py-2.5 text-base">
+                <span>⚡</span>
+                <span>LOCK IN LASER!</span>
+              </button>
+              <button id="g3-btn-next" class="hidden comic-btn bg-cyan-400 flex-1 py-2.5 text-base">
+                <span>➡️</span>
+                <span>NEXT STAGE!</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==============================================================
+           GAME 4: STICKER SWAPPER & VIP DANCE-FLOOR ROPE (7.2 & 7.6)
+           ============================================================== -->
+      <div id="game-panel-3" class="game-panel hidden comic-panel p-4 sm:p-6 bg-gradient-to-b from-emerald-50 to-white space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-comic-title text-3xl sm:text-4xl text-zinc-900">🎟️ GAME 4: STICKER SWAPPER &amp; VIP ROPE</h2>
+            <p class="text-sm font-bold text-zinc-600">Substitution &amp; Systems of Inequalities Warm-Up</p>
+          </div>
+          <div id="g4-round-dots" class="flex items-center gap-2"></div>
+        </div>
+
+        <!-- SUB-VIEW: ROUNDS 1 & 2 (SUBBY'S STICKER SWAPPER) -->
+        <div id="g4-swap-view" class="space-y-4">
+          <div class="grid md:grid-cols-2 gap-4">
+            <!-- Clue Sticker Card -->
+            <div class="comic-panel-soft p-4 bg-yellow-100/80 space-y-3">
+              <span class="font-comic-ui font-bold text-xs uppercase bg-yellow-300 border-2 border-zinc-900 px-2.5 py-0.5 rounded-full">CLUE 1: PEEL THIS STICKER!</span>
+              <div class="bg-white border-3 border-zinc-900 rounded-xl p-4 flex items-center justify-center gap-3 flex-wrap">
+                <span id="g4-clue-left" class="font-comic-ui font-bold text-2xl sm:text-3xl">1 🎧</span>
+                <span class="font-comic-title text-3xl">=</span>
+                <button id="g4-sticker-btn" class="sticker-pill comic-btn bg-cyan-300 px-4 py-2 text-xl sm:text-2xl">
+                  <span id="g4-sticker-text">🎤 + 🎤</span>
+                </button>
+              </div>
+              <p class="text-xs font-extrabold text-zinc-700 text-center">👆 Tap the glowing blue sticker to pick it up!</p>
+            </div>
+
+            <!-- Target Equation Tray -->
+            <div class="comic-panel-soft p-4 bg-emerald-100/80 space-y-3">
+              <span class="font-comic-ui font-bold text-xs uppercase bg-emerald-300 border-2 border-zinc-900 px-2.5 py-0.5 rounded-full">CLUE 2: STICK IT ON THE TARGET!</span>
+              <div class="bg-white border-3 border-zinc-900 rounded-xl p-4 flex items-center justify-center gap-2.5 flex-wrap text-2xl sm:text-3xl font-comic-ui font-bold">
+                <button id="g4-target-slot" class="comic-btn bg-rose-200 px-4 py-2 text-2xl border-dashed">
+                  <span id="g4-target-slot-text">1 🎧</span>
+                </button>
+                <span>+</span>
+                <span id="g4-target-rest">1 🎤</span>
+                <span>=</span>
+                <span id="g4-target-total" class="text-emerald-700">$15</span>
+              </div>
+              <p class="text-xs font-extrabold text-zinc-700 text-center">👇 Tap the dashed pink box to SWAP it in!</p>
+            </div>
+          </div>
+
+          <!-- Post-Swap Solve Panel -->
+          <div id="g4-swap-solve" class="hidden comic-panel-soft p-4 bg-white space-y-4">
+            <p id="g4-swap-summary" class="text-center font-comic-ui font-bold text-lg sm:text-xl text-violet-800"></p>
+            <div class="grid sm:grid-cols-2 gap-4 max-w-xl mx-auto">
+              <div class="bg-cyan-50 border-3 border-zinc-900 rounded-xl p-3 flex items-center justify-between">
+                <label for="g4-in-1" id="g4-lbl-1" class="font-comic-ui font-bold text-lg">1 🎤 = $</label>
+                <input id="g4-in-1" type="number" class="w-24 border-3 border-zinc-900 rounded-lg px-2 py-1 text-center font-comic-ui font-bold text-xl bg-white" placeholder="?" />
+              </div>
+              <div class="bg-rose-50 border-3 border-zinc-900 rounded-xl p-3 flex items-center justify-between">
+                <label for="g4-in-2" id="g4-lbl-2" class="font-comic-ui font-bold text-lg">1 🎧 = $</label>
+                <input id="g4-in-2" type="number" class="w-24 border-3 border-zinc-900 rounded-lg px-2 py-1 text-center font-comic-ui font-bold text-xl bg-white" placeholder="?" />
+              </div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-3">
+              <button id="g4-btn-check-swap" class="comic-btn bg-emerald-400 px-6 py-2.5 text-lg">✅ CHECK SWAP!</button>
+              <button id="g4-btn-next-swap" class="hidden comic-btn bg-yellow-300 px-6 py-2.5 text-lg">➡️ NEXT ROUND!</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW: ROUND 3 (VIP DANCE-FLOOR ROPE — 7.6 INEQUALITIES) -->
+        <div id="g4-vip-view" class="hidden space-y-4">
+          <div class="grid lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-7">
+              <div class="stage-canvas-wrap" id="g4-canvas-wrap">
+                <canvas id="g4-canvas" aria-label="VIP Dance Floor Inequality Grid"></canvas>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-3">
+              <div class="comic-panel-soft p-4 bg-white space-y-3">
+                <p class="font-comic-ui font-bold text-xs uppercase text-zinc-500">STEP 1: SET THE VELVET ROPES!</p>
+                <div class="flex items-center justify-between bg-cyan-100 border-2 border-zinc-900 rounded-xl p-2.5">
+                  <div>
+                    <p class="font-comic-ui font-bold text-base">Rule 1: y ≥ 2</p>
+                    <p class="text-xs font-bold text-zinc-600">"2 or higher — ON the rope is OK!"</p>
+                  </div>
+                  <button id="g4-rope1-toggle" class="comic-btn bg-white px-3 py-1 text-sm">Dashed ┅</button>
+                </div>
+
+                <div class="flex items-center justify-between bg-rose-100 border-2 border-zinc-900 rounded-xl p-2.5">
+                  <div>
+                    <p class="font-comic-ui font-bold text-base">Rule 2: x &lt; 4</p>
+                    <p class="text-xs font-bold text-zinc-600">"Strictly less than 4 — stay OFF the rope!"</p>
+                  </div>
+                  <button id="g4-rope2-toggle" class="comic-btn bg-white px-3 py-1 text-sm">Solid ━</button>
+                </div>
+              </div>
+
+              <div class="comic-panel-soft p-4 bg-emerald-50 space-y-2">
+                <p class="font-comic-ui font-bold text-xs uppercase text-emerald-900">STEP 2: INVITE THE VIP DANCERS!</p>
+                <p class="text-sm font-bold text-zinc-800">
+                  Tap the mascots on the dance floor who obey <strong>BOTH</strong> rules (inside the Mint Sweet Spot—watch out for the dashed rope!).
+                </p>
+                <p id="g4-vip-count" class="font-comic-ui font-bold text-sm text-emerald-800">Invited: 0 dancers</p>
+              </div>
+
+              <div class="flex flex-wrap gap-2.5">
+                <button id="g4-btn-check-vip" class="comic-btn bg-emerald-400 flex-1 py-2.5 text-base">🎉 OPEN VIP FLOOR!</button>
+                <button id="g4-btn-finish" class="hidden comic-btn bg-yellow-300 flex-1 py-2.5 text-base">🏆 CLAIM ARCADE BADGE!</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================================================================
+         SCREEN 3: INDIVIDUAL COMPLETION SCREEN (Groove Detective Badge!)
+         ================================================================ -->
+    <section id="screen-complete" class="hidden space-y-5">
+      <div class="comic-panel p-6 sm:p-8 bg-gradient-to-br from-yellow-100 via-emerald-50 to-cyan-100 text-center space-y-5">
+        <div class="inline-block bg-emerald-400 border-3 border-zinc-900 rounded-full px-5 py-1 font-comic-ui font-bold text-sm shadow-[3px_3px_0_#18181B]">
+          🎉 APP 1 COMPLETE • BADGE UNLOCKED!
+        </div>
+
+        <h2 class="font-comic-title text-5xl sm:text-6xl text-zinc-900 drop-shadow-[3px_3px_0_#FACC15]">
+          GROOVE DETECTIVE CERTIFIED!
+        </h2>
+
+        <!-- Animated Comic Badge SVG -->
+        <div class="flex justify-center">
+          <div class="w-40 h-40 rounded-full bg-yellow-300 border-4 border-zinc-900 shadow-[6px_6px_0_#18181B] flex flex-col items-center justify-center">
+            <span class="text-6xl">🕵️‍♂️</span>
+            <span class="font-comic-title text-xl mt-1">CH. 7 READY</span>
+          </div>
+        </div>
+
+        <p id="complete-summary" class="max-w-2xl mx-auto font-bold text-lg text-zinc-800">
+          Way to go, Explorer! You mastered Balance Elimination, the Mind-Reader Sum &amp; Difference Trick, Laser Intersections, Sticker Substitution, and the VIP Inequality Zone!
+        </p>
+
+        <!-- Mastery Recap Cards -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 max-w-4xl mx-auto text-left">
+          <div class="comic-panel-soft p-3 bg-cyan-100">
+            <p class="font-comic-ui font-bold text-sm">🌮 Balance Beat</p>
+            <p id="comp-s0" class="font-extrabold text-lg">3 / 3 ⭐</p>
+          </div>
+          <div class="comic-panel-soft p-3 bg-yellow-100">
+            <p class="font-comic-ui font-bold text-sm">🎩 Mind-Reader Trick</p>
+            <p id="comp-s1" class="font-extrabold text-lg">3 / 3 ⭐</p>
+          </div>
+          <div class="comic-panel-soft p-3 bg-rose-100">
+            <p class="font-comic-ui font-bold text-sm">⚡ Laser Stage</p>
+            <p id="comp-s2" class="font-extrabold text-lg">3 / 3 ⭐</p>
+          </div>
+          <div class="comic-panel-soft p-3 bg-emerald-100">
+            <p class="font-comic-ui font-bold text-sm">🎟️ Swap &amp; VIP Rope</p>
+            <p id="comp-s3" class="font-extrabold text-lg">3 / 3 ⭐</p>
+          </div>
+        </div>
+
+        <!-- Navigation & Replay Controls -->
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button id="btn-replay-all" class="comic-btn bg-yellow-300 px-5 py-3 text-base">
+            <span>🔄</span>
+            <span>REPLAY ARCADE</span>
+          </button>
+          <a href="index.html" class="comic-btn bg-white px-5 py-3 text-base">
+            <span>🏠</span>
+            <span>BACK TO SUITE HUB</span>
+          </a>
+          <a href="discover-studio.html" class="comic-btn bg-cyan-400 px-6 py-3 text-base">
+            <span>🔬</span>
+            <span>NEXT: APP 2 DISCOVER STUDIO ➡️</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SEPARATED TEACHER / PARENT DIAGNOSTICS & SOLUTION VAULT DRAWER
+         ================================================================ -->
+    <section id="teacher-drawer" class="hidden mt-5 comic-panel p-5 bg-zinc-50 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-3 border-zinc-900 pb-3">
+        <div>
+          <h3 class="font-comic-title text-3xl text-zinc-900">📋 TEACHER &amp; PARENT DIAGNOSTICS + SOLUTION VAULT</h3>
+          <p class="text-xs sm:text-sm font-bold text-zinc-600">Algebra 1 warm-up</p>
+        </div>
+        <button id="btn-close-teacher" class="comic-btn bg-rose-300 px-4 py-1.5 text-sm">Close Panel ✕</button>
+      </div>
+
+      <!-- Live Telemetry Row -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-white border-2 border-zinc-900 rounded-xl p-3">
+          <p class="text-xs font-extrabold text-zinc-500 uppercase">Stars Earned</p>
+          <p id="diag-stars" class="font-comic-ui font-bold text-2xl">0 / 12</p>
+        </div>
+        <div class="bg-white border-2 border-zinc-900 rounded-xl p-3">
+          <p class="text-xs font-extrabold text-zinc-500 uppercase">Checks Attempted</p>
+          <p id="diag-attempts" class="font-comic-ui font-bold text-2xl">0</p>
+        </div>
+        <div class="bg-white border-2 border-zinc-900 rounded-xl p-3">
+          <p class="text-xs font-extrabold text-zinc-500 uppercase">Hints Used</p>
+          <p id="diag-hints" class="font-comic-ui font-bold text-2xl">0</p>
+        </div>
+        <div class="bg-white border-2 border-zinc-900 rounded-xl p-3">
+          <p class="text-xs font-extrabold text-zinc-500 uppercase">Time in Arcade</p>
+          <p id="diag-time" class="font-comic-ui font-bold text-2xl">0m 00s</p>
+        </div>
+      </div>
+
+      <!-- Misconception Log -->
+      <div class="bg-white border-2 border-zinc-900 rounded-xl p-3.5">
+        <p class="font-comic-ui font-bold text-sm mb-1.5">🔍 Live Misconception &amp; Working Notes:</p>
+        <ul id="diag-notes" class="text-sm font-bold text-zinc-700 list-disc pl-5 space-y-1">
+          <li>No misconceptions logged yet — student is exploring cleanly!</li>
+        </ul>
+      </div>
+
+      <!-- Answer Key Accordion -->
+      <details class="bg-amber-50 border-2 border-zinc-900 rounded-xl p-3.5">
+        <summary class="font-comic-ui font-bold text-base cursor-pointer">🔑 Open Complete Solution Key &amp; Pedagogical Notes</summary>
+        <div class="mt-3 grid md:grid-cols-2 gap-3 text-sm font-bold text-zinc-800">
+          <div class="bg-white border-2 border-zinc-900 rounded-lg p-3 space-y-1">
+            <p class="text-cyan-800 font-extrabold">Game 1: Balance Beat</p>
+            <p>• R1: 2🌮+🥤=11, 🌮+🥤=7 $\rightarrow$ 🌮=$4, 🥤=$3</p>
+            <p>• R2: 2🍕+2🥤=18, 2🍕+🥤=15 $\rightarrow$ 🥤=$3, 🍕=$6</p>
+            <p>• R3: 3🎸+2🥁=26, 🎸+🥁=10 (x2 $\rightarrow$ 2🎸+2🥁=20) $\rightarrow$ 🎸=$6, 🥁=$4</p>
+          </div>
+          <div class="bg-white border-2 border-zinc-900 rounded-lg p-3 space-y-1">
+            <p class="text-amber-800 font-extrabold">Game 2: Mind-Reader Trick (Sum &amp; Diff)</p>
+            <p>• Formula: Big = (S+D)/2, Small = (S−D)/2</p>
+            <p>• R1: S=14, D=4 $\rightarrow$ Big=9, Small=5</p>
+            <p>• R2: S=50, D=12 $\rightarrow$ VIP=$31, Regular=$19</p>
+            <p>• R3: S=23, D=7 $\rightarrow$ Big=15, Small=8</p>
+          </div>
+          <div class="bg-white border-2 border-zinc-900 rounded-lg p-3 space-y-1">
+            <p class="text-rose-800 font-extrabold">Game 3: Laser Stage</p>
+            <p>• R1: y=x+1 &amp; y=−x+5 cross at (2, 3)</p>
+            <p>• R2: Set Coral beam to m=−1, b=5 to hit (2, 3)</p>
+            <p>• R3: Parallel (0 solutions): m=1, b≠1 (e.g. b=3); Twin/Coincident ($\infty$ solutions): m=1, b=1</p>
+          </div>
+          <div class="bg-white border-2 border-zinc-900 rounded-lg p-3 space-y-1">
+            <p class="text-emerald-800 font-extrabold">Game 4: Swap &amp; VIP Rope</p>
+            <p>• R1: 🎧=2🎤, 🎧+🎤=15 $\rightarrow$ 🎤=$5, 🎧=$10</p>
+            <p>• R2: 🎸=🎹+4, 🎸+🎹=20 $\rightarrow$ 🎹=$8, 🎸=$12</p>
+            <p>• R3: y≥2 (Solid), x&lt;4 (Dashed). Valid dancers: (1,4), (2,2), (3,5). Invalid: (4,4) on dashed rope, (2,1) below y=2.</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- LearnFun Brand & Parent Contact Footer -->
+      <div class="bg-gradient-to-r from-cyan-100 via-white to-yellow-100 border-3 border-zinc-900 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="font-comic-ui font-bold text-base text-zinc-900">Built by LearnFun — Interactive 1-on-1 Math Adventures</p>
+          <p class="text-xs sm:text-sm font-bold text-zinc-700">
+            Official Site: <a href="https://learnfun.in" target="_blank" rel="noopener" class="underline text-cyan-700">learnfun.in</a> • Contact Phone: <a href="tel:+918839694312" class="underline text-zinc-900">+91 88396 94312</a>
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="https://wa.me/918002416363" target="_blank" rel="noopener" class="comic-btn bg-emerald-400 px-4 py-2 text-sm">
+            <span>💬</span>
+            <span>WhatsApp: +91 80024 16363</span>
+          </a>
+          <button id="btn-clear-save" class="comic-btn bg-white px-3 py-2 text-xs">🗑️ Reset Progress</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Compact Footer (Hidden in Focus Mode) -->
+  <footer class="max-w-6xl mx-auto mt-6 pb-4 text-center text-xs font-bold text-zinc-600 hide-in-focus">
+    <p>
+      <a href="https://learnfun.in" target="_blank" rel="noopener" class="underline hover:text-zinc-900">LearnFun.in</a> •
+      <a href="https://wa.me/918002416363" target="_blank" rel="noopener" class="underline hover:text-emerald-700">WhatsApp: +91 80024 16363</a> •
+      Phone: +91 88396 94312
+    </p>
+  </footer>
+
+  <!-- =====================================================================
+       APPLICATION ENGINE (Audio, State, 4 Interactive Games & Canvas Logic)
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===================================================================
+         1. MUSICAL SOUND ENGINE (Tone.js with Safe Graceful Fallback)
+         =================================================================== */
+      const SoundEngine = {
+        ready: false,
+        sfxEnabled: true,
+        beatPlaying: false,
+        marimba: null,
+        chordSynth: null,
+        kick: null,
+        hat: null,
+        padLoop: null,
+        pentatonic: ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5', 'G5', 'A5', 'C6'],
+
+        async init() {
+          if (this.ready) return;
+          try {
+            if (typeof Tone === 'undefined') return;
+            await Tone.start();
+
+            // Warm marimba/kalimba-style synth for playful tactile clicks
+            this.marimba = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.01, decay: 0.22, sustain: 0.05, release: 0.45 }
+            }).toDestination();
+            this.marimba.volume.value = -8;
+
+            // Shimmering harmony chord synth
+            this.chordSynth = new Tone.PolySynth(Tone.AMSynth, {
+              envelope: { attack: 0.04, decay: 0.3, sustain: 0.25, release: 0.9 }
+            }).toDestination();
+            this.chordSynth.volume.value = -12;
+
+            // Subtle meditative chill-EDM groove instruments
+            this.kick = new Tone.MembraneSynth({
+              pitchDecay: 0.05,
+              octaves: 3,
+              envelope: { attack: 0.005, decay: 0.2, sustain: 0, release: 0.2 }
+            }).toDestination();
+            this.kick.volume.value = -18;
+
+            this.hat = new Tone.MetalSynth({
+              frequency: 260,
+              envelope: { attack: 0.002, decay: 0.05, release: 0.02 },
+              harmonicity: 4.1,
+              modulationIndex: 18,
+              resonance: 2400,
+              octaves: 1.2
+            }).toDestination();
+            this.hat.volume.value = -28;
+
+            // Chill lo-fi EDM transport loop (92 BPM)
+            Tone.Transport.bpm.value = 92;
+            const chords = [
+              ['C4', 'E4', 'G4', 'B4'],
+              ['A3', 'C4', 'E4', 'G4'],
+              ['F3', 'A3', 'C4', 'E4'],
+              ['G3', 'B3', 'D4', 'G4']
+            ];
+            let step = 0;
+            this.padLoop = new Tone.Loop((time) => {
+              const barBeat = step % 8;
+              // Soft four-on-the-floor muted kick
+              if (barBeat % 2 === 0) {
+                this.kick.triggerAttackRelease('C2', '8n', time);
+              }
+              // Gentle off-beat hi-hat shimmer
+              if (barBeat % 2 === 1) {
+                this.hat.triggerAttackRelease('32n', time);
+              }
+              // Warm chill synth chord at start of every bar
+              if (barBeat === 0) {
+                const chord = chords[Math.floor(step / 8) % chords.length];
+                this.chordSynth.triggerAttackRelease(chord, '2n', time, 0.25);
+              }
+              step++;
+            }, '8n');
+
+            this.ready = true;
+          } catch (err) {
+            // Silently continue so app works 100% if audio is restricted
+          }
+        },
+
+        async toggleBeat() {
+          await this.init();
+          if (!this.ready) return false;
+          try {
+            if (this.beatPlaying) {
+              this.padLoop.stop();
+              Tone.Transport.stop();
+              this.beatPlaying = false;
+            } else {
+              this.padLoop.start(0);
+              Tone.Transport.start();
+              this.beatPlaying = true;
+            }
+          } catch (e) {}
+          return this.beatPlaying;
+        },
+
+        async playNote(index = 2, duration = '16n') {
+          if (!this.sfxEnabled) return;
+          await this.init();
+          if (!this.ready || !this.marimba) return;
+          const idx = Math.max(0, Math.min(this.pentatonic.length - 1, index));
+          this.marimba.triggerAttackRelease(this.pentatonic[idx], duration);
+        },
+
+        async playPoof() {
+          if (!this.sfxEnabled) return;
+          await this.init();
+          if (!this.ready || !this.marimba) return;
+          const now = Tone.now();
+          this.marimba.triggerAttackRelease('G5', '16n', now);
+          this.marimba.triggerAttackRelease('C6', '16n', now + 0.08);
+        },
+
+        async playHarmony() {
+          if (!this.sfxEnabled) return;
+          await this.init();
+          if (!this.ready || !this.chordSynth) return;
+          const now = Tone.now();
+          this.chordSynth.triggerAttackRelease(['C4', 'E4', 'G4', 'C5'], '2n', now);
+          this.marimba.triggerAttackRelease('E5', '16n', now + 0.06);
+          this.marimba.triggerAttackRelease('G5', '16n', now + 0.14);
+          this.marimba.triggerAttackRelease('C6', '8n', now + 0.22);
+        },
+
+        async playParallelEcho() {
+          if (!this.sfxEnabled) return;
+          await this.init();
+          if (!this.ready || !this.marimba) return;
+          const now = Tone.now();
+          // Two parallel fifths that float without resolving
+          this.marimba.triggerAttackRelease(['D4', 'A4'], '8n', now);
+          this.marimba.triggerAttackRelease(['D4', 'A4'], '8n', now + 0.22);
+        },
+
+        async playNudge() {
+          if (!this.sfxEnabled) return;
+          await this.init();
+          if (!this.ready || !this.marimba) return;
+          const now = Tone.now();
+          // Gentle comic boing (never harsh buzz)
+          this.marimba.triggerAttackRelease('E4', '16n', now);
+          this.marimba.triggerAttackRelease('D4', '8n', now + 0.09);
+        }
+      };
+
+      /* ===================================================================
+         2. COMIC SOUND BURST VISUALIZER (GSAP)
+         =================================================================== */
+      function spawnComicBurst(text, bgColor = '#FACC15', textColor = '#18181B') {
+        const badge = document.createElement('div');
+        badge.className = 'sfx-burst';
+        badge.textContent = text;
+        badge.style.backgroundColor = bgColor;
+        badge.style.color = textColor;
+        badge.style.left = `${30 + Math.random() * 40}%`;
+        badge.style.top = `${18 + Math.random() * 14}%`;
+        document.body.appendChild(badge);
+
+        if (typeof gsap !== 'undefined') {
+          gsap.fromTo(badge,
+            { scale: 0.2, rotation: -14, opacity: 0 },
+            {
+              scale: 1.15,
+              rotation: (Math.random() - 0.5) * 16,
+              opacity: 1,
+              duration: 0.28,
+              ease: 'back.out(2.2)',
+              onComplete: () => {
+                gsap.to(badge, {
+                  y: -45,
+                  opacity: 0,
+                  scale: 0.85,
+                  duration: 0.55,
+                  delay: 0.35,
+                  onComplete: () => badge.remove()
+                });
+              }
+            }
+          );
+        } else {
+          setTimeout(() => badge.remove(), 900);
+        }
+      }
+
+      /* ===================================================================
+         3. SHARED PROGRESS & DIAGNOSTICS STATE (localStorage)
+         =================================================================== */
+      const STORAGE_KEY = 'learnfun_ch7_progress';
+
+      const defaultState = {
+        studentName: 'Explorer',
+        warmup: {
+          stars: [0, 0, 0, 0], // up to 3 stars per game (12 total)
+          completed: false,
+          attempts: 0,
+          hintsUsed: 0,
+          secondsSpent: 0,
+          misconceptions: []
+        }
+      };
+
+      let appState = loadProgress();
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            ...structuredClone(defaultState),
+            ...parsed,
+            warmup: {
+              ...structuredClone(defaultState.warmup),
+              ...(parsed.warmup || {})
+            }
+          };
+        } catch (e) {
+          return structuredClone(defaultState);
+        }
+      }
+
+      function saveProgress() {
+        try {
+          const total = getTotalStars();
+          if (total >= 12) appState.warmup.completed = true;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (e) {}
+        updateGlobalHUD();
+      }
+
+      function getTotalStars() {
+        return appState.warmup.stars.reduce((sum, n) => sum + n, 0);
+      }
+
+      function logMisconception(note) {
+        if (!appState.warmup.misconceptions.includes(note)) {
+          appState.warmup.misconceptions.push(note);
+          if (appState.warmup.misconceptions.length > 10) {
+            appState.warmup.misconceptions.shift();
+          }
+        }
+        saveProgress();
+      }
+
+      // Passive time tracker (for Teacher Diagnostics only — NO visible timer!)
+      setInterval(() => {
+        appState.warmup.secondsSpent += 1;
+        const mins = Math.floor(appState.warmup.secondsSpent / 60);
+        const secs = String(appState.warmup.secondsSpent % 60).padStart(2, '0');
+        const diagTime = document.getElementById('diag-time');
+        if (diagTime) diagTime.textContent = `${mins}m ${secs}s`;
+      }, 1000);
+
+      /* ===================================================================
+         4. NAVIGATION, MASCOT SPEECH & HINT SYSTEM
+         =================================================================== */
+      let activeGameIndex = 0;
+      let currentHintLevel = 0;
+      let currentHintsArray = [];
+
+      const els = {
+        screenLaunch: document.getElementById('screen-launch'),
+        screenArcade: document.getElementById('screen-arcade'),
+        screenComplete: document.getElementById('screen-complete'),
+        arcadeNav: document.getElementById('arcade-nav'),
+        teacherDrawer: document.getElementById('teacher-drawer'),
+        mascotAvatar: document.getElementById('mascot-avatar'),
+        mascotName: document.getElementById('mascot-name'),
+        roundPill: document.getElementById('round-pill'),
+        mascotMessage: document.getElementById('mascot-message'),
+        hintBanner: document.getElementById('hint-banner'),
+        hintText: document.getElementById('hint-text'),
+        hintBtnLabel: document.getElementById('hint-btn-label')
+      };
+
+      function setMascot(avatar, name, pill, message, hints = []) {
+        els.mascotAvatar.textContent = avatar;
+        els.mascotName.textContent = name;
+        els.roundPill.textContent = pill;
+        els.mascotMessage.innerHTML = message;
+        currentHintsArray = hints;
+        currentHintLevel = 0;
+        els.hintBtnLabel.textContent = `Hint (0/${hints.length})`;
+        els.hintBanner.classList.add('hidden');
+      }
+
+      function updateMascotMsg(message) {
+        els.mascotMessage.innerHTML = message;
+        if (typeof gsap !== 'undefined') {
+          gsap.fromTo(els.mascotAvatar, { scale: 0.8, rotation: -8 }, { scale: 1, rotation: 0, duration: 0.3, ease: 'back.out(2)' });
+        }
+      }
+
+      function showScreen(name) {
+        els.screenLaunch.classList.add('hidden');
+        els.screenArcade.classList.add('hidden');
+        els.screenComplete.classList.add('hidden');
+
+        if (name === 'launch') {
+          els.screenLaunch.classList.remove('hidden');
+          els.arcadeNav.classList.add('hidden');
+        } else if (name === 'arcade') {
+          els.screenArcade.classList.remove('hidden');
+          els.arcadeNav.classList.remove('hidden');
+        } else if (name === 'complete') {
+          els.screenComplete.classList.remove('hidden');
+          els.arcadeNav.classList.remove('hidden');
+          renderCompletionScreen();
+        }
+      }
+
+      function openGame(index) {
+        activeGameIndex = index;
+        showScreen('arcade');
+        document.querySelectorAll('.game-panel').forEach((p, idx) => {
+          p.classList.toggle('hidden', idx !== index);
+        });
+        document.querySelectorAll('.game-tab').forEach((tab, idx) => {
+          if (idx === index) {
+            tab.classList.add('ring-4', 'ring-zinc-900', '-translate-y-0.5');
+          } else {
+            tab.classList.remove('ring-4', 'ring-zinc-900', '-translate-y-0.5');
+          }
+        });
+
+        SoundEngine.playNote(index + 2);
+        if (index === 0) initGame1Round(g1Round);
+        if (index === 1) initGame2();
+        if (index === 2) {
+          initGame3Round(g3Round);
+          setTimeout(resizeG3Canvas, 40);
+        }
+        if (index === 3) {
+          initGame4Round(g4Round);
+          setTimeout(resizeG4Canvas, 40);
+        }
+      }
+
+      function updateGlobalHUD() {
+        const total = getTotalStars();
+        document.getElementById('header-stars').textContent = `${total} / 12 Stars`;
+        const rankEl = document.getElementById('header-rank');
+        if (total === 0) rankEl.textContent = 'Rookie Tuner';
+        else if (total < 5) rankEl.textContent = 'Beat Explorer';
+        else if (total < 9) rankEl.textContent = 'Harmony Wizard';
+        else if (total < 12) rankEl.textContent = 'Almost Master!';
+        else rankEl.textContent = 'Groove Detective!';
+
+        document.querySelectorAll('.game-tab .tab-stars').forEach((badge, i) => {
+          badge.textContent = `${appState.warmup.stars[i]}/3⭐`;
+        });
+
+        // Update Teacher Diagnostics
+        document.getElementById('diag-stars').textContent = `${total} / 12`;
+        document.getElementById('diag-attempts').textContent = appState.warmup.attempts;
+        document.getElementById('diag-hints').textContent = appState.warmup.hintsUsed;
+        const notesList = document.getElementById('diag-notes');
+        if (appState.warmup.misconceptions.length === 0) {
+          notesList.innerHTML = '<li>No misconceptions logged yet — student is exploring cleanly!</li>';
+        } else {
+          notesList.innerHTML = appState.warmup.misconceptions.map(m => `<li>${m}</li>`).join('');
+        }
+      }
+
+      function awardGameStar(gameIdx, roundNum) {
+        if (appState.warmup.stars[gameIdx] < roundNum) {
+          appState.warmup.stars[gameIdx] = roundNum;
+        }
+        saveProgress();
+      }
+
+      function renderRoundDots(containerId, current, total, earned) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        let html = '';
+        for (let i = 0; i < total; i++) {
+          const isDone = i < earned;
+          const isCurr = i === current;
+          html += `<span class="w-8 h-8 rounded-full border-2 border-zinc-900 flex items-center justify-center font-comic-ui font-bold text-xs ${
+            isDone ? 'bg-yellow-300' : isCurr ? 'bg-cyan-300' : 'bg-white'
+          }">${isDone ? '⭐' : i + 1}</span>`;
+        }
+        el.innerHTML = html;
+      }
+
+      /* ===================================================================
+         5. GAME 1: TACO & SMOOTHIE BALANCE BEAT (Elimination Intuition)
+         =================================================================== */
+      const g1Rounds = [
+        {
+          diffLabel: 'Round 1 of 3 • Easy',
+          itemA: '🌮', nameA: 'Taco', priceA: 4,
+          itemB: '🥤', nameB: 'Smoothie', priceB: 3,
+          trayA: { a: 2, b: 1, total: 11 },
+          trayB: { a: 1, b: 1, total: 7 },
+          needsDouble: false,
+          leftoverText: '1 🌮 = $11 − $7 = $4!',
+          prompt: 'Look closely! Both trays have <strong>1 🌮 and 1 🥤</strong>. Tap <strong>SLIDE OFF MATCHING PAIR</strong> to cancel them and see what is left!',
+          hints: [
+            'Hint 1 (Nudge): Tray A has everything on Tray B, plus ONE extra Taco!',
+            'Hint 2 (Visual): Subtract Tray B ($7) from Tray A ($11). What is 11 − 7?',
+            'Hint 3 (Strategy): 1 Taco = $4. Now look at Tray B: $4 + 1 Smoothie = $7, so 1 Smoothie = $3!'
+          ]
+        },
+        {
+          diffLabel: 'Round 2 of 3 • Medium',
+          itemA: '🍕', nameA: 'Pizza', priceA: 6,
+          itemB: '🥤', nameB: 'Smoothie', priceB: 3,
+          trayA: { a: 2, b: 2, total: 18 },
+          trayB: { a: 2, b: 1, total: 15 },
+          needsDouble: false,
+          leftoverText: '1 🥤 = $18 − $15 = $3!',
+          prompt: 'Awesome groove! Both trays share <strong>2 🍕 and 1 🥤</strong>. Slide off the matching combo to isolate the extra Smoothie!',
+          hints: [
+            'Hint 1 (Nudge): Compare the two trays—only ONE Smoothie makes them different!',
+            'Hint 2 (Visual): $18 − $15 gives the price of 1 Smoothie ($3).',
+            'Hint 3 (Strategy): Plug Smoothie = $3 into Tray B: 2 Pizzas + $3 = $15, so 2 Pizzas = $12, meaning 1 Pizza = $6!'
+          ]
+        },
+        {
+          diffLabel: 'Round 3 of 3 • Hard (x2 Doubler!)',
+          itemA: '🎸', nameA: 'Guitar', priceA: 6,
+          itemB: '🥁', nameB: 'Drum', priceB: 4,
+          trayA: { a: 3, b: 2, total: 26 },
+          trayB: { a: 1, b: 1, total: 10 },
+          needsDouble: true,
+          leftoverText: '1 🎸 = $26 − $20 = $6!',
+          prompt: 'Whoa! Tray A has <strong>2 🥁</strong>, but Tray B only has <strong>1 🥁</strong>! First hit the <strong>x2 DOUBLER PEDAL</strong> on Tray B so the Drums match—then cancel!',
+          hints: [
+            'Hint 1 (Nudge): Multiply everything on Tray B by 2 (items AND price!) so you have 2 Guitars + 2 Drums = $20.',
+            'Hint 2 (Visual): Now compare 3🎸+2🥁=$26 with 2🎸+2🥁=$20. Subtracting leaves 1 Guitar = $6!',
+            'Hint 3 (Strategy): Since 1 Guitar + 1 Drum = $10 and Guitar = $6, 1 Drum must be $4!'
+          ]
+        }
+      ];
+
+      let g1Round = 0;
+      let g1Doubled = false;
+      let g1Cancelled = false;
+
+      function renderTrayIcons(containerId, countA, emojiA, countB, emojiB, cancelA = 0, cancelB = 0) {
+        const box = document.getElementById(containerId);
+        let html = '';
+        for (let i = 0; i < countA; i++) {
+          const isCanc = i < cancelA;
+          html += `<span class="inline-block px-1.5 py-0.5 rounded-lg ${isCanc ? 'cancelled-fade bg-zinc-200' : 'bg-yellow-100 border-2 border-zinc-900'}">${emojiA}</span>`;
+        }
+        for (let i = 0; i < countB; i++) {
+          const isCanc = i < cancelB;
+          html += `<span class="inline-block px-1.5 py-0.5 rounded-lg ${isCanc ? 'cancelled-fade bg-zinc-200' : 'bg-white border-2 border-zinc-900'}">${emojiB}</span>`;
+        }
+        box.innerHTML = html;
+      }
+
+      function initGame1Round(rIdx) {
+        g1Round = rIdx;
+        g1Doubled = false;
+        g1Cancelled = false;
+        const r = g1Rounds[rIdx];
+
+        renderRoundDots('g1-round-dots', rIdx, 3, appState.warmup.stars[0]);
+        setMascot('🎧', 'DJ Elimi-Nate', r.diffLabel, r.prompt, r.hints);
+
+        const btnDouble = document.getElementById('g1-btn-double');
+        const btnCancel = document.getElementById('g1-btn-cancel');
+        const revealBox = document.getElementById('g1-reveal-box');
+        const btnNext = document.getElementById('g1-btn-next');
+
+        btnDouble.classList.toggle('hidden', !r.needsDouble);
+        btnDouble.disabled = false;
+        btnCancel.disabled = false;
+        revealBox.classList.add('hidden');
+        btnNext.classList.add('hidden');
+
+        document.getElementById('g1-input-a').value = '';
+        document.getElementById('g1-input-b').value = '';
+        document.getElementById('g1-label-a').textContent = `1 ${r.itemA} = $`;
+        document.getElementById('g1-label-b').textContent = `1 ${r.itemB} = $`;
+
+        drawG1Trays();
+      }
+
+      function drawG1Trays() {
+        const r = g1Rounds[g1Round];
+        const mult = g1Doubled ? 2 : 1;
+        const bA = r.trayB.a * mult;
+        const bB = r.trayB.b * mult;
+        const bTotal = r.trayB.total * mult;
+
+        const cancA = g1Cancelled ? Math.min(r.trayA.a, bA) : 0;
+        const cancB = g1Cancelled ? Math.min(r.trayA.b, bB) : 0;
+
+        renderTrayIcons('g1-trayA-items', r.trayA.a, r.itemA, r.trayA.b, r.itemB, cancA, cancB);
+        renderTrayIcons('g1-trayB-items', bA, r.itemA, bB, r.itemB, cancA, cancB);
+
+        document.getElementById('g1-trayA-total').textContent = `$${r.trayA.total}`;
+        document.getElementById('g1-trayB-total').textContent = `$${bTotal}`;
+
+        document.getElementById('g1-trayA-eq').textContent = `${r.trayA.a}${r.itemA} + ${r.trayA.b}${r.itemB} = $${r.trayA.total}`;
+        document.getElementById('g1-trayB-eq').textContent = `${bA}${r.itemA} + ${bB}${r.itemB} = $${bTotal}${g1Doubled ? ' (Doubled ×2!)' : ''}`;
+      }
+
+      document.getElementById('g1-btn-double').addEventListener('click', () => {
+        if (g1Doubled) return;
+        g1Doubled = true;
+        document.getElementById('g1-btn-double').disabled = true;
+        SoundEngine.playPoof();
+        spawnComicBurst('DOUBLE ×2!', '#8B5CF6', '#FFFFFF');
+        drawG1Trays();
+        updateMascotMsg('BOOM! Both sides of Tray B doubled to <strong>2 🎸 + 2 🥁 = $20</strong>! Now slam <strong>SLIDE OFF MATCHING PAIR</strong>!');
+      });
+
+      document.getElementById('g1-btn-cancel').addEventListener('click', () => {
+        const r = g1Rounds[g1Round];
+        if (r.needsDouble && !g1Doubled) {
+          SoundEngine.playNudge();
+          updateMascotMsg('Hold up! If we subtract right now, BOTH Guitars and Drums remain! Hit the purple <strong>x2 DOUBLER PEDAL</strong> on Tray B first so the 2 Drums match!');
+          logMisconception('Game 1 R3: Tried subtracting before multiplying Tray B by 2 to match coefficients.');
+          return;
+        }
+        g1Cancelled = true;
+        document.getElementById('g1-btn-cancel').disabled = true;
+        SoundEngine.playPoof();
+        spawnComicBurst('POOF! CANCELLED!', '#FACC15', '#18181B');
+        drawG1Trays();
+
+        document.getElementById('g1-leftover-display').textContent = r.leftoverText;
+        document.getElementById('g1-reveal-box').classList.remove('hidden');
+        updateMascotMsg('Nice cancel! Now type the prices of BOTH items below—use the leftover item to unlock the second one!');
+      });
+
+      document.getElementById('g1-btn-check').addEventListener('click', () => {
+        const r = g1Rounds[g1Round];
+        const valA = Number(document.getElementById('g1-input-a').value);
+        const valB = Number(document.getElementById('g1-input-b').value);
+        appState.warmup.attempts += 1;
+
+        if (valA === r.priceA && valB === r.priceB) {
+          SoundEngine.playHarmony();
+          spawnComicBurst('HARMONY! ⭐', '#22C55E', '#18181B');
+          awardGameStar(0, g1Round + 1);
+          renderRoundDots('g1-round-dots', g1Round, 3, appState.warmup.stars[0]);
+          updateMascotMsg(`SPOT ON! 1 ${r.itemA} = $${r.priceA} and 1 ${r.itemB} = $${r.priceB} balances BOTH trays! That's the secret heart of <strong>Elimination</strong>!`);
+          const btnNext = document.getElementById('g1-btn-next');
+          btnNext.classList.remove('hidden');
+          btnNext.textContent = g1Round < 2 ? '➡️ NEXT BALANCE ROUND!' : '🎩 UNLOCK GAME 2: MAGIC TRICK!';
+        } else {
+          SoundEngine.playNudge();
+          let fb = 'A little off-beat! ';
+          if (valA !== r.priceA && valB === r.priceB) {
+            fb += `You nailed the ${r.nameB} ($${r.priceB})! Double-check the ${r.nameA} price using Tray B.`;
+          } else if (valA === r.priceA && valB !== r.priceB) {
+            fb += `You nailed the ${r.nameA} ($${r.priceA})! Plug $${r.priceA} back into Tray B to find the ${r.nameB}.`;
+            logMisconception(`Game 1 R${g1Round + 1}: Back-substitution error finding second item price.`);
+          } else {
+            fb += `Let's trace it: look at the leftover box (${r.leftoverText}) to get the first price, then plug it into Tray B!`;
+            logMisconception(`Game 1 R${g1Round + 1}: Needs practice subtracting totals and back-substituting.`);
+          }
+          updateMascotMsg(fb);
+        }
+        saveProgress();
+      });
+
+      document.getElementById('g1-btn-next').addEventListener('click', () => {
+        if (g1Round < 2) {
+          initGame1Round(g1Round + 1);
+        } else {
+          openGame(1);
+        }
+      });
+
+      /* ===================================================================
+         6. GAME 2: THE MIND-READER'S SUM & DIFFERENCE TRICK LAB
+         =================================================================== */
+      const g2Riddles = [
+        {
+          diffLabel: 'Riddle 1 of 3 • Easy',
+          story: '🎮 Doctor Mis-Sign hid two arcade token pouches! Together they hold 14 tokens, and the big pouch has 4 more than the small pouch.',
+          sum: 14, diff: 4, big: 9, small: 5,
+          bigLabel: 'Big Pouch =', smallLabel: 'Small Pouch =',
+          hints: [
+            'Hint 1 (Nudge): Tap "Magic Tap: Add Sum + Diff" to combine 14 + 4!',
+            'Hint 2 (Visual): 14 + 4 = 18. Cut 18 in half for the Big Pouch! Then 14 − 4 = 10; cut 10 in half for the Small Pouch!',
+            'Hint 3 (Strategy): Big = 18 ÷ 2 = 9, Small = 10 ÷ 2 = 5. Quick check: 9 + 5 = 14 and 9 − 5 = 4!'
+          ]
+        },
+        {
+          diffLabel: 'Riddle 2 of 3 • Medium',
+          story: '🎫 A VIP Concert Ticket and a Regular Ticket cost $50 together. The VIP Ticket costs $12 more than the Regular Ticket!',
+          sum: 50, diff: 12, big: 31, small: 19,
+          bigLabel: 'VIP Ticket = $', smallLabel: 'Regular = $',
+          hints: [
+            'Hint 1 (Nudge): Use the Mind-Reader shortcut: (Sum + Diff) ÷ 2 gives VIP!',
+            'Hint 2 (Visual): Sum + Diff = 50 + 12 = 62. Half of 62 is 31!',
+            'Hint 3 (Strategy): VIP = $31. For Regular: (50 − 12) ÷ 2 = 38 ÷ 2 = $19!'
+          ]
+        },
+        {
+          diffLabel: 'Riddle 3 of 3 • Hard',
+          story: '🎹 Two mystery synth tracks add up to 23 beats, and their difference is 7 beats! Crack both numbers in seconds!',
+          sum: 23, diff: 7, big: 15, small: 8,
+          bigLabel: 'Long Track =', smallLabel: 'Short Track =',
+          hints: [
+            'Hint 1 (Nudge): Even with odd numbers like 23 and 7, adding two odd numbers ALWAYS gives an even number!',
+            'Hint 2 (Visual): 23 + 7 = 30. Half of 30 is 15! And 23 − 7 = 16; half of 16 is 8!',
+            'Hint 3 (Strategy): Long Track = 15, Short Track = 8. Check: 15 + 8 = 23 and 15 − 8 = 7!'
+          ]
+        }
+      ];
+
+      let g2Mode = 'discover';
+      let g2Round = 0;
+
+      function initGame2() {
+        setGame2Mode(g2Mode);
+      }
+
+      function setGame2Mode(mode) {
+        g2Mode = mode;
+        const discView = document.getElementById('g2-discover-view');
+        const chalView = document.getElementById('g2-challenge-view');
+        const btnDisc = document.getElementById('g2-mode-discover');
+        const btnPlay = document.getElementById('g2-mode-play');
+
+        discView.classList.toggle('hidden', mode !== 'discover');
+        chalView.classList.toggle('hidden', mode !== 'play');
+        btnDisc.classList.toggle('bg-yellow-300', mode === 'discover');
+        btnDisc.classList.toggle('bg-white', mode !== 'discover');
+        btnPlay.classList.toggle('bg-violet-300', mode === 'play');
+        btnPlay.classList.toggle('bg-white', mode !== 'play');
+
+        if (mode === 'discover') {
+          setMascot(
+            '🎩',
+            'Subby the Swap-Cat',
+            'Math Magic Discovery',
+            'Ready for a superpower? Pick ANY two secret numbers with the sliders, then press <strong>ANIMATE THE BAR-MAGIC PROOF</strong> to see how I read minds using ONLY Sum &amp; Difference!',
+            [
+              'Hint 1: Slide Big Number (x) and Small Number (y) to any values you like.',
+              'Hint 2: Press the yellow ANIMATE button to slide the extra Difference block onto the short bar.',
+              'Hint 3: Once both bars are equal length, cutting the total in half instantly gives the Big Number!'
+            ]
+          );
+          updateG2Sliders(false);
+        } else {
+          initGame2Riddle(g2Round);
+        }
+      }
+
+      function updateG2Sliders(playTone = true) {
+        const sX = document.getElementById('g2-slider-x');
+        const sY = document.getElementById('g2-slider-y');
+        let x = Number(sX.value);
+        let y = Number(sY.value);
+        // Ensure Big Number > Small Number for crystal-clear positive difference
+        if (y >= x) {
+          y = Math.max(1, x - 1);
+          sY.value = y;
+        }
+        const sum = x + y;
+        const diff = x - y;
+
+        document.getElementById('g2-val-x').textContent = x;
+        document.getElementById('g2-val-y').textContent = y;
+        document.getElementById('g2-clue-sum').textContent = sum;
+        document.getElementById('g2-clue-diff').textContent = diff;
+
+        const maxScale = 22;
+        const barX = document.getElementById('g2-bar-x');
+        const barY = document.getElementById('g2-bar-y');
+        const barGap = document.getElementById('g2-bar-gap');
+
+        barX.style.width = `${(x / maxScale) * 100}%`;
+        barX.textContent = `x = ${x}`;
+        barY.style.width = `${(y / maxScale) * 100}%`;
+        barY.textContent = `y = ${y}`;
+        barGap.style.width = '0%';
+        barGap.style.opacity = '0';
+
+        document.getElementById('g2-bar-x-label').textContent = `${x}`;
+        document.getElementById('g2-bar-y-label').textContent = `${y}`;
+        document.getElementById('g2-formula-big').textContent = `(${sum} + ${diff}) ÷ 2 = ${sum + diff} ÷ 2 = ${x}`;
+        document.getElementById('g2-formula-small').textContent = `(${sum} − ${diff}) ÷ 2 = ${sum - diff} ÷ 2 = ${y}`;
+
+        if (playTone) SoundEngine.playNote(Math.min(10, Math.floor(x / 2)));
+      }
+
+      document.getElementById('g2-slider-x').addEventListener('input', () => updateG2Sliders(true));
+      document.getElementById('g2-slider-y').addEventListener('input', () => updateG2Sliders(true));
+
+      document.getElementById('g2-btn-animate-magic').addEventListener('click', () => {
+        const x = Number(document.getElementById('g2-slider-x').value);
+        const y = Number(document.getElementById('g2-slider-y').value);
+        const sum = x + y;
+        const diff = x - y;
+        const maxScale = 22;
+
+        const barGap = document.getElementById('g2-bar-gap');
+        barGap.style.width = `${(diff / maxScale) * 100}%`;
+        barGap.style.opacity = '1';
+        barGap.textContent = `+${diff}`;
+
+        document.getElementById('g2-bar-y-label').textContent = `${y} + ${diff} = ${x} (MATCHES BIG BAR!)`;
+        document.getElementById('g2-magic-caption').innerHTML =
+          `🪄 <strong>TA-DA!</strong> Adding the Difference (+${diff}) to the Short Bar makes <strong>BOTH bars equal to ${x}</strong>! Together they total <strong>${sum} + ${diff} = ${sum + diff}</strong>. Cut ${sum + diff} in half $\\rightarrow$ <strong>${x}</strong>!`;
+        // Clean arrow without LaTeX text
+        document.getElementById('g2-magic-caption').innerHTML =
+          `🪄 <strong>TA-DA!</strong> Adding the Difference (<strong>+${diff}</strong>) to the Short Bar makes <strong>BOTH bars equal to ${x}</strong>! Together they total <strong>${sum} + ${diff} = ${sum + diff}</strong>. Cut ${sum + diff} in half → <strong>Big Number = ${x}</strong>!`;
+
+        SoundEngine.playHarmony();
+        spawnComicBurst('MIND READ! 🎩', '#FACC15', '#18181B');
+      });
+
+      document.getElementById('g2-mode-discover').addEventListener('click', () => setGame2Mode('discover'));
+      document.getElementById('g2-mode-play').addEventListener('click', () => setGame2Mode('play'));
+      document.getElementById('g2-btn-go-challenge').addEventListener('click', () => setGame2Mode('play'));
+
+      function initGame2Riddle(rIdx) {
+        g2Round = rIdx;
+        const r = g2Riddles[rIdx];
+        renderRoundDots('g2-round-dots', rIdx, 3, appState.warmup.stars[1]);
+        setMascot(
+          '🎩',
+          'Subby the Swap-Cat',
+          r.diffLabel,
+          'Use the <strong>Sum &amp; Difference Trick</strong>! Add the two clues &amp; divide by 2 for the Big Number; subtract &amp; divide by 2 for the Small Number!',
+          r.hints
+        );
+
+        document.getElementById('g2-riddle-story').textContent = r.story;
+        document.getElementById('g2-riddle-sum').textContent = r.sum;
+        document.getElementById('g2-riddle-diff').textContent = r.diff;
+        document.getElementById('g2-ans-big-label').textContent = r.bigLabel;
+        document.getElementById('g2-ans-small-label').textContent = r.smallLabel;
+        document.getElementById('g2-helper-add-out').textContent = '';
+        document.getElementById('g2-helper-sub-out').textContent = '';
+        document.getElementById('g2-ans-big').value = '';
+        document.getElementById('g2-ans-small').value = '';
+        document.getElementById('g2-btn-next').classList.add('hidden');
+      }
+
+      document.getElementById('g2-helper-add').addEventListener('click', () => {
+        const r = g2Riddles[g2Round];
+        const total = r.sum + r.diff;
+        document.getElementById('g2-helper-add-out').textContent = `${r.sum} + ${r.diff} = ${total} → Now divide ${total} by 2!`;
+        SoundEngine.playNote(6);
+      });
+
+      document.getElementById('g2-helper-sub').addEventListener('click', () => {
+        const r = g2Riddles[g2Round];
+        const total = r.sum - r.diff;
+        document.getElementById('g2-helper-sub-out').textContent = `${r.sum} − ${r.diff} = ${total} → Now divide ${total} by 2!`;
+        SoundEngine.playNote(4);
+      });
+
+      document.getElementById('g2-btn-check').addEventListener('click', () => {
+        const r = g2Riddles[g2Round];
+        const vBig = Number(document.getElementById('g2-ans-big').value);
+        const vSmall = Number(document.getElementById('g2-ans-small').value);
+        appState.warmup.attempts += 1;
+
+        if (vBig === r.big && vSmall === r.small) {
+          SoundEngine.playHarmony();
+          spawnComicBurst('MAGIC WIZARD! ⭐', '#FACC15', '#18181B');
+          awardGameStar(1, g2Round + 1);
+          renderRoundDots('g2-round-dots', g2Round, 3, appState.warmup.stars[1]);
+          updateMascotMsg(`BOOM! ${r.big} + ${r.small} = ${r.sum} AND ${r.big} − ${r.small} = ${r.diff}! Doctor Mis-Sign's jaw just hit the floor!`);
+          const btnNext = document.getElementById('g2-btn-next');
+          btnNext.classList.remove('hidden');
+          btnNext.textContent = g2Round < 2 ? '➡️ NEXT MIND-READER RIDDLE!' : '⚡ UNLOCK GAME 3: LASER STAGE!';
+        } else {
+          SoundEngine.playNudge();
+          if (vBig === r.sum + r.diff || vSmall === r.sum - r.diff) {
+            updateMascotMsg('Ooh, super close! Remember the final magic chop: <strong>divide by 2</strong> after adding or subtracting!');
+            logMisconception('Game 2: Forgot to divide (Sum ± Diff) by 2 in Mind-Reader trick.');
+          } else {
+            updateMascotMsg(`Let's check your numbers: ${vBig || '?'} + ${vSmall || '?'} = ${(vBig || 0) + (vSmall || 0)} (we need ${r.sum}). Tap the two Magic Tap helper buttons above to see the intermediate totals!`);
+            logMisconception(`Game 2 R${g2Round + 1}: Calculation mismatch on Sum & Difference trick.`);
+          }
+        }
+        saveProgress();
+      });
+
+      document.getElementById('g2-btn-next').addEventListener('click', () => {
+        if (g2Round < 2) {
+          initGame2Riddle(g2Round + 1);
+        } else {
+          openGame(2);
+        }
+      });
+
+      /* ===================================================================
+         7. GAME 3: LASER-BEAM STAGE CROSSING (Interactive Canvas Grid)
+         =================================================================== */
+      let g3Round = 0;
+      let g3SpecialStage = 0; // 0 = parallel, 1 = twin/coincident
+      let g3SelectedPt = { x: 0, y: 0 };
+      let g3CoralM = 0;
+      let g3CoralB = 2;
+      let g3Dragging = false;
+
+      const g3Canvas = document.getElementById('g3-canvas');
+      const g3Ctx = g3Canvas.getContext('2d');
+
+      function formatLineEq(m, b) {
+        let mPart = '';
+        if (m === 0) mPart = '';
+        else if (m === 1) mPart = 'x';
+        else if (m === -1) mPart = '−x';
+        else mPart = `${m}x`;
+
+        if (m === 0) return `y = ${b}`;
+        if (b === 0) return `y = ${mPart}`;
+        return `y = ${mPart} ${b > 0 ? '+' : '−'} ${Math.abs(b)}`;
+      }
+
+      function initGame3Round(rIdx) {
+        g3Round = rIdx;
+        g3SpecialStage = 0;
+        renderRoundDots('g3-round-dots', rIdx, 3, appState.warmup.stars[2]);
+
+        const turntable = document.getElementById('g3-turntable-box');
+        const specialBox = document.getElementById('g3-special-box');
+        const btnNext = document.getElementById('g3-btn-next');
+        btnNext.classList.add('hidden');
+
+        if (rIdx === 0) {
+          turntable.classList.add('hidden');
+          specialBox.classList.add('hidden');
+          g3SelectedPt = { x: 0, y: 0 };
+          g3CoralM = -1;
+          g3CoralB = 5;
+          setMascot(
+            '🕶️',
+            'Captain Coord',
+            'Round 1 of 3 • Easy',
+            'Spot where the <strong>Cyan</strong> and <strong>Coral</strong> laser beams cross! Tap or drag the golden spotlight onto their exact crossing point, then press <strong>LOCK IN LASER!</strong>',
+            [
+              'Hint 1 (Nudge): Follow the Cyan line (y = x + 1) until it touches the Coral line (y = −x + 5).',
+              'Hint 2 (Visual): Look straight down to the x-axis from the crossing—it is at x = 2!',
+              'Hint 3 (Strategy): At x = 2, both lines give y = 3. Tap (2, 3)!'
+            ]
+          );
+        } else if (rIdx === 1) {
+          turntable.classList.remove('hidden');
+          specialBox.classList.add('hidden');
+          g3CoralM = 0;
+          g3CoralB = 1;
+          document.getElementById('g3-slider-m').value = 0;
+          document.getElementById('g3-slider-b').value = 1;
+          setMascot(
+            '🕶️',
+            'Captain Coord',
+            'Round 2 of 3 • Medium',
+            'My turn to dance at <strong>(2, 3)</strong>! Tune the Coral Beam\'s <strong>Tilt (m)</strong> and <strong>Start Height (b)</strong> so the Coral Laser crosses the Cyan Laser right on top of my golden disco tile at (2, 3)!',
+            [
+              'Hint 1 (Nudge): Make sure the Coral line passes through (2, 3) WITHOUT being identical to the Cyan line (m=1, b=1)!',
+              'Hint 2 (Visual): Try setting Tilt (m) to −1, then raise Start Height (b) until the Coral line hits (2, 3).',
+              'Hint 3 (Strategy): With m = −1 and b = 5 (y = −x + 5), at x = 2 we get y = −2 + 5 = 3! (Or m = 0, b = 3 works too!)'
+            ]
+          );
+        } else {
+          turntable.classList.remove('hidden');
+          specialBox.classList.remove('hidden');
+          g3CoralM = -1;
+          g3CoralB = 4;
+          document.getElementById('g3-slider-m').value = -1;
+          document.getElementById('g3-slider-b').value = 4;
+          updateG3SpecialGoal();
+        }
+        updateG3UI();
+        drawG3Canvas();
+      }
+
+      function updateG3SpecialGoal() {
+        const goalEl = document.getElementById('g3-special-goal');
+        if (g3SpecialStage === 0) {
+          goalEl.innerHTML = '🎯 MISSION 3A (0 SOLUTIONS): Make the Coral Laser run <strong>PARALLEL</strong> to Cyan (y = x + 1) so they NEVER cross!';
+          setMascot(
+            '🕶️',
+            'Captain Coord',
+            'Round 3A of 3 • Hard (Special)',
+            'Doctor Mis-Sign wants a <strong>NO SOLUTION</strong> laser trap! Match the Cyan Beam\'s <strong>Tilt (m = 1)</strong>, but choose a DIFFERENT Start Height so the beams stay parallel forever!',
+            [
+              'Hint 1 (Nudge): Parallel lines have the exact SAME tilt (slope m). What is the slope of y = x + 1?',
+              'Hint 2 (Visual): Set Tilt (m) = 1 so both beams lean at the exact same angle.',
+              'Hint 3 (Strategy): Set m = 1 and any Start Height b EXCEPT 1 (for example, b = 3)!'
+            ]
+          );
+        } else {
+          goalEl.innerHTML = '🎯 MISSION 3B (∞ SOLUTIONS): Now stack the Coral Laser <strong>DIRECTLY ON TOP</strong> of Cyan (y = x + 1) so they overlap EVERYWHERE!';
+          setMascot(
+            '🕶️',
+            'Captain Coord',
+            'Round 3B of 3 • Hard (Special)',
+            'Awesome parallel echo! Now create <strong>INFINITELY MANY SOLUTIONS</strong> by sliding the Coral Laser directly on top of the Cyan Laser!',
+            [
+              'Hint 1 (Nudge): Two lines overlap everywhere when they have the SAME slope AND the SAME y-intercept.',
+              'Hint 2 (Visual): Keep Tilt m = 1, and move Start Height b to match y = x + 1.',
+              'Hint 3 (Strategy): Set m = 1 and b = 1!'
+            ]
+          );
+        }
+      }
+
+      function updateG3UI() {
+        document.getElementById('g3-eq1-display').textContent = 'y = x + 1';
+        document.getElementById('g3-eq2-display').textContent = formatLineEq(g3CoralM, g3CoralB);
+        document.getElementById('g3-m-val').textContent = g3CoralM;
+        document.getElementById('g3-b-val').textContent = g3CoralB;
+
+        const badge = document.getElementById('g3-status-badge');
+        if (g3Round === 0) {
+          badge.textContent = `Golden Spotlight: (${g3SelectedPt.x}, ${g3SelectedPt.y})`;
+        } else {
+          if (g3CoralM === 1 && g3CoralB === 1) {
+            badge.textContent = '✨ Twin Lasers! Infinitely Many Solutions';
+          } else if (g3CoralM === 1 && g3CoralB !== 1) {
+            badge.textContent = '🚫 Parallel Lasers! 0 Solutions (No Crossing)';
+          } else {
+            const ix = (g3CoralB - 1) / (1 - g3CoralM);
+            const iy = ix + 1;
+            const cleanX = Number.isInteger(ix) ? ix : ix.toFixed(1);
+            const cleanY = Number.isInteger(iy) ? iy : iy.toFixed(1);
+            badge.textContent = `Crossing Point: (${cleanX}, ${cleanY})`;
+          }
+        }
+      }
+
+      function resizeG3Canvas() {
+        const wrap = document.getElementById('g3-canvas-wrap');
+        if (!wrap || wrap.clientWidth === 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        g3Canvas.width = Math.floor(wrap.clientWidth * dpr);
+        g3Canvas.height = Math.floor(wrap.clientHeight * dpr);
+        g3Ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawG3Canvas();
+      }
+
+      function g3GridMetrics() {
+        const wrap = document.getElementById('g3-canvas-wrap');
+        const w = wrap.clientWidth || 440;
+        const h = wrap.clientHeight || 330;
+        const pad = 34;
+        // Grid range: x in [-2, 6], y in [-2, 6]
+        const minG = -2, maxG = 6, span = 8;
+        const cellW = (w - pad * 2) / span;
+        const cellH = (h - pad * 2) / span;
+        return {
+          w, h, pad, minG, maxG, cellW, cellH,
+          toPxX: (gx) => pad + (gx - minG) * cellW,
+          toPxY: (gy) => h - pad - (gy - minG) * cellH,
+          toGridX: (px) => Math.round(minG + (px - pad) / cellW),
+          toGridY: (py) => Math.round(minG + (h - pad - py) / cellH)
+        };
+      }
+
+      function drawG3Canvas() {
+        const m = g3GridMetrics();
+        const ctx = g3Ctx;
+        ctx.clearRect(0, 0, m.w, m.h);
+
+        // Background
+        ctx.fillStyle = '#FFFDF5';
+        ctx.fillRect(0, 0, m.w, m.h);
+
+        // Grid lines
+        for (let i = m.minG; i <= m.maxG; i++) {
+          const px = m.toPxX(i);
+          const py = m.toPxY(i);
+
+          ctx.beginPath();
+          ctx.strokeStyle = i === 0 ? '#18181B' : '#E4E4E7';
+          ctx.lineWidth = i === 0 ? 3 : 1.5;
+          ctx.moveTo(px, m.pad);
+          ctx.lineTo(px, m.h - m.pad);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.strokeStyle = i === 0 ? '#18181B' : '#E4E4E7';
+          ctx.lineWidth = i === 0 ? 3 : 1.5;
+          ctx.moveTo(m.pad, py);
+          ctx.lineTo(m.w - m.pad, py);
+          ctx.stroke();
+
+          // Axis labels
+          ctx.fillStyle = '#52525B';
+          ctx.font = '700 12px Fredoka, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(i), px, m.h - 12);
+          ctx.textAlign = 'right';
+          ctx.fillText(String(i), m.pad - 8, py + 4);
+        }
+
+        // Draw Cyan Beam: y = x + 1
+        drawLaserLine(ctx, m, 1, 1, '#06B6D4', 6);
+
+        // Draw Coral Beam: y = g3CoralM * x + g3CoralB
+        const isTwin = (g3CoralM === 1 && g3CoralB === 1);
+        drawLaserLine(ctx, m, g3CoralM, g3CoralB, '#F43F5E', isTwin ? 4 : 6, isTwin);
+
+        // Round 2 target disco tile at (2, 3)
+        if (g3Round === 1) {
+          const tx = m.toPxX(2), ty = m.toPxY(3);
+          ctx.save();
+          ctx.fillStyle = '#FACC15';
+          ctx.strokeStyle = '#18181B';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(tx, ty, 16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.font = '18px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🕶️', tx, ty + 1);
+          ctx.restore();
+        }
+
+        // Round 1 user draggable golden spotlight
+        if (g3Round === 0) {
+          const sx = m.toPxX(g3SelectedPt.x);
+          const sy = m.toPxY(g3SelectedPt.y);
+          ctx.save();
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.45)';
+          ctx.beginPath();
+          ctx.arc(sx, sy, 22, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#FACC15';
+          ctx.strokeStyle = '#18181B';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawLaserLine(ctx, m, slope, intercept, color, width, dashed = false) {
+        const x1 = m.minG, y1 = slope * x1 + intercept;
+        const x2 = m.maxG, y2 = slope * x2 + intercept;
+        ctx.save();
+        // Clip inside grid area
+        ctx.beginPath();
+        ctx.rect(m.pad, m.pad, m.w - m.pad * 2, m.h - m.pad * 2);
+        ctx.clip();
+
+        // Outer neon glow
+        ctx.strokeStyle = color + '44';
+        ctx.lineWidth = width + 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(m.toPxX(x1), m.toPxY(y1));
+        ctx.lineTo(m.toPxX(x2), m.toPxY(y2));
+        ctx.stroke();
+
+        // Solid crisp laser core
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        if (dashed) ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        ctx.moveTo(m.toPxX(x1), m.toPxY(y1));
+        ctx.lineTo(m.toPxX(x2), m.toPxY(y2));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function handleG3Pointer(e) {
+        const rect = g3Canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const m = g3GridMetrics();
+        const gx = Math.max(m.minG, Math.min(m.maxG, m.toGridX(px)));
+        const gy = Math.max(m.minG, Math.min(m.maxG, m.toGridY(py)));
+
+        if (gx !== g3SelectedPt.x || gy !== g3SelectedPt.y) {
+          g3SelectedPt = { x: gx, y: gy };
+          // Musical Harp pitch mapped directly to y-value!
+          SoundEngine.playNote(Math.max(0, Math.min(10, gy + 2)));
+          updateG3UI();
+          drawG3Canvas();
+        }
+      }
+
+      g3Canvas.addEventListener('pointerdown', (e) => {
+        g3Dragging = true;
+        handleG3Pointer(e);
+      });
+      g3Canvas.addEventListener('pointermove', (e) => {
+        if (g3Dragging) handleG3Pointer(e);
+      });
+      window.addEventListener('pointerup', () => { g3Dragging = false; });
+
+      document.getElementById('g3-slider-m').addEventListener('input', (e) => {
+        g3CoralM = Number(e.target.value);
+        SoundEngine.playNote(g3CoralM + 4);
+        updateG3UI();
+        drawG3Canvas();
+      });
+
+      document.getElementById('g3-slider-b').addEventListener('input', (e) => {
+        g3CoralB = Number(e.target.value);
+        SoundEngine.playNote(g3CoralB + 3);
+        updateG3UI();
+        drawG3Canvas();
+      });
+
+      document.getElementById('g3-btn-check').addEventListener('click', () => {
+        appState.warmup.attempts += 1;
+        const btnNext = document.getElementById('g3-btn-next');
+
+        if (g3Round === 0) {
+          if (g3SelectedPt.x === 2 && g3SelectedPt.y === 3) {
+            SoundEngine.playHarmony();
+            spawnComicBurst('INTERSECTION! ⭐', '#FACC15', '#18181B');
+            awardGameStar(2, 1);
+            renderRoundDots('g3-round-dots', 0, 3, appState.warmup.stars[2]);
+            updateMascotMsg('BOOM! <strong>(2, 3)</strong> sits on BOTH beams: 3 = 2 + 1 AND 3 = −2 + 5! That single point is the solution to the system!');
+            btnNext.classList.remove('hidden');
+            btnNext.textContent = '➡️ NEXT STAGE!';
+          } else {
+            SoundEngine.playNudge();
+            updateMascotMsg(`Your spotlight is at (${g3SelectedPt.x}, ${g3SelectedPt.y}). Look for the exact X-shape where the Cyan and Coral beams touch!`);
+            logMisconception('Game 3 R1: Misidentified graphical intersection point.');
+          }
+        } else if (g3Round === 1) {
+          const hitsTarget = (g3CoralM * 2 + g3CoralB === 3);
+          const isIdentical = (g3CoralM === 1 && g3CoralB === 1);
+          if (hitsTarget && !isIdentical) {
+            SoundEngine.playHarmony();
+            spawnComicBurst('BULLSEYE (2,3)! ⭐', '#22C55E', '#18181B');
+            awardGameStar(2, 2);
+            renderRoundDots('g3-round-dots', 1, 3, appState.warmup.stars[2]);
+            updateMascotMsg(`GROOVY! Your Coral Laser <strong>${formatLineEq(g3CoralM, g3CoralB)}</strong> crosses Cyan right on Captain Coord at <strong>(2, 3)</strong>!`);
+            btnNext.classList.remove('hidden');
+            btnNext.textContent = '➡️ FINAL LASER TRAP!';
+          } else if (isIdentical) {
+            SoundEngine.playNudge();
+            updateMascotMsg('Whoa—you stacked it right ON TOP of Cyan! For ONE unique crossing point at (2, 3), pick a DIFFERENT Tilt (m) so they cross cleanly!');
+          } else {
+            SoundEngine.playNudge();
+            updateMascotMsg(`Not quite hitting (2, 3) yet! At x = 2, your Coral Beam is at y = ${g3CoralM * 2 + g3CoralB}. Tweak Tilt (m) or Height (b) until it passes straight through 🕶️!`);
+            logMisconception('Game 3 R2: Adjusting slope/intercept to pass through target point (2,3).');
+          }
+        } else {
+          if (g3SpecialStage === 0) {
+            if (g3CoralM === 1 && g3CoralB !== 1) {
+              SoundEngine.playParallelEcho();
+              spawnComicBurst('PARALLEL! 0 SOLS!', '#8B5CF6', '#FFFFFF');
+              g3SpecialStage = 1;
+              updateG3SpecialGoal();
+              updateG3UI();
+              drawG3Canvas();
+            } else if (g3CoralM === 1 && g3CoralB === 1) {
+              SoundEngine.playNudge();
+              updateMascotMsg('That\'s TOO close—they overlap everywhere! Keep Tilt m = 1, and move Start Height b away from 1 so they never touch!');
+            } else {
+              SoundEngine.playNudge();
+              updateMascotMsg('Right now their tilts are different, so they will eventually cross! Match Cyan\'s slope (<strong>m = 1</strong>) to make them parallel!');
+              logMisconception('Game 3 R3A: Confused slope condition for parallel lines (0 solutions).');
+            }
+          } else {
+            if (g3CoralM === 1 && g3CoralB === 1) {
+              SoundEngine.playHarmony();
+              spawnComicBurst('INFINITE HARMONY! ⭐', '#06B6D4', '#18181B');
+              awardGameStar(2, 3);
+              renderRoundDots('g3-round-dots', 2, 3, appState.warmup.stars[2]);
+              updateMascotMsg('SHIMMERING UNISON! Same slope AND same y-intercept = <strong>Infinitely Many Solutions</strong>! Every single point on the line works!');
+              btnNext.classList.remove('hidden');
+              btnNext.textContent = '🎟️ UNLOCK GAME 4: SWAP & VIP!';
+            } else {
+              SoundEngine.playNudge();
+              updateMascotMsg('Slide both Tilt (m) and Start Height (b) so the Coral Laser matches Cyan (<strong>y = x + 1</strong>) completely!');
+            }
+          }
+        }
+        saveProgress();
+      });
+
+      document.getElementById('g3-btn-next').addEventListener('click', () => {
+        if (g3Round < 2) initGame3Round(g3Round + 1);
+        else openGame(3);
+      });
+
+      /* ===================================================================
+         8. GAME 4: STICKER SWAPPER (7.2) & VIP DANCE-FLOOR ROPE (7.6)
+         =================================================================== */
+      const g4SwapRounds = [
+        {
+          diffLabel: 'Round 1 of 3 • Easy (Substitution)',
+          clueLeft: '1 🎧', sticker: '🎤 + 🎤',
+          slotOrig: '1 🎧', rest: '1 🎤', total: '$15',
+          afterSummary: 'SWAP COMPLETE! (🎤 + 🎤) + 1 🎤 = $15  →  3 🎤 = $15!',
+          lbl1: '1 🎤 = $', ans1: 5,
+          lbl2: '1 🎧 = $', ans2: 10,
+          prompt: 'Tap the glowing <strong>(🎤 + 🎤)</strong> sticker to pick it up, then tap the dashed <strong>1 🎧</strong> box to substitute it in!',
+          hints: [
+            'Hint 1 (Nudge): First tap the blue sticker, then tap the pink dashed box to replace the headphones with 2 microphones!',
+            'Hint 2 (Visual): Now you have 3 microphones costing $15 total. What is $15 ÷ 3?',
+            'Hint 3 (Strategy): 1 🎤 = $5. Since 1 🎧 = 2 🎤, 1 🎧 = $10!'
+          ]
+        },
+        {
+          diffLabel: 'Round 2 of 3 • Medium (Substitution)',
+          clueLeft: '1 🎸', sticker: '🎹 + $4',
+          slotOrig: '1 🎸', rest: '1 🎹', total: '$20',
+          afterSummary: 'SWAP COMPLETE! (🎹 + $4) + 1 🎹 = $20  →  2 🎹 + $4 = $20  →  2 🎹 = $16!',
+          lbl1: '1 🎹 = $', ans1: 8,
+          lbl2: '1 🎸 = $', ans2: 12,
+          prompt: 'Ooh, a bonus $4 sticker! Peel <strong>(🎹 + $4)</strong> and stick it onto <strong>1 🎸</strong> so the whole equation uses ONLY Keyboards!',
+          hints: [
+            'Hint 1 (Nudge): Tap the blue (🎹 + $4) sticker, then tap 1 🎸 to substitute!',
+            'Hint 2 (Visual): You get 2 🎹 + $4 = $20. Take away $4 from both sides: 2 🎹 = $16!',
+            'Hint 3 (Strategy): 1 🎹 = $8. Plug back into Clue 1: 1 🎸 = $8 + $4 = $12!'
+          ]
+        }
+      ];
+
+      let g4Round = 0;
+      let g4StickerPicked = false;
+      let g4Swapped = false;
+
+      // VIP Rope State (Round 3 — 7.6)
+      let g4Rope1Solid = false; // Needs TRUE (y >= 2)
+      let g4Rope2Solid = true;  // Needs FALSE (x < 4)
+      const g4Dancers = [
+        { id: 0, x: 1, y: 4, emoji: '🦊', valid: true, selected: false },
+        { id: 1, x: 2, y: 2, emoji: '🐼', valid: true, selected: false }, // ON solid rope y=2 -> VALID!
+        { id: 2, x: 3, y: 5, emoji: '🐸', valid: true, selected: false },
+        { id: 3, x: 4, y: 4, emoji: '🦁', valid: false, selected: false }, // ON dashed rope x=4 -> INVALID!
+        { id: 4, x: 2, y: 1, emoji: '🐙', valid: false, selected: false }  // Below y=2 -> INVALID!
+      ];
+
+      const g4Canvas = document.getElementById('g4-canvas');
+      const g4Ctx = g4Canvas.getContext('2d');
+
+      function initGame4Round(rIdx) {
+        g4Round = rIdx;
+        renderRoundDots('g4-round-dots', rIdx, 3, appState.warmup.stars[3]);
+
+        const swapView = document.getElementById('g4-swap-view');
+        const vipView = document.getElementById('g4-vip-view');
+
+        if (rIdx < 2) {
+          swapView.classList.remove('hidden');
+          vipView.classList.add('hidden');
+          g4StickerPicked = false;
+          g4Swapped = false;
+
+          const r = g4SwapRounds[rIdx];
+          setMascot('🐱', 'Subby the Swap-Cat', r.diffLabel, r.prompt, r.hints);
+
+          document.getElementById('g4-clue-left').textContent = r.clueLeft;
+          document.getElementById('g4-sticker-text').textContent = r.sticker;
+          document.getElementById('g4-sticker-btn').classList.remove('selected-sticker');
+          document.getElementById('g4-target-slot-text').textContent = r.slotOrig;
+          document.getElementById('g4-target-slot').classList.add('bg-rose-200', 'border-dashed');
+          document.getElementById('g4-target-slot').classList.remove('bg-cyan-300');
+          document.getElementById('g4-target-rest').textContent = r.rest;
+          document.getElementById('g4-target-total').textContent = r.total;
+
+          document.getElementById('g4-swap-solve').classList.add('hidden');
+          document.getElementById('g4-btn-next-swap').classList.add('hidden');
+          document.getElementById('g4-lbl-1').textContent = r.lbl1;
+          document.getElementById('g4-lbl-2').textContent = r.lbl2;
+          document.getElementById('g4-in-1').value = '';
+          document.getElementById('g4-in-2').value = '';
+        } else {
+          swapView.classList.add('hidden');
+          vipView.classList.remove('hidden');
+          g4Rope1Solid = false;
+          g4Rope2Solid = true;
+          g4Dancers.forEach(d => { d.selected = false; });
+          document.getElementById('g4-btn-finish').classList.add('hidden');
+
+          setMascot(
+            '🎟️',
+            'DJ Elimi-Nate',
+            'Round 3 of 3 • Hard (VIP Inequalities)',
+            'Welcome to the VIP Dance Floor! Step 1: Set each velvet rope to <strong>Solid (≥)</strong> or <strong>Dashed (&lt;)</strong>. Step 2: Tap every dancer who obeys <strong>BOTH</strong> rules!',
+            [
+              'Hint 1 (Nudge): ≥ has an equals bar underneath, so y ≥ 2 needs a SOLID rope. < has no equals bar, so x < 4 needs a DASHED rope!',
+              'Hint 2 (Visual): 🐼 at (2, 2) is standing on the SOLID rope (y = 2) — allowed! 🦁 at (4, 4) is standing on the DASHED rope (x = 4) — NOT allowed!',
+              'Hint 3 (Strategy): Set Rope 1 = Solid, Rope 2 = Dashed, and invite 🦊(1,4), 🐼(2,2), and 🐸(3,5)!'
+            ]
+          );
+          updateG4VipUI();
+          setTimeout(resizeG4Canvas, 30);
+        }
+      }
+
+      document.getElementById('g4-sticker-btn').addEventListener('click', () => {
+        if (g4Swapped) return;
+        g4StickerPicked = true;
+        document.getElementById('g4-sticker-btn').classList.add('selected-sticker');
+        SoundEngine.playNote(5);
+        updateMascotMsg('Sticker peeled! Now tap the dashed pink box on Clue 2 to <strong>SUBSTITUTE</strong> it in!');
+      });
+
+      document.getElementById('g4-target-slot').addEventListener('click', () => {
+        if (g4Swapped) return;
+        if (!g4StickerPicked) {
+          SoundEngine.playNudge();
+          updateMascotMsg('Tap the glowing blue sticker on the left first to peel it off!');
+          return;
+        }
+        const r = g4SwapRounds[g4Round];
+        g4Swapped = true;
+        document.getElementById('g4-sticker-btn').classList.remove('selected-sticker');
+        document.getElementById('g4-target-slot-text').textContent = `(${r.sticker})`;
+        document.getElementById('g4-target-slot').classList.remove('bg-rose-200', 'border-dashed');
+        document.getElementById('g4-target-slot').classList.add('bg-cyan-300');
+
+        SoundEngine.playPoof();
+        spawnComicBurst('SWAPPED! 🐱', '#06B6D4', '#18181B');
+        document.getElementById('g4-swap-summary').textContent = r.afterSummary;
+        document.getElementById('g4-swap-solve').classList.remove('hidden');
+        updateMascotMsg('PURR-FECT SWAP! Now only ONE instrument is left in Clue 2. Solve for both prices below!');
+      });
+
+      document.getElementById('g4-btn-check-swap').addEventListener('click', () => {
+        const r = g4SwapRounds[g4Round];
+        const v1 = Number(document.getElementById('g4-in-1').value);
+        const v2 = Number(document.getElementById('g4-in-2').value);
+        appState.warmup.attempts += 1;
+
+        if (v1 === r.ans1 && v2 === r.ans2) {
+          SoundEngine.playHarmony();
+          spawnComicBurst('SUBSTITUTION PRO! ⭐', '#22C55E', '#18181B');
+          awardGameStar(3, g4Round + 1);
+          renderRoundDots('g4-round-dots', g4Round, 3, appState.warmup.stars[3]);
+          updateMascotMsg('NAILED IT! Replacing one variable with an equal expression is the heart of <strong>substitution</strong>!');
+          document.getElementById('g4-btn-next-swap').classList.remove('hidden');
+        } else {
+          SoundEngine.playNudge();
+          updateMascotMsg(`Almost! Check the simplified equation: <strong>${r.afterSummary}</strong>. Find the first price, then use Clue 1 to get the second!`);
+          logMisconception(`Game 4 R${g4Round + 1}: Needs practice solving after sticker substitution.`);
+        }
+        saveProgress();
+      });
+
+      document.getElementById('g4-btn-next-swap').addEventListener('click', () => {
+        initGame4Round(g4Round + 1);
+      });
+
+      // VIP Rope Toggle Controls
+      function updateG4VipUI() {
+        const b1 = document.getElementById('g4-rope1-toggle');
+        const b2 = document.getElementById('g4-rope2-toggle');
+        b1.textContent = g4Rope1Solid ? 'Solid ━' : 'Dashed ┅';
+        b1.classList.toggle('bg-cyan-300', g4Rope1Solid);
+        b1.classList.toggle('bg-white', !g4Rope1Solid);
+
+        b2.textContent = g4Rope2Solid ? 'Solid ━' : 'Dashed ┅';
+        b2.classList.toggle('bg-rose-300', !g4Rope2Solid);
+        b2.classList.toggle('bg-white', g4Rope2Solid);
+
+        const selCount = g4Dancers.filter(d => d.selected).length;
+        document.getElementById('g4-vip-count').textContent = `Invited: ${selCount} dancer${selCount === 1 ? '' : 's'}`;
+        drawG4Canvas();
+      }
+
+      document.getElementById('g4-rope1-toggle').addEventListener('click', () => {
+        g4Rope1Solid = !g4Rope1Solid;
+        SoundEngine.playNote(g4Rope1Solid ? 6 : 3);
+        updateG4VipUI();
+      });
+
+      document.getElementById('g4-rope2-toggle').addEventListener('click', () => {
+        g4Rope2Solid = !g4Rope2Solid;
+        SoundEngine.playNote(!g4Rope2Solid ? 7 : 3);
+        updateG4VipUI();
+      });
+
+      function resizeG4Canvas() {
+        const wrap = document.getElementById('g4-canvas-wrap');
+        if (!wrap || wrap.clientWidth === 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        g4Canvas.width = Math.floor(wrap.clientWidth * dpr);
+        g4Canvas.height = Math.floor(wrap.clientHeight * dpr);
+        g4Ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawG4Canvas();
+      }
+
+      function g4GridMetrics() {
+        const wrap = document.getElementById('g4-canvas-wrap');
+        const w = wrap.clientWidth || 440;
+        const h = wrap.clientHeight || 330;
+        const pad = 34;
+        // Grid range: x in [0, 6], y in [0, 6]
+        const minG = 0, maxG = 6, span = 6;
+        const cellW = (w - pad * 2) / span;
+        const cellH = (h - pad * 2) / span;
+        return {
+          w, h, pad, minG, maxG, cellW, cellH,
+          toPxX: (gx) => pad + (gx - minG) * cellW,
+          toPxY: (gy) => h - pad - (gy - minG) * cellH
+        };
+      }
+
+      function drawG4Canvas() {
+        const m = g4GridMetrics();
+        const ctx = g4Ctx;
+        ctx.clearRect(0, 0, m.w, m.h);
+
+        ctx.fillStyle = '#FFFDF5';
+        ctx.fillRect(0, 0, m.w, m.h);
+
+        // Shaded Half-Plane 1: y >= 2 (Cyan tint)
+        const y2Px = m.toPxY(2);
+        const x4Px = m.toPxX(4);
+        ctx.fillStyle = 'rgba(6, 182, 212, 0.16)';
+        ctx.fillRect(m.pad, m.pad, m.w - m.pad * 2, y2Px - m.pad);
+
+        // Shaded Half-Plane 2: x < 4 (Coral tint)
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.14)';
+        ctx.fillRect(m.pad, m.pad, x4Px - m.pad, m.h - m.pad * 2);
+
+        // Double-Shaded VIP Sweet Spot (Mint Glow!)
+        ctx.fillStyle = 'rgba(34, 197, 94, 0.28)';
+        ctx.fillRect(m.pad, m.pad, x4Px - m.pad, y2Px - m.pad);
+
+        // Label Sweet Spot
+        ctx.fillStyle = '#15803D';
+        ctx.font = '700 13px Fredoka, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('✨ VIP SWEET SPOT', m.pad + 10, m.pad + 20);
+
+        // Grid lines
+        for (let i = m.minG; i <= m.maxG; i++) {
+          const px = m.toPxX(i);
+          const py = m.toPxY(i);
+          ctx.beginPath();
+          ctx.strokeStyle = i === 0 ? '#18181B' : '#D4D4D8';
+          ctx.lineWidth = i === 0 ? 3 : 1.5;
+          ctx.moveTo(px, m.pad);
+          ctx.lineTo(px, m.h - m.pad);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.strokeStyle = i === 0 ? '#18181B' : '#D4D4D8';
+          ctx.lineWidth = i === 0 ? 3 : 1.5;
+          ctx.moveTo(m.pad, py);
+          ctx.lineTo(m.w - m.pad, py);
+          ctx.stroke();
+
+          ctx.fillStyle = '#52525B';
+          ctx.font = '700 12px Fredoka, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(i), px, m.h - 12);
+          ctx.textAlign = 'right';
+          ctx.fillText(String(i), m.pad - 8, py + 4);
+        }
+
+        // Rope 1: y = 2 (Cyan)
+        ctx.save();
+        ctx.strokeStyle = '#0891B2';
+        ctx.lineWidth = 5;
+        if (!g4Rope1Solid) ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        ctx.moveTo(m.pad, y2Px);
+        ctx.lineTo(m.w - m.pad, y2Px);
+        ctx.stroke();
+        ctx.restore();
+
+        // Rope 2: x = 4 (Coral)
+        ctx.save();
+        ctx.strokeStyle = '#E11D48';
+        ctx.lineWidth = 5;
+        if (!g4Rope2Solid) ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        ctx.moveTo(x4Px, m.pad);
+        ctx.lineTo(x4Px, m.h - m.pad);
+        ctx.stroke();
+        ctx.restore();
+
+        // Draw Dancing Mascots
+        g4Dancers.forEach(d => {
+          const dx = m.toPxX(d.x);
+          const dy = m.toPxY(d.y);
+          ctx.save();
+          ctx.fillStyle = d.selected ? '#FACC15' : '#FFFFFF';
+          ctx.strokeStyle = '#18181B';
+          ctx.lineWidth = d.selected ? 4 : 3;
+          ctx.beginPath();
+          ctx.arc(dx, dy, 20, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = '21px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(d.emoji, dx, dy + 1);
+
+          // Tiny coordinate badge
+          ctx.fillStyle = '#18181B';
+          ctx.font = '700 10px Nunito, sans-serif';
+          ctx.fillText(`(${d.x},${d.y})`, dx, dy + 30);
+          ctx.restore();
+        });
+      }
+
+      g4Canvas.addEventListener('pointerdown', (e) => {
+        const rect = g4Canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const m = g4GridMetrics();
+
+        for (const d of g4Dancers) {
+          const dx = m.toPxX(d.x);
+          const dy = m.toPxY(d.y);
+          if (Math.hypot(px - dx, py - dy) <= 28) {
+            d.selected = !d.selected;
+            SoundEngine.playNote(d.selected ? 7 : 3);
+            updateG4VipUI();
+            break;
+          }
+        }
+      });
+
+      document.getElementById('g4-btn-check-vip').addEventListener('click', () => {
+        appState.warmup.attempts += 1;
+        const ropesOK = g4Rope1Solid && !g4Rope2Solid;
+        const dancersOK = g4Dancers.every(d => d.selected === d.valid);
+
+        if (ropesOK && dancersOK) {
+          SoundEngine.playHarmony();
+          spawnComicBurst('VIP PARTY! ⭐', '#22C55E', '#18181B');
+          awardGameStar(3, 3);
+          renderRoundDots('g4-round-dots', 2, 3, appState.warmup.stars[3]);
+          updateMascotMsg('WOOHOO! You nailed Solid (≥) vs. Dashed (&lt;) ropes AND invited only the dancers inside the VIP Sweet Spot! Hit <strong>CLAIM ARCADE BADGE!</strong>');
+          document.getElementById('g4-btn-finish').classList.remove('hidden');
+        } else {
+          SoundEngine.playNudge();
+          if (!ropesOK) {
+            updateMascotMsg('Check your velvet ropes first! <strong>y ≥ 2</strong> includes the line (<strong>Solid ━</strong>), while <strong>x &lt; 4</strong> stays strictly off the line (<strong>Dashed ┅</strong>)!');
+            logMisconception('Game 4 R3: Solid vs. Dashed inequality boundary confusion (7.6).');
+          } else {
+            const lionSelected = g4Dancers[3].selected;
+            const pandaMissed = !g4Dancers[1].selected;
+            if (lionSelected) {
+              updateMascotMsg('Sneaky Lion 🦁 at (4, 4)! He is standing right ON the dashed rope x = 4, and 4 is NOT strictly less than 4. Tap 🦁 to un-invite him!');
+              logMisconception('Game 4 R3: Included a point on a dashed (<) boundary line.');
+            } else if (pandaMissed) {
+              updateMascotMsg('Don\'t leave Panda 🐼 at (2, 2) out! Standing on the SOLID rope y ≥ 2 is totally allowed (2 ≥ 2 and 2 < 4)!');
+              logMisconception('Game 4 R3: Excluded a valid point on a solid (≥) boundary line.');
+            } else {
+              updateMascotMsg('Almost! Invite every dancer inside the Mint Sweet Spot (including the solid cyan rope, NOT the dashed coral rope or below y = 2).');
+            }
+          }
+        }
+        saveProgress();
+      });
+
+      document.getElementById('g4-btn-finish').addEventListener('click', () => {
+        SoundEngine.playHarmony();
+        showScreen('complete');
+      });
+
+      /* ===================================================================
+         9. COMPLETION SCREEN & GLOBAL CONTROLS WIRING
+         =================================================================== */
+      function renderCompletionScreen() {
+        const name = appState.studentName || 'Explorer';
+        document.getElementById('complete-summary').textContent =
+          `Way to go, ${name}! You earned ${getTotalStars()} / 12 Stars across Balance Elimination, the Mind-Reader Sum & Difference Trick, Laser Intersections, Sticker Substitution, and the VIP Inequality Zone!`;
+        for (let i = 0; i < 4; i++) {
+          document.getElementById(`comp-s${i}`).textContent = `${appState.warmup.stars[i]} / 3 ⭐`;
+        }
+      }
+
+      // Header & Launch Controls
+      const nameInput = document.getElementById('student-name-input');
+      nameInput.value = appState.studentName === 'Explorer' ? '' : appState.studentName;
+      nameInput.addEventListener('input', (e) => {
+        appState.studentName = e.target.value.trim() || 'Explorer';
+        saveProgress();
+      });
+
+      document.getElementById('btn-start-arcade').addEventListener('click', () => openGame(0));
+      document.getElementById('btn-jump-trick').addEventListener('click', () => {
+        g2Mode = 'discover';
+        openGame(1);
+      });
+      document.getElementById('btn-home-screen').addEventListener('click', () => showScreen('launch'));
+
+      document.querySelectorAll('.game-tab').forEach(tab => {
+        tab.addEventListener('click', () => openGame(Number(tab.dataset.game)));
+      });
+
+      // Hint Button (3-Tier Progressive Hints)
+      document.getElementById('btn-hint').addEventListener('click', () => {
+        if (!currentHintsArray.length) return;
+        const idx = Math.min(currentHintLevel, currentHintsArray.length - 1);
+        els.hintText.textContent = currentHintsArray[idx];
+        els.hintBanner.classList.remove('hidden');
+        if (currentHintLevel < currentHintsArray.length) {
+          currentHintLevel += 1;
+          appState.warmup.hintsUsed += 1;
+          saveProgress();
+        }
+        els.hintBtnLabel.textContent = `Hint (${currentHintLevel}/${currentHintsArray.length})`;
+        SoundEngine.playNote(4);
+      });
+
+      document.getElementById('btn-close-hint').addEventListener('click', () => {
+        els.hintBanner.classList.add('hidden');
+      });
+
+      document.getElementById('btn-reset-round').addEventListener('click', () => {
+        SoundEngine.playNote(1);
+        if (activeGameIndex === 0) initGame1Round(g1Round);
+        if (activeGameIndex === 1) initGame2();
+        if (activeGameIndex === 2) initGame3Round(g3Round);
+        if (activeGameIndex === 3) initGame4Round(g4Round);
+      });
+
+      // Audio Toggles
+      document.getElementById('btn-beat-toggle').addEventListener('click', async () => {
+        const playing = await SoundEngine.toggleBeat();
+        document.getElementById('beat-label').textContent = playing ? 'Beat: On' : 'Beat: Off';
+        document.getElementById('eq-indicator').classList.toggle('eq-paused', !playing);
+      });
+
+      document.getElementById('btn-sfx-toggle').addEventListener('click', () => {
+        SoundEngine.sfxEnabled = !SoundEngine.sfxEnabled;
+        document.getElementById('sfx-icon').textContent = SoundEngine.sfxEnabled ? '🔊' : '🔇';
+        document.getElementById('sfx-label').textContent = SoundEngine.sfxEnabled ? 'SFX On' : 'Muted';
+      });
+
+      // Font Scale Toggle (A -> A+ -> A++)
+      const fontScales = [
+        { scale: 1, label: 'A' },
+        { scale: 1.12, label: 'A+' },
+        { scale: 1.24, label: 'A++' }
+      ];
+      let fontIdx = 0;
+      document.getElementById('btn-font-scale').addEventListener('click', () => {
+        fontIdx = (fontIdx + 1) % fontScales.length;
+        document.documentElement.style.setProperty('--font-scale', fontScales[fontIdx].scale);
+        document.getElementById('font-scale-label').textContent = fontScales[fontIdx].label;
+        SoundEngine.playNote(fontIdx + 3);
+      });
+
+      // Focus Mode Toggle
+      document.getElementById('btn-focus-mode').addEventListener('click', () => {
+        const isFocus = document.body.classList.toggle('focus-mode');
+        document.getElementById('focus-label').textContent = isFocus ? 'Exit Focus' : 'Focus';
+        if (isFocus) els.teacherDrawer.classList.add('hidden');
+        SoundEngine.playNote(isFocus ? 6 : 2);
+      });
+
+      // Teacher Drawer Toggle
+      document.getElementById('btn-teacher-toggle').addEventListener('click', () => {
+        els.teacherDrawer.classList.toggle('hidden');
+        if (!els.teacherDrawer.classList.contains('hidden')) {
+          els.teacherDrawer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+      document.getElementById('btn-close-teacher').addEventListener('click', () => {
+        els.teacherDrawer.classList.add('hidden');
+      });
+
+      // Reset / Replay Progress
+      function resetAllWarmup() {
+        appState.warmup.stars = [0, 0, 0, 0];
+        appState.warmup.completed = false;
+        appState.warmup.attempts = 0;
+        appState.warmup.hintsUsed = 0;
+        appState.warmup.misconceptions = [];
+        g1Round = 0; g2Round = 0; g3Round = 0; g4Round = 0;
+        saveProgress();
+        openGame(0);
+      }
+
+      document.getElementById('btn-replay-all').addEventListener('click', resetAllWarmup);
+      document.getElementById('btn-clear-save').addEventListener('click', () => {
+        resetAllWarmup();
+        showScreen('launch');
+      });
+
+      // Responsive Canvas Redraws
+      window.addEventListener('resize', () => {
+        if (activeGameIndex === 2) resizeG3Canvas();
+        if (activeGameIndex === 3 && g4Round === 2) resizeG4Canvas();
+      });
+
+      // Initial Boot
+      window.onload = function () {
+        updateGlobalHUD();
+        showScreen('launch');
+      };
+    })();
+  </script>
+</body>
+</html>

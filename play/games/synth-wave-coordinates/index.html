@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Synth-Wave Coordinate Lab | LearnFun</title><meta name="description" content="Slide across, then lift up, and hear every point you plot."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+    
+    
+    
+    <!-- Tailwind CSS -->
+    <script src="../lib/tailwind.js"></script>
+    <!-- Tone.js for Procedural Low-Volume Future Bass EDM Audio -->
+    <script src="../lib/tone.js"></script>
+    <!-- Warm Friendly Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* Custom Warm Synth-Wave Studio Styling */
+        :root {
+            --bg-deep: #110f24;
+            --bg-panel: #1b1838;
+            --bg-panel-soft: #242048;
+            --coral-x: #ff7a6b;
+            --teal-y: #2dd4bf;
+            --gold-origin: #fbbf24;
+            --violet-glow: #a78bfa;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at 15% 15%, #231d4b 0%, #110f24 55%, #0c0a1a 100%);
+            color: #f4f3ff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-mono-coord {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Glassmorphic Studio Panels */
+        .studio-card {
+            background: linear-gradient(155deg, rgba(35, 31, 70, 0.88), rgba(20, 17, 42, 0.94));
+            border: 1px solid rgba(167, 139, 250, 0.22);
+            box-shadow: 0 14px 40px rgba(6, 5, 18, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+        }
+
+        /* Tactile Studio Buttons */
+        .btn-studio {
+            transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-studio:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+        }
+        .btn-studio:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        /* Active Mode Tab Glow */
+        .tab-active {
+            background: linear-gradient(135deg, #ff7a6b 0%, #c084fc 55%, #2dd4bf 100%);
+            color: #110f24;
+            font-weight: 800;
+            box-shadow: 0 6px 20px rgba(192, 132, 252, 0.35);
+        }
+
+        /* Animated Equalizer Bars for Future Bass Beat Indicator */
+        .eq-bar {
+            width: 3px;
+            border-radius: 99px;
+            background: linear-gradient(to top, #ff7a6b, #2dd4bf);
+            animation: eqPulse 0.9s ease-in-out infinite alternate;
+            transform-origin: bottom;
+        }
+        .eq-paused .eq-bar {
+            animation-play-state: paused;
+            height: 4px !important;
+            opacity: 0.4;
+        }
+        @keyframes eqPulse {
+            0% { height: 5px; }
+            100% { height: 18px; }
+        }
+
+        /* Custom Cozy Volume Range Slider */
+        input[type="range"].studio-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.15);
+            outline: none;
+        }
+        input[type="range"].studio-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2dd4bf, #a78bfa);
+            border: 2px solid #ffffff;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(45, 212, 191, 0.7);
+        }
+
+        /* Canvas Container */
+        #canvasWrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            max-width: 600px;
+            margin: 0 auto;
+            touch-action: none; /* Smooth touch dragging on the coordinate grid */
+        }
+
+        #coordCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 1.25rem;
+            cursor: crosshair;
+        }
+
+        /* Gentle Floating Toast */
+        @keyframes popIn {
+            0% { opacity: 0; transform: translateY(8px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-pop {
+            animation: popIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-5 md:p-6">
+
+    <!-- Main App Container -->
+    <div class="max-w-6xl mx-auto space-y-4">
+
+        <!-- ==================== HEADER & FUTURE BASS AUDIO BAR ==================== -->
+        <header class="studio-card rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <!-- Brand & Warm Math Title -->
+            <div class="flex items-center gap-3.5 text-center lg:text-left">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#ff7a6b] via-[#a78bfa] to-[#2dd4bf] flex items-center justify-center text-2xl shadow-lg shrink-0">
+                    🎛️
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-[#ffd6cf] via-white to-[#a7f3d0] bg-clip-text text-transparent">
+                        The Synth-Wave Coordinate Lab
+                    </h1>
+                    <p class="text-xs sm:text-sm text-indigo-200/85">
+                        Grade 5 Math Studio · <span class="text-[#ff7a6b] font-bold">Slide Across (x)</span>, then <span class="text-[#2dd4bf] font-bold">Lift Up (y)</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Future Bass Low-Volume Beat Mixer -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 bg-[#120f26]/80 border border-indigo-400/20 rounded-2xl px-3.5 py-2.5 w-full lg:w-auto">
+                <!-- Beat Toggle Button -->
+                <button id="btnBeatToggle" class="btn-studio flex items-center gap-2.5 px-4 py-2 rounded-xl bg-gradient-to-r from-teal-400 to-indigo-400 text-slate-950 font-bold text-sm shadow-md">
+                    <span id="beatIcon">🎧</span>
+                    <span id="beatLabel">Start Chill Future Bass</span>
+                    <div id="eqVisualizer" class="flex items-end gap-0.5 h-5 eq-paused ml-1">
+                        <span class="eq-bar" style="animation-delay: 0s;"></span>
+                        <span class="eq-bar" style="animation-delay: 0.2s;"></span>
+                        <span class="eq-bar" style="animation-delay: 0.4s;"></span>
+                        <span class="eq-bar" style="animation-delay: 0.15s;"></span>
+                    </div>
+                </button>
+
+                <!-- Low-Volume Slider -->
+                <div class="flex items-center gap-2 px-2">
+                    <span class="text-xs text-indigo-200 font-semibold">Vol</span>
+                    <input id="volumeSlider" type="range" min="0" max="100" value="28" class="studio-slider w-20 sm:w-24" aria-label="Future Bass Volume">
+                    <span id="volPercent" class="text-xs font-mono-coord text-teal-300 w-8">28%</span>
+                </div>
+
+                <!-- Teacher Fade-Down Cue (from Lesson Plan) -->
+                <button id="btnTeacherFade" title="Smoothly fade music to a soft 10% whisper for class discussion" class="btn-studio px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-300/30 text-indigo-100 text-xs font-semibold">
+                    🤫 Whisper Fade
+                </button>
+            </div>
+        </header>
+
+        <!-- ==================== STUDIO MODE NAVIGATION TABS ==================== -->
+        <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button data-mode="explore" class="mode-tab tab-active btn-studio rounded-2xl py-3 px-3 text-sm sm:text-base flex items-center justify-center gap-2 border border-white/10">
+                <span>✨</span> <span>Explore & Wave</span>
+            </button>
+            <button data-mode="missions" class="mode-tab btn-studio rounded-2xl py-3 px-3 text-sm sm:text-base flex items-center justify-center gap-2 bg-[#1e1a3d] text-indigo-100 border border-indigo-400/20">
+                <span>🎯</span> <span>Laser Missions</span>
+            </button>
+            <button data-mode="debug" class="mode-tab btn-studio rounded-2xl py-3 px-3 text-sm sm:text-base flex items-center justify-center gap-2 bg-[#1e1a3d] text-indigo-100 border border-indigo-400/20">
+                <span>🛠️</span> <span>Debug Glitch</span>
+            </button>
+            <button data-mode="partner" class="mode-tab btn-studio rounded-2xl py-3 px-3 text-sm sm:text-base flex items-center justify-center gap-2 bg-[#1e1a3d] text-indigo-100 border border-indigo-400/20">
+                <span>🤝</span> <span>Partner Code</span>
+            </button>
+        </nav>
+
+        <!-- ==================== MAIN WORKSPACE: STAGE GRID + CONTROL CONSOLE ==================== -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- LEFT / CENTER: INTERACTIVE COORDINATE STAGE CANVAS -->
+            <section class="lg:col-span-7 studio-card rounded-3xl p-4 sm:p-5 space-y-4">
+                <!-- Live Coordinate Readout Banner -->
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-[#120f26]/85 rounded-2xl px-4 py-2.5 border border-indigo-400/20">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xs uppercase tracking-wider text-indigo-300 font-bold">Live Laser</span>
+                        <div id="liveCoordPill" class="font-mono-coord text-base sm:text-lg font-bold px-3 py-0.5 rounded-xl bg-[#221d47] border border-indigo-400/30">
+                            (<span class="text-[#ff7a6b]" id="liveX">0</span>, <span class="text-[#2dd4bf]" id="liveY">0</span>)
+                        </div>
+                    </div>
+                    <div id="liveMantraText" class="text-xs sm:text-sm text-indigo-100/90 font-medium">
+                        Start at <span class="text-amber-300 font-bold">(0, 0)</span> · Tap any grid spot!
+                    </div>
+                </div>
+
+                <!-- Responsive Interactive Canvas -->
+                <div id="canvasWrapper">
+                    <canvas id="coordCanvas"></canvas>
+                </div>
+
+                <!-- Stage Action Buttons (Outside Canvas per Design Rules) -->
+                <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                    <button id="btnPlayWave" class="btn-studio px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#ff7a6b] to-[#f59e0b] text-slate-950 font-extrabold text-sm sm:text-base shadow-lg flex items-center gap-2">
+                        <span>▶</span> <span id="playWaveText">Play Synth Wave</span>
+                    </button>
+                    <button id="btnToggleLines" class="btn-studio px-4 py-2.5 rounded-2xl bg-[#272252] border border-teal-400/35 text-teal-200 font-bold text-sm">
+                        〰️ Wave Line: ON
+                    </button>
+                    <button id="btnClearStage" class="btn-studio px-4 py-2.5 rounded-2xl bg-[#272252] border border-rose-400/30 text-rose-200 font-bold text-sm">
+                        🧹 Clear Stage
+                    </button>
+                </div>
+            </section>
+
+            <!-- RIGHT: PEDAGOGY & INTERACTIVE MODE PANEL -->
+            <aside class="lg:col-span-5 space-y-4">
+
+                <!-- Warm Coaching / Feedback Message Box (No alert() ever!) -->
+                <div id="coachBox" class="studio-card rounded-3xl p-4 sm:p-5 border-l-4 border-l-teal-400 transition-all">
+                    <div class="flex items-start gap-3">
+                        <div id="coachAvatar" class="w-10 h-10 rounded-2xl bg-teal-400/20 border border-teal-300/40 flex items-center justify-center text-xl shrink-0">
+                            🌟
+                        </div>
+                        <div class="space-y-1 flex-1">
+                            <div class="flex items-center justify-between">
+                                <h2 id="coachTitle" class="font-bold text-teal-300 text-sm sm:text-base">Welcome to the Studio!</h2>
+                                <span id="starsBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">⭐ 0 Stars</span>
+                            </div>
+                            <p id="coachMessage" class="text-sm text-indigo-100/90 leading-relaxed">
+                                Tap anywhere on the Stage Grid to drop a glowing synth note! Watch how we always <span class="text-[#ff7a6b] font-bold">Slide Across</span> the coral x-axis first, then <span class="text-[#2dd4bf] font-bold">Lift Up</span> the teal y-axis.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== PANEL 1: EXPLORE & SYNTH WAVE ==================== -->
+                <div id="panel-explore" class="mode-panel studio-card rounded-3xl p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-lg text-white">🎹 Synth Wave Sandbox</h3>
+                        <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/25 text-indigo-200 font-semibold">Free Play</span>
+                    </div>
+
+                    <!-- Golden Mantra Visual Legend -->
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="rounded-2xl bg-[#14112b] p-2.5 border border-amber-400/25">
+                            <div class="text-lg">🎛️</div>
+                            <div class="text-xs font-bold text-amber-300">Origin (0,0)</div>
+                            <div class="text-[11px] text-indigo-200/75">Quiet Booth</div>
+                        </div>
+                        <div class="rounded-2xl bg-[#14112b] p-2.5 border border-[#ff7a6b]/35">
+                            <div class="text-lg">➡️</div>
+                            <div class="text-xs font-bold text-[#ff7a6b]">x-axis (1st)</div>
+                            <div class="text-[11px] text-indigo-200/75">Slide Across</div>
+                        </div>
+                        <div class="rounded-2xl bg-[#14112b] p-2.5 border border-[#2dd4bf]/35">
+                            <div class="text-lg">⬆️</div>
+                            <div class="text-xs font-bold text-[#2dd4bf]">y-axis (2nd)</div>
+                            <div class="text-[11px] text-indigo-200/75">Lift Energy</div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Pedagogical Demo: (2, 5) vs (5, 2) -->
+                    <div class="rounded-2xl bg-gradient-to-r from-[#282152] to-[#1d2c48] p-3.5 border border-violet-400/30 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-violet-200">Class Spotlight Demo</span>
+                            <span class="text-xs text-teal-300 font-semibold">Why Order Matters!</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-indigo-100/90">
+                            See why <span class="font-mono-coord font-bold text-white">(2, 5)</span> and <span class="font-mono-coord font-bold text-white">(5, 2)</span> land on totally different stage spotlights!
+                        </p>
+                        <button id="btnCompareSwap" class="btn-studio w-full py-2.5 rounded-xl bg-violet-500/30 hover:bg-violet-500/45 border border-violet-300/40 text-white font-bold text-sm">
+                            ⚡ Compare (2, 5) vs (5, 2) on Stage
+                        </button>
+                    </div>
+
+                    <!-- Preset Future Bass Waves -->
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-indigo-300">Load a Preset Groove</div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button data-preset="starter" class="preset-btn btn-studio py-2 px-2 rounded-xl bg-[#25204d] border border-indigo-400/25 text-xs font-bold text-indigo-100">
+                                🌊 Lesson Wave
+                            </button>
+                            <button data-preset="drop" class="preset-btn btn-studio py-2 px-2 rounded-xl bg-[#25204d] border border-indigo-400/25 text-xs font-bold text-indigo-100">
+                                🚀 Bass Drop
+                            </button>
+                            <button data-preset="diamond" class="preset-btn btn-studio py-2 px-2 rounded-xl bg-[#25204d] border border-indigo-400/25 text-xs font-bold text-indigo-100">
+                                💎 Laser Star
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Plotted Coordinates List -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">Your Plotted Coordinates</span>
+                            <span id="pointCountBadge" class="text-xs text-teal-300 font-mono-coord">0 points</span>
+                        </div>
+                        <div id="explorePointList" class="flex flex-wrap gap-1.5 min-h-[40px] p-2.5 rounded-2xl bg-[#120f26]/80 border border-indigo-400/15">
+                            <span class="text-xs text-indigo-300/60 italic">Tap the grid to add glowing coordinates...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== PANEL 2: LASER MISSIONS ==================== -->
+                <div id="panel-missions" class="mode-panel hidden studio-card rounded-3xl p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-lg text-white">🎯 Studio Laser Missions</h3>
+                        <span id="missionCounter" class="text-xs font-mono-coord px-2.5 py-1 rounded-full bg-teal-400/20 text-teal-200 font-bold">1 / 3</span>
+                    </div>
+
+                    <!-- Low-Floor High-Ceiling Track Selector -->
+                    <div class="grid grid-cols-3 gap-2">
+                        <button data-track="1" class="track-btn btn-studio py-2 px-2 rounded-xl text-xs font-bold bg-emerald-400/25 border border-emerald-300 text-emerald-200">
+                            🟢 Track 1<br><span class="font-normal opacity-80">Basics</span>
+                        </button>
+                        <button data-track="2" class="track-btn btn-studio py-2 px-2 rounded-xl text-xs font-bold bg-[#25204d] border border-indigo-400/25 text-indigo-200">
+                            🟡 Track 2<br><span class="font-normal opacity-80">Bass Wave</span>
+                        </button>
+                        <button data-track="3" class="track-btn btn-studio py-2 px-2 rounded-xl text-xs font-bold bg-[#25204d] border border-indigo-400/25 text-indigo-200">
+                            🟣 Track 3<br><span class="font-normal opacity-80">Headliner</span>
+                        </button>
+                    </div>
+
+                    <!-- Active Mission Prompt Card -->
+                    <div class="rounded-2xl bg-[#13102a] border border-indigo-400/30 p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span id="missionTitle" class="text-sm font-extrabold text-amber-300">Mission 1: First Spotlight</span>
+                            <span id="missionStatusPill" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200">Active</span>
+                        </div>
+                        <p id="missionPrompt" class="text-sm sm:text-base text-white leading-relaxed font-medium">
+                            Plot the glowing spotlight at <span class="font-mono-coord text-amber-300 font-bold">(3, 4)</span>!
+                        </p>
+                        <!-- Target Checklist (for multi-point waves) -->
+                        <div id="missionTargets" class="flex flex-wrap gap-2 pt-1"></div>
+                    </div>
+
+                    <!-- Hint & Next Buttons -->
+                    <div class="flex gap-2.5">
+                        <button id="btnMissionHint" class="btn-studio flex-1 py-2.5 rounded-xl bg-amber-400/20 border border-amber-300/40 text-amber-200 font-bold text-sm">
+                            💡 Slide-Lift Hint
+                        </button>
+                        <button id="btnNextMission" class="btn-studio flex-1 py-2.5 rounded-xl bg-gradient-to-r from-teal-400 to-emerald-400 text-slate-950 font-extrabold text-sm">
+                            Next Mission →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==================== PANEL 3: DEBUG THE GLITCH ==================== -->
+                <div id="panel-debug" class="mode-panel hidden studio-card rounded-3xl p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-lg text-white">🛠️ Debug the Glitch!</h3>
+                        <span id="debugCounter" class="text-xs font-mono-coord px-2.5 py-1 rounded-full bg-rose-400/20 text-rose-200 font-bold">Glitch 1 / 4</span>
+                    </div>
+
+                    <div class="rounded-2xl bg-[#13102a] border border-rose-400/30 p-4 space-y-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-2xl">🤖</span>
+                            <div>
+                                <div class="text-xs uppercase tracking-wider text-rose-300 font-bold">DJ Pixel's Lighting Oops!</div>
+                                <div id="debugScenarioTitle" class="text-sm font-bold text-white">Wanted to plot (2, 6)</div>
+                            </div>
+                        </div>
+                        <p id="debugDescription" class="text-sm text-indigo-100/90 leading-relaxed">
+                            DJ Pixel tried to put a synth laser at <strong class="font-mono-coord text-amber-300">(2, 6)</strong>, but accidentally placed the red glitch dot at <strong class="font-mono-coord text-rose-300">(6, 2)</strong>!
+                        </p>
+                        <div class="text-xs font-bold text-teal-300 bg-teal-400/10 border border-teal-400/25 rounded-xl px-3 py-2">
+                            Step 1: Tap the TRUE location on the Stage Grid to re-wire the laser!
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Friendly Producer Tip Selection (appears after fixing the dot) -->
+                    <div id="debugTipContainer" class="hidden space-y-2 animate-pop">
+                        <div class="text-xs font-bold uppercase tracking-wider text-amber-300">
+                            Step 2: Pick the best warm Producer Tip for DJ Pixel!
+                        </div>
+                        <div id="debugTipChoices" class="space-y-2"></div>
+                    </div>
+
+                    <button id="btnNextDebug" class="btn-studio w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-400 to-teal-400 text-slate-950 font-extrabold text-sm">
+                        Next Lighting Glitch →
+                    </button>
+                </div>
+
+                <!-- ==================== PANEL 4: PARTNER SECRET CODE ==================== -->
+                <div id="panel-partner" class="mode-panel hidden studio-card rounded-3xl p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-lg text-white">🤝 Partner Secret Code</h3>
+                        <span id="partnerPhaseBadge" class="text-xs px-2.5 py-1 rounded-full bg-coral-400/20 bg-[#ff7a6b]/20 text-[#ffb4ab] font-bold">Producer A</span>
+                    </div>
+
+                    <!-- Phase A: Secret Creator -->
+                    <div id="partnerPhaseA" class="space-y-3">
+                        <p class="text-sm text-indigo-100/90 leading-relaxed">
+                            <strong>Producer A:</strong> Without letting your partner peek, tap <strong>3 to 5 glowing spots</strong> on the Stage Grid to create a secret laser shape!
+                        </p>
+                        <div id="partnerSecretPreview" class="flex flex-wrap gap-1.5 min-h-[38px] p-2.5 rounded-2xl bg-[#120f26] border border-indigo-400/20">
+                            <span class="text-xs text-indigo-300/60 italic">Tap the grid to build your secret code...</span>
+                        </div>
+                        <button id="btnLockSecret" class="btn-studio w-full py-3 rounded-xl bg-gradient-to-r from-[#ff7a6b] to-amber-400 text-slate-950 font-extrabold text-sm shadow-lg">
+                            🔒 Lock Secret & Pass to Producer B
+                        </button>
+                    </div>
+
+                    <!-- Phase B: Code Decoder -->
+                    <div id="partnerPhaseB" class="hidden space-y-3 animate-pop">
+                        <p class="text-sm text-indigo-100/90 leading-relaxed">
+                            <strong>Producer B:</strong> Read Producer A's ordered pairs below and plot each one on the Stage Grid!
+                        </p>
+                        <div class="rounded-2xl bg-[#120f26] border border-teal-400/30 p-3.5 space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-teal-300">Secret Coordinate List</div>
+                            <div id="partnerCodeList" class="flex flex-wrap gap-2"></div>
+                        </div>
+                        <button id="btnRevealPartner" class="btn-studio w-full py-3 rounded-xl bg-gradient-to-r from-teal-400 to-violet-400 text-slate-950 font-extrabold text-sm shadow-lg">
+                            ✨ Reveal & Compare Laser Shows!
+                        </button>
+                    </div>
+
+                    <!-- Phase C: Reveal Results -->
+                    <div id="partnerPhaseC" class="hidden space-y-3 animate-pop">
+                        <div id="partnerResultBanner" class="rounded-2xl p-4 bg-emerald-400/15 border border-emerald-400/40 text-sm text-emerald-100 font-medium"></div>
+                        <button id="btnResetPartner" class="btn-studio w-full py-2.5 rounded-xl bg-[#272252] border border-indigo-300/40 text-white font-bold text-sm">
+                            🔄 Switch Roles & Play Again
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Warm Classroom Studio Vibe Check Footer -->
+                <div class="studio-card rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+                    <span class="text-xs text-indigo-200/80 font-semibold">Studio Vibe Check:</span>
+                    <div class="flex gap-1.5">
+                        <button data-vibe="groove" class="vibe-btn btn-studio text-xs px-2.5 py-1.5 rounded-xl bg-[#25204d] hover:bg-teal-400/25 border border-indigo-400/20 text-indigo-100">🎧 In the Groove</button>
+                        <button data-vibe="tuning" class="vibe-btn btn-studio text-xs px-2.5 py-1.5 rounded-xl bg-[#25204d] hover:bg-amber-400/25 border border-indigo-400/20 text-indigo-100">🎛️ Still Tuning</button>
+                        <button data-vibe="headliner" class="vibe-btn btn-studio text-xs px-2.5 py-1.5 rounded-xl bg-[#25204d] hover:bg-violet-400/25 border border-indigo-400/20 text-indigo-100">✨ Headliner!</button>
+                    </div>
+                </div>
+
+            </aside>
+        </main>
+    </div>
+
+    <script>
+        /* ============================================================================
+           THE SYNTH-WAVE COORDINATE LAB — COMPLETE INTERACTIVE ENGINE
+           Features:
+           1. Procedural Low-Volume Future Bass EDM Synthesizer (Tone.js)
+           2. Responsive Retina Canvas Coordinate Plane (0..10 Quadrant I)
+           3. Animated "Slide Across (x), Lift Up (y)" Laser Guides & Particle Effects
+           4. 4 Pedagogical Modes: Explore, Laser Missions, Debug Glitch, Partner Code
+        ============================================================================ */
+
+        // -------------------- 1. FUTURE BASS AUDIO ENGINE (TONE.JS) --------------------
+        const AudioEngine = {
+            initialized: false,
+            isPlayingBeat: false,
+            isWhisperFade: false,
+            volumePercent: 28, // Cozy low-volume default
+            masterGain: null,
+            padSynth: null,
+            pluckSynth: null,
+            subSynth: null,
+            kickSynth: null,
+            clapSynth: null,
+            hatSynth: null,
+            padFilter: null,
+            beatLoop: null,
+            stepIndex: 0,
+
+            // Uplifting F Major / D Minor Pentatonic scale mapped directly to y = 0..10
+            // Higher y = higher musical pitch (embodies "Lift Up = Energy")
+            yNotes: [
+                'D3', 'F3', 'G3', 'A3', 'C4',
+                'D4', 'F4', 'G4', 'A4', 'C5', 'D5'
+            ],
+
+            // Lush 4-bar Future Bass chord progression (Bbmaj7 -> Cadd9 -> Dm9 -> Am7)
+            chords: [
+                ['Bb2', 'D3', 'F3', 'A3', 'C4'],
+                ['C3',  'E3', 'G3', 'B3', 'D4'],
+                ['D3',  'F3', 'A3', 'C4', 'E4'],
+                ['A2',  'C3', 'E3', 'G3', 'B3']
+            ],
+            bassNotes: ['Bb1', 'C2', 'D2', 'A1'],
+
+            /**
+             * Safely unlocks and builds the Tone.js Future Bass synth rig on user gesture.
+             */
+            async init() {
+                if (this.initialized) return true;
+                try {
+                    await Tone.start();
+                    Tone.Transport.bpm.value = 94; // Warm chill future bass tempo
+
+                    // Master volume node (converted cleanly to gentle dB range)
+                    this.masterGain = new Tone.Volume(this.percentToDb(this.volumePercent)).toDestination();
+
+                    // Lush Reverb & Gentle Stereo Delay for warm atmosphere
+                    const reverb = new Tone.Reverb({ decay: 2.6, wet: 0.28 }).connect(this.masterGain);
+
+                    // Signature Future Bass Low-Pass Filter with soft LFO swell
+                    this.padFilter = new Tone.Filter({
+                        type: 'lowpass',
+                        frequency: 950,
+                        Q: 1.4
+                    }).connect(reverb);
+
+                    const filterLfo = new Tone.LFO({
+                        frequency: '4n', // Gentle quarter-note future bass swell
+                        min: 520,
+                        max: 1900,
+                        type: 'sine'
+                    }).start();
+                    filterLfo.connect(this.padFilter.frequency);
+
+                    // Warm Detuned Supersaw-style Pad
+                    this.padSynth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'fatsawtooth', count: 3, spread: 18 },
+                        envelope: { attack: 0.14, decay: 0.4, sustain: 0.55, release: 1.2 }
+                    }).connect(this.padFilter);
+                    this.padSynth.volume.value = -10;
+
+                    // Melodic Synth Pluck for Interactive Coordinates
+                    this.pluckSynth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.015, decay: 0.28, sustain: 0.12, release: 0.65 }
+                    }).connect(reverb);
+                    this.pluckSynth.volume.value = -4;
+
+                    // Soft Warm Sub-Bass
+                    this.subSynth = new Tone.Synth({
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.06, decay: 0.3, sustain: 0.7, release: 0.6 }
+                    }).connect(this.masterGain);
+                    this.subSynth.volume.value = -9;
+
+                    // Cozy Lo-Fi Future Bass Kick
+                    this.kickSynth = new Tone.MembraneSynth({
+                        pitchDecay: 0.045,
+                        octaves: 5,
+                        envelope: { attack: 0.005, decay: 0.24, sustain: 0.01, release: 0.4 }
+                    }).connect(this.masterGain);
+                    this.kickSynth.volume.value = -7;
+
+                    // Soft Filtered Future Bass Clap/Snare
+                    const clapFilter = new Tone.Filter(1400, 'bandpass').connect(reverb);
+                    this.clapSynth = new Tone.NoiseSynth({
+                        noise: { type: 'pink' },
+                        envelope: { attack: 0.005, decay: 0.14, sustain: 0 }
+                    }).connect(clapFilter);
+                    this.clapSynth.volume.value = -13;
+
+                    // Delicate Shimmer Hi-Hat
+                    const hatFilter = new Tone.Filter(6500, 'highpass').connect(this.masterGain);
+                    this.hatSynth = new Tone.NoiseSynth({
+                        noise: { type: 'white' },
+                        envelope: { attack: 0.002, decay: 0.04, sustain: 0 }
+                    }).connect(hatFilter);
+                    this.hatSynth.volume.value = -24;
+
+                    // 16th-note groove sequencer (64 steps = 4 bars)
+                    this.beatLoop = new Tone.Loop((time) => {
+                        const stepInBar = this.stepIndex % 16;
+                        const barIdx = Math.floor(this.stepIndex / 16) % 4;
+
+                        // Lush Chord & Sub on Downbeat (step 0) and gentle anticipation (step 10)
+                        if (stepInBar === 0) {
+                            this.padSynth.triggerAttackRelease(this.chords[barIdx], '2n.', time, 0.55);
+                            this.subSynth.triggerAttackRelease(this.bassNotes[barIdx], '2n', time, 0.6);
+                        } else if (stepInBar === 10) {
+                            this.padSynth.triggerAttackRelease(this.chords[barIdx], '4n', time, 0.35);
+                        }
+
+                        // Half-Time Future Bass Kick Pattern
+                        if (stepInBar === 0 || stepInBar === 6 || stepInBar === 10) {
+                            this.kickSynth.triggerAttackRelease('C1', '8n', time, stepInBar === 0 ? 0.85 : 0.6);
+                        }
+
+                        // Soft Future Bass Clap on Beat 3 (step 8)
+                        if (stepInBar === 8) {
+                            this.clapSynth.triggerAttackRelease('16n', time, 0.65);
+                        }
+
+                        // Gentle Off-Beat Hi-Hats
+                        if (stepInBar % 2 === 0 || stepInBar === 15) {
+                            this.hatSynth.triggerAttackRelease('32n', time, stepInBar % 4 === 2 ? 0.5 : 0.25);
+                        }
+
+                        this.stepIndex = (this.stepIndex + 1) % 64;
+                    }, '16n');
+
+                    this.initialized = true;
+                    return true;
+                } catch (err) {
+                    console.warn('Audio init skipped:', err);
+                    return false;
+                }
+            },
+
+            /**
+             * Maps 0..100 slider into a gentle, classroom-friendly dB curve.
+             */
+            percentToDb(pct) {
+                if (pct <= 0) return -60;
+                // Cap maximum at -4 dB so it always stays warm and never blasts classroom speakers
+                return -34 + (pct / 100) * 30;
+            },
+
+            setVolume(pct, rampSeconds = 0.15) {
+                this.volumePercent = pct;
+                if (this.initialized && this.masterGain) {
+                    this.masterGain.volume.rampTo(this.percentToDb(pct), rampSeconds);
+                }
+            },
+
+            async toggleBeat() {
+                const ok = await this.init();
+                if (!ok) return false;
+
+                if (this.isPlayingBeat) {
+                    this.beatLoop.stop();
+                    Tone.Transport.pause();
+                    this.isPlayingBeat = false;
+                } else {
+                    this.stepIndex = 0;
+                    this.beatLoop.start(0);
+                    Tone.Transport.start();
+                    this.isPlayingBeat = true;
+                }
+                return this.isPlayingBeat;
+            },
+
+            /**
+             * Plays a warm synth note whose pitch corresponds to the y-coordinate (0..10).
+             */
+            async playCoordinateNote(yVal, duration = '8n', velocity = 0.75) {
+                try {
+                    const ok = await this.init();
+                    if (!ok || !this.pluckSynth) return;
+                    const clampedY = Math.max(0, Math.min(10, Math.round(yVal)));
+                    const note = this.yNotes[clampedY];
+                    this.pluckSynth.triggerAttackRelease(note, duration, Tone.now(), velocity);
+                } catch (e) {}
+            },
+
+            /**
+             * Celebratory warm Future Bass major-9th arpeggio on mission completion!
+             */
+            async playCelebration() {
+                try {
+                    const ok = await this.init();
+                    if (!ok || !this.pluckSynth) return;
+                    const now = Tone.now();
+                    ['F4', 'A4', 'C5', 'E5', 'G5'].forEach((n, i) => {
+                        this.pluckSynth.triggerAttackRelease(n, '4n', now + i * 0.08, 0.7);
+                    });
+                } catch (e) {}
+            },
+
+            /**
+             * Gentle soft "glitch" marimba-like double blip (warm, never harsh buzzer!).
+             */
+            async playGentleGlitch() {
+                try {
+                    const ok = await this.init();
+                    if (!ok || !this.pluckSynth) return;
+                    const now = Tone.now();
+                    this.pluckSynth.triggerAttackRelease('G3', '16n', now, 0.45);
+                    this.pluckSynth.triggerAttackRelease('F3', '8n', now + 0.11, 0.4);
+                } catch (e) {}
+            }
+        };
+
+        // -------------------- 2. PEDAGOGICAL CURRICULUM DATA --------------------
+        const PRESET_WAVES = {
+            starter: [
+                { x: 1, y: 1 }, { x: 2, y: 3 }, { x: 4, y: 5 }, { x: 6, y: 3 }, { x: 8, y: 6 }
+            ],
+            drop: [
+                { x: 0, y: 1 }, { x: 2, y: 3 }, { x: 4, y: 6 }, { x: 6, y: 9 }, { x: 8, y: 4 }, { x: 10, y: 2 }
+            ],
+            diamond: [
+                { x: 2, y: 5 }, { x: 5, y: 9 }, { x: 8, y: 5 }, { x: 5, y: 1 }
+            ]
+        };
+
+        const MISSIONS_BY_TRACK = {
+            1: [
+                {
+                    title: 'Spotlight 1: Slide, Then Lift',
+                    prompt: 'Plot a glowing synth spotlight at <strong>(3, 5)</strong>! Slide across to 3 on the coral x-axis, then lift up to 5.',
+                    targets: [{ x: 3, y: 5 }],
+                    hint: 'Start at (0, 0). Move right 3 steps along the bottom coral line, then go straight up 5 steps!'
+                },
+                {
+                    title: 'Spotlight 2: Right on the Floor!',
+                    prompt: 'Drop a bass note right on the coral axis at <strong>(7, 0)</strong>.',
+                    targets: [{ x: 7, y: 0 }],
+                    hint: 'Slide across 7 beats to the right, and lift up 0! That means you stay right on the bottom x-axis.'
+                },
+                {
+                    title: 'Spotlight 3: Straight Up the Energy Bar',
+                    prompt: 'Light up the teal y-axis at <strong>(0, 6)</strong>!',
+                    targets: [{ x: 0, y: 6 }],
+                    hint: 'Slide across 0 steps (stay at x = 0), then lift straight up 6 levels along the teal y-axis!'
+                }
+            ],
+            2: [
+                {
+                    title: 'Wave Mix 1: Rising Synth Climb',
+                    prompt: 'Build a smooth 3-point synth melody by plotting <strong>(1, 2)</strong>, <strong>(4, 5)</strong>, and <strong>(7, 8)</strong>!',
+                    targets: [{ x: 1, y: 2 }, { x: 4, y: 5 }, { x: 7, y: 8 }],
+                    hint: 'Plot each point one by one: first (1, 2), then (4, 5), then (7, 8). Watch the diagonal pattern!'
+                },
+                {
+                    title: 'Wave Mix 2: The Future Bass Drop',
+                    prompt: 'Create a festival drop wave! Plot <strong>(0, 2)</strong>, <strong>(3, 6)</strong>, <strong>(5, 9)</strong>, and <strong>(9, 3)</strong>.',
+                    targets: [{ x: 0, y: 2 }, { x: 3, y: 6 }, { x: 5, y: 9 }, { x: 9, y: 3 }],
+                    hint: 'Remember: the first number is always how far RIGHT (coral), and the second is how far UP (teal).'
+                },
+                {
+                    title: 'Wave Mix 3: Laser Triangle',
+                    prompt: 'Connect a concert laser triangle at <strong>(2, 2)</strong>, <strong>(5, 8)</strong>, and <strong>(8, 2)</strong>!',
+                    targets: [{ x: 2, y: 2 }, { x: 5, y: 8 }, { x: 8, y: 2 }],
+                    hint: 'Notice how (2, 2) and (8, 2) share the exact same energy height y = 2!'
+                }
+            ],
+            3: [
+                {
+                    title: 'Headliner 1: Horizontal Beat Distance',
+                    prompt: 'A spotlight sits at <strong>(2, 6)</strong>. Place a partner spotlight <strong>5 beats to the right</strong> at the exact same energy height!',
+                    anchor: { x: 2, y: 6 },
+                    targets: [{ x: 7, y: 6 }],
+                    hint: 'Moving 5 beats to the right adds 5 to the x-coordinate: 2 + 5 = 7. Keep y = 6!'
+                },
+                {
+                    title: 'Headliner 2: Energy Boost Climb',
+                    prompt: 'Our synth pad starts at <strong>(4, 2)</strong>. Boost its energy <strong>6 levels straight up</strong> on the same beat!',
+                    anchor: { x: 4, y: 2 },
+                    targets: [{ x: 4, y: 8 }],
+                    hint: 'Going straight up keeps x = 4 the same, and adds 6 to y: 2 + 6 = 8!'
+                },
+                {
+                    title: 'Headliner 3: Symmetrical Stage Square',
+                    prompt: 'Three corners of a glowing stage square are at <strong>(3, 3)</strong>, <strong>(3, 7)</strong>, and <strong>(7, 7)</strong>. Plot the missing 4th corner!',
+                    anchors: [{ x: 3, y: 3 }, { x: 3, y: 7 }, { x: 7, y: 7 }],
+                    targets: [{ x: 7, y: 3 }],
+                    hint: 'Line it up horizontally with (3, 3) so y = 3, and vertically with (7, 7) so x = 7!'
+                }
+            ]
+        };
+
+        const DEBUG_GLITCHES = [
+            {
+                title: 'Wanted to plot (2, 6)',
+                description: 'DJ Pixel tried to put a laser at <strong class="font-mono-coord text-amber-300">(2, 6)</strong>, but accidentally placed the glitch dot at <strong class="font-mono-coord text-rose-300">(6, 2)</strong>!',
+                wrong: { x: 6, y: 2 },
+                correct: { x: 2, y: 6 },
+                tips: [
+                    { text: 'Always slide across the x-axis to 2 FIRST, then lift up the y-axis to 6!', correct: true },
+                    { text: 'Always go up to the first number before moving sideways.', correct: false },
+                    { text: 'Add 2 + 6 together and put the dot at 8.', correct: false }
+                ]
+            },
+            {
+                title: 'Wanted to plot (0, 5)',
+                description: 'DJ Pixel wanted a spotlight at <strong class="font-mono-coord text-amber-300">(0, 5)</strong>, but put it on the bottom floor at <strong class="font-mono-coord text-rose-300">(5, 0)</strong>!',
+                wrong: { x: 5, y: 0 },
+                correct: { x: 0, y: 5 },
+                tips: [
+                    { text: 'Because x is 0, stay on the left edge (x = 0) and lift straight up 5 units!', correct: true },
+                    { text: 'Zero means you should always put the dot at the top right corner.', correct: false },
+                    { text: 'Slide right to 5 whenever you see a zero in an ordered pair.', correct: false }
+                ]
+            },
+            {
+                title: 'Wanted to plot (8, 3)',
+                description: 'DJ Pixel tried to light up <strong class="font-mono-coord text-amber-300">(8, 3)</strong>, but swapped the numbers and landed at <strong class="font-mono-coord text-rose-300">(3, 8)</strong>!',
+                wrong: { x: 3, y: 8 },
+                correct: { x: 8, y: 3 },
+                tips: [
+                    { text: 'Think "Slide Across to 8, Lift Up to 3" — the first number is always horizontal!', correct: true },
+                    { text: 'Put the bigger number on the y-axis every time.', correct: false },
+                    { text: 'Order does not matter as long as you use 8 and 3.', correct: false }
+                ]
+            },
+            {
+                title: 'Wanted to plot (4, 4) — Off by One!',
+                description: 'DJ Pixel wanted <strong class="font-mono-coord text-amber-300">(4, 4)</strong>, but forgot to start counting from Origin (0, 0) and landed at <strong class="font-mono-coord text-rose-300">(5, 5)</strong>!',
+                wrong: { x: 5, y: 5 },
+                correct: { x: 4, y: 4 },
+                tips: [
+                    { text: 'Always start counting steps from the Origin (0, 0), not from 1!', correct: true },
+                    { text: 'Skip the number 4 when counting along a coordinate plane.', correct: false },
+                    { text: 'Only count the vertical grid lines and ignore the labels.', correct: false }
+                ]
+            }
+        ];
+
+        // -------------------- 3. CENTRAL APPLICATION STATE --------------------
+        const AppState = {
+            mode: 'explore', // 'explore' | 'missions' | 'debug' | 'partner'
+            stars: 0,
+            showWaveLines: true,
+            hoverCoord: null, // { x, y }
+            compareSwapActive: false,
+
+            // Explore mode plotted points
+            explorePoints: [...PRESET_WAVES.starter],
+
+            // Missions mode state
+            currentTrack: 1,
+            missionIndex: 0,
+            missionPlotted: [],
+            missionCompleted: false,
+            showMissionHintBeam: false,
+
+            // Debug mode state
+            debugIndex: 0,
+            debugDotFixed: false,
+            debugTipSolved: false,
+
+            // Partner mode state
+            partnerPhase: 'A', // 'A' | 'B' | 'C'
+            partnerSecretPoints: [],
+            partnerGuessPoints: [],
+
+            // Visual Animation State
+            particles: [],
+            swapArcAnim: null, // { from, to, progress, label }
+            playhead: {
+                active: false,
+                xFloat: 0,
+                triggeredSet: new Set()
+            },
+            pulseTime: 0
+        };
+
+        // -------------------- 4. CANVAS RENDERING ENGINE --------------------
+        const canvas = document.getElementById('coordCanvas');
+        const ctx = canvas.getContext('2d');
+        let canvasMetrics = { size: 500, padLeft: 56, padBottom: 56, padTop: 28, padRight: 28, cell: 40 };
+
+        /**
+         * Resizes the canvas crisply for Retina displays and calculates grid cell geometry.
+         */
+        function resizeCanvas() {
+            const wrapper = document.getElementById('canvasWrapper');
+            const rect = wrapper.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const displaySize = Math.max(260, Math.floor(rect.width));
+
+            canvas.width = displaySize * dpr;
+            canvas.height = displaySize * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const padLeft = Math.max(44, displaySize * 0.115);
+            const padBottom = Math.max(46, displaySize * 0.12);
+            const padTop = Math.max(24, displaySize * 0.06);
+            const padRight = Math.max(24, displaySize * 0.06);
+            const gridSpan = displaySize - padLeft - padRight;
+            const cell = gridSpan / 10;
+
+            canvasMetrics = { size: displaySize, padLeft, padBottom, padTop, padRight, cell };
+        }
+
+        /**
+         * Converts mathematical Quadrant I (x, y) into canvas pixel coordinates.
+         */
+        function gridToPixel(x, y) {
+            return {
+                px: canvasMetrics.padLeft + x * canvasMetrics.cell,
+                py: canvasMetrics.size - canvasMetrics.padBottom - y * canvasMetrics.cell
+            };
+        }
+
+        /**
+         * Snaps a canvas pixel (px, py) to the nearest integer coordinate (0..10, 0..10).
+         */
+        function pixelToGrid(px, py) {
+            const gx = Math.round((px - canvasMetrics.padLeft) / canvasMetrics.cell);
+            const gy = Math.round((canvasMetrics.size - canvasMetrics.padBottom - py) / canvasMetrics.cell);
+            if (gx < 0 || gx > 10 || gy < 0 || gy > 10) return null;
+            return { x: gx, y: gy };
+        }
+
+        /**
+         * Spawns glowing neon synth particles at a plotted grid point.
+         */
+        function spawnBurst(x, y, color = '#2dd4bf', count = 16) {
+            const { px, py } = gridToPixel(x, y);
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + Math.random() * 0.35;
+                const speed = 1.2 + Math.random() * 2.8;
+                AppState.particles.push({
+                    x: px,
+                    y: py,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 1.0,
+                    size: 2.5 + Math.random() * 3.5,
+                    color
+                });
+            }
+        }
+
+        /**
+         * Returns the active list of playable wave points for the current mode.
+         */
+        function getActivePlayablePoints() {
+            if (AppState.mode === 'explore') return AppState.explorePoints;
+            if (AppState.mode === 'missions') {
+                const m = getCurrentMission();
+                const anchors = m.anchors ? [...m.anchors] : (m.anchor ? [m.anchor] : []);
+                return [...anchors, ...AppState.missionPlotted];
+            }
+            if (AppState.mode === 'debug') {
+                const g = DEBUG_GLITCHES[AppState.debugIndex];
+                return AppState.debugDotFixed ? [g.correct] : [g.wrong];
+            }
+            if (AppState.mode === 'partner') {
+                if (AppState.partnerPhase === 'A') return AppState.partnerSecretPoints;
+                return AppState.partnerGuessPoints;
+            }
+            return [];
+        }
+
+        /**
+         * Draws a glowing neon coordinate node with an optional crisp label pill.
+         */
+        function drawNode(x, y, {
+            fill = '#2dd4bf',
+            ring = '#ffffff',
+            radius = 8.5,
+            label = null,
+            pulse = false,
+            dashed = false
+        } = {}) {
+            const { px, py } = gridToPixel(x, y);
+            const r = pulse ? radius + Math.sin(AppState.pulseTime * 5) * 2 : radius;
+
+            ctx.save();
+            // Outer glow
+            ctx.shadowColor = fill;
+            ctx.shadowBlur = 18;
+
+            if (dashed) {
+                ctx.beginPath();
+                ctx.setLineDash([4, 4]);
+                ctx.arc(px, py, r + 4, 0, Math.PI * 2);
+                ctx.strokeStyle = fill;
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+                ctx.setLineDash([]);
+            } else {
+                ctx.beginPath();
+                ctx.arc(px, py, r, 0, Math.PI * 2);
+                ctx.fillStyle = fill;
+                ctx.fill();
+
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = ring;
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // Crisp Coordinate Badge next to point
+            if (label) {
+                ctx.save();
+                ctx.font = '700 11.5px "JetBrains Mono", monospace';
+                const textW = ctx.measureText(label).width;
+                const boxW = textW + 12;
+                const boxH = 20;
+                // Keep label comfortably inside canvas bounds
+                const offsetX = x >= 8 ? -boxW - 10 : 11;
+                const offsetY = y >= 9 ? 10 : -24;
+                const bx = px + offsetX;
+                const by = py + offsetY;
+
+                ctx.fillStyle = 'rgba(15, 12, 34, 0.9)';
+                ctx.strokeStyle = fill;
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 7);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, bx + boxW / 2, by + boxH / 2 + 0.5);
+                ctx.restore();
+            }
+        }
+
+        /**
+         * Draws the animated "Slide Across (x) -> Lift Up (y)" laser pathway from Origin (0,0).
+         */
+        function drawSlideLiftGuide(x, y, alpha = 0.85) {
+            const origin = gridToPixel(0, 0);
+            const xFoot = gridToPixel(x, 0);
+            const target = gridToPixel(x, y);
+
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.lineCap = 'round';
+
+            // 1. Coral Horizontal "Slide Across" Laser (0,0) -> (x,0)
+            if (x > 0) {
+                ctx.strokeStyle = '#ff7a6b';
+                ctx.shadowColor = '#ff7a6b';
+                ctx.shadowBlur = 12;
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(origin.px, origin.py);
+                ctx.lineTo(xFoot.px, xFoot.py);
+                ctx.stroke();
+            }
+
+            // 2. Teal Vertical "Lift Up" Laser (x,0) -> (x,y)
+            if (y > 0) {
+                ctx.strokeStyle = '#2dd4bf';
+                ctx.shadowColor = '#2dd4bf';
+                ctx.shadowBlur = 12;
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(xFoot.px, xFoot.py);
+                ctx.lineTo(target.px, target.py);
+                ctx.stroke();
+            }
+
+            // Soft dashed reference line to y-axis
+            ctx.shadowBlur = 0;
+            ctx.setLineDash([4, 5]);
+            ctx.strokeStyle = 'rgba(45, 212, 191, 0.35)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(target.px, target.py);
+            ctx.lineTo(origin.px, target.py);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.restore();
+        }
+
+        /**
+         * Main Render Loop — Runs smoothly at 60fps via requestAnimationFrame.
+         */
+        function renderFrame(timestamp) {
+            AppState.pulseTime = timestamp * 0.001;
+            const { size, padLeft, padBottom, padTop, padRight, cell } = canvasMetrics;
+
+            // 1. Twilight Stage Background Gradient
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, size);
+            bgGrad.addColorStop(0, '#161233');
+            bgGrad.addColorStop(1, '#0d0a1f');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, size, size);
+
+            // Subtle ambient synthwave glow behind the grid
+            const ambient = ctx.createRadialGradient(
+                padLeft + cell * 5, size - padBottom - cell * 5, 10,
+                padLeft + cell * 5, size - padBottom - cell * 5, cell * 7
+            );
+            ambient.addColorStop(0, 'rgba(139, 92, 246, 0.14)');
+            ambient.addColorStop(1, 'rgba(139, 92, 246, 0)');
+            ctx.fillStyle = ambient;
+            ctx.fillRect(0, 0, size, size);
+
+            // 2. Crisp Grid Lines (0 to 10)
+            for (let i = 0; i <= 10; i++) {
+                const pX = gridToPixel(i, 0);
+                const pTop = gridToPixel(i, 10);
+                const pY = gridToPixel(0, i);
+                const pRight = gridToPixel(10, i);
+
+                // Vertical lines
+                ctx.beginPath();
+                ctx.moveTo(pX.px, pX.py);
+                ctx.lineTo(pTop.px, pTop.py);
+                ctx.strokeStyle = i === 0 ? '#2dd4bf' : (i % 5 === 0 ? 'rgba(167, 139, 250, 0.30)' : 'rgba(167, 139, 250, 0.13)');
+                ctx.lineWidth = i === 0 ? 3 : 1;
+                ctx.stroke();
+
+                // Horizontal lines
+                ctx.beginPath();
+                ctx.moveTo(pY.px, pY.py);
+                ctx.lineTo(pRight.px, pRight.py);
+                ctx.strokeStyle = i === 0 ? '#ff7a6b' : (i % 5 === 0 ? 'rgba(167, 139, 250, 0.30)' : 'rgba(167, 139, 250, 0.13)');
+                ctx.lineWidth = i === 0 ? 3 : 1;
+                ctx.stroke();
+            }
+
+            // 3. Color-Coded Axis Numbers & Friendly Labels
+            ctx.font = '700 12px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            for (let i = 0; i <= 10; i++) {
+                const { px, py } = gridToPixel(i, 0);
+                ctx.fillStyle = i === 0 ? '#fbbf24' : '#ff9b8f';
+                ctx.fillText(String(i), px, py + 17);
+
+                if (i > 0) {
+                    const yPos = gridToPixel(0, i);
+                    ctx.fillStyle = '#5eead4';
+                    ctx.fillText(String(i), yPos.px - 17, yPos.py);
+                }
+            }
+
+            // Axis Titles
+            ctx.font = '700 11.5px "Outfit", sans-serif';
+            ctx.fillStyle = '#ff7a6b';
+            ctx.textAlign = 'center';
+            ctx.fillText('x-axis · SLIDE ACROSS (Beats) →', padLeft + cell * 5, size - 12);
+
+            ctx.save();
+            ctx.translate(14, size - padBottom - cell * 5);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillStyle = '#2dd4bf';
+            ctx.fillText('y-axis · LIFT UP (Energy) →', 0, 0);
+            ctx.restore();
+
+            // 4. Hover / Touch Interactive "Slide, Then Lift" Laser Beam
+            if (AppState.hoverCoord) {
+                drawSlideLiftGuide(AppState.hoverCoord.x, AppState.hoverCoord.y, 0.72);
+                const hPos = gridToPixel(AppState.hoverCoord.x, AppState.hoverCoord.y);
+                ctx.beginPath();
+                ctx.arc(hPos.px, hPos.py, 11, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            // 5. Glowing Synth Wave Curve connecting points left-to-right
+            const activePoints = getActivePlayablePoints();
+            if (AppState.showWaveLines && activePoints.length >= 2) {
+                const sorted = [...activePoints].sort((a, b) => a.x - b.x || a.y - b.y);
+                const originY = gridToPixel(0, 0).py;
+
+                // Soft Translucent Synth Area Fill under the Wave
+                ctx.save();
+                ctx.beginPath();
+                const firstP = gridToPixel(sorted[0].x, sorted[0].y);
+                ctx.moveTo(firstP.px, originY);
+                sorted.forEach(pt => {
+                    const p = gridToPixel(pt.x, pt.y);
+                    ctx.lineTo(p.px, p.py);
+                });
+                const lastP = gridToPixel(sorted[sorted.length - 1].x, sorted[sorted.length - 1].y);
+                ctx.lineTo(lastP.px, originY);
+                ctx.closePath();
+
+                const waveFill = ctx.createLinearGradient(0, padTop, 0, originY);
+                waveFill.addColorStop(0, 'rgba(45, 212, 191, 0.24)');
+                waveFill.addColorStop(0.55, 'rgba(167, 139, 250, 0.14)');
+                waveFill.addColorStop(1, 'rgba(255, 122, 107, 0.03)');
+                ctx.fillStyle = waveFill;
+                ctx.fill();
+
+                // Neon Glowing Wave Stroke
+                ctx.beginPath();
+                sorted.forEach((pt, idx) => {
+                    const p = gridToPixel(pt.x, pt.y);
+                    if (idx === 0) ctx.moveTo(p.px, p.py);
+                    else ctx.lineTo(p.px, p.py);
+                });
+                const lineGrad = ctx.createLinearGradient(padLeft, 0, size - padRight, 0);
+                lineGrad.addColorStop(0, '#ff7a6b');
+                lineGrad.addColorStop(0.5, '#c084fc');
+                lineGrad.addColorStop(1, '#2dd4bf');
+                ctx.strokeStyle = lineGrad;
+                ctx.shadowColor = '#c084fc';
+                ctx.shadowBlur = 12;
+                ctx.lineWidth = 3.5;
+                ctx.lineJoin = 'round';
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 6. Mode-Specific Stage Visuals
+            if (AppState.mode === 'explore') {
+                // If (2, 5) vs (5, 2) spotlight is active, draw both Slide-Lift paths clearly!
+                if (AppState.compareSwapActive) {
+                    drawSlideLiftGuide(2, 5, 0.5);
+                    drawSlideLiftGuide(5, 2, 0.5);
+                }
+                AppState.explorePoints.forEach(pt => {
+                    const isSwapDemo = AppState.compareSwapActive &&
+                        ((pt.x === 2 && pt.y === 5) || (pt.x === 5 && pt.y === 2));
+                    drawNode(pt.x, pt.y, {
+                        fill: isSwapDemo ? '#fbbf24' : '#2dd4bf',
+                        label: `(${pt.x}, ${pt.y})`,
+                        pulse: isSwapDemo
+                    });
+                });
+            }
+
+            if (AppState.mode === 'missions') {
+                const mission = getCurrentMission();
+                // Draw anchor spotlights (Track 3 distance/symmetry missions)
+                const anchors = mission.anchors || (mission.anchor ? [mission.anchor] : []);
+                anchors.forEach(a => {
+                    drawNode(a.x, a.y, { fill: '#a78bfa', label: `(${a.x}, ${a.y})`, radius: 9 });
+                });
+
+                // Optional gentle hint guide for first unplotted target
+                if (AppState.showMissionHintBeam) {
+                    const unplotted = mission.targets.find(
+                        t => !AppState.missionPlotted.some(p => p.x === t.x && p.y === t.y)
+                    );
+                    if (unplotted) {
+                        drawSlideLiftGuide(unplotted.x, unplotted.y, 0.9);
+                        drawNode(unplotted.x, unplotted.y, { fill: '#fbbf24', dashed: true, pulse: true, radius: 11 });
+                    }
+                }
+
+                // Draw student's plotted mission points
+                AppState.missionPlotted.forEach(pt => {
+                    drawNode(pt.x, pt.y, { fill: '#34d399', label: `(${pt.x}, ${pt.y})`, radius: 9.5 });
+                });
+            }
+
+            if (AppState.mode === 'debug') {
+                const g = DEBUG_GLITCHES[AppState.debugIndex];
+                // Draw DJ Pixel's wrong glitch dot
+                drawNode(g.wrong.x, g.wrong.y, {
+                    fill: '#fb7185',
+                    label: AppState.debugDotFixed ? `Glitch (${g.wrong.x},${g.wrong.y})` : `Oops (${g.wrong.x},${g.wrong.y})`,
+                    dashed: AppState.debugDotFixed,
+                    pulse: !AppState.debugDotFixed
+                });
+
+                // Draw corrected glowing laser + animated re-wire beam
+                if (AppState.debugDotFixed) {
+                    const pWrong = gridToPixel(g.wrong.x, g.wrong.y);
+                    const pRight = gridToPixel(g.correct.x, g.correct.y);
+                    ctx.save();
+                    ctx.setLineDash([6, 6]);
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(pWrong.px, pWrong.py);
+                    ctx.lineTo(pRight.px, pRight.py);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    drawSlideLiftGuide(g.correct.x, g.correct.y, 0.7);
+                    drawNode(g.correct.x, g.correct.y, {
+                        fill: '#34d399',
+                        label: `Fixed! (${g.correct.x}, ${g.correct.y})`,
+                        radius: 10,
+                        pulse: true
+                    });
+                }
+            }
+
+            if (AppState.mode === 'partner') {
+                if (AppState.partnerPhase === 'A') {
+                    AppState.partnerSecretPoints.forEach(pt => {
+                        drawNode(pt.x, pt.y, { fill: '#ff7a6b', label: `(${pt.x}, ${pt.y})` });
+                    });
+                } else if (AppState.partnerPhase === 'B') {
+                    AppState.partnerGuessPoints.forEach(pt => {
+                        drawNode(pt.x, pt.y, { fill: '#2dd4bf', label: `(${pt.x}, ${pt.y})` });
+                    });
+                } else if (AppState.partnerPhase === 'C') {
+                    // Overlay Producer A's secret (dashed gold) and Producer B's plotted points (teal/green)
+                    AppState.partnerSecretPoints.forEach(pt => {
+                        drawNode(pt.x, pt.y, { fill: '#fbbf24', dashed: true, radius: 13 });
+                    });
+                    AppState.partnerGuessPoints.forEach(pt => {
+                        const matched = AppState.partnerSecretPoints.some(s => s.x === pt.x && s.y === pt.y);
+                        drawNode(pt.x, pt.y, {
+                            fill: matched ? '#34d399' : '#fb7185',
+                            label: `(${pt.x}, ${pt.y})`
+                        });
+                    });
+                }
+            }
+
+            // 7. Gentle Animated Swap-Correction Arc (when a student reverses x & y!)
+            if (AppState.swapArcAnim) {
+                AppState.swapArcAnim.progress += 0.018;
+                const { from, to, progress } = AppState.swapArcAnim;
+                if (progress >= 1) {
+                    AppState.swapArcAnim = null;
+                } else {
+                    const p1 = gridToPixel(from.x, from.y);
+                    const p2 = gridToPixel(to.x, to.y);
+                    ctx.save();
+                    ctx.globalAlpha = 1 - progress * 0.7;
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 3;
+                    ctx.setLineDash([5, 5]);
+                    ctx.beginPath();
+                    ctx.moveTo(p1.px, p1.py);
+                    ctx.quadraticCurveTo((p1.px + p2.px) / 2, Math.min(p1.py, p2.py) - 35, p2.px, p2.py);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            // 8. Origin Star (0, 0) — Always warm and visible
+            const originPx = gridToPixel(0, 0);
+            ctx.save();
+            ctx.fillStyle = '#fbbf24';
+            ctx.shadowColor = '#fbbf24';
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(originPx.px, originPx.py, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // 9. Animated Synth Wave Playhead Sweep (Beat 0 -> 10)
+            if (AppState.playhead.active) {
+                AppState.playhead.xFloat += 0.065; // Smooth sweep synced to studio feel
+                const phX = gridToPixel(AppState.playhead.xFloat, 0).px;
+                const topY = gridToPixel(0, 10).py;
+                const botY = gridToPixel(0, 0).py;
+
+                // Glowing Vertical Laser Playhead
+                ctx.save();
+                const phGrad = ctx.createLinearGradient(phX - 18, 0, phX + 2, 0);
+                phGrad.addColorStop(0, 'rgba(251, 191, 36, 0)');
+                phGrad.addColorStop(1, 'rgba(251, 191, 36, 0.35)');
+                ctx.fillStyle = phGrad;
+                ctx.fillRect(phX - 18, topY, 20, botY - topY);
+
+                ctx.strokeStyle = '#fbbf24';
+                ctx.shadowColor = '#fbbf24';
+                ctx.shadowBlur = 15;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(phX, topY);
+                ctx.lineTo(phX, botY);
+                ctx.stroke();
+                ctx.restore();
+
+                // Trigger musical synth notes whenever the playhead crosses a plotted point!
+                activePoints.forEach((pt, idx) => {
+                    const key = `${idx}-${pt.x}-${pt.y}`;
+                    if (!AppState.playhead.triggeredSet.has(key) && Math.abs(AppState.playhead.xFloat - pt.x) < 0.14) {
+                        AppState.playhead.triggeredSet.add(key);
+                        AudioEngine.playCoordinateNote(pt.y, '4n', 0.85);
+                        spawnBurst(pt.x, pt.y, '#fbbf24', 18);
+                    }
+                });
+
+                if (AppState.playhead.xFloat > 10.3) {
+                    stopWavePlayhead();
+                }
+            }
+
+            // 10. Neon Particle Bursts
+            for (let i = AppState.particles.length - 1; i >= 0; i--) {
+                const p = AppState.particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vx *= 0.96;
+                p.vy *= 0.96;
+                p.life -= 0.025;
+                if (p.life <= 0) {
+                    AppState.particles.splice(i, 1);
+                } else {
+                    ctx.save();
+                    ctx.globalAlpha = p.life;
+                    ctx.fillStyle = p.color;
+                    ctx.shadowColor = p.color;
+                    ctx.shadowBlur = 8;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            requestAnimationFrame(renderFrame);
+        }
+
+        // -------------------- 5. WARM PEDAGOGICAL COACHING & INTERACTION LOGIC --------------------
+
+        function setCoach(title, message, avatar = '🌟', borderColor = 'border-l-teal-400') {
+            const box = document.getElementById('coachBox');
+            box.classList.remove('border-l-teal-400', 'border-l-amber-400', 'border-l-emerald-400', 'border-l-violet-400');
+            box.classList.add(borderColor);
+            document.getElementById('coachTitle').textContent = title;
+            document.getElementById('coachMessage').innerHTML = message;
+            document.getElementById('coachAvatar').textContent = avatar;
+        }
+
+        function addStars(count = 1) {
+            AppState.stars += count;
+            document.getElementById('starsBadge').textContent = `⭐ ${AppState.stars} Star${AppState.stars === 1 ? '' : 's'}`;
+        }
+
+        function updateLiveBanner(coord) {
+            if (!coord) return;
+            document.getElementById('liveX').textContent = coord.x;
+            document.getElementById('liveY').textContent = coord.y;
+            const mantra = coord.x === 0 && coord.y === 0
+                ? 'Origin <span class="text-amber-300 font-bold">(0, 0)</span> · The Quiet Booth!'
+                : `Slide across <span class="text-[#ff7a6b] font-bold">${coord.x}</span>, lift up <span class="text-[#2dd4bf] font-bold">${coord.y}</span>`;
+            document.getElementById('liveMantraText').innerHTML = mantra;
+        }
+
+        function getCurrentMission() {
+            const list = MISSIONS_BY_TRACK[AppState.currentTrack];
+            return list[AppState.missionIndex % list.length];
+        }
+
+        /**
+         * Handles clicking or tapping a grid intersection across all 4 studio modes.
+         */
+        function handleGridTap(coord) {
+            if (!coord) return;
+            updateLiveBanner(coord);
+
+            if (AppState.mode === 'explore') {
+                AppState.compareSwapActive = false;
+                const existingIdx = AppState.explorePoints.findIndex(p => p.x === coord.x && p.y === coord.y);
+                if (existingIdx >= 0) {
+                    AppState.explorePoints.splice(existingIdx, 1);
+                    setCoach('Spotlight Removed', `Removed <strong class="font-mono-coord">(${coord.x}, ${coord.y})</strong> from your stage. Tap anywhere to remix!`, '🎛️', 'border-l-violet-400');
+                } else {
+                    AppState.explorePoints.push({ x: coord.x, y: coord.y });
+                    AudioEngine.playCoordinateNote(coord.y);
+                    spawnBurst(coord.x, coord.y, '#2dd4bf');
+                    setCoach(
+                        `Dropped (${coord.x}, ${coord.y})!`,
+                        `Awesome! You slid across <strong class="text-[#ff7a6b]">${coord.x}</strong> on the x-axis and lifted up <strong class="text-[#2dd4bf]">${coord.y}</strong> on the y-axis. Hit <strong>Play Synth Wave</strong> to hear your coordinates!`,
+                        '🎵',
+                        'border-l-teal-400'
+                    );
+                }
+                renderExploreList();
+                return;
+            }
+
+            if (AppState.mode === 'missions') {
+                if (AppState.missionCompleted) {
+                    setCoach('Mission Already Complete!', 'Tap <strong>Next Mission →</strong> or press <strong>Play Synth Wave</strong> to hear your victory groove!', '🎉', 'border-l-emerald-400');
+                    return;
+                }
+                const mission = getCurrentMission();
+                const isTarget = mission.targets.some(t => t.x === coord.x && t.y === coord.y);
+                const alreadyFound = AppState.missionPlotted.some(p => p.x === coord.x && p.y === coord.y);
+
+                if (alreadyFound) {
+                    AudioEngine.playCoordinateNote(coord.y);
+                    return;
+                }
+
+                if (isTarget) {
+                    AppState.missionPlotted.push(coord);
+                    AppState.showMissionHintBeam = false;
+                    AudioEngine.playCoordinateNote(coord.y, '4n', 0.85);
+                    spawnBurst(coord.x, coord.y, '#34d399', 22);
+
+                    if (AppState.missionPlotted.length === mission.targets.length) {
+                        AppState.missionCompleted = true;
+                        addStars(2);
+                        AudioEngine.playCelebration();
+                        setCoach(
+                            'Headliner Drop Complete! (+2 ⭐)',
+                            `Brilliant coordinate work! You nailed every point in <strong>${mission.title}</strong>. Listen to your synth wave or jump to the next mission!`,
+                            '🏆',
+                            'border-l-emerald-400'
+                        );
+                        setTimeout(() => startWavePlayhead(), 380);
+                    } else {
+                        const remaining = mission.targets.length - AppState.missionPlotted.length;
+                        setCoach(
+                            `Locked In (${coord.x}, ${coord.y})!`,
+                            `Smooth move! Only <strong>${remaining}</strong> more spotlight${remaining === 1 ? '' : 's'} left to finish this synth wave.`,
+                            '✨',
+                            'border-l-teal-400'
+                        );
+                    }
+                    renderMissionUI();
+                } else {
+                    // Check specifically for the classic Grade 5 (x, y) vs (y, x) swap!
+                    const swappedTarget = mission.targets.find(
+                        t => t.x === coord.y && t.y === coord.x && t.x !== t.y &&
+                        !AppState.missionPlotted.some(p => p.x === t.x && p.y === t.y)
+                    );
+                    AudioEngine.playGentleGlitch();
+                    spawnBurst(coord.x, coord.y, '#fbbf24', 10);
+
+                    if (swappedTarget) {
+                        AppState.swapArcAnim = { from: coord, to: swappedTarget, progress: 0 };
+                        setCoach(
+                            'Ooh — Classic Coordinate Swap!',
+                            `You tapped <strong class="font-mono-coord text-amber-300">(${coord.x}, ${coord.y})</strong>, which is the mirror twin of <strong class="font-mono-coord text-teal-300">(${swappedTarget.x}, ${swappedTarget.y})</strong>! Remember: <strong>Slide Across (${swappedTarget.x})</strong> first, then <strong>Lift Up (${swappedTarget.y})</strong>.`,
+                            '💡',
+                            'border-l-amber-400'
+                        );
+                    } else {
+                        setCoach(
+                            `Lighting Glitch at (${coord.x}, ${coord.y})`,
+                            `That spotlight landed at <strong class="font-mono-coord">(${coord.x}, ${coord.y})</strong>. No worries — check the target ordered pair and try sliding across the coral x-axis first!`,
+                            '🎛️',
+                            'border-l-amber-400'
+                        );
+                    }
+                }
+                return;
+            }
+
+            if (AppState.mode === 'debug') {
+                const g = DEBUG_GLITCHES[AppState.debugIndex];
+                if (AppState.debugDotFixed) return;
+
+                if (coord.x === g.correct.x && coord.y === g.correct.y) {
+                    AppState.debugDotFixed = true;
+                    addStars(1);
+                    AudioEngine.playCelebration();
+                    spawnBurst(coord.x, coord.y, '#34d399', 24);
+                    setCoach(
+                        'Laser Re-Wired! (+1 ⭐)',
+                        `You found the true home of <strong class="font-mono-coord text-emerald-300">(${g.correct.x}, ${g.correct.y})</strong>! Now choose the best warm Producer Tip for DJ Pixel below.`,
+                        '🛠️',
+                        'border-l-emerald-400'
+                    );
+                    renderDebugUI();
+                } else {
+                    AudioEngine.playGentleGlitch();
+                    setCoach(
+                        `Close! You tapped (${coord.x}, ${coord.y})`,
+                        `DJ Pixel needs the laser at <strong class="font-mono-coord text-amber-300">(${g.correct.x}, ${g.correct.y})</strong>. Start at (0, 0), slide right to <strong>${g.correct.x}</strong>, then lift up to <strong>${g.correct.y}</strong>!`,
+                        '🤖',
+                        'border-l-amber-400'
+                    );
+                }
+                return;
+            }
+
+            if (AppState.mode === 'partner') {
+                if (AppState.partnerPhase === 'A') {
+                    const idx = AppState.partnerSecretPoints.findIndex(p => p.x === coord.x && p.y === coord.y);
+                    if (idx >= 0) {
+                        AppState.partnerSecretPoints.splice(idx, 1);
+                    } else if (AppState.partnerSecretPoints.length < 5) {
+                        AppState.partnerSecretPoints.push(coord);
+                        AudioEngine.playCoordinateNote(coord.y);
+                        spawnBurst(coord.x, coord.y, '#ff7a6b');
+                    } else {
+                        setCoach('Max 5 Secret Points!', 'Your 5-point laser code is full! Click <strong>Lock Secret & Pass to Producer B</strong> (or tap a dot to remove it).', '🔒', 'border-l-amber-400');
+                    }
+                    renderPartnerUI();
+                } else if (AppState.partnerPhase === 'B') {
+                    const idx = AppState.partnerGuessPoints.findIndex(p => p.x === coord.x && p.y === coord.y);
+                    if (idx >= 0) {
+                        AppState.partnerGuessPoints.splice(idx, 1);
+                    } else {
+                        AppState.partnerGuessPoints.push(coord);
+                        AudioEngine.playCoordinateNote(coord.y);
+                        spawnBurst(coord.x, coord.y, '#2dd4bf');
+                    }
+                    renderPartnerUI();
+                }
+            }
+        }
+
+        // -------------------- 6. UI RENDERERS FOR EACH PANEL --------------------
+
+        function renderExploreList() {
+            const listEl = document.getElementById('explorePointList');
+            const countEl = document.getElementById('pointCountBadge');
+            const pts = [...AppState.explorePoints].sort((a, b) => a.x - b.x || a.y - b.y);
+            countEl.textContent = `${pts.length} point${pts.length === 1 ? '' : 's'}`;
+
+            if (pts.length === 0) {
+                listEl.innerHTML = '<span class="text-xs text-indigo-300/60 italic">Tap the grid to add glowing coordinates...</span>';
+                return;
+            }
+            listEl.innerHTML = pts.map(p => `
+                <span class="font-mono-coord text-xs font-bold px-2.5 py-1 rounded-xl bg-[#241f4d] border border-indigo-400/30">
+                    (<span class="text-[#ff7a6b]">${p.x}</span>, <span class="text-[#2dd4bf]">${p.y}</span>)
+                </span>
+            `).join('');
+        }
+
+        function renderMissionUI() {
+            const trackList = MISSIONS_BY_TRACK[AppState.currentTrack];
+            const m = getCurrentMission();
+            document.getElementById('missionCounter').textContent = `${(AppState.missionIndex % trackList.length) + 1} / ${trackList.length}`;
+            document.getElementById('missionTitle').textContent = m.title;
+            document.getElementById('missionPrompt').innerHTML = m.prompt;
+            document.getElementById('missionStatusPill').textContent = AppState.missionCompleted ? 'Completed ✓' : 'In Progress';
+            document.getElementById('missionStatusPill').className = AppState.missionCompleted
+                ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-400/25 text-emerald-200'
+                : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200';
+
+            const targetsEl = document.getElementById('missionTargets');
+            // For Track 3 headliner word problems, don't spoil the target coordinates in the checklist until solved!
+            if (AppState.currentTrack === 3 && !AppState.missionCompleted) {
+                targetsEl.innerHTML = `
+                    <span class="text-xs font-semibold px-3 py-1 rounded-xl bg-violet-500/20 border border-violet-400/30 text-violet-200">
+                        🔍 Mystery Coordinate: ( ?, ? )
+                    </span>
+                `;
+            } else {
+                targetsEl.innerHTML = m.targets.map(t => {
+                    const done = AppState.missionPlotted.some(p => p.x === t.x && p.y === t.y);
+                    return `
+                        <span class="font-mono-coord text-xs font-bold px-3 py-1 rounded-xl border ${
+                            done
+                                ? 'bg-emerald-400/20 border-emerald-300 text-emerald-200'
+                                : 'bg-[#221d47] border-indigo-400/30 text-indigo-100'
+                        }">
+                            ${done ? '✓ ' : '○ '}(${t.x}, ${t.y})
+                        </span>
+                    `;
+                }).join('');
+            }
+
+            // Highlight selected Track button
+            document.querySelectorAll('.track-btn').forEach(btn => {
+                const tNum = Number(btn.dataset.track);
+                if (tNum === AppState.currentTrack) {
+                    btn.className = 'track-btn btn-studio py-2 px-2 rounded-xl text-xs font-bold bg-teal-400/25 border-2 border-teal-300 text-white shadow-md';
+                } else {
+                    btn.className = 'track-btn btn-studio py-2 px-2 rounded-xl text-xs font-bold bg-[#25204d] border border-indigo-400/25 text-indigo-200 opacity-80';
+                }
+            });
+        }
+
+        function renderDebugUI() {
+            const g = DEBUG_GLITCHES[AppState.debugIndex];
+            document.getElementById('debugCounter').textContent = `Glitch ${AppState.debugIndex + 1} / ${DEBUG_GLITCHES.length}`;
+            document.getElementById('debugScenarioTitle').textContent = g.title;
+            document.getElementById('debugDescription').innerHTML = g.description;
+
+            const tipWrap = document.getElementById('debugTipContainer');
+            const tipChoices = document.getElementById('debugTipChoices');
+
+            if (AppState.debugDotFixed) {
+                tipWrap.classList.remove('hidden');
+                // Deterministic gentle shuffle per glitch index
+                const orderedTips = g.tips.map((t, i) => ({ ...t, origIdx: i }))
+                    .sort((a, b) => ((a.origIdx + AppState.debugIndex) % 3) - ((b.origIdx + AppState.debugIndex) % 3));
+
+                tipChoices.innerHTML = orderedTips.map(tip => `
+                    <button class="debug-tip-btn btn-studio w-full text-left text-xs sm:text-sm p-3 rounded-xl border transition-all ${
+                        AppState.debugTipSolved && tip.correct
+                            ? 'bg-emerald-400/25 border-emerald-300 text-emerald-100 font-bold'
+                            : 'bg-[#211c45] border-indigo-400/25 text-indigo-100 hover:border-teal-300'
+                    }" data-correct="${tip.correct}">
+                        💬 "${tip.text}"
+                    </button>
+                `).join('');
+
+                tipChoices.querySelectorAll('.debug-tip-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        if (AppState.debugTipSolved) return;
+                        if (btn.dataset.correct === 'true') {
+                            AppState.debugTipSolved = true;
+                            addStars(1);
+                            AudioEngine.playCelebration();
+                            setCoach(
+                                'Brilliant Producer Tip! (+1 ⭐)',
+                                'DJ Pixel says: <em>"Thank you!! Now I will never mix up my axes again!"</em> Ready for the next lighting glitch?',
+                                '🤖',
+                                'border-l-emerald-400'
+                            );
+                            renderDebugUI();
+                        } else {
+                            AudioEngine.playGentleGlitch();
+                            setCoach(
+                                'Hmm, let’s tune that tip!',
+                                'Think about our studio mantra: start at <strong>(0, 0)</strong>, <strong>Slide Across (x)</strong> first, then <strong>Lift Up (y)</strong>. Try another tip!',
+                                '🎛️',
+                                'border-l-amber-400'
+                            );
+                        }
+                    });
+                });
+            } else {
+                tipWrap.classList.add('hidden');
+            }
+        }
+
+        function renderPartnerUI() {
+            const pA = document.getElementById('partnerPhaseA');
+            const pB = document.getElementById('partnerPhaseB');
+            const pC = document.getElementById('partnerPhaseC');
+            const badge = document.getElementById('partnerPhaseBadge');
+
+            pA.classList.toggle('hidden', AppState.partnerPhase !== 'A');
+            pB.classList.toggle('hidden', AppState.partnerPhase !== 'B');
+            pC.classList.toggle('hidden', AppState.partnerPhase !== 'C');
+
+            if (AppState.partnerPhase === 'A') {
+                badge.textContent = 'Producer A · Create';
+                const prev = document.getElementById('partnerSecretPreview');
+                if (AppState.partnerSecretPoints.length === 0) {
+                    prev.innerHTML = '<span class="text-xs text-indigo-300/60 italic">Tap 3–5 grid spots to build your secret laser code...</span>';
+                } else {
+                    prev.innerHTML = AppState.partnerSecretPoints.map(p => `
+                        <span class="font-mono-coord text-xs font-bold px-2.5 py-1 rounded-xl bg-[#272052] border border-[#ff7a6b]/40 text-white">(${p.x}, ${p.y})</span>
+                    `).join('');
+                }
+            } else if (AppState.partnerPhase === 'B') {
+                badge.textContent = 'Producer B · Decode';
+                const list = document.getElementById('partnerCodeList');
+                list.innerHTML = AppState.partnerSecretPoints.map(p => `
+                    <span class="font-mono-coord text-sm font-bold px-3 py-1.5 rounded-xl bg-[#241f4d] border border-teal-400/35">
+                        (<span class="text-[#ff7a6b]">${p.x}</span>, <span class="text-[#2dd4bf]">${p.y}</span>)
+                    </span>
+                `).join('');
+            } else if (AppState.partnerPhase === 'C') {
+                badge.textContent = 'Laser Show Reveal!';
+            }
+        }
+
+        // -------------------- 7. SYNTH WAVE PLAYHEAD CONTROLS --------------------
+
+        function startWavePlayhead() {
+            const pts = getActivePlayablePoints();
+            if (pts.length === 0) {
+                setCoach('Empty Stage!', 'Tap at least one spot on the Stage Grid so our synth playhead has notes to play!', '🎹', 'border-l-amber-400');
+                return;
+            }
+            AudioEngine.init();
+            AppState.playhead.active = true;
+            AppState.playhead.xFloat = -0.15;
+            AppState.playhead.triggeredSet.clear();
+            document.getElementById('playWaveText').textContent = 'Playing Wave...';
+        }
+
+        function stopWavePlayhead() {
+            AppState.playhead.active = false;
+            document.getElementById('playWaveText').textContent = 'Play Synth Wave';
+        }
+
+        // -------------------- 8. EVENT LISTENERS (MOUSE + TOUCH + CONTROLS) --------------------
+
+        function getCanvasCoordFromEvent(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return pixelToGrid(clientX - rect.left, clientY - rect.top);
+        }
+
+        // Mouse interactions on Canvas
+        canvas.addEventListener('mousemove', (e) => {
+            const c = getCanvasCoordFromEvent(e);
+            AppState.hoverCoord = c;
+            if (c) updateLiveBanner(c);
+        });
+        canvas.addEventListener('mouseleave', () => {
+            AppState.hoverCoord = null;
+        });
+        canvas.addEventListener('click', (e) => {
+            const c = getCanvasCoordFromEvent(e);
+            handleGridTap(c);
+        });
+
+        // Touch interactions on Canvas (mobile & tablet friendly)
+        let lastTouchCoord = null;
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const c = getCanvasCoordFromEvent(e);
+            lastTouchCoord = c;
+            AppState.hoverCoord = c;
+            if (c) updateLiveBanner(c);
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const c = getCanvasCoordFromEvent(e);
+            lastTouchCoord = c;
+            AppState.hoverCoord = c;
+            if (c) updateLiveBanner(c);
+        }, { passive: false });
+
+        canvas.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            if (lastTouchCoord) {
+                handleGridTap(lastTouchCoord);
+            }
+            AppState.hoverCoord = null;
+            lastTouchCoord = null;
+        }, { passive: false });
+
+        // Audio Header Controls
+        document.getElementById('btnBeatToggle').addEventListener('click', async () => {
+            const playing = await AudioEngine.toggleBeat();
+            document.getElementById('beatLabel').textContent = playing ? 'Chill Beat Playing' : 'Start Chill Future Bass';
+            document.getElementById('beatIcon').textContent = playing ? '🔊' : '🎧';
+            document.getElementById('eqVisualizer').classList.toggle('eq-paused', !playing);
+        });
+
+        document.getElementById('volumeSlider').addEventListener('input', (e) => {
+            const val = Number(e.target.value);
+            AppState.isWhisperFade = false;
+            AudioEngine.setVolume(val);
+            document.getElementById('volPercent').textContent = `${val}%`;
+            document.getElementById('btnTeacherFade').textContent = '🤫 Whisper Fade';
+        });
+
+        document.getElementById('btnTeacherFade').addEventListener('click', () => {
+            AudioEngine.isWhisperFade = !AudioEngine.isWhisperFade;
+            const targetVol = AudioEngine.isWhisperFade ? 10 : 28;
+            AudioEngine.setVolume(targetVol, 1.1); // Smooth 1.1-second studio fade
+            document.getElementById('volumeSlider').value = targetVol;
+            document.getElementById('volPercent').textContent = `${targetVol}%`;
+            document.getElementById('btnTeacherFade').textContent = AudioEngine.isWhisperFade ? '🔊 Bring Beat Back' : '🤫 Whisper Fade';
+            setCoach(
+                AudioEngine.isWhisperFade ? 'Whisper Fade Active (10%)' : 'Studio Groove Restored (28%)',
+                AudioEngine.isWhisperFade
+                    ? 'The Future Bass synth pads gently faded down to a whisper — perfect for sharing math strategies!'
+                    : 'Smoothly brought the Future Bass beat back up for focused creative flow!',
+                '🎚️',
+                'border-l-violet-400'
+            );
+        });
+
+        // Mode Navigation Tabs
+        document.querySelectorAll('.mode-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const newMode = tab.dataset.mode;
+                AppState.mode = newMode;
+                stopWavePlayhead();
+
+                // Style active tab
+                document.querySelectorAll('.mode-tab').forEach(t => {
+                    t.classList.remove('tab-active');
+                    t.classList.add('bg-[#1e1a3d]', 'text-indigo-100');
+                });
+                tab.classList.add('tab-active');
+                tab.classList.remove('bg-[#1e1a3d]', 'text-indigo-100');
+
+                // Show matching panel
+                document.querySelectorAll('.mode-panel').forEach(p => p.classList.add('hidden'));
+                document.getElementById(`panel-${newMode}`).classList.remove('hidden');
+
+                // Contextual Warm Coaching Intro
+                if (newMode === 'explore') {
+                    renderExploreList();
+                    setCoach('Synth Wave Sandbox', 'Tap any intersection to drop a glowing note, or compare <strong class="font-mono-coord">(2, 5)</strong> and <strong class="font-mono-coord">(5, 2)</strong>!', '🎹', 'border-l-teal-400');
+                } else if (newMode === 'missions') {
+                    renderMissionUI();
+                    setCoach('Laser Missions Ready!', 'Pick Track 1, 2, or 3 and plot the target ordered pairs on the Stage Grid!', '🎯', 'border-l-teal-400');
+                } else if (newMode === 'debug') {
+                    renderDebugUI();
+                    setCoach('Help DJ Pixel Debug!', 'Spot the red lighting glitch, then tap where the coordinate <em>actually</em> belongs!', '🛠️', 'border-l-amber-400');
+                } else if (newMode === 'partner') {
+                    renderPartnerUI();
+                    setCoach('Co-Producer Secret Code!', 'Producer A plots 3–5 secret glowing points, locks them in, and challenges Producer B to recreate the exact laser show!', '🤝', 'border-l-violet-400');
+                }
+            });
+        });
+
+        // Stage Action Buttons
+        document.getElementById('btnPlayWave').addEventListener('click', () => {
+            if (AppState.playhead.active) stopWavePlayhead();
+            else startWavePlayhead();
+        });
+
+        document.getElementById('btnToggleLines').addEventListener('click', (e) => {
+            AppState.showWaveLines = !AppState.showWaveLines;
+            e.target.textContent = `〰️ Wave Line: ${AppState.showWaveLines ? 'ON' : 'OFF'}`;
+        });
+
+        document.getElementById('btnClearStage').addEventListener('click', () => {
+            stopWavePlayhead();
+            if (AppState.mode === 'explore') {
+                AppState.explorePoints = [];
+                AppState.compareSwapActive = false;
+                renderExploreList();
+                setCoach('Fresh Blank Stage', 'Your stage is crystal clear! Tap anywhere to compose a brand-new coordinate wave.', '🧹', 'border-l-teal-400');
+            } else if (AppState.mode === 'missions') {
+                AppState.missionPlotted = [];
+                AppState.missionCompleted = false;
+                AppState.showMissionHintBeam = false;
+                renderMissionUI();
+            } else if (AppState.mode === 'partner') {
+                if (AppState.partnerPhase === 'A') AppState.partnerSecretPoints = [];
+                if (AppState.partnerPhase === 'B') AppState.partnerGuessPoints = [];
+                renderPartnerUI();
+            }
+        });
+
+        // Explore Controls: Compare (2, 5) vs (5, 2) & Presets
+        document.getElementById('btnCompareSwap').addEventListener('click', () => {
+            AppState.explorePoints = [{ x: 2, y: 5 }, { x: 5, y: 2 }];
+            AppState.compareSwapActive = true;
+            renderExploreList();
+            AudioEngine.playCoordinateNote(5);
+            setTimeout(() => AudioEngine.playCoordinateNote(2), 220);
+            spawnBurst(2, 5, '#fbbf24', 18);
+            spawnBurst(5, 2, '#fbbf24', 18);
+            setCoach(
+                'Why Order Matters: (2, 5) vs (5, 2)',
+                'Look at the two golden spotlights! Both use a 2 and a 5, yet <strong class="font-mono-coord">(2, 5)</strong> is high on the left (short slide, tall lift), while <strong class="font-mono-coord">(5, 2)</strong> is low on the right (long slide, short lift)!',
+                '⚡',
+                'border-l-amber-400'
+            );
+        });
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.dataset.preset;
+                AppState.compareSwapActive = false;
+                AppState.explorePoints = PRESET_WAVES[key].map(p => ({ ...p }));
+                renderExploreList();
+                setCoach('Preset Loaded!', 'Loaded a groovy coordinate pattern! Press <strong>Play Synth Wave</strong> to hear how higher y-values sound higher!', '🌊', 'border-l-teal-400');
+                startWavePlayhead();
+            });
+        });
+
+        // Mission Controls
+        document.querySelectorAll('.track-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                AppState.currentTrack = Number(btn.dataset.track);
+                AppState.missionIndex = 0;
+                AppState.missionPlotted = [];
+                AppState.missionCompleted = false;
+                AppState.showMissionHintBeam = false;
+                renderMissionUI();
+                setCoach(`Track ${AppState.currentTrack} Selected!`, 'Read the glowing mission card and tap the coordinate on the Stage Grid!', '🎯', 'border-l-teal-400');
+            });
+        });
+
+        document.getElementById('btnMissionHint').addEventListener('click', () => {
+            const m = getCurrentMission();
+            AppState.showMissionHintBeam = true;
+            setCoach('Slide-Lift Hint Activated!', m.hint, '💡', 'border-l-amber-400');
+        });
+
+        document.getElementById('btnNextMission').addEventListener('click', () => {
+            const list = MISSIONS_BY_TRACK[AppState.currentTrack];
+            AppState.missionIndex = (AppState.missionIndex + 1) % list.length;
+            AppState.missionPlotted = [];
+            AppState.missionCompleted = false;
+            AppState.showMissionHintBeam = false;
+            stopWavePlayhead();
+            renderMissionUI();
+            setCoach('New Laser Mission!', 'Check your target coordinate — Slide Across (x), then Lift Up (y)!', '🚀', 'border-l-teal-400');
+        });
+
+        // Debug Mode Next Button
+        document.getElementById('btnNextDebug').addEventListener('click', () => {
+            AppState.debugIndex = (AppState.debugIndex + 1) % DEBUG_GLITCHES.length;
+            AppState.debugDotFixed = false;
+            AppState.debugTipSolved = false;
+            renderDebugUI();
+            setCoach('Next Glitch Incoming!', 'DJ Pixel had another tiny mix-up — tap the true coordinate on the grid to help out!', '🤖', 'border-l-amber-400');
+        });
+
+        // Partner Secret Code Controls
+        document.getElementById('btnLockSecret').addEventListener('click', () => {
+            if (AppState.partnerSecretPoints.length < 2) {
+                setCoach('Add a Few More Spots!', 'Plot at least <strong>2 glowing points</strong> (3–5 is best!) before locking your secret laser code.', '🔒', 'border-l-amber-400');
+                return;
+            }
+            AppState.partnerPhase = 'B';
+            AppState.partnerGuessPoints = [];
+            renderPartnerUI();
+            setCoach('Secret Locked! Pass to Producer B', 'Producer B: Read each ordered pair from the list and plot them on the clean Stage Grid!', '🕵️', 'border-l-teal-400');
+        });
+
+        document.getElementById('btnRevealPartner').addEventListener('click', () => {
+            if (AppState.partnerGuessPoints.length === 0) {
+                setCoach('Plot Your Points First!', 'Producer B, tap the coordinates from the Secret List onto the Stage Grid before revealing!', '✨', 'border-l-amber-400');
+                return;
+            }
+            AppState.partnerPhase = 'C';
+            const total = AppState.partnerSecretPoints.length;
+            const matches = AppState.partnerSecretPoints.filter(
+                s => AppState.partnerGuessPoints.some(g => g.x === s.x && g.y === s.y)
+            ).length;
+
+            const perfect = matches === total && AppState.partnerGuessPoints.length === total;
+            const resBanner = document.getElementById('partnerResultBanner');
+            if (perfect) {
+                addStars(3);
+                AudioEngine.playCelebration();
+                resBanner.className = 'rounded-2xl p-4 bg-emerald-400/20 border border-emerald-300 text-sm text-emerald-100 font-bold';
+                resBanner.innerHTML = `🎉 PERFECT SYNC! All ${total} of ${total} secret laser spotlights matched! (+3 ⭐) Press Play Synth Wave to hear your duet!`;
+                setCoach('Co-Producer Champions!', 'Both grids matched 100%! Golden rings show Producer A’s secret and green dots show Producer B’s match.', '🤝', 'border-l-emerald-400');
+                setTimeout(() => startWavePlayhead(), 300);
+            } else {
+                resBanner.className = 'rounded-2xl p-4 bg-amber-400/15 border border-amber-300/50 text-sm text-amber-100 font-medium';
+                resBanner.innerHTML = `✨ Great teamwork! You matched <strong>${matches} out of ${total}</strong> spotlights. Look at the dashed golden rings to spot any swapped (x, y) pairs together!`;
+                setCoach('Let’s Compare & Tune Together!', 'Check the dashed golden rings against the plotted dots — talking through any mix-ups makes both producers stronger!', '🎛️', 'border-l-amber-400');
+            }
+            renderPartnerUI();
+        });
+
+        document.getElementById('btnResetPartner').addEventListener('click', () => {
+            AppState.partnerPhase = 'A';
+            AppState.partnerSecretPoints = [];
+            AppState.partnerGuessPoints = [];
+            renderPartnerUI();
+            setCoach('Roles Swapped!', 'New Producer A: Plot 3–5 secret points on the grid without letting your partner peek!', '🔄', 'border-l-violet-400');
+        });
+
+        // Studio Vibe Check Buttons
+        document.querySelectorAll('.vibe-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const v = btn.dataset.vibe;
+                if (v === 'groove') setCoach('Locked in the Groove! 🎧', 'Love that calm studio focus! Keep sliding across x and lifting up y.', '🎧', 'border-l-teal-400');
+                if (v === 'tuning') setCoach('Still Tuning — That’s Awesome! 🎛️', 'Every great producer tunes their sound! Try the <strong>Slide-Lift Hint</strong> or compare (2, 5) vs (5, 2) anytime.', '💛', 'border-l-amber-400');
+                if (v === 'headliner') setCoach('Ready to Headline! ✨', 'Try <strong>Track 3: Headliner</strong> in Laser Missions to master distance and symmetry on the coordinate plane!', '🚀', 'border-l-violet-400');
+                AudioEngine.playCoordinateNote(v === 'headliner' ? 9 : v === 'groove' ? 6 : 4);
+            });
+        });
+
+        // -------------------- 9. INITIALIZE ON WINDOW LOAD --------------------
+        window.addEventListener('resize', resizeCanvas);
+
+        window.onload = function () {
+            resizeCanvas();
+            renderExploreList();
+            renderMissionUI();
+            renderDebugUI();
+            renderPartnerUI();
+            // Start the 60fps interactive visual loop
+            requestAnimationFrame(renderFrame);
+        };
+    </script>
+</body>
+</html>

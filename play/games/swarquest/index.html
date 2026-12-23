@@ -1,0 +1,3533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SwarQuest | LearnFun</title><meta name="description" content="Hear, see and build the Hindi vowels, one sound a day."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+
+  <!-- Fonts: Baloo 2 (playful rounded display), Inter (clean UI), Noto Sans Devanagari (oversized crisp Hindi script with clear shirorekha) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="../lib/tailwind.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            marigold: '#F97316',
+            mango: '#FBBF24',
+            peacock: '#0F766E',
+            cream: '#FFFBEB',
+            ink: '#1E293B',
+            lotus: '#EC4899',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"Baloo 2"', 'Inter', 'sans-serif'],
+            hindi: ['"Noto Sans Devanagari"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Tone.js for musical plucks, matra pitch shifts, and gentle background groove -->
+  <script src="../lib/tone.js"></script>
+
+  <style>
+    /* Global base aesthetics */
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(160deg, #FFFBEB 0%, #FEF3C7 45%, #ECFDF5 100%);
+      color: #1E293B;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Crisp Devanagari typography with comfortable line height for matras */
+    .font-hindi {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      line-height: 1.35;
+    }
+
+    /* Tactile 3D game-style buttons & sound tiles */
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.18);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-3d:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.2);
+    }
+    .btn-3d:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.18);
+    }
+
+    .tile-3d {
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.12);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tile-3d:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 rgba(15, 23, 42, 0.14);
+    }
+    .tile-3d:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.12);
+    }
+
+    /* Playful animations */
+    @keyframes springPop {
+      0% { transform: scale(0.84); opacity: 0.4; }
+      60% { transform: scale(1.07); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-spring-pop {
+      animation: springPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Gentle safe-failure wobble (never harsh red popups) */
+    @keyframes gentleWobble {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) rotate(-1.5deg); }
+      40% { transform: translateX(6px) rotate(1.5deg); }
+      60% { transform: translateX(-4px) rotate(-1deg); }
+      80% { transform: translateX(4px) rotate(1deg); }
+    }
+    .animate-gentle-wobble {
+      animation: gentleWobble 0.42s ease-in-out;
+    }
+
+    /* Soft glow pulse for target cues after gentle retry */
+    @keyframes softCuePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.55); }
+      50% { box-shadow: 0 0 0 12px rgba(249, 115, 22, 0); }
+    }
+    .cue-highlight {
+      animation: softCuePulse 1.2s infinite;
+      border-color: #F97316 !important;
+    }
+
+    /* Phonetic helper fade toggle */
+    body.hide-phonetics .phonetic-hint {
+      display: none !important;
+    }
+
+    /* Distraction-free Focus Mode */
+    body.focus-mode .focus-hide {
+      display: none !important;
+    }
+    body.focus-mode #main-stage {
+      max-width: 780px;
+      margin-top: 0.5rem;
+    }
+
+    /* Shirorekha roof-bar visual weld for word builders */
+    .shirorekha-bar {
+      position: relative;
+    }
+    .shirorekha-bar::before {
+      content: '';
+      position: absolute;
+      top: 12px;
+      left: 10%;
+      right: 10%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #F97316, #FBBF24, #0F766E);
+      opacity: 0.9;
+    }
+
+    /* Responsive tracing canvas */
+    #trace-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-ink">
+  <!-- App Shell -->
+  <div id="app" class="min-h-screen flex flex-col"></div>
+
+  <!-- Non-blocking Toast Banner -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-[92vw] max-w-md"></div>
+
+  <!-- Teacher / Parent PIN-Gated Modal -->
+  <div id="parent-modal-root"></div>
+
+  <script>
+    /* =========================================================================
+       1. AUDIO ENGINE (TONE.JS MUSICAL FEEDBACK + WEB SPEECH HINDI TTS)
+       ========================================================================= */
+    const AudioEngine = {
+      muted: false,
+      grooveOn: false,
+      toneReady: false,
+      marimba: null,
+      bell: null,
+      grooveLoop: null,
+      grooveSynth: null,
+
+      async initTone() {
+        if (this.toneReady || typeof Tone === 'undefined') return;
+        try {
+          await Tone.start();
+          this.marimba = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.008, decay: 0.22, sustain: 0.04, release: 0.35 }
+          }).toDestination();
+          this.marimba.volume.value = -8;
+
+          this.bell = new Tone.Synth({
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.005, decay: 0.35, sustain: 0.05, release: 0.5 }
+          }).toDestination();
+          this.bell.volume.value = -10;
+
+          // Calm low-volume instrumental groove (pentatonic pluck pattern)
+          this.grooveSynth = new Tone.Synth({
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.04, decay: 0.35, sustain: 0.02, release: 0.4 }
+          }).toDestination();
+          this.grooveSynth.volume.value = -22;
+
+          const notes = ['C3', 'G3', 'A3', 'G3', 'E3', 'G3', 'D3', 'E3'];
+          let step = 0;
+          this.grooveLoop = new Tone.Loop((time) => {
+            if (!this.muted && this.grooveOn) {
+              this.grooveSynth.triggerAttackRelease(notes[step % notes.length], '8n', time);
+            }
+            step++;
+          }, '2n');
+          Tone.Transport.bpm.value = 84;
+          this.toneReady = true;
+        } catch (err) {
+          // AudioContext may wait for user gesture; fail gracefully
+        }
+      },
+
+      async playPluck(note = 'E4') {
+        if (this.muted) return;
+        await this.initTone();
+        if (this.marimba) {
+          try { this.marimba.triggerAttackRelease(note, '16n'); } catch (_) {}
+        }
+      },
+
+      async playMatraSnap(note = 'G4') {
+        if (this.muted) return;
+        await this.initTone();
+        if (this.marimba) {
+          try {
+            const now = Tone.now();
+            this.marimba.triggerAttackRelease('C4', '16n', now);
+            this.marimba.triggerAttackRelease(note, '8n', now + 0.09);
+          } catch (_) {}
+        }
+      },
+
+      async playSuccess() {
+        if (this.muted) return;
+        await this.initTone();
+        if (this.marimba) {
+          try {
+            const now = Tone.now();
+            this.marimba.triggerAttackRelease('C4', '16n', now);
+            this.marimba.triggerAttackRelease('E4', '16n', now + 0.09);
+            this.marimba.triggerAttackRelease('G4', '16n', now + 0.18);
+            this.marimba.triggerAttackRelease('C5', '8n', now + 0.27);
+          } catch (_) {}
+        }
+      },
+
+      async playGentleTryAgain() {
+        if (this.muted) return;
+        await this.initTone();
+        if (this.bell) {
+          try { this.bell.triggerAttackRelease('D3', '16n'); } catch (_) {}
+        }
+      },
+
+      async toggleGroove() {
+        await this.initTone();
+        this.grooveOn = !this.grooveOn;
+        if (this.toneReady) {
+          if (this.grooveOn && !this.muted) {
+            if (this.grooveLoop.state !== 'started') this.grooveLoop.start(0);
+            if (Tone.Transport.state !== 'started') Tone.Transport.start();
+          } else {
+            Tone.Transport.pause();
+          }
+        }
+        render();
+      },
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.muted) {
+          if (window.speechSynthesis) window.speechSynthesis.cancel();
+          if (this.toneReady && typeof Tone !== 'undefined') Tone.Transport.pause();
+        } else if (this.grooveOn && this.toneReady && typeof Tone !== 'undefined') {
+          if (this.grooveLoop.state !== 'started') this.grooveLoop.start(0);
+          Tone.Transport.start();
+        }
+        render();
+      },
+
+      speak(text, opts = {}) {
+        if (this.muted || !text) return;
+        const slow = Boolean(opts.slow);
+        const speakText = slow && opts.slowText ? opts.slowText : text;
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(speakText);
+            utter.lang = 'hi-IN';
+            utter.rate = slow ? 0.58 : 0.88;
+            utter.pitch = 1.06;
+            const voices = window.speechSynthesis.getVoices();
+            const hiVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('hi'));
+            if (hiVoice) utter.voice = hiVoice;
+            window.speechSynthesis.speak(utter);
+          } catch (_) {}
+        }
+      }
+    };
+
+    /* =========================================================================
+       2. CURRICULUM DATA (ALL 4 WORLDS + DETAILED WEEK 1 & DAY 1 DEEP DIVE)
+       ========================================================================= */
+
+    // 30-Second Quick Sound Check (3 playful cards)
+    const SOUND_CHECK_CARDS = [
+      {
+        prompt: 'Tap the picture that matches the Hindi word you hear!',
+        targetHindi: 'आम',
+        targetPhonetic: 'Aam',
+        slow: 'आ ... म',
+        options: [
+          { text: 'आम', phonetic: 'Aam', label: 'Mango', emoji: '🥭', correct: true },
+          { text: 'पानी', phonetic: 'Paani', label: 'Water', emoji: '💧', correct: false },
+          { text: 'घर', phonetic: 'Ghar', label: 'House', emoji: '🏠', correct: false },
+        ]
+      },
+      {
+        prompt: 'Listen carefully! Which word means "Water"?',
+        targetHindi: 'पानी',
+        targetPhonetic: 'Paani',
+        slow: 'पा ... नी',
+        options: [
+          { text: 'कमल', phonetic: 'Kamal', label: 'Lotus', emoji: '🪷', correct: false },
+          { text: 'पानी', phonetic: 'Paani', label: 'Water', emoji: '💧', correct: true },
+          { text: 'केला', phonetic: 'Kela', label: 'Banana', emoji: '🍌', correct: false },
+        ]
+      },
+      {
+        prompt: 'Can you spot the 2-letter Hindi word "नल" (Tap/Faucet)?',
+        targetHindi: 'नल',
+        targetPhonetic: 'Nal',
+        slow: 'न ... ल',
+        options: [
+          { text: 'मन', phonetic: 'Man', label: 'Heart', emoji: '💛', correct: false },
+          { text: 'फल', phonetic: 'Phal', label: 'Fruit', emoji: '🍇', correct: false },
+          { text: 'नल', phonetic: 'Nal', label: 'Tap', emoji: '🚰', correct: true },
+        ]
+      }
+    ];
+
+    // World 1 Core Vowel Bubbles (अ–ऊ)
+    const WORLD1_BUBBLES = [
+      { char: 'अ', phonetic: 'a (short)', word: 'अनार', wordPh: 'Anaar', english: 'Pomegranate', emoji: '🔴', slow: 'अ ... ना ... र', type: 'short', color: 'from-sky-100 to-sky-200 border-sky-300' },
+      { char: 'आ', phonetic: 'aa (long)', word: 'आम', wordPh: 'Aam', english: 'Mango', emoji: '🥭', slow: 'आ ... म', type: 'long', color: 'from-amber-100 to-mango/40 border-amber-400' },
+      { char: 'इ', phonetic: 'i (short)', word: 'इमली', wordPh: 'Imli', english: 'Tamarind', emoji: '🫘', slow: 'इ ... म ... ली', type: 'short', color: 'from-emerald-100 to-teal-100 border-emerald-300' },
+      { char: 'ई', phonetic: 'ee (long)', word: 'ईख', wordPh: 'Eekh', english: 'Sugarcane', emoji: '🎋', slow: 'ई ... ख', type: 'long', color: 'from-lime-100 to-emerald-200 border-lime-400' },
+      { char: 'उ', phonetic: 'u (short)', word: 'उल्लू', wordPh: 'Ulloo', english: 'Owl', emoji: '🦉', slow: 'उ ... ल्लू', type: 'short', color: 'from-indigo-100 to-violet-100 border-indigo-300' },
+      { char: 'ऊ', phonetic: 'oo (long)', word: 'ऊन', wordPh: 'Oon', english: 'Wool Yarn', emoji: '🧶', slow: 'ऊ ... न', type: 'long', color: 'from-pink-100 to-rose-200 border-pink-300' },
+    ];
+
+    const WORLD1_GREETINGS = [
+      { word: 'नमस्ते', phonetic: 'Namaste', english: 'Hello', emoji: '🙏', slow: 'न ... म ... स्ते' },
+      { word: 'शुक्रिया', phonetic: 'Shukriya', english: 'Thank You', emoji: '💛', slow: 'शु ... क्रि ... या' },
+      { word: 'पानी', phonetic: 'Paani', english: 'Water', emoji: '💧', slow: 'पा ... नी' },
+      { word: 'घर', phonetic: 'Ghar', english: 'Home', emoji: '🏠', slow: 'घ ... र' },
+    ];
+
+    const WORLD1_TRACE_LETTERS = [
+      { char: 'अ', phonetic: 'a (short)', sample: 'अनार' },
+      { char: 'आ', phonetic: 'aa (long)', sample: 'आम' },
+      { char: 'इ', phonetic: 'i (short)', sample: 'इमली' },
+      { char: 'ई', phonetic: 'ee (long)', sample: 'ईख' },
+      { char: 'उ', phonetic: 'u (short)', sample: 'उल्लू' },
+      { char: 'ऊ', phonetic: 'oo (long)', sample: 'ऊन' },
+    ];
+
+    // Detailed Week 1 (5-Day Sound Safari Studio Curriculum)
+    const WEEK1_TWO_LETTER_DICT = {
+      'अब': { left: 'अ', right: 'ब', phonetic: 'Ab', english: 'Now', emoji: '⏱️', slow: 'अ ... ब' },
+      'आम': { left: 'आ', right: 'म', phonetic: 'Aam', english: 'Mango', emoji: '🥭', slow: 'आ ... म' },
+      'आग': { left: 'आ', right: 'ग', phonetic: 'Aag', english: 'Fire / Warmth', emoji: '🔥', slow: 'आ ... ग' },
+      'आज': { left: 'आ', right: 'ज', phonetic: 'Aaj', english: 'Today', emoji: '📅', slow: 'आ ... ज' },
+      'इस': { left: 'इ', right: 'स', phonetic: 'Is', english: 'This', emoji: '👇', slow: 'इ ... स' },
+      'ईख': { left: 'ई', right: 'ख', phonetic: 'Eekh', english: 'Sugarcane', emoji: '🎋', slow: 'ई ... ख' },
+      'घर': { left: 'घ', right: 'र', phonetic: 'Ghar', english: 'Home', emoji: '🏠', slow: 'घ ... र' },
+      'उस': { left: 'उ', right: 'स', phonetic: 'Us', english: 'That', emoji: '👉', slow: 'उ ... स' },
+      'उठ': { left: 'उ', right: 'ठ', phonetic: 'Uth', english: 'Wake Up!', emoji: '🌅', slow: 'उ ... ठ' },
+      'ऊन': { left: 'ऊ', right: 'न', phonetic: 'Oon', english: 'Wool', emoji: '🧶', slow: 'ऊ ... न' },
+    };
+
+    const WEEK1_SCAVENGER_ITEMS = [
+      { word: 'आम', phonetic: 'Aam', english: 'Mango in the kitchen', starter: 'आ', emoji: '🥭', slow: 'आ ... म' },
+      { word: 'आलू', phonetic: 'Aaloo', english: 'Potato in the basket', starter: 'आ', emoji: '🥔', slow: 'आ ... लू' },
+      { word: 'अदरक', phonetic: 'Adrak', english: 'Ginger root', starter: 'अ', emoji: '🫚', slow: 'अ ... द ... र ... क' },
+      { word: 'आईना', phonetic: 'Aaina', english: 'Mirror on the wall', starter: 'आ', emoji: '🪞', slow: 'आ ... ई ... ना' },
+      { word: 'अलमारी', phonetic: 'Almaari', english: 'Cupboard / Closet', starter: 'अ', emoji: '🚪', slow: 'अ ... ल ... मा ... री' },
+      { word: 'अखबार', phonetic: 'Akhbaar', english: 'Newspaper', starter: 'अ', emoji: '📰', slow: 'अ ... ख ... बा ... र' },
+    ];
+
+    // Detailed Day 1 Interactive Data (Session 1 Deep Dive)
+    const DAY1_MANGO_ORBS = [
+      { char: 'अ', phonetic: 'a (short)', emoji: '🔴', sample: 'अनार', correct: false, hint: 'Ooh, that is short "अ" (like Anaar)! Listen for the stretched "आ-म" Mango sound!' },
+      { char: 'आ', phonetic: 'aa (long)', emoji: '🥭', sample: 'आम', correct: true, hint: 'You found it! Stretched "आ" wakes up आम (Aam — Mango)!' },
+      { char: 'उ', phonetic: 'u (round)', emoji: '🦉', sample: 'उल्लू', correct: false, hint: 'Hoot! That round sound is "उ"! Open wide for the Mango sound "आ"!' },
+    ];
+
+    const DAY1_WORD_FAMILIES = {
+      'अ': [
+        { word: 'अनार', phonetic: 'Anaar', english: 'Pomegranate', emoji: '🔴', slow: 'अ ... ना ... र' },
+        { word: 'अमरूद', phonetic: 'Amrood', english: 'Guava', emoji: '🍐', slow: 'अ ... म ... रू ... द' },
+        { word: 'अजगर', phonetic: 'Ajgar', english: 'Friendly Python', emoji: '🐍', slow: 'अ ... ज ... ग ... र' },
+      ],
+      'आ': [
+        { word: 'आम', phonetic: 'Aam', english: 'Mango', emoji: '🥭', slow: 'आ ... म' },
+        { word: 'आलू', phonetic: 'Aaloo', english: 'Potato', emoji: '🥔', slow: 'आ ... लू' },
+        { word: 'आग', phonetic: 'Aag', english: 'Cozy Campfire', emoji: '🔥', slow: 'आ ... ग' },
+      ]
+    };
+
+    const DAY1_PREDICT_ITEMS = [
+      { id: 'p1', word: 'आम', phonetic: 'Aam', english: 'Mango', emoji: '🥭', slow: 'आ ... म', answer: 'आ' },
+      { id: 'p2', word: 'अनार', phonetic: 'Anaar', english: 'Pomegranate', emoji: '🔴', slow: 'अ ... ना ... र', answer: 'अ' },
+      { id: 'p3', word: 'आग', phonetic: 'Aag', english: 'Fire / Warmth', emoji: '🔥', slow: 'आ ... ग', answer: 'आ' },
+      { id: 'p4', word: 'अब', phonetic: 'Ab', english: 'Now', emoji: '⏱️', slow: 'अ ... ब', answer: 'अ' },
+    ];
+
+    const DAY1_GREETING_SCENES = [
+      {
+        prompt: 'Chotu walks up to Didi’s Mango Cart! Tap the warm Hindi greeting for "Hello":',
+        target: 'नमस्ते',
+        phonetic: 'Namaste',
+        slow: 'न ... म ... स्ते',
+        npcSpeech: 'नमस्ते छोटू! (Hello Chotu!)',
+        options: [
+          { word: 'नमस्ते', phonetic: 'Namaste (Hello)', emoji: '🙏', correct: true },
+          { word: 'शुक्रिया', phonetic: 'Shukriya (Thank you)', emoji: '💛', correct: false },
+        ]
+      },
+      {
+        prompt: 'Didi hands Chotu a sweet yellow Mango! How does Chotu say "Thank You"?',
+        target: 'शुक्रिया',
+        phonetic: 'Shukriya',
+        slow: 'शु ... क्रि ... या',
+        npcSpeech: 'बहुत बढ़िया! मज़े से खाओ! (Awesome! Enjoy!)',
+        options: [
+          { word: 'नमस्ते', phonetic: 'Namaste (Hello)', emoji: '🙏', correct: false },
+          { word: 'शुक्रिया', phonetic: 'Shukriya (Thank you)', emoji: '💛', correct: true },
+        ]
+      }
+    ];
+
+    // Week 1: Complete 5-Day Curriculum
+    const WEEK1_DAYS = [
+      {
+        day: 1,
+        title: 'Day 1: Short & Long A',
+        shortTitle: 'अ & आ',
+        subtitle: 'Wake up अ, आ, Namaste & read your first 4 real 2-letter words!',
+        focusSounds: ['अ', 'आ'],
+        greetings: ['नमस्ते', 'शुक्रिया'],
+        traceIndices: [0, 1],
+        pairLab: { short: { char: 'अ', ph: 'a', word: 'अनार', emoji: '🔴', cue: 'Quick open hop' }, long: { char: 'आ', ph: 'aa', word: 'आम', emoji: '🥭', cue: 'Extra line stretches "aa"!' } },
+        snapLefts: ['अ', 'आ'],
+        snapRights: ['ब', 'म', 'ग', 'ज'],
+        snapTargets: ['अब', 'आम', 'आग', 'आज'],
+        homeTip: 'At snack time, stretch "Aaaaa-m!" and say "Namaste!" and "Shukriya!"',
+        sessionScript: [
+          'Min 0–3 (Concrete Hook): Let the child tap the floating Sound Orbs to feed Hungry Chotu a Mango (आम) and act out Namaste & Shukriya.',
+          'Min 3–7 (Tinker & Predict): Slide the Sound-Wave Stretcher from अ → आ so they hear the extra standing line (ा), then predict 4 real words by ear.',
+          'Min 7–11 (Snap & Trace): Snap 2 magnetic tiles under the roof bar to read अब, आम, आग, आज in Session 1, then sparkle-trace अ & आ.',
+          'Min 11–15 (Rule & Practice): Flip the Rule Switch and celebrate all 8 safe-failure ladder steps!'
+        ],
+        rule: {
+          badge: 'Day 1 Rule • The Magic Stretch Line',
+          headline: 'One Extra Line Stretches "अ" into "आ"!',
+          oneLiner: 'Short "अ" is a quick rabbit hop. Add ONE standing line (ा) on the right to stretch your voice into "आ" — and snap 2 tiles under one roof bar to read अब, आम, आग, and आज on Day 1!',
+          leftChar: 'अ', leftPh: 'short "a"', symbol: '+ ा →', rightChar: 'आ', rightPh: 'long "aa" (आम 🥭)'
+        },
+        challenges: [
+          { tier: 'Easy', type: 'recognize', skill: 'आ (आम)', prompt: 'Hungry Chotu wants a Mango! Tap the word you hear:', targetHindi: 'आम', targetPhonetic: 'Aam', slow: 'आ ... म',
+            options: [
+              { text: 'आम', phonetic: 'Aam', emoji: '🥭', correct: true },
+              { text: 'अनार', phonetic: 'Anaar', emoji: '🔴', correct: false },
+              { text: 'नमस्ते', phonetic: 'Namaste', emoji: '🙏', correct: false },
+            ] },
+          { tier: 'Easy', type: 'recognize', skill: 'नमस्ते', prompt: 'Tap the warm Hindi greeting for Hello!', targetHindi: 'नमस्ते', targetPhonetic: 'Namaste', slow: 'न ... म ... स्ते',
+            options: [
+              { text: 'शुक्रिया', phonetic: 'Shukriya', emoji: '💛', correct: false },
+              { text: 'नमस्ते', phonetic: 'Namaste', emoji: '🙏', correct: true },
+              { text: 'आम', phonetic: 'Aam', emoji: '🥭', correct: false },
+            ] },
+          { tier: 'Easy', type: 'recognize', skill: 'अ vs आ (Short)', prompt: 'Listen closely! Tap the SHORT rabbit-hop vowel:', targetHindi: 'अ', targetPhonetic: 'a (short)', slow: 'अ',
+            options: [
+              { text: 'आ', phonetic: 'aa (long)', emoji: '🥭', correct: false },
+              { text: 'अ', phonetic: 'a (short)', emoji: '🔴', correct: true },
+              { text: 'उ', phonetic: 'u', emoji: '🦉', correct: false },
+            ] },
+          { tier: 'Medium', type: 'recognize', skill: 'शुक्रिया', prompt: 'Didi shared a Mango! How does Chotu say Thank You?', targetHindi: 'शुक्रिया', targetPhonetic: 'Shukriya', slow: 'शु ... क्रि ... या',
+            options: [
+              { text: 'नमस्ते', phonetic: 'Namaste', emoji: '🙏', correct: false },
+              { text: 'शुक्रिया', phonetic: 'Shukriya', emoji: '💛', correct: true },
+              { text: 'आग', phonetic: 'Aag', emoji: '🔥', correct: false },
+            ] },
+          { tier: 'Medium', type: 'build', skill: 'Build: आम', prompt: 'Session 1 Reading! Snap 2 tiles to build "Mango" (Aam):', targetHindi: 'आम', targetPhonetic: 'Aam', emoji: '🥭', slow: 'आ ... म',
+            answerTiles: ['आ', 'म'],
+            pool: [
+              { text: 'म', phonetic: 'ma' },
+              { text: 'आ', phonetic: 'aa' },
+              { text: 'अ', phonetic: 'a' },
+              { text: 'ब', phonetic: 'ba' },
+            ] },
+          { tier: 'Medium', type: 'build', skill: 'Build: आग', prompt: 'Snap 2 tiles under the roof bar to build "Cozy Fire" (Aag):', targetHindi: 'आग', targetPhonetic: 'Aag', emoji: '🔥', slow: 'आ ... ग',
+            answerTiles: ['आ', 'ग'],
+            pool: [
+              { text: 'ग', phonetic: 'ga' },
+              { text: 'अ', phonetic: 'a' },
+              { text: 'आ', phonetic: 'aa' },
+              { text: 'ज', phonetic: 'ja' },
+            ] },
+          { tier: 'Hard', type: 'fill-blank', skill: 'Fix: अब (Ab)', prompt: 'Which SHORT vowel starts "Now" (Ab)?', sentenceBefore: '', blankAnswer: 'अ', sentenceAfter: 'ब', fullWord: 'अब', targetPhonetic: 'Ab (Now)', emoji: '⏱️', slow: 'अ ... ब',
+            options: [
+              { text: 'अ', phonetic: 'a (short)', correct: true },
+              { text: 'आ', phonetic: 'aa (long)', correct: false },
+              { text: 'इ', phonetic: 'i', correct: false },
+            ] },
+          { tier: 'Hard', type: 'build', skill: 'Build: आज (Aaj)', prompt: 'Day 1 Boss Read! Snap 2 tiles to read "Today" (Aaj):', targetHindi: 'आज', targetPhonetic: 'Aaj', emoji: '📅', slow: 'आ ... ज',
+            answerTiles: ['आ', 'ज'],
+            pool: [
+              { text: 'ज', phonetic: 'ja' },
+              { text: 'आ', phonetic: 'aa' },
+              { text: 'अ', phonetic: 'a' },
+              { text: 'म', phonetic: 'ma' },
+            ] },
+        ]
+      },
+      {
+        day: 2,
+        title: 'Day 2: Smiling Twins',
+        shortTitle: 'इ & ई',
+        subtitle: 'Meet इ (Imli), ई (Eekh), Paani & Ghar + stretch the crown!',
+        focusSounds: ['इ', 'ई'],
+        greetings: ['पानी', 'घर'],
+        traceIndices: [2, 3],
+        pairLab: { short: { char: 'इ', ph: 'i', word: 'इमली', emoji: '🫘', cue: 'Quick bright smile' }, long: { char: 'ई', ph: 'ee', word: 'ईख', emoji: '🎋', cue: 'Curly crown stretches "ee"!' } },
+        snapLefts: ['इ', 'ई', 'घ'],
+        snapRights: ['स', 'ख', 'र'],
+        snapTargets: ['इस', 'ईख', 'घर'],
+        homeTip: 'Ask for a glass of water in Hindi today: "Paani please!" 💧',
+        rule: {
+          badge: 'Day 2 Rule • The Curly Crown',
+          headline: 'A Curly Crown Turns "इ" into Smiling "ई"!',
+          oneLiner: 'Short "इ" is a quick smile. Add the little curly crown on top to stretch your smile into long "ई" (like ईख — Sugarcane)!',
+          leftChar: 'इ', leftPh: 'short "i"', symbol: '+ 👑 →', rightChar: 'ई', rightPh: 'long "ee" (ईख 🎋)'
+        },
+        challenges: [
+          { tier: 'Easy', type: 'recognize', skill: 'इ (इमली)', prompt: 'Tap the tangy Tamarind word you hear:', targetHindi: 'इमली', targetPhonetic: 'Imli', slow: 'इ ... म ... ली',
+            options: [
+              { text: 'इमली', phonetic: 'Imli', emoji: '🫘', correct: true },
+              { text: 'ईख', phonetic: 'Eekh', emoji: '🎋', correct: false },
+              { text: 'घर', phonetic: 'Ghar', emoji: '🏠', correct: false },
+            ] },
+          { tier: 'Easy', type: 'recognize', skill: 'पानी', prompt: 'Chotu is thirsty! Tap the Hindi word for Water:', targetHindi: 'पानी', targetPhonetic: 'Paani', slow: 'पा ... नी',
+            options: [
+              { text: 'घर', phonetic: 'Ghar', emoji: '🏠', correct: false },
+              { text: 'पानी', phonetic: 'Paani', emoji: '💧', correct: true },
+              { text: 'आम', phonetic: 'Aam', emoji: '🥭', correct: false },
+            ] },
+          { tier: 'Medium', type: 'build', skill: 'Build: ईख', prompt: 'Snap 2 tiles to build "Sugarcane" (Eekh):', targetHindi: 'ईख', targetPhonetic: 'Eekh', emoji: '🎋', slow: 'ई ... ख',
+            answerTiles: ['ई', 'ख'],
+            pool: [
+              { text: 'ख', phonetic: 'kha' },
+              { text: 'ई', phonetic: 'ee' },
+              { text: 'इ', phonetic: 'i' },
+              { text: 'स', phonetic: 'sa' },
+            ] },
+          { tier: 'Medium', type: 'build', skill: 'Build: घर', prompt: 'Snap 2 tiles to build "Home" (Ghar):', targetHindi: 'घर', targetPhonetic: 'Ghar', emoji: '🏠', slow: 'घ ... र',
+            answerTiles: ['घ', 'र'],
+            pool: [
+              { text: 'र', phonetic: 'ra' },
+              { text: 'घ', phonetic: 'gha' },
+              { text: 'इ', phonetic: 'i' },
+              { text: 'ख', phonetic: 'kha' },
+            ] },
+          { tier: 'Hard', type: 'fill-blank', skill: 'Fix: इस', prompt: 'Which SHORT smiling vowel starts "This" (Is)?', sentenceBefore: '', blankAnswer: 'इ', sentenceAfter: 'स', fullWord: 'इस', targetPhonetic: 'Is (This)', emoji: '👇', slow: 'इ ... स',
+            options: [
+              { text: 'इ', phonetic: 'i (short)', correct: true },
+              { text: 'ई', phonetic: 'ee (long)', correct: false },
+              { text: 'अ', phonetic: 'a', correct: false },
+            ] },
+        ]
+      },
+      {
+        day: 3,
+        title: 'Day 3: Cozy Round Twins',
+        shortTitle: 'उ & ऊ',
+        subtitle: 'Hoot with उ (Ulloo) & cozy ऊ (Oon) + snap 3 more words!',
+        focusSounds: ['उ', 'ऊ'],
+        greetings: ['नमस्ते', 'पानी'],
+        traceIndices: [4, 5],
+        pairLab: { short: { char: 'उ', ph: 'u', word: 'उल्लू', emoji: '🦉', cue: 'Quick owl hoot' }, long: { char: 'ऊ', ph: 'oo', word: 'ऊन', emoji: '🧶', cue: 'Yarn tail stretches "oo"!' } },
+        snapLefts: ['उ', 'ऊ'],
+        snapRights: ['स', 'ठ', 'न'],
+        snapTargets: ['उस', 'उठ', 'ऊन'],
+        homeTip: 'Find something cozy like yarn or a sweater and stretch "Ooooo-n!" 🧶',
+        rule: {
+          badge: 'Day 3 Rule • The Cozy Yarn Tail',
+          headline: 'A Curly Back Tail Stretches "उ" into "ऊ"!',
+          oneLiner: 'Short "उ" makes a quick round owl hoot. Tuck a cozy yarn tail behind it to stretch into long "ऊ" (like ऊन — Wool)!',
+          leftChar: 'उ', leftPh: 'short "u"', symbol: '+ 🧶 →', rightChar: 'ऊ', rightPh: 'long "oo" (ऊन 🧶)'
+        },
+        challenges: [
+          { tier: 'Easy', type: 'recognize', skill: 'उ (उल्लू)', prompt: 'Hoot hoot! Tap the Owl word you hear:', targetHindi: 'उल्लू', targetPhonetic: 'Ulloo', slow: 'उ ... ल्लू',
+            options: [
+              { text: 'उल्लू', phonetic: 'Ulloo', emoji: '🦉', correct: true },
+              { text: 'ऊन', phonetic: 'Oon', emoji: '🧶', correct: false },
+              { text: 'आम', phonetic: 'Aam', emoji: '🥭', correct: false },
+            ] },
+          { tier: 'Easy', type: 'recognize', skill: 'ऊ (ऊन)', prompt: 'Tap the stretched round vowel with the yarn tail:', targetHindi: 'ऊ', targetPhonetic: 'oo (long)', slow: 'ऊ',
+            options: [
+              { text: 'उ', phonetic: 'u (short)', emoji: '🦉', correct: false },
+              { text: 'ऊ', phonetic: 'oo (long)', emoji: '🧶', correct: true },
+              { text: 'इ', phonetic: 'i', emoji: '🫘', correct: false },
+            ] },
+          { tier: 'Medium', type: 'build', skill: 'Build: ऊन', prompt: 'Snap 2 tiles to build "Wool Yarn" (Oon):', targetHindi: 'ऊन', targetPhonetic: 'Oon', emoji: '🧶', slow: 'ऊ ... न',
+            answerTiles: ['ऊ', 'न'],
+            pool: [
+              { text: 'न', phonetic: 'na' },
+              { text: 'ऊ', phonetic: 'oo' },
+              { text: 'उ', phonetic: 'u' },
+              { text: 'स', phonetic: 'sa' },
+            ] },
+          { tier: 'Medium', type: 'build', skill: 'Build: उठ', prompt: 'Snap 2 tiles to build "Wake Up!" (Uth):', targetHindi: 'उठ', targetPhonetic: 'Uth', emoji: '🌅', slow: 'उ ... ठ',
+            answerTiles: ['उ', 'ठ'],
+            pool: [
+              { text: 'ठ', phonetic: 'tha' },
+              { text: 'उ', phonetic: 'u' },
+              { text: 'ऊ', phonetic: 'oo' },
+              { text: 'न', phonetic: 'na' },
+            ] },
+          { tier: 'Hard', type: 'fill-blank', skill: 'Fix: उस', prompt: 'Pick the SHORT round vowel to complete "That" (Us):', sentenceBefore: '', blankAnswer: 'उ', sentenceAfter: 'स', fullWord: 'उस', targetPhonetic: 'Us (That)', emoji: '👉', slow: 'उ ... स',
+            options: [
+              { text: 'उ', phonetic: 'u (short)', correct: true },
+              { text: 'ऊ', phonetic: 'oo (long)', correct: false },
+              { text: 'आ', phonetic: 'aa', correct: false },
+            ] },
+        ]
+      },
+      {
+        day: 4,
+        title: 'Day 4: Twin Sorter Studio',
+        shortTitle: 'Short vs Long',
+        subtitle: 'Sort all 6 Short & Long Twins + read 10 real 2-letter words!',
+        focusSounds: ['अ', 'आ', 'इ', 'ई', 'उ', 'ऊ'],
+        greetings: ['नमस्ते', 'शुक्रिया', 'पानी', 'घर'],
+        traceIndices: [0, 1, 2, 3, 4, 5],
+        snapLefts: ['अ', 'आ', 'इ', 'ई', 'उ', 'ऊ', 'घ'],
+        snapRights: ['ब', 'म', 'ग', 'ज', 'स', 'ख', 'र', 'ठ', 'न'],
+        snapTargets: ['अब', 'आम', 'आग', 'आज', 'इस', 'ईख', 'घर', 'उस', 'उठ', 'ऊन'],
+        homeTip: 'Play "Rabbit Hop vs. Giraffe Stretch" — shout short & long vowel sounds across the room!',
+        rule: {
+          badge: 'Day 4 Rule • Every Vowel Has a Twin!',
+          headline: 'Short Hop Twins (अ, इ, उ) vs. Stretched Twins (आ, ई, ऊ)!',
+          oneLiner: 'Hindi vowels come in super-friendly pairs! Spot the extra line (आ), curly crown (ई), or yarn tail (ऊ) to know when to stretch your voice!',
+          leftChar: 'अ इ उ', leftPh: '🐇 Short Hops', symbol: '↔', rightChar: 'आ ई ऊ', rightPh: '🦒 Long Stretches'
+        },
+        challenges: [
+          { tier: 'Easy', type: 'recognize', skill: 'All Twins: ई', prompt: 'Tap the stretched smiling vowel:', targetHindi: 'ई', targetPhonetic: 'ee (long)', slow: 'ई',
+            options: [
+              { text: 'इ', phonetic: 'i', emoji: '🫘', correct: false },
+              { text: 'ई', phonetic: 'ee', emoji: '🎋', correct: true },
+              { text: 'ऊ', phonetic: 'oo', emoji: '🧶', correct: false },
+            ] },
+          { tier: 'Medium', type: 'build', skill: 'Build: इस', prompt: 'Snap 2 tiles to read "This" (Is):', targetHindi: 'इस', targetPhonetic: 'Is', emoji: '👇', slow: 'इ ... स',
+            answerTiles: ['इ', 'स'],
+            pool: [
+              { text: 'स', phonetic: 'sa' },
+              { text: 'इ', phonetic: 'i' },
+              { text: 'ई', phonetic: 'ee' },
+              { text: 'उ', phonetic: 'u' },
+            ] },
+          { tier: 'Medium', type: 'build', skill: 'Build: ऊन', prompt: 'Snap 2 tiles to read "Wool" (Oon):', targetHindi: 'ऊन', targetPhonetic: 'Oon', emoji: '🧶', slow: 'ऊ ... न',
+            answerTiles: ['ऊ', 'न'],
+            pool: [
+              { text: 'न', phonetic: 'na' },
+              { text: 'ऊ', phonetic: 'oo' },
+              { text: 'उ', phonetic: 'u' },
+              { text: 'म', phonetic: 'ma' },
+            ] },
+          { tier: 'Hard', type: 'fill-blank', skill: 'Fix: आग', prompt: 'Which stretched vowel starts "Fire" (Aag)?', sentenceBefore: '', blankAnswer: 'आ', sentenceAfter: 'ग', fullWord: 'आग', targetPhonetic: 'Aag', emoji: '🔥', slow: 'आ ... ग',
+            options: [
+              { text: 'अ', phonetic: 'a (short)', correct: false },
+              { text: 'आ', phonetic: 'aa (long)', correct: true },
+              { text: 'ऊ', phonetic: 'oo', correct: false },
+            ] },
+        ]
+      },
+      {
+        day: 5,
+        title: 'Day 5: Safari Scavenger & Boss',
+        shortTitle: 'Home Hunt 🏆',
+        subtitle: 'Spot real home items starting with अ & आ + graduate Sound Safari!',
+        focusSounds: ['अ', 'आ', 'इ', 'ई', 'उ', 'ऊ'],
+        greetings: ['नमस्ते', 'शुक्रिया', 'पानी', 'घर'],
+        traceIndices: [0, 1, 2, 3, 4, 5],
+        snapLefts: ['अ', 'आ', 'इ', 'ई', 'उ', 'ऊ', 'घ'],
+        snapRights: ['ब', 'म', 'ग', 'ज', 'स', 'ख', 'र', 'ठ', 'न'],
+        snapTargets: ['अब', 'आम', 'ईख', 'ऊन', 'घर'],
+        homeTip: 'Walk around your house and spot 3 real things starting with अ or आ (Aam, Aaloo, Adrak, Aaina)!',
+        rule: {
+          badge: 'Week 1 Graduation Rule',
+          headline: 'You Unlocked 6 Vowels, 4 Greetings & 10 Real Words!',
+          oneLiner: 'Sound Safari mastered! You can now hear short vs. long vowels, trace अ–ऊ, and snap sounds under one roof bar to read real Hindi words!',
+          leftChar: 'अ–ऊ', leftPh: '6 Core Swar', symbol: '+', rightChar: 'आम • घर', rightPh: 'Ready for World 2!'
+        },
+        challenges: [
+          { tier: 'Easy', type: 'recognize', skill: 'Graduation: अनार', prompt: 'Tap the fruit starting with short अ:', targetHindi: 'अनार', targetPhonetic: 'Anaar', slow: 'अ ... ना ... र',
+            options: [
+              { text: 'अनार', phonetic: 'Anaar', emoji: '🔴', correct: true },
+              { text: 'आम', phonetic: 'Aam', emoji: '🥭', correct: false },
+              { text: 'ईख', phonetic: 'Eekh', emoji: '🎋', correct: false },
+            ] },
+          { tier: 'Easy', type: 'recognize', skill: 'Graduation: उल्लू', prompt: 'Tap the night bird starting with short उ:', targetHindi: 'उल्लू', targetPhonetic: 'Ulloo', slow: 'उ ... ल्लू',
+            options: [
+              { text: 'ऊन', phonetic: 'Oon', emoji: '🧶', correct: false },
+              { text: 'उल्लू', phonetic: 'Ulloo', emoji: '🦉', correct: true },
+              { text: 'इमली', phonetic: 'Imli', emoji: '🫘', correct: false },
+            ] },
+          { tier: 'Medium', type: 'build', skill: 'Graduation: आम', prompt: 'Build "Mango" (Aam):', targetHindi: 'आम', targetPhonetic: 'Aam', emoji: '🥭', slow: 'आ ... म',
+            answerTiles: ['आ', 'म'],
+            pool: [{ text: 'म', phonetic: 'ma' }, { text: 'आ', phonetic: 'aa' }, { text: 'अ', phonetic: 'a' }, { text: 'न', phonetic: 'na' }] },
+          { tier: 'Medium', type: 'build', skill: 'Graduation: ईख', prompt: 'Build "Sugarcane" (Eekh):', targetHindi: 'ईख', targetPhonetic: 'Eekh', emoji: '🎋', slow: 'ई ... ख',
+            answerTiles: ['ई', 'ख'],
+            pool: [{ text: 'ख', phonetic: 'kha' }, { text: 'ई', phonetic: 'ee' }, { text: 'इ', phonetic: 'i' }, { text: 'ब', phonetic: 'ba' }] },
+          { tier: 'Medium', type: 'build', skill: 'Graduation: ऊन', prompt: 'Build "Wool" (Oon):', targetHindi: 'ऊन', targetPhonetic: 'Oon', emoji: '🧶', slow: 'ऊ ... न',
+            answerTiles: ['ऊ', 'न'],
+            pool: [{ text: 'न', phonetic: 'na' }, { text: 'ऊ', phonetic: 'oo' }, { text: 'उ', phonetic: 'u' }, { text: 'र', phonetic: 'ra' }] },
+          { tier: 'Hard', type: 'fill-blank', skill: 'Graduation: घर', prompt: 'Complete the cozy Hindi word for "Home" (Ghar):', sentenceBefore: 'घ', blankAnswer: 'र', sentenceAfter: '', fullWord: 'घर', targetPhonetic: 'Ghar', emoji: '🏠', slow: 'घ ... र',
+            options: [
+              { text: 'र', phonetic: 'ra', correct: true },
+              { text: 'म', phonetic: 'ma', correct: false },
+              { text: 'स', phonetic: 'sa', correct: false },
+            ] },
+          { tier: 'Hard', type: 'build', skill: 'Graduation: आज', prompt: 'Build "Today" (Aaj):', targetHindi: 'आज', targetPhonetic: 'Aaj', emoji: '📅', slow: 'आ ... ज',
+            answerTiles: ['आ', 'ज'],
+            pool: [{ text: 'ज', phonetic: 'ja' }, { text: 'आ', phonetic: 'aa' }, { text: 'अ', phonetic: 'a' }, { text: 'ठ', phonetic: 'tha' }] },
+          { tier: 'Hard', type: 'recognize', skill: 'Graduation: शुक्रिया', prompt: 'Final Safari Bow! Tap the word for "Thank You":', targetHindi: 'शुक्रिया', targetPhonetic: 'Shukriya', slow: 'शु ... क्रि ... या',
+            options: [
+              { text: 'नमस्ते', phonetic: 'Namaste', emoji: '🙏', correct: false },
+              { text: 'शुक्रिया', phonetic: 'Shukriya', emoji: '💛', correct: true },
+              { text: 'पानी', phonetic: 'Paani', emoji: '💧', correct: false },
+            ] },
+        ]
+      }
+    ];
+
+    // World 2: Word Builders (High-Utility Consonants)
+    const WORLD2_CONSONANTS = [
+      { char: 'क', phonetic: 'ka', hint: 'Lotus / Kamal', emoji: '🪷' },
+      { char: 'म', phonetic: 'ma', hint: 'Heart / Man', emoji: '💛' },
+      { char: 'न', phonetic: 'na', hint: 'Tap / Nal', emoji: '🚰' },
+      { char: 'ल', phonetic: 'la', hint: 'Red / Laal', emoji: '🔴' },
+      { char: 'र', phonetic: 'ra', hint: 'Juice / Ras', emoji: '🧃' },
+      { char: 'स', phonetic: 'sa', hint: 'All / Sab', emoji: '🌈' },
+      { char: 'प', phonetic: 'pa', hint: 'Moment / Pal', emoji: '⏳' },
+      { char: 'त', phonetic: 'ta', hint: 'Edge / Tat', emoji: '🏖️' },
+      { char: 'फ', phonetic: 'pha', hint: 'Fruit / Phal', emoji: '🍇' },
+    ];
+
+    const WORLD2_BRIDGE_WORDS = {
+      'कम': { phonetic: 'Kam', english: 'Less / Few', emoji: '🤏', slow: 'क ... म' },
+      'मन': { phonetic: 'Man', english: 'Heart / Mind', emoji: '💛', slow: 'म ... न' },
+      'नल': { phonetic: 'Nal', english: 'Water Tap', emoji: '🚰', slow: 'न ... ल' },
+      'फल': { phonetic: 'Phal', english: 'Fruit', emoji: '🍇', slow: 'फ ... ल' },
+      'रस': { phonetic: 'Ras', english: 'Sweet Juice', emoji: '🧃', slow: 'र ... स' },
+      'पल': { phonetic: 'Pal', english: 'Moment', emoji: '⏳', slow: 'प ... ल' },
+      'कल': { phonetic: 'Kal', english: 'Tomorrow / Yesterday', emoji: '📆', slow: 'क ... ल' },
+      'कमल': { phonetic: 'Kamal', english: 'Lotus Flower', emoji: '🪷', slow: 'क ... म ... ल' },
+      'नमक': { phonetic: 'Namak', english: 'Salt', emoji: '🧂', slow: 'न ... म ... क' },
+      'सरल': { phonetic: 'Saral', english: 'Simple / Easy', emoji: '✨', slow: 'स ... र ... ल' },
+      'मटर': { phonetic: 'Matar', english: 'Green Peas', emoji: '🫛', slow: 'म ... ट ... र' },
+    };
+
+    const WORLD2_CHALLENGES = [
+      { tier: 'Easy', type: 'recognize', skill: 'क (कमल)', prompt: 'Tap the consonant that starts "Kamal" (Lotus):', targetHindi: 'क', targetPhonetic: 'ka', slow: 'क',
+        options: [{ text: 'क', phonetic: 'ka', emoji: '🪷', correct: true }, { text: 'न', phonetic: 'na', emoji: '🚰', correct: false }, { text: 'स', phonetic: 'sa', emoji: '🌈', correct: false }] },
+      { tier: 'Easy', type: 'recognize', skill: 'नल (Nal)', prompt: 'Which 2-letter word means "Water Tap"?', targetHindi: 'नल', targetPhonetic: 'Nal', slow: 'न ... ल',
+        options: [{ text: 'मन', phonetic: 'Man', emoji: '💛', correct: false }, { text: 'नल', phonetic: 'Nal', emoji: '🚰', correct: true }, { text: 'रस', phonetic: 'Ras', emoji: '🧃', correct: false }] },
+      { tier: 'Medium', type: 'build', skill: 'Build: कम', prompt: 'Snap 2 tiles on the bridge to build "Kam" (A little):', targetHindi: 'कम', targetPhonetic: 'Kam', emoji: '🤏', slow: 'क ... म',
+        answerTiles: ['क', 'म'],
+        pool: [{ text: 'म', phonetic: 'ma' }, { text: 'क', phonetic: 'ka' }, { text: 'ल', phonetic: 'la' }, { text: 'र', phonetic: 'ra' }] },
+      { tier: 'Medium', type: 'build', skill: 'Build: फल', prompt: 'Snap 2 tiles to build "Phal" (Fruit):', targetHindi: 'फल', targetPhonetic: 'Phal', emoji: '🍇', slow: 'फ ... ल',
+        answerTiles: ['फ', 'ल'],
+        pool: [{ text: 'ल', phonetic: 'la' }, { text: 'फ', phonetic: 'pha' }, { text: 'न', phonetic: 'na' }, { text: 'स', phonetic: 'sa' }] },
+      { tier: 'Medium', type: 'build', skill: 'Build: रस', prompt: 'Snap 2 tiles to build "Ras" (Juice):', targetHindi: 'रस', targetPhonetic: 'Ras', emoji: '🧃', slow: 'र ... स',
+        answerTiles: ['र', 'स'],
+        pool: [{ text: 'स', phonetic: 'sa' }, { text: 'र', phonetic: 'ra' }, { text: 'प', phonetic: 'pa' }, { text: 'म', phonetic: 'ma' }] },
+      { tier: 'Hard', type: 'build', skill: 'Build: कमल', prompt: '3-Tile Bridge! Snap tiles in order to build "Kamal" (Lotus):', targetHindi: 'कमल', targetPhonetic: 'Kamal', emoji: '🪷', slow: 'क ... म ... ल',
+        answerTiles: ['क', 'म', 'ल'],
+        pool: [{ text: 'ल', phonetic: 'la' }, { text: 'क', phonetic: 'ka' }, { text: 'म', phonetic: 'ma' }, { text: 'न', phonetic: 'na' }] },
+      { tier: 'Hard', type: 'fill-blank', skill: 'Fix: नमक', prompt: 'Complete the 3-letter word for "Salt" (Namak):', sentenceBefore: 'न', blankAnswer: 'म', sentenceAfter: 'क', fullWord: 'नमक', targetPhonetic: 'Namak', emoji: '🧂', slow: 'न ... म ... क',
+        options: [{ text: 'म', phonetic: 'ma', correct: true }, { text: 'स', phonetic: 'sa', correct: false }, { text: 'ल', phonetic: 'la', correct: false }] },
+      { tier: 'Hard', type: 'build', skill: 'Build: मन', prompt: 'Cross the river! Build "Man" (Heart):', targetHindi: 'मन', targetPhonetic: 'Man', emoji: '💛', slow: 'म ... न',
+        answerTiles: ['म', 'न'],
+        pool: [{ text: 'न', phonetic: 'na' }, { text: 'म', phonetic: 'ma' }, { text: 'त', phonetic: 'ta' }, { text: 'क', phonetic: 'ka' }] },
+    ];
+
+    // World 3: Matra Magic Lab (6 core consonants + 4 matras = 30 unlocked imageable words!)
+    const WORLD3_CONSONANTS = [
+      { char: 'क', basePh: 'k' },
+      { char: 'म', basePh: 'm' },
+      { char: 'न', basePh: 'n' },
+      { char: 'प', basePh: 'p' },
+      { char: 'र', basePh: 'r' },
+      { char: 'स', basePh: 's' },
+    ];
+
+    const WORLD3_MATRAS = [
+      { sign: '', display: 'अ (base)', sound: 'a', label: 'Base', note: 'C4', color: 'bg-slate-100 border-slate-300 text-slate-800', desc: 'Short built-in "a"' },
+      { sign: 'ा', display: 'ा (aa)', sound: 'aa', label: 'Aa-Line', note: 'E4', color: 'bg-amber-100 border-marigold text-amber-950', desc: 'Right line stretches "aa"' },
+      { sign: 'ि', display: 'ि (i)', sound: 'i', label: 'Short i', note: 'G4', color: 'bg-sky-100 border-sky-400 text-sky-950', desc: 'Left umbrella = quick "i"' },
+      { sign: 'ी', display: 'ी (ee)', sound: 'ee', label: 'Long ee', note: 'A4', color: 'bg-emerald-100 border-emerald-400 text-emerald-950', desc: 'Right umbrella = long "ee"' },
+      { sign: 'ु', display: 'ु (u)', sound: 'u', label: 'Little u', note: 'C5', color: 'bg-pink-100 border-pink-400 text-pink-950', desc: 'Foot curl = cozy "u"' },
+    ];
+
+    const WORLD3_SYLLABLE_EXAMPLES = {
+      'क': { word: 'कमल', ph: 'Kamal', eng: 'Lotus', emoji: '🪷' },
+      'का': { word: 'कान', ph: 'Kaan', eng: 'Ear', emoji: '👂' },
+      'कि': { word: 'किताब', ph: 'Kitaab', eng: 'Book', emoji: '📖' },
+      'की': { word: 'कील', ph: 'Keel', eng: 'Nail', emoji: '🔩' },
+      'कु': { word: 'कुर्सी', ph: 'Kursi', eng: 'Chair', emoji: '🪑' },
+      'म': { word: 'मन', ph: 'Man', eng: 'Heart', emoji: '💛' },
+      'मा': { word: 'माला', ph: 'Maala', eng: 'Garland', emoji: '📿' },
+      'मि': { word: 'मिठाई', ph: 'Mithaai', eng: 'Sweets', emoji: '🍬' },
+      'मी': { word: 'मीठा', ph: 'Meetha', eng: 'Sweet', emoji: '🍯' },
+      'मु': { word: 'मुकुट', ph: 'Mukut', eng: 'Crown', emoji: '👑' },
+      'न': { word: 'नल', ph: 'Nal', eng: 'Water Tap', emoji: '🚰' },
+      'ना': { word: 'नाक', ph: 'Naak', eng: 'Nose', emoji: '👃' },
+      'नि': { word: 'निशान', ph: 'Nishaan', eng: 'Mark / Sign', emoji: '🎯' },
+      'नी': { word: 'नीला', ph: 'Neela', eng: 'Blue', emoji: '🔵' },
+      'नु': { word: 'नुक्कड़', ph: 'Nukkad', eng: 'Corner', emoji: '🏘️' },
+      'प': { word: 'पल', ph: 'Pal', eng: 'Moment', emoji: '⏳' },
+      'पा': { word: 'पानी', ph: 'Paani', eng: 'Water', emoji: '💧' },
+      'पि': { word: 'पिता', ph: 'Pita', eng: 'Father', emoji: '👨🏽' },
+      'पी': { word: 'पीला', ph: 'Peela', eng: 'Yellow', emoji: '🟡' },
+      'पु': { word: 'पुल', ph: 'Pul', eng: 'Bridge', emoji: '🌉' },
+      'र': { word: 'रस', ph: 'Ras', eng: 'Juice', emoji: '🧃' },
+      'रा': { word: 'राजा', ph: 'Raaja', eng: 'King', emoji: '🤴🏽' },
+      'रि': { word: 'रिमझिम', ph: 'Rimjhim', eng: 'Drizzle', emoji: '🌧️' },
+      'री': { word: 'रीछ', ph: 'Reechh', eng: 'Bear', emoji: '🐻' },
+      'रु': { word: 'रुपया', ph: 'Rupya', eng: 'Rupee Coin', emoji: '🪙' },
+      'स': { word: 'सड़क', ph: 'Sadak', eng: 'Road', emoji: '🛣️' },
+      'सा': { word: 'साबुन', ph: 'Saabun', eng: 'Soap', emoji: '🧼' },
+      'सि': { word: 'सितारा', ph: 'Sitaara', eng: 'Star', emoji: '⭐' },
+      'सी': { word: 'सीटी', ph: 'Seeti', eng: 'Whistle', emoji: '🌬️' },
+      'सु': { word: 'सुबह', ph: 'Subah', eng: 'Morning', emoji: '🌅' },
+    };
+
+    const WORLD3_CHALLENGES = [
+      { tier: 'Easy', type: 'recognize', skill: 'का (aa matra)', prompt: 'Tap the syllable with the stretched "aa" line (का):', targetHindi: 'का', targetPhonetic: 'kaa', slow: 'का',
+        options: [{ text: 'का', phonetic: 'kaa', emoji: '👂', correct: true }, { text: 'कि', phonetic: 'ki', emoji: '📖', correct: false }, { text: 'कु', phonetic: 'ku', emoji: '🪑', correct: false }] },
+      { tier: 'Easy', type: 'recognize', skill: 'नी (ee matra)', prompt: 'Which syllable starts "Neela" (Blue)?', targetHindi: 'नी', targetPhonetic: 'nee', slow: 'नी',
+        options: [{ text: 'ना', phonetic: 'naa', emoji: '👃', correct: false }, { text: 'नी', phonetic: 'nee', emoji: '🔵', correct: true }, { text: 'नि', phonetic: 'ni', emoji: '🎯', correct: false }] },
+      { tier: 'Medium', type: 'build', skill: 'Build: कान', prompt: 'Snap 2 syllables to build "Ear" (Kaan):', targetHindi: 'कान', targetPhonetic: 'Kaan', emoji: '👂', slow: 'का ... न',
+        answerTiles: ['का', 'न'],
+        pool: [{ text: 'न', phonetic: 'na' }, { text: 'का', phonetic: 'kaa' }, { text: 'क', phonetic: 'ka' }, { text: 'की', phonetic: 'kee' }] },
+      { tier: 'Medium', type: 'build', skill: 'Build: पानी', prompt: 'Snap 2 matra tiles to build "Water" (Paani):', targetHindi: 'पानी', targetPhonetic: 'Paani', emoji: '💧', slow: 'पा ... नी',
+        answerTiles: ['पा', 'नी'],
+        pool: [{ text: 'नी', phonetic: 'nee' }, { text: 'पा', phonetic: 'paa' }, { text: 'पी', phonetic: 'pee' }, { text: 'ना', phonetic: 'naa' }] },
+      { tier: 'Medium', type: 'build', skill: 'Build: माला', prompt: 'Snap 2 syllables to build "Flower Garland" (Maala):', targetHindi: 'माला', targetPhonetic: 'Maala', emoji: '📿', slow: 'मा ... ला',
+        answerTiles: ['मा', 'ला'],
+        pool: [{ text: 'ला', phonetic: 'laa' }, { text: 'मा', phonetic: 'maa' }, { text: 'मी', phonetic: 'mee' }, { text: 'मु', phonetic: 'mu' }] },
+      { tier: 'Hard', type: 'fill-blank', skill: 'Fix: नाक', prompt: 'Fix the broken word for "Nose" (Naak)! Pick the right matra syllable:', sentenceBefore: '', blankAnswer: 'ना', sentenceAfter: 'क', fullWord: 'नाक', targetPhonetic: 'Naak', emoji: '👃', slow: 'ना ... क',
+        options: [{ text: 'ना', phonetic: 'naa', correct: true }, { text: 'नि', phonetic: 'ni', correct: false }, { text: 'नु', phonetic: 'nu', correct: false }] },
+      { tier: 'Hard', type: 'fill-blank', skill: 'Fix: पुल', prompt: 'Fix the broken word for "Bridge" (Pul)! Pick the cozy "u" tile:', sentenceBefore: '', blankAnswer: 'पु', sentenceAfter: 'ल', fullWord: 'पुल', targetPhonetic: 'Pul', emoji: '🌉', slow: 'पु ... ल',
+        options: [{ text: 'पा', phonetic: 'paa', correct: false }, { text: 'पु', phonetic: 'pu', correct: true }, { text: 'पी', phonetic: 'pee', correct: false }] },
+      { tier: 'Hard', type: 'build', skill: 'Build: राजा', prompt: 'Matra Boss! Build "King" (Raaja):', targetHindi: 'राजा', targetPhonetic: 'Raaja', emoji: '🤴🏽', slow: 'रा ... जा',
+        answerTiles: ['रा', 'जा'],
+        pool: [{ text: 'जा', phonetic: 'jaa' }, { text: 'रा', phonetic: 'raa' }, { text: 'री', phonetic: 'ree' }, { text: 'र', phonetic: 'ra' }] },
+    ];
+
+    // World 4: Comic Bazaar (Numbers, Colors, Family & Polite Mini-Sentences)
+    const WORLD4_NUMBERS = [
+      { n: 1, hi: 'एक', ph: 'Ek' }, { n: 2, hi: 'दो', ph: 'Do' }, { n: 3, hi: 'तीन', ph: 'Teen' },
+      { n: 4, hi: 'चार', ph: 'Chaar' }, { n: 5, hi: 'पाँच', ph: 'Paanch' }, { n: 6, hi: 'छह', ph: 'Chhah' },
+      { n: 7, hi: 'सात', ph: 'Saat' }, { n: 8, hi: 'आठ', ph: 'Aath' }, { n: 9, hi: 'नौ', ph: 'Nau' }, { n: 10, hi: 'दस', ph: 'Das' }
+    ];
+
+    const WORLD4_COLORS = [
+      { hi: 'लाल', ph: 'Laal', eng: 'Red', hex: 'bg-red-500 text-white', emoji: '🍎' },
+      { hi: 'नीला', ph: 'Neela', eng: 'Blue', hex: 'bg-blue-500 text-white', emoji: '🧢' },
+      { hi: 'पीला', ph: 'Peela', eng: 'Yellow', hex: 'bg-amber-400 text-ink', emoji: '🥭' },
+      { hi: 'हरा', ph: 'Hara', eng: 'Green', hex: 'bg-emerald-500 text-white', emoji: '🍐' },
+    ];
+
+    const WORLD4_ITEMS = [
+      { hi: 'आम', ph: 'Aam', eng: 'Mango', emoji: '🥭' },
+      { hi: 'सेब', ph: 'Seb', eng: 'Apple', emoji: '🍎' },
+      { hi: 'किताब', ph: 'Kitaab', eng: 'Book', emoji: '📖' },
+      { hi: 'बस्ता', ph: 'Basta', eng: 'School Bag', emoji: '🎒' },
+      { hi: 'पानी', ph: 'Paani', eng: 'Water', emoji: '💧' },
+    ];
+
+    const WORLD4_FAMILY = [
+      { hi: 'माँ', ph: 'Maa', eng: 'Mom', emoji: '👩🏽' },
+      { hi: 'पापा', ph: 'Paapa', eng: 'Dad', emoji: '👨🏽' },
+      { hi: 'दीदी', ph: 'Didi', eng: 'Big Sister', emoji: '👧🏽' },
+      { hi: 'दादा', ph: 'Daada', eng: 'Grandpa', emoji: '👴🏽' },
+    ];
+
+    const WORLD4_CHALLENGES = [
+      { tier: 'Easy', type: 'recognize', skill: 'Color: लाल', prompt: 'Shopkeeper asks for a RED apple! Tap "Laal" (Red):', targetHindi: 'लाल', targetPhonetic: 'Laal', slow: 'ला ... ल',
+        options: [{ text: 'लाल', phonetic: 'Laal (Red)', emoji: '🔴', correct: true }, { text: 'नीला', phonetic: 'Neela (Blue)', emoji: '🔵', correct: false }, { text: 'पीला', phonetic: 'Peela (Yellow)', emoji: '🟡', correct: false }] },
+      { tier: 'Easy', type: 'recognize', skill: 'Number: तीन', prompt: 'Count 3 mangoes! Tap the Hindi number "Teen" (3):', targetHindi: 'तीन', targetPhonetic: 'Teen (3)', slow: 'ती ... न',
+        options: [{ text: 'एक', phonetic: 'Ek (1)', emoji: '1️⃣', correct: false }, { text: 'तीन', phonetic: 'Teen (3)', emoji: '3️⃣', correct: true }, { text: 'पाँच', phonetic: 'Paanch (5)', emoji: '5️⃣', correct: false }] },
+      { tier: 'Medium', type: 'build', skill: 'Phrase: दो आम', prompt: 'Bazaar Order! Snap 2 words to say "Two Mangoes" (Do Aam):', targetHindi: 'दो आम', targetPhonetic: 'Do Aam', emoji: '🥭🥭', slow: 'दो ... आम',
+        answerTiles: ['दो', 'आम'],
+        pool: [{ text: 'आम', phonetic: 'Aam' }, { text: 'दो', phonetic: 'Do (2)' }, { text: 'लाल', phonetic: 'Laal' }, { text: 'एक', phonetic: 'Ek (1)' }] },
+      { tier: 'Medium', type: 'build', skill: 'Phrase: लाल सेब', prompt: 'Build "Red Apple" (Laal Seb):', targetHindi: 'लाल सेब', targetPhonetic: 'Laal Seb', emoji: '🍎', slow: 'ला ... ल ... से ... ब',
+        answerTiles: ['लाल', 'सेब'],
+        pool: [{ text: 'सेब', phonetic: 'Seb' }, { text: 'लाल', phonetic: 'Laal' }, { text: 'नीला', phonetic: 'Neela' }, { text: 'पानी', phonetic: 'Paani' }] },
+      { tier: 'Hard', type: 'fill-blank', skill: 'Sentence: मुझे पानी चाहिए', prompt: 'Complete Chotu’s polite comic speech bubble: "I would like Water please!"', sentenceBefore: 'मुझे', blankAnswer: 'पानी', sentenceAfter: 'चाहिए', fullWord: 'मुझे पानी चाहिए', targetPhonetic: 'Mujhe Paani Chahiye', emoji: '💧', slow: 'मुझे ... पा ... नी ... चाहिए',
+        options: [{ text: 'पानी', phonetic: 'Paani (Water)', correct: true }, { text: 'बस्ता', phonetic: 'Basta (Bag)', correct: false }, { text: 'हरा', phonetic: 'Hara (Green)', correct: false }] },
+      { tier: 'Hard', type: 'fill-blank', skill: 'Sentence: मुझे नीला बस्ता चाहिए', prompt: 'School-Bag Mission! "I want a BLUE bag please!"', sentenceBefore: 'मुझे', blankAnswer: 'नीला', sentenceAfter: 'बस्ता चाहिए', fullWord: 'मुझे नीला बस्ता चाहिए', targetPhonetic: 'Mujhe Neela Basta Chahiye', emoji: '🎒', slow: 'मुझे ... नी ... ला ... बस्ता ... चाहिए',
+        options: [{ text: 'पीला', phonetic: 'Peela (Yellow)', correct: false }, { text: 'नीला', phonetic: 'Neela (Blue)', correct: true }, { text: 'लाल', phonetic: 'Laal (Red)', correct: false }] },
+      { tier: 'Hard', type: 'build', skill: 'Boss: मुझे आम चाहिए', prompt: 'Bazaar Boss Mission! Snap 3 blocks to politely ask for a Mango:', targetHindi: 'मुझे आम चाहिए', targetPhonetic: 'Mujhe Aam Chahiye', emoji: '🥭🙏', slow: 'मुझे ... आम ... चाहिए',
+        answerTiles: ['मुझे', 'आम', 'चाहिए'],
+        pool: [{ text: 'चाहिए', phonetic: 'Chahiye (want)' }, { text: 'मुझे', phonetic: 'Mujhe (To me)' }, { text: 'आम', phonetic: 'Aam (Mango)' }, { text: 'दादा', phonetic: 'Daada' }] },
+      { tier: 'Hard', type: 'build', skill: 'Boss: माँ, शुक्रिया', prompt: 'Final Polite Bow! Snap 2 blocks to say "Mom, Thank You!":', targetHindi: 'माँ शुक्रिया', targetPhonetic: 'Maa Shukriya', emoji: '👩🏽💛', slow: 'माँ ... शु ... क्रि ... या',
+        answerTiles: ['माँ', 'शुक्रिया'],
+        pool: [{ text: 'शुक्रिया', phonetic: 'Shukriya' }, { text: 'माँ', phonetic: 'Maa' }, { text: 'दो', phonetic: 'Do' }, { text: 'किताब', phonetic: 'Kitaab' }] },
+    ];
+
+    const WORLDS_META = [
+      { id: 1, title: 'World 1: Sound Safari', badge: 'Week 1 • 5-Day Studio', emoji: '🦁', desc: 'Wake up अ–ऊ, greetings & read 10 two-letter words!', gradient: 'from-amber-400 to-orange-500', border: 'border-amber-300' },
+      { id: 2, title: 'World 2: Word Builders', badge: 'Week 2 • Consonants', emoji: '🌉', desc: 'Snap high-utility consonants (क, म, न, ल, र, स, प) across the comic river.', gradient: 'from-teal-500 to-emerald-600', border: 'border-teal-300' },
+      { id: 3, title: 'World 3: Matra Magic Lab', badge: 'Week 3 • 30 Words!', emoji: '🪄', desc: 'Snap ा, ि, ी, ु onto consonants with pitch-shifting sound magic!', gradient: 'from-fuchsia-500 to-purple-600', border: 'border-fuchsia-300' },
+      { id: 4, title: 'World 4: Comic Bazaar', badge: 'Week 4 • Boss Mission', emoji: '🛍️', desc: 'Use numbers 1–10, colors & "मुझे ... चाहिए" to complete bazaar missions!', gradient: 'from-sky-500 to-indigo-600', border: 'border-sky-300' },
+    ];
+
+    /* =========================================================================
+       3. APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      screen: 'map', // 'check' | 'map' | 'world'
+      soundCheckIdx: 0,
+      soundCheckScore: 0,
+      recommendedWorld: 1,
+      showPhonetics: true,
+      focusMode: false,
+
+      activeWorld: 1,
+      worldStage: 'hook', // 'hook' | 'explore' | 'rule' | 'practice' | 'complete'
+
+      // Week 1 (5-Day Studio) state
+      w1Day: 1,
+      w1CompletedDays: new Set(),
+      w1Awakened: new Set(),
+      w1StretchMode: 'short',
+      w1SnapLeft: null,
+      w1SnapRight: null,
+      w1BuiltTwoLetter: new Set(),
+      w1TraceIdx: 0,
+      w1TracedSet: new Set(),
+      w1SortedTwins: {},
+      w1ActiveSorterIdx: 0,
+      w1ScavengerFound: new Set(),
+
+      // Detailed Day 1 (Session 1) interactive state
+      d1MangoSolved: false,
+      d1MangoHint: '',
+      d1GreetingStep: 0, // 0 = Namaste, 1 = Shukriya, 2 = Complete
+      d1WordSampleIdx: { 'अ': 0, 'आ': 0 },
+      d1ExploreStep: 1, // 1 = Stretch Wave, 2 = Predict Ears, 3 = Snap & Read, 4 = Sparkle Trace
+      d1StretchValue: 0, // 0 = short अ, 1 = long आ
+      d1PredictIdx: 0,
+      d1PredictSolved: new Set(),
+      d1RuleFlipped: false,
+
+      // World 2 state
+      w2BridgeTiles: [],
+      w2BuiltWords: new Set(),
+
+      // World 3 state
+      w3SelectedConsonant: 'क',
+      w3SelectedMatra: 'ा',
+      w3TriedSyllables: new Set(['का']),
+      w3ShowAll30: false,
+
+      // World 4 state
+      w4OrderNum: 'दो',
+      w4OrderColor: 'पीला',
+      w4OrderItem: 'आम',
+      w4BazaarTab: 'items', // 'numbers' | 'colors' | 'family' | 'items'
+
+      // Practice Ladder shared state
+      practiceIdx: 0,
+      practiceBuildSelection: [],
+      practiceWrongAttempts: 0,
+      practiceShowCue: false,
+
+      // Mastery & Smart Review Queue
+      completedWorlds: new Set(),
+      masteredSkills: new Set(),
+      smartReviewQueue: new Set(),
+
+      // Teacher / Parent Drawer Modal
+      parentModalOpen: false,
+      parentUnlocked: false,
+      parentPinInput: '',
+      parentPinError: '',
+    };
+
+    /* =========================================================================
+       4. INLINE SVG MASCOT ("CHOTU" THE CURIOUS SAFARI CUB) & TOAST HELPER
+       ========================================================================= */
+    function getMascotSVG(mood = 'happy', sizeClass = 'w-16 h-16') {
+      const mouth = mood === 'cheer'
+        ? '<path d="M36 58 Q50 74 64 58 Z" fill="#F97316" stroke="#1E293B" stroke-width="3"/>'
+        : mood === 'thinking'
+          ? '<circle cx="50" cy="62" r="5" fill="#F97316" stroke="#1E293B" stroke-width="2.5"/>'
+          : '<path d="M38 58 Q50 68 62 58" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>';
+      return `
+        <svg viewBox="0 0 100 100" class="${sizeClass} shrink-0 drop-shadow-sm" aria-label="Chotu Mascot">
+          <circle cx="24" cy="28" r="14" fill="#F59E0B" stroke="#1E293B" stroke-width="3.5"/>
+          <circle cx="24" cy="28" r="7" fill="#FDE68A"/>
+          <circle cx="76" cy="28" r="14" fill="#F59E0B" stroke="#1E293B" stroke-width="3.5"/>
+          <circle cx="76" cy="28" r="7" fill="#FDE68A"/>
+          <circle cx="50" cy="54" r="34" fill="#FBBF24" stroke="#1E293B" stroke-width="3.5"/>
+          <ellipse cx="50" cy="62" rx="18" ry="14" fill="#FFFBEB"/>
+          <circle cx="37" cy="46" r="5" fill="#1E293B"/>
+          <circle cx="35.5" cy="44.5" r="1.8" fill="#FFFFFF"/>
+          <circle cx="63" cy="46" r="5" fill="#1E293B"/>
+          <circle cx="61.5" cy="44.5" r="1.8" fill="#FFFFFF"/>
+          <circle cx="28" cy="56" r="4.5" fill="#FB7185" opacity="0.55"/>
+          <circle cx="72" cy="56" r="4.5" fill="#FB7185" opacity="0.55"/>
+          <polygon points="45,53 55,53 50,59" fill="#EA580C"/>
+          ${mouth}
+          ${mood === 'cheer' ? '<text x="74" y="24" font-size="18">✨</text>' : ''}
+        </svg>
+      `;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, icon = '✨') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      container.innerHTML = `
+        <div class="animate-spring-pop bg-ink text-white px-5 py-3 rounded-2xl shadow-xl border-2 border-amber-400/60 flex items-center gap-2.5 text-sm font-bold text-center">
+          <span class="text-lg">${icon}</span>
+          <span>${msg}</span>
+        </div>
+      `;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        if (container) container.innerHTML = '';
+      }, 2800);
+    }
+
+    /* =========================================================================
+       5. NAVIGATION & CONTROL HANDLERS
+       ========================================================================= */
+    function togglePhonetics() {
+      state.showPhonetics = !state.showPhonetics;
+      document.body.classList.toggle('hide-phonetics', !state.showPhonetics);
+      AudioEngine.playPluck('G4');
+      render();
+    }
+
+    function toggleFocusMode() {
+      state.focusMode = !state.focusMode;
+      document.body.classList.toggle('focus-mode', state.focusMode);
+      AudioEngine.playPluck('A4');
+      render();
+    }
+
+    function goToMap() {
+      AudioEngine.playPluck('C4');
+      state.screen = 'map';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startSoundCheck() {
+      AudioEngine.playPluck('E4');
+      state.screen = 'check';
+      state.soundCheckIdx = 0;
+      state.soundCheckScore = 0;
+      render();
+      setTimeout(() => {
+        const card = SOUND_CHECK_CARDS[0];
+        if (card) AudioEngine.speak(card.targetHindi);
+      }, 250);
+    }
+
+    function answerSoundCheck(optIdx) {
+      const card = SOUND_CHECK_CARDS[state.soundCheckIdx];
+      const opt = card.options[optIdx];
+      if (opt.correct) {
+        state.soundCheckScore++;
+        AudioEngine.playSuccess();
+        showToast(`Awesome ear! That’s ${opt.text} (${opt.label})!`, '🎉');
+      } else {
+        AudioEngine.playPluck('D4');
+        showToast(`Nice try! That was ${opt.text}. Let’s keep exploring!`, '💛');
+      }
+      if (state.soundCheckIdx + 1 < SOUND_CHECK_CARDS.length) {
+        state.soundCheckIdx++;
+        render();
+        setTimeout(() => AudioEngine.speak(SOUND_CHECK_CARDS[state.soundCheckIdx].targetHindi), 350);
+      } else {
+        state.recommendedWorld = state.soundCheckScore >= 3 ? 2 : 1;
+        state.screen = 'map';
+        render();
+        showToast(
+          state.recommendedWorld === 2
+            ? 'You already know core Hindi sounds! Start in World 2 (or jump into any World)!'
+            : 'Great start! World 1: Sound Safari is ready for your Day 1 adventure!',
+          '🗺️'
+        );
+      }
+    }
+
+    function startWorld(worldId, stage = 'hook', dayNum = null) {
+      AudioEngine.playPluck('E4');
+      state.activeWorld = worldId;
+      state.screen = 'world';
+      state.worldStage = stage;
+      if (worldId === 1 && dayNum !== null) {
+        state.w1Day = dayNum;
+      }
+      state.practiceIdx = 0;
+      state.practiceBuildSelection = [];
+      state.practiceWrongAttempts = 0;
+      state.practiceShowCue = false;
+      if (worldId === 1) {
+        const dObj = WEEK1_DAYS[state.w1Day - 1];
+        if (dObj && dObj.traceIndices.length > 0) state.w1TraceIdx = dObj.traceIndices[0];
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setWorldStage(stage) {
+      AudioEngine.playPluck('G4');
+      state.worldStage = stage;
+      state.practiceIdx = 0;
+      state.practiceBuildSelection = [];
+      state.practiceWrongAttempts = 0;
+      state.practiceShowCue = false;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setW1Day(dayNum) {
+      AudioEngine.playPluck();
+      state.w1Day = dayNum;
+      state.worldStage = 'hook';
+      state.w1StretchMode = 'short';
+      state.w1SnapLeft = null;
+      state.w1SnapRight = null;
+      state.d1ExploreStep = 1;
+      state.practiceIdx = 0;
+      state.practiceBuildSelection = [];
+      state.practiceWrongAttempts = 0;
+      state.practiceShowCue = false;
+      const dObj = WEEK1_DAYS[dayNum - 1];
+      if (dObj && dObj.traceIndices.length > 0) {
+        state.w1TraceIdx = dObj.traceIndices[0];
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================================
+       6. WORLD 1 & DAY 1 INTERACTIVE HANDLERS
+       ========================================================================= */
+    function wakeSafariBubble(char) {
+      const item = WORLD1_BUBBLES.find(b => b.char === char);
+      if (!item) return;
+      state.w1Awakened.add(char);
+      state.masteredSkills.add(char);
+      AudioEngine.playPluck(item.type === 'long' ? 'G4' : 'C4');
+      AudioEngine.speak(`${item.char}, ${item.word}`);
+      render();
+    }
+
+    function tapD1MangoOrb(orbIdx) {
+      const orb = DAY1_MANGO_ORBS[orbIdx];
+      if (!orb) return;
+      state.d1MangoHint = orb.hint;
+      if (orb.correct) {
+        state.d1MangoSolved = true;
+        state.w1Awakened.add('आ');
+        state.masteredSkills.add('आ');
+        state.masteredSkills.add('आम');
+        AudioEngine.playSuccess();
+        AudioEngine.speak('आ ... आम');
+        render();
+      } else {
+        AudioEngine.playGentleTryAgain();
+        AudioEngine.speak(`${orb.char}, ${orb.sample}`);
+        render();
+        const el = document.getElementById(`d1-orb-${orbIdx}`);
+        if (el) {
+          el.classList.remove('animate-gentle-wobble');
+          void el.offsetWidth;
+          el.classList.add('animate-gentle-wobble');
+        }
+      }
+    }
+
+    function wakeD1Sample(char) {
+      const samples = DAY1_WORD_FAMILIES[char];
+      const idx = state.d1WordSampleIdx[char] || 0;
+      const sample = samples[idx];
+      state.w1Awakened.add(char);
+      state.masteredSkills.add(char);
+      AudioEngine.playPluck(char === 'आ' ? 'G4' : 'C4');
+      AudioEngine.speak(`${char}, ${sample.word}`);
+      render();
+    }
+
+    function cycleD1WordSample(char) {
+      const samples = DAY1_WORD_FAMILIES[char];
+      state.d1WordSampleIdx[char] = ((state.d1WordSampleIdx[char] || 0) + 1) % samples.length;
+      wakeD1Sample(char);
+    }
+
+    function tapD1Greeting(optIdx) {
+      const scene = DAY1_GREETING_SCENES[state.d1GreetingStep];
+      if (!scene) return;
+      const opt = scene.options[optIdx];
+      if (opt.correct) {
+        state.masteredSkills.add(opt.word);
+        AudioEngine.playSuccess();
+        AudioEngine.speak(opt.word);
+        showToast(scene.npcSpeech, '🌟');
+        state.d1GreetingStep++;
+        render();
+      } else {
+        AudioEngine.playGentleTryAgain();
+        AudioEngine.speak(opt.word);
+        const btn = document.getElementById(`d1-greet-${optIdx}`);
+        if (btn) {
+          btn.classList.remove('animate-gentle-wobble');
+          void btn.offsetWidth;
+          btn.classList.add('animate-gentle-wobble');
+        }
+        showToast(`That says "${opt.word}"! Try the other greeting bubble!`, '💛');
+      }
+    }
+
+    function resetD1Greeting() {
+      state.d1GreetingStep = 0;
+      AudioEngine.playPluck();
+      render();
+    }
+
+    function setD1ExploreStep(step) {
+      state.d1ExploreStep = step;
+      AudioEngine.playPluck();
+      if (step === 4 && ![0, 1].includes(state.w1TraceIdx)) {
+        state.w1TraceIdx = 0;
+      }
+      render();
+    }
+
+    function setD1StretchSlider(val) {
+      const num = Number(val);
+      state.d1StretchValue = num;
+      state.w1StretchMode = num === 1 ? 'long' : 'short';
+      AudioEngine.playMatraSnap(num === 1 ? 'G4' : 'C4');
+      AudioEngine.speak(num === 1 ? 'आ ... आम' : 'अ ... अनार');
+      render();
+    }
+
+    function answerD1Predict(chosenChar) {
+      const item = DAY1_PREDICT_ITEMS[state.d1PredictIdx];
+      if (!item) return;
+      if (chosenChar === item.answer) {
+        state.d1PredictSolved.add(item.id);
+        state.masteredSkills.add(item.answer);
+        AudioEngine.playSuccess();
+        AudioEngine.speak(`${item.answer} ... ${item.word}`);
+        const nextIdx = DAY1_PREDICT_ITEMS.findIndex(x => !state.d1PredictSolved.has(x.id));
+        if (nextIdx >= 0) state.d1PredictIdx = nextIdx;
+        render();
+      } else {
+        AudioEngine.playGentleTryAgain();
+        AudioEngine.speak(chosenChar);
+        const btn = document.getElementById(`d1-pred-${chosenChar === 'अ' ? 'short' : 'long'}`);
+        if (btn) {
+          btn.classList.remove('animate-gentle-wobble');
+          void btn.offsetWidth;
+          btn.classList.add('animate-gentle-wobble');
+        }
+        showToast(item.answer === 'आ'
+          ? `Listen! "${item.word}" stretches wide with "आ"! 🦒`
+          : `Listen! "${item.word}" starts with a quick hop "अ"! 🐇`, '💛');
+      }
+    }
+
+    function resetD1Predict() {
+      state.d1PredictSolved = new Set();
+      state.d1PredictIdx = 0;
+      AudioEngine.playPluck();
+      render();
+    }
+
+    function toggleD1RuleFlip() {
+      state.d1RuleFlipped = !state.d1RuleFlipped;
+      AudioEngine.playMatraSnap(state.d1RuleFlipped ? 'G4' : 'C4');
+      AudioEngine.speak(state.d1RuleFlipped ? 'आ, आम' : 'अ, अनार');
+      render();
+    }
+
+    function toggleW1Stretch(mode) {
+      const dayObj = WEEK1_DAYS[state.w1Day - 1];
+      state.w1StretchMode = mode;
+      if (dayObj && dayObj.pairLab) {
+        const target = mode === 'long' ? dayObj.pairLab.long : dayObj.pairLab.short;
+        AudioEngine.playMatraSnap(mode === 'long' ? 'G4' : 'C4');
+        AudioEngine.speak(`${target.char} ... ${target.word}`);
+      }
+      render();
+    }
+
+    function selectW1SnapTile(side, char) {
+      AudioEngine.playPluck(side === 'left' ? 'D4' : 'F4');
+      AudioEngine.speak(char);
+      if (side === 'left') state.w1SnapLeft = char;
+      if (side === 'right') state.w1SnapRight = char;
+      if (state.w1SnapLeft && state.w1SnapRight) {
+        const combined = state.w1SnapLeft + state.w1SnapRight;
+        if (WEEK1_TWO_LETTER_DICT[combined]) {
+          state.w1BuiltTwoLetter.add(combined);
+          state.masteredSkills.add(combined);
+          AudioEngine.playSuccess();
+          setTimeout(() => AudioEngine.speak(combined), 180);
+          showToast(`You read "${combined}" (${WEEK1_TWO_LETTER_DICT[combined].english})!`, WEEK1_TWO_LETTER_DICT[combined].emoji);
+        } else {
+          AudioEngine.playGentleTryAgain();
+          showToast(`"${combined}" isn’t on today’s shelf yet — try another pair!`, '🧲');
+        }
+      }
+      render();
+    }
+
+    function clearW1Snap() {
+      state.w1SnapLeft = null;
+      state.w1SnapRight = null;
+      AudioEngine.playPluck('C4');
+      render();
+    }
+
+    function sortW1Twin(char, chosenType) {
+      const item = WORLD1_BUBBLES.find(b => b.char === char);
+      if (!item) return;
+      if (item.type === chosenType) {
+        state.w1SortedTwins[char] = chosenType;
+        state.masteredSkills.add(char);
+        AudioEngine.playSuccess();
+        AudioEngine.speak(`${item.char}, ${item.word}`);
+        const nextIdx = WORLD1_BUBBLES.findIndex(b => !state.w1SortedTwins[b.char]);
+        if (nextIdx >= 0) state.w1ActiveSorterIdx = nextIdx;
+        render();
+      } else {
+        AudioEngine.playGentleTryAgain();
+        AudioEngine.speak(item.char);
+        showToast(item.type === 'long' ? `Stretch! "${item.char}" is a Long Giraffe Stretch 🦒` : `Quick hop! "${item.char}" is a Short Rabbit Hop 🐇`, '💛');
+      }
+    }
+
+    function toggleW1Scavenger(word) {
+      const item = WEEK1_SCAVENGER_ITEMS.find(x => x.word === word);
+      if (!item) return;
+      if (state.w1ScavengerFound.has(word)) {
+        state.w1ScavengerFound.delete(word);
+        AudioEngine.playPluck('C4');
+      } else {
+        state.w1ScavengerFound.add(word);
+        AudioEngine.playSuccess();
+        AudioEngine.speak(item.word);
+      }
+      render();
+    }
+
+    function selectTraceLetter(idx) {
+      state.w1TraceIdx = idx;
+      const letter = WORLD1_TRACE_LETTERS[idx];
+      AudioEngine.playPluck('E4');
+      if (letter) AudioEngine.speak(letter.char);
+      render();
+    }
+
+    /* =========================================================================
+       7. WORLDS 2, 3, 4 INTERACTIVE HANDLERS
+       ========================================================================= */
+    function addW2BridgeTile(char) {
+      if (state.w2BridgeTiles.length >= 3) {
+        state.w2BridgeTiles = [];
+      }
+      state.w2BridgeTiles.push(char);
+      AudioEngine.playPluck('E4');
+      AudioEngine.speak(char);
+      const word = state.w2BridgeTiles.join('');
+      if (WORLD2_BRIDGE_WORDS[word]) {
+        state.w2BuiltWords.add(word);
+        state.masteredSkills.add(word);
+        AudioEngine.playSuccess();
+        setTimeout(() => AudioEngine.speak(word), 200);
+        showToast(`Bridge Built! ${word} = ${WORLD2_BRIDGE_WORDS[word].english}!`, WORLD2_BRIDGE_WORDS[word].emoji);
+      }
+      render();
+    }
+
+    function clearW2Bridge() {
+      state.w2BridgeTiles = [];
+      AudioEngine.playPluck('C4');
+      render();
+    }
+
+    function selectW3Consonant(char) {
+      state.w3SelectedConsonant = char;
+      const syl = char + state.w3SelectedMatra;
+      state.w3TriedSyllables.add(syl);
+      state.masteredSkills.add(syl);
+      const mObj = WORLD3_MATRAS.find(m => m.sign === state.w3SelectedMatra);
+      AudioEngine.playMatraSnap(mObj ? mObj.note : 'E4');
+      const ex = WORLD3_SYLLABLE_EXAMPLES[syl];
+      AudioEngine.speak(ex ? `${syl}, ${ex.word}` : syl);
+      render();
+    }
+
+    function selectW3Matra(sign) {
+      state.w3SelectedMatra = sign;
+      const syl = state.w3SelectedConsonant + sign;
+      state.w3TriedSyllables.add(syl);
+      state.masteredSkills.add(syl);
+      const mObj = WORLD3_MATRAS.find(m => m.sign === sign);
+      AudioEngine.playMatraSnap(mObj ? mObj.note : 'E4');
+      const ex = WORLD3_SYLLABLE_EXAMPLES[syl];
+      AudioEngine.speak(ex ? `${syl}, ${ex.word}` : syl);
+      render();
+    }
+
+    function handleMatraDragStart(ev, sign) {
+      ev.dataTransfer.setData('text/plain', sign);
+    }
+    function handleMatraDragOver(ev) {
+      ev.preventDefault();
+    }
+    function handleMatraDrop(ev) {
+      ev.preventDefault();
+      const sign = ev.dataTransfer.getData('text/plain');
+      selectW3Matra(sign);
+    }
+
+    function toggleW3All30() {
+      state.w3ShowAll30 = !state.w3ShowAll30;
+      AudioEngine.playPluck('G4');
+      render();
+    }
+
+    function setW4Order(part, val) {
+      if (part === 'num') state.w4OrderNum = val;
+      if (part === 'color') state.w4OrderColor = val;
+      if (part === 'item') state.w4OrderItem = val;
+      AudioEngine.playPluck('G4');
+      const sentence = `मुझे ${state.w4OrderNum} ${state.w4OrderColor} ${state.w4OrderItem} चाहिए`;
+      AudioEngine.speak(sentence);
+      render();
+    }
+
+    function setW4BazaarTab(tab) {
+      state.w4BazaarTab = tab;
+      AudioEngine.playPluck('E4');
+      render();
+    }
+
+    /* =========================================================================
+       8. PRACTICE LADDER ENGINE (SAFE FAILURE + SMART REVIEW TRACKING)
+       ========================================================================= */
+    function getActiveChallenges() {
+      if (state.activeWorld === 1) return WEEK1_DAYS[state.w1Day - 1].challenges;
+      if (state.activeWorld === 2) return WORLD2_CHALLENGES;
+      if (state.activeWorld === 3) return WORLD3_CHALLENGES;
+      return WORLD4_CHALLENGES;
+    }
+
+    function advancePracticeChallenge() {
+      const list = getActiveChallenges();
+      state.practiceBuildSelection = [];
+      state.practiceWrongAttempts = 0;
+      state.practiceShowCue = false;
+      if (state.practiceIdx + 1 < list.length) {
+        state.practiceIdx++;
+        render();
+      } else {
+        if (state.activeWorld === 1) {
+          state.w1CompletedDays.add(state.w1Day);
+          if (state.w1Day === 5 || state.w1CompletedDays.size >= 5) {
+            state.completedWorlds.add(1);
+          }
+        } else {
+          state.completedWorlds.add(state.activeWorld);
+        }
+        state.worldStage = 'complete';
+        AudioEngine.playSuccess();
+        render();
+      }
+    }
+
+    function answerPracticeOption(optIdx) {
+      const list = getActiveChallenges();
+      const ch = list[state.practiceIdx];
+      const opt = ch.options[optIdx];
+      if (!opt) return;
+
+      if (opt.correct) {
+        state.masteredSkills.add(ch.skill);
+        state.smartReviewQueue.delete(ch.skill);
+        AudioEngine.playSuccess();
+        AudioEngine.speak(ch.fullWord || ch.targetHindi);
+        showToast(`Spot on! ${ch.fullWord || ch.targetHindi} (${ch.targetPhonetic})!`, '🎉');
+        setTimeout(advancePracticeChallenge, 750);
+      } else {
+        state.practiceWrongAttempts++;
+        state.smartReviewQueue.add(ch.skill);
+        if (state.practiceWrongAttempts >= 1) state.practiceShowCue = true;
+        AudioEngine.playGentleTryAgain();
+        AudioEngine.speak(opt.text);
+        render();
+        const btn = document.getElementById(`prac-opt-${optIdx}`);
+        if (btn) {
+          btn.classList.remove('animate-gentle-wobble');
+          void btn.offsetWidth;
+          btn.classList.add('animate-gentle-wobble');
+        }
+        showToast(`That says "${opt.text}"! Listen again & try the glowing cue!`, '💛');
+      }
+    }
+
+    function tapPracticeBuildTile(poolIdx) {
+      const list = getActiveChallenges();
+      const ch = list[state.practiceIdx];
+      const tile = ch.pool[poolIdx];
+      if (!tile) return;
+
+      const expectedNext = ch.answerTiles[state.practiceBuildSelection.length];
+      AudioEngine.speak(tile.text);
+
+      if (tile.text === expectedNext) {
+        AudioEngine.playMatraSnap('G4');
+        state.practiceBuildSelection.push(tile.text);
+        state.practiceShowCue = false;
+        render();
+
+        if (state.practiceBuildSelection.length === ch.answerTiles.length) {
+          state.masteredSkills.add(ch.skill);
+          state.smartReviewQueue.delete(ch.skill);
+          AudioEngine.playSuccess();
+          setTimeout(() => AudioEngine.speak(ch.targetHindi), 220);
+          showToast(`You built "${ch.targetHindi}" (${ch.targetPhonetic})!`, ch.emoji || '🌟');
+          setTimeout(advancePracticeChallenge, 900);
+        }
+      } else {
+        state.practiceWrongAttempts++;
+        state.smartReviewQueue.add(ch.skill);
+        state.practiceShowCue = true;
+        AudioEngine.playGentleTryAgain();
+        render();
+        const btn = document.getElementById(`prac-pool-${poolIdx}`);
+        if (btn) {
+          btn.classList.remove('animate-gentle-wobble');
+          void btn.offsetWidth;
+          btn.classList.add('animate-gentle-wobble');
+        }
+        showToast(`That’s "${tile.text}" — try the glowing next sound tile!`, '🧲');
+      }
+    }
+
+    function clearPracticeBuild() {
+      state.practiceBuildSelection = [];
+      AudioEngine.playPluck('C4');
+      render();
+    }
+
+    /* =========================================================================
+       9. RESPONSIVE SPARKLE LETTER TRACING CANVAS
+       ========================================================================= */
+    let traceState = {
+      drawing: false,
+      strokes: [],
+      currentStroke: [],
+      sparkles: [],
+      animId: null
+    };
+
+    function initTraceCanvas() {
+      const container = document.getElementById('trace-container');
+      const canvas = document.getElementById('trace-canvas');
+      if (!container || !canvas) return;
+      const ctx = canvas.getContext('2d');
+      const letterObj = WORLD1_TRACE_LETTERS[state.w1TraceIdx] || WORLD1_TRACE_LETTERS[0];
+
+      function resizeCanvas() {
+        const rect = container.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(260, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(240, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawTraceFrame(ctx, rect.width, rect.height, letterObj.char);
+      }
+
+      resizeCanvas();
+
+      function getPos(ev) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      function spawnSparkles(x, y) {
+        const colors = ['#F97316', '#FBBF24', '#0F766E', '#EC4899', '#38BDF8'];
+        for (let i = 0; i < 3; i++) {
+          traceState.sparkles.push({
+            x, y,
+            vx: (Math.random() - 0.5) * 2.8,
+            vy: (Math.random() - 0.5) * 2.8 - 0.6,
+            r: 2.5 + Math.random() * 3.5,
+            alpha: 1,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      }
+
+      function startDraw(ev) {
+        ev.preventDefault();
+        traceState.drawing = true;
+        const p = getPos(ev);
+        traceState.currentStroke = [p];
+        traceState.strokes.push(traceState.currentStroke);
+        spawnSparkles(p.x, p.y);
+        AudioEngine.playPluck('G4');
+      }
+
+      function moveDraw(ev) {
+        if (!traceState.drawing) return;
+        ev.preventDefault();
+        const p = getPos(ev);
+        traceState.currentStroke.push(p);
+        spawnSparkles(p.x, p.y);
+      }
+
+      function endDraw() {
+        if (!traceState.drawing) return;
+        traceState.drawing = false;
+        const totalPts = traceState.strokes.reduce((sum, s) => sum + s.length, 0);
+        if (totalPts > 18 && !state.w1TracedSet.has(letterObj.char)) {
+          state.w1TracedSet.add(letterObj.char);
+          state.masteredSkills.add(letterObj.char);
+          AudioEngine.playSuccess();
+          AudioEngine.speak(letterObj.char);
+          showToast(`Sparkle Tracing Complete for "${letterObj.char}"!`, '✨');
+        }
+      }
+
+      canvas.onmousedown = startDraw;
+      canvas.onmousemove = moveDraw;
+      window.onmouseup = endDraw;
+      canvas.ontouchstart = startDraw;
+      canvas.ontouchmove = moveDraw;
+      canvas.ontouchend = endDraw;
+
+      if (traceState.animId) cancelAnimationFrame(traceState.animId);
+      function tick() {
+        const c = document.getElementById('trace-canvas');
+        const box = document.getElementById('trace-container');
+        if (!c || !box) return;
+        const rect = box.getBoundingClientRect();
+        drawTraceFrame(ctx, rect.width, rect.height, letterObj.char);
+        traceState.animId = requestAnimationFrame(tick);
+      }
+      tick();
+    }
+
+    function drawTraceFrame(ctx, w, h, char) {
+      ctx.clearRect(0, 0, w, h);
+
+      // Soft guide lines
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.22)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      ctx.moveTo(24, h * 0.30);
+      ctx.lineTo(w - 24, h * 0.30);
+      ctx.moveTo(24, h * 0.78);
+      ctx.lineTo(w - 24, h * 0.78);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Oversized ghost Devanagari letter
+      ctx.save();
+      ctx.font = `800 ${Math.min(w * 0.44, h * 0.68)}px "Noto Sans Devanagari", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(249, 115, 22, 0.14)';
+      ctx.fillText(char, w / 2, h * 0.54);
+      ctx.strokeStyle = 'rgba(249, 115, 22, 0.42)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7, 6]);
+      ctx.strokeText(char, w / 2, h * 0.54);
+      ctx.restore();
+
+      // Drawn rainbow strokes
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (const stroke of traceState.strokes) {
+        if (stroke.length < 2) continue;
+        ctx.beginPath();
+        ctx.moveTo(stroke[0].x, stroke[0].y);
+        for (let i = 1; i < stroke.length; i++) {
+          ctx.lineTo(stroke[i].x, stroke[i].y);
+        }
+        ctx.strokeStyle = '#F97316';
+        ctx.lineWidth = 14;
+        ctx.stroke();
+        ctx.strokeStyle = '#FDE047';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+      }
+
+      // Sparkle particles
+      for (let i = traceState.sparkles.length - 1; i >= 0; i--) {
+        const sp = traceState.sparkles[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.alpha -= 0.032;
+        if (sp.alpha <= 0) {
+          traceState.sparkles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = sp.alpha;
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function clearTraceCanvas() {
+      traceState.strokes = [];
+      traceState.sparkles = [];
+      AudioEngine.playPluck('C4');
+    }
+
+    /* =========================================================================
+       10. TEACHER / PARENT PIN-GATED DRAWER
+       ========================================================================= */
+    function openParentModal() {
+      state.parentModalOpen = true;
+      state.parentPinError = '';
+      renderParentModal();
+    }
+
+    function closeParentModal() {
+      state.parentModalOpen = false;
+      renderParentModal();
+    }
+
+    function submitParentPin(ev) {
+      ev.preventDefault();
+      const input = document.getElementById('parent-pin-input');
+      const val = input ? input.value.trim() : '';
+      if (val === '1234') {
+        state.parentUnlocked = true;
+        state.parentPinError = '';
+        AudioEngine.playSuccess();
+      } else {
+        state.parentPinError = 'Hint: Default demo PIN is 1234';
+        AudioEngine.playGentleTryAgain();
+      }
+      renderParentModal();
+    }
+
+    function renderParentModal() {
+      const root = document.getElementById('parent-modal-root');
+      if (!root) return;
+      if (!state.parentModalOpen) {
+        root.innerHTML = '';
+        return;
+      }
+
+      const masteredList = Array.from(state.masteredSkills);
+      const reviewList = Array.from(state.smartReviewQueue);
+
+      root.innerHTML = `
+        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) closeParentModal()">
+          <div class="bg-cream rounded-3xl border-4 border-amber-300 shadow-2xl w-full max-w-3xl max-h-[88vh] overflow-y-auto p-5 sm:p-6 space-y-5 animate-spring-pop">
+            <div class="flex items-center justify-between gap-3 border-b border-amber-200 pb-3">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-peacock">Grown-Up Control Panel</span>
+                <h3 class="font-display text-2xl font-bold text-ink">Teacher & Parent Drawer</h3>
+              </div>
+              <button onclick="closeParentModal()" class="btn-3d px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-600">✕ Close</button>
+            </div>
+
+            ${!state.parentUnlocked ? `
+              <form onsubmit="submitParentPin(event)" class="bg-white rounded-2xl p-6 border-2 border-amber-200 text-center space-y-4 max-w-sm mx-auto">
+                <div class="text-4xl">🔐</div>
+                <div class="font-display text-xl font-bold text-ink">Enter Grown-Up PIN</div>
+                <p class="text-xs font-semibold text-slate-500">Demo PIN: <strong class="text-ink">1234</strong></p>
+                <input id="parent-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="1234"
+                  class="w-40 text-center text-2xl font-extrabold tracking-widest px-4 py-2.5 rounded-2xl border-2 border-amber-300 focus:outline-none focus:border-marigold" />
+                ${state.parentPinError ? `<div class="text-xs font-bold text-orange-700">${state.parentPinError}</div>` : ''}
+                <div>
+                  <button type="submit" class="btn-3d px-6 py-2.5 rounded-2xl bg-peacock text-white font-display font-bold text-lg">Unlock Drawer</button>
+                </div>
+              </form>
+            ` : `
+              <!-- Live Mastery & Smart Review Summary -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-white rounded-2xl p-4 border-2 border-emerald-200 space-y-2">
+                  <h4 class="font-display font-bold text-emerald-900">🌟 Mastered Letters & Words (${masteredList.length})</h4>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${masteredList.length > 0
+                      ? masteredList.map(s => `<span class="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 font-hindi font-bold text-sm text-emerald-900">${s}</span>`).join('')
+                      : '<span class="text-xs font-semibold text-slate-500">Skills will appear here as your child explores!</span>'}
+                  </div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border-2 border-amber-200 space-y-2">
+                  <h4 class="font-display font-bold text-amber-900">🔁 Smart Review Queue (${reviewList.length})</h4>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${reviewList.length > 0
+                      ? reviewList.map(s => `<span class="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-300 font-hindi font-bold text-sm text-amber-950">${s}</span>`).join('')
+                      : '<span class="text-xs font-semibold text-slate-500">Zero tricky sounds queued right now — smooth sailing!</span>'}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Detailed Week 1 Lesson Plan + Day 1 15-Min Script -->
+              <div class="bg-white rounded-2xl p-4 border-2 border-slate-200 space-y-3">
+                <h4 class="font-display font-bold text-ink">📅 Detailed Week 1 Lesson Plan (Days 1–5)</h4>
+                <div class="space-y-2">
+                  ${WEEK1_DAYS.map(d => `
+                    <details ${d.day === 1 ? 'open' : ''} class="bg-amber-50/70 rounded-xl p-3 border border-amber-200">
+                      <summary class="font-bold text-sm text-ink cursor-pointer flex items-center justify-between">
+                        <span>${state.w1CompletedDays.has(d.day) ? '✅' : '⬜'} ${d.title} (<span class="font-hindi">${d.shortTitle}</span>)</span>
+                        <button onclick="event.preventDefault(); closeParentModal(); startWorld(1, 'hook', ${d.day});" class="text-xs text-peacock underline">Open</button>
+                      </summary>
+                      <div class="mt-2 space-y-1.5 text-xs font-semibold text-slate-600 pl-2">
+                        <div><strong>Focus Sounds:</strong> <span class="font-hindi font-bold text-ink">${d.focusSounds.join(', ')}</span></div>
+                        ${d.snapTargets ? `<div><strong>2-Letter Reading Words:</strong> <span class="font-hindi font-bold text-ink">${d.snapTargets.join(', ')}</span></div>` : ''}
+                        ${d.sessionScript ? `
+                          <div class="bg-white rounded-xl p-2.5 border border-amber-200 space-y-1 my-1.5">
+                            <div class="font-extrabold text-amber-900">⏱️ 15-Minute Live Guided Script (Day 1):</div>
+                            ${d.sessionScript.map(line => `<div class="text-[11px] leading-snug text-slate-700">• ${line}</div>`).join('')}
+                            <div class="pt-1 flex flex-wrap gap-1.5 text-[11px]">
+                              <span class="px-2 py-0.5 rounded-full ${state.d1MangoSolved ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-100 text-slate-500'}">🥭 Mango Orb ${state.d1MangoSolved ? '✓' : ''}</span>
+                              <span class="px-2 py-0.5 rounded-full ${state.d1GreetingStep >= 2 ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-100 text-slate-500'}">🙏 Greetings ${state.d1GreetingStep}/2</span>
+                              <span class="px-2 py-0.5 rounded-full ${state.d1PredictSolved.size >= 4 ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-100 text-slate-500'}">👂 Predict ${state.d1PredictSolved.size}/4</span>
+                              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">📖 2-Letter Built ${d.snapTargets.filter(t => state.w1BuiltTwoLetter.has(t)).length}/4</span>
+                            </div>
+                          </div>
+                        ` : ''}
+                        <div><strong>Play-at-Home:</strong> ${d.homeTip}</div>
+                        <div class="pt-1"><strong>Practice Key (${d.challenges.length} Steps):</strong>
+                          ${d.challenges.map((c, idx) => `<span class="inline-block mr-2">#${idx + 1} [${c.tier}] <span class="font-hindi font-bold text-ink">${c.fullWord || c.targetHindi}</span></span>`).join('')}
+                        </div>
+                      </div>
+                    </details>
+                  `).join('')}
+                </div>
+
+                <!-- Worlds 2–4 Complete Answer Keys -->
+                <h4 class="font-display font-bold text-ink pt-2">🗝️ Worlds 2–4 Practice Answer Keys</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                  ${[
+                    { label: 'World 2 (Word Builders)', list: WORLD2_CHALLENGES },
+                    { label: 'World 3 (Matra Magic)', list: WORLD3_CHALLENGES },
+                    { label: 'World 4 (Comic Bazaar)', list: WORLD4_CHALLENGES },
+                  ].map(g => `
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-1">
+                      <div class="font-extrabold text-ink">${g.label}</div>
+                      ${g.list.map((c, i) => `<div class="text-slate-600">#${i + 1} [${c.tier}]: <span class="font-hindi font-bold text-ink">${c.fullWord || c.targetHindi}</span> (${c.targetPhonetic})</div>`).join('')}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- 4-Week Starter Roadmap Table -->
+              <div class="bg-white rounded-2xl p-4 border-2 border-slate-200 overflow-x-auto">
+                <h4 class="font-display font-bold text-ink mb-2">🗺️ Four-Week Starter Roadmap</h4>
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-slate-500">
+                      <th class="py-1.5 pr-2">Week</th>
+                      <th class="py-1.5 pr-2">World</th>
+                      <th class="py-1.5 pr-2">Core Sounds & Words</th>
+                      <th class="py-1.5">Play-at-Home Extension</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 font-semibold text-slate-700">
+                    <tr><td class="py-2 pr-2 font-bold">Week 1</td><td class="py-2 pr-2">Sound Safari</td><td class="py-2 pr-2 font-hindi">अ–ऊ; नमस्ते, आम, पानी, घर</td><td class="py-2">Spot 3 home items starting with A or Aa</td></tr>
+                    <tr><td class="py-2 pr-2 font-bold">Week 2</td><td class="py-2 pr-2">Word Builders</td><td class="py-2 pr-2 font-hindi">क, म, न, ल, र, प; कमल, नल, फल, मन</td><td class="py-2">Build 3 real words with paper tiles</td></tr>
+                    <tr><td class="py-2 pr-2 font-bold">Week 3</td><td class="py-2 pr-2">Matra Magic</td><td class="py-2 pr-2 font-hindi">ा, ि, ी, ु (30 unlocked words!)</td><td class="py-2">Stretch a syllable game (ka → kaa)</td></tr>
+                    <tr><td class="py-2 pr-2 font-bold">Week 4</td><td class="py-2 pr-2">Comic Bazaar</td><td class="py-2 pr-2 font-hindi">1–10, colors, मुझे ... चाहिए</td><td class="py-2">Order a pretend snack at home in Hindi</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       11. SHARED INTERACTIVE WIDGETS (TWO-LETTER SNAPPER, TOP NAV)
+       ========================================================================= */
+    function renderTwoLetterSnapper() {
+      const dayObj = WEEK1_DAYS[state.w1Day - 1];
+      const lefts = dayObj.snapLefts || ['अ', 'आ'];
+      const rights = dayObj.snapRights || ['ब', 'म', 'ग', 'ज'];
+      const targets = dayObj.snapTargets || ['अब', 'आम', 'आग', 'आज'];
+      const combined = (state.w1SnapLeft || '') + (state.w1SnapRight || '');
+      const matched = WEEK1_TWO_LETTER_DICT[combined];
+
+      return `
+        <div class="rounded-3xl bg-gradient-to-b from-teal-50 to-emerald-50 p-4 sm:p-5 border-2 border-teal-200 space-y-4">
+          <!-- Target Word Shelf -->
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            ${targets.map(w => {
+              const info = WEEK1_TWO_LETTER_DICT[w];
+              const done = state.w1BuiltTwoLetter.has(w);
+              return `
+                <button onclick="AudioEngine.playPluck(); AudioEngine.speak('${w}', { slow: true, slowText: '${info.slow}' })"
+                  class="px-3 py-1.5 rounded-2xl text-xs font-extrabold border-2 flex items-center gap-1.5 transition
+                  ${done ? 'bg-emerald-500 text-white border-emerald-600 shadow-sm' : 'bg-white text-slate-700 border-teal-200 hover:border-teal-400'}">
+                  <span>${info.emoji}</span>
+                  <span class="font-hindi text-base">${done ? w : '??'}</span>
+                  <span class="phonetic-hint">(${info.phonetic})</span>
+                  ${done ? '<span>✓</span>' : '<span>🔊</span>'}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Magnetic Roof-Bar Stage -->
+          <div class="bg-white rounded-3xl p-5 border-2 border-teal-200 text-center space-y-3">
+            <div class="inline-flex items-center justify-center gap-1 px-7 py-4 rounded-2xl bg-amber-50/70 border-2 border-amber-200 ${matched ? 'shirorekha-bar animate-spring-pop' : ''}">
+              <span class="font-hindi text-6xl font-extrabold ${state.w1SnapLeft ? 'text-ink' : 'text-slate-300'}">${state.w1SnapLeft || '▢'}</span>
+              <span class="font-hindi text-6xl font-extrabold ${state.w1SnapRight ? 'text-ink' : 'text-slate-300'}">${state.w1SnapRight || '▢'}</span>
+            </div>
+            ${matched ? `
+              <div class="flex flex-wrap items-center justify-center gap-2 animate-spring-pop">
+                <span class="text-3xl">${matched.emoji}</span>
+                <span class="font-hindi text-2xl font-extrabold text-peacock">${combined}</span>
+                <span class="phonetic-hint text-sm font-bold text-slate-600">(${matched.phonetic} — ${matched.english})</span>
+                <button onclick="AudioEngine.speak('${combined}')" class="px-3 py-1 rounded-xl bg-peacock text-white text-xs font-bold">🔊 Hear</button>
+                <button onclick="AudioEngine.speak('${combined}', { slow: true, slowText: '${matched.slow}' })" class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">🐢 Slow</button>
+              </div>
+            ` : `
+              <div class="text-xs font-bold text-slate-500">Tap 1 Starter tile on the left + 1 Ending tile on the right to weld a real word!</div>
+            `}
+          </div>
+
+          <!-- Two Tile Banks -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-white/80 rounded-2xl p-3 border border-teal-200 space-y-2">
+              <div class="text-xs font-extrabold uppercase text-amber-800">1. Pick Starter Sound</div>
+              <div class="flex flex-wrap gap-2">
+                ${lefts.map(ch => `
+                  <button onclick="selectW1SnapTile('left', '${ch}')"
+                    class="tile-3d w-14 h-14 rounded-2xl font-hindi text-3xl font-extrabold border-2
+                    ${state.w1SnapLeft === ch ? 'bg-marigold text-white border-orange-600' : 'bg-amber-50 hover:bg-amber-100 text-ink border-amber-300'}">
+                    ${ch}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="bg-white/80 rounded-2xl p-3 border border-teal-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase text-peacock">2. Snap Ending Sound</span>
+                <button onclick="clearW1Snap()" class="text-xs font-bold text-slate-500 underline">↺ Clear</button>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${rights.map(ch => `
+                  <button onclick="selectW1SnapTile('right', '${ch}')"
+                    class="tile-3d w-14 h-14 rounded-2xl font-hindi text-3xl font-extrabold border-2
+                    ${state.w1SnapRight === ch ? 'bg-peacock text-white border-teal-800' : 'bg-teal-50 hover:bg-teal-100 text-ink border-teal-300'}">
+                    ${ch}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTopNav() {
+      return `
+        <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-amber-200/80 px-3 sm:px-6 py-2.5">
+          <div class="max-w-5xl mx-auto flex items-center justify-between gap-2 flex-wrap">
+            <!-- Brand / Back to Map -->
+            <div class="flex items-center gap-2">
+              <button onclick="goToMap()" class="flex items-center gap-2 group text-left">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-mango to-marigold flex items-center justify-center text-white font-hindi text-2xl font-extrabold shadow-sm">अ</div>
+                <div>
+                  <div class="font-display text-xl font-extrabold text-ink leading-none">SwarQuest</div>
+                  <div class="text-[11px] font-bold text-amber-800 focus-hide">Sound-First Hindi Studio</div>
+                </div>
+              </button>
+              ${state.screen !== 'map' ? `
+                <button onclick="goToMap()" class="focus-hide ml-1 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-extrabold text-amber-950">
+                  🗺️ Map
+                </button>
+              ` : ''}
+            </div>
+
+            <!-- Controls Cluster -->
+            <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+              <button onclick="togglePhonetics()" title="Toggle English phonetic helper"
+                class="focus-hide px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition
+                ${state.showPhonetics ? 'bg-amber-100 text-amber-950 border-amber-300' : 'bg-white text-slate-500 border-slate-200'}">
+                🔤 ${state.showPhonetics ? 'Paani ON' : 'Hindi Only'}
+              </button>
+
+              <button onclick="toggleFocusMode()" title="Hide navigation and badges for calm focus"
+                class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition
+                ${state.focusMode ? 'bg-peacock text-white border-teal-800' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+                🎯 ${state.focusMode ? 'Exit Focus' : 'Focus'}
+              </button>
+
+              <button onclick="AudioEngine.toggleGroove()" title="Calm instrumental groove"
+                class="focus-hide px-2.5 py-1.5 rounded-xl text-xs font-extrabold border-2 transition
+                ${AudioEngine.grooveOn && !AudioEngine.muted ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-white text-slate-600 border-slate-200'}">
+                🎵 ${AudioEngine.grooveOn && !AudioEngine.muted ? 'Groove' : 'Music'}
+              </button>
+
+              <button onclick="AudioEngine.toggleMute()" title="Always-visible sound mute switch"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border-2 transition
+                ${AudioEngine.muted ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-white text-slate-700 border-slate-200'}">
+                ${AudioEngine.muted ? '🔇 Muted' : '🔊 Sound'}
+              </button>
+
+              <button onclick="openParentModal()" title="Teacher & Parent Progress Drawer"
+                class="focus-hide px-2.5 sm:px-3 py-1.5 rounded-xl bg-ink text-white text-xs font-extrabold border-2 border-slate-800 hover:opacity-90">
+                👩‍🏫 Parent
+              </button>
+            </div>
+          </div>
+        </header>
+      `;
+    }
+
+    /* =========================================================================
+       12. SCREEN RENDERERS (SOUND CHECK, ADVENTURE MAP, WORLD STAGES)
+       ========================================================================= */
+    function renderSoundCheckScreen() {
+      const card = SOUND_CHECK_CARDS[state.soundCheckIdx];
+      return `
+        <div class="max-w-2xl mx-auto bg-white rounded-3xl border-2 border-amber-200 shadow-xl p-5 sm:p-8 space-y-6 animate-spring-pop">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-extrabold text-xs">🎧 30-Second Sound Check</span>
+            <span class="text-xs font-extrabold text-slate-500">Card ${state.soundCheckIdx + 1} of ${SOUND_CHECK_CARDS.length}</span>
+          </div>
+
+          <!-- Progress bar -->
+          <div class="w-full h-3 rounded-full bg-amber-100 overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-mango to-marigold transition-all duration-300" style="width:${((state.soundCheckIdx + 1) / SOUND_CHECK_CARDS.length) * 100}%"></div>
+          </div>
+
+          <div class="text-center space-y-3">
+            ${getMascotSVG('happy', 'w-20 h-20 mx-auto')}
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink">${card.prompt}</h2>
+            <div class="flex items-center justify-center gap-2 pt-1">
+              <button onclick="AudioEngine.speak('${card.targetHindi}')" class="btn-3d px-6 py-3 rounded-2xl bg-marigold text-white font-display text-xl font-bold">
+                🔊 Play Sound
+              </button>
+              <button onclick="AudioEngine.speak('${card.targetHindi}', { slow: true, slowText: '${card.slow}' })" class="btn-3d px-4 py-3 rounded-2xl bg-amber-100 text-amber-950 border border-amber-300 font-bold text-sm">
+                🐢 Slow-Mo
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            ${card.options.map((opt, i) => `
+              <button onclick="answerSoundCheck(${i})" class="tile-3d p-5 rounded-3xl bg-cream hover:bg-amber-50 border-2 border-amber-200 flex flex-col items-center gap-1.5">
+                <span class="text-5xl">${opt.emoji}</span>
+                <span class="font-hindi text-3xl font-extrabold text-ink">${opt.text}</span>
+                <span class="phonetic-hint text-xs font-bold text-slate-600">${opt.phonetic} • ${opt.label}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="text-center">
+            <button onclick="goToMap()" class="text-xs font-bold text-slate-500 underline">Skip straight to Adventure Map →</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdventureMap() {
+      return `
+        <div class="space-y-6">
+          <!-- Hero Welcome Card -->
+          <div class="bg-white rounded-3xl border-2 border-amber-200 shadow-lg p-5 sm:p-7 flex flex-col md:flex-row items-center gap-5">
+            ${getMascotSVG('cheer', 'w-24 h-24')}
+            <div class="flex-1 text-center md:text-left space-y-2">
+              <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                <span class="px-3 py-0.5 rounded-full bg-amber-100 text-amber-950 text-xs font-extrabold">Tinker → Predict → Recover → Name the Rule</span>
+                <span class="px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold">Zero Timers • Unlimited Retries</span>
+              </div>
+              <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-ink leading-tight">
+                Read Your First Hindi Words in Session 1!
+              </h1>
+              <p class="text-sm sm:text-base font-semibold text-slate-600">
+                Start with a playful 30-second Sound Check, or jump right into any of our four interactive worlds below.
+              </p>
+              <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-1">
+                <button onclick="startWorld(1, 'hook', 1)" class="btn-3d px-6 py-3 rounded-2xl bg-gradient-to-r from-mango to-marigold text-white font-display text-lg font-bold">
+                  🚀 Launch Day 1 (Session 1)
+                </button>
+                <button onclick="startSoundCheck()" class="btn-3d px-5 py-3 rounded-2xl bg-teal-50 hover:bg-teal-100 text-peacock border-2 border-teal-300 font-display text-base font-bold">
+                  🎧 30-Sec Sound Check
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Four-World Adventure Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            ${WORLDS_META.map(w => {
+              const isRec = state.recommendedWorld === w.id;
+              const isDone = state.completedWorlds.has(w.id);
+              return `
+                <div class="bg-white rounded-3xl border-2 ${isRec ? 'border-marigold ring-2 ring-amber-200' : w.border} shadow-md p-5 flex flex-col justify-between gap-4">
+                  <div class="space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-center gap-3">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${w.gradient} text-white flex items-center justify-center text-3xl shadow-sm">${w.emoji}</div>
+                        <div>
+                          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">${w.badge}</div>
+                          <h2 class="font-display text-2xl font-bold text-ink leading-tight">${w.title}</h2>
+                        </div>
+                      </div>
+                      ${isDone ? '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">✓ Done</span>'
+                        : isRec ? '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">★ Start Here</span>' : ''}
+                    </div>
+                    <p class="text-sm font-semibold text-slate-600">${w.desc}</p>
+
+                    ${w.id === 1 ? `
+                      <!-- Week 1 Direct 5-Day Jump Pills -->
+                      <div class="bg-amber-50/80 rounded-2xl p-3 border border-amber-200 space-y-2">
+                        <div class="text-[11px] font-extrabold uppercase text-amber-900">Detailed Week 1 Daily Path:</div>
+                        <div class="flex flex-wrap gap-1.5">
+                          ${WEEK1_DAYS.map(d => `
+                            <button onclick="startWorld(1, 'hook', ${d.day})"
+                              class="px-2.5 py-1 rounded-xl text-xs font-extrabold border transition
+                              ${state.w1CompletedDays.has(d.day) ? 'bg-emerald-500 text-white border-emerald-600' : d.day === 1 ? 'bg-marigold text-white border-orange-600' : 'bg-white text-ink border-amber-300 hover:bg-amber-100'}">
+                              D${d.day}: <span class="font-hindi">${d.shortTitle}</span> ${state.w1CompletedDays.has(d.day) ? '✓' : ''}
+                            </button>
+                          `).join('')}
+                        </div>
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <button onclick="startWorld(${w.id}, 'hook')"
+                    class="btn-3d w-full py-3 rounded-2xl bg-gradient-to-r ${w.gradient} text-white font-display text-lg font-bold">
+                    Enter ${w.title.split(':')[1]} →
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       STAGE 1: CONCRETE HOOKS (WORLD 1–4)
+       ========================================================================= */
+    function renderWorldHook(worldId) {
+      if (worldId === 1) {
+        const dayObj = WEEK1_DAYS[state.w1Day - 1];
+
+        // DAY 1 DETAILED HOOK: Hungry Chotu's Mango Orbs + 3-Word Sound Explorer + Greeting Roleplay!
+        if (state.w1Day === 1) {
+          const gScene = DAY1_GREETING_SCENES[Math.min(state.d1GreetingStep, DAY1_GREETING_SCENES.length - 1)];
+          const greetingDone = state.d1GreetingStep >= DAY1_GREETING_SCENES.length;
+
+          return `
+            <div class="space-y-6">
+              <!-- Session 1 Mission Banner -->
+              <div class="flex flex-col sm:flex-row items-center gap-4 bg-gradient-to-r from-amber-50 to-orange-50 rounded-3xl p-4 sm:p-5 border-2 border-amber-200">
+                ${getMascotSVG(state.d1MangoSolved ? 'cheer' : 'thinking', 'w-20 h-20')}
+                <div class="text-center sm:text-left flex-1">
+                  <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
+                    <span class="px-2.5 py-0.5 rounded-full bg-marigold text-white text-[11px] font-extrabold uppercase tracking-wider">Session 1 • Concrete Hook</span>
+                    <span class="text-xs font-extrabold text-amber-800">Zero Worksheets • Sound First!</span>
+                  </div>
+                  <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink">Help Hungry Chotu Find the Mango!</h2>
+                  <p class="text-sm font-semibold text-slate-600">Tap the glowing sound orb that wakes up <strong class="font-hindi text-ink text-base">आम</strong> <span class="phonetic-hint">(Aam — Mango)</span>!</p>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="AudioEngine.speak('आम')" class="btn-3d px-4 py-2.5 rounded-2xl bg-marigold text-white font-bold text-sm">🔊 आम</button>
+                  <button onclick="AudioEngine.speak('आम', { slow: true, slowText: 'आ ... म' })" class="btn-3d px-3 py-2.5 rounded-2xl bg-white text-amber-900 border border-amber-300 font-bold text-sm" title="Slow-Mo">🐢</button>
+                </div>
+              </div>
+
+              <!-- PART 1: Glowing Mango Sound Orb Visual Puzzle -->
+              <div class="rounded-3xl bg-gradient-to-b from-sky-50 via-amber-50/50 to-emerald-50 p-5 border-2 border-amber-200 text-center space-y-4">
+                <div class="flex items-center justify-center gap-4">
+                  <div class="text-5xl sm:text-6xl ${state.d1MangoSolved ? 'animate-spring-pop' : 'animate-pulse'}">🌳</div>
+                  <div class="relative inline-flex flex-col items-center">
+                    <div class="text-6xl sm:text-7xl transition-transform duration-500 ${state.d1MangoSolved ? 'scale-110 -rotate-6' : ''}">🥭</div>
+                    ${state.d1MangoSolved ? `
+                      <span class="mt-1 px-3 py-0.5 rounded-full bg-emerald-500 text-white font-hindi font-extrabold text-lg shadow animate-spring-pop">आम • Aam!</span>
+                    ` : `
+                      <span class="mt-1 px-3 py-0.5 rounded-full bg-white/90 text-amber-900 font-bold text-xs border border-amber-300">Tap the orb for "aa"!</span>
+                    `}
+                  </div>
+                </div>
+
+                <!-- 3 Glowing Sound Orbs -->
+                <div class="flex items-center justify-center gap-3 sm:gap-5 flex-wrap pt-1">
+                  ${DAY1_MANGO_ORBS.map((orb, idx) => `
+                    <button id="d1-orb-${idx}" onclick="tapD1MangoOrb(${idx})"
+                      class="tile-3d w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 flex flex-col items-center justify-center transition
+                      ${state.d1MangoSolved && orb.correct
+                        ? 'bg-gradient-to-br from-emerald-300 to-emerald-500 border-emerald-600 text-white scale-105 shadow-lg'
+                        : 'bg-gradient-to-br from-amber-100 to-mango/40 border-amber-300 hover:border-marigold text-ink'}">
+                      <span class="font-hindi text-4xl sm:text-5xl font-extrabold leading-none">${orb.char}</span>
+                      <span class="phonetic-hint text-[11px] font-extrabold mt-1 ${state.d1MangoSolved && orb.correct ? 'text-white' : 'text-amber-900'}">${orb.phonetic}</span>
+                    </button>
+                  `).join('')}
+                </div>
+
+                ${state.d1MangoHint ? `
+                  <div class="inline-block px-4 py-2 rounded-2xl text-xs sm:text-sm font-extrabold ${state.d1MangoSolved ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-white text-amber-950 border border-amber-300'}">
+                    ${state.d1MangoSolved ? '🎉' : '💡'} ${state.d1MangoHint}
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- PART 2: Wake Up अ & आ + 3 Real Words Explorer -->
+              <div class="space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <h3 class="font-display text-lg font-bold text-ink">🌟 Meet Today’s Twin Voices (Tap to Hear Real Words!)</h3>
+                  <span class="text-xs font-bold text-slate-500">Tap "Next Word" to hear 3 words per sound!</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  ${['अ', 'आ'].map(ch => {
+                    const awake = state.w1Awakened.has(ch);
+                    const samples = DAY1_WORD_FAMILIES[ch];
+                    const sIdx = state.d1WordSampleIdx[ch] || 0;
+                    const sample = samples[sIdx];
+                    const isLong = ch === 'आ';
+                    return `
+                      <div class="rounded-3xl p-4 border-2 transition ${awake ? (isLong ? 'bg-amber-100/90 border-marigold' : 'bg-sky-50 border-sky-300') : 'bg-white border-amber-200'} space-y-3">
+                        <div class="flex items-center justify-between">
+                          <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${isLong ? 'bg-marigold text-white' : 'bg-sky-600 text-white'}">
+                            ${isLong ? '🦒 Long Stretch (Open Wide!)' : '🐇 Short Hop (Quick Sound!)'}
+                          </span>
+                          <span class="text-xs font-bold text-slate-500">${sIdx + 1}/${samples.length}</span>
+                        </div>
+                        <button onclick="wakeD1Sample('${ch}')" class="w-full flex items-center gap-4 text-left bg-white/90 hover:bg-white rounded-2xl p-3 border border-amber-200/80 shadow-sm">
+                          <div class="w-16 h-16 rounded-2xl ${isLong ? 'bg-amber-100' : 'bg-sky-100'} flex items-center justify-center font-hindi text-5xl font-extrabold text-ink shrink-0">${ch}</div>
+                          <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2">
+                              <span class="text-3xl">${sample.emoji}</span>
+                              <span class="font-hindi text-2xl font-extrabold text-ink">${sample.word}</span>
+                            </div>
+                            <div class="phonetic-hint text-xs font-bold text-slate-600 mt-0.5">${sample.phonetic} • ${sample.english}</div>
+                          </div>
+                          <span class="text-xl">🔊</span>
+                        </button>
+                        <div class="flex items-center justify-between gap-2">
+                          <button onclick="AudioEngine.speak('${sample.word}', { slow: true, slowText: '${sample.slow}' })"
+                            class="px-3 py-1.5 rounded-xl bg-white text-amber-950 font-bold text-xs border border-amber-300">
+                            🐢 Slow-Mo
+                          </button>
+                          <button onclick="cycleD1WordSample('${ch}')"
+                            class="px-3 py-1.5 rounded-xl bg-ink text-white font-bold text-xs hover:opacity-90">
+                            Next Word (${samples[(sIdx + 1) % samples.length].emoji}) →
+                          </button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- PART 3: Interactive Comic Greeting Roleplay (नमस्ते & शुक्रिया) -->
+              <div class="rounded-3xl bg-cream p-4 sm:p-5 border-2 border-amber-200 space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <div>
+                    <span class="text-xs font-extrabold uppercase text-marigold">Comic Greeting Mini-Scene</span>
+                    <h3 class="font-display text-lg font-bold text-ink">Say Hello (<span class="font-hindi">नमस्ते</span>) & Thank You (<span class="font-hindi">शुक्रिया</span>)!</h3>
+                  </div>
+                  ${greetingDone ? `<button onclick="resetD1Greeting()" class="text-xs font-extrabold text-peacock underline">↺ Replay Scene</button>` : `<span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">Turn ${state.d1GreetingStep + 1} / 2</span>`}
+                </div>
+
+                ${!greetingDone ? `
+                  <div class="bg-white rounded-2xl p-4 border border-amber-200 space-y-3">
+                    <div class="flex items-center gap-3">
+                      <span class="text-4xl">👩🏽‍🌾</span>
+                      <div class="text-sm font-bold text-slate-700">${gScene.prompt}</div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      ${gScene.options.map((opt, idx) => `
+                        <button id="d1-greet-${idx}" onclick="tapD1Greeting(${idx})"
+                          class="tile-3d flex items-center justify-between gap-2 p-3.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 text-left">
+                          <div class="flex items-center gap-3">
+                            <span class="text-3xl">${opt.emoji}</span>
+                            <div>
+                              <div class="font-hindi text-2xl font-extrabold text-ink leading-tight">${opt.word}</div>
+                              <div class="phonetic-hint text-xs font-bold text-slate-600">${opt.phonetic}</div>
+                            </div>
+                          </div>
+                          <span class="text-lg">🔊</span>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : `
+                  <div class="bg-emerald-50 rounded-2xl p-4 border-2 border-emerald-300 flex flex-col sm:flex-row items-center justify-between gap-3 animate-spring-pop">
+                    <div class="flex items-center gap-3">
+                      <span class="text-4xl">🙏🥭💛</span>
+                      <div>
+                        <div class="font-display text-lg font-bold text-emerald-900">Polite Safari Star!</div>
+                        <div class="text-xs font-bold text-emerald-800">You greeted Didi with <span class="font-hindi text-sm">नमस्ते</span> and said <span class="font-hindi text-sm">शुक्रिया</span>!</div>
+                      </div>
+                    </div>
+                    <div class="flex gap-2">
+                      <button onclick="AudioEngine.speak('नमस्ते')" class="px-3 py-1.5 rounded-xl bg-white border border-emerald-300 font-hindi font-bold text-sm">🔊 नमस्ते</button>
+                      <button onclick="AudioEngine.speak('शुक्रिया')" class="px-3 py-1.5 rounded-xl bg-white border border-emerald-300 font-hindi font-bold text-sm">🔊 शुक्रिया</button>
+                    </div>
+                  </div>
+                `}
+              </div>
+
+              <!-- Play-at-Home Spark + Direct Continue -->
+              <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+                <div class="text-xs sm:text-sm font-bold text-emerald-900 bg-emerald-50 px-4 py-2 rounded-2xl border border-emerald-200">
+                  🏡 <strong>Home Spark:</strong> ${dayObj.homeTip}
+                </div>
+                <button onclick="setWorldStage('explore')" class="btn-3d w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-mango to-marigold text-white font-display text-xl font-bold shrink-0">
+                  Start Day 1 Tinker Lab →
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        // DAY 4 HOOK: Interactive Short Hop vs Long Stretch Twin Sorter
+        if (state.w1Day === 4) {
+          const sortedCount = Object.keys(state.w1SortedTwins).length;
+          const allSorted = sortedCount >= WORLD1_BUBBLES.length;
+          const active = WORLD1_BUBBLES[state.w1ActiveSorterIdx] || WORLD1_BUBBLES[0];
+          return `
+            <div class="space-y-5">
+              <div class="text-center space-y-1">
+                <span class="text-xs font-extrabold uppercase text-marigold">Day 4 • Twin Sound Sorter</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink">Sort Short Hops 🐇 vs. Long Stretches 🦒!</h2>
+                <p class="text-sm font-semibold text-slate-600">Hear each vowel and tap which basket it belongs to!</p>
+              </div>
+
+              ${!allSorted ? `
+                <div class="max-w-md mx-auto bg-amber-50 rounded-3xl p-6 border-2 border-amber-200 text-center space-y-4">
+                  <div class="text-xs font-extrabold text-amber-800">${sortedCount + 1} / ${WORLD1_BUBBLES.length}</div>
+                  <div class="font-hindi text-7xl font-extrabold text-ink">${active.char}</div>
+                  <div class="text-sm font-bold text-slate-600">${active.emoji} <span class="font-hindi">${active.word}</span> <span class="phonetic-hint">(${active.wordPh})</span></div>
+                  <button onclick="AudioEngine.speak('${active.char}, ${active.word}')" class="btn-3d px-5 py-2 rounded-2xl bg-marigold text-white font-bold text-sm">🔊 Hear Sound</button>
+                  <div class="grid grid-cols-2 gap-3 pt-2">
+                    <button onclick="sortW1Twin('${active.char}', 'short')" class="tile-3d p-4 rounded-2xl bg-sky-100 border-2 border-sky-400 font-display text-lg font-bold text-sky-950">🐇 Short Hop</button>
+                    <button onclick="sortW1Twin('${active.char}', 'long')" class="tile-3d p-4 rounded-2xl bg-amber-200 border-2 border-marigold font-display text-lg font-bold text-amber-950">🦒 Long Stretch</button>
+                  </div>
+                </div>
+              ` : `
+                <div class="bg-emerald-50 rounded-3xl p-6 border-2 border-emerald-300 text-center space-y-2 animate-spring-pop">
+                  <div class="text-4xl">🐇🌟🦒</div>
+                  <div class="font-display text-2xl font-bold text-emerald-900">All 6 Vowel Twins Sorted!</div>
+                </div>
+              `}
+
+              <div class="flex justify-end">
+                <button onclick="setWorldStage('explore')" class="btn-3d w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-mango to-marigold text-white font-display text-xl font-bold">
+                  Open 2-Letter Reading Studio →
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        // DAY 5 HOOK: Play-at-Home Scavenger Hunt
+        if (state.w1Day === 5) {
+          return `
+            <div class="space-y-5">
+              <div class="flex flex-col sm:flex-row items-center gap-4 bg-emerald-50 rounded-3xl p-5 border-2 border-emerald-200">
+                ${getMascotSVG('cheer', 'w-20 h-20')}
+                <div>
+                  <span class="text-xs font-extrabold uppercase text-peacock">Day 5 • Play-at-Home Scavenger Hunt</span>
+                  <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink">Spot Home Items Starting with <span class="font-hindi">अ</span> or <span class="font-hindi">आ</span>!</h2>
+                  <p class="text-sm font-semibold text-slate-600">Tap each everyday item you find or recognize to check it off (${state.w1ScavengerFound.size}/${WEEK1_SCAVENGER_ITEMS.length}):</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                ${WEEK1_SCAVENGER_ITEMS.map(item => {
+                  const found = state.w1ScavengerFound.has(item.word);
+                  return `
+                    <button onclick="toggleW1Scavenger('${item.word}')"
+                      class="tile-3d p-4 rounded-3xl border-2 text-center space-y-1 transition
+                      ${found ? 'bg-emerald-100 border-emerald-400' : 'bg-white border-amber-200 hover:bg-amber-50'}">
+                      <div class="flex justify-between items-center text-xs font-extrabold">
+                        <span class="px-2 py-0.5 rounded-full bg-amber-100 font-hindi">${item.starter}</span>
+                        <span>${found ? '✅' : '⬜'}</span>
+                      </div>
+                      <div class="text-4xl">${item.emoji}</div>
+                      <div class="font-hindi text-2xl font-extrabold text-ink">${item.word}</div>
+                      <div class="phonetic-hint text-xs font-bold text-slate-600">${item.phonetic} • ${item.english}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="flex justify-end">
+                <button onclick="setWorldStage('explore')" class="btn-3d w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-mango to-marigold text-white font-display text-xl font-bold">
+                  Full 6-Vowel Sparkle Trace →
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        // DAYS 2 & 3 HOOK: Focused Twin Sound Bubbles + Everyday Words
+        const dayBubbles = WORLD1_BUBBLES.filter(b => dayObj.focusSounds.includes(b.char));
+        const dayGreetings = WORLD1_GREETINGS.filter(g => dayObj.greetings.includes(g.word));
+        return `
+          <div class="space-y-6">
+            <div class="flex flex-col sm:flex-row items-center gap-4 bg-amber-50 rounded-3xl p-5 border-2 border-amber-200">
+              ${getMascotSVG('happy', 'w-20 h-20')}
+              <div>
+                <span class="text-xs font-extrabold uppercase text-marigold">${dayObj.title} • Sound Bubbles</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink">Tap Each Sound Bubble to Wake It Up!</h2>
+                <p class="text-sm font-semibold text-slate-600">${dayObj.subtitle}</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${dayBubbles.map(b => `
+                <button onclick="wakeSafariBubble('${b.char}')"
+                  class="tile-3d p-5 rounded-3xl bg-gradient-to-br ${b.color} border-2 text-left flex items-center gap-4">
+                  <div class="w-20 h-20 rounded-2xl bg-white/90 flex items-center justify-center font-hindi text-6xl font-extrabold text-ink shrink-0">${b.char}</div>
+                  <div class="flex-1">
+                    <div class="text-3xl">${b.emoji}</div>
+                    <div class="font-hindi text-2xl font-extrabold text-ink">${b.word}</div>
+                    <div class="phonetic-hint text-xs font-bold text-slate-700">${b.wordPh} • ${b.english}</div>
+                  </div>
+                  <span class="text-2xl">🔊</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="bg-cream rounded-3xl p-4 border-2 border-amber-200 space-y-2">
+              <div class="text-xs font-extrabold uppercase text-amber-800">Today’s Everyday Hindi Words</div>
+              <div class="grid grid-cols-2 gap-3">
+                ${dayGreetings.map(g => `
+                  <button onclick="AudioEngine.playPluck(); AudioEngine.speak('${g.word}')"
+                    class="tile-3d p-3.5 rounded-2xl bg-white border border-amber-200 flex items-center gap-3">
+                    <span class="text-3xl">${g.emoji}</span>
+                    <div class="text-left">
+                      <div class="font-hindi text-2xl font-extrabold text-ink">${g.word}</div>
+                      <div class="phonetic-hint text-xs font-bold text-slate-600">${g.phonetic} (${g.english})</div>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button onclick="setWorldStage('explore')" class="btn-3d w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-mango to-marigold text-white font-display text-xl font-bold">
+                Open Stretch & Snap Lab →
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (worldId === 2) {
+        return `
+          <div class="space-y-6">
+            <div class="flex flex-col sm:flex-row items-center gap-4 bg-teal-50 rounded-3xl p-5 border-2 border-teal-200">
+              ${getMascotSVG('happy', 'w-20 h-20')}
+              <div>
+                <span class="text-xs font-extrabold uppercase text-peacock">World 2 • Concrete Hook</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink">Meet Our High-Utility Word-Builder Sounds!</h2>
+                <p class="text-sm font-semibold text-slate-600">Tap each friendly consonant tile to hear its voice before building bridges across the comic river.</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-3 gap-3">
+              ${WORLD2_CONSONANTS.map(c => `
+                <button onclick="AudioEngine.playPluck('E4'); AudioEngine.speak('${c.char}'); state.masteredSkills.add('${c.char}');"
+                  class="tile-3d p-4 rounded-3xl bg-white hover:bg-teal-50 border-2 border-teal-200 text-center space-y-1">
+                  <div class="text-2xl">${c.emoji}</div>
+                  <div class="font-hindi text-5xl font-extrabold text-ink">${c.char}</div>
+                  <div class="phonetic-hint text-xs font-bold text-peacock">${c.phonetic} • ${c.hint}</div>
+                </button>
+              `).join('')}
+            </div>
+            <div class="flex justify-end">
+              <button onclick="setWorldStage('explore')" class="btn-3d w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-600 text-white font-display text-xl font-bold">
+                Build on the Comic River →
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (worldId === 3) {
+        return `
+          <div class="space-y-6">
+            <div class="flex flex-col sm:flex-row items-center gap-4 bg-fuchsia-50 rounded-3xl p-5 border-2 border-fuchsia-200">
+              ${getMascotSVG('cheer', 'w-20 h-20')}
+              <div>
+                <span class="text-xs font-extrabold uppercase text-fuchsia-700">World 3 • Concrete Hook</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink">Vowels Wear Magic Costumes Called Matras!</h2>
+                <p class="text-sm font-semibold text-slate-600">Tap each vowel magic sign below to hear how it transforms <span class="font-hindi font-extrabold text-ink">क</span> into a brand-new pitch!</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              ${WORLD3_MATRAS.slice(1).map(m => {
+                const syl = 'क' + m.sign;
+                const ex = WORLD3_SYLLABLE_EXAMPLES[syl];
+                return `
+                  <button onclick="AudioEngine.playMatraSnap('${m.note}'); AudioEngine.speak('${syl}, ${ex.word}')"
+                    class="tile-3d p-4 rounded-3xl ${m.color} border-2 text-center space-y-1">
+                    <div class="text-xs font-extrabold uppercase">${m.label}</div>
+                    <div class="font-hindi text-5xl font-extrabold">${syl}</div>
+                    <div class="text-2xl">${ex.emoji}</div>
+                    <div class="font-hindi font-bold text-lg">${ex.word}</div>
+                    <div class="phonetic-hint text-xs font-bold opacity-80">${ex.ph} (${ex.eng})</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div class="flex justify-end">
+              <button onclick="setWorldStage('explore')" class="btn-3d w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-fuchsia-500 to-purple-600 text-white font-display text-xl font-bold">
+                Enter Matra Magic Lab →
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // World 4 Hook: Comic Bazaar Stalls
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row items-center gap-4 bg-sky-50 rounded-3xl p-5 border-2 border-sky-200">
+            ${getMascotSVG('cheer', 'w-20 h-20')}
+            <div>
+              <span class="text-xs font-extrabold uppercase text-sky-700">World 4 • Comic Bazaar</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink">Explore the Colorful Hindi Bazaar!</h2>
+              <p class="text-sm font-semibold text-slate-600">Tap numbers 1–10, colors, family words, and snacks to prepare for your Bazaar Boss Mission!</p>
+            </div>
+          </div>
+
+          <!-- Stall Tabs -->
+          <div class="flex flex-wrap gap-2 justify-center">
+            ${[
+              { id: 'items', label: '🥭 Bazaar Items' },
+              { id: 'colors', label: '🎨 Colors' },
+              { id: 'numbers', label: '🔢 Numbers 1–10' },
+              { id: 'family', label: '👨🏽‍👩🏽‍👧🏽 Family' },
+            ].map(t => `
+              <button onclick="setW4BazaarTab('${t.id}')"
+                class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition
+                ${state.w4BazaarTab === t.id ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-white text-slate-700 border-slate-200 hover:bg-sky-50'}">
+                ${t.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            ${state.w4BazaarTab === 'numbers' ? WORLD4_NUMBERS.map(n => `
+              <button onclick="AudioEngine.playPluck(); AudioEngine.speak('${n.hi}')" class="tile-3d p-3.5 rounded-2xl bg-white border-2 border-sky-200 text-center">
+                <div class="text-xs font-extrabold text-sky-600">${n.n}</div>
+                <div class="font-hindi text-3xl font-extrabold text-ink">${n.hi}</div>
+                <div class="phonetic-hint text-xs font-bold text-slate-500">${n.ph}</div>
+              </button>
+            `).join('') : state.w4BazaarTab === 'colors' ? WORLD4_COLORS.map(c => `
+              <button onclick="AudioEngine.playPluck(); AudioEngine.speak('${c.hi}')" class="tile-3d p-4 rounded-2xl ${c.hex} border-2 border-black/10 text-center">
+                <div class="text-3xl">${c.emoji}</div>
+                <div class="font-hindi text-3xl font-extrabold">${c.hi}</div>
+                <div class="phonetic-hint text-xs font-bold opacity-90">${c.ph} • ${c.eng}</div>
+              </button>
+            `).join('') : state.w4BazaarTab === 'family' ? WORLD4_FAMILY.map(f => `
+              <button onclick="AudioEngine.playPluck(); AudioEngine.speak('${f.hi}')" class="tile-3d p-4 rounded-2xl bg-amber-50 border-2 border-amber-200 text-center">
+                <div class="text-3xl">${f.emoji}</div>
+                <div class="font-hindi text-3xl font-extrabold text-ink">${f.hi}</div>
+                <div class="phonetic-hint text-xs font-bold text-slate-600">${f.ph} • ${f.eng}</div>
+              </button>
+            `).join('') : WORLD4_ITEMS.map(it => `
+              <button onclick="AudioEngine.playPluck(); AudioEngine.speak('${it.hi}')" class="tile-3d p-4 rounded-2xl bg-white border-2 border-sky-200 text-center">
+                <div class="text-4xl">${it.emoji}</div>
+                <div class="font-hindi text-2xl font-extrabold text-ink mt-1">${it.hi}</div>
+                <div class="phonetic-hint text-xs font-bold text-slate-600">${it.ph} • ${it.eng}</div>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="flex justify-end">
+            <button onclick="setWorldStage('explore')" class="btn-3d w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-display text-xl font-bold">
+              Build a Bazaar Order →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       STAGE 2: HANDS-ON EXPLORATION / TINKER LAB (WORLD 1–4)
+       ========================================================================= */
+    function renderWorldExplore(worldId) {
+      if (worldId === 1) {
+        const dayObj = WEEK1_DAYS[state.w1Day - 1];
+
+        // DAY 4 EXPLORE: Full 2-Letter Word Reading Studio
+        if (state.w1Day === 4) {
+          return `
+            <div class="space-y-5">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-marigold">Week 1 • Day 4 Hands-On Studio</span>
+                <h2 class="font-display text-2xl font-bold text-ink">Build & Read Real 2-Letter Hindi Words!</h2>
+                <p class="text-sm font-semibold text-slate-600">Combine any vowel you learned this week with an ending sound to unlock real words!</p>
+              </div>
+              ${renderTwoLetterSnapper()}
+              <div class="flex justify-end">
+                <button onclick="setWorldStage('rule')" class="btn-3d w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-mango to-marigold text-white font-display text-xl font-bold">
+                  Name the Twin Rule →
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        // DAY 1 DETAILED EXPLORE: Clean 4-Station Guided Tinker Studio (1 Concept Per Screen!)
+        if (state.w1Day === 1) {
+          const step = state.d1ExploreStep || 1;
+          const stations = [
+            { id: 1, icon: '🎚️', label: '1. Stretch Wave' },
+            { id: 2, icon: '👂', label: '2. Predict Ears' },
+            { id: 3, icon: '🧲', label: '3. Snap & Read' },
+            { id: 4, icon: '✨', label: '4. Sparkle Trace' },
+          ];
+          const isStretched = state.d1StretchValue === 1;
+          const d1BuiltCount = dayObj.snapTargets.filter(t => state.w1BuiltTwoLetter.has(t)).length;
+
+          let stationBody = '';
+          if (step === 1) {
+            stationBody = `
+              <div class="rounded-3xl bg-gradient-to-b from-amber-50 to-orange-50 p-5 sm:p-6 border-2 border-amber-200 space-y-5 text-center">
+                <div>
+                  <span class="text-xs font-extrabold uppercase text-marigold">Station 1 of 4 • Tinker with Pitch & Length</span>
+                  <h2 class="font-display text-2xl font-bold text-ink">Pull the Magic Line to Stretch <span class="font-hindi">अ</span> into <span class="font-hindi">आ</span>!</h2>
+                  <p class="text-sm font-semibold text-slate-600">Slide or tap below to watch ONE standing line (<span class="font-hindi font-extrabold text-marigold">ा</span>) change the sound!</p>
+                </div>
+
+                <!-- Live Morphing Letter Stage -->
+                <div class="flex flex-col items-center justify-center py-2">
+                  <div class="inline-flex items-center justify-center px-8 py-5 rounded-3xl bg-white border-4 ${isStretched ? 'border-marigold shadow-lg' : 'border-sky-300 shadow'} transition-all duration-300">
+                    <span class="font-hindi text-7xl sm:text-8xl font-extrabold text-ink leading-none">अ</span>
+                    <span class="font-hindi text-7xl sm:text-8xl font-extrabold text-marigold leading-none transition-all duration-300 overflow-hidden inline-block ${isStretched ? 'max-w-[50px] opacity-100 scale-100' : 'max-w-0 opacity-0 scale-50'}">ा</span>
+                  </div>
+
+                  <!-- Animated Sound-Wave Bars -->
+                  <div class="flex items-center justify-center gap-1.5 mt-4 h-7">
+                    ${[1, 2, 3, 4, 5, 6, 7].map((bar, i) => {
+                      const active = isStretched ? true : i < 3;
+                      return `<div class="rounded-full transition-all duration-300 ${active ? (isStretched ? 'w-3 bg-gradient-to-t from-marigold to-mango' : 'w-3 bg-sky-400') : 'w-2 bg-slate-200'}" style="height:${active ? (14 + ((i % 3) * 6)) : 8}px"></div>`;
+                    }).join('')}
+                  </div>
+
+                  <div class="mt-3 px-4 py-1.5 rounded-full font-bold text-sm ${isStretched ? 'bg-amber-200 text-amber-950' : 'bg-sky-100 text-sky-900'}">
+                    ${isStretched ? '🦒 Stretched "aa" → 🥭 आम (Aam — Mango)' : '🐇 Quick Hop "a" → 🔴 अनार (Anaar — Pomegranate)'}
+                  </div>
+                </div>
+
+                <!-- Tactile Toggle Buttons + Range Slider -->
+                <div class="max-w-md mx-auto space-y-3">
+                  <input type="range" min="0" max="1" step="1" value="${state.d1StretchValue}"
+                    oninput="setD1StretchSlider(this.value)"
+                    aria-label="Stretch vowel from short a to long aa"
+                    class="w-full accent-orange-500 h-3 rounded-lg cursor-pointer">
+                  <div class="grid grid-cols-2 gap-3">
+                    <button onclick="setD1StretchSlider(0)"
+                      class="tile-3d py-3 px-4 rounded-2xl font-bold text-sm border-2 ${!isStretched ? 'bg-sky-500 text-white border-sky-700' : 'bg-white text-ink border-slate-200'}">
+                      🐇 Short: <span class="font-hindi text-xl">अ</span>
+                    </button>
+                    <button onclick="setD1StretchSlider(1)"
+                      class="tile-3d py-3 px-4 rounded-2xl font-bold text-sm border-2 ${isStretched ? 'bg-marigold text-white border-orange-700' : 'bg-white text-ink border-slate-200'}">
+                      🦒 Stretch (+ ा): <span class="font-hindi text-xl">आ</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="flex justify-end pt-2">
+                  <button onclick="setD1ExploreStep(2)" class="btn-3d w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-mango to-marigold text-white font-display text-lg font-bold">
+                    Next: Predict by Ear →
+                  </button>
+                </div>
+              </div>
+            `;
+          } else if (step === 2) {
+            const pSolved = state.d1PredictSolved.size;
+            const allPredDone = pSolved >= DAY1_PREDICT_ITEMS.length;
+            const curPred = DAY1_PREDICT_ITEMS[state.d1PredictIdx];
+            stationBody = `
+              <div class="rounded-3xl bg-cream p-5 sm:p-6 border-2 border-amber-200 space-y-5 text-center">
+                <div>
+                  <span class="text-xs font-extrabold uppercase text-marigold">Station 2 of 4 • Predict & Recover</span>
+                  <h2 class="font-display text-2xl font-bold text-ink">Listen! Short <span class="font-hindi">अ</span> or Stretched <span class="font-hindi">आ</span>?</h2>
+                  <p class="text-sm font-semibold text-slate-600">Hear each real Hindi word and predict which starter voice it uses! Unlimited tries!</p>
+                </div>
+
+                ${!allPredDone ? `
+                  <div class="bg-white rounded-3xl p-5 border-2 border-amber-200 max-w-lg mx-auto space-y-4">
+                    <div class="text-xs font-extrabold text-amber-700 uppercase">Word ${pSolved + 1} of ${DAY1_PREDICT_ITEMS.length}</div>
+                    <div class="text-6xl animate-spring-pop">${curPred.emoji}</div>
+                    <div class="text-sm font-bold text-slate-600">${curPred.english} <span class="phonetic-hint">(${curPred.phonetic})</span></div>
+                    <div class="flex justify-center gap-2">
+                      <button onclick="AudioEngine.speak('${curPred.word}')" class="btn-3d px-5 py-2.5 rounded-2xl bg-marigold text-white font-bold text-sm">🔊 Hear Word</button>
+                      <button onclick="AudioEngine.speak('${curPred.word}', { slow: true, slowText: '${curPred.slow}' })" class="btn-3d px-4 py-2.5 rounded-2xl bg-amber-100 text-amber-950 border border-amber-300 font-bold text-sm">🐢 Slow-Mo</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 pt-2">
+                      <button id="d1-pred-short" onclick="answerD1Predict('अ')"
+                        class="tile-3d p-4 rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-300">
+                        <div class="font-hindi text-5xl font-extrabold text-ink">अ</div>
+                        <div class="text-xs font-extrabold text-sky-800 mt-1">🐇 Short Hop</div>
+                      </button>
+                      <button id="d1-pred-long" onclick="answerD1Predict('आ')"
+                        class="tile-3d p-4 rounded-2xl bg-amber-100 hover:bg-amber-200/80 border-2 border-marigold">
+                        <div class="font-hindi text-5xl font-extrabold text-ink">आ</div>
+                        <div class="text-xs font-extrabold text-amber-900 mt-1">🦒 Long Stretch</div>
+                      </button>
+                    </div>
+                  </div>
+                ` : `
+                  <div class="bg-emerald-50 rounded-3xl p-5 border-2 border-emerald-300 max-w-md mx-auto space-y-2 animate-spring-pop">
+                    <div class="text-4xl">👂🌟</div>
+                    <div class="font-display text-2xl font-bold text-emerald-900">Super Ears Unlocked!</div>
+                    <div class="flex justify-center gap-2 flex-wrap pt-1">
+                      ${DAY1_PREDICT_ITEMS.map(x => `<span class="px-3 py-1 rounded-full bg-white border border-emerald-300 font-hindi font-bold text-sm">${x.emoji} ${x.word}</span>`).join('')}
+                    </div>
+                    <button onclick="resetD1Predict()" class="text-xs font-extrabold text-emerald-700 underline pt-1">↺ Replay Ear Check</button>
+                  </div>
+                `}
+
+                <div class="flex items-center justify-between gap-3 pt-1">
+                  <button onclick="setD1ExploreStep(1)" class="btn-3d px-4 py-2.5 rounded-2xl bg-white border border-slate-200 font-bold text-sm text-slate-600">← Stretch</button>
+                  <button onclick="setD1ExploreStep(3)" class="btn-3d px-6 py-3 rounded-2xl bg-gradient-to-r from-mango to-marigold text-white font-display text-lg font-bold">
+                    Next: Read 4 Words →
+                  </button>
+                </div>
+              </div>
+            `;
+          } else if (step === 3) {
+            stationBody = `
+              <div class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="text-xs font-extrabold uppercase text-peacock">Station 3 of 4 • Session 1 Reading Breakthrough!</span>
+                    <h2 class="font-display text-2xl font-bold text-ink">Snap 2 Sounds to Read Your First 4 Hindi Words!</h2>
+                  </div>
+                  <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 font-extrabold text-xs border border-emerald-300">
+                    📖 Read in Session 1: ${d1BuiltCount} / ${dayObj.snapTargets.length}
+                  </span>
+                </div>
+                ${renderTwoLetterSnapper()}
+                <div class="flex items-center justify-between gap-3 pt-1">
+                  <button onclick="setD1ExploreStep(2)" class="btn-3d px-4 py-2.5 rounded-2xl bg-white border border-slate-200 font-bold text-sm text-slate-600">← Predict</button>
+                  <button onclick="setD1ExploreStep(4)" class="btn-3d px-6 py-3 rounded-2xl bg-gradient-to-r from-mango to-marigold text-white font-display text-lg font-bold">
+                    Next: Sparkle Trace अ & आ →
+                  </button>
+                </div>
+              </div>
+            `;
+          } else {
+            if (![0, 1].includes(state.w1TraceIdx)) state.w1TraceIdx = 0;
+            const activeLetter = WORLD1_TRACE_LETTERS[state.w1TraceIdx];
+            const strokeSteps = state.w1TraceIdx === 0
+              ? ['1. Two curved bellies (3)', '2. Little middle bridge + standing line', '3. Flat roof bar on top!']
+              : ['1. Draw अ first', '2. Add ONE extra standing line (ा)', '3. Connect both under the roof bar!'];
+            stationBody = `
+              <div class="space-y-4">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                  <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-marigold">Station 4 of 4 • Guided Sparkle Tracing</span>
+                    <h2 class="font-display text-2xl font-bold text-ink">Trace Oversized <span class="font-hindi">${activeLetter.char}</span> with Sparkles!</h2>
+                  </div>
+                  <button onclick="AudioEngine.speak('${activeLetter.char}')" class="btn-3d px-4 py-2 rounded-xl bg-amber-100 text-amber-900 font-bold text-sm border border-amber-300">
+                    🔊 Hear "${activeLetter.char}"
+                  </button>
+                </div>
+
+                <!-- 3-Step Visual Stroke Guide Pills -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  ${strokeSteps.map(st => `
+                    <div class="bg-amber-50 rounded-xl px-3 py-2 border border-amber-200 text-xs font-extrabold text-amber-950">${st}</div>
+                  `).join('')}
+                </div>
+
+                <!-- Letter Picker Pills -->
+                <div class="flex items-center justify-center gap-3">
+                  ${[0, 1].map(i => {
+                    const l = WORLD1_TRACE_LETTERS[i];
+                    return `
+                      <button onclick="selectTraceLetter(${i})"
+                        class="btn-3d px-5 py-2.5 rounded-2xl font-hindi text-2xl font-extrabold border-2 flex items-center gap-2
+                        ${i === state.w1TraceIdx ? 'bg-marigold text-white border-orange-600' : state.w1TracedSet.has(l.char) ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-white text-ink border-slate-200'}">
+                        ${l.char} <span class="text-xs font-sans">${i === 0 ? '(short a)' : '(long aa)'}</span> ${state.w1TracedSet.has(l.char) ? '<span class="text-xs font-sans">✓</span>' : ''}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- Responsive Sparkle Canvas Container -->
+                <div id="trace-container" class="relative w-full h-72 sm:h-80 rounded-3xl bg-gradient-to-br from-amber-50 to-orange-50 border-4 border-dashed border-amber-300 overflow-hidden shadow-inner">
+                  <canvas id="trace-canvas"></canvas>
+                  <div class="absolute bottom-3 left-3 bg-white/85 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-amber-900 pointer-events-none">
+                    ✨ Trace with finger or mouse to light up sparkles!
+                  </div>
+                  <button onclick="clearTraceCanvas()" class="btn-3d absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-white text-slate-700 font-bold text-xs border border-slate-200">
+                    ↺ Clear
+                  </button>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+                  <button onclick="setD1ExploreStep(3)" class="btn-3d px-4 py-2.5 rounded-2xl bg-white border border-slate-200 font-bold text-sm text-slate-600">← Snap & Read</button>
+                  <button onclick="setWorldStage('rule')" class="btn-3d w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-mango to-marigold text-white font-display text-xl font-bold">
+                    Reveal Day 1 Rule →
+                  </button>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="space-y-5">
+              <!-- Clean 4-Station Sub-Progress Ribbon -->
+              <div class="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap bg-slate-50 p-2 rounded-2xl border border-slate-200">
+                ${stations.map(s => `
+                  <button onclick="setD1ExploreStep(${s.id})"
+                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1
+                    ${step === s.id ? 'bg-marigold text-white shadow-sm' : s.id < step ? 'bg-emerald-100 text-emerald-800' : 'bg-white text-slate-600 hover:bg-amber-50 border border-slate-200'}">
+                    <span>${s.icon}</span> <span>${s.label}</span>
+                  </button>
+                `).join('')}
+              </div>
+
+              ${stationBody}
+            </div>
+          `;
+        }
+
+        // DAYS 2, 3 & 5: Stretch Lab + 2-Letter Snapper + Sparkle Tracing Canvas
+        const activeTrace = WORLD1_TRACE_LETTERS[state.w1TraceIdx] || WORLD1_TRACE_LETTERS[0];
+        return `
+          <div class="space-y-6">
+            ${dayObj.pairLab ? `
+              <div class="rounded-3xl bg-amber-50 p-5 border-2 border-amber-200 text-center space-y-3">
+                <div class="text-xs font-extrabold uppercase text-marigold">Short vs. Long Stretch Switch</div>
+                <div class="flex items-center justify-center gap-3">
+                  <button onclick="toggleW1Stretch('short')" class="tile-3d px-5 py-3 rounded-2xl border-2 font-bold ${state.w1StretchMode === 'short' ? 'bg-sky-500 text-white border-sky-700' : 'bg-white text-ink border-slate-200'}">
+                    🐇 <span class="font-hindi text-2xl">${dayObj.pairLab.short.char}</span> (${dayObj.pairLab.short.ph})
+                  </button>
+                  <button onclick="toggleW1Stretch('long')" class="tile-3d px-5 py-3 rounded-2xl border-2 font-bold ${state.w1StretchMode === 'long' ? 'bg-marigold text-white border-orange-700' : 'bg-white text-ink border-slate-200'}">
+                    🦒 <span class="font-hindi text-2xl">${dayObj.pairLab.long.char}</span> (${dayObj.pairLab.long.ph})
+                  </button>
+                </div>
+                <div class="text-sm font-bold text-slate-700">
+                  ${state.w1StretchMode === 'long'
+                    ? `${dayObj.pairLab.long.emoji} <span class="font-hindi text-xl">${dayObj.pairLab.long.word}</span> — ${dayObj.pairLab.long.cue}`
+                    : `${dayObj.pairLab.short.emoji} <span class="font-hindi text-xl">${dayObj.pairLab.short.word}</span> — ${dayObj.pairLab.short.cue}`}
+                </div>
+              </div>
+              ${renderTwoLetterSnapper()}
+            ` : ''}
+
+            <!-- Sparkle Tracing Studio -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <h3 class="font-display text-xl font-bold text-ink">✨ Sparkle Letter Tracing (<span class="font-hindi">${activeTrace.char}</span>)</h3>
+                <div class="flex flex-wrap gap-1.5">
+                  ${dayObj.traceIndices.map(i => {
+                    const l = WORLD1_TRACE_LETTERS[i];
+                    return `
+                      <button onclick="selectTraceLetter(${i})"
+                        class="px-3.5 py-1.5 rounded-xl font-hindi text-xl font-extrabold border-2
+                        ${i === state.w1TraceIdx ? 'bg-marigold text-white border-orange-600' : state.w1TracedSet.has(l.char) ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-white text-ink border-slate-200'}">
+                        ${l.char}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+              <div id="trace-container" class="relative w-full h-64 sm:h-72 rounded-3xl bg-gradient-to-br from-amber-50 to-orange-50 border-4 border-dashed border-amber-300 overflow-hidden">
+                <canvas id="trace-canvas"></canvas>
+                <button onclick="clearTraceCanvas()" class="btn-3d absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-white text-slate-700 font-bold text-xs border border-slate-200">↺ Clear</button>
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button onclick="setWorldStage('rule')" class="btn-3d w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-mango to-marigold text-white font-display text-xl font-bold">
+                Name the Rule →
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (worldId === 2) {
+        const currentWord = state.w2BridgeTiles.join('');
+        const match = WORLD2_BRIDGE_WORDS[currentWord];
+        return `
+          <div class="space-y-5">
+            <div>
+              <span class="text-xs font-extrabold uppercase text-peacock">World 2 • Comic River Word Bridge</span>
+              <h2 class="font-display text-2xl font-bold text-ink">Snap 2 or 3 Consonants Under One Roof Bar!</h2>
+              <p class="text-sm font-semibold text-slate-600">Try building <span class="font-hindi font-bold">कम, मन, नल, फल, रस, कमल, नमक</span> to cross the river!</p>
+            </div>
+
+            <!-- Comic River Stage -->
+            <div class="rounded-3xl bg-gradient-to-b from-sky-100 via-cyan-100 to-teal-200 p-5 border-2 border-teal-300 text-center space-y-4">
+              <div class="inline-flex items-center justify-center gap-1 px-8 py-5 rounded-3xl bg-white border-4 ${match ? 'border-emerald-500 shirorekha-bar animate-spring-pop' : 'border-amber-300'} min-w-[200px]">
+                ${state.w2BridgeTiles.length > 0
+                  ? state.w2BridgeTiles.map(t => `<span class="font-hindi text-6xl font-extrabold text-ink">${t}</span>`).join('')
+                  : '<span class="text-slate-400 font-bold text-sm">Tap tiles below to lay bridge planks!</span>'}
+              </div>
+
+              ${match ? `
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-emerald-600 text-white font-bold animate-spring-pop">
+                  <span class="text-2xl">${match.emoji}</span>
+                  <span class="font-hindi text-2xl">${currentWord}</span>
+                  <span class="phonetic-hint text-sm">(${match.phonetic} — ${match.english})</span>
+                  <button onclick="AudioEngine.speak('${currentWord}')" class="px-2.5 py-1 rounded-lg bg-white/20 text-xs">🔊</button>
+                </div>
+              ` : ''}
+
+              <div class="flex justify-center gap-2">
+                <button onclick="clearW2Bridge()" class="btn-3d px-4 py-2 rounded-xl bg-white text-slate-700 font-bold text-xs border border-slate-200">↺ Clear Bridge</button>
+              </div>
+            </div>
+
+            <!-- Consonant Tile Bank -->
+            <div class="flex flex-wrap justify-center gap-2.5">
+              ${WORLD2_CONSONANTS.map(c => `
+                <button onclick="addW2BridgeTile('${c.char}')"
+                  class="tile-3d w-16 h-16 rounded-2xl bg-white hover:bg-teal-50 border-2 border-teal-300 flex flex-col items-center justify-center">
+                  <span class="font-hindi text-3xl font-extrabold text-ink leading-none">${c.char}</span>
+                  <span class="phonetic-hint text-[10px] font-bold text-peacock">${c.phonetic}</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Discovered Words Shelf -->
+            <div class="bg-teal-50 rounded-2xl p-3 border border-teal-200 flex flex-wrap items-center gap-2">
+              <span class="text-xs font-extrabold text-peacock">Built (${state.w2BuiltWords.size}):</span>
+              ${['कम', 'मन', 'नल', 'फल', 'रस', 'कमल', 'नमक'].map(w => `
+                <span class="px-2.5 py-1 rounded-xl text-xs font-hindi font-bold border ${state.w2BuiltWords.has(w) ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white text-slate-400 border-slate-200'}">
+                  ${WORLD2_BRIDGE_WORDS[w].emoji} ${w}
+                </span>
+              `).join('')}
+            </div>
+
+            <div class="flex justify-end">
+              <button onclick="setWorldStage('rule')" class="btn-3d w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-600 text-white font-display text-xl font-bold">
+                Name the Roof-Bar Rule →
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (worldId === 3) {
+        const syl = state.w3SelectedConsonant + state.w3SelectedMatra;
+        const ex = WORLD3_SYLLABLE_EXAMPLES[syl];
+        const mObj = WORLD3_MATRAS.find(m => m.sign === state.w3SelectedMatra) || WORLD3_MATRAS[0];
+        const cObj = WORLD3_CONSONANTS.find(c => c.char === state.w3SelectedConsonant) || WORLD3_CONSONANTS[0];
+
+        return `
+          <div class="space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-extrabold uppercase text-fuchsia-700">World 3 • Live Matra Combiner Lab</span>
+                <h2 class="font-display text-2xl font-bold text-ink">Tap or Drag a Matra onto Any Consonant!</h2>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-fuchsia-100 text-fuchsia-900 text-xs font-extrabold">✨ Tried: ${state.w3TriedSyllables.size} / 30</span>
+            </div>
+
+            <!-- Live Matra Stage (Drop Target) -->
+            <div ondragover="handleMatraDragOver(event)" ondrop="handleMatraDrop(event)"
+              class="rounded-3xl bg-gradient-to-br from-fuchsia-50 via-purple-50 to-amber-50 p-6 border-4 border-dashed border-fuchsia-300 text-center space-y-4">
+              <div class="inline-flex flex-col items-center bg-white px-10 py-5 rounded-3xl border-2 border-fuchsia-200 shadow-md animate-spring-pop">
+                <div class="font-hindi text-8xl font-extrabold text-ink leading-none">${syl}</div>
+                <div class="phonetic-hint text-base font-extrabold text-fuchsia-700 mt-1">${cObj.basePh}${mObj.sound}</div>
+              </div>
+
+              ${ex ? `
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                  <span class="text-4xl">${ex.emoji}</span>
+                  <span class="font-hindi text-3xl font-extrabold text-ink">${ex.word}</span>
+                  <span class="phonetic-hint text-sm font-bold text-slate-600">(${ex.ph} — ${ex.eng})</span>
+                  <button onclick="AudioEngine.speak('${syl}, ${ex.word}')" class="btn-3d px-4 py-2 rounded-xl bg-fuchsia-600 text-white font-bold text-xs">🔊 Speak</button>
+                  <button onclick="AudioEngine.speak('${ex.word}', { slow: true })" class="btn-3d px-3 py-2 rounded-xl bg-white border border-fuchsia-300 text-fuchsia-900 font-bold text-xs">🐢 Slow</button>
+                </div>
+              ` : ''}
+              <div class="text-xs font-bold text-fuchsia-800">💡 ${mObj.desc}</div>
+            </div>
+
+            <!-- Consonants & Matra Tiles -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-white rounded-2xl p-4 border-2 border-slate-200 space-y-2">
+                <div class="text-xs font-extrabold uppercase text-slate-500">1. Choose Consonant</div>
+                <div class="flex flex-wrap gap-2">
+                  ${WORLD3_CONSONANTS.map(c => `
+                    <button onclick="selectW3Consonant('${c.char}')"
+                      class="tile-3d w-14 h-14 rounded-2xl font-hindi text-3xl font-extrabold border-2
+                      ${state.w3SelectedConsonant === c.char ? 'bg-ink text-white border-slate-900' : 'bg-slate-50 hover:bg-slate-100 text-ink border-slate-300'}">
+                      ${c.char}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="bg-white rounded-2xl p-4 border-2 border-fuchsia-200 space-y-2">
+                <div class="text-xs font-extrabold uppercase text-fuchsia-700">2. Tap or Drag Matra Magic Tile</div>
+                <div class="flex flex-wrap gap-2">
+                  ${WORLD3_MATRAS.map(m => `
+                    <button draggable="true" ondragstart="handleMatraDragStart(event, '${m.sign}')" onclick="selectW3Matra('${m.sign}')"
+                      class="tile-3d px-3.5 py-2.5 rounded-2xl border-2 font-bold text-sm ${m.color}
+                      ${state.w3SelectedMatra === m.sign ? 'ring-2 ring-fuchsia-500 scale-105' : ''}">
+                      <span class="font-hindi text-2xl font-extrabold">${m.sign || 'अ'}</span>
+                      <span class="phonetic-hint block text-[10px]">${m.label}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive 30 Unlocked Words Explorer -->
+            <div class="bg-cream rounded-3xl p-4 border-2 border-amber-200 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs font-extrabold uppercase text-marigold">Instant Mastery Payoff</span>
+                  <h3 class="font-display text-lg font-bold text-ink">🎉 6 Consonants × 4 Matras = 30 Real Words Unlocked!</h3>
+                </div>
+                <button onclick="toggleW3All30()" class="btn-3d px-3.5 py-1.5 rounded-xl bg-white border border-amber-300 text-xs font-extrabold text-amber-950">
+                  ${state.w3ShowAll30 ? 'Hide Grid ▲' : 'Explore All 30 ▼'}
+                </button>
+              </div>
+              ${state.w3ShowAll30 ? `
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                  ${Object.entries(WORLD3_SYLLABLE_EXAMPLES).map(([s, info]) => `
+                    <button onclick="AudioEngine.playPluck(); AudioEngine.speak('${info.word}')"
+                      class="p-2.5 rounded-2xl bg-white hover:bg-amber-50 border border-amber-200 text-left flex items-center gap-2">
+                      <span class="text-xl">${info.emoji}</span>
+                      <div class="min-w-0">
+                        <div class="font-hindi font-extrabold text-sm text-ink truncate">${info.word}</div>
+                        <div class="phonetic-hint text-[10px] font-bold text-slate-500 truncate">${info.ph} (${info.eng})</div>
+                      </div>
+                    </button>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="flex justify-end">
+              <button onclick="setWorldStage('rule')" class="btn-3d w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-fuchsia-500 to-purple-600 text-white font-display text-xl font-bold">
+                Name the Matra Rule →
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // World 4 Explore: Live Comic Speech-Bubble Order Builder
+      const liveSentence = `मुझे ${state.w4OrderNum} ${state.w4OrderColor} ${state.w4OrderItem} चाहिए`;
+      return `
+        <div class="space-y-5">
+          <div>
+            <span class="text-xs font-extrabold uppercase text-indigo-700">World 4 • Interactive Bazaar Speech Bubble</span>
+            <h2 class="font-display text-2xl font-bold text-ink">Build & Speak Your Own Polite Hindi Request!</h2>
+          </div>
+
+          <div class="rounded-3xl bg-gradient-to-br from-sky-50 to-indigo-50 p-6 border-2 border-indigo-200 text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+              ${getMascotSVG('cheer', 'w-20 h-20')}
+              <div class="bg-white rounded-3xl px-5 py-4 border-2 border-indigo-300 shadow-md text-left">
+                <div class="font-hindi text-2xl sm:text-4xl font-extrabold text-ink">${liveSentence}</div>
+                <div class="phonetic-hint text-xs sm:text-sm font-bold text-indigo-700 mt-1">
+                  "I would like ${state.w4OrderNum} ${state.w4OrderColor} ${state.w4OrderItem} please!"
+                </div>
+              </div>
+            </div>
+            <div class="flex justify-center gap-2">
+              <button onclick="AudioEngine.speak('${liveSentence}')" class="btn-3d px-6 py-2.5 rounded-2xl bg-indigo-600 text-white font-bold text-sm">🔊 Speak My Order</button>
+              <button onclick="AudioEngine.speak('${liveSentence}', { slow: true })" class="btn-3d px-4 py-2.5 rounded-2xl bg-white border border-indigo-300 text-indigo-900 font-bold text-sm">🐢 Slow-Mo</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-white rounded-2xl p-3 border border-slate-200 space-y-2">
+              <div class="text-xs font-extrabold uppercase text-slate-500">1. How Many?</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${WORLD4_NUMBERS.slice(0, 5).map(n => `
+                  <button onclick="setW4Order('num', '${n.hi}')" class="px-3 py-1.5 rounded-xl font-hindi font-bold text-sm border-2 ${state.w4OrderNum === n.hi ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-slate-50 text-ink border-slate-200'}">${n.hi} (${n.n})</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl p-3 border border-slate-200 space-y-2">
+              <div class="text-xs font-extrabold uppercase text-slate-500">2. What Color?</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${WORLD4_COLORS.map(c => `
+                  <button onclick="setW4Order('color', '${c.hi}')" class="px-3 py-1.5 rounded-xl font-hindi font-bold text-sm border-2 ${state.w4OrderColor === c.hi ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-slate-50 text-ink border-slate-200'}">${c.emoji} ${c.hi}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl p-3 border border-slate-200 space-y-2">
+              <div class="text-xs font-extrabold uppercase text-slate-500">3. Which Item?</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${WORLD4_ITEMS.map(it => `
+                  <button onclick="setW4Order('item', '${it.hi}')" class="px-3 py-1.5 rounded-xl font-hindi font-bold text-sm border-2 ${state.w4OrderItem === it.hi ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-slate-50 text-ink border-slate-200'}">${it.emoji} ${it.hi}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button onclick="setWorldStage('rule')" class="btn-3d w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-display text-xl font-bold">
+              Name the Bazaar Rule →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       STAGE 3: NAME THE RULE (1-LINE VISUAL RULE CARD REVEALED AFTER TINKERING)
+       ========================================================================= */
+    function renderWorldRule(worldId) {
+      const w1Rule = WEEK1_DAYS[state.w1Day - 1].rule;
+      const d1InteractiveVisual = state.w1Day === 1 ? `
+        <div class="space-y-4 py-2">
+          <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+            <div class="text-center">
+              <div class="font-hindi text-6xl font-extrabold text-ink">${state.d1RuleFlipped ? 'आ' : 'अ'}</div>
+              <div class="phonetic-hint text-sm font-extrabold ${state.d1RuleFlipped ? 'text-marigold' : 'text-sky-700'} mt-1">
+                ${state.d1RuleFlipped ? 'long "aa" • 🥭 आम (Aam)' : 'short "a" • 🔴 अनार (Anaar)'}
+              </div>
+            </div>
+            <button onclick="toggleD1RuleFlip()"
+              class="btn-3d px-5 py-3 rounded-2xl font-display font-bold text-base border-2
+              ${state.d1RuleFlipped ? 'bg-sky-100 text-sky-900 border-sky-300' : 'bg-marigold text-white border-orange-600'}">
+              ${state.d1RuleFlipped ? '↺ Remove ा (Back to अ)' : '✨ Tap to Add ा (+ Stretch!)'}
+            </button>
+          </div>
+          <div class="bg-white/90 rounded-2xl p-3 border border-amber-200">
+            <div class="text-xs font-extrabold uppercase text-amber-800 mb-2">📖 Your Session 1 First-Words Shelf (Tap to Hear!)</div>
+            <div class="flex flex-wrap justify-center gap-2">
+              ${['अब', 'आम', 'आग', 'आज'].map(w => {
+                const info = WEEK1_TWO_LETTER_DICT[w];
+                return `
+                  <button onclick="AudioEngine.playPluck(); AudioEngine.speak('${w}')"
+                    class="tile-3d px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 flex items-center gap-1.5">
+                    <span>${info.emoji}</span>
+                    <span class="font-hindi font-extrabold text-lg text-ink">${w}</span>
+                    <span class="phonetic-hint text-xs font-bold text-slate-600">${info.phonetic}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      ` : `
+        <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-7 py-4">
+          <div class="text-center">
+            <div class="font-hindi text-5xl sm:text-6xl font-extrabold text-slate-700">${w1Rule.leftChar}</div>
+            <div class="phonetic-hint text-sm font-bold text-slate-500 mt-1">${w1Rule.leftPh}</div>
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-marigold">${w1Rule.symbol}</div>
+          <div class="text-center bg-amber-100 px-5 py-2.5 rounded-3xl border-2 border-amber-400">
+            <div class="font-hindi text-5xl sm:text-6xl font-extrabold text-ink">${w1Rule.rightChar}</div>
+            <div class="phonetic-hint text-sm font-extrabold text-amber-900 mt-1">${w1Rule.rightPh}</div>
+          </div>
+        </div>`;
+
+      const rules = {
+        1: {
+          badge: w1Rule.badge,
+          headline: w1Rule.headline,
+          visual: d1InteractiveVisual,
+          oneLiner: w1Rule.oneLiner,
+          btnColor: 'from-mango to-marigold'
+        },
+        2: {
+          badge: 'World 2 Rule • The Shirorekha Roof Bar',
+          headline: 'Letters Hold Hands Under One Top Roof Bar!',
+          visual: `<div class="py-4 flex items-center justify-center gap-4 flex-wrap">
+            <span class="font-hindi text-5xl font-extrabold text-slate-600">क + म + ल</span>
+            <span class="text-3xl font-extrabold text-peacock">→</span>
+            <span class="font-hindi text-6xl font-extrabold text-ink bg-teal-100 px-6 py-2 rounded-3xl border-2 border-teal-400 shirorekha-bar">कमल 🪷</span>
+          </div>`,
+          oneLiner: 'Every consonant already carries a soft "a" sound inside it—snap 2 or 3 together under one roof bar to read whole words!',
+          btnColor: 'from-teal-500 to-emerald-600'
+        },
+        3: {
+          badge: 'World 3 Rule • Matra Magic Signs',
+          headline: 'Matras Snap Around Consonants to Change Their Vowel!',
+          visual: `<div class="py-4 flex items-center justify-center gap-3 flex-wrap">
+            <span class="px-4 py-2 rounded-2xl bg-amber-100 border-2 border-marigold font-hindi text-4xl font-extrabold">का</span>
+            <span class="px-4 py-2 rounded-2xl bg-sky-100 border-2 border-sky-400 font-hindi text-4xl font-extrabold">कि</span>
+            <span class="px-4 py-2 rounded-2xl bg-emerald-100 border-2 border-emerald-400 font-hindi text-4xl font-extrabold">की</span>
+            <span class="px-4 py-2 rounded-2xl bg-pink-100 border-2 border-pink-400 font-hindi text-4xl font-extrabold">कु</span>
+          </div>`,
+          oneLiner: 'ा stretches right, ि hugs from the left (quick i), ी hugs from the right (long ee), and ु curls beneath the foot (cozy u)!',
+          btnColor: 'from-fuchsia-500 to-purple-600'
+        },
+        4: {
+          badge: 'World 4 Rule • The Polite Bazaar Sandwich',
+          headline: 'Wrap Any Item Inside "मुझे ... चाहिए"!',
+          visual: `<div class="py-4 flex items-center justify-center gap-2 flex-wrap">
+            <span class="px-4 py-2 rounded-2xl bg-sky-100 border-2 border-sky-300 font-hindi text-3xl font-extrabold">मुझे</span>
+            <span class="px-4 py-2 rounded-2xl bg-amber-100 border-2 border-marigold font-hindi text-3xl font-extrabold">🥭 दो आम</span>
+            <span class="px-4 py-2 rounded-2xl bg-indigo-100 border-2 border-indigo-300 font-hindi text-3xl font-extrabold">चाहिए</span>
+          </div>`,
+          oneLiner: 'Put what you want right in the middle of मुझे (to me) + चाहिए (is wanted) to make polite Hindi sentences anywhere!',
+          btnColor: 'from-sky-500 to-indigo-600'
+        }
+      };
+
+      const r = rules[worldId];
+      return `
+        <div class="max-w-2xl mx-auto text-center space-y-5 py-2 animate-spring-pop">
+          <span class="inline-block px-4 py-1 rounded-full bg-amber-100 text-amber-950 font-extrabold text-xs uppercase tracking-wider">💡 ${r.badge}</span>
+          <h2 class="font-display text-3xl font-extrabold text-ink">${r.headline}</h2>
+          <div class="rounded-3xl bg-cream border-2 border-amber-200 p-5">${r.visual}</div>
+          <p class="text-base font-bold text-slate-700 leading-relaxed max-w-xl mx-auto">${r.oneLiner}</p>
+          <div class="pt-2">
+            <button onclick="setWorldStage('practice')" class="btn-3d w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r ${r.btnColor} text-white font-display text-xl font-bold">
+              Start 3-Tier Practice Ladder →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       STAGE 4: 3-TIER PRACTICE LADDER (EASY → MEDIUM → HARD, SAFE FAILURE)
+       ========================================================================= */
+    function renderWorldPractice() {
+      const list = getActiveChallenges();
+      const ch = list[state.practiceIdx];
+      if (!ch) return '';
+
+      const tierColor = ch.tier === 'Easy'
+        ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+        : ch.tier === 'Medium'
+          ? 'bg-amber-100 text-amber-900 border-amber-300'
+          : 'bg-fuchsia-100 text-fuchsia-900 border-fuchsia-300';
+
+      let body = '';
+      if (ch.type === 'recognize') {
+        body = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            ${ch.options.map((opt, idx) => `
+              <button id="prac-opt-${idx}" onclick="answerPracticeOption(${idx})"
+                class="tile-3d p-5 rounded-3xl bg-cream hover:bg-amber-50 border-2 border-amber-200 flex flex-col items-center gap-1.5
+                ${state.practiceShowCue && opt.correct ? 'cue-highlight bg-amber-50' : ''}">
+                <span class="text-4xl">${opt.emoji}</span>
+                <span class="font-hindi text-4xl font-extrabold text-ink">${opt.text}</span>
+                <span class="phonetic-hint text-xs font-bold text-slate-600">${opt.phonetic}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (ch.type === 'fill-blank') {
+        body = `
+          <div class="space-y-4">
+            <div class="bg-amber-50 rounded-3xl p-5 border-2 border-amber-200 text-center space-y-2">
+              <div class="text-4xl">${ch.emoji || '✨'}</div>
+              <div class="font-hindi text-4xl sm:text-5xl font-extrabold text-ink flex items-center justify-center gap-2 flex-wrap">
+                ${ch.sentenceBefore ? `<span>${ch.sentenceBefore}</span>` : ''}
+                <span class="px-4 py-1 rounded-2xl bg-white border-4 border-dashed border-marigold text-marigold">?</span>
+                ${ch.sentenceAfter ? `<span>${ch.sentenceAfter}</span>` : ''}
+              </div>
+              <div class="phonetic-hint text-xs font-bold text-slate-600">${ch.targetPhonetic}</div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              ${ch.options.map((opt, idx) => `
+                <button id="prac-opt-${idx}" onclick="answerPracticeOption(${idx})"
+                  class="tile-3d p-4 rounded-2xl bg-white hover:bg-amber-50 border-2 border-amber-300 text-center
+                  ${state.practiceShowCue && opt.correct ? 'cue-highlight bg-amber-50' : ''}">
+                  <div class="font-hindi text-3xl sm:text-4xl font-extrabold text-ink">${opt.text}</div>
+                  <div class="phonetic-hint text-xs font-bold text-slate-600 mt-1">${opt.phonetic}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (ch.type === 'build') {
+        const expectedNext = ch.answerTiles[state.practiceBuildSelection.length];
+        body = `
+          <div class="space-y-4">
+            <div class="bg-teal-50 rounded-3xl p-5 border-2 border-teal-200 text-center space-y-3">
+              <div class="text-4xl">${ch.emoji || '🧲'}</div>
+              <div class="flex items-center justify-center gap-2 flex-wrap">
+                ${ch.answerTiles.map((_, slotIdx) => {
+                  const placed = state.practiceBuildSelection[slotIdx];
+                  return `
+                    <div class="min-w-[68px] h-20 px-4 rounded-2xl border-3 flex items-center justify-center font-hindi text-4xl font-extrabold
+                      ${placed ? 'bg-emerald-500 text-white border-emerald-600 animate-spring-pop' : 'bg-white text-slate-300 border-2 border-dashed border-teal-400'}">
+                      ${placed || (slotIdx + 1)}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              ${state.practiceBuildSelection.length > 0 ? `<button onclick="clearPracticeBuild()" class="text-xs font-bold text-slate-500 underline">↺ Reset Tiles</button>` : ''}
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3">
+              ${ch.pool.map((tile, pIdx) => `
+                <button id="prac-pool-${pIdx}" onclick="tapPracticeBuildTile(${pIdx})"
+                  class="tile-3d min-w-[74px] px-5 py-3.5 rounded-2xl bg-white hover:bg-amber-50 border-2 border-amber-300 text-center
+                  ${state.practiceShowCue && tile.text === expectedNext ? 'cue-highlight bg-amber-50' : ''}">
+                  <div class="font-hindi text-3xl sm:text-4xl font-extrabold text-ink">${tile.text}</div>
+                  <div class="phonetic-hint text-xs font-bold text-slate-600">${tile.phonetic}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="max-w-2xl mx-auto space-y-5">
+          <!-- Clean Progress & Tier Indicator (Zero Countdown Timers!) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs font-extrabold">
+              <span class="px-3 py-1 rounded-full border ${tierColor}">${ch.tier} Tier</span>
+              <span class="text-slate-500">Challenge ${state.practiceIdx + 1} of ${list.length}</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-mango to-peacock transition-all duration-300" style="width:${((state.practiceIdx + 1) / list.length) * 100}%"></div>
+            </div>
+          </div>
+
+          <div class="text-center space-y-3">
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink">${ch.prompt}</h2>
+            <div class="flex items-center justify-center gap-2">
+              <button onclick="AudioEngine.speak('${ch.fullWord || ch.targetHindi}')" class="btn-3d px-5 py-2.5 rounded-2xl bg-marigold text-white font-bold text-sm">
+                🔊 Hear Word
+              </button>
+              <button onclick="AudioEngine.speak('${ch.fullWord || ch.targetHindi}', { slow: true, slowText: '${ch.slow || ch.targetHindi}' })" class="btn-3d px-4 py-2.5 rounded-2xl bg-amber-100 text-amber-950 border border-amber-300 font-bold text-sm">
+                🐢 Slow-Mo
+              </button>
+            </div>
+          </div>
+
+          ${body}
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       STAGE 5: CELEBRATION + DIRECT CONTINUE BUTTON
+       ========================================================================= */
+    function renderWorldComplete(worldId) {
+      const isW1NextDay = worldId === 1 && state.w1Day < 5;
+      const nextWorld = worldId < 4 ? worldId + 1 : null;
+      return `
+        <div class="max-w-xl mx-auto text-center py-6 space-y-5 animate-spring-pop">
+          ${getMascotSVG('cheer', 'w-28 h-28 mx-auto')}
+          <div class="text-4xl">🏆✨🎉</div>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-ink">
+            ${worldId === 1 ? `Week 1 — Day ${state.w1Day} Complete!` : `World ${worldId} Mastered!`}
+          </h2>
+          <p class="text-base font-bold text-slate-600">
+            ${worldId === 1
+              ? `Amazing work! ${WEEK1_DAYS[state.w1Day - 1].homeTip}`
+              : 'Your Hindi sound & reading superpowers just leveled up!'}
+          </p>
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            ${isW1NextDay ? `
+              <button onclick="setW1Day(${state.w1Day + 1})" class="btn-3d w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-mango to-marigold text-white font-display text-xl font-bold">
+                Continue to Day ${state.w1Day + 1} →
+              </button>
+            ` : nextWorld ? `
+              <button onclick="startWorld(${nextWorld}, 'hook')" class="btn-3d w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-600 text-white font-display text-xl font-bold">
+                Continue to World ${nextWorld} →
+              </button>
+            ` : `
+              <button onclick="goToMap()" class="btn-3d w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-display text-xl font-bold">
+                Celebrate on Adventure Map →
+              </button>
+            `}
+            <button onclick="goToMap()" class="btn-3d w-full sm:w-auto px-6 py-4 rounded-2xl bg-white border-2 border-slate-200 font-display text-lg font-bold text-slate-700">
+              🗺️ Back to Map
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       WORLD SHELL RENDERER (DAY RIBBON FOR WEEK 1 + 4-STEP MICRO-FLOW BAR)
+       ========================================================================= */
+    function renderWorldScreen() {
+      const meta = WORLDS_META.find(w => w.id === state.activeWorld);
+      const stages = [
+        { id: 'hook', label: '1. Hook' },
+        { id: 'explore', label: '2. Tinker' },
+        { id: 'rule', label: '3. Rule' },
+        { id: 'practice', label: '4. Practice' },
+      ];
+
+      let content = '';
+      if (state.worldStage === 'hook') content = renderWorldHook(state.activeWorld);
+      else if (state.worldStage === 'explore') content = renderWorldExplore(state.activeWorld);
+      else if (state.worldStage === 'rule') content = renderWorldRule(state.activeWorld);
+      else if (state.worldStage === 'practice') content = renderWorldPractice();
+      else content = renderWorldComplete(state.activeWorld);
+
+      return `
+        <div class="space-y-4">
+          <!-- World Header & Micro-Flow Switcher -->
+          <div class="focus-hide bg-white rounded-3xl border-2 border-amber-200 p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
+            <div class="flex items-center gap-3">
+              <span class="text-3xl">${meta.emoji}</span>
+              <div>
+                <div class="font-display text-xl font-extrabold text-ink leading-tight">${meta.title}</div>
+                <div class="text-xs font-bold text-slate-500">${state.activeWorld === 1 ? WEEK1_DAYS[state.w1Day - 1].title : meta.badge}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap justify-center">
+              ${stages.map(st => `
+                <button onclick="setWorldStage('${st.id}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition
+                  ${state.worldStage === st.id ? 'bg-ink text-white' : 'bg-slate-100 text-slate-600 hover:bg-amber-100'}">
+                  ${st.label}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${state.activeWorld === 1 ? `
+            <!-- Week 1 5-Day Ribbon -->
+            <div class="focus-hide flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
+              ${WEEK1_DAYS.map(d => `
+                <button onclick="setW1Day(${d.day})"
+                  class="px-3 py-1.5 rounded-2xl text-xs font-extrabold border-2 transition
+                  ${state.w1Day === d.day
+                    ? 'bg-marigold text-white border-orange-600 shadow-sm'
+                    : state.w1CompletedDays.has(d.day)
+                      ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                      : 'bg-white text-slate-700 border-amber-200 hover:bg-amber-50'}">
+                  Day ${d.day}: <span class="font-hindi">${d.shortTitle}</span> ${state.w1CompletedDays.has(d.day) ? '✓' : ''}
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <!-- Main Single-Concept Stage Card -->
+          <div class="bg-white rounded-3xl border-2 border-amber-200/90 shadow-lg p-4 sm:p-7">
+            ${content}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       13. MASTER RENDER & WINDOW LOAD INIT
+       ========================================================================= */
+    function render() {
+      const app = document.getElementById('app');
+      if (!app) return;
+
+      let mainContent = '';
+      if (state.screen === 'check') mainContent = renderSoundCheckScreen();
+      else if (state.screen === 'map') mainContent = renderAdventureMap();
+      else mainContent = renderWorldScreen();
+
+      app.innerHTML = `
+        ${renderTopNav()}
+        <main id="main-stage" class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-7">
+          ${mainContent}
+        </main>
+      `;
+
+      // Attach sparkle tracing canvas whenever visible
+      if (document.getElementById('trace-canvas')) {
+        requestAnimationFrame(initTraceCanvas);
+      }
+
+      // Keep Parent Drawer in sync if open
+      if (state.parentModalOpen) {
+        renderParentModal();
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      if (document.getElementById('trace-canvas')) {
+        initTraceCanvas();
+      }
+    });
+
+    window.onload = function () {
+      if (window.speechSynthesis) {
+        window.speechSynthesis.getVoices();
+      }
+      render();
+    };
+  </script>
+</body>
+</html>

@@ -60,7 +60,9 @@
   const search = q => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     return APPS.filter(a => {
-      const text = `${a.title} ${a.about} ${a.topic} ${LF.SUBJECTS[a.subject]} ${LF.gradeText(a.grades)}`.toLowerCase();
+      // The folder names the series an app belongs to, so "number nights" and "night 1" find every part
+      const series = a.url.startsWith("/play/") ? a.url.slice(6).replace(/\bnight0?(\d+)/, "night $1 ").replace(/^games\/|[-\/#]+/g, " ") : "";
+      const text = `${a.title} ${a.about} ${a.topic} ${LF.SUBJECTS[a.subject]} ${LF.gradeText(a.grades)} ${series}`.toLowerCase();
       return words.every(w => text.includes(w) || (w.length > 3 && w.endsWith("s") && text.includes(w.slice(0, -1))));
     });
   };
