@@ -214,6 +214,7 @@ window.APPS = [
   { id: "probpatrol", title: "Probability Patrol", subject: "maths", topic: "Data and statistics", grades: [7, 11], about: "Fifteen chapters on counting and chance, from dice to Pascal's triangle.", url: "/play/puzzle-quest/#book/orbit" },
 
   // ---------- MATHS: olympiad ----------
+  { id: "shapeshift", title: "Shape Shift", subject: "maths", topic: "Olympiad and contests", grades: [5, 6], about: "Turn, flip, fold and stack shapes in 24 mini-games that end at Math Kangaroo level.", url: "/play/shape-shift/" },
   { id: "jmckit", title: "JMC Survival Kit", subject: "maths", topic: "Olympiad and contests", grades: [7, 8], about: "A grid-paths calculator and ten quick drills for the Junior Maths Challenge.", url: STUDIO + "jmc2024/index.html" },
   { id: "polygon", title: "The Polygon Problem", subject: "maths", topic: "Olympiad and contests", grades: [7, 9], about: "Work through a Junior Olympiad question on unit squares.", url: STUDIO + "jmc/polygon-sides" },
   { id: "backstage", title: "Backstage Shuffle", subject: "maths", topic: "Olympiad and contests", grades: [5, 9], about: "Count line-ups, handshakes and choices with a cast of puppets.", url: NIGHTS + "night08-backstage-shuffle/" },
