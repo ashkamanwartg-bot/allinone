@@ -1,0 +1,22 @@
+// One question per chapter to say out loud: students see it as "Teach it back", teachers can open a live class with it.
+(globalThis.MC ??= {}).TALK = {
+  "5-1": "Why does zapping one zero from only the cookies change the answer, but zapping one from both does not?",
+  "5-2": "Someone says 612 ÷ 31 is about 200. How can you tell that is wrong without dividing?",
+  "5-3": "Draw 299 ÷ 13 as a tray. Where do you see the 20 and where do you see the 3?",
+  "5-4": "Two friends load the same truck in different chunks. Will they always get the same answer? Why?",
+  "5-5": "In 1,856 ÷ 18, what goes wrong if you leave out the zero in 103?",
+  "5-6": "Make up two stories for 50 ÷ 8: one where the answer is 7 and one where it is 6.",
+  "7-1": "Is (100, 201) on y = 2x + 1? How do you know without drawing it?",
+  "7-2": "Why do you get the same slope no matter which two points you pick on a line?",
+  "7-3": "Two graphs look equally steep, but one is faster. How could that happen? (Look at the axes.)",
+  "7-4": "Is your age directly proportional to your little cousin's age? Why or why not?",
+  "7-5": "What happens to the line if you change only m? What if you change only b?",
+  "7-6": "You know two points on a line but not where it crosses the y-axis. Explain how to find b.",
+  "8-1": "Convince a friend that x⁰ is 1 and not 0. Use dividing to do it.",
+  "8-2": "Why does y = 8 · (½)ˣ never reach 0, even though it keeps shrinking?",
+  "8-3": "A shirt goes up 10%, then down 10%. Is it back at its old price? Work it out.",
+  "8-4": "Why does |x + 4| slide the V to the left and not to the right?",
+  "8-5": "Why can a pair leave the square root, but only one of the two comes out?",
+  "8-6": "Why can you multiply √2 · √3 but not add √2 + √3 into one root?",
+  "8-7": "√25 is 5, but x² = 25 has two answers. What is the difference?",
+};
