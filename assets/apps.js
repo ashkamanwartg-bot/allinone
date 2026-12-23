@@ -39,6 +39,7 @@ window.APPS = [
   { id: "safari", title: "Maths Safari", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "Fifteen short activities on numbers, patterns, measuring and shapes.", url: "/play/maths-safari/" },
   { id: "g3mix", title: "Grade 3 Maths Playground", subject: "maths", topic: "Warm-ups and mixed practice", grades: [3, 3], about: "Place value, arrays, fractions, time, shapes and graphs in one place.", url: IXL + "grade3/grade3Mega.html" },
   { id: "ninja", title: "Math Ninja Dojo", subject: "maths", topic: "Warm-ups and mixed practice", grades: [3, 8], about: "Fast mental maths with combos and three difficulty levels.", url: FLIX + "mathNinjaDojo.html" },
+  { id: "mathquest", title: "Math Quest", subject: "maths", topic: "Warm-ups and mixed practice", grades: [6, 6], about: "Nine worlds with Pip the cat: fractions, ratios, area, equations, probability and more.", url: "/play/math-quest/" },
   { id: "cosmic", title: "Cosmic Crunch", subject: "maths", topic: "Warm-ups and mixed practice", grades: [7, 7], about: "Four labs on integers, equations, percentages and angles.", url: "/play/cosmic-crunch/" },
   { id: "mathflix", title: "MathFlix", subject: "maths", topic: "Warm-ups and mixed practice", grades: [3, 12], about: "The full game shelf, including circle theorems and calculus.", url: "https://mathflix-xi.vercel.app" },
 
