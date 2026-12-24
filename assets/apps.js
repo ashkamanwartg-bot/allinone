@@ -316,6 +316,7 @@ window.APPS = [
   { id: "endgame", title: "Chess Endgame Trainer", subject: "chess", topic: "Chess", grades: [3, 12], about: "Queen, rook and other basic checkmates on a live board.", url: IXL + "chess/endgameTrainer.html" },
   { id: "bishops", title: "Two Bishops Mate", subject: "chess", topic: "Chess", grades: [5, 12], about: "Push the king to the corner and finish the game.", url: IXL + "chess/bishopEndgame.html" },
   { id: "chessbuddies", title: "Chess Buddies", subject: "chess", topic: "Chess", grades: [1, 4], about: "Meet each piece and learn its moves in 180 small activities.", url: LAGOON + "play/chess/0" },
+  { id: "chessbeats", title: "Chess Beats", subject: "chess", topic: "Chess", grades: [4, 12], about: "36 musical puzzles on knight forks, rook pins and checkmate, then a boss battle.", url: "/play/chess-beats/" },
   { id: "chessmatch", title: "Chess Against the Computer", subject: "chess", topic: "Chess", grades: [1, 8], about: "Play a full game. Choose a gentle buddy or a challenge.", url: LAGOON + "match" },
   { id: "royalgiggle", title: "Royal Giggle Kingdom", subject: "chess", topic: "Chess", grades: [1, 4], about: "Fifteen tiny chess puzzles, from rook dashes to checkmate.", url: "/play/games/royal-giggle-kingdom/" },
 

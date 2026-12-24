@@ -328,7 +328,7 @@ window.COURSES = [
     ],
     aims: ["Play a full game by the rules","Spot forks, pins and skewers","Start a game with sound opening principles","Make a plan in the middlegame","Finish with basic checkmates"],
     stuck: [["Losing pieces to simple threats","We ask what the last move attacks before every move."], ["Winning but not checkmating","We drill the basic checkmates."]],
-    apps: ["endgame","bishops"]
+    apps: ["chessbeats","endgame","bishops"]
   },
   {
     id: "abacus", slug: "abacus-vedic-maths", group: "skills", tile: "Abacus", name: "Abacus and Vedic maths",
