@@ -201,7 +201,7 @@ window.COURSES = [
     ],
     aims: ["Make a catch-the-apple game with a score","Build a quiz with right and wrong answers","Use loops, conditions and variables","Find and fix their own mistakes","Share a project they designed"],
     stuck: [["An idea that is too big","We build the smallest version first, then add to it."], ["It nearly works","We run one block at a time to find the bug."]],
-    apps: ["scratchquest","blockcomics","codequest","adventure"]
+    apps: ["scratchquest","blockcomics","coocrew","codeislands","codequest","adventure"]
   },
   {
     id: "python", slug: "python", group: "coding", tile: "Python", name: "Python",
