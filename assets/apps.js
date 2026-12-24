@@ -251,6 +251,13 @@ window.APPS = [
   { id: "f2l", title: "F2L Cube Guide", subject: "logic", topic: "Rubik's Cube", grades: [3, 12], about: "Answer simple questions to solve the first two layers.", url: "https://f2l-six.vercel.app" },
 
   // ---------- CODING: first steps ----------
+  { id: "coocrew", title: "The Coo Crew", subject: "coding", topic: "First steps in coding", grades: [1, 3], about: "Five first coding games run by a secret service of pigeons, for ages 5 to 8.", url: "/play/coo-crew/" },
+  { id: "rooftoprun", title: "Rooftop Run", subject: "coding", topic: "First steps in coding", grades: [1, 3], about: "Put arrow cards in order to hop a pigeon safely across the roofs.", url: "/play/coo-crew/app1-rooftop-run/" },
+  { id: "secretpost", title: "Secret Post", subject: "coding", topic: "First steps in coding", grades: [1, 3], about: "Crack picture, dice and wheel codes, then write a secret message.", url: "/play/coo-crew/app2-secret-post/" },
+  { id: "loopfair", title: "Loop Fair", subject: "coding", topic: "First steps in coding", grades: [1, 3], about: "Find the part that repeats and build loops that hang the flags.", url: "/play/coo-crew/app3-loop-fair/" },
+  { id: "tubepost", title: "Tube Post", subject: "coding", topic: "First steps in coding", grades: [1, 3], about: "Set if and else gates so every parcel rolls to the right house.", url: "/play/coo-crew/app4-tube-post/" },
+  { id: "bugbakery", title: "Bug Bakery", subject: "coding", topic: "First steps in coding", grades: [1, 3], about: "Step through a cake recipe, find the bug and fix it.", url: "/play/coo-crew/app5-bug-bakery/" },
+  { id: "codeislands", title: "CodeQuest Islands", subject: "coding", topic: "First steps in coding", grades: [1, 5], about: "144 puzzles on 24 islands: loops, codes, logic, stacks, variables and functions.", url: "/play/codequest-islands/" },
   { id: "codequest", title: "CodeQuest", subject: "coding", topic: "First steps in coding", grades: [2, 5], about: "Ten short levels on giving a computer instructions.", url: "https://code-quest-olive.vercel.app" },
   { id: "cinematic", title: "Cinematic Lessons", subject: "coding", topic: "First steps in coding", grades: [4, 8], about: "What is coding? Then build a web page piece by piece.", url: "https://demodemodemo-alpha.vercel.app" },
   { id: "adventure", title: "My Coding Adventure", subject: "coding", topic: "First steps in coding", grades: [4, 8], about: "Choose Python or web development for a first project.", url: "https://project-codingal.vercel.app" },
