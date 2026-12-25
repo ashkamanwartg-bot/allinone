@@ -15,9 +15,88 @@ const step=(key,v,n=1,unit='')=>row(btn('−','dec'+key,'square','Take away '+n+
 const numWords=n=>n<20?'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ')[n]:n<100?'zero ten twenty thirty forty fifty sixty seventy eighty ninety'.split(' ')[Math.floor(n/10)]+(n%10?'‑'+numWords(n%10):''):'one hundred'+(n>100?' and '+numWords(n-100):'');
 const dots=(n,t=0,z=10)=>'<div class="frames">'+repeat(Math.ceil(z/10),k=>'<div class="frame">'+repeat(10,j=>'<i class="'+(k*10+j<n?'on':k*10+j<n+t?'extra':'')+'"></i>')+'</div>')+'</div>';
 const days='Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(' ');
+
+function treasureTens(d,r){
+  const tens=rand(1,[2,8,11][d]), ones=rand(0,9), target=tens*10+ones;
+  const regroup=d===2 && r%2===1;
+  const answer=regroup?[tens-1,ones+10]:[tens,ones];
+  const bars=n=>n+' '+(n===1?'ten':'tens'), coins=n=>n+' '+(n===1?'one':'ones');
+  const maxBars=12, maxCoins=19;
+  let x=0, y=0;
+  const total=()=>10*x+y;
+  const canTrade=()=>y>=10 ? x<maxBars : x>0;
+  const intro='Tap + to add a bar or a coin.';
+  const prompt=regroup
+    ? (answer[0] ? 'Build '+target+' with exactly '+bars(answer[0])+'.' : 'Build '+target+' using only ones.')
+    : 'Build '+target+' with fewer than 10 ones.';
+  const hint=regroup ? 'Make '+target+' first. Then trade 1 ten for 10 ones.'
+    : 'Count the bars by tens. Then count on by ones.';
+  const why=target+' = '+bars(answer[0])+' and '+coins(answer[1])+'.';
+
+  function retry(){
+    const difference=target-total();
+    if(!difference) return 'You made '+target+'! Now trade '+(y>=10?'10 ones for 1 ten.':'1 ten for 10 ones.');
+    return 'You made '+total()+'. '+(difference>0?'Add '+difference+' more.':'Take away '+(-difference)+'.');
+  }
+  function counter(key,value,limit,unit){
+    const control=(isPlus,disabled)=>`<button class="action square" data-act="${isPlus?'inc':'dec'}${key}"
+      aria-label="${isPlus?'Add':'Remove'} ${unit}" ${disabled?'disabled':''}>${isPlus?'+':'−'}</button>`;
+    return `<div class="counter">${control(false,value===0)}<b>${value}</b>${control(true,value===limit)}</div>`;
+  }
+  function draw(){
+    const from=y>=10?'10 ones':'1 ten', to=y>=10?'1 ten':'10 ones';
+    const slots=y>10?20:10;
+    return `<div class="places">
+      <div class="place tens" role="group" aria-label="Tens">
+        <h3>Tens <small>10 each</small></h3>
+        <div class="tray" aria-hidden="true"><div class="rods">${repeat(Math.max(10,x),i=>i<x?'<i></i>':'<i class="empty"></i>')}</div></div>
+        ${counter('x',x,maxBars,'one ten')}
+      </div>
+      <div class="place ones" role="group" aria-label="Ones">
+        <h3>Ones <small>1 each</small></h3>
+        <div class="tray" aria-hidden="true"><div class="coins">${repeat(slots,i=>i<y?svg(coin,'-36 -36 72 72'):'<i class="empty"></i>')}</div></div>
+        ${counter('y',y,maxCoins,'one coin')}
+      </div>
+    </div>
+    <div class="tens-result">
+      <div class="big equation"><span>${10*x}</span> + <span>${y}</span> = ${total()}</div>
+      <div class="tens-actions">${reset()}
+        <button class="action trade" data-act="trade" aria-label="Trade ${from} for ${to}" ${canTrade()?'':'disabled'}>${from} → ${to}</button>
+        ${check()}
+      </div>
+    </div>`;
+  }
+  function act(action){
+    if(action==='check'){
+      const correct=x===answer[0] && y===answer[1];
+      game.notice=correct?'':retry();
+      return correct;
+    }
+    game.notice=action==='reset'?intro:'';
+    switch(action){
+      case 'reset': x=y=0; break;
+      case 'incx': x=Math.min(maxBars,x+1); break;
+      case 'decx': x=Math.max(0,x-1); break;
+      case 'incy': y=Math.min(maxCoins,y+1); break;
+      case 'decy': y=Math.max(0,y-1); break;
+      case 'trade':
+        if(!canTrade()) break;
+        const direction=y>=10?1:-1;
+        x+=direction;
+        y-=10*direction;
+        game.notice=(direction>0?'10 ones became 1 ten.':'1 ten became 10 ones.')+' You still have '+total()+'.';
+        break;
+    }
+  }
+  const summary=()=>bars(x)+' and '+coins(y)+' make '+total()+'.';
+  const game={id:2,answer,prompt,intro,hint,why,draw,act,summary};
+  return game;
+}
+
 function puzzle(id,d,r){
+if(id===2)return treasureTens(d,r);
 const cap=[10,20,20][d],limit=[20,65,120][d];
-let q={id},v=0,x=0,y=0,sel=[],nums=[],target=0;
+let q={id},v=0,sel=[],nums=[],target=0;
 function define(prompt,hint,why,draw,act){return Object.assign(q,{prompt,hint,why,draw,act})}
 function choose(prompt,view,target,hint,why,options,render=z=>z){
 if(!options){let choices=new Set([target]);while(choices.size<4)choices.add(Math.max(0,target+rand(-4,5)));options=[...choices]}
@@ -38,10 +117,6 @@ let missing=id===9||d===2&&r%2===1;
 if(missing)return count('How many more make '+total+'?',z=>dots(a,z,cap)+big(a+' + '+z+' = '+(a+z)),b,'Start at '+a+'. Add green dots until you reach '+total+'.',a+' + '+b+' = '+total+'. So '+total+' − '+a+' = '+b+'.',cap-a);
 let seen=0; q.answer=total;
 return define('How many fish altogether?','Tap the yellow fish to count on from '+a+'.',a+' + '+b+' = '+total+'. '+(total>10?'That is 10 and '+(total-10)+'.':'Together they make '+total+'.'),()=>row(box(many(fish(aqua),a,37)),big('+'),box('<div class="school">'+repeat(b,i=>btn(pic(fish(gold),39),'fish'+i,sel.includes(i)?'counted':'swimmer','Count yellow fish '+(i+1)))+'</div>'))+dots(a,sel.length,cap)+step('v',v)+check(),ac=>{if(ac==='check')return v===total;if(ac.startsWith('fish')){let i=+ac.slice(4);sel=sel.includes(i)?sel.filter(j=>j!==i):sel.concat(i)}else v=Math.max(0,Math.min(cap,v+(ac==='incv'?1:-1)))})}
-if(id===2){
-let t=rand(1,[2,8,11][d]),o=rand(0,9),n=t*10+o,trade=d===2&&r%2===1;
-q.answer=[t-Number(trade),o+10*Number(trade)];
-return define('Build '+n+(trade?' using '+(t-1)+' tens.':' with fewer than 10 ones.'),'A full gold bar is 10. '+(trade?'Swap one bar for 10 single coins.':'Build the tens first.'),n+' = '+q.answer[0]+' tens and '+q.answer[1]+' ones.',()=>row(box('<b>Tens</b><div class="bars">'+repeat(x,()=>'<i></i>')+'</div>'+step('x',x,10,'in tens')),box('<b>Ones</b><div class="bars">'+many(coin,y,25)+'</div>'+step('y',y,1,'one')))+big(x*10+' + '+y+' = '+(x*10+y))+row(reset(),check()),ac=>{if(ac==='check')return x===q.answer[0]&&y===q.answer[1];let by=ac.startsWith('inc')?1:-1;if(ac==='reset')x=y=0;else if(ac.endsWith('x'))x=Math.min(12,Math.max(x+by,0));else y=Math.max(0,Math.min(19,y+by))})}
 if(id===3){
 let names=['circle','triangle','square','pentagon','hexagon','rectangle'],sides=[0,3,4,5,6,4],k=pick(d?[0,1,2,3,4,5]:[0,1,2,5]),n=sides[k];
 if(r%3===0)return choose('Which is a '+names[k]+'?',big(names[k]),k,['Look for a round edge.','Count three corners.','Four equal sides and square corners.','Look for five sides.','Look for six sides.','Look for four square corners.'][k],'A '+names[k]+' has '+n+' straight sides.',[k,...mix(range(6).filter(i=>i!==k&&!(n===4&&sides[i]===4))).slice(0,3)],z=>pic(group(0,0,1,shapes[z],d===2?29:0),75));
