@@ -73,6 +73,11 @@ const APPS = [
   ["year1-outback-arcade", path.join(LOGIC, "year1-outback-arcade"), ["index.html", "js", "css", "img", "app1-gumnut-spill"]],
   ["logic-lagoon", LAGOON, ["index.html", "js", "assets", ...["style", "boards", "comic", "motion", "chess", "match", "big-chess", "bridges"].map(n => n + ".css")]],
   ["maths-safari", path.join(LAGOON, "maths-safari/dist"), null],
+  ["camp-five", path.join(LAGOON, "camp-five"), ["index.html", "art", ...["camp", "small"].map(n => n + ".css"), ...["models", "math", "explore", "reading", "language", "icons", "drills", "camp", "start"].map(n => n + ".js")], (t, f) => f.endsWith("index.html") ? repair(["<title>Camp Five • Grade 5 Math & Reading</title>", `<title>Camp Five: Free Grade 5 Math and Reading, 67 Lessons | LearnFun</title>
+<link rel="canonical" href="${ADDRESS}/play/camp-five/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="LearnFun"><meta property="og:title" content="Camp Five: Grade 5 math and reading with Scout the fox"><meta property="og:description" content="67 free lessons: fractions, decimals, volume, stories, nonfiction, grammar and writing."><meta property="og:url" content="${ADDRESS}/play/camp-five/"><meta property="og:image" content="${ADDRESS}/assets/thumbs/campfive.webp">`])(t)
+    : f.endsWith("camp.css") ? repair(["url(../assets/fonts/", "url(/play/logic-lagoon/assets/fonts/"])(t)   // the same two fonts, kept once
+    : f.endsWith("camp.js") ? repair(["Camp Five <span>•</span> Grade 5 ", 'Camp Five <span>•</span> Grade 5 <span>•</span> <a href="/">LearnFun</a> '])(t) : t],
   ["maths-cove", path.join(LAGOON, "maths-cove/dist"), null],
   ["warm-up", WARM, ["index.html", "css", "js", "assets", "math-warm-up", "manifest.webmanifest"], intoFolder("/play/warm-up/")],
   ["block-comics", path.join(LOGIC, "block-comics"), ["index.html", "teacher.html", "css", "js", "img"]],
@@ -167,7 +172,7 @@ for (const [name, from, only, change, main] of APPS) {
   for (const f of files.filter(f => /\.(html|css|js|webmanifest)$/.test(f) && fs.existsSync(f))) {
     const before = fs.readFileSync(f, "utf8");
     let text = before.replaceAll(`https://learnfun.in/${name}/`, `${ADDRESS}/play/${name}/`);
-    if (change && (/\.(html|js|webmanifest)$/.test(f) || ["puzzle-quest", "gradient-quest", "starlab-year-1"].includes(name))) text = change(text, f);
+    if (change && (/\.(html|js|webmanifest)$/.test(f) || ["puzzle-quest", "gradient-quest", "starlab-year-1", "camp-five"].includes(name))) text = change(text, f);
     for (const [a, b] of renamed) text = text.replaceAll(a, b);
     if (f === path.join(to, "index.html") && !/rel="canonical"/.test(text)) text = text.replace(/<\/title>/, `</title>\n<link rel="canonical" href="${ADDRESS}/play/${name}/">`);
     if (text !== before) fs.writeFileSync(f, text);
