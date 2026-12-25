@@ -17,7 +17,7 @@ function go(w,s,i=null,boss=-1,personal=-1){
  version=student.rounds[boss>=0?3:world]%4
  qIndex=boss>=0?17+Number(boss>=3):i??[0,0,1,1,2,3,4,5,4,4][s]
  q=custom>=0?student.made[custom]:puzzles[world][version][qIndex]
- if(stage===7&&boss<0&&custom<0&&!queue.includes(qIndex))queue=Array.from({length:17-qIndex},(_,j)=>j+qIndex)
+ if(stage===7&&boss<0&&custom<0&&(!queue.includes(qIndex)||s===7&&i===null))queue=Array.from({length:17-qIndex},(_,j)=>j+qIndex)
  steps=lesson(q,s,qIndex,boss>=0)
  state=blankState();sub=hint=0;done=false;cursor=''
  if(stage===9){student.completed[keyOf()]=true}
@@ -106,7 +106,7 @@ function pass(answer,a,b){
 function answerChoice(a){
  if(task().type!=='choice'||done)return
  const t=task()
- if(t.test){state.prediction=a;record(a,'prediction');sub++;state.note='Prediction locked in. Play it to see!';hint=0;render();return}
+ if(t.test){state.prediction=a;record(a,'prediction');sub++;state.note='Prediction locked in. Play it to see!';state.preview=state.bad='';hint=0;render();return}
  if(t.correct===a)pass(a)
  else reject(a,t.sample?'You tested a legal move. '+describe(q,t.sample)+'. '+L().next:'You found the move. Check the highlighted piece. '+t.hint,t.square)
 }
@@ -144,8 +144,13 @@ function pickSquare(s){
   state.note=hit?'You found it! Keep exploring or make a prediction.':w===2?(new Chess(fen(f.p,'b')).inCheck()?'The king is attacked.':'Can you attack the king too?'):'Try a new square. Listen for each target.'
   audio.move(a,s,n,hit);record(a+' → '+s,'explore',n+' '+L().metric);render();fly(a,s);return
  }
+ if(s!==t.correct&&custom>=0&&success(moved(p,a,s),w,s)){
+  q={...q,to:s}
+  if(!w)q.reply=new Chess(fen(moved(p,a,s),'b')).moves({verbose:true}).find(m=>m.piece==='k')?.to
+  pass(a+' → '+s,a,s);return
+ }
  if(s!==t.correct){
-  const reason=t.test?'That’s a legal move. Test the marked square '+t.correct+' first.':'Legal move from '+a+'! '+describe(q,s)+'. Retry from '+a+'. '+L().next
+  const reason=stage===8?'That move starts correctly. Finish on the square you marked, '+to+'.':t.test?'That’s a legal move. Test the marked square '+t.correct+' first.':'Legal move from '+a+'! '+describe(q,s)+'. Retry from '+a+'. '+L().next
   reject(a+' → '+s,reason,s,s);audio.move(a,s,targets(moved(p,a,s),w,s).length);fly(a,s);return
  }
  if(t.test){
@@ -160,7 +165,7 @@ function testMake(){
  if(!state.created)return
  let f=state.created
  q={...q,p:moved(q.p,q.from,f),from:f}
- steps=lesson(q,8,qIndex);state.testing=true;hint=0;state.note='Play the move you built.';state.bad='';render()
+ steps=lesson(q,8,qIndex);steps[0].rings=[q.to];state.testing=true;hint=0;state.note='Play the move you built. Finish on '+q.to+'.';state.bad='';render()
 }
 function pop(word){
  if(focusMode)return
@@ -189,7 +194,8 @@ function render(scene=false){
   let term=stage===6
   heading=term?L().term:'Watch closely'
   mood='talking'
-  msg=term?proof(q):['Follow my knight. Listen for three steps.','Watch the rook slide behind the knight.','Follow the rook all the way to the edge.'][world]
+  msg=term?(state.frame===0?notation[world]:proof(q)):['Follow my knight. Listen for three steps.','Watch the rook slide behind the knight.','Follow the rook all the way to the edge.'][world]
+  if(term&&state.frame===3)metric='<p class="symbols">'+notation[world]+'</p>'
   prompt=term?L().idea:[
    'White starts on '+q.from+'. Watch the marked path.',
    'The '+L().hero+' travels to '+q.to+'.',
@@ -251,7 +257,8 @@ function render(scene=false){
  $('live').textContent=msg+' '+prompt
  if(scene){window.scrollTo({top:0,behavior:'instant'});audio.read(text)}
  else{
-  if(wasBoard&&!done)$('board')?.querySelector('[tabindex="0"]')?.focus({preventScroll:true})
+  if(wasBoard&&done)$('game').querySelector('[data-do="next"]')?.focus({preventScroll:true})
+  else if(wasBoard&&!done)$('board')?.querySelector('[tabindex="0"]')?.focus({preventScroll:true})
   else if(last)Array.from(document.querySelectorAll('button')).find(b=>b.dataset.do===last)?.focus({preventScroll:true})
   if(![3,6].includes(stage))audio.read(text)
  }

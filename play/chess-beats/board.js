@@ -19,7 +19,7 @@ function boardModel(){
   }
  }else if(place){
   piece=state.created||'';delete b[from];if(piece)b[piece]=p[from]
-  rings=[to];if(piece)lines+=trail(piece,to,'guide',!w)
+  rings=[to];guide=to;if(piece)lines+=trail(piece,to,'guide',!w)
  }else if(t.type==='build'){delete b[from];ghost=from}
  else if(stage===1){
   b=state.free.p;piece=state.free.s;show=true
@@ -31,7 +31,7 @@ function boardModel(){
   if(stage===1||stage===0||stage===4||hint>=1||state.selected)
    legalDots=stage===1?freeMoves():legal(p,from)
  }
- if(!done&&stage===0&&!state.preview&&!hint){guide=to;lines+=trail(from,to,'guide',!w)}
+ if(!done&&stage===0&&!state.preview&&!hint&&!state.selected){guide=to;lines+=trail(from,to,'guide',!w)}
  if(!done&&hint>=2&&!place&&!watch){
   guide=t.square; rings=[guide]
   if(['move','build','take'].includes(t.type))lines+=trail(t.type==='take'?to:from,guide,'guide',!w)
@@ -45,7 +45,7 @@ function boardModel(){
    highlights=hits
    if(!w)hits.forEach(a=>lines+=trail(piece,a,'attack',true))
    else if(hits.length)lines+=trail(piece,hits.at(-1))
-   if(watch&&state.frame===3&&w===1)ghost=other
+   if(watch&&state.frame===3&&w===1){ghost=other;delete b[other]}
   }else{
    const ch=new Chess(fen(b,'b'))
    if(ch.inCheck()&&(!watch||state.frame>=2)){highlights=[k];lines+=trail(piece,k)}
@@ -123,7 +123,7 @@ function bindBoard(){
   if(!drag||drag.id!==e.pointerId)return
   const s=overSquare(e),was=drag.s,moving=drag.clone
   endDrag()
-  if(s&&(moving||s===was))pickSquare(s)
+  if(s&&(moving||s===was)){cursor=s;pickSquare(s)}
  }
  board.onpointercancel=endDrag
  board.onkeydown=e=>{

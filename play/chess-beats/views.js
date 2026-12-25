@@ -1,5 +1,5 @@
 const panel=document.getElementById('panel')
-let tune=[],timers=[],reportOpen=false
+let tune=[],timers=[]
 function modal(title,html,wide=false,mode=''){
  if(!panel.open){clockIn('');audio.stop()}
  panel.className=(wide?'wideDialog ':'')+mode

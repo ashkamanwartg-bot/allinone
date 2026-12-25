@@ -1,14 +1,15 @@
 const worlds=[
- {title:'Double Trouble!',term:'Knight fork',hero:'knight',mark:'N',hook:'Two bullies stole my beat! Can you scare them both in one hop?',goal:'Move the white knight to attack the black king and rook at the same time.',short:'Attack both the king and rook.',free:'Jump two squares along a row or column, then one across. Try different landings.',metric:'targets',idea:'A fork attacks two pieces at once. The king must escape the check, leaving the rook behind.',clue:'Count two squares in one direction, then one across. Look for two L shapes from the landing.',reason:'The king is in check and the rook is also attacked.',falsehood:'The knight attacks along an entire row.',misread:'Counting diagonal steps or seeing only one target.',next:'Trace an L from each target and find where they meet.'},
+ {title:'Double Trouble!',term:'Knight fork',hero:'knight',mark:'N',hook:'Two bullies stole my beat! Can you scare them both in one hop?',goal:'Move the white knight to attack the black king and rook in one hop.',short:'Attack both the king and rook.',free:'Jump two squares along a row or column, then one across. Try different landings.',metric:'targets',idea:'A fork attacks two pieces at once. The king must escape the check, leaving the rook behind.',clue:'Count two squares in one direction, then one across. Look for two L shapes from the landing.',reason:'The king is in check and the rook is also attacked.',falsehood:'The knight attacks along an entire row.',misread:'Counting diagonal steps or seeing only one target.',next:'Trace an L from each target and find where they meet.'},
  {title:'Hold Still!',term:'Absolute pin',hero:'rook',mark:'R',hook:'That knight keeps stealing my headphones. Can you freeze it in place?',goal:'Slide the white rook so the black knight sits between it and the black king on one clear line.',short:'Trap the knight in line with its king.',free:'Slide the rook straight. Count how many of the two rivals line up, knight first.',metric:'in line',idea:'The knight blocks a rook’s line to its king. Moving the knight would expose the king to check, so no knight jump is legal.',clue:'Trace a line from the king through the knight. Reach the far side with your rook.',reason:'A jump would leave the king in check.',falsehood:'A knight cannot jump over a rook.',misread:'Lining up the king first or leaving another blocker in the line.',next:'Trace the order rook, knight, king on a clear row or file.'},
  {title:'No Way Out!',term:'Checkmate',hero:'rook',mark:'R',hook:'The king wants an encore. Can you end the show in just one move?',goal:'Slide the white rook to attack the king with no safe escape, block or capture.',short:'Give check with no legal reply.',free:'Slide straight and count the king’s safe moves. Can you attack it when the count is zero?',metric:'escapes',idea:'Checkmate means the king is attacked and no legal reply exists. Even zero escapes is not enough without a check.',clue:'Follow the edge beside the king. Give check from far enough away that the king cannot take the rook.',reason:'The king is in check and no reply saves it.',falsehood:'The king has no moves, so check is optional.',misread:'Counting escapes without checking for an attack or a legal reply.',next:'Check the attack, each exit, captures and blocks in that order.'}
 ]
 const stageNames=['Story','Explore','Predict','Watch','Together','Solo','The rule','Practice','Make','Complete']
 const forms=['Move','Match','Build','Sort','Spot the slip','Explain','Rewind','Sequence','Sort','Rewind','Sequence','Explain']
 const levelName=i=>['Easy','Medium','Hard'][Math.floor((i-5)/4)]
+const notation=['N = knight, K = king, + = check, × = capture.','R = rook. Trace the line from rook to knight to king.','R = rook, # = checkmate.']
 function proof(q){
  const {w,p,from,to}=q,k=at(p,'k'),n=at(p,'n'),r=at(p,'r')
- if(w===0)return 'N'+to+'+ checks '+k+' and attacks '+r+'. After K'+q.reply+', N×'+r+' takes the rook.'
+ if(w===0)return 'N'+to+'+ checks '+k+' and attacks '+r+'. '+(q.reply?'After K'+q.reply+', N×'+r+' takes the rook.':'Both pieces are under attack.')
  if(w===1)return 'R'+to+' lines up '+to+' – '+n+' – '+k+'. A jump from '+n+' would expose '+k+' to check.'
  const b=moved(p,from,to),king=at(p,'K')
  const shut=squares.filter(a=>dist(a,k)===1&&!straight(a,to)).map(a=>a+(p[a]==='p'?' (pawn)':dist(a,king)===1?' (king)':' (covered)'))
@@ -30,7 +31,7 @@ function describe(q,a){
 }
 function lesson(q,stage,i,boss=false){
  const {w,from,to,decoy,p,falseStart}=q,L=worlds[w],k=at(p,'k'),n=at(p,'n'),r=at(p,'r')
- const placed=moved(p,from,to)
+ 
  const choose=(prompt,correct,wrong,hint,square=to,after=false)=>({type:'choice',prompt,correct,options:(x(square)+y(square)+i)%2?[correct,wrong]:[wrong,correct],hint,square,after})
  const move={type:'move',prompt:L.goal,correct:to,square:to,hint:L.clue}
  const tap=(prompt,correct,hint)=>({type:'tap',prompt,correct,square:correct,hint})
