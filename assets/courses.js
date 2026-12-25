@@ -262,7 +262,7 @@ window.COURSES = [
     ],
     aims: ["Explain how AI learns from examples","Write clear prompts and check the answers","Spot bias and protect private information","Compare AI answers with real sources","Make a small project with data or a chatbot"],
     stuck: [["Believing every answer","We check AI against a real source in every project."], ["Letting AI do the homework","We practise using it to explain, then do the work ourselves."]],
-    apps: ["gradientquest","mlwarmup","neuron","codequest","jungle","algorithms"]
+    apps: ["teachmachine","nextword","tokenchopper","computersee","buildneuron","gradientquest"]
   },
   {
     id: "kangaroo", slug: "math-kangaroo", group: "contests", tile: "Kangaroo", name: "Math Kangaroo",
