@@ -16,14 +16,14 @@ const TARGET = process.argv[2] || "origin", remote = git(["remote", "get-url", T
 const work = fs.mkdtempSync(path.join(os.tmpdir(), "learnfun-live-"));
 try {
   const exists = git(["ls-remote", "--heads", TARGET, BRANCH]) !== "";
-  if (exists) git(["clone", "--quiet", "--depth", "1", "--branch", BRANCH, remote, work], os.tmpdir());
+  // Fetches only the list of files, not the files themselves, so that a slow connection sends just what changed
+  if (exists) git(["clone", "--quiet", "--depth", "1", "--filter=blob:none", "--no-checkout", "--branch", BRANCH, remote, work], os.tmpdir());
   else { git(["init", "--quiet", "-b", BRANCH], work); git(["remote", "add", "origin", remote], work); }
-  for (const f of fs.readdirSync(work)) if (f !== ".git") fs.rmSync(path.join(work, f), { recursive: true, force: true });
   fs.cpSync(DIST, work, { recursive: true });
   git(["add", "-A"], work);
-  if (!git(["status", "--porcelain"], work)) { console.log(`The live branch already has this build (${source}).`); process.exit(0); }
+  if (exists && git(["write-tree"], work) === git(["rev-parse", "HEAD^{tree}"], work)) { console.log(`The live branch already has this build (${source}).`); process.exit(0); }
   git(["-c", "user.name=" + git(["config", "user.name"]), "-c", "user.email=" + git(["config", "user.email"]), "commit", "--quiet", "-m", `Site built from ${source}`], work);
-  git(["push", "--quiet", "origin", BRANCH], work);
+  git(["push", "--quiet", "--no-thin", "origin", BRANCH], work);
   console.log(`Published the build of ${source} to the ${BRANCH} branch. Press Deploy in hPanel if it does not update by itself.`);
 } finally {
   fs.rmSync(work, { recursive: true, force: true, maxRetries: 3 });
