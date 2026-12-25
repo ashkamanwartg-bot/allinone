@@ -86,6 +86,7 @@ window.APPS = [
 
   // ---------- MATHS: multiplying and dividing ----------
   { id: "numo", title: "Numo", subject: "maths", topic: "Multiplying and dividing", grades: [2, 6], about: "Learn the 1 to 20 times tables planet by planet, then try Olympiad puzzles.", url: "/play/numo/" },
+  { id: "fairgo", title: "Fair Go!", subject: "maths", topic: "Multiplying and dividing", grades: [1, 3], about: "Share, group and halve a feast for Aussie animals, from first division to remainders.", url: "/play/fair-go/" },
   { id: "pizzashare", title: "Pizza Party Division", subject: "maths", topic: "Multiplying and dividing", grades: [2, 4], about: "Share pizza slices equally between friends.", url: CUE + "pizzaDivision.html" },
   { id: "equalgroups", title: "Equal Groups", subject: "maths", topic: "Multiplying and dividing", grades: [3, 3], about: "Build groups and link each × fact to its ÷ fact.", url: IXL + "grade3/EqualGroups.html" },
   { id: "multoons", title: "Multiplication with Cartoons", subject: "maths", topic: "Multiplying and dividing", grades: [3, 3], about: "Picture stories that turn into times-table facts.", url: IXL + "grade3/multiplication.html" },

@@ -78,6 +78,7 @@ const APPS = [
   ["block-comics", path.join(LOGIC, "block-comics"), ["index.html", "teacher.html", "css", "js", "img"]],
   ["noodle-python", path.join(LOGIC, "noodle-python"), ["index.html", "teacher.html", "css", "js", "img", "py"]],
   ["shape-shift", path.join(LOGIC, "contest-sprint/app1-shape-shift"), ["index.html", "teacher.html", "css", "js"], (t, f) => f.endsWith("index.html") ? repair(["https://learnfun.in/contest-sprint/app1-shape-shift/", `${ADDRESS}/play/shape-shift/`])(t) : t],
+  ["fair-go", path.join(LOGIC, "fair-go"), ["index.html", "teacher.html", "css", "js", "img"]],
   ["how-big-is-infinity", path.join(HOME, "Documents/ChatGPT/video/beth"), ["index.html", "NOTICES.txt", "source/staircase.png"], UNBOUND],
   ["ink-world", path.join(LOGIC, "ink-world"), ["index.html", "teacher.html", "css", "js", "img"], (t, f) => f.endsWith(".html") ? t.replaceAll('href="https://learnfun.in/ink-world/teacher.html"', `href="${ADDRESS}/play/ink-world/teacher.html"`) : t],
   ["puzzle-quest", path.join(LAGOON, "puzzle-quest"), ["index.html", ...["quest", "models"].map(n => n + ".css"), ...["books", "models", "adventures", "carnival", "orbit", "app", "motion", "replay", "play"].map(n => n + ".js"), "sky.webp", "stories.webp"], QUEST],
