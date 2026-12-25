@@ -31,15 +31,27 @@ round={id,ids,index:0,good:0,qs:[],history:[]};next()}
 function next(){stop();if(round.index===8){finish();return}
 let id=round.ids[round.index];for(let i=0;i<30;i++){q=puzzle(id,data.level,round.index);let key=q.prompt+q.why+JSON.stringify(q.answer);if(!round.qs.includes(key)||i===29){round.qs.push(key);break}}
 won=false;tries=0;hinted=false;started=Date.now();let [title,topic,color]=games[id];document.title=title+' • Maths Cove';
-app.innerHTML=`<section class="play"><div class="playbar"><button class="nav" id="back">${icon('home')} Games</button><div><b>${round.id<0?'Daily mix':round.id===19?'Captain’s Test':title} · ${levels[data.level]}</b><div class="progress">${repeat(8,i=>'<i class="'+(i<round.index?'done':i===round.index?'current':'')+'"></i>')}</div></div><strong>${round.index+1} / 8</strong></div>
-<div class="board" style="--card:#${color}"><div class="question"><button id="speak" class="round" aria-label="Read aloud">${icon('sound')}</button><h2 id="prompt" tabindex="-1">${q.prompt}</h2></div><div id="area"></div>
+app.innerHTML=`<section class="play${id===2?' treasure':''}"><div class="playbar"><button class="nav" id="back">${icon('home')} Games</button><div><b>${round.id<0?'Daily mix':round.id===19?'Captain’s Test':title} · ${levels[data.level]}</b><div class="progress">${repeat(8,i=>'<i class="'+(i<round.index?'done':i===round.index?'current':'')+'"></i>')}</div></div><strong>${round.index+1} / 8</strong></div>
+<div class="board" style="--card:#${color}"><div class="question"><button id="speak" class="round" aria-label="Read aloud">${icon('sound')}</button><h2 id="prompt" tabindex="-1">${q.prompt}</h2></div><div id="area"></div>${q.summary?'<span class="sr-only" id="counts" role="status"></span>':''}
 <div class="coach"><span id="pip">${pic(group(0,12,.47,crab()),92)}</span><div id="message" role="status"></div><div id="help"></div></div></div></section>`;
 $('back').onclick=home;$('speak').onclick=()=>say(q.prompt+' '+$('message').textContent);
-$('area').onclick=e=>{let el=e.target.closest('[data-act]');if(!el||won)return;let ac=el.dataset.act;let result=q.act(ac);
-if(result===undefined){tone((Number(ac.at(-1))||1)%5+1);draw(ac,e.detail===0);return}
-if(result)success();else{tries++;tone(0);el.classList.remove('bob');void el.offsetWidth;el.classList.add('bob');feedback(tries===1?'Try again. '+q.hint:'Keep going! '+q.hint);hinted=true;help()}};
-draw();help();feedback(['Tap the numbers in order.','Count both groups. Use + to set your answer.','Tap + to add a bar or coin.','Tap a shape or number.','Look at the jumps.','Tap beads to copy the pattern.','Give each crab the same amount.','Tap the money to add it.','Tap fish, then set your answer below.','Use + to add dots.','Use the direction buttons.','Look at both hands.','Use + to add one tile.','Use + or − to change B.','Add coins until the beam is level.','One picture makes one square.','Count the days or compare the times.','Tap the matching number.','Find the total, then take away.','Count both bags.'][id]);window.scrollTo(0,0);$('prompt').focus({preventScroll:true})}
-function draw(ac,focus){$('area').innerHTML=q.draw();if(focus)$('area').querySelector('[data-act="'+ac+'"]')?.focus({preventScroll:true})}
+$('area').onclick=e=>{let el=e.target.closest('[data-act]');if(!el||won)return;let ac=el.dataset.act,previous=q.notice;let result=q.act(ac);
+if(result===undefined){tone((Number(ac.at(-1))||1)%5+1);draw(ac,e.detail===0);
+if(q.notice)feedback(q.notice);
+else if(previous && $('message').textContent===previous)feedback(q.intro);
+if(q.summary)$('counts').textContent=q.summary();
+return}
+if(result)success();else{tries++;tone(0);el.classList.remove('bob');void el.offsetWidth;el.classList.add('bob');feedback(q.notice || (tries===1?'Try again. '+q.hint:'Keep going! '+q.hint));hinted=true;help()}};
+draw();help();feedback(['Tap the numbers in order.','Count both groups. Use + to set your answer.',q.intro,'Tap a shape or number.','Look at the jumps.','Tap beads to copy the pattern.','Give each crab the same amount.','Tap the money to add it.','Tap fish, then set your answer below.','Use + to add dots.','Use the direction buttons.','Look at both hands.','Use + to add one tile.','Use + or − to change B.','Add coins until the beam is level.','One picture makes one square.','Count the days or compare the times.','Tap the matching number.','Find the total, then take away.','Count both bags.'][id]);window.scrollTo(0,0);$('prompt').focus({preventScroll:true})}
+function draw(ac,focus){
+  const area=$('area');
+  area.innerHTML=q.draw();
+  if(focus){
+    let button=area.querySelector('[data-act="'+ac+'"]');
+    if(button?.disabled)button=button.closest('.counter')?.querySelector('button:enabled');
+    button?.focus({preventScroll:true});
+  }
+}
 function feedback(s){$('message').textContent=s}
 function help(){$('help').innerHTML='<button class="action pale" id="hint">'+(hinted?'Show me':'Hint')+'</button>';$('hint').onclick=()=>{tone(1);if(hinted){feedback(q.why+' Try it now.');$('hint').textContent='Hear it';$('hint').onclick=()=>say(q.why)}else{hinted=true;feedback(q.hint);help()}}}
 function success(){
