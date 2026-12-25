@@ -25,6 +25,7 @@ for (const g of GAMES) {
   const lib = name => { if (!LIBS[name]) { problems.push(`${g.title}: no library "${name}"`); return ""; } used.add(name); return `<script src="../lib/${name}.js"></script>`; };
   for (const [a, b] of g.fix || []) {
     if (a === "sounds") { t = t.replace(/https:\/\/assets\.mixkit\.co\/[^"']+/g, () => b); continue; }
+    if (a instanceof RegExp) { const n = [...t.matchAll(new RegExp(a, a.flags + "g"))].length; if (n !== 1) problems.push(`${g.title}: found ${String(a).slice(0, 60)} ${n} times`); t = t.replace(a, () => b); continue; }
     const all = a.startsWith("all:"), find = all ? a.slice(4) : a, n = t.split(find).length - 1;
     if (all ? n < 1 : n !== 1) problems.push(`${g.title}: found "${find.slice(0, 60)}" ${n} times`);
     t = t.replaceAll(find, () => b);

@@ -67,7 +67,16 @@ const LAB = (name, thumb, title, about, ...pairs) => text => {
   return t.replace(/<!--[\s\S]*?-->/g, "").replace("/* Grammar Island 4-Level X-Ray */", "");
 };
 
+// Forge & Infer: no child's name, exam or textbook brand on the public copy
+const FORGE = t => { const out = repair(["<title>Forge &amp; Infer Studio — Grade 5 Math Lab (Montgomery NJSLA Edition)</title>", "<title>Forge & Infer Studio: Grade 5 Division and Fractions, Free | LearnFun</title>".replace("&", "&amp;")],
+  [", aligned to enVision Topics 5–7 and NJSLA non-calculator practice.", ". Free, with no sign-up."], ["Grade 5 math, NJSLA practice, enVision Topic 5, enVision Topic 6, enVision Topic 7, ", "Grade 5 math, "], ["28 hands-on NJSLA-style challenges", "28 hands-on challenges"],
+  ["Grade 5 Math Lab · Montgomery NJSLA Edition · enVision Topics 5–7", "Grade 5 Math Lab · Dividing and Fractions"], ["topic: 'enVision Topic", "topic: 'Topic"], ["Mixed-Number Regrouping + NJSLA Boss", "Mixed-Number Regrouping + Boss"], ["NJSLA: compare", "Challenge: compare"], ["NJSLA reverse build:", "Reverse build:"], ["NJSLA Boss!", "Boss level!"], ["NJSLA: ", "Challenge: "],
+  ["CH.tier === 'Hard' ? 'Hard · NJSLA' : CH.tier", "CH.tier"], ["name: 'NJSLA Challenge'", "name: 'Stretch'"], ["Hard / NJSLA", "Hard"], ["Hi Saindhavi! I’m", "Hi! I’m"], ["https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js", "/play/games/lib/gsap.js"],
+  ['<a href="https://learnfun.in" target="_blank" rel="noopener">LearnFun · learnfun.in</a>', '<a href="/">LearnFun</a>'], ['"url":"https://learnfun.in"', '"url":"' + ADDRESS + '"'])(t);
+  if (/NJSL|enVision|Montgomery|Saindhavi|learnfun\.in/i.test(out)) throw new Error("Forge & Infer: a name or brand is still on the page"); return out; };
+
 const APPS = [
+  ["forge-and-infer", path.join(HOME, "Desktop/hyperframes/ai2"), ["forge-infer-studio.html"], onePage("", FORGE), "forge-infer-studio.html"],
   ["logic-quest", path.join(LOGIC, "logic-quest"), ["index.html", "img", "css", "js", "app1-mix-up", "app3-bridges", "junior1-film-reel", "ninja1-lanterns"]],
   ["number-nights", path.join(LOGIC, "number-nights"), ["index.html", "img", "kit", ...["01-endless-zoom", "02-nothing-shop", "03-dot-disco", "04-root-cellar", "05-stack-attack", "06-spiral-season", "07-pinball-pyramid", "08-backstage-shuffle", "09-hotel-forever", "10-frost-forge", "11-proof-court", "12-grand-gala"].map(n => "night" + n)]],
   ["year1-outback-arcade", path.join(LOGIC, "year1-outback-arcade"), ["index.html", "js", "css", "img", "app1-gumnut-spill"]],

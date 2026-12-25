@@ -1,5 +1,6 @@
 /* Builds the whole site into dist/. Vercel runs this on every push.
    On your computer:  npm start   (builds, then opens http://localhost:5188) */
+import vm from "node:vm";
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -192,7 +193,7 @@ const SUBJECT_INFO = {
 // How each topic reads inside a sentence
 const IN_WORDS = { "Adding, subtracting and measuring": "addition", "Multiplying and dividing": "multiplication", "Factors and primes": "factors", "Data and statistics": "statistics", "Olympiad and contests": "Olympiad problems" };
 
-const pages = [];
+const pages = [], NJ5 = "/montgomery-nj-grade-5-math/";
 // Year 1 maths: what parents in the UK and Australia search for. Maths Cove's own list of games says what each one practises.
 const COVE = [...fs.readFileSync(path.join(ROOT, "play/maths-cove/games.js"), "utf8").matchAll(/\[(['"])(.+?)\1,(['"])(.+?)\3,['"][0-9a-f]{6}['"]\]/g)].map(m => [m[2], m[4]]);
 if (COVE.length !== 20) throw new Error(`play/maths-cove/games.js: expected 20 games, found ${COVE.length}. Update build.mjs.`);
@@ -203,7 +204,7 @@ for (let g = 1; g <= 12; g++) {
     path: `/grade-${g}/`, crumb: `Grade ${g}`, grade: g, apps, tone: g < 3 ? "green" : g < 6 ? "yellow" : g < 9 ? "blue" : "purple",
     h1: `Grade ${g} learning apps`, title: `Grade ${g} Maths & Coding Games: ${apps.length} Free Apps | LearnFun`,
     intro: `${plural(apps.length)} for Grade ${g}, free to play in the browser. ${topics.length ? `Maths covers ${and(topics)}. ` : ""}You will also find ${and(others)}.`,
-    body: (g === 1 ? `<aside class="nudge"><p><b>Start here:</b> Sky Islands has ${SKY.SKILLS.length} Year 1 maths skills at Easy, Medium and Hard, with puzzles and a teacher's view.</p><a class="btn ink" href="/year-1-maths/">See the skills</a></aside>` : "") + groups(apps, { mixed: true, pages: Object.fromEntries(Object.entries(TOPICS).map(([t, [s]]) => [t, `/${s}/`])) }) + (g === 6 ? `<section class="topic help"><h2>Nine Grade 6 maths topics in Math Quest</h2><p>Each world starts with a story and something to move. Then children predict, watch an example, practise 12 questions and make a puzzle for a friend. The topics suit Grade 6 and IB MYP Year 1.</p>${facts([["World", "Topic", "What your child does"], ["Pizza Panic", "Equivalent fractions", "Cuts a pizza in new ways and keeps the same share"], ["Lift Off", "Positive and negative numbers", "Rides a lift above and below zero"], ["Juice Jam", "Equivalent ratios", "Makes more juice with the same taste"], ["Power Paws", "Percentages", "Charges batteries of different sizes"], ["Tile Trouble", "Area", "Stretches a rectangle by whole columns"], ["Heavy Metal", "Equations", "Balances a scale to find the hidden weight"], ["Mirror Mix", "Reflection", "Moves a point across a mirror line"], ["Stack Attack", "Mean", "Levels stacks to see the average"], ["Spin City", "Probability", "Changes a wheel, then spins it"]])}<p class="note">Math Quest is made by LearnFun. It is not connected with or endorsed by the IB, and schools teach these topics in different orders.</p><p class="actions"><a class="btn big ink" href="/play/math-quest/" data-app="mathquest">Play Math Quest</a></p></section>` : "") + (g in QUESTS ? quest(g) : "")
+    body: (g === 1 ? `<aside class="nudge"><p><b>Start here:</b> Sky Islands has ${SKY.SKILLS.length} Year 1 maths skills at Easy, Medium and Hard, with puzzles and a teacher's view.</p><a class="btn ink" href="/year-1-maths/">See the skills</a></aside>` : g === 5 ? `<aside class="nudge"><p><b>In Montgomery, New Jersey?</b> See free math games for each Grade 5 unit, in the order your school teaches them.</p><a class="btn ink" href="${NJ5}">See the units</a></aside>` : "") + groups(apps, { mixed: true, pages: Object.fromEntries(Object.entries(TOPICS).map(([t, [s]]) => [t, `/${s}/`])) }) + (g === 6 ? `<section class="topic help"><h2>Nine Grade 6 maths topics in Math Quest</h2><p>Each world starts with a story and something to move. Then children predict, watch an example, practise 12 questions and make a puzzle for a friend. The topics suit Grade 6 and IB MYP Year 1.</p>${facts([["World", "Topic", "What your child does"], ["Pizza Panic", "Equivalent fractions", "Cuts a pizza in new ways and keeps the same share"], ["Lift Off", "Positive and negative numbers", "Rides a lift above and below zero"], ["Juice Jam", "Equivalent ratios", "Makes more juice with the same taste"], ["Power Paws", "Percentages", "Charges batteries of different sizes"], ["Tile Trouble", "Area", "Stretches a rectangle by whole columns"], ["Heavy Metal", "Equations", "Balances a scale to find the hidden weight"], ["Mirror Mix", "Reflection", "Moves a point across a mirror line"], ["Stack Attack", "Mean", "Levels stacks to see the average"], ["Spin City", "Probability", "Changes a wheel, then spins it"]])}<p class="note">Math Quest is made by LearnFun. It is not connected with or endorsed by the IB, and schools teach these topics in different orders.</p><p class="actions"><a class="btn big ink" href="/play/math-quest/" data-app="mathquest">Play Math Quest</a></p></section>` : "") + (g in QUESTS ? quest(g) : "")
   });
 }
 // Year 1 maths: the skills inside Sky Islands. Each topic and each skill has its own page further down.
@@ -224,6 +225,45 @@ ${SKY.ISLANDS.map(t => `<section class="topic"><h2>${t.letter}. <a href="${skyLi
 <section class="topic"><h2>Every kind of learner</h2><ul class="ticks"><li>Easy uses pictures to help. Medium asks your child to work it out and type the answer. Hard asks for reasoning and often more than one step.</li><li>A medal is won with 8 right first time out of the last 10. A score never drops back to nothing.</li><li>A first mistake gets a clue, a second shows why. No timers, lives or ranking.</li><li>Questions can be read aloud, and calm mode stops the movement.</li></ul></section>
 <section class="topic"><h2>Books that go well with it</h2><ul class="ticks">${SKY.BOOKS.map(([t, by, why]) => `<li><b>${esc(t)}</b> (${esc(by)}). ${esc(why)}</li>`).join("")}</ul></section>
 ${SKY_CREDIT}`
+  });
+}
+// Montgomery Township, New Jersey: the Grade 5 units from the district's public calendar (kept in Math Comic Club), each with the apps that fit
+{
+  vm.runInThisContext(fs.readFileSync(path.join(ROOT, "play/math-comic-club/calendar.js"), "utf8"));
+  const five = MC.CLASSES[5], day = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  // for each unit: its Camp Five lessons, then its games
+  const FIT = {
+    "Understanding Place Value": ["place-1 place-2 place-3 place-4 place-5", "hopchop powersten shrinklab endlesszoom"],
+    "Adding and Subtracting Decimals": ["decimal-1 decimal-2", "decimalarcade"],
+    "Multiplying Multi-Digit Whole Numbers": ["whole-1 whole-2", "orchard"],
+    "Multiplying Decimals": ["decimal-3", "powersten hopchop"],
+    "Dividing Whole Numbers": ["whole-3 whole-4", "hopchop sliceshift cargocaper forge comicclub blueprint longdiv boxdiv"],
+    "Dividing Decimals": ["decimal-4", "sliceshift cargocaper forge decimallab shrinklab"],
+    "Adding and Subtracting Fractions and Mixed Numbers": ["fraction-1 fraction-2 fraction-3 fraction-4 fraction-5", "forge bakery"],
+    "Multiplying Fractions and Mixed Numbers": ["fraction-7 fraction-8", ""],
+    "Dividing Fractions and Mixed Numbers": ["fraction-6 fraction-9", ""],
+    "Measurement": ["measure-1 measure-2", ""],
+    "Understanding Volume": ["measure-3 measure-4 measure-5", "cubekingdom"],
+    "Classifying 2-Dimensional Figures": ["geometry-3", ""],
+    "Coordinate Plane, Patterns and Relationships": ["geometry-1 geometry-2", "synthcoords constellation battleship taxi"],
+    "Represent and Interpret Data": ["data-2 data-3", ""],
+    "Algebra: Patterns and Relationships": ["rules-1 rules-2 rules-3", "growing repeat"]
+  };
+  const LESSON = { "place-1": "Find the place", "place-2": "Read and build decimals", "place-3": "Powers of ten", "place-4": "Compare and order", "place-5": "Round with a number line", "whole-1": "Multiply in parts", "whole-2": "Long multiplication", "whole-3": "Divide by two digits", "whole-4": "What about leftovers?", "fraction-1": "Equivalent fractions", "fraction-2": "Mixed numbers", "fraction-3": "Add unlike fractions", "fraction-4": "Subtract and regroup", "fraction-5": "Estimate with benchmarks", "fraction-6": "Share equally", "fraction-7": "Multiply fractions", "fraction-8": "Scale and resize", "fraction-9": "Divide with unit fractions", "decimal-1": "Add decimals", "decimal-2": "Subtract decimals", "decimal-3": "Multiply decimals", "decimal-4": "Divide decimals", "rules-1": "Grouping symbols", "rules-2": "Write an expression", "rules-3": "Paired patterns", "measure-1": "Metric measures", "measure-2": "Customary units and time", "measure-3": "Count cubic units", "measure-4": "Volume of a box", "measure-5": "Combine solid shapes", "data-2": "Build a line plot", "data-3": "Compare groups", "geometry-1": "Plot a point", "geometry-2": "Read a coordinate map", "geometry-3": "Classify shapes" };
+  const campMath = fs.readFileSync(path.join(ROOT, "play/camp-five/math.js"), "utf8") + fs.readFileSync(path.join(ROOT, "play/camp-five/explore.js"), "utf8");
+  for (const n of Object.values(LESSON)) if (!campMath.includes('L("' + n + '"')) throw new Error("play/camp-five: no lesson called " + n);
+  const get = id => APPS.find(a => a.id === id) || (() => { throw new Error("Montgomery page: no app " + id); })(), split = t => t.split(" ").filter(Boolean);
+  const link = a => `<li><a href="${a.url}" data-app="${a.id}">${esc(a.title)}</a>: ${esc(a.about)}</li>`;
+  const start = ["mathquest5", "campfive", "hopchop", "sliceshift", "forge", "cargocaper"], apps = [...new Set([...start, ...five.units.flatMap(u => split(FIT[u[0]][1]))])].map(get);
+  pages.push({
+    path: NJ5, crumb: "Montgomery NJ Grade 5 math", parent: ["Grade 5", "/grade-5/"], subject: "maths", grade: 5, apps, tone: "yellow",
+    links: [["All Grade 5 apps", "/grade-5/"], ["Grade 5 maths check", "/maths-check/?grade=5"], ["Grade 5 reading and writing", "/reading/"], ["Live classes: fees in US dollars", "/classes/families-abroad/"]],
+    h1: "Grade 5 math for Montgomery, NJ", title: "Montgomery NJ Grade 5 Math: Free Games for Each Unit | LearnFun",
+    intro: `Free math games and lessons for each of the ${five.units.length} Grade 5 units taught in Montgomery Township, New Jersey, in school order. They work in the browser, with no sign-up.`,
+    body: `<section class="topic"><h2>Apps that cover the whole year</h2><ul class="ticks">${start.slice(0, 2).map(get).map(link).join("")}</ul></section>
+<section class="topic"><h2>The division set: warm up, learn, then beat the boss</h2><p>Play these in order while your class works on dividing whole numbers and decimals.</p><ul class="ticks">${start.slice(2).map(get).map(link).join("")}</ul></section>
+${five.units.map(([name, from, to], i) => `<section class="topic"><h2>${i + 1}. ${esc(name)}</h2><p class="note">${day(from)} to ${day(to)}</p><ul class="ticks"><li>Camp Five lessons: ${split(FIT[name][0]).map(id => `<a href="/play/camp-five/#learn/${id}">${esc(LESSON[id])}</a>`).join(", ")}</li>${split(FIT[name][1]).map(get).map(link).join("")}</ul></section>`).join("\n")}
+<section class="topic help"><h2>Where do the units come from?</h2><p>The unit names and dates come from the <a href="${five.source}" rel="noopener">Math 5 calendar</a> that the school district publishes. We copied them on December 23, 2026. Dates can change, so check with your teacher.</p><p class="note">LearnFun made these apps on its own. Montgomery Township School District is not connected with this site and has not endorsed it.</p></section>`
   });
 }
 {

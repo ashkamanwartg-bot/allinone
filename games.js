@@ -2,6 +2,14 @@
 // from: the game's number in the collection. fix: [exact text, new text] repairs, each of which must be found exactly once unless it starts with "all:".
 // Every question and answer in these was read before it was chosen. Leave out anything that names a child or uses someone else's characters.
 const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+// The Slice Squad set: contact cards with a private email address come out, and a link to the site goes in
+const SET = card => [
+  [/<span class="[^"]*">by Ashkam Anwar • LearnFun\.in • [^<]*<\/span>/, "<span class=\"text-xs font-extrabold text-white\">Grade 5 • LearnFun</span>"],
+  [/<button onclick="app\.openEducatorModal\(\)" class="btn-toy btn-berry[^>]*>[\s\S]*?<\/button>/, "<a href=\"/\" class=\"btn-toy btn-berry px-3 py-1.5 text-sm focus-hide\" title=\"More free apps from LearnFun\"><span>🏠</span><span class=\"hidden sm:inline\">LearnFun</span></a>"],
+  [/<!-- EDUCATOR BRANDING & CONTACT CARD[\s\S]*?<\/section>/, `<section class="${card} p-4 sm:p-5 focus-hide text-center font-bold">Want a teacher for Grade 5 maths? <a class="underline" href="/classes/class-5-maths/">See our live classes</a> or <a class="underline" href="/grade-5/">more free Grade 5 apps</a>.</section>`],
+  [/<!-- =+\s*MODAL: EDUCATOR INFO CARD[\s\S]*?(?=<!-- =+\s*MODAL: PIN GATE)/, ""],
+  ["title=\"Ashkam's Teacher Lab (PIN: 1234)\"", "title=\"Teacher Lab\""], [">ASHKAM'S TEACHER LAB</h3>", ">TEACHER LAB</h3>"], [/<br \/>\s*<span[^>]*>\(Default PIN: 1234\)<\/span>/, ""], ["Oops! Try PIN 1234.", "That is not the PIN. Try again."], ["all:NJSLS 5.", "Standard 5."]
+];
 export const GAMES = [
   // ---------- science ----------
   { from: 400, id: "atomexplorer", slug: "atom-explorer", title: "Atom Explorer", subject: "science", topic: "Chemistry", grades: [6, 10], about: "Build a 3D atom of each element and count its protons, neutrons and electrons.", laptop: true },
@@ -107,4 +115,19 @@ export const GAMES = [
   { from: 66, id: "swarquest", slug: "swarquest", title: "SwarQuest", subject: "hindi", topic: "Hindi", grades: [1, 4], about: "Hear, see and build the Hindi vowels, one sound a day." },
   { from: 335, id: "divisionquest", slug: "division-quest", title: "Division Quest", subject: "maths", topic: "Multiplying and dividing", grades: [3, 4], about: "Share items fairly and find the size of each group.",
     fix: [["Big Ideas Math: <span", "Division: <span"]] },
+  // ---------- Grade 5 division set: warm-up, lesson, then boss ----------
+  { from: 114, id: "hopchop", slug: "hop-and-chop-arcade", title: "Hop & Chop Arcade", subject: "maths", topic: "Multiplying and dividing", grades: [5, 6], about: "Four warm-up games: powers of 10, friendly numbers, remainders and decimal sense.",
+    fix: [["Grade 5 • Montgomery NJ • Topics 4–6", "Grade 5 • LearnFun"], ["Montgomery NJ Grade 5 • enVision Math Topics 4, 5 &amp; 6", "Grade 5 • Topics 4, 5 &amp; 6"], ["Montgomery NJ Grade 5 enVision Math (Topics 4, 5, 6)", "Grade 5 math"], ["the Montgomery Space Fair", "the Space Fair"], ["catches 90% of calculation errors!", "catches many slips."],
+      ["view NJSLS standards", "view the standards"], ["all:NJSLS 5.", "Standard 5."], [/<br \/>\s*<span[^>]*>\(Default PIN: <strong>1234<\/strong>\)<\/span>/, ""], ["Oops! Try PIN 1234.", "That is not the PIN. Try again."], ["</head>", "<style>html{overflow-x:clip}</style></head>"]] },   // a burst of stars used to widen the page for a moment
+  { from: 113, id: "sliceshift", slug: "slice-and-shift-lab", title: "Slice & Shift Lab", subject: "maths", topic: "Multiplying and dividing", grades: [5, 6], about: "Learn division with an area model, partial quotients, base-ten blocks and a zoom ray.",
+    fix: [...SET("studio-card-dark"), ["🚀 Montgomery NJ • Grade 5", "🚀 Grade 5"], ["ASHKAM'S TEACHER LAB • LEARNFUN.IN", "TEACHER LAB"], ["Grade 5 Montgomery NJ • Topics 5 &amp; 6 CPA Answer Keys &amp; Jumpers", "Grade 5 • Topics 5 &amp; 6: answers and shortcuts"], ["worked CPA solutions, NJSLS tags,", "worked answers, standards,"],
+      [/Powered by <strong[^>]*>LearnFun\.in<\/strong> • Created by <strong>Ashkam Anwar<\/strong> — <em>[^<]*<\/em>/, "Made by <a href=\"/\" class=\"underline text-violet-700\">LearnFun</a>"],
+      ["const perBasketVal = `${this.baskets.w}.${this.baskets.t}${this.baskets.h}`;", "const perBasketVal = (this.baskets.w + this.baskets.t * 0.1 + this.baskets.h * 0.01).toFixed(2);"],   // ten or more hundredths used to read as 0.036
+      ["${this.baskets.w}<span class=\"text-pink-400\">.</span>${this.baskets.t}${this.baskets.h}</div>", "${perBasketVal.replace('.', '<span class=\"text-pink-400\">.</span>')}</div>"]] },
+  { from: 112, id: "cargocaper", slug: "galactic-cargo-caper", title: "Galactic Cargo Caper", subject: "maths", topic: "Multiplying and dividing", grades: [5, 6], about: "40 division, decimal and fraction questions in four worlds, then a boss and a certificate.",
+    fix: [...SET("comic-card"), ["ASHKAM'S TEACHER LAB • APP 3", "TEACHER LAB"], ["3-Phase Boss Key • LearnFun.in", "3-Phase Boss Key"], ["Boss solutions, NJSLS tags,", "Boss solutions, standards,"], ["145 fifth-graders from Montgomery Lower Middle are", "145 fifth-graders are"], ["Teacher Ashkam pays", "The teacher pays"], ["Subtract Teacher Ashkam\\'s", "Subtract the teacher\\'s"],
+      ["🏆 OFFICIAL LEARNFUN.IN VICTORY CERTIFICATE 🏆", "🏆 LEARNFUN VICTORY CERTIFICATE 🏆"], [/<div class="[^"]*">Ashkam Anwar<\/div>\s*<div[^>]*>Lead Educator[^<]*<\/div>\s*<div[^>]*>learnfun\.in • [^<]*<\/div>/, "<div class=\"font-display font-bold text-xl text-violet-800\">LearnFun</div><div class=\"text-xs font-extrabold text-slate-600\">learnfunlive.com</div>"], ["Montgomery, NJ • Grade 5 Math Suite", "Grade 5 Math"],
+      ["all:replace(/,/g, '')", "replace(/[,$]/g, '')"],   // $7.50 is as right as 7.50
+      ["const QuestionStage = {", "WORLDS.slice(1).forEach(w => w.questions.forEach((q, i) => { if (q.options) for (let n = (i * 3 + 1) % q.options.length; n--;) q.options.push(q.options.shift()); }));   // the right choice was nearly always A\n    const QuestionStage = {"],
+      ["const opts = ['2,400 ÷ 60 = 40', '2,000 ÷ 50 = 40', '2,500 ÷ 50 = 50',", "const opts = ['2,000 ÷ 50 = 40', '2,500 ÷ 50 = 50', '2,400 ÷ 60 = 40',"]] },
 ];
