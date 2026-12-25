@@ -1,0 +1,2202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Slice &amp; Shift Lab | LearnFun</title><meta name="description" content="Learn division with an area model, partial quotients, base-ten blocks and a zoom ray."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+
+  <!-- Tailwind CSS for responsive utility layout -->
+  <script src="../lib/tailwind.js"></script>
+
+  <!-- Tone.js for musical math sonification & tactile studio audio -->
+  <script src="../lib/tone.js"></script>
+
+  <!-- Playful Toon-Comic & Crisp Legible Math Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       COLORFUL TOON-COMIC 2.5D STUDIO DESIGN SYSTEM
+       Vibrant rainbow candy-studio aesthetic with crisp dark ink outlines,
+       glossy specular reflections, chunky 3D extruded toy buttons, and
+       zero-stress visual math manipulatives.
+       ===================================================================== */
+    :root {
+      --ink: #1a1033;
+      --mango: #ffb703;
+      --sunshine: #ffe047;
+      --berry: #ff3e7f;
+      --cyan: #00d2ff;
+      --mint: #10e59a;
+      --violet: #7c3aed;
+      --tangerine: #ff6b2b;
+      --cream: #fffef7;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      /* Joyful vibrant daytime Toon studio rainbow sky gradient */
+      background: linear-gradient(135deg, #00c6ff 0%, #5b5bf7 38%, #c039e8 72%, #ff5e8e 100%);
+      background-attachment: fixed;
+    }
+
+    .font-comic {
+      font-family: 'Bangers', cursive;
+      letter-spacing: 0.06em;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Animated Colorful Candy Studio Backdrop */
+    .candy-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .candy-sunburst {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 220vmax;
+      height: 220vmax;
+      transform: translate(-50%, -50%);
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.075) 0deg 12deg,
+        transparent 12deg 24deg
+      );
+      animation: spinSlow 110s linear infinite;
+    }
+
+    .candy-dots {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.22) 2px, transparent 2px);
+      background-size: 26px 26px;
+      opacity: 0.45;
+    }
+
+    .float-blob {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(4px);
+      opacity: 0.42;
+      animation: floatBlob 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes spinSlow {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(24px, -26px) scale(1.12); }
+    }
+
+    /* Bright Crisp 2.5D Comic Cards */
+    .studio-card {
+      position: relative;
+      background: linear-gradient(180deg, #ffffff 0%, #f8f7ff 100%);
+      border: 4px solid var(--ink);
+      border-radius: 28px;
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.95),
+        0 9px 0 var(--ink),
+        0 18px 36px rgba(26, 16, 51, 0.28);
+    }
+
+    .studio-card-dark {
+      position: relative;
+      background: linear-gradient(180deg, #2b1d66 0%, #1c1248 100%);
+      color: #ffffff;
+      border: 4px solid var(--ink);
+      border-radius: 26px;
+      box-shadow:
+        inset 0 3px 0 rgba(255, 255, 255, 0.25),
+        0 8px 0 var(--ink),
+        0 16px 32px rgba(26, 16, 51, 0.35);
+    }
+
+    /* Rainbow Gradient Ribbon */
+    .rainbow-strip {
+      background: linear-gradient(90deg, #ff3e7f, #ff8a00, #ffd60a, #10e59a, #00d2ff, #8b5cf6);
+    }
+
+    /* Chunky 2.5D Glossy Toy Buttons */
+    .btn-toy {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      border: 3.5px solid var(--ink);
+      border-radius: 18px;
+      padding: 0.65rem 1.2rem;
+      min-height: 48px;
+      min-width: 48px;
+      cursor: pointer;
+      transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.1s ease, filter 0.15s ease;
+      overflow: hidden;
+    }
+
+    .btn-toy::before {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 8px;
+      right: 8px;
+      height: 36%;
+      border-radius: 12px 12px 45% 45%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.05));
+      pointer-events: none;
+    }
+
+    .btn-toy:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .btn-toy:active:not(:disabled) {
+      transform: translateY(4px) scale(0.98);
+    }
+
+    .btn-toy:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.25);
+    }
+
+    .btn-mango {
+      background: linear-gradient(180deg, #ffe761 0%, #ffaa00 100%);
+      color: var(--ink);
+      box-shadow: 0 5px 0 #c97100, 0 8px 0 var(--ink);
+    }
+    .btn-mango:active:not(:disabled) { box-shadow: 0 2px 0 #c97100, 0 4px 0 var(--ink); }
+
+    .btn-cyan {
+      background: linear-gradient(180deg, #56f0ff 0%, #00b4e6 100%);
+      color: var(--ink);
+      box-shadow: 0 5px 0 #0077a3, 0 8px 0 var(--ink);
+    }
+    .btn-cyan:active:not(:disabled) { box-shadow: 0 2px 0 #0077a3, 0 4px 0 var(--ink); }
+
+    .btn-berry {
+      background: linear-gradient(180deg, #ff6ea1 0%, #e81e6b 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #9f1047, 0 8px 0 var(--ink);
+    }
+    .btn-berry:active:not(:disabled) { box-shadow: 0 2px 0 #9f1047, 0 4px 0 var(--ink); }
+
+    .btn-mint {
+      background: linear-gradient(180deg, #5ef5b8 0%, #0cc47f 100%);
+      color: var(--ink);
+      box-shadow: 0 5px 0 #058253, 0 8px 0 var(--ink);
+    }
+    .btn-mint:active:not(:disabled) { box-shadow: 0 2px 0 #058253, 0 4px 0 var(--ink); }
+
+    .btn-violet {
+      background: linear-gradient(180deg, #b085ff 0%, #6d28d9 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #4c1d95, 0 8px 0 var(--ink);
+    }
+    .btn-violet:active:not(:disabled) { box-shadow: 0 2px 0 #4c1d95, 0 4px 0 var(--ink); }
+
+    .btn-tangerine {
+      background: linear-gradient(180deg, #ff9955 0%, #f95716 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #b83705, 0 8px 0 var(--ink);
+    }
+    .btn-tangerine:active:not(:disabled) { box-shadow: 0 2px 0 #b83705, 0 4px 0 var(--ink); }
+
+    .btn-white {
+      background: linear-gradient(180deg, #ffffff 0%, #e9e7f7 100%);
+      color: var(--ink);
+      box-shadow: 0 5px 0 #9b93c9, 0 8px 0 var(--ink);
+    }
+    .btn-white:active:not(:disabled) { box-shadow: 0 2px 0 #9b93c9, 0 4px 0 var(--ink); }
+
+    /* Comic Outlined Headings */
+    .comic-stroke {
+      -webkit-text-stroke: 2.2px var(--ink);
+      paint-order: stroke fill;
+      text-shadow: 0 4px 0 var(--ink);
+    }
+    .comic-stroke-sm {
+      -webkit-text-stroke: 1.5px var(--ink);
+      paint-order: stroke fill;
+      text-shadow: 0 2.5px 0 var(--ink);
+    }
+
+    /* Speech Bubble */
+    .speech-pop {
+      position: relative;
+      background: #fffef5;
+      border: 3.5px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 0 5px 0 var(--ink);
+    }
+
+    /* Animations */
+    @keyframes botBob {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-7px) rotate(2deg); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.35); opacity: 0; }
+      70% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes comicBurst {
+      0% { transform: translate(-50%, -50%) scale(0.2) rotate(-15deg); opacity: 0; }
+      28% { transform: translate(-50%, -50%) scale(1.16) rotate(5deg); opacity: 1; }
+      68% { transform: translate(-50%, -56%) scale(1.02) rotate(-2deg); opacity: 1; }
+      100% { transform: translate(-50%, -82%) scale(1.26) rotate(4deg); opacity: 0; }
+    }
+    @keyframes nudgeShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      45% { transform: translateX(8px); }
+      70% { transform: translateX(-5px); }
+    }
+
+    .animate-bot { animation: botBob 3.2s ease-in-out infinite; }
+    .animate-pop { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .animate-nudge { animation: nudgeShake 0.42s ease-in-out; }
+
+    .fx-burst {
+      position: fixed;
+      z-index: 95;
+      pointer-events: none;
+      animation: comicBurst 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Studio 1 Blueprint Grid Background */
+    .blueprint-bg {
+      background-color: #0e3a7a;
+      background-image:
+        linear-gradient(rgba(116, 212, 255, 0.22) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(116, 212, 255, 0.22) 1px, transparent 1px);
+      background-size: 20px 20px;
+      border: 4px solid var(--ink);
+      box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.35), 0 6px 0 var(--ink);
+    }
+
+    /* Studio 2 Elevator Shaft */
+    .shaft-track {
+      background: repeating-linear-gradient(
+        180deg,
+        #231757 0px,
+        #231757 22px,
+        #2e1f6e 22px,
+        #2e1f6e 44px
+      );
+      border: 4px solid var(--ink);
+      box-shadow: inset 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Base-Ten Block Styles for Studio 3 */
+    .block-flat {
+      width: 44px;
+      height: 44px;
+      background:
+        linear-gradient(rgba(26,16,51,0.18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(26,16,51,0.18) 1px, transparent 1px),
+        linear-gradient(135deg, #ffe45e 0%, #ff9f1c 100%);
+      background-size: 9px 9px, 9px 9px, 100% 100%;
+      border: 2.5px solid var(--ink);
+      border-radius: 6px;
+      box-shadow: 0 4px 0 #c97100, 0 6px 0 var(--ink);
+    }
+
+    .block-rod {
+      width: 12px;
+      height: 42px;
+      background:
+        linear-gradient(rgba(26,16,51,0.22) 1px, transparent 1px),
+        linear-gradient(180deg, #56f0ff 0%, #00a8e8 100%);
+      background-size: 100% 8px, 100% 100%;
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      box-shadow: 0 3px 0 #0077a3;
+    }
+
+    .block-cube {
+      width: 14px;
+      height: 14px;
+      background: linear-gradient(135deg, #ff7eb3 0%, #ff2e7a 100%);
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      box-shadow: 0 2px 0 #9f1047;
+    }
+
+    /* Focus Mode cleanly hides extra branding/chrome during live teaching */
+    body.focus-mode .focus-hide {
+      display: none !important;
+    }
+
+    /* Custom colorful range slider for Studio 4 Twin-Zoom */
+    input[type="range"].zoom-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00d2ff, #ffd60a, #ff3e7f);
+      border: 3px solid var(--ink);
+      outline: none;
+    }
+    input[type="range"].zoom-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid var(--ink);
+      box-shadow: 0 4px 0 var(--ink);
+      cursor: pointer;
+    }
+
+    /* Toast notification */
+    .toast-pill {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- ===================================================================
+       VIBRANT CANDY-STUDIO BACKDROP
+       =================================================================== -->
+  <div class="candy-backdrop" aria-hidden="true">
+    <div class="candy-sunburst"></div>
+    <div class="candy-dots"></div>
+    <div class="float-blob" style="width:240px;height:240px;top:4%;left:4%;background:radial-gradient(circle,#ffe047,transparent 70%);"></div>
+    <div class="float-blob" style="width:280px;height:280px;top:52%;right:3%;background:radial-gradient(circle,#10e59a,transparent 70%);animation-delay:-4s;"></div>
+    <div class="float-blob" style="width:210px;height:210px;bottom:5%;left:22%;background:radial-gradient(circle,#ff6ea1,transparent 70%);animation-delay:-8s;"></div>
+  </div>
+
+  <!-- Non-blocking Confetti & Comic FX Layers -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+  <div id="fxLayer" class="fixed inset-0 pointer-events-none z-50"></div>
+
+  <!-- Copy Toast -->
+  <div id="toastBox" class="hidden toast-pill bg-[#1a1033] text-amber-300 font-display font-bold px-5 py-2.5 rounded-full border-[3px] border-amber-300 shadow-xl animate-pop">
+    Copied!
+  </div>
+
+  <!-- ===================================================================
+       MAIN APP CONTAINER
+       =================================================================== -->
+  <div class="relative z-10 max-w-6xl mx-auto px-3 sm:px-5 py-3 sm:py-5 flex flex-col min-h-screen">
+
+    <!-- TOP NAVIGATION & HUD BAR -->
+    <header class="flex flex-wrap items-center justify-between gap-2.5 mb-3 sm:mb-4">
+      <div class="flex items-center gap-2.5">
+        <button onclick="app.goToHub()" class="btn-toy btn-mango px-3.5 py-2" title="Back to Studio Hub">
+          <span class="text-xl">🧪</span>
+          <span class="font-comic text-2xl sm:text-3xl leading-none">SLICE &amp; SHIFT LAB</span>
+        </button>
+        <div class="hidden md:flex flex-col leading-tight text-white drop-shadow focus-hide">
+          <span class="text-xs font-black uppercase tracking-widest text-amber-200">App 2 • Discover &amp; Learn Studio</span>
+          <span class="text-xs font-extrabold text-white">Grade 5 • LearnFun</span>
+        </div>
+      </div>
+
+      <!-- HUD Counters & Tools -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Star Meter -->
+        <div class="flex items-center gap-1.5 bg-white border-[3.5px] border-[#1a1033] rounded-2xl px-3 py-1.5 shadow-[0_4px_0_#1a1033]">
+          <span class="text-lg">⭐</span>
+          <span id="hudStars" class="font-display font-bold text-[#1a1033] text-lg">0</span>
+        </div>
+
+        <!-- LearnFun Educator Info Button -->
+        <a href="/" class="btn-toy btn-berry px-3 py-1.5 text-sm focus-hide" title="More free apps from LearnFun"><span>🏠</span><span class="hidden sm:inline">LearnFun</span></a>
+
+        <!-- Sound Effects Toggle -->
+        <button onclick="audioEngine.toggleSfx()" class="btn-toy btn-white px-3 py-1.5 text-sm" title="Toggle Sound Effects">
+          <span id="sfxIcon">🔊</span>
+          <span class="hidden sm:inline">SFX</span>
+        </button>
+
+        <!-- Focus Mode Toggle -->
+        <button onclick="app.toggleFocusMode()" class="btn-toy btn-violet px-3 py-1.5 text-sm" title="Focus Mode (Hide side chrome)">
+          <span>🎯</span>
+          <span id="focusLabel" class="hidden sm:inline">Focus</span>
+        </button>
+
+        <!-- PIN-Gated Teacher Lab -->
+        <button onclick="app.openTeacherPin()" class="btn-toy btn-cyan px-3 py-1.5 text-sm focus-hide" title="Teacher Lab">
+          <span>🔐</span>
+          <span class="hidden sm:inline">Lab</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================
+         VIEW 1: COLORFUL DISCOVER & LEARN STUDIO HUB
+         ================================================================= -->
+    <main id="viewHub" class="flex-1 flex flex-col gap-4 sm:gap-5">
+
+      <!-- Vibrant Hero Banner -->
+      <section class="studio-card overflow-hidden">
+        <div class="rainbow-strip h-3 w-full border-b-[3px] border-[#1a1033]"></div>
+        <div class="p-4 sm:p-6 flex flex-col md:flex-row items-center gap-5">
+          <!-- Mascots -->
+          <div class="relative flex-shrink-0 flex items-end justify-center w-44 h-36 sm:w-48 sm:h-40">
+            <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-amber-300/45 via-cyan-300/40 to-pink-300/45 blur-xl"></div>
+            <div id="hubBot" class="w-36 h-36 animate-bot"></div>
+            <div id="hubDot" class="w-16 h-16 -ml-5 mb-1 animate-bounce"></div>
+          </div>
+
+          <!-- Welcome Copy & Hero Personalization -->
+          <div class="flex-1 text-center md:text-left">
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-2">
+              <span class="bg-gradient-to-r from-pink-500 to-amber-500 text-white text-xs font-black uppercase px-3 py-1 rounded-full border-2 border-[#1a1033] shadow-[0_3px_0_#1a1033]">
+                ✨ Concrete → Pictorial → Abstract
+              </span>
+              <span class="bg-cyan-300 text-[#1a1033] text-xs font-black uppercase px-3 py-1 rounded-full border-2 border-[#1a1033] shadow-[0_3px_0_#1a1033]">
+                🚀 Grade 5
+              </span>
+            </div>
+
+            <h1 class="font-comic text-4xl sm:text-6xl text-amber-400 comic-stroke leading-none mb-2">
+              THE SLICE &amp; SHIFT LAB!
+            </h1>
+            <p class="text-slate-700 font-extrabold text-sm sm:text-base max-w-2xl mb-4">
+              Don't just memorize division steps — <span class="text-violet-700">SEE them, SLICE them, SMASH them, and ZOOM them!</span> Every studio has an animated <strong>I-Do Demo</strong>, guided <strong>We-Do</strong> coaching, and <strong>You-Do</strong> checkpoints. Zero timers!
+            </p>
+
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
+              <div class="flex items-center bg-indigo-50 border-[3px] border-[#1a1033] rounded-2xl px-3 py-1.5">
+                <span class="text-violet-700 font-black text-xs uppercase mr-2">STUDENT:</span>
+                <input
+                  id="studentNameInput"
+                  type="text"
+                  maxlength="20"
+                  placeholder="Your Name"
+                  onchange="app.setStudentName(this.value)"
+                  onblur="app.setStudentName(this.value)"
+                  class="bg-transparent font-extrabold text-[#1a1033] text-sm sm:text-base w-32 sm:w-40 focus:outline-none placeholder-indigo-400"
+                />
+              </div>
+              <button onclick="app.openStudio(app.getNextStudioIdx())" class="btn-toy btn-mint text-base sm:text-lg px-5">
+                <span>⚡</span>
+                <span id="hubQuickBtn">Start Studio 1 →</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 Colorful Studio Cards -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <!-- STUDIO 1: Area Model Blueprint -->
+        <div class="studio-card overflow-hidden flex flex-col justify-between">
+          <div class="bg-gradient-to-r from-sky-500 to-blue-600 px-5 py-3 border-b-[3.5px] border-[#1a1033] flex items-center justify-between">
+            <span class="bg-amber-300 text-[#1a1033] text-xs font-black px-2.5 py-0.5 rounded-full border-2 border-[#1a1033]">STUDIO 1 • TOPIC 5</span>
+            <span id="hubProg0" class="text-xs font-black text-white bg-[#1a1033]/40 px-2.5 py-0.5 rounded-full">0 / 6 Mastered</span>
+          </div>
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <h2 class="font-comic text-3xl text-sky-600 comic-stroke-sm mb-1">📐 AREA MODEL BLUEPRINT</h2>
+              <p class="text-slate-700 font-bold text-sm">
+                Slice stretchable comic rectangles for 2-digit divisors like <span class="text-blue-700 font-black">468 ÷ 12</span> using friendly chunks (<span class="bg-amber-100 px-1.5 rounded font-black">×10, ×20, ×5</span>) and watch the equation build live!
+              </p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex-1 h-3.5 bg-slate-200 rounded-full border-2 border-[#1a1033] overflow-hidden">
+                <div id="hubBar0" class="h-full bg-gradient-to-r from-sky-400 to-blue-600 transition-all duration-500" style="width:0%"></div>
+              </div>
+              <button onclick="app.openStudio(0)" class="btn-toy btn-cyan text-sm px-4">Enter Studio →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STUDIO 2: Chunk-Drop Elevator -->
+        <div class="studio-card overflow-hidden flex flex-col justify-between">
+          <div class="bg-gradient-to-r from-amber-400 to-orange-500 px-5 py-3 border-b-[3.5px] border-[#1a1033] flex items-center justify-between">
+            <span class="bg-white text-[#1a1033] text-xs font-black px-2.5 py-0.5 rounded-full border-2 border-[#1a1033]">STUDIO 2 • TOPIC 5</span>
+            <span id="hubProg1" class="text-xs font-black text-[#1a1033] bg-white/60 px-2.5 py-0.5 rounded-full">0 / 6 Mastered</span>
+          </div>
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <h2 class="font-comic text-3xl text-orange-500 comic-stroke-sm mb-1">🛗 CHUNK-DROP ELEVATOR</h2>
+              <p class="text-slate-700 font-bold text-sm">
+                Ride the 2.5D "Big 7" Partial Quotients elevator from Floor <span class="text-orange-600 font-black">864</span> down to Floor <span class="text-emerald-600 font-black">0</span>! Drop friendly chunks in any order you like!
+              </p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex-1 h-3.5 bg-slate-200 rounded-full border-2 border-[#1a1033] overflow-hidden">
+                <div id="hubBar1" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-500" style="width:0%"></div>
+              </div>
+              <button onclick="app.openStudio(1)" class="btn-toy btn-mango text-sm px-4">Enter Studio →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STUDIO 3: Laser-Grid Decimal Splitter -->
+        <div class="studio-card overflow-hidden flex flex-col justify-between">
+          <div class="bg-gradient-to-r from-pink-500 to-rose-500 px-5 py-3 border-b-[3.5px] border-[#1a1033] flex items-center justify-between">
+            <span class="bg-amber-300 text-[#1a1033] text-xs font-black px-2.5 py-0.5 rounded-full border-2 border-[#1a1033]">STUDIO 3 • TOPIC 6</span>
+            <span id="hubProg2" class="text-xs font-black text-white bg-[#1a1033]/40 px-2.5 py-0.5 rounded-full">0 / 6 Mastered</span>
+          </div>
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <h2 class="font-comic text-3xl text-pink-600 comic-stroke-sm mb-1">🔨 LASER-GRID SPLITTER</h2>
+              <p class="text-slate-700 font-bold text-sm">
+                Smash &amp; trade glowing Base-Ten blocks (<span class="text-amber-600 font-black">1 Whole → 10 Tenths</span>) and deal <span class="text-pink-600 font-black">1.44 ÷ 4</span> evenly into baskets while the algorithm mirrors every tap!
+              </p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex-1 h-3.5 bg-slate-200 rounded-full border-2 border-[#1a1033] overflow-hidden">
+                <div id="hubBar2" class="h-full bg-gradient-to-r from-pink-500 to-rose-500 transition-all duration-500" style="width:0%"></div>
+              </div>
+              <button onclick="app.openStudio(2)" class="btn-toy btn-berry text-sm px-4">Enter Studio →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STUDIO 4: Twin-Zoom Ray -->
+        <div class="studio-card overflow-hidden flex flex-col justify-between">
+          <div class="bg-gradient-to-r from-emerald-400 to-teal-500 px-5 py-3 border-b-[3.5px] border-[#1a1033] flex items-center justify-between">
+            <span class="bg-white text-[#1a1033] text-xs font-black px-2.5 py-0.5 rounded-full border-2 border-[#1a1033]">STUDIO 4 • TOPIC 6</span>
+            <span id="hubProg3" class="text-xs font-black text-[#1a1033] bg-white/60 px-2.5 py-0.5 rounded-full">0 / 6 Mastered</span>
+          </div>
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <h2 class="font-comic text-3xl text-emerald-600 comic-stroke-sm mb-1">🔬 THE TWIN-ZOOM RAY</h2>
+              <p class="text-slate-700 font-bold text-sm">
+                Drag the <span class="text-emerald-700 font-black">×10 / ×100 Twin-Zoom Slider</span> on <span class="text-teal-700 font-black">4.8 ÷ 0.6</span> and discover visually why zooming BOTH tank &amp; scoop never changes the answer!
+              </p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex-1 h-3.5 bg-slate-200 rounded-full border-2 border-[#1a1033] overflow-hidden">
+                <div id="hubBar3" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-500" style="width:0%"></div>
+              </div>
+              <button onclick="app.openStudio(3)" class="btn-toy btn-mint text-sm px-4">Enter Studio →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="studio-card-dark p-4 sm:p-5 focus-hide text-center font-bold">Want a teacher for Grade 5 maths? <a class="underline" href="/classes/class-5-maths/">See our live classes</a> or <a class="underline" href="/grade-5/">more free Grade 5 apps</a>.</section>
+    </main>
+
+    <!-- =================================================================
+         VIEW 2: ACTIVE INTERACTIVE STUDIO WORKBENCH
+         ================================================================= -->
+    <main id="viewStudio" class="hidden flex-1 flex flex-col gap-3 sm:gap-4">
+
+      <!-- Studio Header Strip -->
+      <div class="studio-card px-3.5 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5">
+          <button onclick="app.goToHub()" class="btn-toy btn-white px-3 py-1 text-sm min-h-[42px]">← Hub</button>
+          <div>
+            <div id="studioHeaderTitle" class="font-comic text-2xl sm:text-3xl text-violet-700 leading-none">AREA MODEL BLUEPRINT</div>
+            <div id="studioHeaderStd" class="text-[11px] font-black uppercase text-pink-600 tracking-wide">Standard 5.NBT.B.6 • Topic 5</div>
+          </div>
+        </div>
+
+        <!-- Mode Selector (I-Do Demo | We-Do Guided | You-Do Solo) + Problem Progress -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnWatchDemo" onclick="app.runIDoDemo()" class="btn-toy btn-berry text-xs sm:text-sm px-3.5 py-1.5 min-h-[42px]" title="Watch Animated Step-by-Step Demo">
+            🎬 Watch I-Do Demo
+          </button>
+          <button id="btnModeToggle" onclick="app.toggleScaffoldMode()" class="btn-toy btn-cyan text-xs sm:text-sm px-3.5 py-1.5 min-h-[42px]" title="Toggle Guided Hints vs Independent Mode">
+            🤝 We-Do Guided
+          </button>
+          <div id="studioDots" class="flex items-center gap-1.5 px-1"></div>
+          <span id="studioCounter" class="text-xs sm:text-sm font-black bg-amber-300 text-[#1a1033] px-2.5 py-1 rounded-xl border-2 border-[#1a1033]">
+            1 / 6
+          </span>
+        </div>
+      </div>
+
+      <!-- Captain Chop-Bot Live Coaching Bar -->
+      <div class="flex items-center gap-3 px-1">
+        <div id="stageBot" class="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 animate-bot"></div>
+        <div class="speech-pop flex-1 px-4 py-2.5 sm:py-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-black uppercase tracking-wider text-violet-700">Captain Chop-Bot • LearnFun Coach</span>
+            <span id="stagePhasePill" class="text-[11px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900 border border-[#1a1033]">
+              We-Do Guided
+            </span>
+          </div>
+          <p id="botCoachText" class="text-sm sm:text-base font-extrabold text-[#1a1033] leading-snug mt-0.5">
+            Let's explore together!
+          </p>
+        </div>
+      </div>
+
+      <!-- Main Studio Interactive Canvas Card -->
+      <section id="studioCanvas" class="studio-card p-4 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+        <!-- Dynamically rendered by Studio 1, 2, 3, or 4 -->
+      </section>
+    </main>
+
+    <!-- =================================================================
+         VIEW 3: STUDIO MASTERED CELEBRATION
+         ================================================================= -->
+    <main id="viewComplete" class="hidden flex-1 flex items-center justify-center py-4">
+      <div class="studio-card max-w-2xl w-full overflow-hidden text-center">
+        <div class="rainbow-strip h-3.5 w-full border-b-[3px] border-[#1a1033]"></div>
+        <div class="p-6 sm:p-8">
+          <div class="flex justify-center items-end gap-2 mb-3">
+            <div id="clearBot" class="w-28 h-28 animate-bot"></div>
+            <div id="clearDot" class="w-16 h-16 animate-bounce"></div>
+          </div>
+          <span class="inline-block bg-emerald-300 text-[#1a1033] font-black text-xs uppercase px-3 py-1 rounded-full border-2 border-[#1a1033] mb-2">
+            🏆 STUDIO MASTERED!
+          </span>
+          <h2 id="clearTitle" class="font-comic text-4xl sm:text-5xl text-amber-400 comic-stroke mb-2">
+            BLUEPRINT MASTER!
+          </h2>
+          <p id="clearDesc" class="text-slate-700 font-extrabold text-base sm:text-lg mb-5">
+            Incredible visual thinking! You proved HOW the math works!
+          </p>
+
+          <div class="grid grid-cols-3 gap-3 mb-6">
+            <div class="bg-sky-100 border-[3px] border-[#1a1033] rounded-2xl p-3">
+              <div class="text-xs font-black text-sky-800 uppercase">Solved</div>
+              <div id="clearSolved" class="font-display font-bold text-2xl sm:text-3xl text-[#1a1033]">6 / 6</div>
+            </div>
+            <div class="bg-amber-100 border-[3px] border-[#1a1033] rounded-2xl p-3">
+              <div class="text-xs font-black text-amber-800 uppercase">Stars</div>
+              <div id="clearStars" class="font-display font-bold text-2xl sm:text-3xl text-amber-600">+24 ⭐</div>
+            </div>
+            <div class="bg-pink-100 border-[3px] border-[#1a1033] rounded-2xl p-3">
+              <div class="text-xs font-black text-pink-800 uppercase">Studio</div>
+              <div id="clearBadge" class="font-display font-bold text-xl sm:text-2xl text-pink-600">100%</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3 mb-4">
+            <button onclick="app.goToHub()" class="btn-toy btn-white px-5">🗺️ Lab Hub</button>
+            <button onclick="app.replayStudio()" class="btn-toy btn-cyan px-5">🔄 Practice Again</button>
+            <button id="btnNextStudio" onclick="app.nextStudio()" class="btn-toy btn-mango text-base sm:text-lg px-6">Next Studio →</button>
+          </div>
+
+          <div class="text-xs font-extrabold text-slate-500 pt-2 border-t-2 border-slate-200">
+            Made by <a href="/" class="underline text-violet-700">LearnFun</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================
+       MODAL: PIN GATE FOR TEACHER LAB
+       =================================================================== -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="studio-card max-w-md w-full p-6 text-center animate-pop">
+      <div class="text-4xl mb-2">🔐</div>
+      <h3 class="font-comic text-3xl text-violet-700 mb-1">TEACHER LAB</h3>
+      <p class="text-slate-600 text-sm font-bold mb-4">
+        Enter PIN to access worked answers, standards, misconception guides, and instant problem jumpers.
+      </p>
+      <input
+        id="pinInput"
+        type="password"
+        maxlength="4"
+        inputmode="numeric"
+        placeholder="••••"
+        class="w-40 text-center text-3xl tracking-[0.4em] font-black bg-indigo-50 text-[#1a1033] border-[3.5px] border-[#1a1033] rounded-2xl py-2.5 mb-3 focus:outline-none focus:border-pink-500"
+      />
+      <p id="pinError" class="hidden text-rose-600 text-xs font-black mb-3">That is not the PIN. Try again.</p>
+      <div class="flex justify-center gap-3">
+        <button onclick="app.closeTeacherPin()" class="btn-toy btn-white px-4">Cancel</button>
+        <button onclick="app.verifyPin()" class="btn-toy btn-mango px-5">Unlock Lab</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL: TEACHER LAB DASHBOARD
+       =================================================================== -->
+  <div id="teacherLabModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="studio-card max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="rainbow-strip h-2.5 w-full border-b-[3px] border-[#1a1033]"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 bg-indigo-50 border-b-[3px] border-[#1a1033]">
+        <div>
+          <h3 class="font-comic text-3xl text-violet-800 leading-none">TEACHER LAB</h3>
+          <p class="text-xs font-extrabold text-pink-600">Grade 5 • Topics 5 &amp; 6: answers and shortcuts</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="app.resetProgress()" class="btn-toy btn-berry text-xs px-3 py-1 min-h-[38px]">Reset Stars</button>
+          <button onclick="app.closeTeacherLab()" class="btn-toy btn-white text-sm px-3.5 py-1 min-h-[38px]">✕ Close</button>
+        </div>
+      </div>
+      <div id="teacherLabBody" class="p-4 sm:p-5 overflow-y-auto space-y-4 bg-white"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       APPLICATION JAVASCRIPT ENGINE
+       =================================================================== -->
+  <script>
+    /* =====================================================================
+       1. TOON-COMIC INLINE SVG MASCOTS
+       ===================================================================== */
+    const MascotArt = {
+      chopBot(mood = 'happy') {
+        const faces = {
+          happy: `
+            <circle cx="42" cy="54" r="6.5" fill="#00e5ff"/>
+            <circle cx="68" cy="54" r="6.5" fill="#00e5ff"/>
+            <circle cx="44" cy="52" r="2.4" fill="#ffffff"/>
+            <circle cx="70" cy="52" r="2.4" fill="#ffffff"/>
+            <path d="M46 66 Q55 73 64 66" stroke="#00e5ff" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+          `,
+          excited: `
+            <path d="M36 55 Q42 46 48 55" stroke="#ffe047" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M62 55 Q68 46 74 55" stroke="#ffe047" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M43 64 Q55 76 67 64 Z" fill="#ffe047"/>
+          `,
+          thinking: `
+            <circle cx="42" cy="54" r="6" fill="#ffe047"/>
+            <ellipse cx="68" cy="55" rx="6" ry="3.5" fill="#ffe047"/>
+            <circle cx="44" cy="52" r="2" fill="#ffffff"/>
+            <path d="M47 67 Q55 64 63 68" stroke="#ffe047" stroke-width="3" stroke-linecap="round" fill="none"/>
+          `,
+          oops: `
+            <path d="M37 49 L47 59 M47 49 L37 59" stroke="#ff5e8e" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M63 49 L73 59 M73 49 L63 59" stroke="#ff5e8e" stroke-width="3.6" stroke-linecap="round"/>
+            <ellipse cx="55" cy="68" rx="6" ry="4.5" fill="#ff5e8e"/>
+          `
+        };
+        const bulb = mood === 'oops' ? '#ff3e7f' : (mood === 'excited' ? '#10e59a' : '#ffe047');
+
+        return `
+          <svg viewBox="0 0 110 115" class="w-full h-full drop-shadow-[0_6px_8px_rgba(26,16,51,0.3)]" aria-label="Captain Chop-Bot">
+            <defs>
+              <linearGradient id="cBotHead" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#56f0ff"/>
+                <stop offset="52%" stop-color="#0ea5e9"/>
+                <stop offset="100%" stop-color="#4f46e5"/>
+              </linearGradient>
+              <linearGradient id="cBotGold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff07c"/>
+                <stop offset="55%" stop-color="#ffb703"/>
+                <stop offset="100%" stop-color="#f97316"/>
+              </linearGradient>
+            </defs>
+            <line x1="55" y1="24" x2="55" y2="11" stroke="#1a1033" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="55" cy="9" r="7" fill="${bulb}" stroke="#1a1033" stroke-width="3"/>
+            <circle cx="53" cy="7" r="2.2" fill="#ffffff"/>
+            <rect x="8" y="47" width="13" height="22" rx="6" fill="url(#cBotGold)" stroke="#1a1033" stroke-width="3.5"/>
+            <rect x="89" y="47" width="13" height="22" rx="6" fill="url(#cBotGold)" stroke="#1a1033" stroke-width="3.5"/>
+            <rect x="28" y="79" width="54" height="27" rx="12" fill="url(#cBotGold)" stroke="#1a1033" stroke-width="4"/>
+            <rect x="41" y="86" width="28" height="12" rx="6" fill="#1a1033"/>
+            <circle cx="49" cy="92" r="3" fill="#10e59a"/>
+            <circle cx="61" cy="92" r="3" fill="#ff3e7f"/>
+            <rect x="17" y="23" width="76" height="62" rx="28" fill="url(#cBotHead)" stroke="#1a1033" stroke-width="4"/>
+            <path d="M30 30 Q55 24 80 30" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.6" fill="none"/>
+            <rect x="26" y="38" width="58" height="38" rx="16" fill="#1a1033" stroke="#1a1033" stroke-width="3"/>
+            ${faces[mood] || faces.happy}
+          </svg>
+        `;
+      },
+
+      dot(sizeClass = 'w-14 h-14') {
+        return `
+          <svg viewBox="0 0 80 86" class="${sizeClass} drop-shadow-[0_6px_8px_rgba(26,16,51,0.3)]" aria-label="Dot">
+            <defs>
+              <radialGradient id="cDotGrad" cx="35%" cy="28%" r="68%">
+                <stop offset="0%" stop-color="#ff9ec2"/>
+                <stop offset="40%" stop-color="#ff3e7f"/>
+                <stop offset="100%" stop-color="#a60f47"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="27" cy="75" rx="13" ry="7.5" fill="#ffe047" stroke="#1a1033" stroke-width="3.2"/>
+            <ellipse cx="54" cy="75" rx="13" ry="7.5" fill="#ffe047" stroke="#1a1033" stroke-width="3.2"/>
+            <circle cx="40" cy="40" r="29" fill="url(#cDotGrad)" stroke="#1a1033" stroke-width="4"/>
+            <ellipse cx="29" cy="24" rx="9" ry="5.5" transform="rotate(-25 29 24)" fill="#ffffff" opacity="0.65"/>
+            <ellipse cx="31" cy="40" rx="6" ry="8" fill="#ffffff" stroke="#1a1033" stroke-width="2.4"/>
+            <ellipse cx="49" cy="40" rx="6" ry="8" fill="#ffffff" stroke="#1a1033" stroke-width="2.4"/>
+            <circle cx="32.5" cy="41" r="3.4" fill="#1a1033"/>
+            <circle cx="50.5" cy="41" r="3.4" fill="#1a1033"/>
+            <circle cx="33.8" cy="39" r="1.4" fill="#ffffff"/>
+            <circle cx="51.8" cy="39" r="1.4" fill="#ffffff"/>
+            <path d="M33 52 Q40 59 47 52" stroke="#1a1033" stroke-width="3" stroke-linecap="round" fill="none"/>
+          </svg>
+        `;
+      }
+    };
+
+    /* =====================================================================
+       2. TONE.JS MUSICAL MATH SONIFICATION
+       ===================================================================== */
+    const audioEngine = {
+      ready: false,
+      sfxOn: true,
+      marimba: null,
+      chime: null,
+      tap: null,
+
+      async init() {
+        if (this.ready) return;
+        try {
+          if (typeof Tone === 'undefined') return;
+          await Tone.start();
+          this.marimba = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.01, decay: 0.22, sustain: 0.05, release: 0.28 }
+          }).toDestination();
+          this.marimba.volume.value = -8;
+
+          this.chime = new Tone.PolySynth(Tone.FMSynth, {
+            harmonicity: 2,
+            modulationIndex: 2,
+            envelope: { attack: 0.02, decay: 0.35, sustain: 0.1, release: 0.55 }
+          }).toDestination();
+          this.chime.volume.value = -12;
+
+          this.tap = new Tone.MembraneSynth({
+            pitchDecay: 0.07,
+            octaves: 2.5
+          }).toDestination();
+          this.tap.volume.value = -11;
+          this.ready = true;
+        } catch (e) {}
+      },
+
+      async run(fn) {
+        if (!this.sfxOn) return;
+        try {
+          if (!this.ready) await this.init();
+          if (this.ready) fn();
+        } catch (e) {}
+      },
+
+      playSlice(step = 0) {
+        const notes = ['C4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5', 'G5'];
+        this.run(() => this.marimba.triggerAttackRelease(notes[step % notes.length], '16n'));
+      },
+
+      playSmash() {
+        // Cascading xylophone arpeggio for shattering 1 Whole -> 10 Tenths!
+        const arp = ['C6', 'A5', 'G5', 'E5', 'D5', 'C5'];
+        this.run(() => {
+          const now = Tone.now();
+          arp.forEach((n, i) => this.marimba.triggerAttackRelease(n, '32n', now + i * 0.04));
+        });
+      },
+
+      playZoom(level = 0) {
+        const pitches = ['C4', 'G4', 'C5'];
+        this.run(() => this.chime.triggerAttackRelease(pitches[level % 3], '8n'));
+      },
+
+      playWin() {
+        this.run(() => {
+          const now = Tone.now();
+          ['C4', 'E4', 'G4', 'C5', 'E5'].forEach((n, i) => {
+            this.chime.triggerAttackRelease(n, '8n', now + i * 0.065);
+          });
+        });
+      },
+
+      playNudge() {
+        this.run(() => {
+          const now = Tone.now();
+          this.tap.triggerAttackRelease('G2', '16n', now);
+          this.tap.triggerAttackRelease('E2', '16n', now + 0.1);
+        });
+      },
+
+      toggleSfx() {
+        this.sfxOn = !this.sfxOn;
+        document.getElementById('sfxIcon').textContent = this.sfxOn ? '🔊' : '🔇';
+      }
+    };
+
+    /* =====================================================================
+       3. COMIC FX & CONFETTI SYSTEM
+       ===================================================================== */
+    const FX = {
+      burst(text, bg = '#ffe047') {
+        const layer = document.getElementById('fxLayer');
+        if (!layer) return;
+        const el = document.createElement('div');
+        el.className = 'fx-burst';
+        el.style.left = '50%';
+        el.style.top = '40%';
+        el.innerHTML = `
+          <div class="relative flex items-center justify-center">
+            <svg viewBox="0 0 220 120" class="w-48 sm:w-56 h-auto drop-shadow-[0_8px_12px_rgba(0,0,0,0.35)]">
+              <polygon points="110,4 134,30 178,14 166,48 214,58 172,78 192,108 142,96 116,118 96,94 46,110 62,76 8,64 56,46 38,16 86,32"
+                fill="${bg}" stroke="#1a1033" stroke-width="6" stroke-linejoin="round"/>
+            </svg>
+            <span class="absolute font-comic text-3xl sm:text-4xl text-white comic-stroke whitespace-nowrap">${text}</span>
+          </div>
+        `;
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 980);
+      },
+
+      particles: [],
+      running: false,
+
+      confetti(count = 65) {
+        const c = document.getElementById('confettiCanvas');
+        if (!c) return;
+        c.width = window.innerWidth;
+        c.height = window.innerHeight;
+        const colors = ['#ffe047', '#00d2ff', '#ff3e7f', '#10e59a', '#8b5cf6', '#ff6b2b'];
+        for (let i = 0; i < count; i++) {
+          this.particles.push({
+            x: Math.random() * c.width,
+            y: -20 - Math.random() * 120,
+            vx: (Math.random() - 0.5) * 6,
+            vy: 3 + Math.random() * 5,
+            size: 7 + Math.random() * 7,
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 12,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 130 + Math.random() * 50
+          });
+        }
+        if (!this.running) {
+          this.running = true;
+          this.tick();
+        }
+      },
+
+      tick() {
+        const c = document.getElementById('confettiCanvas');
+        if (!c) return;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+        this.particles = this.particles.filter(p => p.life > 0 && p.y < c.height + 25);
+        for (const p of this.particles) {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.rot += p.vRot; p.life--;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.strokeStyle = '#1a1033';
+          ctx.lineWidth = 1.6;
+          ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          ctx.strokeRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          ctx.restore();
+        }
+        if (this.particles.length > 0) requestAnimationFrame(() => this.tick());
+        else { this.running = false; ctx.clearRect(0, 0, c.width, c.height); }
+      }
+    };
+
+    /* =====================================================================
+       4. CURRICULUM DATA — 4 CPA STUDIOS × 6 PROBLEMS = 24 DEEP MISSIONS
+       ===================================================================== */
+    const STUDIOS = [
+      {
+        id: 'area',
+        title: 'AREA MODEL BLUEPRINT',
+        standard: 'Standard 5.NBT.B.6 • Topic 5: 2-Digit Division via Area Models',
+        misconception: 'Instead of guessing long-division digits cold, students decompose the dividend into friendly rectangular chunks (e.g., 468 = 360 + 108) and sum the top widths (30 + 9 = 39).',
+        problems: [
+          { dividend: 468, divisor: 12, answer: 39, demoChunks: [30, 9], level: 'We-Do Starter' },
+          { dividend: 525, divisor: 15, answer: 35, demoChunks: [30, 5], level: 'We-Do Guided' },
+          { dividend: 672, divisor: 16, answer: 42, demoChunks: [40, 2], level: 'Steady Builder' },
+          { dividend: 828, divisor: 18, answer: 46, demoChunks: [40, 6], level: 'Steady Builder' },
+          { dividend: 744, divisor: 24, answer: 31, demoChunks: [30, 1], level: 'You-Do Challenge' },
+          { dividend: 988, divisor: 26, answer: 38, demoChunks: [30, 8], level: 'Master Architect' }
+        ]
+      },
+      {
+        id: 'elevator',
+        title: 'CHUNK-DROP ELEVATOR',
+        standard: 'Standard 5.NBT.B.6 • Topic 5: Partial Quotients ("Big 7")',
+        misconception: 'Partial quotients removes the anxiety of picking the "one right digit." Any safe chunk (×10, ×5, ×2, ×1) moves the elevator toward Floor 0 — and students naturally discover bigger chunks save stops!',
+        problems: [
+          { dividend: 546, divisor: 14, answer: 39, demoChunks: [20, 10, 5, 4], level: 'We-Do Starter' },
+          { dividend: 864, divisor: 24, answer: 36, demoChunks: [20, 10, 5, 1], level: 'We-Do Guided' },
+          { dividend: 675, divisor: 15, answer: 45, demoChunks: [20, 20, 5], level: 'Steady Rider' },
+          { dividend: 792, divisor: 18, answer: 44, demoChunks: [20, 20, 2, 2], level: 'Steady Rider' },
+          { dividend: 945, divisor: 27, answer: 35, demoChunks: [20, 10, 5], level: 'You-Do Challenge' },
+          { dividend: 1152, divisor: 32, answer: 36, demoChunks: [20, 10, 5, 1], level: 'Skyscraper Boss' }
+        ]
+      },
+      {
+        id: 'blocks',
+        title: 'LASER-GRID SPLITTER',
+        standard: 'Standard 5.NBT.B.7 • Topic 6: Dividing Decimals by Whole Numbers',
+        misconception: 'Students often misplace the decimal point in 1.44 ÷ 4 (writing 3.6 instead of 0.36). Physically smashing 1 Whole flat into 10 Tenths proves why the quotient starts with 0 in the ones place!',
+        problems: [
+          { dividend: 1.44, divisor: 4, answer: '0.36', wholes: 1, tenths: 4, hundredths: 4, level: 'We-Do Starter' },
+          { dividend: 1.35, divisor: 3, answer: '0.45', wholes: 1, tenths: 3, hundredths: 5, level: 'We-Do Guided' },
+          { dividend: 2.56, divisor: 4, answer: '0.64', wholes: 2, tenths: 5, hundredths: 6, level: 'Steady Splitter' },
+          { dividend: 1.75, divisor: 5, answer: '0.35', wholes: 1, tenths: 7, hundredths: 5, level: 'Steady Splitter' },
+          { dividend: 2.16, divisor: 3, answer: '0.72', wholes: 2, tenths: 1, hundredths: 6, level: 'You-Do Challenge' },
+          { dividend: 1.86, divisor: 6, answer: '0.31', wholes: 1, tenths: 8, hundredths: 6, level: 'Base-Ten Boss' }
+        ]
+      },
+      {
+        id: 'zoom',
+        title: 'THE TWIN-ZOOM RAY',
+        standard: 'Standard 5.NBT.A.2 & 5.NBT.B.7 • Topic 6: Dividing by a Decimal',
+        misconception: 'Moving both decimal points is NOT magic — it is multiplying numerator & denominator by the same power of 10 (×10 or ×100). Scaling both the Juice Tank and Measuring Scoop keeps the number of scoops identical!',
+        problems: [
+          { dividend: 4.8, divisor: 0.6, requiredZoom: 1, scaledD: 48, scaledR: 6, answer: 8, level: 'We-Do Starter' },
+          { dividend: 3.6, divisor: 0.9, requiredZoom: 1, scaledD: 36, scaledR: 9, answer: 4, level: 'We-Do Guided' },
+          { dividend: 2.4, divisor: 0.4, requiredZoom: 1, scaledD: 24, scaledR: 4, answer: 6, level: 'Steady Zoomer' },
+          { dividend: 3.75, divisor: 0.25, requiredZoom: 2, scaledD: 375, scaledR: 25, answer: 15, level: 'Hundredths Zoom' },
+          { dividend: 1.8, divisor: 0.15, requiredZoom: 2, scaledD: 180, scaledR: 15, answer: 12, level: 'You-Do Challenge' },
+          { dividend: 4.2, divisor: 0.07, requiredZoom: 2, scaledD: 420, scaledR: 7, answer: 60, level: 'Twin-Zoom Boss' }
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       5. STUDIO 1: AREA MODEL BLUEPRINT BUILDER (Topic 5)
+       ===================================================================== */
+    const StudioArea = {
+      chunks: [], // array of widths e.g. [30, 9]
+      locked: false,
+      demoTimers: [],
+      palette: [
+        'from-amber-300 to-amber-400',
+        'from-cyan-300 to-sky-400',
+        'from-pink-300 to-rose-400',
+        'from-emerald-300 to-teal-400',
+        'from-violet-300 to-purple-400',
+        'from-orange-300 to-amber-400'
+      ],
+
+      cleanup() {
+        this.demoTimers.forEach(t => clearTimeout(t));
+        this.demoTimers = [];
+      },
+
+      init(prob) {
+        this.cleanup();
+        this.chunks = [];
+        this.locked = false;
+        app.setBot('happy', `Blueprint Goal: Slice a rectangle of area ${prob.dividend} with height ${prob.divisor}! Pick friendly widths below until 0 area remains!`);
+        this.render(prob);
+      },
+
+      remainingArea(prob) {
+        const used = this.chunks.reduce((acc, w) => acc + w * prob.divisor, 0);
+        return prob.dividend - used;
+      },
+
+      addChunk(width, prob) {
+        if (this.locked) return;
+        const rem = this.remainingArea(prob);
+        const area = width * prob.divisor;
+        if (area > rem) {
+          app.nudge(`Whoa! ${prob.divisor} × ${width} = ${area}, which is bigger than the ${rem} area left! Try a smaller friendly chunk!`);
+          return;
+        }
+        this.chunks.push(width);
+        audioEngine.playSlice(this.chunks.length);
+        FX.burst(`ZAP! ${area}`, '#00d2ff');
+        const newRem = this.remainingArea(prob);
+
+        if (newRem === 0) {
+          this.locked = true;
+          const totalW = this.chunks.reduce((a, b) => a + b, 0);
+          this.render(prob);
+          app.winProblem(`BLUEPRINT COMPLETE! ${this.chunks.join(' + ')} = ${totalW}, so ${prob.dividend} ÷ ${prob.divisor} = ${totalW}!`, 'SOLVED!');
+        } else {
+          app.setBot('happy', `Nice slice! ${prob.divisor} × ${width} = ${area}. You have ${newRem} area left to slice!`);
+          this.render(prob);
+        }
+      },
+
+      undo(prob) {
+        if (this.locked || this.chunks.length === 0) return;
+        this.chunks.pop();
+        audioEngine.playSlice(0);
+        this.render(prob);
+      },
+
+      runDemo(prob) {
+        this.cleanup();
+        this.chunks = [];
+        this.locked = false;
+        app.setBot('thinking', `🎬 WATCH I-DO DEMO: Let's slice ${prob.dividend} ÷ ${prob.divisor} using super clean chunks!`);
+        this.render(prob);
+
+        prob.demoChunks.forEach((w, idx) => {
+          const timer = setTimeout(() => {
+            this.addChunk(w, prob);
+          }, (idx + 1) * 950);
+          this.demoTimers.push(timer);
+        });
+      },
+
+      render(prob) {
+        const rem = this.remainingArea(prob);
+        const totalW = this.chunks.reduce((a, b) => a + b, 0);
+        const guided = app.state.guidedMode;
+        const chunkButtons = [30, 20, 10, 5, 4, 2, 1];
+
+        const slicesHtml = this.chunks.map((w, i) => {
+          const area = w * prob.divisor;
+          const pct = Math.max(14, Math.round((area / prob.dividend) * 100));
+          const grad = this.palette[i % this.palette.length];
+          return `
+            <div style="flex:${pct}" class="bg-gradient-to-b ${grad} border-r-[3.5px] border-[#1a1033] p-2 sm:p-3 flex flex-col items-center justify-between min-w-[74px] animate-pop">
+              <div class="bg-white text-[#1a1033] font-display font-bold text-base sm:text-xl px-2.5 py-0.5 rounded-full border-2 border-[#1a1033] shadow-sm">
+                +${w}
+              </div>
+              <div class="font-display font-bold text-2xl sm:text-3xl text-[#1a1033] my-1">${area}</div>
+              <div class="text-[11px] font-black text-[#1a1033]/80">${prob.divisor} × ${w}</div>
+            </div>
+          `;
+        }).join('');
+
+        const remPct = Math.max(rem > 0 ? 18 : 0, Math.round((rem / prob.dividend) * 100));
+        const remHtml = rem > 0 ? `
+          <div style="flex:${remPct}" class="bg-blue-950/60 border-l-2 border-dashed border-cyan-300 p-3 flex flex-col items-center justify-center min-w-[95px] text-center">
+            <div class="text-[10px] font-black uppercase text-cyan-300">Remaining</div>
+            <div class="font-display font-bold text-2xl sm:text-3xl text-amber-300">${rem}</div>
+            <div class="text-[11px] font-bold text-cyan-200">Keep slicing!</div>
+          </div>
+        ` : '';
+
+        const eqParts = this.chunks.map(w => `(${prob.divisor} × ${w})`).join(' + ');
+
+        document.getElementById('studioCanvas').innerHTML = `
+          <!-- Problem Goal Strip -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-sky-100 via-indigo-50 to-amber-100 border-[3px] border-[#1a1033] rounded-2xl px-4 py-3">
+            <div>
+              <span class="text-xs font-black uppercase text-sky-700 block">Target Division</span>
+              <span class="font-display font-bold text-3xl sm:text-4xl text-[#1a1033]">
+                ${prob.dividend} <span class="text-pink-600">÷</span> ${prob.divisor} =
+                <span class="${rem === 0 ? 'text-emerald-600' : 'text-violet-600'}">${rem === 0 ? totalW : '?'}</span>
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="bg-white border-2 border-[#1a1033] rounded-xl px-3 py-1.5 font-extrabold text-sm">
+                Width So Far: <strong class="text-violet-700 text-lg">${totalW}</strong>
+              </span>
+              <span class="bg-amber-300 border-2 border-[#1a1033] rounded-xl px-3 py-1.5 font-extrabold text-sm">
+                Area Left: <strong class="text-[#1a1033] text-lg">${rem}</strong>
+              </span>
+            </div>
+          </div>
+
+          <!-- 2.5D Interactive Blueprint Canvas -->
+          <div class="blueprint-bg rounded-3xl p-4 sm:p-6">
+            <div class="flex items-stretch gap-3">
+              <!-- Height Label (Divisor) -->
+              <div class="flex flex-col items-center justify-center bg-amber-300 text-[#1a1033] border-[3px] border-[#1a1033] rounded-2xl px-3 py-2 shadow-[0_4px_0_#1a1033]">
+                <span class="text-[10px] font-black uppercase">Height</span>
+                <span class="font-display font-bold text-2xl sm:text-3xl">${prob.divisor}</span>
+              </div>
+
+              <!-- Stretchable Segmented Rectangle -->
+              <div class="flex-1 flex min-h-[138px] rounded-2xl border-[3.5px] border-[#1a1033] overflow-hidden shadow-[0_6px_0_#1a1033]">
+                ${slicesHtml}
+                ${remHtml}
+              </div>
+            </div>
+
+            <!-- Live Abstract Equation Mirror -->
+            <div class="mt-4 bg-[#0a234f] border-2 border-cyan-300/60 rounded-2xl px-4 py-2.5 text-center text-white font-extrabold text-sm sm:text-base">
+              ${this.chunks.length === 0
+                ? `<span class="text-cyan-200">Formal Equation Mirror: Tap a friendly width chunk below to start slicing ${prob.dividend}!</span>`
+                : `<span class="text-amber-300">${prob.dividend - rem}</span> = ${eqParts} ${rem > 0 ? `+ <span class="text-pink-300">${rem} left</span>` : `→ <span class="text-emerald-300 font-black">Quotient = ${this.chunks.join(' + ')} = ${totalW}!</span>`}`
+              }
+            </div>
+          </div>
+
+          <!-- Friendly Width Chunk Controls -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs sm:text-sm font-black uppercase text-slate-600">
+                ⚡ Choose a Friendly Width Chunk to Slice:
+              </span>
+              <button onclick="StudioArea.undo(app.currentProblem())" ${this.chunks.length === 0 || this.locked ? 'disabled' : ''} class="btn-toy btn-white text-xs px-3 py-1 min-h-[38px]">
+                ↩ Undo Slice
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              ${chunkButtons.map((w, idx) => {
+                const area = w * prob.divisor;
+                const colors = ['btn-violet', 'btn-berry', 'btn-cyan', 'btn-mango', 'btn-tangerine', 'btn-mint', 'btn-white'];
+                return `
+                  <button
+                    onclick="StudioArea.addChunk(${w}, app.currentProblem())"
+                    ${this.locked ? 'disabled' : ''}
+                    class="btn-toy ${colors[idx % colors.length]} flex-col py-2 px-3.5 min-w-[78px]"
+                  >
+                    <span class="text-lg sm:text-xl leading-none">+${w}</span>
+                    ${guided ? `<span class="text-[11px] font-black opacity-90 leading-none">(${area})</span>` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    /* =====================================================================
+       6. STUDIO 2: THE CHUNK-DROP ELEVATOR (Partial Quotients / "Big 7")
+       ===================================================================== */
+    const StudioElevator = {
+      drops: [], // [{ mult, amt, floorAfter }]
+      locked: false,
+      demoTimers: [],
+
+      cleanup() {
+        this.demoTimers.forEach(t => clearTimeout(t));
+        this.demoTimers = [];
+      },
+
+      init(prob) {
+        this.cleanup();
+        this.drops = [];
+        this.locked = false;
+        app.setBot('happy', `Welcome to Floor ${prob.dividend}! Press friendly chunk buttons (×${prob.divisor}) to ride the elevator all the way down to Floor 0!`);
+        this.render(prob);
+      },
+
+      currentFloor(prob) {
+        return this.drops.length === 0 ? prob.dividend : this.drops[this.drops.length - 1].floorAfter;
+      },
+
+      dropChunk(mult, prob) {
+        if (this.locked) return;
+        const floor = this.currentFloor(prob);
+        const amt = mult * prob.divisor;
+        if (amt > floor) {
+          app.nudge(`Whoa! Dropping ${prob.divisor} × ${mult} = ${amt} would crash below Floor 0! You're on Floor ${floor} — pick a smaller chunk!`);
+          return;
+        }
+        const nextFloor = floor - amt;
+        this.drops.push({ mult, amt, floorAfter: nextFloor });
+        audioEngine.playSlice(this.drops.length + 1);
+        FX.burst(`-${amt}!`, '#ff8a00');
+
+        if (nextFloor === 0) {
+          this.locked = true;
+          const totalQ = this.drops.reduce((s, d) => s + d.mult, 0);
+          this.render(prob);
+          app.winProblem(
+            `GROUND FLOOR REACHED in ${this.drops.length} stops! Add the partial quotients: ${this.drops.map(d => d.mult).join(' + ')} = ${totalQ}!`,
+            'FLOOR 0!'
+          );
+        } else {
+          app.setBot('happy', `Dropped ${amt} (×${mult})! Now at Floor ${nextFloor}. Keep descending toward Floor 0!`);
+          this.render(prob);
+        }
+      },
+
+      undo(prob) {
+        if (this.locked || this.drops.length === 0) return;
+        this.drops.pop();
+        audioEngine.playSlice(0);
+        this.render(prob);
+      },
+
+      runDemo(prob) {
+        this.cleanup();
+        this.drops = [];
+        this.locked = false;
+        app.setBot('thinking', `🎬 WATCH I-DO DEMO: See how Big 7 Partial Quotients rides ${prob.dividend} ÷ ${prob.divisor} smoothly to Floor 0!`);
+        this.render(prob);
+
+        prob.demoChunks.forEach((m, i) => {
+          const t = setTimeout(() => this.dropChunk(m, prob), (i + 1) * 900);
+          this.demoTimers.push(t);
+        });
+      },
+
+      render(prob) {
+        const floor = this.currentFloor(prob);
+        const pctFromBottom = Math.round((floor / prob.dividend) * 100);
+        const totalQ = this.drops.reduce((s, d) => s + d.mult, 0);
+        const guided = app.state.guidedMode;
+        const mults = [20, 10, 5, 4, 2, 1];
+
+        // Build Big-7 step lines
+        let big7Rows = `
+          <div class="flex items-center justify-between font-display font-bold text-2xl text-[#1a1033] pb-1">
+            <span>${prob.dividend}</span>
+            <span class="text-xs font-black uppercase text-slate-400">Partial Quotients</span>
+          </div>
+        `;
+        this.drops.forEach((d, i) => {
+          big7Rows += `
+            <div class="animate-pop">
+              <div class="flex items-center justify-between text-pink-600 font-extrabold text-lg">
+                <span>− ${d.amt}</span>
+                <span class="bg-amber-300 text-[#1a1033] border-2 border-[#1a1033] rounded-lg px-2.5 py-0.5 text-sm font-black">+${d.mult}</span>
+              </div>
+              <div class="border-b-2 border-[#1a1033]/40 my-1"></div>
+              <div class="flex items-center justify-between font-display font-bold text-xl ${d.floorAfter === 0 ? 'text-emerald-600' : 'text-[#1a1033]'}">
+                <span>${d.floorAfter}</span>
+                <span class="text-[11px] font-bold text-slate-400">Stop #${i + 1}</span>
+              </div>
+            </div>
+          `;
+        });
+
+        document.getElementById('studioCanvas').innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <!-- Left: 2.5D Animated Skyscraper Elevator Shaft -->
+            <div class="lg:col-span-5 flex flex-col gap-2">
+              <div class="flex items-center justify-between text-xs font-black uppercase text-orange-700">
+                <span>🏢 Elevator Shaft</span>
+                <span>Current: Floor ${floor}</span>
+              </div>
+              <div class="shaft-track relative rounded-3xl h-64 sm:h-72 p-4 flex flex-col justify-between overflow-hidden">
+                <div class="text-xs font-black text-amber-300 text-right">TOP FLOOR: ${prob.dividend}</div>
+
+                <!-- Moving Elevator Car -->
+                <div
+                  style="bottom: calc(${pctFromBottom}% * 0.72 + 12px); transition: bottom 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);"
+                  class="absolute left-1/2 -translate-x-1/2 w-36 bg-gradient-to-b from-amber-300 to-orange-400 border-[3.5px] border-[#1a1033] rounded-2xl p-2 text-center shadow-[0_6px_0_#1a1033]"
+                >
+                  <div class="text-[10px] font-black uppercase text-[#1a1033]">FLOOR</div>
+                  <div class="font-display font-bold text-3xl text-[#1a1033] leading-none">${floor}</div>
+                </div>
+
+                <div class="bg-emerald-400 text-[#1a1033] border-2 border-[#1a1033] rounded-xl py-1 text-center font-black text-xs z-10">
+                  🏁 GROUND FLOOR (0)
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Live "Big 7" Partial Quotients Notation -->
+            <div class="lg:col-span-7 flex flex-col justify-between gap-3">
+              <div class="bg-amber-50 border-[3.5px] border-[#1a1033] rounded-3xl p-4 flex-1">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="bg-orange-500 text-white text-xs font-black uppercase px-3 py-1 rounded-full border-2 border-[#1a1033]">
+                    Live "Big 7" Equation
+                  </span>
+                  <button onclick="StudioElevator.undo(app.currentProblem())" ${this.drops.length === 0 || this.locked ? 'disabled' : ''} class="btn-toy btn-white text-xs px-3 py-1 min-h-[36px]">
+                    ↩ Undo Stop
+                  </button>
+                </div>
+
+                <!-- Authentic Big 7 Bracket Layout -->
+                <div class="flex items-start gap-3">
+                  <div class="font-display font-bold text-3xl text-violet-700 pt-2 pl-1">${prob.divisor}</div>
+                  <div class="flex-1 border-t-[4px] border-l-[4px] border-r-[4px] border-[#1a1033] rounded-tl-xl rounded-tr-xl px-4 py-2 bg-white min-h-[160px] max-h-[220px] overflow-y-auto space-y-1">
+                    ${big7Rows}
+                  </div>
+                </div>
+
+                <div class="mt-3 flex items-center justify-between bg-emerald-100 border-2 border-[#1a1033] rounded-xl px-3.5 py-2 font-extrabold text-sm">
+                  <span>Sum of Chunks Dropped:</span>
+                  <span class="font-display font-bold text-xl text-emerald-700">${totalQ}</span>
+                </div>
+              </div>
+
+              <!-- Elevator Drop Buttons -->
+              <div>
+                <div class="text-xs font-black uppercase text-slate-600 mb-2">
+                  ⬇️ Press a Friendly Multiplier of ${prob.divisor} to Drop Floors:
+                </div>
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                  ${mults.map((m, i) => {
+                    const cls = ['btn-violet', 'btn-berry', 'btn-cyan', 'btn-mango', 'btn-tangerine', 'btn-mint'];
+                    return `
+                      <button
+                        onclick="StudioElevator.dropChunk(${m}, app.currentProblem())"
+                        ${this.locked ? 'disabled' : ''}
+                        class="btn-toy ${cls[i]} flex-col py-2 px-2"
+                      >
+                        <span class="text-lg leading-none">×${m}</span>
+                        ${guided ? `<span class="text-[11px] font-black opacity-90">−${m * prob.divisor}</span>` : ''}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    /* =====================================================================
+       7. STUDIO 3: LASER-GRID DECIMAL SPLITTER (Base-Ten Blocks — Topic 6)
+       ===================================================================== */
+    const StudioBlocks = {
+      pool: { w: 0, t: 0, h: 0 },
+      baskets: { w: 0, t: 0, h: 0 }, // count PER basket
+      locked: false,
+      demoTimers: [],
+
+      cleanup() {
+        this.demoTimers.forEach(t => clearTimeout(t));
+        this.demoTimers = [];
+      },
+
+      init(prob) {
+        this.cleanup();
+        this.pool = { w: prob.wholes, t: prob.tenths, h: prob.hundredths };
+        this.baskets = { w: 0, t: 0, h: 0 };
+        this.locked = false;
+        app.setBot('happy', `Split ${prob.dividend.toFixed(2)} equally into ${prob.divisor} baskets! If you don't have enough blocks to share evenly, tap SMASH & TRADE!`);
+        this.render(prob);
+      },
+
+      smashWholes(prob) {
+        if (this.locked || this.pool.w <= 0) return;
+        this.pool.w -= 1;
+        this.pool.t += 10;
+        audioEngine.playSmash();
+        FX.burst('CRACK! 1→10', '#ffe047');
+        app.setBot('excited', `BOOM! Smashed 1 Whole flat into 10 Tenths rods! Now you have ${this.pool.t} tenths to deal!`);
+        this.render(prob);
+      },
+
+      smashTenths(prob) {
+        if (this.locked || this.pool.t <= 0) return;
+        this.pool.t -= 1;
+        this.pool.h += 10;
+        audioEngine.playSmash();
+        FX.burst('CRACK! 0.1→10', '#00d2ff');
+        app.setBot('excited', `ZAP! Smashed 1 Tenth rod into 10 Hundredths cubes! Now you have ${this.pool.h} hundredths!`);
+        this.render(prob);
+      },
+
+      deal(kind, prob) {
+        if (this.locked) return;
+        const d = prob.divisor;
+        if (this.pool[kind] < d) {
+          const names = { w: 'Wholes', t: 'Tenths', h: 'Hundredths' };
+          app.nudge(`You only have ${this.pool[kind]} ${names[kind]} left — not enough to put 1 into all ${d} baskets! Try SMASH & TRADE!`);
+          return;
+        }
+        this.pool[kind] -= d;
+        this.baskets[kind] += 1;
+        audioEngine.playSlice(this.baskets.w + this.baskets.t + this.baskets.h);
+        this.render(prob);
+
+        if (this.pool.w === 0 && this.pool.t === 0 && this.pool.h === 0) {
+          this.locked = true;
+          const each = (this.baskets.w + this.baskets.t * 0.1 + this.baskets.h * 0.01).toFixed(2);
+          app.winProblem(
+            `EVERY BLOCK SHARED! Each of the ${d} baskets holds ${each} → ${prob.dividend.toFixed(2)} ÷ ${d} = ${each}!`,
+            'PERFECT SPLIT!'
+          );
+        }
+      },
+
+      runDemo(prob) {
+        this.cleanup();
+        this.init(prob);
+        app.setBot('thinking', `🎬 WATCH I-DO DEMO: Watch how Smash & Trade splits ${prob.dividend.toFixed(2)} across ${prob.divisor} baskets!`);
+
+        // Compute deterministic demo step queue
+        const steps = [];
+        let simW = prob.wholes, simT = prob.tenths, simH = prob.hundredths;
+        const d = prob.divisor;
+        while (simW >= d) { simW -= d; steps.push(() => this.deal('w', prob)); }
+        while (simW > 0) { simW -= 1; simT += 10; steps.push(() => this.smashWholes(prob)); }
+        while (simT >= d) { simT -= d; steps.push(() => this.deal('t', prob)); }
+        while (simT > 0) { simT -= 1; simH += 10; steps.push(() => this.smashTenths(prob)); }
+        while (simH >= d) { simH -= d; steps.push(() => this.deal('h', prob)); }
+
+        steps.forEach((fn, idx) => {
+          const t = setTimeout(fn, (idx + 1) * 650);
+          this.demoTimers.push(t);
+        });
+      },
+
+      render(prob) {
+        const d = prob.divisor;
+        const perBasketVal = (this.baskets.w + this.baskets.t * 0.1 + this.baskets.h * 0.01).toFixed(2);
+        const basketColors = ['bg-sky-100', 'bg-pink-100', 'bg-amber-100', 'bg-emerald-100', 'bg-violet-100', 'bg-orange-100'];
+
+        const renderPoolIcons = (count, cls, maxShow) => {
+          if (count === 0) return '<span class="text-xs font-bold text-slate-400">Empty</span>';
+          let html = '';
+          const show = Math.min(count, maxShow);
+          for (let i = 0; i < show; i++) html += `<div class="${cls} animate-pop"></div>`;
+          if (count > maxShow) html += `<span class="text-xs font-black text-violet-700">+${count - maxShow} more</span>`;
+          return html;
+        };
+
+        let basketsHtml = '';
+        for (let b = 0; b < d; b++) {
+          basketsHtml += `
+            <div class="${basketColors[b % basketColors.length]} border-[3px] border-[#1a1033] rounded-2xl p-2.5 flex flex-col justify-between min-h-[108px] shadow-[0_4px_0_#1a1033]">
+              <div class="flex items-center justify-between text-[11px] font-black text-[#1a1033] mb-1">
+                <span>Basket #${b + 1}</span>
+                <span class="bg-white px-2 py-0.5 rounded-full border border-[#1a1033]">${perBasketVal}</span>
+              </div>
+              <div class="flex flex-wrap items-end gap-1">
+                ${Array(this.baskets.w).fill('<div class="block-flat scale-75 origin-bottom-left"></div>').join('')}
+                ${Array(this.baskets.t).fill('<div class="block-rod"></div>').join('')}
+                ${Array(this.baskets.h).fill('<div class="block-cube"></div>').join('')}
+                ${(this.baskets.w + this.baskets.t + this.baskets.h === 0) ? '<span class="text-[11px] font-bold text-slate-400">Waiting...</span>' : ''}
+              </div>
+            </div>
+          `;
+        }
+
+        document.getElementById('studioCanvas').innerHTML = `
+          <!-- Top Split Header + Live Algorithm Mirror -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="md:col-span-2 bg-pink-50 border-[3px] border-[#1a1033] rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-black uppercase text-pink-600">Concrete Base-Ten Split</div>
+                <div class="font-display font-bold text-3xl sm:text-4xl text-[#1a1033]">
+                  ${prob.dividend.toFixed(2)} <span class="text-pink-600">÷</span> ${d} =
+                  <span class="text-emerald-600">${perBasketVal}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 text-xs font-black">
+                <span class="bg-amber-300 px-2.5 py-1 rounded-full border-2 border-[#1a1033]">1s: ${this.pool.w}</span>
+                <span class="bg-cyan-300 px-2.5 py-1 rounded-full border-2 border-[#1a1033]">0.1s: ${this.pool.t}</span>
+                <span class="bg-pink-300 px-2.5 py-1 rounded-full border-2 border-[#1a1033]">0.01s: ${this.pool.h}</span>
+              </div>
+            </div>
+
+            <!-- Live Formal Decimal Alignment Mirror -->
+            <div class="bg-[#1c1248] text-white border-[3px] border-[#1a1033] rounded-2xl p-3 flex flex-col items-center justify-center">
+              <span class="text-[10px] font-black uppercase text-cyan-300 tracking-wider mb-1">Algorithm Mirror</span>
+              <div class="font-display font-bold text-2xl tracking-widest leading-tight">
+                <div class="text-amber-300 pl-6">${perBasketVal.replace('.', '<span class="text-pink-400">.</span>')}</div>
+                <div class="flex items-center">
+                  <span class="text-cyan-300 mr-1">${d}</span>
+                  <span class="border-t-[3px] border-l-[3px] border-white px-2 pt-0.5 rounded-tl-md">${prob.dividend.toFixed(2)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Block Bank + Smash & Deal Controls -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- Wholes Bank -->
+            <div class="bg-amber-50 border-[3px] border-[#1a1033] rounded-2xl p-3 flex flex-col justify-between gap-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black uppercase text-amber-800">Wholes (1.00)</span>
+                <span class="bg-amber-300 text-xs font-black px-2 py-0.5 rounded-full border border-[#1a1033]">${this.pool.w} left</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 min-h-[50px]">
+                ${renderPoolIcons(this.pool.w, 'block-flat', 6)}
+              </div>
+              <div class="flex gap-2">
+                <button onclick="StudioBlocks.deal('w', app.currentProblem())" ${this.pool.w < d || this.locked ? 'disabled' : ''} class="btn-toy btn-mint flex-1 text-xs py-1.5 min-h-[40px]">Deal ${d}</button>
+                <button onclick="StudioBlocks.smashWholes(app.currentProblem())" ${this.pool.w === 0 || this.locked ? 'disabled' : ''} class="btn-toy btn-mango flex-1 text-xs py-1.5 min-h-[40px]">🔨 Smash→10</button>
+              </div>
+            </div>
+
+            <!-- Tenths Bank -->
+            <div class="bg-cyan-50 border-[3px] border-[#1a1033] rounded-2xl p-3 flex flex-col justify-between gap-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black uppercase text-cyan-800">Tenths (0.10)</span>
+                <span class="bg-cyan-300 text-xs font-black px-2 py-0.5 rounded-full border border-[#1a1033]">${this.pool.t} left</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 min-h-[50px]">
+                ${renderPoolIcons(this.pool.t, 'block-rod', 14)}
+              </div>
+              <div class="flex gap-2">
+                <button onclick="StudioBlocks.deal('t', app.currentProblem())" ${this.pool.t < d || this.locked ? 'disabled' : ''} class="btn-toy btn-cyan flex-1 text-xs py-1.5 min-h-[40px]">Deal ${d}</button>
+                <button onclick="StudioBlocks.smashTenths(app.currentProblem())" ${this.pool.t === 0 || this.locked ? 'disabled' : ''} class="btn-toy btn-tangerine flex-1 text-xs py-1.5 min-h-[40px]">🔨 Smash→10</button>
+              </div>
+            </div>
+
+            <!-- Hundredths Bank -->
+            <div class="bg-pink-50 border-[3px] border-[#1a1033] rounded-2xl p-3 flex flex-col justify-between gap-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black uppercase text-pink-800">Hundredths (0.01)</span>
+                <span class="bg-pink-300 text-xs font-black px-2 py-0.5 rounded-full border border-[#1a1033]">${this.pool.h} left</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1 min-h-[50px]">
+                ${renderPoolIcons(this.pool.h, 'block-cube', 24)}
+              </div>
+              <button onclick="StudioBlocks.deal('h', app.currentProblem())" ${this.pool.h < d || this.locked ? 'disabled' : ''} class="btn-toy btn-berry w-full text-xs py-1.5 min-h-[40px]">
+                ✨ Deal ${d} Hundredths
+              </button>
+            </div>
+          </div>
+
+          <!-- Sharing Baskets Grid -->
+          <div>
+            <div class="text-xs font-black uppercase text-slate-600 mb-2">🧺 Equal Sharing Baskets (${d} Groups):</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-${Math.min(d, 6)} gap-2.5">
+              ${basketsHtml}
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    /* =====================================================================
+       8. STUDIO 4: THE TWIN-ZOOM RAY (Dividing by a Decimal — Topic 6)
+       ===================================================================== */
+    const StudioZoom = {
+      zoomExp: 0, // 0 = ×1, 1 = ×10, 2 = ×100
+      poured: false,
+      locked: false,
+      demoTimers: [],
+
+      cleanup() {
+        this.demoTimers.forEach(t => clearTimeout(t));
+        this.demoTimers = [];
+      },
+
+      init(prob) {
+        this.cleanup();
+        this.zoomExp = 0;
+        this.poured = false;
+        this.locked = false;
+        app.setBot('happy', `Step 1: Drag the Twin-Zoom Slider to enlarge BOTH the Juice Tank (${prob.dividend}) and the Scoop (${prob.divisor}) until the Scoop is a WHOLE NUMBER!`);
+        this.render(prob);
+      },
+
+      setZoom(val, prob) {
+        if (this.locked) return;
+        this.zoomExp = parseInt(val, 10);
+        audioEngine.playZoom(this.zoomExp);
+
+        const factor = Math.pow(10, this.zoomExp);
+        const curR = Number((prob.divisor * factor).toFixed(4));
+        if (Number.isInteger(curR)) {
+          FX.burst(`WHOLE DIVISOR!`, '#10e59a');
+          app.setBot('excited', `AWESOME! Zooming ×${factor} turned ${prob.dividend} ÷ ${prob.divisor} into ${Number((prob.dividend * factor).toFixed(4))} ÷ ${curR}! Now enter how many scoops fill the tank!`);
+        } else {
+          app.setBot('happy', `Keep zooming! Right now the scoop is ${curR} — zoom further so the divisor has ZERO decimals!`);
+        }
+        this.render(prob);
+      },
+
+      checkAnswer(prob) {
+        if (this.locked) return;
+        const factor = Math.pow(10, this.zoomExp);
+        const curR = Number((prob.divisor * factor).toFixed(4));
+        if (!Number.isInteger(curR)) {
+          app.nudge(`First slide the Twin-Zoom Ray until the divisor (${curR}) becomes a clean whole number!`);
+          return;
+        }
+        const input = document.getElementById('zoomAnswerInput');
+        const val = parseFloat(input ? input.value : '');
+        if (val === prob.answer) {
+          this.poured = true;
+          this.locked = true;
+          this.render(prob);
+          app.winProblem(
+            `TWIN-ZOOM PROVED! ${prob.dividend} ÷ ${prob.divisor} = ${prob.scaledD} ÷ ${prob.scaledR} = ${prob.answer} exact scoops!`,
+            `${prob.answer} SCOOPS!`
+          );
+        } else {
+          const curD = Number((prob.dividend * factor).toFixed(4));
+          app.nudge(`Check ${curD} ÷ ${curR}! How many times does ${curR} fit into ${curD}?`);
+        }
+      },
+
+      runDemo(prob) {
+        this.cleanup();
+        this.init(prob);
+        app.setBot('thinking', `🎬 WATCH I-DO DEMO: Watch the Twin-Zoom Ray scale BOTH numbers by ×${Math.pow(10, prob.requiredZoom)}!`);
+
+        for (let z = 1; z <= prob.requiredZoom; z++) {
+          const t = setTimeout(() => this.setZoom(z, prob), z * 900);
+          this.demoTimers.push(t);
+        }
+        const tEnd = setTimeout(() => {
+          const inp = document.getElementById('zoomAnswerInput');
+          if (inp) inp.value = prob.answer;
+          this.checkAnswer(prob);
+        }, (prob.requiredZoom + 1) * 1000);
+        this.demoTimers.push(tEnd);
+      },
+
+      render(prob) {
+        const factor = Math.pow(10, this.zoomExp);
+        const curD = Number((prob.dividend * factor).toFixed(4));
+        const curR = Number((prob.divisor * factor).toFixed(4));
+        const isWhole = Number.isInteger(curR);
+        const visualScale = 1 + this.zoomExp * 0.14;
+
+        // Visual juice tank segments (cap visual slices at 15 for clean UI, label exact)
+        const displaySlices = Math.min(prob.answer, 15);
+        const sliceColors = ['#ff3e7f', '#ff8a00', '#ffe047', '#10e59a', '#00d2ff', '#8b5cf6'];
+        let tankSlicesHtml = '';
+        for (let i = 0; i < displaySlices; i++) {
+          const bg = sliceColors[i % sliceColors.length];
+          tankSlicesHtml += `
+            <div
+              style="background:${this.poured ? bg : 'rgba(255,255,255,0.22)'}; transition: background 0.35s ease ${i * 40}ms;"
+              class="flex-1 border-r-2 border-[#1a1033]/50 flex items-center justify-center text-[10px] font-black text-[#1a1033]"
+            >
+              ${this.poured ? (prob.answer <= 15 ? i + 1 : '') : ''}
+            </div>
+          `;
+        }
+
+        document.getElementById('studioCanvas').innerHTML = `
+          <!-- Equivalent Ratio Equation Banner -->
+          <div class="bg-gradient-to-r from-emerald-100 via-cyan-100 to-amber-100 border-[3px] border-[#1a1033] rounded-2xl p-4 text-center">
+            <div class="text-xs font-black uppercase text-teal-800 mb-1">Twin-Zoom Equivalent Division</div>
+            <div class="flex flex-wrap items-center justify-center gap-3 font-display font-bold text-2xl sm:text-4xl text-[#1a1033]">
+              <span class="bg-white px-3 py-1 rounded-xl border-2 border-[#1a1033]">${prob.dividend} ÷ ${prob.divisor}</span>
+              <span class="text-pink-600 text-2xl">──(×${factor})──▶</span>
+              <span class="${isWhole ? 'bg-emerald-300' : 'bg-amber-200'} px-3.5 py-1 rounded-xl border-[3px] border-[#1a1033] shadow-[0_4px_0_#1a1033]">
+                ${curD} ÷ ${curR}
+              </span>
+            </div>
+          </div>
+
+          <!-- Visual Proof Stage: Cosmic Juice Tank & Measuring Scoop -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-[#1c1248] text-white border-[3.5px] border-[#1a1033] rounded-3xl p-4 sm:p-5">
+            <!-- Tank -->
+            <div class="md:col-span-8 flex flex-col gap-2">
+              <div class="flex items-center justify-between text-xs font-black text-cyan-300">
+                <span>🧪 COSMIC JUICE TANK (Dividend)</span>
+                <span class="bg-amber-300 text-[#1a1033] px-2.5 py-0.5 rounded-full">Total: ${curD}</span>
+              </div>
+              <div
+                style="transform: scale(${visualScale}); transform-origin: left center; transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);"
+                class="h-16 max-w-[82%] bg-indigo-950 border-[3.5px] border-white rounded-2xl overflow-hidden flex shadow-[0_0_18px_rgba(0,210,255,0.4)]"
+              >
+                ${tankSlicesHtml}
+              </div>
+              <span class="text-[11px] font-bold text-indigo-200">
+                Notice: Both Tank &amp; Scoop zoom together — so the number of scoops inside NEVER changes!
+              </span>
+            </div>
+
+            <!-- Scoop -->
+            <div class="md:col-span-4 flex flex-col items-center gap-2 bg-white/10 rounded-2xl p-3 border-2 border-white/25">
+              <span class="text-xs font-black text-pink-300 uppercase">Measuring Scoop (Divisor)</span>
+              <div
+                style="transform: scale(${visualScale}); transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);"
+                class="w-20 h-14 bg-gradient-to-b from-pink-400 to-rose-500 border-[3px] border-[#1a1033] rounded-b-3xl rounded-t-lg flex items-center justify-center font-display font-bold text-2xl text-white shadow-lg"
+              >
+                ${curR}
+              </div>
+              <span class="text-xs font-black px-2.5 py-0.5 rounded-full ${isWhole ? 'bg-emerald-400 text-[#1a1033]' : 'bg-amber-300 text-[#1a1033]'}">
+                ${isWhole ? '✓ Whole Number!' : 'Decimal — Zoom More!'}
+              </span>
+            </div>
+          </div>
+
+          <!-- Twin-Zoom Slider + Quotient Solver -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+            <div class="bg-indigo-50 border-[3px] border-[#1a1033] rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-black uppercase text-violet-700">🔬 Step 1: Twin-Zoom Ray</span>
+                <span class="font-display font-bold text-lg text-pink-600">×${factor}</span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="2"
+                step="1"
+                value="${this.zoomExp}"
+                oninput="StudioZoom.setZoom(this.value, app.currentProblem())"
+                ${this.locked ? 'disabled' : ''}
+                class="zoom-slider w-full mb-2"
+              />
+              <div class="flex justify-between text-xs font-black text-slate-700">
+                <button onclick="StudioZoom.setZoom(0, app.currentProblem())" class="px-2 py-0.5 rounded bg-white border border-[#1a1033]">×1</button>
+                <button onclick="StudioZoom.setZoom(1, app.currentProblem())" class="px-2 py-0.5 rounded bg-white border border-[#1a1033]">×10 (1 hop)</button>
+                <button onclick="StudioZoom.setZoom(2, app.currentProblem())" class="px-2 py-0.5 rounded bg-white border border-[#1a1033]">×100 (2 hops)</button>
+              </div>
+            </div>
+
+            <div class="bg-emerald-50 border-[3px] border-[#1a1033] rounded-2xl p-4">
+              <div class="text-xs font-black uppercase text-emerald-800 mb-2">
+                🥤 Step 2: How many scoops? (${curD} ÷ ${curR})
+              </div>
+              <div class="flex items-center gap-2.5">
+                <input
+                  id="zoomAnswerInput"
+                  type="number"
+                  inputmode="numeric"
+                  placeholder="?"
+                  ${!isWhole || this.locked ? 'disabled' : ''}
+                  onkeydown="if(event.key==='Enter') StudioZoom.checkAnswer(app.currentProblem())"
+                  class="w-28 text-center font-display font-bold text-3xl bg-white border-[3px] border-[#1a1033] rounded-2xl py-2 focus:outline-none focus:border-emerald-500 disabled:opacity-50"
+                />
+                <button
+                  onclick="StudioZoom.checkAnswer(app.currentProblem())"
+                  ${!isWhole || this.locked ? 'disabled' : ''}
+                  class="btn-toy btn-mint flex-1 text-base"
+                >
+                  ✨ POUR SCOOPS!
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    /* =====================================================================
+       9. MAIN STUDIO CONTROLLER & PERSISTENCE
+       ===================================================================== */
+    const app = {
+      state: {
+        studentName: 'Math Explorer',
+        stars: 0,
+        mastered: { 0: [], 1: [], 2: [], 3: [] },
+        studioIdx: 0,
+        probIdx: 0,
+        sessionStars: 0,
+        guidedMode: true,
+        focusMode: false
+      },
+
+      modules: [StudioArea, StudioElevator, StudioBlocks, StudioZoom],
+
+      init() {
+        this.loadState();
+        document.getElementById('hubBot').innerHTML = MascotArt.chopBot('excited');
+        document.getElementById('hubDot').innerHTML = MascotArt.dot('w-16 h-16');
+        this.updateHud();
+        this.updateHubCards();
+
+        window.addEventListener('resize', () => {
+          const c = document.getElementById('confettiCanvas');
+          if (c) { c.width = window.innerWidth; c.height = window.innerHeight; }
+        });
+      },
+
+      loadState() {
+        try {
+          const raw = localStorage.getItem('learnfunSliceShiftApp2_v1');
+          if (raw) Object.assign(this.state, JSON.parse(raw));
+        } catch (e) {}
+        const inp = document.getElementById('studentNameInput');
+        if (inp && this.state.studentName !== 'Math Explorer') inp.value = this.state.studentName;
+      },
+
+      saveState() {
+        try {
+          localStorage.setItem('learnfunSliceShiftApp2_v1', JSON.stringify({
+            studentName: this.state.studentName,
+            stars: this.state.stars,
+            mastered: this.state.mastered
+          }));
+        } catch (e) {}
+      },
+
+      setStudentName(v) {
+        this.state.studentName = (v || '').trim() || 'Math Explorer';
+        this.saveState();
+      },
+
+      updateHud() {
+        document.getElementById('hudStars').textContent = this.state.stars;
+      },
+
+      getNextStudioIdx() {
+        for (let i = 0; i < STUDIOS.length; i++) {
+          if ((this.state.mastered[i] || []).length < 6) return i;
+        }
+        return 0;
+      },
+
+      updateHubCards() {
+        for (let i = 0; i < STUDIOS.length; i++) {
+          const n = (this.state.mastered[i] || []).length;
+          const badge = document.getElementById(`hubProg${i}`);
+          const bar = document.getElementById(`hubBar${i}`);
+          if (badge) badge.textContent = `${n} / 6 Mastered`;
+          if (bar) bar.style.width = `${Math.round((n / 6) * 100)}%`;
+        }
+        const rec = this.getNextStudioIdx();
+        document.getElementById('hubQuickBtn').textContent = `Enter Studio ${rec + 1}: ${STUDIOS[rec].title}`;
+      },
+
+      showView(id) {
+        this.modules.forEach(m => m.cleanup && m.cleanup());
+        ['viewHub', 'viewStudio', 'viewComplete'].forEach(v => {
+          document.getElementById(v).classList.toggle('hidden', v !== id);
+        });
+      },
+
+      goToHub() {
+        this.updateHubCards();
+        this.showView('viewHub');
+      },
+
+      openStudio(sIdx, pIdx = 0) {
+        audioEngine.init();
+        this.state.studioIdx = sIdx;
+        this.state.probIdx = pIdx;
+        this.state.sessionStars = 0;
+
+        const meta = STUDIOS[sIdx];
+        document.getElementById('studioHeaderTitle').textContent = meta.title;
+        document.getElementById('studioHeaderStd').textContent = meta.standard;
+
+        this.showView('viewStudio');
+        this.loadProblem();
+      },
+
+      currentProblem() {
+        return STUDIOS[this.state.studioIdx].problems[this.state.probIdx];
+      },
+
+      loadProblem() {
+        const meta = STUDIOS[this.state.studioIdx];
+        const pIdx = this.state.probIdx;
+        const prob = meta.problems[pIdx];
+        const doneList = this.state.mastered[this.state.studioIdx] || [];
+
+        document.getElementById('studioDots').innerHTML = meta.problems.map((_, i) => `
+          <span class="w-3 h-3 rounded-full border-2 border-[#1a1033] ${
+            i === pIdx ? 'bg-amber-400 scale-125' : (doneList.includes(i) ? 'bg-emerald-400' : 'bg-slate-200')
+          }"></span>
+        `).join('');
+        document.getElementById('studioCounter').textContent = `${pIdx + 1} / ${meta.problems.length}`;
+
+        this.updateScaffoldUI();
+        this.modules[this.state.studioIdx].init(prob);
+      },
+
+      setBot(mood, msg) {
+        document.getElementById('stageBot').innerHTML = MascotArt.chopBot(mood);
+        document.getElementById('botCoachText').textContent = msg;
+      },
+
+      toggleScaffoldMode() {
+        this.state.guidedMode = !this.state.guidedMode;
+        this.updateScaffoldUI();
+        this.modules[this.state.studioIdx].render(this.currentProblem());
+      },
+
+      updateScaffoldUI() {
+        const btn = document.getElementById('btnModeToggle');
+        const pill = document.getElementById('stagePhasePill');
+        if (this.state.guidedMode) {
+          btn.textContent = '🤝 We-Do Guided';
+          pill.textContent = 'We-Do Guided (Hints On)';
+          pill.className = 'text-[11px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900 border border-[#1a1033]';
+        } else {
+          btn.textContent = '🚀 You-Do Solo';
+          pill.textContent = 'You-Do Independent';
+          pill.className = 'text-[11px] font-black uppercase px-2.5 py-0.5 rounded-full bg-amber-300 text-[#1a1033] border border-[#1a1033]';
+        }
+      },
+
+      runIDoDemo() {
+        this.modules[this.state.studioIdx].runDemo(this.currentProblem());
+      },
+
+      nudge(msg) {
+        audioEngine.playNudge();
+        this.setBot('oops', msg);
+        const canvas = document.getElementById('studioCanvas');
+        canvas.classList.remove('animate-nudge');
+        void canvas.offsetWidth;
+        canvas.classList.add('animate-nudge');
+      },
+
+      winProblem(msg, burstText = 'AWESOME!') {
+        const sIdx = this.state.studioIdx;
+        const pIdx = this.state.probIdx;
+        const earned = this.state.guidedMode ? 3 : 5;
+        this.state.stars += earned;
+        this.state.sessionStars += earned;
+        if (!this.state.mastered[sIdx].includes(pIdx)) this.state.mastered[sIdx].push(pIdx);
+        this.saveState();
+        this.updateHud();
+
+        audioEngine.playWin();
+        FX.burst(burstText, '#ffe047');
+        FX.confetti(40);
+        this.setBot('excited', `${msg} (+${earned} ⭐)`);
+
+        const total = STUDIOS[sIdx].problems.length;
+        const isLast = pIdx >= total - 1;
+        const bar = document.createElement('div');
+        bar.className = 'flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-emerald-200 via-cyan-100 to-amber-200 border-[3px] border-[#1a1033] rounded-2xl px-4 py-3 animate-pop';
+        bar.innerHTML = `
+          <div class="font-display font-bold text-base sm:text-lg text-[#1a1033]">
+            🎉 Mission ${pIdx + 1} Mastered, ${this.state.studentName}!
+          </div>
+          <button onclick="app.advanceProblem()" class="btn-toy btn-mango text-base px-6">
+            ${isLast ? '🏆 Complete Studio →' : 'Next Mission →'}
+          </button>
+        `;
+        document.getElementById('studioCanvas').appendChild(bar);
+      },
+
+      advanceProblem() {
+        const meta = STUDIOS[this.state.studioIdx];
+        if (this.state.probIdx < meta.problems.length - 1) {
+          this.state.probIdx++;
+          this.loadProblem();
+        } else {
+          this.showComplete();
+        }
+      },
+
+      showComplete() {
+        const sIdx = this.state.studioIdx;
+        const meta = STUDIOS[sIdx];
+        const isLast = sIdx === STUDIOS.length - 1;
+
+        document.getElementById('clearBot').innerHTML = MascotArt.chopBot('excited');
+        document.getElementById('clearDot').innerHTML = MascotArt.dot('w-16 h-16');
+        document.getElementById('clearTitle').textContent = `${meta.title} MASTERED!`;
+        document.getElementById('clearDesc').textContent = isLast
+          ? `SUPERSTAR, ${this.state.studentName}! You mastered ALL 4 Slice & Shift Visual Studios!`
+          : `Way to go, ${this.state.studentName}! Ready for Studio ${sIdx + 2}: ${STUDIOS[sIdx + 1].title}?`;
+        document.getElementById('clearSolved').textContent = `${meta.problems.length} / ${meta.problems.length}`;
+        document.getElementById('clearStars').textContent = `+${this.state.sessionStars} ⭐`;
+        document.getElementById('btnNextStudio').textContent = isLast
+          ? '🧪 Back to Lab Hub →'
+          : `Next: ${STUDIOS[sIdx + 1].title} →`;
+
+        this.showView('viewComplete');
+        audioEngine.playWin();
+        FX.confetti(95);
+      },
+
+      replayStudio() {
+        this.openStudio(this.state.studioIdx, 0);
+      },
+
+      nextStudio() {
+        if (this.state.studioIdx < STUDIOS.length - 1) this.openStudio(this.state.studioIdx + 1, 0);
+        else this.goToHub();
+      },
+
+      toggleFocusMode() {
+        this.state.focusMode = !this.state.focusMode;
+        document.body.classList.toggle('focus-mode', this.state.focusMode);
+        document.getElementById('focusLabel').textContent = this.state.focusMode ? 'Exit Focus' : 'Focus';
+      },
+
+      /* --- EDUCATOR INFO MODAL & CLIPBOARD --- */
+      openEducatorModal() {
+        document.getElementById('educatorModal').classList.remove('hidden');
+      },
+      closeEducatorModal() {
+        document.getElementById('educatorModal').classList.add('hidden');
+      },
+
+      copyText(text, label) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          this.showToast(`✓ Copied ${label}: ${text}`);
+        } catch (e) {
+          this.showToast(`${label}: ${text}`);
+        }
+      },
+
+      showToast(msg) {
+        const el = document.getElementById('toastBox');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      },
+
+      /* --- PIN-GATED TEACHER LAB --- */
+      openTeacherPin() {
+        document.getElementById('pinInput').value = '';
+        document.getElementById('pinError').classList.add('hidden');
+        document.getElementById('pinModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('pinInput').focus(), 80);
+      },
+      closeTeacherPin() {
+        document.getElementById('pinModal').classList.add('hidden');
+      },
+      verifyPin() {
+        if (document.getElementById('pinInput').value.trim() === '1234') {
+          this.closeTeacherPin();
+          this.renderTeacherLab();
+          document.getElementById('teacherLabModal').classList.remove('hidden');
+        } else {
+          document.getElementById('pinError').classList.remove('hidden');
+          audioEngine.playNudge();
+        }
+      },
+      closeTeacherLab() {
+        document.getElementById('teacherLabModal').classList.add('hidden');
+      },
+      jumpTo(sIdx, pIdx) {
+        this.closeTeacherLab();
+        this.openStudio(sIdx, pIdx);
+      },
+      resetProgress() {
+        this.state.stars = 0;
+        this.state.mastered = { 0: [], 1: [], 2: [], 3: [] };
+        this.saveState();
+        this.updateHud();
+        this.updateHubCards();
+        this.renderTeacherLab();
+      },
+      renderTeacherLab() {
+        const body = document.getElementById('teacherLabBody');
+        body.innerHTML = STUDIOS.map((s, sIdx) => {
+          const rows = s.problems.map((p, pIdx) => {
+            const label = s.id === 'zoom'
+              ? `${p.dividend} ÷ ${p.divisor} → (${p.scaledD} ÷ ${p.scaledR})`
+              : `${p.dividend} ÷ ${p.divisor}`;
+            return `
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border-2 border-[#1a1033] rounded-xl px-3 py-2">
+                <div class="flex items-center gap-2">
+                  <span class="bg-violet-600 text-white text-xs font-black px-2 py-0.5 rounded-md">#${pIdx + 1}</span>
+                  <span class="font-extrabold text-[#1a1033]">${label}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-emerald-700 font-black text-sm">Ans: ${p.answer}</span>
+                  <button onclick="app.jumpTo(${sIdx}, ${pIdx})" class="btn-toy btn-cyan text-xs px-2.5 py-1 min-h-[32px]">Jump</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="bg-indigo-50 border-[3px] border-[#1a1033] rounded-2xl p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h4 class="font-comic text-2xl text-violet-800">${sIdx + 1}. ${s.title}</h4>
+                <span class="text-xs font-black text-pink-700 bg-white px-2.5 py-0.5 rounded-full border border-[#1a1033]">${s.standard}</span>
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-slate-700 bg-amber-50 border-2 border-amber-300 rounded-xl p-2.5 mb-3">
+                <strong class="text-amber-800">Pedagogy &amp; Misconception Note:</strong> ${s.misconception}
+              </p>
+              <div class="space-y-1.5">${rows}</div>
+            </div>
+          `;
+        }).join('');
+      }
+    };
+
+    window.onload = function () {
+      app.init();
+    };
+  </script>
+</body>
+</html>
