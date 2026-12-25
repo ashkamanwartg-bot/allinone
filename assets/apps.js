@@ -36,6 +36,7 @@ window.APPS = [
   { id: "comicclub", title: "Math Comic Club", subject: "maths", topic: "Warm-ups and mixed practice", grades: [5, 8], about: "19 hands-on comic worlds on long division, slope, exponents and radicals, with boss battles. For grades 5, 7 and 8.", url: "/play/math-comic-club/" },
   { id: "skyislands", title: "Sky Islands", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "Australian Year 1 maths: over 100 skills at Easy, Medium and Hard, logic puzzles and a teacher's dashboard.", url: "/play/sky-islands/" },
   { id: "pip", title: "Pip's Outback Maths Arcade", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "Ten-frames, make 10, patterns, skip counting and Australian coins.", url: PIP },
+  { id: "starlab", title: "STARLAB Year 1", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "Harder Year 1 maths for quick learners: 16 chapters, 160 levels and 30 mixed units.", url: "/play/starlab-year-1/" },
   { id: "cove", title: "Maths Cove", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "Twenty games with Captain Pip: numbers, sharing, money, time, measuring and graphs.", url: "/play/maths-cove/" },
   { id: "safari", title: "Maths Safari", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "Fifteen short activities on numbers, patterns, measuring and shapes.", url: "/play/maths-safari/" },
   { id: "g3mix", title: "Grade 3 Maths Playground", subject: "maths", topic: "Warm-ups and mixed practice", grades: [3, 3], about: "Place value, arrays, fractions, time, shapes and graphs in one place.", url: IXL + "grade3/grade3Mega.html" },
@@ -167,6 +168,7 @@ window.APPS = [
   { id: "expdimension", title: "Exponent Dimension", subject: "maths", topic: "Algebra", grades: [7, 9], about: "Stack and slice 3D blocks to see the rules for powers, down to negative ones.", url: "/play/games/exponent-dimension/" },
   { id: "xray", title: "Systems X-Ray", subject: "maths", topic: "Algebra", grades: [8, 10], about: "One answer, none or endless? Slide two lines and find out.", url: "/play/games/systems-x-ray/" },
   { id: "radicallab", title: "Radical Lab", subject: "maths", topic: "Algebra", grades: [8, 10], about: "Build a square from tiles to see why √18 is 3√2, then simplify more roots.", url: "/play/radical-lab/" },
+  { id: "slopeformula", title: "Slope Formula Studio", subject: "maths", topic: "Algebra", grades: [7, 8], about: "Three apps: a warm-up arcade, a slope lab with similar triangles, and a boss battle.", url: "https://learnfun.in/apps/slope-formula" },
   { id: "slopecity", title: "Slope City", subject: "maths", topic: "Algebra", grades: [7, 8], about: "Find rise, run and slope across a city of ramps.", url: "/play/games/slope-city/" },
   { id: "funcnotation", title: "Function Notation", subject: "maths", topic: "Algebra", grades: [8, 10], about: "Learn what f(x) means, then use it with tables and graphs.", url: "/play/games/function-notation/" },
   { id: "groovecity", title: "Groove City Systems", subject: "maths", topic: "Algebra", grades: [8, 9], about: "Warm up for systems of equations at a comic-book disco.", url: "/play/games/groove-city-systems/" },
@@ -222,6 +224,7 @@ window.APPS = [
   // ---------- LOGIC ----------
   { id: "braingym", title: "Brain Gym", subject: "logic", topic: "Logic puzzles", grades: [1, 2], about: "Odd one out, pattern trains, analogies and detective grids.", url: QUEST + "brain-gym/" },
   { id: "peak", title: "Puzzle Peak", subject: "logic", topic: "Logic puzzles", grades: [1, 2], about: "Number paths, sum pyramids, picture sudoku and magic lines.", url: QUEST + "puzzle-peak/" },
+  { id: "towerriver", title: "Tower of Hanoi and River Crossing", subject: "logic", topic: "Logic puzzles", grades: [2, 10], about: "Move the tower in the fewest moves, then get the fox, goose and beans across.", url: "/play/tower-and-river/" },
   { id: "glim", title: "Glim and the Great Mix-Up", subject: "logic", topic: "Clues and deduction", grades: [1, 3], about: "Read the clues and work out who has which parcel.", url: QUESTS + "app1-mix-up/" },
   { id: "filmreel", title: "Glim's Film Reel", subject: "logic", topic: "Logic puzzles", grades: [1, 2], about: "Put the story pictures in order, then watch them play.", url: QUESTS + "junior1-film-reel/" },
   { id: "pon", title: "Pon and the Wobbly Islands", subject: "logic", topic: "Paths, loops and bridges", grades: [3, 6], about: "Learn six thinking moves and join every island.", url: QUESTS + "app3-bridges/" },
@@ -280,6 +283,7 @@ window.APPS = [
   { id: "pyarcade", title: "Python Game Lab", subject: "coding", topic: "Python", grades: [4, 8], about: "Quick questions on variables, input, print and operators.", url: IXL + "python/pythonLabArcade.html" },
   { id: "pydrill", title: "Python Drill Questions", subject: "coding", topic: "Python", grades: [4, 8], about: "Guess the output, then check the console.", url: IXL + "python/drillLabBasics.html" },
   { id: "pythink", title: "Python Warm-Ups: THINK Mode", subject: "coding", topic: "Python", grades: [5, 9], about: "Predict first, then run the code in a real editor.", url: IXL + "python/variableInputPrint.html", laptop: true },
+  { id: "turtleloops", title: "Turtle Loops", subject: "coding", topic: "Python", grades: [3, 6], about: "Draw squares, stars and spirals with one Python loop. Slide the numbers or edit the code.", url: "/play/turtle-loops/" },
   { id: "loopquest", title: "Loop Quest", subject: "coding", topic: "Python", grades: [4, 8], about: "Build, trace and debug while loops with Loopy the robot.", url: "https://whileloop-iota.vercel.app" },
   { id: "jungle", title: "Python Jungle", subject: "coding", topic: "Python", grades: [4, 8], about: "Write real Python, run it and get it checked, from print to functions.", url: "https://python-jungle.vercel.app" },
   { id: "picnic", title: "Pip's Picnic", subject: "coding", topic: "Python", grades: [4, 8], about: "Pack a picnic with real Python: strings, lists, tuples and dictionaries.", url: "/play/pips-picnic/", laptop: true },
@@ -294,11 +298,13 @@ window.APPS = [
   { id: "copypaste", title: "The Copy-Paste Catastrophe", subject: "coding", topic: "Python", grades: [5, 8], about: "Swap copied lines for a for loop in four quick missions.", url: "/play/games/copy-paste-catastrophe/" },
 
   // ---------- CODING: computer science ----------
+  { id: "ictlayout", title: "IGCSE ICT Layout Lab", subject: "coding", topic: "Computer science and algorithms", grades: [9, 10], about: "Three apps for Cambridge IGCSE ICT 0417, section 13: wrap text, build tables and set headers and footers.", url: "https://learnfun.in/apps/ict-layout" },
   { id: "algorithms", title: "Fundamentals of Algorithms", subject: "coding", topic: "Computer science and algorithms", grades: [9, 10], about: "AQA GCSE 3.1: flowcharts, pseudocode and trace tables.", url: "https://aqa-lac.vercel.app" },
   { id: "dsa", title: "DSA Wonderland", subject: "coding", topic: "Computer science and algorithms", grades: [9, 12], about: "Arrays, stacks, queues and Big-O explained simply.", url: "https://dsaintro.vercel.app" },
   { id: "second", title: "Second Largest Visualizer", subject: "coding", topic: "Computer science and algorithms", grades: [9, 12], about: "Step through the code and watch the pointers move.", url: "https://dsa-fun-second-largest.vercel.app" },
   { id: "incarray", title: "Increasing Array", subject: "coding", topic: "Computer science and algorithms", grades: [9, 12], about: "Step through a greedy algorithm and count its moves.", url: "/play/games/increasing-array/" },
   { id: "linkedlist", title: "Linked List Foundations", subject: "coding", topic: "Computer science and algorithms", grades: [10, 12], about: "Add, remove and follow nodes to see how a linked list works.", url: "/play/games/linked-list-foundations/", laptop: true },
+  { id: "gradientquest", title: "Gradient Quest", subject: "coding", topic: "AI and machine learning", grades: [11, 12], about: "21 lessons on the maths behind AI, from vectors to attention. Drag, bend and test every idea.", url: "/play/gradient-quest/" },
   { id: "mlwarmup", title: "Machine Learning Warm-Up", subject: "coding", topic: "AI and machine learning", grades: [8, 12], about: "Separate signals, shrink the error and watch a computer learn.", url: "/play/games/machine-learning-warm-up/" },
   { id: "neuron", title: "Inside a Neuron", subject: "coding", topic: "AI and machine learning", grades: [10, 12], about: "Tilt a line to build AND and OR, then find out why XOR will not fit.", url: "/play/games/binary-neuron/" },
 
@@ -316,6 +322,8 @@ window.APPS = [
 
   // ---------- ENGLISH ----------
   { id: "spellbeat", title: "Spellbeat", subject: "english", topic: "Spelling and phonics", grades: [1, 5], about: "Hear, build and write words in 60 spelling sessions with a DJ cat.", url: "/play/spellbeat/" },
+  { id: "sentencedirector", title: "Sentence Director", subject: "english", topic: "Grammar", grades: [2, 5], about: "Build a sentence, then watch it act itself out in the past, present or future.", url: "/play/sentence-director/" },
+  { id: "tensetimeline", title: "Tense Timeline", subject: "english", topic: "Grammar", grades: [6, 12], about: "See five English tenses on a timeline, then pick the right one in six cases.", url: "/play/tense-timeline/" },
   { id: "inkworld", title: "Ink World", subject: "english", topic: "Vocabulary", grades: [4, 10], about: "Learn 504 words to paint a comic-book city back to life.", url: "/play/ink-world/" },
   { id: "swarquest", title: "SwarQuest", subject: "hindi", topic: "Hindi", grades: [1, 4], about: "Hear, see and build the Hindi vowels, one sound a day.", url: "/play/games/swarquest/" },
 
