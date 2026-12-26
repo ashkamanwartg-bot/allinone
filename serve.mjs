@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), process.argv[2] || "dist"), port = Number(process.argv[3] || process.env.PORT || 5188);
-const TYPES = { html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml", webp: "image/webp", jpg: "image/jpeg", png: "image/png", woff2: "font/woff2", xml: "application/xml", txt: "text/plain", webmanifest: "application/manifest+json" };
+const TYPES = { html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml", webp: "image/webp", mp4: "video/mp4", jpg: "image/jpeg", png: "image/png", woff2: "font/woff2", xml: "application/xml", txt: "text/plain", webmanifest: "application/manifest+json" };
 http.createServer((req, res) => {
   const file = path.join(DIST, decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/\/$/, "/index.html"));
   const send = (code, f) => fs.readFile(f, (e, data) => e ? (code === 404 ? res.writeHead(404).end() : send(404, path.join(DIST, "404.html")))

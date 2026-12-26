@@ -116,12 +116,28 @@ ${hw.length ? `<a class="chunk hw" href="#/homework"><span>🎒</span>Teacher's 
 
   const skillRow = (k, s) => `<a href="#/play/${s.id}"><span class="stone">${s.icon}</span><span><b><em>${s.code}</em> ${esc(s.name)}</b><small>${esc(s.goal)}</small></span>${medals(k.stars[s.id] || 0)}</a>`;
 
+  // Tiko's short film for a topic, films/<topic>.mp4. It plays once before a child's first go at the topic, and from the island any time.
+  function film(id, title, back, after, button) {
+    const i = SKY.topic[id], main = screen(`<section class="film"><h1>${i.icon} ${esc(i.name)}</h1>
+<video src="films/${id}.mp4" poster="films/${id}.webp" controls playsinline preload="auto"></video>
+<div class="actions"><button type="button" class="btn go" id="after">${button}</button></div></section>`, { title, back, cls: "playing" });
+    const v = main.querySelector("video"), next = main.querySelector("#after");
+    let left = false;
+    const leave = () => { if (left) return; left = true; v.pause(); S.sawFilm(S.kid(), id); after(); };
+    next.addEventListener("click", leave);
+    v.addEventListener("ended", () => { S.sawFilm(S.kid(), id); next.textContent = "Let's play ▶"; next.focus({ preventScroll: true }); });
+    v.addEventListener("error", () => { if (v.isConnected) leave(); }); // no internet: go straight on
+    v.play().catch(() => { /* the child presses play */ });
+  }
+
   function island(id) {
     const i = SKY.topic[id];
     if (!i) return map();
     const k = S.kid();
     screen(`<section class="island" style="--top:${i.top};--side:${i.side}"><div class="island-head">${islandArt(i)}<span class="decor">${i.icon}</span></div><h1>${esc(i.name)}</h1>
+<p class="actions"><button type="button" class="btn go" id="watch">🎬 Watch Tiko</button></p>
 <ol class="stones">${skillsOf(id).map((s, n) => `<li style="--n:${n}">${skillRow(k, s)}</li>`).join("")}</ol></section>`, { title: i.name, back: "#/map", nav: "map" });
+    document.getElementById("watch").addEventListener("click", () => film(id, i.name, "#/map", () => island(id), "Back to the island"));
   }
 
   // every skill on one page, to find any of them fast
@@ -332,6 +348,7 @@ ${levelCards(k, id, pickLevel, l => { const n = [...S.track(k, id, l)].filter(x 
       main.querySelector("#show").addEventListener("click", () => play(id, 1, true));
       return;
     }
+    if (!S.filmSeen(k, s.island)) return film(s.island, s.name, pickLevel, () => play(id, level, show), "Skip ▶");
     // the very first Easy go starts with something to play with
     round({
       title: s.name, back: pickLevel, endless: { skill: id, level: lv }, explore: show || (lv === 1 && !k.skills[id]) ? id : "",

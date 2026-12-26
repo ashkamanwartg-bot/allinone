@@ -6,7 +6,7 @@ self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.o
 // each release has its own cache, so the one before it is thrown away
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(names => Promise.all(names.filter(n => n.startsWith("sky-islands") && n !== CACHE).map(n => caches.delete(n))))));
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin || e.request.url.endsWith(".mp4")) return; // films are too big to keep
   e.respondWith(fetch(e.request).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return res;
