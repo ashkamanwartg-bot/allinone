@@ -350,6 +350,8 @@ window.APPS = [
   { id: "tensetimeline", title: "Tense Timeline", subject: "english", topic: "Grammar", grades: [6, 12], about: "See five English tenses on a timeline, then pick the right one in six cases.", url: "/play/tense-timeline/" },
   { id: "campreading", title: "Camp Five Reading", subject: "english", topic: "Reading and writing", grades: [5, 5], about: "29 lessons on stories, nonfiction, poems, grammar, writing and research, with hints.", url: "/play/camp-five/#trail/fiction" },
   { id: "inkworld", title: "Ink World", subject: "english", topic: "Vocabulary", grades: [4, 10], about: "Learn 504 words to paint a comic-book city back to life.", url: "/play/ink-world/" },
+  { id: "storyisland", title: "Story Island", subject: "english", topic: "Public speaking", grades: [2, 2], about: "Read a short story aloud, learn a new word, then tell your own tale with Pip the fox.", url: "/play/story-island/" },
+  { id: "pitchcity", title: "Pitch City", subject: "english", topic: "Public speaking", grades: [8, 8], about: "Pitch an idea out loud, answer a tough question and explain a trade-off.", url: "/play/pitch-city/" },
   { id: "swarquest", title: "SwarQuest", subject: "hindi", topic: "Hindi", grades: [1, 4], about: "Hear, see and build the Hindi vowels, one sound a day.", url: "/play/games/swarquest/" },
 
   // ---------- CHESS ----------
