@@ -87,6 +87,11 @@ const APPS = [
 <meta property="og:type" content="website"><meta property="og:site_name" content="LearnFun"><meta property="og:title" content="Camp Five: Grade 5 math and reading with Scout the fox"><meta property="og:description" content="67 free lessons: fractions, decimals, volume, stories, nonfiction, grammar and writing."><meta property="og:url" content="${ADDRESS}/play/camp-five/"><meta property="og:image" content="${ADDRESS}/assets/thumbs/campfive.webp">`])(t)
     : f.endsWith("camp.css") ? repair(["url(../assets/fonts/", "url(/play/logic-lagoon/assets/fonts/"])(t)   // the same two fonts, kept once
     : f.endsWith("camp.js") ? repair(["Camp Five <span>•</span> Grade 5 ", 'Camp Five <span>•</span> Grade 5 <span>•</span> <a href="/">LearnFun</a> '])(t) : t],
+  ["pyquest", path.join(LAGOON, "pyquest"), ["index.html", "app.css", "studio.css", ...["app", "icons", "projects", "runner", "studio"].map(n => n + ".js"), "art", "vendor"], (t, f) => f.endsWith("index.html") ? repair(["<title>PyQuest • Python projects for kids</title>", `<title>PyQuest: 12 Free Python Projects for Kids | LearnFun</title>
+  <meta property="og:type" content="website"><meta property="og:site_name" content="LearnFun"><meta property="og:title" content="PyQuest: 12 free Python projects for kids"><meta property="og:description" content="Write real Python in small steps and build dice, turtle art, a quiz and an adventure game."><meta property="og:url" content="${ADDRESS}/play/pyquest/"><meta property="og:image" content="${ADDRESS}/assets/thumbs/pyquest.webp">`],
+    ["Learn Python by building 12 bite-sized projects with PyQuest. Run code, draw turtle art and play your own games offline.", "Learn Python by building 12 small projects: dice, turtle art, a quiz, an alien blaster and more. Real code runs in the browser. Free, with no sign-up."])(t)
+    : f.endsWith("app.css") ? repair(["url(../assets/fonts/", "url(/play/logic-lagoon/assets/fonts/"])(t)   // the same two fonts, kept once
+    : f.endsWith("app.js") ? repair(["${projects.length} Python projects <button", "${projects.length} Python projects by <a href=\"/\">LearnFun</a> <button"])(t) : t],
   ["maths-cove", path.join(LAGOON, "maths-cove/dist"), null],
   ["warm-up", WARM, ["index.html", "css", "js", "assets", "math-warm-up", "manifest.webmanifest"], intoFolder("/play/warm-up/")],
   ["block-comics", path.join(LOGIC, "block-comics"), ["index.html", "teacher.html", "css", "js", "img"]],
@@ -181,7 +186,7 @@ for (const [name, from, only, change, main] of APPS) {
   for (const f of files.filter(f => /\.(html|css|js|webmanifest)$/.test(f) && fs.existsSync(f))) {
     const before = fs.readFileSync(f, "utf8");
     let text = before.replaceAll(`https://learnfun.in/${name}/`, `${ADDRESS}/play/${name}/`);
-    if (change && (/\.(html|js|webmanifest)$/.test(f) || ["puzzle-quest", "gradient-quest", "starlab-year-1", "camp-five"].includes(name))) text = change(text, f);
+    if (change && (/\.(html|js|webmanifest)$/.test(f) || ["puzzle-quest", "gradient-quest", "starlab-year-1", "camp-five", "pyquest"].includes(name))) text = change(text, f);
     for (const [a, b] of renamed) text = text.replaceAll(a, b);
     if (f === path.join(to, "index.html") && !/rel="canonical"/.test(text)) text = text.replace(/<\/title>/, `</title>\n<link rel="canonical" href="${ADDRESS}/play/${name}/">`);
     if (text !== before) fs.writeFileSync(f, text);

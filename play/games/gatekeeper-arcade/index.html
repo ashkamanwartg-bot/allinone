@@ -1,0 +1,2908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gatekeeper Arcade | LearnFun</title><meta name="description" content="A while loop warm-up with no typing: 24 rounds on when a loop runs, stops or never ends."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+  
+
+  <!-- Google Fonts: Expressive Comic Display + Rounded Big-Text Body -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="../lib/tailwind.js"></script>
+
+  <!-- Tone.js CDN for Musical Pentatonic Feedback & Chill Groove -->
+  <script src="../lib/tone.js"></script>
+
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS: SUNLIT COMIC POP-ART + GLOSSY 2.5D TOON PALETTE
+       ===================================================================== */
+    :root {
+      --font-scale: 1;
+      --ink: #18181b;
+      --paper: #fffdf5;
+      --sky-tint: #eef8ff;
+      --sun-yellow: #ffd60a;
+      --pop-orange: #ff6b2b;
+      --pop-cyan: #00c2ff;
+      --pop-mint: #10d981;
+      --pop-pink: #ff3b8b;
+      --pop-violet: #7c3aed;
+      --pop-red: #ff3b30;
+      --shadow-hard: 5px 5px 0px #18181b;
+      --shadow-hard-sm: 3px 3px 0px #18181b;
+      --shadow-hard-lg: 8px 8px 0px #18181b;
+      --radius-card: 24px;
+      --radius-btn: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: calc(18px * var(--font-scale));
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Nunito', sans-serif;
+      color: var(--ink);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background-color: #fff9e6;
+      /* Cheerful sunlit halftone comic background */
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(0, 194, 255, 0.18) 0%, transparent 32%),
+        radial-gradient(circle at 88% 12%, rgba(255, 59, 139, 0.16) 0%, transparent 34%),
+        radial-gradient(circle at 80% 88%, rgba(16, 217, 129, 0.18) 0%, transparent 36%),
+        radial-gradient(rgba(24, 24, 27, 0.08) 1.5px, transparent 1.5px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+      background-attachment: fixed;
+    }
+
+    /* Display Fonts */
+    .font-comic {
+      font-family: 'Bangers', cursive;
+      letter-spacing: 0.05em;
+    }
+    .font-round {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Chunky Comic Panels with Glossy 2.5D Sheen */
+    .comic-panel {
+      background: #ffffff;
+      border: 3.5px solid var(--ink);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-hard);
+      position: relative;
+    }
+
+    .comic-panel-glossy::before {
+      content: "";
+      position: absolute;
+      top: 6px;
+      left: 14px;
+      right: 14px;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.75), rgba(255,255,255,0));
+      pointer-events: none;
+    }
+
+    /* Tactile 2.5D Comic Buttons */
+    .btn-pop {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      border: 3.5px solid var(--ink);
+      border-radius: var(--radius-btn);
+      box-shadow: 0 6px 0 var(--ink);
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease;
+      cursor: pointer;
+      min-height: 54px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+    .btn-pop::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 10px;
+      right: 10px;
+      height: 32%;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.48), rgba(255,255,255,0));
+      pointer-events: none;
+    }
+    .btn-pop:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 var(--ink);
+      filter: brightness(1.04);
+    }
+    .btn-pop:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+    .btn-pop:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(0.25);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      box-shadow: 0 4px 0 var(--ink);
+      border-width: 3px;
+      border-radius: 14px;
+    }
+    .btn-sm:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 var(--ink);
+    }
+    .btn-sm:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    /* Vibrant Button Color Presets */
+    .bg-pop-yellow { background: linear-gradient(180deg, #ffe24a 0%, #ffc700 100%); color: #18181b; }
+    .bg-pop-orange { background: linear-gradient(180deg, #ff8547 0%, #ff5719 100%); color: #ffffff; text-shadow: 0 2px 0 rgba(24,24,27,0.35); }
+    .bg-pop-cyan   { background: linear-gradient(180deg, #33d1ff 0%, #00a8e8 100%); color: #18181b; }
+    .bg-pop-mint   { background: linear-gradient(180deg, #34eba8 0%, #0ec978 100%); color: #18181b; }
+    .bg-pop-pink   { background: linear-gradient(180deg, #ff63a5 0%, #f0247a 100%); color: #ffffff; text-shadow: 0 2px 0 rgba(24,24,27,0.35); }
+    .bg-pop-violet { background: linear-gradient(180deg, #9d6bff 0%, #6d28d9 100%); color: #ffffff; text-shadow: 0 2px 0 rgba(24,24,27,0.35); }
+    .bg-pop-white  { background: #ffffff; color: #18181b; }
+    .bg-pop-red    { background: linear-gradient(180deg, #ff5e57 0%, #e62e2d 100%); color: #ffffff; text-shadow: 0 2px 0 rgba(24,24,27,0.35); }
+
+    /* Comic Speech Bubble */
+    .speech-bubble {
+      background: #ffffff;
+      border: 3.5px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 4px 4px 0 var(--ink);
+      position: relative;
+    }
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      left: -16px;
+      top: 24px;
+      width: 0;
+      height: 0;
+      border-top: 12px solid transparent;
+      border-bottom: 12px solid transparent;
+      border-right: 16px solid var(--ink);
+    }
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      left: -11px;
+      top: 26px;
+      width: 0;
+      height: 0;
+      border-top: 10px solid transparent;
+      border-bottom: 10px solid transparent;
+      border-right: 14px solid #ffffff;
+    }
+
+    @media (max-width: 640px) {
+      .speech-bubble::before, .speech-bubble::after {
+        display: none;
+      }
+    }
+
+    /* Animated Comic SFX Badge (ZAP!, BOOM!, SKIP!) */
+    @keyframes popBurst {
+      0%   { transform: scale(0.3) rotate(-14deg); opacity: 0; }
+      55%  { transform: scale(1.18) rotate(6deg); opacity: 1; }
+      80%  { transform: scale(0.96) rotate(-3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-4deg); opacity: 1; }
+    }
+    .sfx-burst {
+      animation: popBurst 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-7px); }
+    }
+    .float-bob {
+      animation: floatBob 2.8s ease-in-out infinite;
+    }
+
+    @keyframes beltScroll {
+      0%   { background-position: 0 0; }
+      100% { background-position: 48px 0; }
+    }
+    .conveyor-track {
+      background: repeating-linear-gradient(
+        -45deg,
+        #27272a,
+        #27272a 12px,
+        #3f3f46 12px,
+        #3f3f46 24px
+      );
+      background-size: 48px 48px;
+    }
+    .conveyor-moving {
+      animation: beltScroll 0.85s linear infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 217, 129, 0.55); }
+      50%      { box-shadow: 0 0 0 12px rgba(16, 217, 129, 0); }
+    }
+    .glow-green {
+      animation: pulseGlow 1.6s infinite;
+    }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 6px; }
+      50%      { height: 20px; }
+    }
+    .eq-bar {
+      width: 4px;
+      border-radius: 3px;
+      background: #18181b;
+      height: 8px;
+      transition: height 0.2s;
+    }
+    .eq-playing .eq-bar:nth-child(1) { animation: eqBounce 0.55s ease-in-out infinite; }
+    .eq-playing .eq-bar:nth-child(2) { animation: eqBounce 0.42s ease-in-out 0.1s infinite; }
+    .eq-playing .eq-bar:nth-child(3) { animation: eqBounce 0.62s ease-in-out 0.2s infinite; }
+
+    /* Focus Mode hides secondary chrome for clean live tutoring */
+    body.focus-mode .focus-hide {
+      display: none !important;
+    }
+
+    /* Big Custom Range Slider */
+    input[type="range"].comic-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 18px;
+      border-radius: 999px;
+      background: #ffe8a3;
+      border: 3px solid var(--ink);
+      outline: none;
+    }
+    input[type="range"].comic-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--pop-orange);
+      border: 3.5px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      cursor: pointer;
+    }
+    input[type="range"].comic-slider::-moz-range-thumb {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--pop-orange);
+      border: 3.5px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      cursor: pointer;
+    }
+
+    /* Slide-over Drawer (World Map & Teacher Lab — never center-blocking!) */
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100dvh;
+      width: min(460px, 94vw);
+      background: #fffdf5;
+      border-left: 4px solid var(--ink);
+      box-shadow: -8px 0 0 rgba(24, 24, 27, 0.2);
+      z-index: 60;
+      transform: translateX(105%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+    }
+    .side-drawer.open {
+      transform: translateX(0);
+    }
+
+    /* World color themes */
+    .world-pill-1 { background: #ffd60a; }
+    .world-pill-2 { background: #33d1ff; }
+    .world-pill-3 { background: #ff63a5; color: #fff; }
+    .world-pill-4 { background: #34eba8; }
+
+    /* Interactive Gear Clickable Highlight */
+    .gear-hotspot {
+      cursor: pointer;
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+    .gear-hotspot:hover {
+      filter: brightness(1.12);
+    }
+
+    /* Confetti canvas overlay (pointer-events none) */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 80;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-yellow-300 selection:text-zinc-900">
+
+  <!-- Non-blocking Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- =====================================================================
+       PERSISTENT TOP COMMAND BAR (Compact 20% Chrome, High-Contrast Controls)
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 px-3 sm:px-5 pt-2.5 pb-2 bg-[#fff9e6]/90 backdrop-blur-md border-b-[3.5px] border-zinc-900">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand + App Identity -->
+      <div class="flex items-center gap-2.5">
+        <a href="/" class="btn-pop btn-sm bg-pop-white px-3 text-base focus-hide" title="More free apps from LearnFun">🏠 <span class="hidden sm:inline">LearnFun</span>
+        </a>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#ff6b2b] border-[3px] border-zinc-900 shadow-[3px_3px_0_#18181b] text-xl">🤖</span>
+          <div>
+            <div class="font-comic text-2xl sm:text-3xl leading-none tracking-wider text-zinc-900">
+              GATEKEEPER ARCADE
+            </div>
+            <div class="text-xs sm:text-sm font-extrabold text-zinc-700 leading-tight focus-hide">
+              While Loop Warm-Up
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress & Utility Controls -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- Stars Pill -->
+        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ffd60a] border-[3px] border-zinc-900 shadow-[3px_3px_0_#18181b] font-round font-bold text-base sm:text-lg" aria-label="Stars earned">
+          <span>⭐</span>
+          <span id="header-stars">0</span><span class="text-zinc-700 text-sm">/24</span>
+        </div>
+
+        <!-- Font Scale Switcher (Big -> Bigger -> Jumbo) -->
+        <div class="inline-flex items-center rounded-xl border-[3px] border-zinc-900 bg-white overflow-hidden shadow-[3px_3px_0_#18181b]" role="group" aria-label="Font size controls">
+          <button id="font-btn-0" onclick="setFontScale(1)" class="px-2.5 py-1.5 font-round font-bold text-sm hover:bg-yellow-200 transition" title="Big Text">A</button>
+          <button id="font-btn-1" onclick="setFontScale(1.14)" class="px-2.5 py-1.5 font-round font-bold text-base border-x-2 border-zinc-900 hover:bg-yellow-200 transition" title="Bigger Text">A+</button>
+          <button id="font-btn-2" onclick="setFontScale(1.28)" class="px-2.5 py-1.5 font-round font-bold text-lg hover:bg-yellow-200 transition" title="Jumbo Text">A++</button>
+        </div>
+
+        <!-- Audio / Groove Toggle -->
+        <button id="btn-audio" onclick="toggleAudio()" class="btn-pop btn-sm bg-pop-cyan px-3 text-base" title="Toggle Sound & Chill Groove">
+          <span id="audio-icon">🔊</span>
+          <div id="eq-bars" class="hidden sm:flex items-end gap-[3px] h-5">
+            <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+          </div>
+        </button>
+
+        <!-- Groove Toggle -->
+        <button id="btn-groove" onclick="toggleGroove()" class="btn-pop btn-sm bg-pop-white px-3 text-sm sm:text-base focus-hide" title="Toggle Chill Background Beat">
+          🎵 <span class="hidden md:inline" id="groove-label">Beat Off</span>
+        </button>
+
+        <!-- World Map Drawer -->
+        <button onclick="toggleDrawer('map-drawer')" class="btn-pop btn-sm bg-pop-yellow px-3 text-base" title="Open World Map">
+          🗺️ <span class="hidden sm:inline">Worlds</span>
+        </button>
+
+        <!-- Focus Mode Toggle -->
+        <button id="btn-focus" onclick="toggleFocusMode()" class="btn-pop btn-sm bg-pop-white px-3 text-sm sm:text-base" title="Toggle Focus Mode (clean screen-share view)">
+          🎯 <span class="hidden md:inline">Focus</span>
+        </button>
+
+        <!-- Teacher Lab (PIN 1234) -->
+        <button onclick="toggleDrawer('teacher-drawer')" class="btn-pop btn-sm bg-pop-violet px-3 text-sm sm:text-base focus-hide" title="Teacher Lab & Answer Key">
+          👩‍🏫
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN APP VIEWPORT (Screens: Launch, Play Stage, Completion)
+       ===================================================================== -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-5 py-4 sm:py-6 pb-14">
+
+    <!-- 1. LAUNCH SCREEN -->
+    <section id="screen-launch" class="space-y-6">
+      <div class="comic-panel comic-panel-glossy p-5 sm:p-8 bg-gradient-to-br from-[#fffdf5] via-[#eef9ff] to-[#fff0f6]">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Hero Left -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="inline-flex flex-wrap items-center gap-2">
+              <span class="px-4 py-1.5 rounded-full bg-[#ff3b8b] text-white font-round font-bold text-sm sm:text-base border-[3px] border-zinc-900 shadow-[3px_3px_0_#18181b]">
+                WARM-UP ARCADE
+              </span>
+              <span class="px-4 py-1.5 rounded-full bg-[#ffd60a] text-zinc-900 font-round font-bold text-sm sm:text-base border-[3px] border-zinc-900 shadow-[3px_3px_0_#18181b]">
+                NO TIMERS • PLAY TO DISCOVER
+              </span>
+            </div>
+
+            <h1 class="font-comic text-5xl sm:text-6xl lg:text-7xl leading-[0.95] text-zinc-900 drop-shadow-[3px_3px_0_#ffd60a]">
+              THINK LIKE A <span class="text-[#ff5719]">WHILE LOOP</span> BEFORE WRITING CODE!
+            </h1>
+
+            <p class="text-lg sm:text-xl font-bold text-zinc-800 leading-relaxed">
+              Welcome, <span id="launch-student-name" class="underline decoration-[#00c2ff] decoration-4">Explorer</span>!
+              Master the secret brain of every Python <code class="px-2 py-0.5 rounded-lg bg-yellow-200 border-2 border-zinc-900 font-extrabold">while</code> loop through <strong>4 colorful arcade worlds</strong> — gates, sorting tracks, runaway robot traps, and factory switches!
+            </p>
+
+            <!-- Student Name Customizer + Big CTA -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+              <button onclick="startArcade()" class="btn-pop bg-pop-orange px-8 py-4 text-2xl sm:text-3xl font-comic tracking-wider">
+                🚀 PLAY WORLD 1 NOW!
+              </button>
+              <button id="btn-resume-launch" onclick="resumeArcade()" class="hidden btn-pop bg-pop-mint px-6 py-4 text-xl font-round">
+                ▶️ CONTINUE WHERE I LEFT OFF
+              </button>
+            </div>
+          </div>
+
+          <!-- Hero Right: Animated Loopie Mascot Card -->
+          <div class="lg:col-span-5 flex flex-col items-center">
+            <div class="comic-panel bg-[#ffd60a] p-5 w-full max-w-sm text-center">
+              <div id="launch-mascot" class="w-44 h-44 mx-auto float-bob"></div>
+              <div class="mt-3 bg-white border-[3px] border-zinc-900 rounded-2xl p-3.5 shadow-[4px_4px_0_#18181b]">
+                <p class="font-round font-bold text-lg text-zinc-900 leading-snug">
+                  "Hey! I'm <span class="text-[#ff5719]">Loopie</span>! Predict first, watch it happen, and unlock the secret rules!"
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 World Preview Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <button onclick="jumpToWorld(0)" class="text-left comic-panel p-5 bg-[#fff7cc] hover:-translate-y-1 transition group">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-4xl">🚧</span>
+            <span id="launch-w0-badge" class="px-3 py-1 rounded-full bg-white border-2 border-zinc-900 font-round font-bold text-sm">0/6 ⭐</span>
+          </div>
+          <h2 class="font-comic text-3xl text-zinc-900 group-hover:text-[#ff5719]">WORLD 1: GREEN-LIGHT GATE</h2>
+          <p class="font-bold text-base text-zinc-800 mt-1">Check the rule <em>before</em> every turn — including Turn Zero!</p>
+        </button>
+
+        <button onclick="jumpToWorld(1)" class="text-left comic-panel p-5 bg-[#dff7ff] hover:-translate-y-1 transition group">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-4xl">🔀</span>
+            <span id="launch-w1-badge" class="px-3 py-1 rounded-full bg-white border-2 border-zinc-900 font-round font-bold text-sm">0/6 ⭐</span>
+          </div>
+          <h2 class="font-comic text-3xl text-zinc-900 group-hover:text-[#0077b6]">WORLD 2: COUNTER OR GATE?</h2>
+          <p class="font-bold text-base text-zinc-800 mt-1">Spot when to pick a <code class="font-extrabold">for</code> track vs. a <code class="font-extrabold">while</code> gatekeeper.</p>
+        </button>
+
+        <button onclick="jumpToWorld(2)" class="text-left comic-panel p-5 bg-[#ffe3f0] hover:-translate-y-1 transition group">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-4xl">⚙️</span>
+            <span id="launch-w2-badge" class="px-3 py-1 rounded-full bg-white border-2 border-zinc-900 font-round font-bold text-sm">0/6 ⭐</span>
+          </div>
+          <h2 class="font-comic text-3xl text-zinc-900 group-hover:text-[#d9046c]">WORLD 3: TRAP SPOTTER</h2>
+          <p class="font-bold text-base text-zinc-800 mt-1">Catch runaway infinite loops and fix the single broken gear!</p>
+        </button>
+
+        <button onclick="jumpToWorld(3)" class="text-left comic-panel p-5 bg-[#dcffef] hover:-translate-y-1 transition group">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-4xl">🎛️</span>
+            <span id="launch-w3-badge" class="px-3 py-1 rounded-full bg-white border-2 border-zinc-900 font-round font-bold text-sm">0/6 ⭐</span>
+          </div>
+          <h2 class="font-comic text-3xl text-zinc-900 group-hover:text-[#059669]">WORLD 4: SIGNAL SWITCHES</h2>
+          <p class="font-bold text-base text-zinc-800 mt-1">Master Stop Tickets, Jump Pads (<code class="font-extrabold">continue</code>), and Eject (<code class="font-extrabold">break</code>)!</p>
+        </button>
+      </div>
+
+      <!-- LearnFun Trust Footer -->
+      <footer class="comic-panel bg-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 text-sm sm:text-base font-bold text-zinc-800 focus-hide">
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1 rounded-lg bg-[#ffd60a] border-2 border-zinc-900 font-comic text-xl tracking-wide">LEARNFUN</span>
+          <span>Free coding games</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a href="https://learnfunlive.com" target="_blank" rel="noopener" class="underline decoration-2 hover:text-[#ff5719]">🌐 learnfunlive.com</a>
+          <a href="https://wa.me/918002416363" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-[#25D366] text-zinc-900 border-2 border-zinc-900 shadow-[2px_2px_0_#18181b] hover:brightness-105">💬 WhatsApp: +91 80024 16363</a>
+          <a href="tel:+918839694312" class="px-3 py-1.5 rounded-xl bg-[#eef8ff] border-2 border-zinc-900 shadow-[2px_2px_0_#18181b]">📞 +91 88396 94312</a>
+        </div>
+      </footer>
+    </section>
+
+    <!-- 2. ACTIVE PLAY STAGE -->
+    <section id="screen-play" class="hidden space-y-4">
+      <!-- Top Mission Ribbon -->
+      <div class="comic-panel p-3.5 sm:p-4 bg-white flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span id="stage-world-pill" class="px-4 py-1 rounded-full border-[3px] border-zinc-900 font-comic text-2xl tracking-wider shadow-[3px_3px_0_#18181b] world-pill-1">
+            WORLD 1
+          </span>
+          <div>
+            <h2 id="stage-world-title" class="font-round font-bold text-xl sm:text-2xl leading-tight text-zinc-900">
+              Green-Light Gate
+            </h2>
+            <div id="stage-difficulty-tag" class="text-sm font-extrabold text-zinc-600">
+              Round 1 of 6 • Easy Warm-Up
+            </div>
+          </div>
+        </div>
+
+        <!-- Round Pips + Reset -->
+        <div class="flex items-center gap-3">
+          <div id="round-pips" class="flex items-center gap-1.5" aria-label="Round progress"></div>
+          <button onclick="resetCurrentRound()" class="btn-pop btn-sm bg-pop-white px-3 text-base" title="Replay this round">
+            🔄 <span class="hidden sm:inline">Replay</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main 80/20 Interactive Arena -->
+      <div class="comic-panel comic-panel-glossy p-4 sm:p-6 bg-white relative overflow-hidden">
+        <!-- Floating Comic SFX Pop Banner (non-blocking corner burst) -->
+        <div id="sfx-banner" class="hidden absolute top-3 right-3 z-20 px-4 py-1.5 rounded-2xl bg-[#ffd60a] border-[3.5px] border-zinc-900 shadow-[4px_4px_0_#18181b] font-comic text-3xl text-zinc-900 pointer-events-none">
+          ZAP!
+        </div>
+
+        <!-- Dynamic Stage Content injected per World -->
+        <div id="interactive-stage" class="space-y-5"></div>
+      </div>
+
+      <!-- Inline Mascot Guidance Bar (Never a blocking modal!) -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+        <!-- Loopie Avatar + Speech Bubble -->
+        <div class="md:col-span-8 flex items-center gap-3.5">
+          <div id="stage-mascot" class="w-20 h-20 sm:w-24 sm:h-24 shrink-0"></div>
+          <div id="mascot-bubble" class="speech-bubble p-4 flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <span class="font-comic text-xl tracking-wide text-[#ff5719]">LOOPIE SAYS:</span>
+              <span id="hint-level-pill" class="hidden px-2.5 py-0.5 rounded-full bg-purple-100 border-2 border-zinc-900 text-xs font-extrabold text-purple-900">HINT 1/3</span>
+            </div>
+            <p id="mascot-text" class="font-bold text-lg sm:text-xl leading-snug text-zinc-900">
+              Let's explore!
+            </p>
+          </div>
+        </div>
+
+        <!-- Progressive 3-Tier Hint + Direct Next Action -->
+        <div class="md:col-span-4 flex flex-col sm:flex-row md:flex-col gap-2.5">
+          <button id="btn-hint" onclick="showNextHint()" class="btn-pop bg-pop-yellow px-5 py-3 text-lg sm:text-xl w-full">
+            💡 Need a Hint? (<span id="hint-count-left">3</span>)
+          </button>
+          <button id="btn-next-round" onclick="advanceRound()" class="hidden btn-pop bg-pop-mint px-5 py-3.5 text-xl sm:text-2xl w-full glow-green">
+            NEXT ROUND ➡️
+          </button>
+        </div>
+      </div>
+
+      <!-- World Summary Discovery Banner (Appears inline after Round 6 of a World) -->
+      <div id="world-complete-banner" class="hidden comic-panel p-5 sm:p-7 bg-gradient-to-r from-[#fff3b0] via-[#ffe5ec] to-[#d8f3dc]">
+        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
+          <div class="space-y-2 max-w-2xl">
+            <span class="inline-block px-4 py-1 rounded-full bg-[#10d981] border-[3px] border-zinc-900 font-comic text-2xl shadow-[3px_3px_0_#18181b]">
+              🏆 SECRET RULE UNLOCKED!
+            </span>
+            <h3 id="world-rule-title" class="font-comic text-4xl sm:text-5xl text-zinc-900 leading-none"></h3>
+            <p id="world-rule-body" class="font-bold text-lg sm:text-xl text-zinc-900 leading-relaxed"></p>
+            <div id="world-rule-code" class="inline-block px-4 py-2 rounded-xl bg-zinc-900 text-[#ffd60a] font-mono font-bold text-base sm:text-lg border-2 border-zinc-900"></div>
+          </div>
+          <div class="flex flex-col gap-3 w-full lg:w-auto shrink-0">
+            <button id="btn-continue-world" onclick="goNextWorld()" class="btn-pop bg-pop-orange px-7 py-4 text-2xl font-comic tracking-wider">
+              CONTINUE TO NEXT WORLD ➡️
+            </button>
+            <button onclick="replayCurrentWorld()" class="btn-pop btn-sm bg-pop-white px-5 text-base">
+              🔄 Replay This World
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. COMPLETION SCREEN (Mastery Comic Poster) -->
+    <section id="screen-complete" class="hidden space-y-6">
+      <div class="comic-panel comic-panel-glossy p-6 sm:p-10 bg-gradient-to-br from-[#fff59d] via-[#ffffff] to-[#c8f7dc] text-center space-y-6">
+        <div class="inline-block px-5 py-2 rounded-full bg-[#ff3b8b] text-white border-[3.5px] border-zinc-900 shadow-[4px_4px_0_#18181b] font-comic text-2xl sm:text-3xl tracking-wider">
+          🎉 ALL DONE — BADGE UNLOCKED! 🎉
+        </div>
+
+        <h1 class="font-comic text-5xl sm:text-7xl text-zinc-900 drop-shadow-[4px_4px_0_#00c2ff] leading-none">
+          GATEKEEPER MASTER!
+        </h1>
+
+        <div id="complete-mascot" class="w-40 h-40 mx-auto float-bob"></div>
+
+        <p class="text-xl sm:text-2xl font-extrabold text-zinc-800 max-w-3xl mx-auto">
+          Awesome job, <span id="complete-student-name" class="text-[#ff5719]">Explorer</span>! You earned
+          <span id="complete-stars" class="px-3 py-0.5 rounded-xl bg-[#ffd60a] border-2 border-zinc-900">24/24 ⭐</span>
+          and mastered every intuition behind Python <code class="px-2 py-0.5 rounded-lg bg-cyan-200 border-2 border-zinc-900">while</code> loops!
+        </p>
+
+        <!-- Concrete -> Python Cheat Sheet Unlocked -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-left pt-2">
+          <div class="comic-panel p-4 bg-[#fff9cc]">
+            <div class="font-comic text-2xl text-[#ff5719]">1. GATE CHECK FIRST</div>
+            <p class="font-bold text-base mt-1">Rule is checked <strong>before</strong> every turn. False at the start = 0 turns!</p>
+            <div class="mt-2 font-mono text-sm bg-zinc-900 text-[#ffd60a] px-2.5 py-1.5 rounded-lg">while weight &lt; 20:</div>
+          </div>
+          <div class="comic-panel p-4 bg-[#dff7ff]">
+            <div class="font-comic text-2xl text-[#0077b6]">2. UNKNOWN TURNS</div>
+            <p class="font-bold text-base mt-1">Known count → <code class="font-extrabold">for</code>. Unknown wait/rule → <code class="font-extrabold">while</code>!</p>
+            <div class="mt-2 font-mono text-sm bg-zinc-900 text-[#33d1ff] px-2.5 py-1.5 rounded-lg">while roll != 6:</div>
+          </div>
+          <div class="comic-panel p-4 bg-[#ffe3f0]">
+            <div class="font-comic text-2xl text-[#d9046c]">3. UPDATE OR TRAP!</div>
+            <p class="font-bold text-base mt-1">Something inside must move <strong>toward</strong> the stop rule.</p>
+            <div class="mt-2 font-mono text-sm bg-zinc-900 text-[#ff63a5] px-2.5 py-1.5 rounded-lg">steps += 1</div>
+          </div>
+          <div class="comic-panel p-4 bg-[#dcffef]">
+            <div class="font-comic text-2xl text-[#059669]">4. SWITCHES</div>
+            <p class="font-bold text-base mt-1">Skip 1 turn = <code class="font-extrabold">continue</code>. Emergency exit = <code class="font-extrabold">break</code>!</p>
+            <div class="mt-2 font-mono text-sm bg-zinc-900 text-[#34eba8] px-2.5 py-1.5 rounded-lg">continue / break</div>
+          </div>
+        </div>
+
+        <!-- Next Actions -->
+        <div class="flex flex-wrap items-center justify-center gap-4 pt-4">
+          <a href="/play/games/robo-pet-lab/" class="btn-pop bg-pop-orange px-8 py-4 text-2xl sm:text-3xl font-comic tracking-wider">
+            🤖 NEXT: CHOMP'S ROBO-PET LAB ➡️
+          </a>
+          <a href="/coding/" class="btn-pop bg-pop-cyan px-6 py-4 text-xl font-round">
+            🏠 More coding games
+          </a>
+          <button onclick="resetAllProgress()" class="btn-pop bg-pop-white px-6 py-4 text-lg font-round">
+            🔄 Play Again
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       SIDE DRAWER 1: WORLD MAP (Non-blocking slide-over)
+       ===================================================================== -->
+  <aside id="map-drawer" class="side-drawer p-5 space-y-5" aria-label="World Map">
+    <div class="flex items-center justify-between border-b-[3px] border-zinc-900 pb-3">
+      <h2 class="font-comic text-4xl text-zinc-900">🗺️ ARCADE MAP</h2>
+      <button onclick="closeDrawers()" class="btn-pop btn-sm bg-pop-red px-3.5 text-lg">✕</button>
+    </div>
+    <p class="font-bold text-base text-zinc-700">Jump freely to any world or round — explore at your own pace!</p>
+    <div id="map-world-list" class="space-y-4"></div>
+    <div class="pt-3 border-t-2 border-zinc-300 flex gap-2">
+      <button onclick="showLaunchScreen(); closeDrawers();" class="btn-pop btn-sm bg-pop-white flex-1 text-base">🏁 Cover Screen</button>
+      <button onclick="resetAllProgress(); closeDrawers();" class="btn-pop btn-sm bg-pop-yellow flex-1 text-base">🔄 Reset Stars</button>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       SIDE DRAWER 2: PIN-GATED TEACHER & PARENT LAB (PIN: 1234)
+       ===================================================================== -->
+  <aside id="teacher-drawer" class="side-drawer p-5 space-y-4" aria-label="Teacher Diagnostics Lab">
+    <div class="flex items-center justify-between border-b-[3px] border-zinc-900 pb-3">
+      <h2 class="font-comic text-4xl text-[#6d28d9]">👩‍🏫 TEACHER LAB</h2>
+      <button onclick="closeDrawers()" class="btn-pop btn-sm bg-pop-red px-3.5 text-lg">✕</button>
+    </div>
+
+    <!-- PIN Gate -->
+    <div id="teacher-pin-gate" class="comic-panel p-4 bg-[#f5f3ff] space-y-3">
+      <p class="font-bold text-base text-zinc-800">Enter Teacher PIN to view live diagnostics, misconception tags, and the full 24-round answer key.</p>
+      <div class="flex gap-2">
+        <input id="teacher-pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" class="flex-1 px-4 py-2.5 rounded-xl border-[3px] border-zinc-900 font-round font-bold text-xl bg-white" />
+        <button onclick="unlockTeacherLab()" class="btn-pop btn-sm bg-pop-violet px-5 text-lg">Unlock</button>
+      </div>
+      <p id="teacher-pin-error" class="hidden font-bold text-sm text-rose-600">That is not the PIN. Try again.</p>
+    </div>
+
+    <!-- Unlocked Diagnostics Content -->
+    <div id="teacher-content" class="hidden space-y-4">
+      <!-- Live Student Stats -->
+      <div class="comic-panel p-4 bg-[#fff9cc] space-y-2">
+        <h3 class="font-comic text-2xl text-zinc-900">📊 LIVE DIAGNOSTICS</h3>
+        <div class="grid grid-cols-2 gap-2 text-base font-extrabold">
+          <div class="bg-white border-2 border-zinc-900 rounded-xl p-2.5">⭐ Stars: <span id="diag-stars">0/24</span></div>
+          <div class="bg-white border-2 border-zinc-900 rounded-xl p-2.5">🎯 First-Try: <span id="diag-acc">0%</span></div>
+          <div class="bg-white border-2 border-zinc-900 rounded-xl p-2.5">💡 Hints Used: <span id="diag-hints">0</span></div>
+          <div class="bg-white border-2 border-zinc-900 rounded-xl p-2.5">🧪 Attempts: <span id="diag-attempts">0</span></div>
+        </div>
+        <div class="pt-1">
+          <div class="font-extrabold text-sm text-zinc-700 mb-1">Misconception Signals Flagged:</div>
+          <div id="diag-misconceptions" class="flex flex-wrap gap-1.5 text-sm font-bold"></div>
+        </div>
+      </div>
+
+      <!-- Student Name Edit -->
+      <div class="comic-panel p-4 bg-white space-y-2">
+        <label for="teacher-student-input" class="font-round font-bold text-base">Student Display Name:</label>
+        <div class="flex gap-2">
+          <input id="teacher-student-input" type="text" class="flex-1 px-3 py-2 rounded-xl border-2 border-zinc-900 font-bold text-base" placeholder="Explorer" />
+          <button onclick="saveStudentName()" class="btn-pop btn-sm bg-pop-mint px-4 text-base">Save</button>
+        </div>
+      </div>
+
+      <!-- Complete 24-Round Answer Key -->
+      <div class="comic-panel p-4 bg-[#eef8ff] space-y-3">
+        <h3 class="font-comic text-2xl text-zinc-900">🔑 FULL ANSWER KEY (24 ROUNDS)</h3>
+        <div id="teacher-answer-key" class="space-y-3 text-sm font-bold"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       JAVASCRIPT: AUDIO ENGINE, STATE SYNC, PEDAGOGY BANK & 4 WORLD ENGINES
+       ===================================================================== -->
+  <script>
+    /* ---------------------------------------------------------------------
+       1. SHARED LOCALSTORAGE STATE (Synchronizes with Hub & Apps 2-3)
+       --------------------------------------------------------------------- */
+    const STORAGE_KEY = 'learnfun_while_suite_v1';
+
+    function loadSuiteState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            parsed.app1 = parsed.app1 || createDefaultApp1State();
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('localStorage unavailable, using session memory.', e);
+      }
+      return {
+        studentName: 'Explorer',
+        app1: createDefaultApp1State(),
+        app2: { completed: false, stars: 0 },
+        app3: { completed: false, stars: 0 }
+      };
+    }
+
+    function createDefaultApp1State() {
+      return {
+        completed: false,
+        stars: 0,
+        completedRounds: {},   // key: "w-r" -> true
+        firstTryRounds: {},    // key: "w-r" -> true
+        attempts: 0,
+        hintsUsed: 0,
+        misconceptions: {},    // tag -> count
+        lastWorld: 0,
+        lastRound: 0
+      };
+    }
+
+    let suiteState = loadSuiteState();
+
+    function saveSuiteState() {
+      try {
+        // Recompute stars from completedRounds
+        const doneCount = Object.keys(suiteState.app1.completedRounds).length;
+        suiteState.app1.stars = doneCount;
+        suiteState.app1.completed = doneCount >= 24;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(suiteState));
+      } catch (e) {
+        console.warn('Could not persist state:', e);
+      }
+      updateGlobalUI();
+    }
+
+    /* ---------------------------------------------------------------------
+       2. MUSICAL AUDIO ENGINE (Tone.js Pentatonic Chimes + Chill Groove + Fallback)
+       --------------------------------------------------------------------- */
+    const AudioEngine = {
+      muted: false,
+      grooveOn: false,
+      initialized: false,
+      marimba: null,
+      chordSynth: null,
+      grooveLoop: null,
+      bassSynth: null,
+      pentatonic: ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5', 'G5'],
+
+      async init() {
+        if (this.initialized) return;
+        try {
+          if (typeof Tone !== 'undefined') {
+            await Tone.start();
+            this.marimba = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.01, decay: 0.25, sustain: 0.06, release: 0.5 }
+            }).toDestination();
+            this.marimba.volume.value = -8;
+
+            this.chordSynth = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.03, decay: 0.35, sustain: 0.15, release: 0.7 }
+            }).toDestination();
+            this.chordSynth.volume.value = -10;
+
+            // Gentle low-volume chill pentatonic Future-Bass/meditative groove
+            this.bassSynth = new Tone.Synth({
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.05, decay: 0.4, sustain: 0.2, release: 0.6 }
+            }).toDestination();
+            this.bassSynth.volume.value = -20;
+
+            const grooveNotes = ['C3', null, 'G3', null, 'A2', null, 'E3', 'G3'];
+            let step = 0;
+            this.grooveLoop = new Tone.Loop((time) => {
+              const note = grooveNotes[step % grooveNotes.length];
+              if (note && !this.muted && this.grooveOn) {
+                this.bassSynth.triggerAttackRelease(note, '8n', time);
+                if (step % 4 === 0) {
+                  this.chordSynth.triggerAttackRelease(['C4', 'E4', 'G4'], '4n', time, 0.22);
+                }
+              }
+              step++;
+            }, '4n');
+
+            Tone.Transport.bpm.value = 96;
+            this.initialized = true;
+          }
+        } catch (err) {
+          console.warn('Audio init skipped:', err);
+        }
+      },
+
+      playStep(index = 0) {
+        if (this.muted) return;
+        this.init().then(() => {
+          if (this.marimba) {
+            const note = this.pentatonic[index % this.pentatonic.length];
+            this.marimba.triggerAttackRelease(note, '16n');
+          }
+        });
+      },
+
+      playSuccess() {
+        if (this.muted) return;
+        this.init().then(() => {
+          if (this.marimba) {
+            const now = Tone.now();
+            this.marimba.triggerAttackRelease('C5', '16n', now);
+            this.marimba.triggerAttackRelease('E5', '16n', now + 0.09);
+            this.marimba.triggerAttackRelease('G5', '8n', now + 0.18);
+            this.marimba.triggerAttackRelease('C6', '4n', now + 0.28);
+          }
+        });
+      },
+
+      playGentleNudge() {
+        // Warm curious marimba double-tap (never a harsh buzzer!)
+        if (this.muted) return;
+        this.init().then(() => {
+          if (this.marimba) {
+            const now = Tone.now();
+            this.marimba.triggerAttackRelease('E4', '16n', now);
+            this.marimba.triggerAttackRelease('D4', '8n', now + 0.12);
+          }
+        });
+      },
+
+      playSkip() {
+        // Light hop sound for continue
+        if (this.muted) return;
+        this.init().then(() => {
+          if (this.marimba) {
+            const now = Tone.now();
+            this.marimba.triggerAttackRelease('G4', '32n', now);
+            this.marimba.triggerAttackRelease('D5', '16n', now + 0.07);
+          }
+        });
+      },
+
+      playEject() {
+        // Dramatic resolved comic chord for break
+        if (this.muted) return;
+        this.init().then(() => {
+          if (this.chordSynth) {
+            const now = Tone.now();
+            this.chordSynth.triggerAttackRelease(['C4', 'G4', 'C5'], '4n', now);
+          }
+        });
+      },
+
+      playWorldFanfare() {
+        if (this.muted) return;
+        this.init().then(() => {
+          if (this.chordSynth && this.marimba) {
+            const now = Tone.now();
+            ['C4', 'E4', 'G4', 'A4', 'C5'].forEach((n, i) => {
+              this.marimba.triggerAttackRelease(n, '8n', now + i * 0.08);
+            });
+            this.chordSynth.triggerAttackRelease(['C4', 'E4', 'G4', 'C5'], '2n', now + 0.42);
+          }
+        });
+      },
+
+      setGroove(on) {
+        this.grooveOn = on;
+        this.init().then(() => {
+          try {
+            if (typeof Tone !== 'undefined' && this.grooveLoop) {
+              if (on && !this.muted) {
+                this.grooveLoop.start(0);
+                Tone.Transport.start();
+              } else {
+                this.grooveLoop.stop();
+                Tone.Transport.stop();
+              }
+            }
+          } catch (e) {}
+        });
+      }
+    };
+
+    function toggleAudio() {
+      AudioEngine.muted = !AudioEngine.muted;
+      document.getElementById('audio-icon').textContent = AudioEngine.muted ? '🔇' : '🔊';
+      const eq = document.getElementById('eq-bars');
+      if (AudioEngine.muted) {
+        eq.classList.remove('eq-playing');
+        AudioEngine.setGroove(false);
+        document.getElementById('groove-label').textContent = 'Beat Off';
+      } else {
+        AudioEngine.playStep(4);
+      }
+    }
+
+    function toggleGroove() {
+      if (AudioEngine.muted) {
+        AudioEngine.muted = false;
+        document.getElementById('audio-icon').textContent = '🔊';
+      }
+      const next = !AudioEngine.grooveOn;
+      AudioEngine.setGroove(next);
+      document.getElementById('groove-label').textContent = next ? 'Beat On' : 'Beat Off';
+      const eq = document.getElementById('eq-bars');
+      eq.classList.toggle('eq-playing', next);
+      document.getElementById('btn-groove').classList.toggle('bg-pop-mint', next);
+      document.getElementById('btn-groove').classList.toggle('bg-pop-white', !next);
+    }
+
+    /* ---------------------------------------------------------------------
+       3. LOOPIE MASCOT SVG GENERATOR (5 Live Comic Expressions)
+       --------------------------------------------------------------------- */
+    function getMascotSVG(mood = 'happy') {
+      const eyes = {
+        happy: `<circle cx="42" cy="56" r="7" fill="#18181b"/><circle cx="78" cy="56" r="7" fill="#18181b"/>
+                <circle cx="44" cy="53" r="2.5" fill="#fff"/><circle cx="80" cy="53" r="2.5" fill="#fff"/>`,
+        celebrating: `<path d="M34 57 Q42 46 50 57" stroke="#18181b" stroke-width="5" stroke-linecap="round" fill="none"/>
+                      <path d="M70 57 Q78 46 86 57" stroke="#18181b" stroke-width="5" stroke-linecap="round" fill="none"/>`,
+        thinking: `<circle cx="42" cy="54" r="7" fill="#18181b"/><circle cx="78" cy="58" r="6" fill="#18181b"/>
+                   <circle cx="44" cy="51" r="2.5" fill="#fff"/><path d="M33 43 L49 46" stroke="#18181b" stroke-width="3.5" stroke-linecap="round"/>`,
+        curious: `<circle cx="42" cy="56" r="8.5" fill="#18181b"/><circle cx="78" cy="56" r="8.5" fill="#18181b"/>
+                  <circle cx="45" cy="52" r="3" fill="#fff"/><circle cx="81" cy="52" r="3" fill="#fff"/>`,
+        encouraging: `<circle cx="42" cy="56" r="7" fill="#18181b"/><path d="M70 56 Q78 49 86 56" stroke="#18181b" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+                      <circle cx="44" cy="53" r="2.5" fill="#fff"/>`
+      };
+      const mouths = {
+        happy: `<path d="M46 74 Q60 88 74 74" stroke="#18181b" stroke-width="4.5" stroke-linecap="round" fill="#ff3b8b"/>`,
+        celebrating: `<path d="M42 71 Q60 93 78 71 Z" stroke="#18181b" stroke-width="4" fill="#ff3b8b"/>`,
+        thinking: `<path d="M48 77 Q60 72 72 78" stroke="#18181b" stroke-width="4.5" stroke-linecap="round" fill="none"/>`,
+        curious: `<ellipse cx="60" cy="77" rx="7" ry="8" fill="#18181b"/>`,
+        encouraging: `<path d="M48 75 Q60 84 72 75" stroke="#18181b" stroke-width="4.5" stroke-linecap="round" fill="none"/>`
+      };
+      const antennaColor = mood === 'celebrating' ? '#10d981' : mood === 'encouraging' ? '#ffd60a' : '#ff3b8b';
+
+      return `
+        <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[3px_3px_0_#18181b]" aria-hidden="true">
+          <!-- Antenna -->
+          <line x1="60" y1="24" x2="60" y2="11" stroke="#18181b" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="60" cy="10" r="8" fill="${antennaColor}" stroke="#18181b" stroke-width="3.5"/>
+          <!-- Ears -->
+          <rect x="8" y="48" width="12" height="26" rx="6" fill="#ff6b2b" stroke="#18181b" stroke-width="3.5"/>
+          <rect x="100" y="48" width="12" height="26" rx="6" fill="#ff6b2b" stroke="#18181b" stroke-width="3.5"/>
+          <!-- Head Chassis -->
+          <rect x="18" y="24" width="84" height="76" rx="26" fill="#00c2ff" stroke="#18181b" stroke-width="4"/>
+          <!-- Gloss Highlight -->
+          <path d="M30 31 H90" stroke="rgba(255,255,255,0.65)" stroke-width="5" stroke-linecap="round"/>
+          <!-- Face Visor -->
+          <rect x="27" y="37" width="66" height="54" rx="18" fill="#fffdf5" stroke="#18181b" stroke-width="3.5"/>
+          <!-- Cheeks -->
+          <ellipse cx="35" cy="68" rx="5.5" ry="3.5" fill="#ff9ebb" opacity="0.8"/>
+          <ellipse cx="85" cy="68" rx="5.5" ry="3.5" fill="#ff9ebb" opacity="0.8"/>
+          ${eyes[mood] || eyes.happy}
+          ${mouths[mood] || mouths.happy}
+          <!-- Loop Bowtie -->
+          <path d="M46 105 C46 98, 57 98, 60 105 C63 112, 74 112, 74 105 C74 98, 63 98, 60 105 C57 112, 46 112, 46 105 Z" fill="#ffd60a" stroke="#18181b" stroke-width="3"/>
+        </svg>`;
+    }
+
+    function setMascot(mood, text) {
+      document.getElementById('stage-mascot').innerHTML = getMascotSVG(mood);
+      document.getElementById('mascot-text').innerHTML = text;
+    }
+
+    function showSFX(word, color = '#ffd60a') {
+      const el = document.getElementById('sfx-banner');
+      el.textContent = word;
+      el.style.background = color;
+      el.classList.remove('hidden', 'sfx-burst');
+      void el.offsetWidth; // trigger reflow
+      el.classList.add('sfx-burst');
+      clearTimeout(window._sfxTimer);
+      window._sfxTimer = setTimeout(() => el.classList.add('hidden'), 1350);
+    }
+
+    /* ---------------------------------------------------------------------
+       4. CONFETTI CELEBRATION ENGINE (Lightweight Canvas)
+       --------------------------------------------------------------------- */
+    function fireConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#ffd60a', '#ff6b2b', '#00c2ff', '#10d981', '#ff3b8b', '#7c3aed'];
+      const particles = Array.from({ length: 70 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 140,
+        r: 6 + Math.random() * 7,
+        vx: (Math.random() - 0.5) * 6,
+        vy: 3 + Math.random() * 5,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.12;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.strokeStyle = '#18181b';
+          ctx.lineWidth = 2;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.7);
+          ctx.strokeRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.7);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 110) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    /* ---------------------------------------------------------------------
+       5. COMPLETE PEDAGOGICAL CURRICULUM DATA (4 WORLDS × 6 ROUNDS = 24)
+       --------------------------------------------------------------------- */
+    const WORLDS = [
+      {
+        id: 0,
+        name: 'Green-Light Gate',
+        pill: 'WORLD 1',
+        pillClass: 'world-pill-1',
+        ruleTitle: 'Check the Gate BEFORE Every Turn!',
+        ruleBody: 'A while loop is like a strict Gatekeeper: it checks the rule BEFORE each turn. The moment the rule becomes FALSE, the gate snaps shut — even if that happens on Turn Zero!',
+        ruleCode: 'while weight < 20:   # True → Go!  False → Stop!',
+        rounds: [
+          {
+            difficulty: 'Easy • Discover',
+            type: 'gate-load',
+            prompt: 'Rule: Keep loading WHILE Weight is LESS THAN 15 kg. Each crate adds +5 kg. How many crates get inside before the gate snaps shut?',
+            ruleText: 'WHILE Weight < 15 kg',
+            startVal: 0,
+            step: 5,
+            limit: 15,
+            op: '<',
+            unit: 'kg',
+            correctCount: 3,
+            options: [2, 3, 4],
+            misconception: 'Off-by-One Boundary',
+            hints: [
+              'Start at 0 kg. Check: is 0 < 15? YES! Load crate #1 (now 5 kg). Keep checking before each crate!',
+              'Let\'s count the checks: 0 < 15 (Crate 1 → 5), 5 < 15 (Crate 2 → 10), 10 < 15 (Crate 3 → 15).',
+              'At 15 kg, ask: is 15 strictly LESS than 15? NO! So the gate locks shut after 3 crates.'
+            ],
+            explain: 'Bingo! 0→5→10→15. At 15 kg, "15 < 15" is FALSE, so the gate snaps shut after 3 crates!'
+          },
+          {
+            difficulty: 'Easy • Boundary Check',
+            type: 'gate-load',
+            prompt: 'Watch the symbol! Now the rule says ≤ (LESS THAN OR EQUAL TO 15 kg). Start at 0 kg, +5 kg per crate. How many crates pass now?',
+            ruleText: 'WHILE Weight ≤ 15 kg',
+            startVal: 0,
+            step: 5,
+            limit: 15,
+            op: '<=',
+            unit: 'kg',
+            correctCount: 4,
+            options: [3, 4, 5],
+            misconception: 'Less-Than vs Less-Or-Equal',
+            hints: [
+              'Look closely at ≤ ! It means "smaller OR EQUAL to 15" is still GREEN!',
+              'Check at 15 kg: is 15 ≤ 15? YES! One extra crate sneaks in, bringing weight to 20 kg!',
+              'Crates enter at 0, 5, 10, and 15 kg — that makes 4 crates total!'
+            ],
+            explain: 'Sharp eyes! Because ≤ allows 15, a 4th crate enters at 15 kg (pushing it to 20 kg) before the gate closes!'
+          },
+          {
+            difficulty: 'Medium • Zero-Run Surprise!',
+            type: 'gate-load',
+            prompt: 'SURPRISE TEST! The truck ALREADY has 25 kg on board, and the rule is WHILE Weight < 20 kg. How many NEW crates get loaded?',
+            ruleText: 'WHILE Weight < 20 kg',
+            startVal: 25,
+            step: 5,
+            limit: 20,
+            op: '<',
+            unit: 'kg',
+            correctCount: 0,
+            options: [0, 1, 4],
+            misconception: 'Zero-Iteration Loop',
+            hints: [
+              'Remember: the Gatekeeper checks the rule BEFORE loading even the very first crate!',
+              'Right now Weight is 25 kg. Ask the Gatekeeper: Is 25 < 20?',
+              '25 < 20 is FALSE right from the start! So the gate NEVER opens — 0 crates enter!'
+            ],
+            explain: 'WHOA — Zero-Run Loop mastered! If the rule starts FALSE, a while loop runs ZERO times!'
+          },
+          {
+            difficulty: 'Medium • Countdown Drain',
+            type: 'gate-drain',
+            prompt: 'Rocket Bot starts at 100% Battery. Each turbo jump uses -30%. Rule: WHILE Battery > 20%. How many jumps does Rocket Bot make?',
+            ruleText: 'WHILE Battery > 20%',
+            startVal: 100,
+            step: -30,
+            limit: 20,
+            op: '>',
+            unit: '%',
+            correctCount: 3,
+            options: [2, 3, 4],
+            misconception: 'Decreasing Condition Trace',
+            hints: [
+              'Check battery BEFORE each jump: 100% > 20% (Jump 1 → 70%). Keep going!',
+              'Jump 2 starts at 70% (> 20%) → drops to 40%. Jump 3 starts at 40% (> 20%) → drops to 10%.',
+              'At 10%, is 10 > 20? NO! Battery stops after 3 jumps (landing safely at 10%).'
+            ],
+            explain: 'Awesome tracing! 100% → 70% → 40% → 10%. Even though it drops below 20% during Jump 3, it started Jump 3 at 40% (> 20%), so 3 jumps happen!'
+          },
+          {
+            difficulty: 'Hard • Twin Lights (AND)',
+            type: 'gate-compound',
+            prompt: 'TWO rules must BOTH be green! WHILE Weight < 25 kg AND Crates < 3. Each crate is +6 kg. How many crates pass?',
+            ruleText: 'WHILE Weight < 25 kg  AND  Crates < 3',
+            startVal: 0,
+            step: 6,
+            limitWeight: 25,
+            limitCrates: 3,
+            correctCount: 3,
+            options: [3, 4, 5],
+            misconception: 'Compound AND Condition',
+            hints: [
+              'With AND, BOTH lights must be GREEN. If EITHER light turns RED, the gate shuts!',
+              'After 3 crates: Weight is 18 kg (< 25 is GREEN), but Crates is 3 (< 3 is RED!).',
+              'Since Crates < 3 turned RED first, the gate stops at 3 crates even though Weight had room!'
+            ],
+            explain: 'Brilliant! With AND, the FIRST rule to turn FALSE shuts the gate. Crates hit 3 before Weight hit 25!'
+          },
+          {
+            difficulty: 'Hard • Engineer the Gate!',
+            type: 'gate-slider',
+            prompt: 'YOUR TURN TO BUILD! Crates weigh +5 kg each (starting at 0 kg). Slide the Gate Limit so that EXACTLY 4 crates pass through!',
+            ruleText: 'WHILE Weight < [ ? ] kg',
+            startVal: 0,
+            step: 5,
+            targetCount: 4,
+            minLimit: 5,
+            maxLimit: 30,
+            validMin: 16,
+            validMax: 20,
+            misconception: 'Constructing Loop Boundary',
+            hints: [
+              'We want crates at 0 kg, 5 kg, 10 kg, and 15 kg to enter — and the gate to lock at 20 kg!',
+              'So 15 MUST be smaller than your limit, and 20 MUST NOT be smaller than your limit.',
+              'Try setting the Gate Limit to 20 kg (or any number from 16 to 20) and click TEST GATE!'
+            ],
+            explain: 'Master Engineer! At 15 kg it is still under the limit (Crate 4 enters → 20 kg), and at 20 kg the gate locks shut!'
+          }
+        ]
+      },
+      {
+        id: 1,
+        name: 'Counter or Gatekeeper?',
+        pill: 'WORLD 2',
+        pillClass: 'world-pill-2',
+        ruleTitle: 'Known Count = FOR, Unknown Wait = WHILE!',
+        ruleBody: 'Ask one magic question: "Do I know the EXACT number of turns before I start?" If YES → use a Counter Track (for). If NO — you must keep checking a rule → use a Gatekeeper (while)!',
+        ruleCode: 'for i in range(5):   vs.   while dice != 6:',
+        rounds: [
+          {
+            difficulty: 'Easy • Classic Counter',
+            type: 'sorter',
+            icon: '🎨',
+            title: 'Paint All 5 Fence Posts',
+            story: 'There are exactly 5 wooden fence posts standing in a neat row. Paint each one bright yellow!',
+            answer: 'for',
+            misconception: 'Choosing for vs while',
+            hints: [
+              'Ask the Magic Question: Do you ALREADY know how many turns this takes before starting?',
+              'Look at the story: "exactly 5 wooden fence posts." You can count 1, 2, 3, 4, 5 right away!',
+              'When you know the exact count upfront, pick the Counter Track (FOR)!'
+            ],
+            explain: 'Spot on! You know it is EXACTLY 5 posts before lifting the brush — classic Counter Track (FOR)!'
+          },
+          {
+            difficulty: 'Easy • Classic Gatekeeper',
+            type: 'sorter',
+            icon: '🎲',
+            title: 'Roll Until You Get a 6',
+            story: 'Keep rolling a lucky 6-sided die until it finally lands on 6!',
+            answer: 'while',
+            misconception: 'Choosing for vs while',
+            hints: [
+              'Could you get a 6 on Roll #1? Or Roll #11? Can you know the exact number of rolls beforehand?',
+              'Because dice are random, you must keep checking "Is it 6 yet?" after every roll.',
+              'Unknown number of turns = Gatekeeper Track (WHILE)!'
+            ],
+            explain: 'Yes! It might take 1 roll or 14 rolls — nobody knows ahead of time, so you need a WHILE loop!'
+          },
+          {
+            difficulty: 'Medium • Blindfolded Robot',
+            type: 'sorter',
+            icon: '🤖',
+            title: 'Walk Until You Touch the Wall',
+            story: 'A blindfolded robot is dropped in a mystery room. Keep taking 1 step forward until its bumper taps a wall!',
+            answer: 'while',
+            misconception: 'Choosing for vs while',
+            hints: [
+              'Does the robot know how many steps away the wall is before it starts walking?',
+              'No! It has to check its wall-sensor BEFORE every step.',
+              'Waiting for a sensor condition = Gatekeeper Track (WHILE)!'
+            ],
+            explain: 'Smart! Since the room size is unknown, the robot checks "WHILE wall not touched" before every step!'
+          },
+          {
+            difficulty: 'Medium • Class Roster',
+            type: 'sorter',
+            icon: '🌟',
+            title: 'Give 1 Sticker to Every Student in the List',
+            story: 'You hold a class list of 12 names. Walk down the list and hand 1 gold star to each student.',
+            answer: 'for',
+            misconception: 'Choosing for vs while',
+            hints: [
+              'Look at the class list — it has a fixed, known collection of 12 names.',
+              'Stepping once through every item in a known list is what a Counter Track was born for!',
+              'Pick Counter Track (FOR)!'
+            ],
+            explain: 'Exact match! Going through a known list of 12 students is a textbook FOR loop!'
+          },
+          {
+            difficulty: 'Hard • Secret Vault Password',
+            type: 'sorter',
+            icon: '🔐',
+            title: 'Ask for the Secret Password',
+            story: 'A vault asks the user for a password. Keep asking again and again until they type the right secret code!',
+            answer: 'while',
+            misconception: 'Input Validation Loop',
+            hints: [
+              'Will the user get it right on try #1, or make 4 typos first?',
+              'You cannot predict how many tries a human will take!',
+              'Any "keep asking until valid" pattern needs a Gatekeeper Track (WHILE)!'
+            ],
+            explain: 'Nailed it! Password checks and user menus are one of the #1 real-world uses of Python WHILE loops!'
+          },
+          {
+            difficulty: 'Hard • Mystery Jug Sensor',
+            type: 'sorter',
+            icon: '💧',
+            title: 'Fill a Mystery Jug Until the Beep',
+            story: 'An opaque jug sits under a faucet. Pour cup after cup until the smart sensor beeps FULL!',
+            answer: 'while',
+            misconception: 'Choosing for vs while',
+            hints: [
+              'Even though you pour 1 cup at a time, do you know how many cups fit inside the opaque jug?',
+              'Nope! You only stop when the sensor says FULL.',
+              'Keep going until a condition changes = Gatekeeper Track (WHILE)!'
+            ],
+            explain: 'Super! You don\'t know the jug\'s capacity in advance — you loop WHILE sensor is not FULL!'
+          }
+        ]
+      },
+      {
+        id: 2,
+        name: 'Trap Spotter',
+        pill: 'WORLD 3',
+        pillClass: 'world-pill-3',
+        ruleTitle: 'Every Loop Needs Progress Toward the Exit!',
+        ruleBody: 'An Infinite Loop happens when the rule NEVER turns False! Always check: does something inside the loop change in the RIGHT direction to reach the stop condition?',
+        ruleCode: 'distance += 1   # Must move toward the exit!',
+        rounds: [
+          {
+            difficulty: 'Easy • Missing Update',
+            type: 'trap',
+            machine: 'robot',
+            title: 'The Frozen Robot',
+            ruleText: 'WHILE position < 5 meters',
+            startLabel: 'Starts at 0 m',
+            actionLabel: 'Each turn: Move +0 m (Motor Unplugged!)',
+            isTrap: true,
+            fixOptions: [
+              { id: 'plug', label: '🔌 Plug Motor In (+1 m per turn)', correct: true },
+              { id: 'paint', label: '🎨 Paint Robot Red (+0 m per turn)', correct: false }
+            ],
+            misconception: 'Missing Loop Update',
+            hints: [
+              'Watch the robot\'s position number: 0... 0... 0... Is it ever reaching 5?',
+              'Because the change is +0 m, "0 < 5" stays TRUE forever!',
+              'First pick FOREVER TRAP, then click "Plug Motor In (+1 m)" so the robot makes progress!'
+            ],
+            explain: 'Trap defused! Without an update inside the loop, the variable never changes and the loop runs forever!'
+          },
+          {
+            difficulty: 'Easy • Safe Check!',
+            type: 'trap',
+            machine: 'bucket',
+            title: 'The Rainwater Bucket',
+            ruleText: 'WHILE water < 9 Liters',
+            startLabel: 'Starts at 0 L',
+            actionLabel: 'Each turn: Pour +3 L',
+            isTrap: false,
+            misconception: 'False Infinite Loop Alarm',
+            hints: [
+              'Don\'t guess blindly — trace it! Turn 1: 0 → 3 L. Turn 2: 3 → 6 L. Turn 3: 6 → 9 L.',
+              'At 9 L, ask: is 9 < 9? NO! It turns FALSE!',
+              'This machine is healthy — pick STOPS SAFELY!'
+            ],
+            explain: 'Clean check! 0 → 3 → 6 → 9 L. It reaches 9 L in 3 turns and stops safely!'
+          },
+          {
+            difficulty: 'Medium • Wrong Direction!',
+            type: 'trap',
+            machine: 'rocket',
+            title: 'The Upside-Down Rocket',
+            ruleText: 'WHILE altitude < 100 m',
+            startLabel: 'Starts at 50 m',
+            actionLabel: 'Each turn: Thrusters push -10 m (DOWN!)',
+            isTrap: true,
+            fixOptions: [
+              { id: 'flip', label: '🚀 Flip Thrusters to +20 m (UP!)', correct: true },
+              { id: 'bigger', label: '⬇️ Push Faster Down (-30 m)', correct: false }
+            ],
+            misconception: 'Wrong Update Direction',
+            hints: [
+              'Trace the altitude: 50 → 40 → 30 → 20... Is it getting closer to 100 m or farther away?',
+              'Going DOWN means altitude stays < 100 m forever!',
+              'Pick FOREVER TRAP, then flip the thrusters to +20 m (UP)!'
+            ],
+            explain: 'Liftoff saved! Changing a variable isn\'t enough — it must move IN THE RIGHT DIRECTION toward the stop rule!'
+          },
+          {
+            difficulty: 'Medium • The Sneaky != Leapfrog',
+            type: 'trap',
+            machine: 'frog',
+            title: 'The Jumping Frog Overshoot',
+            ruleText: 'WHILE spot != 5  (NOT equal to 5)',
+            startLabel: 'Starts at spot 0',
+            actionLabel: 'Each turn: Hop +2 spots (0 → 2 → 4 → 6 → 8...)',
+            isTrap: true,
+            fixOptions: [
+              { id: 'lt', label: '🔧 Change Rule to: spot < 5', correct: true },
+              { id: 'fast', label: '🐸 Hop +4 spots instead', correct: false }
+            ],
+            misconception: 'Exact Match != Overshoot',
+            hints: [
+              'List the spots the frog lands on: 0, 2, 4, 6, 8, 10... Does it EVER land on 5?',
+              'NO! It leaps right over 5! So "spot != 5" stays TRUE forever!',
+              'Pick FOREVER TRAP, then change the rule from != 5 to < 5 so overshooting still stops!'
+            ],
+            explain: 'GENIUS CATCH! Programmers prefer < or <= over != because stepping by 2 can jump right past an exact target!'
+          },
+          {
+            difficulty: 'Hard • Zero Net Change',
+            type: 'trap',
+            machine: 'tank',
+            title: 'The Leaky Water Tank',
+            ruleText: 'WHILE water < 20 L',
+            startLabel: 'Starts at 5 L',
+            actionLabel: 'Pump adds +5 L AND Hole leaks -5 L every turn!',
+            isTrap: true,
+            fixOptions: [
+              { id: 'patch', label: '🩹 Patch the Leak (Net +5 L per turn)', correct: true },
+              { id: 'pump', label: '🚰 Keep Both +5 L and -5 L', correct: false }
+            ],
+            misconception: 'Cancelling Updates',
+            hints: [
+              'Calculate the net change each turn: 5 + 5 - 5 = 5 L! It stays stuck at 5 L!',
+              'Even though two things happen inside the loop, they cancel each other out!',
+              'Pick FOREVER TRAP, then Patch the Leak!'
+            ],
+            explain: 'Slick debugging! Always check the NET change at the end of each loop turn!'
+          },
+          {
+            difficulty: 'Hard • Always-True Rule',
+            type: 'trap',
+            machine: 'heater',
+            title: 'The Runaway Oven',
+            ruleText: 'WHILE temp > 0°C',
+            startLabel: 'Starts at 30°C',
+            actionLabel: 'Each turn: Heat +10°C (30 → 40 → 50 → 60...)',
+            isTrap: true,
+            fixOptions: [
+              { id: 'rule', label: '🌡️ Fix Rule to: temp < 60°C', correct: true },
+              { id: 'hotter', label: '🔥 Heat +25°C per turn', correct: false }
+            ],
+            misconception: 'Always-True Condition',
+            hints: [
+              'The oven starts at 30°C and gets HOTTER (40, 50, 60...). Will it ever stop being > 0°C?',
+              'Never! Bigger numbers are ALWAYS > 0°C!',
+              'Pick FOREVER TRAP, then fix the rule to temp < 60°C so it stops when hot enough!'
+            ],
+            explain: 'Oven rescued! You just mastered all 4 classic infinite loop bugs that trip up real coders!'
+          }
+        ]
+      },
+      {
+        id: 3,
+        name: 'Signal Switchboard',
+        pill: 'WORLD 4',
+        pillClass: 'world-pill-4',
+        ruleTitle: 'Sentinel, CONTINUE (Skip), & BREAK (Eject)!',
+        ruleBody: 'Inside a while loop you have 3 superpowers: a STOP WORD (sentinel) ends cleanly, CONTINUE jumps over one bad turn without stopping, and BREAK smashes out immediately!',
+        ruleCode: 'if burnt: continue   |   if bomb: break',
+        rounds: [
+          {
+            difficulty: 'Easy • The Stop Ticket (Sentinel)',
+            type: 'switch-predict',
+            mode: 'sentinel',
+            prompt: 'Rule: Keep packing snacks WHILE item is NOT "🛑 STOP". Watch the belt below — how many snacks get packed into the box?',
+            belt: [
+              { emoji: '🍎', label: 'Apple', kind: 'good' },
+              { emoji: '🥨', label: 'Pretzel', kind: 'good' },
+              { emoji: '🧁', label: 'Cupcake', kind: 'good' },
+              { emoji: '🛑', label: 'STOP', kind: 'sentinel' },
+              { emoji: '🍩', label: 'Donut', kind: 'after' }
+            ],
+            options: [
+              { label: '3 Snacks (stops at 🛑)', value: 3, correct: true },
+              { label: '4 Snacks (packs Donut too)', value: 4, correct: false },
+              { label: '5 Items (packs 🛑 too)', value: 5, correct: false }
+            ],
+            misconception: 'Sentinel Value Stopping',
+            hints: [
+              'Read the items from left to right: Apple, Pretzel, Cupcake... then 🛑 STOP arrives!',
+              'When 🛑 STOP reaches the gate, the rule turns FALSE and the belt shuts off immediately.',
+              'Notice the Donut behind 🛑 STOP never enters! Answer: 3 Snacks.'
+            ],
+            explain: 'Yes! A special stop signal like "STOP" or "quit" is called a SENTINEL — it tells a while loop when to finish!'
+          },
+          {
+            difficulty: 'Easy • Jump Pad (CONTINUE)',
+            type: 'switch-predict',
+            mode: 'continue',
+            prompt: 'The Jump Pad (CONTINUE) bounces 1 burnt pizza OFF the belt, then keeps running the rest! How many GOOD pizzas reach the delivery box?',
+            belt: [
+              { emoji: '🍕', label: 'Cheese', kind: 'good' },
+              { emoji: '🔥', label: 'Burnt! (SKIP)', kind: 'skip' },
+              { emoji: '🍕', label: 'Veggie', kind: 'good' },
+              { emoji: '🍕', label: 'Pepperoni', kind: 'good' }
+            ],
+            options: [
+              { label: '1 Pizza (stopped at Burnt)', value: 1, correct: false },
+              { label: '3 Pizzas (skipped ONLY Burnt!)', value: 3, correct: true },
+              { label: '4 Pizzas (packed Burnt too)', value: 4, correct: false }
+            ],
+            misconception: 'Confusing continue with break',
+            hints: [
+              'A Jump Pad (CONTINUE) does NOT stop the belt! It only skips the ONE burnt pizza.',
+              'Cheese gets packed (1) → Burnt gets bounced! → Veggie packed (2) → Pepperoni packed (3)!',
+              '3 good pizzas make it into the delivery box!'
+            ],
+            explain: 'BOING! CONTINUE skips just the current turn and jumps right back to check the next item!'
+          },
+          {
+            difficulty: 'Medium • Red Eject Lever (BREAK)',
+            type: 'switch-predict',
+            mode: 'break',
+            prompt: 'DANGER! Pulling RED EJECT (BREAK) on the Glitter Bomb stops the ENTIRE belt right away! How many gems get packed?',
+            belt: [
+              { emoji: '💎', label: 'Ruby', kind: 'good' },
+              { emoji: '💎', label: 'Sapphire', kind: 'good' },
+              { emoji: '💣', label: 'Bomb! (EJECT)', kind: 'break' },
+              { emoji: '💎', label: 'Emerald', kind: 'after' },
+              { emoji: '💎', label: 'Gold', kind: 'after' }
+            ],
+            options: [
+              { label: '2 Gems (stops immediately at Bomb!)', value: 2, correct: true },
+              { label: '4 Gems (skips Bomb, packs rest)', value: 4, correct: false },
+              { label: '0 Gems', value: 0, correct: false }
+            ],
+            misconception: 'Confusing break with continue',
+            hints: [
+              'RED EJECT (BREAK) is an emergency shutdown — once pulled, NOTHING behind it runs!',
+              'Ruby (1) and Sapphire (2) pass before the Bomb triggers EJECT.',
+              'Emerald and Gold are left behind on the stopped belt. Answer: 2 Gems!'
+            ],
+            explain: 'BOOM! BREAK exits the entire loop on the spot — no more turns happen after it!'
+          },
+          {
+            difficulty: 'Medium • Pick the Right Gadget!',
+            type: 'switch-choose',
+            prompt: 'MISSION: Pack [🍎, 🍌, 🍇] and ONLY skip the rotten 🤢 apple — do NOT stop the belt! Which switch do you wire to the rotten apple?',
+            belt: [
+              { emoji: '🍎', label: 'Apple', kind: 'good' },
+              { emoji: '🤢', label: 'Rotten', kind: 'target' },
+              { emoji: '🍌', label: 'Banana', kind: 'good' },
+              { emoji: '🍇', label: 'Grapes', kind: 'good' }
+            ],
+            correctGadget: 'continue',
+            misconception: 'Choosing break vs continue',
+            hints: [
+              'Look at the mission target: Banana and Grapes AFTER the rotten apple MUST still get packed!',
+              'If you used RED EJECT (break), Banana and Grapes would never be packed.',
+              'Pick the JUMP PAD (continue) so only the rotten apple gets skipped!'
+            ],
+            explain: 'Perfect choice! Jump Pad (continue) skips the rotten apple and keeps the conveyor humming for Banana & Grapes!'
+          },
+          {
+            difficulty: 'Hard • Live Factory Operator!',
+            type: 'switch-live',
+            prompt: 'OPERATE THE BELT! Target Box needs ONLY [🤖, 🤖] — skip the cracked gear, and EJECT the moment the Sparking Battery appears!',
+            belt: [
+              { emoji: '🤖', label: 'Bot #1', expected: 'pack' },
+              { emoji: '⚙️', label: 'Cracked Gear', expected: 'continue' },
+              { emoji: '🤖', label: 'Bot #2', expected: 'pack' },
+              { emoji: '⚡', label: 'Spark Hazard!', expected: 'break' },
+              { emoji: '🤖', label: 'Bot #3 (Unreached)', expected: 'stopped' }
+            ],
+            misconception: 'Combined Control Flow',
+            hints: [
+              'Item 1 (Bot #1) → PACK! Item 2 (Cracked Gear) → JUMP PAD (skip it, keep going)!',
+              'Item 3 (Bot #2) → PACK! Now your box has [🤖, 🤖].',
+              'Item 4 (Spark Hazard) → RED EJECT! That safely halts the belt before Bot #3!'
+            ],
+            explain: 'PRO OPERATOR! You smoothly combined normal turns, CONTINUE (skip), and BREAK (emergency exit) in one live loop!'
+          },
+          {
+            difficulty: 'Hard • Code Superhero Match!',
+            type: 'code-bridge',
+            prompt: 'FINAL BOSS WARM-UP! Match each Factory Gadget to its real Python superhero keyword!',
+            pairs: [
+              { gadget: '🛑 Stop Word Ticket', code: 'while item != "STOP":', desc: 'Ends cleanly when stop word arrives' },
+              { gadget: '🦘 Jump Pad (Skip 1)', code: 'continue', desc: 'Skips current turn, checks next turn' },
+              { gadget: '🚨 Red Eject Lever', code: 'break', desc: 'Stops the entire loop immediately' }
+            ],
+            misconception: 'Connecting Concrete to Python Keywords',
+            hints: [
+              'Remember: "continue" sounds like "keep going to the next item!" (Jump Pad).',
+              '"break" means "break OUT of the whole loop right now!" (Red Eject Lever).',
+              'And checking item != "STOP" is our Stop Word Ticket!'
+            ],
+            explain: 'LEGENDARY! You already speak Python while-loop fluently — without even touching a textbook yet!'
+          }
+        ]
+      }
+    ];
+
+    /* ---------------------------------------------------------------------
+       6. APP RUNTIME STATE & SCREEN NAVIGATION
+       --------------------------------------------------------------------- */
+    let currentWorldIdx = 0;
+    let currentRoundIdx = 0;
+    let roundSolved = false;
+    let roundHadWrongAttempt = false;
+    let currentHintLevel = 0;
+    let liveSimState = {}; // per-round ephemeral animation/interaction state
+    let trapAnimTimer = null;
+
+    function initApp() {
+      // Render Launch Mascots
+      document.getElementById('launch-mascot').innerHTML = getMascotSVG('happy');
+      document.getElementById('complete-mascot').innerHTML = getMascotSVG('celebrating');
+      document.getElementById('teacher-student-input').value = suiteState.studentName || 'Explorer';
+      setFontScale(1, true);
+      buildTeacherAnswerKey();
+      updateGlobalUI();
+    }
+
+    function updateGlobalUI() {
+      const doneCount = Object.keys(suiteState.app1.completedRounds).length;
+      document.getElementById('header-stars').textContent = doneCount;
+      document.getElementById('launch-student-name').textContent = suiteState.studentName || 'Explorer';
+      document.getElementById('complete-student-name').textContent = suiteState.studentName || 'Explorer';
+      document.getElementById('complete-stars').textContent = `${doneCount}/24 ⭐`;
+
+      // Show Resume button if student has started
+      const resumeBtn = document.getElementById('btn-resume-launch');
+      if (doneCount > 0 && doneCount < 24) {
+        resumeBtn.classList.remove('hidden');
+      } else {
+        resumeBtn.classList.add('hidden');
+      }
+
+      // Update launch world badges
+      WORLDS.forEach((w, wi) => {
+        let count = 0;
+        w.rounds.forEach((_, ri) => {
+          if (suiteState.app1.completedRounds[`${wi}-${ri}`]) count++;
+        });
+        const badge = document.getElementById(`launch-w${wi}-badge`);
+        if (badge) {
+          badge.textContent = count === w.rounds.length ? `✅ ${count}/6 ⭐` : `${count}/6 ⭐`;
+          badge.classList.toggle('bg-[#34eba8]', count === w.rounds.length);
+        }
+      });
+
+      // Refresh Map Drawer & Diagnostics
+      renderMapDrawer();
+      updateTeacherDiagnostics();
+    }
+
+    function showScreen(name) {
+      clearInterval(trapAnimTimer);
+      ['launch', 'play', 'complete'].forEach((s) => {
+        document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== name);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showLaunchScreen() {
+      showScreen('launch');
+    }
+
+    function startArcade() {
+      AudioEngine.playStep(2);
+      jumpToWorld(0, 0);
+    }
+
+    function resumeArcade() {
+      AudioEngine.playStep(4);
+      jumpToWorld(suiteState.app1.lastWorld || 0, suiteState.app1.lastRound || 0);
+    }
+
+    function jumpToWorld(wIdx, rIdx = 0) {
+      currentWorldIdx = wIdx;
+      currentRoundIdx = rIdx;
+      showScreen('play');
+      renderCurrentRound();
+    }
+
+    function resetCurrentRound() {
+      AudioEngine.playStep(1);
+      renderCurrentRound();
+    }
+
+    function replayCurrentWorld() {
+      jumpToWorld(currentWorldIdx, 0);
+    }
+
+    function resetAllProgress() {
+      suiteState.app1 = createDefaultApp1State();
+      saveSuiteState();
+      showLaunchScreen();
+      AudioEngine.playStep(0);
+    }
+
+    /* ---------------------------------------------------------------------
+       7. FONT SCALE, FOCUS MODE & DRAWERS
+       --------------------------------------------------------------------- */
+    function setFontScale(scale, silent = false) {
+      document.documentElement.style.setProperty('--font-scale', scale);
+      [1, 1.14, 1.28].forEach((val, idx) => {
+        const btn = document.getElementById(`font-btn-${idx}`);
+        const active = Math.abs(val - scale) < 0.02;
+        btn.classList.toggle('bg-[#ffd60a]', active);
+        btn.classList.toggle('bg-white', !active);
+      });
+      if (!silent) AudioEngine.playStep(scale === 1 ? 0 : scale === 1.14 ? 2 : 4);
+    }
+
+    function toggleFocusMode() {
+      document.body.classList.toggle('focus-mode');
+      const isFocus = document.body.classList.contains('focus-mode');
+      document.getElementById('btn-focus').classList.toggle('bg-pop-mint', isFocus);
+      document.getElementById('btn-focus').classList.toggle('bg-pop-white', !isFocus);
+      AudioEngine.playStep(isFocus ? 5 : 2);
+    }
+
+    function toggleDrawer(id) {
+      const target = document.getElementById(id);
+      const willOpen = !target.classList.contains('open');
+      closeDrawers();
+      if (willOpen) {
+        target.classList.add('open');
+        AudioEngine.playStep(3);
+      }
+    }
+
+    function closeDrawers() {
+      document.querySelectorAll('.side-drawer').forEach((d) => d.classList.remove('open'));
+    }
+
+    function renderMapDrawer() {
+      const container = document.getElementById('map-world-list');
+      container.innerHTML = WORLDS.map((w, wi) => {
+        const pips = w.rounds.map((_, ri) => {
+          const done = suiteState.app1.completedRounds[`${wi}-${ri}`];
+          const active = (wi === currentWorldIdx && ri === currentRoundIdx && !document.getElementById('screen-play').classList.contains('hidden'));
+          return `
+            <button onclick="jumpToWorld(${wi}, ${ri}); closeDrawers();"
+              class="w-11 h-11 rounded-xl border-[3px] border-zinc-900 font-round font-bold text-base flex items-center justify-center transition hover:-translate-y-0.5
+              ${done ? 'bg-[#34eba8]' : active ? 'bg-[#ffd60a]' : 'bg-white'}">
+              ${done ? '⭐' : ri + 1}
+            </button>`;
+        }).join('');
+        return `
+          <div class="comic-panel p-4 bg-white space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-0.5 rounded-full border-2 border-zinc-900 font-comic text-xl ${w.pillClass}">${w.pill}</span>
+              <span class="font-round font-bold text-lg">${w.name}</span>
+            </div>
+            <div class="flex flex-wrap gap-2">${pips}</div>
+          </div>`;
+      }).join('');
+    }
+
+    /* ---------------------------------------------------------------------
+       8. ROUND RENDERER & PROGRESSION CONTROLLER
+       --------------------------------------------------------------------- */
+    function renderCurrentRound() {
+      clearInterval(trapAnimTimer);
+      const world = WORLDS[currentWorldIdx];
+      const round = world.rounds[currentRoundIdx];
+
+      roundSolved = false;
+      roundHadWrongAttempt = false;
+      currentHintLevel = 0;
+      liveSimState = {};
+
+      suiteState.app1.lastWorld = currentWorldIdx;
+      suiteState.app1.lastRound = currentRoundIdx;
+      saveSuiteState();
+
+      // Update Mission Ribbon
+      const pill = document.getElementById('stage-world-pill');
+      pill.textContent = world.pill;
+      pill.className = `px-4 py-1 rounded-full border-[3px] border-zinc-900 font-comic text-2xl tracking-wider shadow-[3px_3px_0_#18181b] ${world.pillClass}`;
+      document.getElementById('stage-world-title').textContent = world.name;
+      document.getElementById('stage-difficulty-tag').textContent = `Round ${currentRoundIdx + 1} of ${world.rounds.length} • ${round.difficulty}`;
+
+      // Render Round Pips
+      document.getElementById('round-pips').innerHTML = world.rounds.map((_, idx) => {
+        const done = suiteState.app1.completedRounds[`${currentWorldIdx}-${idx}`];
+        const isCurrent = idx === currentRoundIdx;
+        return `<button onclick="jumpToWorld(${currentWorldIdx}, ${idx})" title="Round ${idx + 1}"
+          class="w-8 h-8 rounded-full border-[2.5px] border-zinc-900 font-round font-bold text-sm flex items-center justify-center transition
+          ${isCurrent ? 'bg-[#ffd60a] scale-110 shadow-[2px_2px_0_#18181b]' : done ? 'bg-[#34eba8]' : 'bg-zinc-100'}">
+          ${done ? '★' : idx + 1}
+        </button>`;
+      }).join('');
+
+      // Reset Controls
+      document.getElementById('btn-next-round').classList.add('hidden');
+      document.getElementById('world-complete-banner').classList.add('hidden');
+      document.getElementById('hint-level-pill').classList.add('hidden');
+      document.getElementById('btn-hint').disabled = false;
+      document.getElementById('hint-count-left').textContent = round.hints.length;
+
+      // Default Mascot Greeting
+      setMascot('curious', round.prompt);
+
+      // Dispatch to the specific World Interactive Renderer
+      const stage = document.getElementById('interactive-stage');
+      if (round.type === 'gate-load' || round.type === 'gate-drain') {
+        renderGatePredictStage(stage, round);
+      } else if (round.type === 'gate-compound') {
+        renderGateCompoundStage(stage, round);
+      } else if (round.type === 'gate-slider') {
+        renderGateSliderStage(stage, round);
+      } else if (round.type === 'sorter') {
+        renderSorterStage(stage, round);
+      } else if (round.type === 'trap') {
+        renderTrapStage(stage, round);
+      } else if (round.type === 'switch-predict') {
+        renderSwitchPredictStage(stage, round);
+      } else if (round.type === 'switch-choose') {
+        renderSwitchChooseStage(stage, round);
+      } else if (round.type === 'switch-live') {
+        renderSwitchLiveStage(stage, round);
+      } else if (round.type === 'code-bridge') {
+        renderCodeBridgeStage(stage, round);
+      }
+    }
+
+    function showNextHint() {
+      const round = WORLDS[currentWorldIdx].rounds[currentRoundIdx];
+      if (currentHintLevel >= round.hints.length) return;
+      const hintText = round.hints[currentHintLevel];
+      currentHintLevel++;
+      suiteState.app1.hintsUsed++;
+      saveSuiteState();
+
+      AudioEngine.playStep(currentHintLevel + 2);
+      const pill = document.getElementById('hint-level-pill');
+      pill.textContent = `HINT ${currentHintLevel}/${round.hints.length}`;
+      pill.classList.remove('hidden');
+      setMascot('thinking', `<span class="text-[#7c3aed]">💡 Hint ${currentHintLevel}:</span> ${hintText}`);
+
+      const left = round.hints.length - currentHintLevel;
+      document.getElementById('hint-count-left').textContent = left;
+      if (left <= 0) document.getElementById('btn-hint').disabled = true;
+    }
+
+    function recordWrongAttempt(misconceptionTag, helpfulMessage) {
+      roundHadWrongAttempt = true;
+      suiteState.app1.attempts++;
+      if (misconceptionTag) {
+        suiteState.app1.misconceptions[misconceptionTag] = (suiteState.app1.misconceptions[misconceptionTag] || 0) + 1;
+      }
+      saveSuiteState();
+      AudioEngine.playGentleNudge();
+      showSFX('TRACE IT!', '#33d1ff');
+      setMascot('encouraging', helpfulMessage);
+    }
+
+    function markRoundSolved(sfxWord = 'NAILED IT!') {
+      if (roundSolved) return;
+      roundSolved = true;
+      suiteState.app1.attempts++;
+      const key = `${currentWorldIdx}-${currentRoundIdx}`;
+      suiteState.app1.completedRounds[key] = true;
+      if (!roundHadWrongAttempt) {
+        suiteState.app1.firstTryRounds[key] = true;
+      }
+      saveSuiteState();
+
+      const world = WORLDS[currentWorldIdx];
+      const round = world.rounds[currentRoundIdx];
+
+      AudioEngine.playSuccess();
+      showSFX(sfxWord, '#34eba8');
+      setMascot('celebrating', `🌟 <strong>${round.explain}</strong>`);
+
+      // Refresh pips immediately
+      const pipButtons = document.querySelectorAll('#round-pips button');
+      if (pipButtons[currentRoundIdx]) {
+        pipButtons[currentRoundIdx].textContent = '★';
+        pipButtons[currentRoundIdx].classList.add('bg-[#34eba8]');
+      }
+
+      // If final round of world, reveal inline Secret Rule Discovery Banner
+      if (currentRoundIdx === world.rounds.length - 1) {
+        AudioEngine.playWorldFanfare();
+        fireConfetti();
+        const banner = document.getElementById('world-complete-banner');
+        document.getElementById('world-rule-title').textContent = world.ruleTitle;
+        document.getElementById('world-rule-body').textContent = world.ruleBody;
+        document.getElementById('world-rule-code').textContent = world.ruleCode;
+        const nextBtn = document.getElementById('btn-continue-world');
+        if (currentWorldIdx < WORLDS.length - 1) {
+          nextBtn.textContent = `JUMP TO WORLD ${currentWorldIdx + 2}: ${WORLDS[currentWorldIdx + 1].name.toUpperCase()} ➡️`;
+        } else {
+          nextBtn.textContent = '🏆 CLAIM GATEKEEPER MASTER BADGE! ➡️';
+        }
+        banner.classList.remove('hidden');
+        banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        const nextBtn = document.getElementById('btn-next-round');
+        nextBtn.textContent = `NEXT: ROUND ${currentRoundIdx + 2} ➡️`;
+        nextBtn.classList.remove('hidden');
+      }
+    }
+
+    function advanceRound() {
+      AudioEngine.playStep(5);
+      if (currentRoundIdx < WORLDS[currentWorldIdx].rounds.length - 1) {
+        currentRoundIdx++;
+        renderCurrentRound();
+      } else {
+        goNextWorld();
+      }
+    }
+
+    function goNextWorld() {
+      AudioEngine.playStep(6);
+      if (currentWorldIdx < WORLDS.length - 1) {
+        currentWorldIdx++;
+        currentRoundIdx = 0;
+        renderCurrentRound();
+      } else {
+        showScreen('complete');
+        fireConfetti();
+        AudioEngine.playWorldFanfare();
+      }
+    }
+
+    /* =====================================================================
+       WORLD 1 ENGINE: GREEN-LIGHT GATE (Visual Conveyor + Live Gate Check)
+       ===================================================================== */
+    function checkGateRule(val, op, limit) {
+      if (op === '<') return val < limit;
+      if (op === '<=') return val <= limit;
+      if (op === '>') return val > limit;
+      return false;
+    }
+
+    function renderGatePredictStage(stage, round) {
+      const isDrain = round.type === 'gate-drain';
+      liveSimState = { val: round.startVal, count: 0, running: false };
+      const startOpen = checkGateRule(round.startVal, round.op, round.limit);
+
+      stage.innerHTML = `
+        <!-- Big Comic Rule Sign -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-[#fff7cc] border-[3.5px] border-zinc-900 rounded-2xl p-4 shadow-[4px_4px_0_#18181b]">
+          <div>
+            <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-zinc-600">GATEKEEPER RULE</div>
+            <div class="font-comic text-3xl sm:text-4xl text-zinc-900 tracking-wide">${round.ruleText}</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="px-4 py-2 rounded-xl bg-white border-[3px] border-zinc-900 text-center">
+              <div class="text-xs font-extrabold text-zinc-500">CURRENT</div>
+              <div id="gate-val-readout" class="font-round font-bold text-2xl sm:text-3xl text-[#ff5719]">${round.startVal}${round.unit}</div>
+            </div>
+            <div class="px-4 py-2 rounded-xl bg-white border-[3px] border-zinc-900 text-center">
+              <div class="text-xs font-extrabold text-zinc-500">${isDrain ? 'JUMPS' : 'CRATES IN'}</div>
+              <div id="gate-count-readout" class="font-round font-bold text-2xl sm:text-3xl text-[#0077b6]">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2.5D Conveyor & Mechanical Gate Arena -->
+        <div class="relative rounded-2xl border-[3.5px] border-zinc-900 bg-gradient-to-b from-[#d8f3ff] to-[#f4fbff] p-4 sm:p-5 overflow-hidden">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <!-- Incoming Items + Live Gate Light -->
+            <div class="md:col-span-5 flex flex-col items-center justify-center gap-2">
+              <div id="gate-light-badge" class="px-4 py-1.5 rounded-full border-[3px] border-zinc-900 font-comic text-2xl shadow-[3px_3px_0_#18181b] ${startOpen ? 'bg-[#34eba8]' : 'bg-[#ff5e57] text-white'}">
+                ${startOpen ? '🟢 GATE OPEN (TRUE)' : '🔴 GATE LOCKED (FALSE)'}
+              </div>
+              <div class="text-center font-extrabold text-base sm:text-lg text-zinc-800">
+                Each ${isDrain ? 'Turbo Jump' : 'Crate'}: <span class="px-2 py-0.5 rounded-lg bg-[#ffd60a] border-2 border-zinc-900">${round.step > 0 ? '+' : ''}${round.step}${round.unit}</span>
+              </div>
+              <div id="gate-check-log" class="w-full bg-white border-2 border-zinc-900 rounded-xl p-2.5 text-center font-round font-bold text-base text-zinc-800 min-h-[46px]">
+                Ready! Predict first OR click "Test 1 Step" to watch!
+              </div>
+            </div>
+
+            <!-- Visual Gate Arm + Inside Truck Box -->
+            <div class="md:col-span-7 flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-3">
+                <!-- Mechanical Gate Arm -->
+                <div class="flex flex-col items-center">
+                  <div id="gate-arm" class="w-4 h-24 rounded-full border-[3px] border-zinc-900 transition-transform duration-300 origin-bottom ${startOpen ? 'bg-[#34eba8] -rotate-45' : 'bg-[#ff5e57] rotate-0'}"></div>
+                  <div class="w-10 h-6 rounded-t-lg bg-zinc-800 border-2 border-zinc-900"></div>
+                </div>
+                <!-- Loaded Crates / Jumps Bin -->
+                <div class="flex-1 min-h-[110px] rounded-2xl border-[3.5px] border-dashed border-zinc-900 bg-white/90 p-3 flex flex-wrap items-center justify-center gap-2" id="gate-bin">
+                  <span class="font-bold text-zinc-400 text-base">${isDrain ? 'Rocket Jumps appear here 🚀' : 'Loaded Crates appear here 📦'}</span>
+                </div>
+              </div>
+              <!-- Conveyor Track -->
+              <div id="gate-belt" class="h-5 rounded-full border-[3px] border-zinc-900 conveyor-track"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 1: Hands-On Tinker OR Direct Prediction -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div class="lg:col-span-5 flex flex-wrap gap-2.5">
+            <button id="btn-gate-step" onclick="runGateStep()" class="btn-pop bg-pop-cyan px-5 py-3 text-lg flex-1">
+              🔬 Test 1 Step
+            </button>
+            <button onclick="resetGateSim()" class="btn-pop btn-sm bg-pop-white px-4 text-base">
+              ↺ Reset Sim
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 bg-[#fffdf5] border-[3px] border-zinc-900 rounded-2xl p-3">
+            <span class="font-round font-bold text-lg text-zinc-900 px-1 shrink-0">🎯 Your Answer:</span>
+            <div class="flex flex-wrap gap-2 flex-1">
+              ${round.options.map((opt) => `
+                <button onclick="submitGateAnswer(${opt}, this)" class="btn-pop bg-pop-yellow px-5 py-2.5 text-xl flex-1 min-w-[92px]">
+                  ${opt} ${isDrain ? (opt === 1 ? 'Jump' : 'Jumps') : (opt === 1 ? 'Crate' : 'Crates')}
+                </button>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function runGateStep() {
+      const round = WORLDS[currentWorldIdx].rounds[currentRoundIdx];
+      const isDrain = round.type === 'gate-drain';
+      const isOpen = checkGateRule(liveSimState.val, round.op, round.limit);
+      const log = document.getElementById('gate-check-log');
+      const bin = document.getElementById('gate-bin');
+      const arm = document.getElementById('gate-arm');
+      const light = document.getElementById('gate-light-badge');
+      const belt = document.getElementById('gate-belt');
+
+      if (!isOpen) {
+        AudioEngine.playGentleNudge();
+        log.innerHTML = `🛑 Check: <strong>${liveSimState.val}${round.unit} ${round.op} ${round.limit}${round.unit}</strong> is <span class="text-rose-600">FALSE</span>! Gate stays LOCKED!`;
+        arm.className = 'w-4 h-24 rounded-full border-[3px] border-zinc-900 transition-transform duration-300 origin-bottom bg-[#ff5e57] rotate-0';
+        light.textContent = '🔴 GATE LOCKED (FALSE)';
+        light.className = 'px-4 py-1.5 rounded-full border-[3px] border-zinc-900 font-comic text-2xl shadow-[3px_3px_0_#18181b] bg-[#ff5e57] text-white';
+        return;
+      }
+
+      // Open! Let 1 item pass and update value
+      const before = liveSimState.val;
+      liveSimState.count++;
+      liveSimState.val += round.step;
+      AudioEngine.playStep(liveSimState.count);
+      belt.classList.add('conveyor-moving');
+      setTimeout(() => belt.classList.remove('conveyor-moving'), 550);
+
+      if (liveSimState.count === 1) bin.innerHTML = '';
+      bin.innerHTML += `
+        <div class="sfx-burst px-3 py-2 rounded-xl border-[3px] border-zinc-900 bg-[#ffd60a] shadow-[3px_3px_0_#18181b] font-round font-bold text-lg flex items-center gap-1">
+          <span>${isDrain ? '🚀' : '📦'}</span> #${liveSimState.count}
+        </div>`;
+
+      document.getElementById('gate-val-readout').textContent = `${liveSimState.val}${round.unit}`;
+      document.getElementById('gate-count-readout').textContent = liveSimState.count;
+
+      const stillOpen = checkGateRule(liveSimState.val, round.op, round.limit);
+      log.innerHTML = `✅ Checked <strong>${before}${round.unit} ${round.op} ${round.limit}${round.unit}</strong> (TRUE!) → Now <strong>${liveSimState.val}${round.unit}</strong>`;
+
+      if (!stillOpen) {
+        arm.className = 'w-4 h-24 rounded-full border-[3px] border-zinc-900 transition-transform duration-300 origin-bottom bg-[#ff5e57] rotate-0';
+        light.textContent = '🔴 GATE LOCKED (FALSE)';
+        light.className = 'px-4 py-1.5 rounded-full border-[3px] border-zinc-900 font-comic text-2xl shadow-[3px_3px_0_#18181b] bg-[#ff5e57] text-white';
+      }
+    }
+
+    function resetGateSim() {
+      const round = WORLDS[currentWorldIdx].rounds[currentRoundIdx];
+      renderGatePredictStage(document.getElementById('interactive-stage'), round);
+      AudioEngine.playStep(0);
+    }
+
+    function submitGateAnswer(val, btn) {
+      if (roundSolved) return;
+      const round = WORLDS[currentWorldIdx].rounds[currentRoundIdx];
+      if (val === round.correctCount) {
+        btn.classList.remove('bg-pop-yellow');
+        btn.classList.add('bg-pop-mint');
+        // Auto-finish simulation visually if student predicted straight away!
+        while (checkGateRule(liveSimState.val, round.op, round.limit) && liveSimState.count < 10) {
+          runGateStep();
+        }
+        markRoundSolved('GATE MASTERED!');
+      } else {
+        btn.classList.remove('bg-pop-yellow');
+        btn.classList.add('bg-pop-pink');
+        recordWrongAttempt(
+          round.misconception,
+          `Almost! Try clicking <strong>"🔬 Test 1 Step"</strong> to watch the Gatekeeper check <code>${round.ruleText}</code> before each turn!`
+        );
+      }
+    }
+
+    // World 1 Round 5: Compound AND Gate
+    function renderGateCompoundStage(stage, round) {
+      liveSimState = { weight: 0, crates: 0 };
+      stage.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div id="comp-light-1" class="comic-panel p-4 bg-[#dcffef] flex items-center justify-between">
+            <div>
+              <div class="text-xs font-extrabold text-zinc-600">RULE 1</div>
+              <div class="font-comic text-3xl">Weight &lt; 25 kg</div>
+            </div>
+            <div class="text-right">
+              <div id="comp-w-val" class="font-round font-bold text-3xl text-emerald-700">0 kg</div>
+              <div id="comp-w-status" class="font-extrabold text-sm">🟢 TRUE</div>
+            </div>
+          </div>
+          <div id="comp-light-2" class="comic-panel p-4 bg-[#dcffef] flex items-center justify-between">
+            <div>
+              <div class="text-xs font-extrabold text-zinc-600">RULE 2 (AND!)</div>
+              <div class="font-comic text-3xl">Crates &lt; 3</div>
+            </div>
+            <div class="text-right">
+              <div id="comp-c-val" class="font-round font-bold text-3xl text-emerald-700">0</div>
+              <div id="comp-c-status" class="font-extrabold text-sm">🟢 TRUE</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border-[3.5px] border-zinc-900 bg-[#eef8ff] p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div id="comp-bin" class="flex flex-wrap gap-2 items-center min-h-[68px]">
+            <span class="font-bold text-zinc-500">Each crate is +6 kg. Click "Test 1 Crate" or predict!</span>
+          </div>
+          <button onclick="stepCompoundGate()" class="btn-pop bg-pop-cyan px-5 py-3 text-lg shrink-0">📦 Test 1 Crate (+6 kg)</button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-[#fff7cc] border-[3px] border-zinc-900 rounded-2xl p-3.5">
+          <span class="font-round font-bold text-xl px-1">🎯 Total Crates That Pass:</span>
+          <div class="flex flex-wrap gap-2.5 flex-1">
+            ${round.options.map((opt) => `
+              <button onclick="submitCompoundAnswer(${opt}, this)" class="btn-pop bg-pop-yellow px-6 py-3 text-xl flex-1">
+                ${opt} Crates
+              </button>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function stepCompoundGate() {
+      const round = WORLDS[currentWorldIdx].rounds[currentRoundIdx];
+      const r1 = liveSimState.weight < round.limitWeight;
+      const r2 = liveSimState.crates < round.limitCrates;
+      if (!(r1 && r2)) {
+        AudioEngine.playGentleNudge();
+        showSFX('GATE LOCKED!', '#ff5e57');
+        return;
+      }
+      liveSimState.crates++;
+      liveSimState.weight += round.step;
+      AudioEngine.playStep(liveSimState.crates);
+
+      const bin = document.getElementById('comp-bin');
+      if (liveSimState.crates === 1) bin.innerHTML = '';
+      bin.innerHTML += `<span class="sfx-burst px-3.5 py-2 rounded-xl bg-[#ffd60a] border-[3px] border-zinc-900 font-round font-bold text-lg">📦 #${liveSimState.crates} (${liveSimState.weight}kg)</span>`;
+
+      const n1 = liveSimState.weight < round.limitWeight;
+      const n2 = liveSimState.crates < round.limitCrates;
+      document.getElementById('comp-w-val').textContent = `${liveSimState.weight} kg`;
+      document.getElementById('comp-w-status').textContent = n1 ? '🟢 TRUE' : '🔴 FALSE';
+      document.getElementById('comp-light-1').className = `comic-panel p-4 flex items-center justify-between ${n1 ? 'bg-[#dcffef]' : 'bg-[#ffe3e3]'}`;
+
+      document.getElementById('comp-c-val').textContent = `${liveSimState.crates}`;
+      document.getElementById('comp-c-status').textContent = n2 ? '🟢 TRUE' : '🔴 FALSE';
+      document.getElementById('comp-light-2').className = `comic-panel p-4 flex items-center justify-between ${n2 ? 'bg-[#dcffef]' : 'bg-[#ffe3e3]'}`;
+    }
+
+    function submitCompoundAnswer(val, btn) {
+      if (roundSolved) return;
+      const round = WORLDS[currentWorldIdx].rounds[currentRoundIdx];
+      if (val === round.correctCount) {
+        btn.classList.remove('bg-pop-yellow');
+        btn.classList.add('bg-pop-mint');
+        while (liveSimState.weight < round.limitWeight && liveSimState.crates < round.limitCrates) {
+          stepCompoundGate();
+        }
+        markRoundSolved('TWIN LIGHTS!');
+      } else {
+        btn.classList.remove('bg-pop-yellow');
+        btn.classList.add('bg-pop-pink');
+        recordWrongAttempt(round.misconception, 'Check BOTH boxes! With <strong>AND</strong>, if even ONE light turns red, the gate locks shut! Tap "Test 1 Crate" to see which light turns red first.');
+      }
+    }
+
+    // World 1 Round 6: Build-the-Rule Slider
+    function renderGateSliderStage(stage, round) {
+      liveSimState = { limit: 10 };
+      stage.innerHTML = `
+        <div class="comic-panel p-5 bg-[#fff7cc] space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="font-comic text-3xl sm:text-4xl text-zinc-900">
+              WHILE Weight &lt; <span id="slider-limit-display" class="px-3 py-1 rounded-xl bg-[#ff6b2b] text-white border-[3px] border-zinc-900">10</span> kg
+            </div>
+            <div class="px-4 py-2 rounded-xl bg-white border-[3px] border-zinc-900 font-round font-bold text-xl">
+              🎯 Goal: <span class="text-[#059669]">EXACTLY 4 Crates</span> (+5 kg each)
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <input id="gate-limit-slider" type="range" min="${round.minLimit}" max="${round.maxLimit}" value="10" class="comic-slider" oninput="updateSliderLimit(this.value)" />
+            <div class="flex justify-between font-round font-bold text-base text-zinc-700">
+              <span>5 kg</span><span>10 kg</span><span>15 kg</span><span>20 kg</span><span>25 kg</span><span>30 kg</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border-[3.5px] border-zinc-900 bg-[#eef8ff] p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div id="slider-result-bin" class="flex flex-wrap gap-2 items-center min-h-[60px]">
+              <span class="font-bold text-zinc-600 text-lg">Adjust the slider above, then hit <strong>TEST GATE</strong>!</span>
+            </div>
+            <button onclick="testGateSlider()" class="btn-pop bg-pop-orange px-7 py-3.5 text-2xl font-comic tracking-wider">
+              ⚡ TEST GATE!
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateSliderLimit(val) {
+      liveSimState.limit = Number(val);
+      document.getElementById('slider-limit-display').textContent = val;
+      AudioEngine.playStep(Math.floor((val - 5) / 3));
+    }
+
+    function testGateSlider() {
+      if (roundSolved) return;
+      const round = WORLDS[currentWorldIdx].rounds[currentRoundIdx];
+      const limit = liveSimState.limit;
+      let w = 0;
+      let count = 0;
+      const items = [];
+      while (w < limit && count < 10) {
+        count++;
+        w += round.step;
+        items.push(`<span class="sfx-burst px-3.5 py-2 rounded-xl bg-[#ffd60a] border-[3px] border-zinc-900 font-round font-bold text-lg">📦 #${count} (${w}kg)</span>`);
+      }
+
+      document.getElementById('slider-result-bin').innerHTML =
+        items.join('') +
+        `<span class="px-3.5 py-2 rounded-xl bg-zinc-900 text-white font-round font-bold text-lg">🛑 Stopped at ${w} kg (${count} crates)</span>`;
+
+      if (count === round.targetCount) {
+        markRoundSolved('ENGINEERED!');
+      } else {
+        const hintDir = count < round.targetCount ? 'too few — slide the limit HIGHER!' : 'too many — slide the limit LOWER!';
+        recordWrongAttempt(round.misconception, `That let <strong>${count} crates</strong> in (${hintDir})`);
+      }
+    }
+
+    /* =====================================================================
+       WORLD 2 ENGINE: COUNTER (FOR) VS. GATEKEEPER (WHILE) SORTER
+       ===================================================================== */
+    function renderSorterStage(stage, round) {
+      stage.innerHTML = `
+        <div class="max-w-3xl mx-auto space-y-5">
+          <!-- Big Tactile Comic Scenario Card -->
+          <div id="sorter-card" class="comic-panel p-6 sm:p-8 bg-gradient-to-br from-[#ffffff] to-[#fff9d6] text-center space-y-3 transition-transform duration-300">
+            <div class="w-24 h-24 mx-auto rounded-3xl bg-[#00c2ff] border-[3.5px] border-zinc-900 shadow-[4px_4px_0_#18181b] flex items-center justify-center text-6xl">
+              ${round.icon}
+            </div>
+            <h3 class="font-comic text-4xl sm:text-5xl text-zinc-900 tracking-wide">${round.title}</h3>
+            <p class="font-extrabold text-xl sm:text-2xl text-zinc-800 leading-snug max-w-2xl mx-auto">${round.story}</p>
+            <div class="inline-block px-4 py-1.5 rounded-full bg-purple-100 border-2 border-zinc-900 font-round font-bold text-base text-purple-900">
+              🤔 Magic Question: Do we know the EXACT number of turns BEFORE we start?
+            </div>
+          </div>
+
+          <!-- Two Big Color-Pop Sorting Tracks -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button id="sort-btn-for" onclick="submitSorter('for')" class="btn-pop bg-pop-cyan p-5 flex-col text-center min-h-[120px]">
+              <span class="font-comic text-3xl sm:text-4xl">🔢 COUNTER TRACK (FOR)</span>
+              <span class="font-round font-bold text-base sm:text-lg opacity-90">YES! I know the exact count or list upfront!</span>
+            </button>
+
+            <button id="sort-btn-while" onclick="submitSorter('while')" class="btn-pop bg-pop-orange p-5 flex-col text-center min-h-[120px]">
+              <span class="font-comic text-3xl sm:text-4xl">🚧 GATEKEEPER (WHILE)</span>
+              <span class="font-round font-bold text-base sm:text-lg opacity-95">NO! Keep checking a rule until it stops!</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitSorter(choice) {
+      if (roundSolved) return;
+      const round = WORLDS[currentWorldIdx].rounds[currentRoundIdx];
+      const card = document.getElementById('sorter-card');
+      if (choice === round.answer) {
+        card.style.transform = choice === 'for' ? 'translateX(-12px) rotate(-2deg)' : 'translateX(12px) rotate(2deg)';
+        document.getElementById(`sort-btn-${choice}`).classList.add('ring-4', 'ring-zinc-900');
+        markRoundSolved(choice === 'while' ? 'WHILE GATE!' : 'FOR TRACK!');
+      } else {
+        recordWrongAttempt(
+          round.misconception,
+          choice === 'for'
+            ? 'Hmm! Think again: can you promise the exact number of turns BEFORE starting this task? Try the other track!'
+            : 'Look closely at the numbers in the story — we ALREADY know the exact count before we begin!'
+        );
+      }
+    }
+
+    /* =====================================================================
+       WORLD 3 ENGINE: TRAP SPOTTER (Live Animated Machine + Gear Repair)
+       ===================================================================== */
+    function renderTrapStage(stage, round) {
+      liveSimState = { step: 0, diagnosed: false, repaired: false };
+
+      stage.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- Animated Machine Viewport -->
+          <div class="lg:col-span-7 comic-panel p-4 sm:p-5 bg-gradient-to-b from-[#eef8ff] to-[#ffffff] flex flex-col justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3.5 py-1 rounded-xl bg-[#ffd60a] border-[3px] border-zinc-900 font-comic text-2xl">${round.title}</span>
+              <span id="trap-cycle-badge" class="px-3 py-1 rounded-full bg-zinc-900 text-[#34eba8] font-mono font-bold text-base">Cycle: 0</span>
+            </div>
+
+            <!-- Live Machine Canvas -->
+            <div id="trap-visual" class="rounded-2xl border-[3px] border-zinc-900 bg-white p-4 min-h-[165px] flex flex-col items-center justify-center gap-3">
+              ${buildMachineGraphic(round, 0, false)}
+            </div>
+
+            <!-- Rule + Action Blueprint -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-base font-extrabold">
+              <div class="p-3 rounded-xl bg-[#fff7cc] border-[2.5px] border-zinc-900">
+                <div class="text-xs text-zinc-600 uppercase">Stop Rule</div>
+                <div class="text-lg text-zinc-900">${round.ruleText}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[#ffe3f0] border-[2.5px] border-zinc-900">
+                <div class="text-xs text-zinc-600 uppercase">Inside Loop (${round.startLabel})</div>
+                <div id="trap-action-text" class="text-lg text-zinc-900">${round.actionLabel}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Diagnostic & Repair Console -->
+          <div class="lg:col-span-5 flex flex-col justify-center gap-4">
+            <div id="trap-step1-box" class="comic-panel p-5 bg-[#fffdf5] space-y-3">
+              <div class="font-comic text-3xl text-zinc-900">STEP 1: DIAGNOSE IT!</div>
+              <p class="font-bold text-lg text-zinc-700">Watch the live machine on the left. Will it finish cleanly, or loop FOREVER?</p>
+              <div class="flex flex-col gap-3">
+                <button onclick="diagnoseTrap(false)" class="btn-pop bg-pop-mint px-5 py-3.5 text-xl w-full">
+                  ✅ STOPS SAFELY
+                </button>
+                <button onclick="diagnoseTrap(true)" class="btn-pop bg-pop-pink px-5 py-3.5 text-xl w-full">
+                  🌀 FOREVER TRAP! (Infinite Loop)
+                </button>
+              </div>
+            </div>
+
+            <!-- Step 2: Repair Panel (Unlocks when Trap is caught) -->
+            <div id="trap-step2-box" class="hidden comic-panel p-5 bg-[#dcffef] space-y-3">
+              <div class="font-comic text-3xl text-[#059669]">🔧 STEP 2: FIX THE BROKEN GEAR!</div>
+              <p class="font-bold text-lg text-zinc-800">Great catch! Now pick the repair that makes this loop finish cleanly:</p>
+              <div id="trap-fix-buttons" class="flex flex-col gap-2.5">
+                ${((currentRoundIdx % 2) ? [...(round.fixOptions || [])].reverse() : (round.fixOptions || [])).map((opt) => `
+                  <button onclick="applyTrapFix(${opt.correct}, '${opt.label.replace(/'/g, "\\'")}', this)" class="btn-pop bg-pop-yellow px-4 py-3 text-lg text-left justify-start w-full">
+                    ${opt.label}
+                  </button>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Start gentle animated cycle preview
+      startTrapPreview(round, false);
+    }
+
+    function buildMachineGraphic(round, step, repaired) {
+      const m = round.machine;
+      if (m === 'robot') {
+        const pos = repaired ? Math.min(5, step) : 0;
+        const pct = (pos / 5) * 80;
+        return `
+          <div class="w-full space-y-2">
+            <div class="flex justify-between font-round font-bold text-lg">
+              <span>Position: <strong class="text-[#ff5719]">${pos} m</strong></span>
+              <span>Goal Wall: <strong>5 m</strong> 🏁</span>
+            </div>
+            <div class="relative h-14 bg-sky-100 border-[3px] border-zinc-900 rounded-xl overflow-hidden flex items-center px-2">
+              <div class="text-4xl transition-all duration-300" style="margin-left:${pct}%">🤖</div>
+              <div class="ml-auto text-3xl">🏁</div>
+            </div>
+          </div>`;
+      }
+      if (m === 'bucket') {
+        const water = Math.min(9, step * 3);
+        const pct = (water / 9) * 100;
+        return `
+          <div class="w-full space-y-2 text-center">
+            <div class="font-round font-bold text-xl">Water: <strong class="text-[#0077b6]">${water} L</strong> / 9 L ${water >= 9 ? '✅ FULL!' : ''}</div>
+            <div class="w-40 h-24 mx-auto border-[4px] border-zinc-900 rounded-b-2xl bg-zinc-100 relative overflow-hidden">
+              <div class="absolute bottom-0 left-0 right-0 bg-[#00c2ff] transition-all duration-300" style="height:${pct}%"></div>
+              <div class="relative z-10 pt-6 font-comic text-2xl">${water}L</div>
+            </div>
+          </div>`;
+      }
+      if (m === 'rocket') {
+        const alt = repaired ? Math.min(110, 50 + step * 20) : Math.max(0, 50 - step * 10);
+        return `
+          <div class="w-full text-center space-y-2">
+            <div class="font-round font-bold text-xl">Altitude: <strong class="${repaired ? 'text-emerald-600' : 'text-rose-600'}">${alt} m</strong> (Need 100 m!)</div>
+            <div class="text-5xl transition-transform duration-300" style="transform: rotate(${repaired ? '0deg' : '180deg'})">🚀</div>
+            <div class="font-extrabold text-sm ${repaired ? 'text-emerald-700' : 'text-rose-600'}">${repaired ? 'Climbing UP toward 100 m!' : 'Flying DOWN away from 100 m!'}</div>
+          </div>`;
+      }
+      if (m === 'frog') {
+        const spot = step * 2;
+        const stopped = repaired && spot >= 5;
+        return `
+          <div class="w-full space-y-2 text-center">
+            <div class="font-round font-bold text-xl">Frog Spot: <strong class="text-emerald-700">${spot}</strong> (Target 5 ${stopped ? '✅ Stopped!' : '❌ Skipped!'})</div>
+            <div class="flex items-center justify-center gap-1.5 flex-wrap">
+              ${[0,1,2,3,4,5,6,7,8].map((n) => `
+                <span class="w-9 h-9 rounded-full border-2 border-zinc-900 flex items-center justify-center font-round font-bold text-sm
+                  ${n === spot ? 'bg-[#34eba8] scale-110' : n === 5 ? 'bg-[#ffd60a]' : 'bg-zinc-100'}">
+                  ${n === spot ? '🐸' : n}
+                </span>`).join('')}
+            </div>
+          </div>`;
+      }
+      if (m === 'tank') {
+        const water = repaired ? Math.min(20, 5 + step * 5) : 5;
+        const pct = (water / 20) * 100;
+        return `
+          <div class="w-full text-center space-y-2">
+            <div class="font-round font-bold text-xl">Tank: <strong class="text-[#0077b6]">${water} L</strong> / 20 L ${repaired ? '🩹 Leak Patched!' : '💧 Leaking -5 L!'}</div>
+            <div class="w-full h-10 border-[3px] border-zinc-900 rounded-full bg-zinc-100 overflow-hidden">
+              <div class="h-full bg-[#00c2ff] transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+      }
+      // heater
+      const temp = repaired ? Math.min(60, 30 + step * 10) : 30 + step * 10;
+      return `
+        <div class="w-full text-center space-y-2">
+          <div class="font-round font-bold text-2xl">Oven Temp: <strong class="${repaired && temp >= 60 ? 'text-emerald-600' : 'text-rose-600'}">${temp}°C</strong></div>
+          <div class="text-5xl">${repaired && temp >= 60 ? '🥧✅' : '🔥🌡️'}</div>
+          <div class="font-extrabold text-sm">${repaired && temp >= 60 ? 'Stopped cleanly at 60°C!' : 'Getting hotter forever (> 0°C is ALWAYS true!)'}</div>
+        </div>`;
+    }
+
+    function startTrapPreview(round, repaired) {
+      clearInterval(trapAnimTimer);
+      let step = 0;
+      trapAnimTimer = setInterval(() => {
+        step++;
+        if (repaired) {
+          document.getElementById('trap-visual').innerHTML = buildMachineGraphic(round, step, true);
+          document.getElementById('trap-cycle-badge').textContent = `Fixed Cycle: ${step}`;
+          AudioEngine.playStep(step);
+          if (step >= 4) {
+            clearInterval(trapAnimTimer);
+            document.getElementById('trap-cycle-badge').textContent = `✅ STOPPED CLEANLY!`;
+          }
+        } else {
+          if (!round.isTrap && step > 3) {
+            document.getElementById('trap-cycle-badge').textContent = `✅ Stopped at Cycle 3`;
+            step = 0;
+            return;
+          }
+          if (step > 6) step = 1;
+          document.getElementById('trap-visual').innerHTML = buildMachineGraphic(round, step, false);
+          document.getElementById('trap-cycle-badge').textContent = round.isTrap ? `Cycle: ${step} (Spinning...)` : `Cycle: ${step}`;
+        }
+      }, 900);
+    }
+
+    function diagnoseTrap(guessedTrap) {
+      if (roundSolved) return;
+      const round = WORLDS[currentWorldIdx].rounds[currentRoundIdx];
+      if (guessedTrap === round.isTrap) {
+        if (!round.isTrap) {
+          markRoundSolved('SAFE LOOP!');
+        } else {
+          AudioEngine.playStep(5);
+          showSFX('TRAP SPOTTED!', '#ffd60a');
+          document.getElementById('trap-step1-box').classList.add('opacity-60', 'pointer-events-none');
+          document.getElementById('trap-step2-box').classList.remove('hidden');
+          setMascot('happy', '🎯 Spot on — that\'s an <strong>Infinite Loop!</strong> Now click the right repair button in Step 2 to fix the machine!');
+        }
+      } else {
+        recordWrongAttempt(
+          round.misconception,
+          round.isTrap
+            ? 'Watch the live numbers on the machine! Are they EVER making the Stop Rule turn FALSE? Look closely!'
+            : 'Trace carefully! 0 L → 3 L → 6 L → 9 L. At 9 L, "9 < 9" turns FALSE! That means it DOES stop!'
+        );
+      }
+    }
+
+    function applyTrapFix(isCorrect, label, btn) {
+      if (roundSolved) return;
+      const round = WORLDS[currentWorldIdx].rounds[currentRoundIdx];
+      if (isCorrect) {
+        btn.classList.remove('bg-pop-yellow');
+        btn.classList.add('bg-pop-mint');
+        document.getElementById('trap-action-text').textContent = `FIXED: ${label}`;
+        startTrapPreview(round, true);
+        markRoundSolved('BUG SQUASHED!');
+      } else {
+        btn.classList.remove('bg-pop-yellow');
+        btn.classList.add('bg-pop-pink');
+        recordWrongAttempt(round.misconception, 'Uh-oh, that change still doesn\'t help the machine reach its Stop Rule! Try the other repair.');
+      }
+    }
+
+    /* =====================================================================
+       WORLD 4 ENGINE: SIGNAL SWITCHBOARD (Sentinel, CONTINUE, BREAK, Bridge)
+       ===================================================================== */
+    function renderSwitchPredictStage(stage, round) {
+      stage.innerHTML = `
+        <div class="space-y-5">
+          <!-- Factory Conveyor Belt Visual -->
+          <div class="comic-panel p-5 bg-gradient-to-b from-[#eef8ff] to-[#ffffff] space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-4 py-1 rounded-full bg-[#ffd60a] border-[3px] border-zinc-900 font-comic text-2xl">
+                ${round.mode === 'sentinel' ? '🛑 SENTINEL STOP WORD' : round.mode === 'continue' ? '🦘 JUMP PAD (CONTINUE)' : '🚨 RED EJECT LEVER (BREAK)'}
+              </span>
+              <button onclick="animateSwitchBelt()" class="btn-pop btn-sm bg-pop-cyan px-4 text-base">▶️ Watch Belt Run</button>
+            </div>
+
+            <!-- Belt Items Row -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5" id="switch-belt-items">
+              ${round.belt.map((item, idx) => `
+                <div id="belt-item-${idx}" class="p-3 rounded-2xl border-[3px] border-zinc-900 bg-white text-center transition-all duration-300 shadow-[3px_3px_0_#18181b]">
+                  <div class="text-4xl">${item.emoji}</div>
+                  <div class="font-round font-bold text-sm sm:text-base mt-1">${item.label}</div>
+                </div>`).join('')}
+            </div>
+
+            <div id="switch-belt-track" class="h-5 rounded-full border-[3px] border-zinc-900 conveyor-track"></div>
+            <div id="switch-box-output" class="p-3 rounded-xl bg-[#fff7cc] border-[2.5px] border-zinc-900 font-round font-bold text-lg text-center">
+              📦 Packed Box: <span id="switch-packed-list" class="text-zinc-600">(Click "Watch Belt Run" or answer below!)</span>
+            </div>
+          </div>
+
+          <!-- Prediction Options -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            ${round.options.map((opt) => `
+              <button onclick="submitSwitchPredict(${opt.correct}, this)" class="btn-pop bg-pop-yellow p-4 text-lg sm:text-xl">
+                ${opt.label}
+              </button>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function animateSwitchBelt() {
+      const round = WORLDS[currentWorldIdx].rounds[currentRoundIdx];
+      const packed = [];
+      const track = document.getElementById('switch-belt-track');
+      track.classList.add('conveyor-moving');
+
+      // Reset card styles
+      round.belt.forEach((_, i) => {
+        const el = document.getElementById(`belt-item-${i}`);
+        if (el) el.style.opacity = '1';
+      });
+
+      let idx = 0;
+      const runNext = () => {
+        if (idx >= round.belt.length) {
+          track.classList.remove('conveyor-moving');
+          return;
+        }
+        const item = round.belt[idx];
+        const card = document.getElementById(`belt-item-${idx}`);
+        if (!card) return;
+
+        if (item.kind === 'good') {
+          card.classList.add('bg-[#dcffef]');
+          packed.push(item.emoji);
+          AudioEngine.playStep(idx);
+        } else if (item.kind === 'skip') {
+          card.classList.add('bg-[#ffd60a]', '-translate-y-3');
+          AudioEngine.playSkip();
+          showSFX('SKIP! (CONTINUE)', '#ffd60a');
+        } else if (item.kind === 'sentinel' || item.kind === 'break') {
+          card.classList.add('bg-[#ff5e57]', 'text-white');
+          AudioEngine.playEject();
+          showSFX(item.kind === 'break' ? 'EJECT! (BREAK)' : 'STOP SIGNAL!', '#ff5e57');
+          // Dim remaining unreached items
+          for (let j = idx + 1; j < round.belt.length; j++) {
+            const rem = document.getElementById(`belt-item-${j}`);
+            if (rem) rem.style.opacity = '0.35';
+          }
+          document.getElementById('switch-packed-list').textContent = packed.join(' ') + ` (${packed.length} items)`;
+          track.classList.remove('conveyor-moving');
+          return;
+        }
+
+        document.getElementById('switch-packed-list').textContent = packed.join(' ') + ` (${packed.length} items)`;
+        idx++;
+        setTimeout(runNext, 520);
+      };
+      runNext();
+    }
+
+    function submitSwitchPredict(isCorrect, btn) {
+      if (roundSolved) return;
+      const round = WORLDS[currentWorldIdx].rounds[currentRoundIdx];
+      if (isCorrect) {
+        btn.classList.remove('bg-pop-yellow');
+        btn.classList.add('bg-pop-mint');
+        animateSwitchBelt();
+        markRoundSolved(round.mode === 'continue' ? 'SKIP MASTER!' : round.mode === 'break' ? 'EJECT PRO!' : 'SENTINEL PRO!');
+      } else {
+        btn.classList.remove('bg-pop-yellow');
+        btn.classList.add('bg-pop-pink');
+        recordWrongAttempt(round.misconception, 'Hit <strong>"▶️ Watch Belt Run"</strong> right above to see exactly which items make it into the box!');
+      }
+    }
+
+    // World 4 Round 4: Choose CONTINUE vs BREAK
+    function renderSwitchChooseStage(stage, round) {
+      stage.innerHTML = `
+        <div class="space-y-5 max-w-3xl mx-auto">
+          <div class="comic-panel p-5 bg-[#fffdf5] space-y-4">
+            <div class="font-round font-bold text-xl text-center">
+              Target Delivery Box: <span class="px-3 py-1 rounded-xl bg-[#dcffef] border-2 border-zinc-900">🍎 🍌 🍇</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              ${round.belt.map((item) => `
+                <div class="p-3.5 rounded-2xl border-[3px] border-zinc-900 text-center ${item.kind === 'target' ? 'bg-[#ffe3f0] ring-4 ring-[#ff3b8b]' : 'bg-white'}">
+                  <div class="text-4xl">${item.emoji}</div>
+                  <div class="font-round font-bold text-base mt-1">${item.label}</div>
+                </div>`).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button onclick="submitGadgetChoice('continue', this)" class="btn-pop bg-pop-yellow p-5 flex-col min-h-[120px]">
+              <span class="font-comic text-3xl sm:text-4xl">🦘 JUMP PAD (CONTINUE)</span>
+              <span class="font-round font-bold text-base">Bounce ONLY 🤢 away — keep packing 🍌 and 🍇!</span>
+            </button>
+            <button onclick="submitGadgetChoice('break', this)" class="btn-pop bg-pop-red p-5 flex-col min-h-[120px]">
+              <span class="font-comic text-3xl sm:text-4xl">🚨 RED EJECT (BREAK)</span>
+              <span class="font-round font-bold text-base">Shut down the ENTIRE belt immediately at 🤢!</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitGadgetChoice(choice, btn) {
+      if (roundSolved) return;
+      const round = WORLDS[currentWorldIdx].rounds[currentRoundIdx];
+      if (choice === round.correctGadget) {
+        btn.classList.remove('bg-pop-yellow');
+        btn.classList.add('bg-pop-mint');
+        AudioEngine.playSkip();
+        markRoundSolved('CONTINUE WINS!');
+      } else {
+        recordWrongAttempt(round.misconception, 'If we pull RED EJECT (break) at the rotten apple, the belt stops completely — so Banana and Grapes never get packed! Try the Jump Pad!');
+      }
+    }
+
+    // World 4 Round 5: Live Factory Operator
+    function renderSwitchLiveStage(stage, round) {
+      liveSimState = { index: 0, packed: [], halted: false };
+      stage.innerHTML = `
+        <div class="space-y-4">
+          <div class="comic-panel p-4 bg-[#eef8ff] flex flex-wrap items-center justify-between gap-3">
+            <div class="font-round font-bold text-xl">
+              🎯 Target Box: <span class="px-3 py-1 rounded-xl bg-[#dcffef] border-2 border-zinc-900">🤖 🤖</span>
+            </div>
+            <div class="font-round font-bold text-xl">
+              📦 Your Box: <span id="live-box-readout" class="px-3 py-1 rounded-xl bg-white border-2 border-zinc-900">(Empty)</span>
+            </div>
+          </div>
+
+          <!-- Conveyor Queue -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            ${round.belt.map((item, i) => `
+              <div id="live-item-${i}" class="p-3 rounded-2xl border-[3px] border-zinc-900 text-center transition-all ${i === 0 ? 'bg-[#ffd60a] scale-105 shadow-[4px_4px_0_#18181b]' : 'bg-white opacity-75'}">
+                <div class="text-4xl">${item.emoji}</div>
+                <div class="font-round font-bold text-sm mt-1">${item.label}</div>
+                <div id="live-tag-${i}" class="text-xs font-extrabold mt-1 text-zinc-600">${i === 0 ? '⬅️ AT GATE!' : 'Waiting'}</div>
+              </div>`).join('')}
+          </div>
+
+          <!-- Operator Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button onclick="operateSwitch('pack')" class="btn-pop bg-pop-mint p-4 text-xl">
+              📦 PACK IT! (Normal)
+            </button>
+            <button onclick="operateSwitch('continue')" class="btn-pop bg-pop-yellow p-4 text-xl">
+              🦘 JUMP PAD (continue)
+            </button>
+            <button onclick="operateSwitch('break')" class="btn-pop bg-pop-red p-4 text-xl">
+              🚨 RED EJECT (break)
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function operateSwitch(action) {
+      if (roundSolved) return;
+      const round = WORLDS[currentWorldIdx].rounds[currentRoundIdx];
+      const idx = liveSimState.index;
+      const currentItem = round.belt[idx];
+
+      if (action !== currentItem.expected) {
+        const msgMap = {
+          pack: `Wait! <strong>${currentItem.label}</strong> is a good robot — hit <strong>📦 PACK IT!</strong>`,
+          continue: `Whoa! Don't pack or eject on <strong>${currentItem.label}</strong> — we want to SKIP just this piece and keep going for Bot #2! Use <strong>🦘 JUMP PAD (continue)</strong>!`,
+          break: `⚡ DANGER! Spark Hazard arrived AND our box already has 2 robots! Pull <strong>🚨 RED EJECT (break)</strong> to stop the belt right now!`
+        };
+        recordWrongAttempt(round.misconception, msgMap[currentItem.expected]);
+        return;
+      }
+
+      // Correct switch action!
+      const card = document.getElementById(`live-item-${idx}`);
+      const tag = document.getElementById(`live-tag-${idx}`);
+      card.classList.remove('bg-[#ffd60a]', 'scale-105');
+
+      if (action === 'pack') {
+        liveSimState.packed.push(currentItem.emoji);
+        card.classList.add('bg-[#dcffef]');
+        tag.textContent = '✅ Packed!';
+        AudioEngine.playStep(idx + 2);
+      } else if (action === 'continue') {
+        card.classList.add('bg-amber-100', 'opacity-60');
+        tag.textContent = '🦘 Skipped!';
+        AudioEngine.playSkip();
+        showSFX('CONTINUE!', '#ffd60a');
+      } else if (action === 'break') {
+        card.classList.add('bg-[#ff5e57]', 'text-white');
+        tag.textContent = '🚨 EJECTED!';
+        AudioEngine.playEject();
+        showSFX('BREAK!', '#ff5e57');
+        // Mark remaining item unreached
+        const rem = document.getElementById(`live-item-${idx + 1}`);
+        if (rem) {
+          rem.style.opacity = '0.35';
+          document.getElementById(`live-tag-${idx + 1}`).textContent = '🛑 Belt Stopped';
+        }
+        document.getElementById('live-box-readout').textContent = liveSimState.packed.join(' ');
+        markRoundSolved('SWITCHBOARD PRO!');
+        return;
+      }
+
+      document.getElementById('live-box-readout').textContent = liveSimState.packed.join(' ');
+      liveSimState.index++;
+      const nextCard = document.getElementById(`live-item-${liveSimState.index}`);
+      if (nextCard) {
+        nextCard.classList.remove('bg-white', 'opacity-75');
+        nextCard.classList.add('bg-[#ffd60a]', 'scale-105', 'shadow-[4px_4px_0_#18181b]');
+        document.getElementById(`live-tag-${liveSimState.index}`).textContent = '⬅️ AT GATE!';
+      }
+    }
+
+    // World 4 Round 6: Concrete-to-Code Bridge Matcher
+    function renderCodeBridgeStage(stage, round) {
+      liveSimState = { selectedGadget: null, matched: {} };
+      const shuffledCodes = [round.pairs[1], round.pairs[2], round.pairs[0]];
+
+      stage.innerHTML = `
+        <div class="space-y-4 max-w-4xl mx-auto">
+          <div class="text-center font-round font-bold text-lg sm:text-xl text-zinc-800">
+            Step 1: Tap a <strong>Factory Gadget</strong> on the left → Step 2: Tap its matching <strong>Python Keyword</strong> on the right!
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Left: Factory Gadgets -->
+            <div class="space-y-3">
+              <div class="font-comic text-2xl text-zinc-700 text-center">🏭 FACTORY GADGETS</div>
+              ${round.pairs.map((p, i) => `
+                <button id="bridge-g-${i}" onclick="selectBridgeGadget(${i})" class="btn-pop bg-pop-yellow w-full p-4 flex-col text-left items-start">
+                  <span class="text-xl sm:text-2xl">${p.gadget}</span>
+                  <span class="text-sm font-bold opacity-85">${p.desc}</span>
+                </button>`).join('')}
+            </div>
+
+            <!-- Right: Real Python Superheroes -->
+            <div class="space-y-3">
+              <div class="font-comic text-2xl text-zinc-700 text-center">🐍 PYTHON SUPERHEROES</div>
+              ${shuffledCodes.map((p) => {
+                const realIdx = round.pairs.indexOf(p);
+                return `
+                  <button id="bridge-c-${realIdx}" onclick="selectBridgeCode(${realIdx})" class="btn-pop bg-pop-white w-full p-4 justify-center">
+                    <code class="font-mono font-extrabold text-xl sm:text-2xl text-[#6d28d9]">${p.code}</code>
+                  </button>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectBridgeGadget(idx) {
+      if (roundSolved || liveSimState.matched[idx]) return;
+      liveSimState.selectedGadget = idx;
+      AudioEngine.playStep(idx + 1);
+      [0, 1, 2].forEach((i) => {
+        const el = document.getElementById(`bridge-g-${i}`);
+        if (el) el.classList.toggle('ring-4', i === idx);
+        if (el) el.classList.toggle('ring-[#ff3b8b]', i === idx);
+      });
+    }
+
+    function selectBridgeCode(codeIdx) {
+      if (roundSolved || liveSimState.matched[codeIdx]) return;
+      const round = WORLDS[currentWorldIdx].rounds[currentRoundIdx];
+      if (liveSimState.selectedGadget === null) {
+        setMascot('curious', 'First tap a yellow <strong>Factory Gadget</strong> on the left, then tap its matching Python code!');
+        return;
+      }
+
+      if (liveSimState.selectedGadget === codeIdx) {
+        liveSimState.matched[codeIdx] = true;
+        const gBtn = document.getElementById(`bridge-g-${codeIdx}`);
+        const cBtn = document.getElementById(`bridge-c-${codeIdx}`);
+        gBtn.classList.remove('bg-pop-yellow', 'ring-4', 'ring-[#ff3b8b]');
+        gBtn.classList.add('bg-pop-mint');
+        cBtn.classList.remove('bg-pop-white');
+        cBtn.classList.add('bg-pop-mint');
+        liveSimState.selectedGadget = null;
+        AudioEngine.playStep(codeIdx + 4);
+        showSFX('MATCHED!', '#34eba8');
+
+        if (Object.keys(liveSimState.matched).length === round.pairs.length) {
+          markRoundSolved('PYTHON READY!');
+        }
+      } else {
+        recordWrongAttempt(round.misconception, 'Not quite that pair! Remember: <strong>continue</strong> = Jump Pad (skip 1), <strong>break</strong> = Red Eject (stop all), and <strong>!= "STOP"</strong> = Stop Ticket!');
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       9. TEACHER LAB (PIN 1234, LIVE DIAGNOSTICS & FULL 24-ROUND ANSWER KEY)
+       --------------------------------------------------------------------- */
+    function unlockTeacherLab() {
+      const val = document.getElementById('teacher-pin-input').value.trim();
+      if (val === '1234') {
+        document.getElementById('teacher-pin-gate').classList.add('hidden');
+        document.getElementById('teacher-content').classList.remove('hidden');
+        document.getElementById('teacher-pin-error').classList.add('hidden');
+        updateTeacherDiagnostics();
+        AudioEngine.playSuccess();
+      } else {
+        document.getElementById('teacher-pin-error').classList.remove('hidden');
+        AudioEngine.playGentleNudge();
+      }
+    }
+
+    function saveStudentName() {
+      const name = document.getElementById('teacher-student-input').value.trim() || 'Explorer';
+      suiteState.studentName = name;
+      saveSuiteState();
+      AudioEngine.playStep(5);
+    }
+
+    function updateTeacherDiagnostics() {
+      const a1 = suiteState.app1;
+      const done = Object.keys(a1.completedRounds).length;
+      const firstTry = Object.keys(a1.firstTryRounds).length;
+      const acc = done > 0 ? Math.round((firstTry / done) * 100) : 0;
+
+      document.getElementById('diag-stars').textContent = `${done}/24`;
+      document.getElementById('diag-acc').textContent = `${acc}%`;
+      document.getElementById('diag-hints').textContent = a1.hintsUsed;
+      document.getElementById('diag-attempts').textContent = a1.attempts;
+
+      const misEl = document.getElementById('diag-misconceptions');
+      const entries = Object.entries(a1.misconceptions || {});
+      if (entries.length === 0) {
+        misEl.innerHTML = '<span class="px-2.5 py-1 rounded-lg bg-[#dcffef] border border-zinc-900">No misconceptions flagged yet!</span>';
+      } else {
+        misEl.innerHTML = entries.map(([tag, cnt]) =>
+          `<span class="px-2.5 py-1 rounded-lg bg-[#ffe3f0] border border-zinc-900">${tag} (${cnt})</span>`
+        ).join('');
+      }
+    }
+
+    function buildTeacherAnswerKey() {
+      const el = document.getElementById('teacher-answer-key');
+      el.innerHTML = WORLDS.map((w, wi) => `
+        <div class="bg-white border-2 border-zinc-900 rounded-xl p-3 space-y-1.5">
+          <div class="font-comic text-xl text-[#ff5719]">${w.pill}: ${w.name}</div>
+          ${w.rounds.map((r, ri) => {
+            let ans = '';
+            if (r.type === 'gate-load' || r.type === 'gate-drain' || r.type === 'gate-compound') ans = `${r.correctCount}`;
+            else if (r.type === 'gate-slider') ans = `Limit 16–20 kg (gives 4 crates)`;
+            else if (r.type === 'sorter') ans = r.answer.toUpperCase();
+            else if (r.type === 'trap') ans = r.isTrap ? `Forever Trap → Fix: ${r.fixOptions.find(f => f.correct).label}` : 'Stops Safely';
+            else if (r.type === 'switch-predict') ans = r.options.find(o => o.correct).label;
+            else if (r.type === 'switch-choose') ans = 'Jump Pad (continue)';
+            else if (r.type === 'switch-live') ans = 'Pack → Continue → Pack → Break';
+            else if (r.type === 'code-bridge') ans = 'Stop Ticket=!=STOP, Jump Pad=continue, Red Eject=break';
+            return `<div class="text-xs leading-snug"><span class="font-extrabold">R${ri + 1}:</span> ${ans} <span class="text-zinc-500">(${r.misconception})</span></div>`;
+          }).join('')}
+        </div>`).join('');
+    }
+
+    // Boot cleanly on window load
+    window.onload = function () {
+      initApp();
+    };
+  </script>
+</body>
+</html>

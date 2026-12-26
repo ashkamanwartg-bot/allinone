@@ -267,6 +267,27 @@ ${five.units.map(([name, from, to], i) => `<section class="topic"><h2>${i + 1}. 
   });
 }
 {
+  // One page to send before a class: short warm-ups and puzzles, maths first, then coding
+  const SETS = [
+    ["Math warm-ups for Grades 1 and 2", "Five to ten minutes of counting, adding and taking away.", "toyshop mathexplorers cove skyislands tenpop quicklook"],
+    ["Math warm-ups for Grades 3 to 5", "Mental maths, times tables and dividing. Starlight Kitchen fills about 15 minutes.", "starkitchen ninja numo hopchop mathwarmup galaxy"],
+    ["Math warm-ups for Grades 6 to 9", "Integers, equations, slope and systems.", "cosmic mathquest turbo slopeformula groovecity"],
+    ["Math and logic puzzles for Grades 1 to 4", "Clues, patterns and pictures. Ask your child to explain each move.", "wackylogic glim braingym peak minisudoku powerloop"],
+    ["Math and logic puzzles for Grade 4 and up", "Longer puzzles that need a plan.", "pixelpop puzzlequest gizmo skypost logiclab towerriver"],
+    ["Coding warm-ups", "No typing. Predict what the code will do, then watch it run.", "robochef gatekeeper copypaste pylogic"],
+    ["Coding puzzles", "Put the steps in order, use a loop, then find the bug.", "coocrew codeislands starquest algobot"],
+    ["Ready to type real code?", "These run real Python in the browser. A laptop is best.", "pyquest noodle picnic"]
+  ], get = id => APPS.find(a => a.id === id) || (() => { throw new Error("Warm-ups page: no app " + id); })(), apps = [...new Set(SETS.flatMap(s => s[2].split(" ")))].map(get);
+  pages.push({
+    path: "/warm-ups-and-puzzles/", crumb: "Warm-ups and puzzles", parent: ["Maths", "/maths/"], subject: "maths", apps, tone: "yellow",
+    links: [["Maths warm-up games", "/maths-warm-ups/"], ["Coding apps", "/coding/"], ["Grade 1 apps", "/grade-1/"], ["Free maths check", "/maths-check/"], ["Live classes", "/classes/"]],
+    h1: "Math and coding warm-ups and puzzles", title: "Math and Coding Warm-Ups and Puzzles for Kids, Free | LearnFun",
+    intro: "Short warm-ups and puzzles for the start of a lesson, for Grade 1 up to Grade 9. Pick a grade, open one and play. They are free, with no sign-up.",
+    body: SETS.map(([name, text, ids]) => `<section class="topic"><h2>${esc(name)}</h2><p>${esc(text)}</p>${cards(ids.split(" ").map(get))}</section>`).join("\n") +
+      `\n<section class="topic help"><h2>How to run a ten-minute warm-up</h2><ul class="ticks"><li>Pick something your child can nearly always get right. A warm-up should build confidence.</li><li>Play for five minutes, then stop at the end of a round.</li><li>Ask "How did you work that out?" once or twice.</li><li>Finish with one puzzle. It is fine to leave it half done and come back tomorrow.</li></ul></section>`
+  });
+}
+{
   const first = ["cove", "skyislands", "safari", "pip", "gumnut"], apps = [...first, ...inGrade(1).filter(a => a.subject === "maths" && !first.includes(a.id)).map(a => a.id)].map(id => APPS.find(a => a.id === id));
   pages.push({
     path: "/year-1-maths-games/", crumb: "Year 1 maths games", parent: ["Maths", "/maths/"], subject: "maths", apps, tone: "green",
