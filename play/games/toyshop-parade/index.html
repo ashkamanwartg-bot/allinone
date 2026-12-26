@@ -1,0 +1,3968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mochi's Toyshop Parade | LearnFun</title><meta name="description" content="44 hands-on jobs with a bear cub: pack acorns, bake, measure, tell the time and share pizza."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+
+  <!-- Playful, highly legible Grade 1 typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="../lib/tailwind.js"></script>
+
+  <!-- GSAP for Toon-style squash-and-stretch animations -->
+  <script src="../lib/gsap.js"></script>
+
+  <!-- Tone.js for musical kalimba / marimba / Rhodes sonification -->
+  <script src="../lib/tone.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'Comic Sans MS', 'system-ui', 'sans-serif'],
+            body: ['Nunito', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       TOON STORYBOOK TOYSHOP DESIGN TOKENS & TACTILE STYLES
+       ===================================================================== */
+    :root {
+      --world-bg-top: #FFF7E8;
+      --world-bg-bottom: #E8F6E8;
+      --world-accent: #F59E0B;
+      --world-accent-dark: #D97706;
+      --wood-light: #F3D5A5;
+      --wood-mid: #D9A760;
+      --wood-dark: #9B6B32;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Nunito', system-ui, sans-serif;
+      color: #3D2B1F;
+      overflow-x: hidden;
+      background: linear-gradient(170deg, var(--world-bg-top) 0%, var(--world-bg-bottom) 100%);
+      transition: background 0.8s ease;
+    }
+
+    /* Subtle warm storybook paper/clay lighting overlay */
+    .storybook-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(255, 255, 255, 0.75) 0%, transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(255, 232, 179, 0.45) 0%, transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(255, 255, 255, 0.5) 0%, transparent 45%);
+    }
+
+    /* Tactile Toon "Squishy Toy" Chunky Buttons */
+    .toy-btn {
+      font-family: 'Fredoka', system-ui, sans-serif;
+      position: relative;
+      border-radius: 1.4rem;
+      border: 3px solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -4px 0 rgba(0, 0, 0, 0.12),
+        0 6px 0 var(--btn-shadow, #C27803),
+        0 10px 18px rgba(61, 43, 31, 0.14);
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+      min-width: 56px;
+      min-height: 56px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    .toy-btn:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.02);
+      filter: brightness(1.03);
+    }
+
+    .toy-btn:active:not(:disabled) {
+      transform: translateY(4px) scale(0.98);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.45),
+        0 2px 0 var(--btn-shadow, #C27803),
+        0 4px 8px rgba(61, 43, 31, 0.12);
+    }
+
+    .toy-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .toy-btn-amber {
+      background: linear-gradient(180deg, #FCD34D 0%, #F59E0B 100%);
+      color: #451A03;
+      --btn-shadow: #B45309;
+    }
+
+    .toy-btn-coral {
+      background: linear-gradient(180deg, #FDA4AF 0%, #F43F5E 100%);
+      color: #FFFFFF;
+      --btn-shadow: #BE123C;
+    }
+
+    .toy-btn-sky {
+      background: linear-gradient(180deg, #7DD3FC 0%, #0EA5E9 100%);
+      color: #FFFFFF;
+      --btn-shadow: #0369A1;
+    }
+
+    .toy-btn-mint {
+      background: linear-gradient(180deg, #6EE7B7 0%, #10B981 100%);
+      color: #064E3B;
+      --btn-shadow: #047857;
+    }
+
+    .toy-btn-cream {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FEF3C7 100%);
+      color: #451A03;
+      --btn-shadow: #D9B382;
+    }
+
+    .toy-btn-violet {
+      background: linear-gradient(180deg, #C4B5FD 0%, #8B5CF6 100%);
+      color: #FFFFFF;
+      --btn-shadow: #6D28D9;
+    }
+
+    /* Warm sunlit storybook stage card */
+    .stage-card {
+      background: rgba(255, 252, 245, 0.92);
+      backdrop-filter: blur(10px);
+      border: 4px solid rgba(255, 255, 255, 0.9);
+      border-radius: 2rem;
+      box-shadow:
+        0 18px 40px rgba(107, 74, 42, 0.12),
+        0 4px 12px rgba(107, 74, 42, 0.06),
+        inset 0 2px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    /* Wooden manipulative tray */
+    .wood-tray {
+      background: linear-gradient(180deg, #F6DFB8 0%, #E7C086 100%);
+      border: 4px solid #C5914D;
+      border-radius: 1.5rem;
+      box-shadow:
+        inset 0 4px 10px rgba(120, 72, 20, 0.18),
+        0 6px 0 #A77535,
+        0 10px 18px rgba(61, 43, 31, 0.12);
+    }
+
+    /* Ten-frame wooden slot */
+    .ten-slot {
+      background: rgba(255, 248, 232, 0.85);
+      border: 3px dashed #C79B5B;
+      border-radius: 1rem;
+      transition: all 0.2s ease;
+    }
+
+    .ten-slot.filled {
+      border-style: solid;
+      border-color: #D97706;
+      background: #FFFBEB;
+    }
+
+    .ten-slot.hint-pulse {
+      animation: softHintPulse 1.2s ease-in-out infinite;
+      border-color: #0EA5E9;
+      background: #E0F2FE;
+    }
+
+    @keyframes softHintPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.45); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(14, 165, 233, 0); }
+    }
+
+    /* Floating sparkles & gentle bob */
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .float-slow {
+      animation: gentleFloat 3.6s ease-in-out infinite;
+    }
+
+    /* Focus mode hides non-essential chrome */
+    body.focus-mode .focus-hide {
+      display: none !important;
+    }
+
+    /* Choice tile active / selected states */
+    .choice-tile {
+      font-family: 'Fredoka', system-ui, sans-serif;
+      border-radius: 1.5rem;
+      border: 4px solid #F3E4CC;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF8EB 100%);
+      box-shadow: 0 6px 0 #DFC7A2, 0 10px 16px rgba(61, 43, 31, 0.08);
+      transition: all 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .choice-tile:hover {
+      transform: translateY(-3px) scale(1.03);
+      border-color: #F59E0B;
+      box-shadow: 0 8px 0 #D97706, 0 14px 22px rgba(217, 119, 6, 0.18);
+    }
+
+    .choice-tile:active {
+      transform: translateY(3px) scale(0.97);
+    }
+
+    .choice-tile.hint-glow {
+      border-color: #38BDF8;
+      box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.35), 0 6px 0 #0284C7;
+      animation: softHintPulse 1.3s ease-in-out infinite;
+    }
+
+    .choice-tile.soft-dim {
+      opacity: 0.45;
+      transform: scale(0.95);
+      pointer-events: none;
+    }
+
+    .choice-tile.correct-pop {
+      background: linear-gradient(180deg, #D1FAE5 0%, #6EE7B7 100%);
+      border-color: #059669;
+      box-shadow: 0 6px 0 #047857;
+    }
+
+    /* Confetti canvas overlay */
+    #confettiLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      overflow: hidden;
+    }
+
+    /* Print styling for Parent Report */
+    @media print {
+      body * { visibility: hidden; }
+      #printableReportArea, #printableReportArea * { visibility: visible; }
+      #printableReportArea {
+        position: fixed;
+        inset: 0;
+        background: white;
+        padding: 24px;
+        z-index: 9999;
+      }
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.04); border-radius: 8px; }
+    ::-webkit-scrollbar-thumb { background: rgba(180, 125, 65, 0.35); border-radius: 8px; }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col relative">
+  <!-- Warm sunlit Toon lighting backdrop -->
+  <div class="storybook-backdrop"></div>
+
+  <!-- Confetti & Sparkle Particle Layer -->
+  <div id="confettiLayer"></div>
+
+  <!-- =====================================================================
+       TOP STORYBOOK NAVIGATION BAR
+       ===================================================================== -->
+  <header class="relative z-20 w-full max-w-6xl mx-auto px-3 sm:px-6 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2">
+    <!-- Brand & Current World Badge -->
+    <div class="flex items-center gap-2.5">
+      <button id="btnWorldMap" type="button" class="toy-btn toy-btn-cream px-3.5 py-2 text-base sm:text-lg focus-hide" title="Open Parade World Map">
+        <span class="text-xl" aria-hidden="true">🗺️</span>
+        <span class="hidden sm:inline">Parade Map</span>
+      </button>
+
+      <div id="worldPill" class="bg-white/85 backdrop-blur border-2 border-amber-200 rounded-2xl px-3.5 py-2 shadow-sm flex items-center gap-2 focus-hide">
+        <span id="worldEmoji" class="text-xl">🌻</span>
+        <div class="leading-tight">
+          <div id="worldTitleNav" class="font-display font-bold text-sm sm:text-base text-amber-950">1. Counting Meadow</div>
+          <div id="worldProgressText" class="text-xs font-bold text-amber-700">Float Task 1 of 8</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Star Progress Bar (Desktop & Tablet, hidden in Focus Mode) -->
+    <div class="hidden lg:flex items-center gap-2 bg-white/80 border-2 border-amber-200 rounded-full px-4 py-1.5 shadow-sm focus-hide">
+      <span class="text-lg">⭐</span>
+      <div class="w-40 h-3.5 bg-amber-100 rounded-full overflow-hidden border border-amber-200">
+        <div id="globalProgressFill" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 2%;"></div>
+      </div>
+      <span id="globalProgressLabel" class="font-display font-bold text-sm text-amber-900">0 / 44</span>
+    </div>
+
+    <!-- Right Controls: Read Aloud, Sound/Music, Focus Mode, Stealth Teacher Guide -->
+    <div class="flex items-center gap-2">
+      <button id="btnReadAloud" type="button" class="toy-btn toy-btn-sky px-3 py-2 text-sm sm:text-base" title="Read Question Aloud">
+        <span class="text-lg" aria-hidden="true">🗣️</span>
+        <span class="hidden md:inline">Read</span>
+      </button>
+
+      <button id="btnAudioPanel" type="button" class="toy-btn toy-btn-cream px-3 py-2 text-sm sm:text-base" title="Music & Sound Settings">
+        <span id="audioIcon" class="text-lg" aria-hidden="true">🎵</span>
+      </button>
+
+      <button id="btnFocusMode" type="button" class="toy-btn toy-btn-cream px-3 py-2 text-sm sm:text-base" title="Toggle Distraction-Free Focus Mode">
+        <span id="focusIcon" class="text-lg" aria-hidden="true">✨</span>
+        <span class="hidden md:inline" id="focusLabel">Focus</span>
+      </button>
+
+      <!-- Discreet Stealth Teacher / Parent Guide Icon -->
+      <button id="btnTeacherGuide" type="button" class="p-2.5 rounded-2xl bg-white/75 hover:bg-white border-2 border-amber-200/80 text-amber-900/75 hover:text-amber-950 transition shadow-sm focus-hide flex items-center gap-1.5 text-xs font-bold" title="Teacher & Parent Diagnostic Guide">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+        <span class="hidden sm:inline">Guide</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Popover Audio Controls (Music / SFX / Mute) -->
+  <div id="audioPopover" class="hidden fixed top-20 right-4 z-50 w-72 bg-white/95 backdrop-blur-md border-4 border-amber-200 rounded-3xl shadow-2xl p-4">
+    <div class="flex items-center justify-between mb-3">
+      <span class="font-display font-bold text-lg text-amber-950">🎵 Toyshop Audio</span>
+      <button id="btnCloseAudio" type="button" class="w-8 h-8 rounded-full bg-amber-100 text-amber-900 font-bold">✕</button>
+    </div>
+    <div class="space-y-3 text-sm font-bold text-amber-900">
+      <label class="flex items-center justify-between bg-amber-50 p-2.5 rounded-2xl">
+        <span>Mute All Sound</span>
+        <input id="chkMuteAll" type="checkbox" class="w-5 h-5 accent-amber-500 rounded" />
+      </label>
+      <div class="bg-amber-50 p-2.5 rounded-2xl">
+        <div class="flex justify-between mb-1">
+          <span>Ambient Marimba Groove</span>
+          <span id="musicVolVal">45%</span>
+        </div>
+        <input id="rngMusicVol" type="range" min="0" max="100" value="45" class="w-full accent-amber-500" />
+      </div>
+      <div class="bg-amber-50 p-2.5 rounded-2xl">
+        <div class="flex justify-between mb-1">
+          <span>Toy Kalimba & Chimes</span>
+          <span id="sfxVolVal">80%</span>
+        </div>
+        <input id="rngSfxVol" type="range" min="0" max="100" value="80" class="w-full accent-emerald-500" />
+      </div>
+      <label class="flex items-center justify-between bg-sky-50 p-2.5 rounded-2xl">
+        <span>Auto-Read Prompts</span>
+        <input id="chkAutoRead" type="checkbox" class="w-5 h-5 accent-sky-500 rounded" />
+      </label>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MAIN STORYBOOK PLAY STAGE
+       ===================================================================== -->
+  <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 pb-8 pt-1 flex flex-col justify-center">
+
+    <!-- WELCOME / INTRO STORY SCREEN -->
+    <section id="welcomeScreen" class="stage-card p-6 sm:p-10 text-center max-w-4xl mx-auto my-auto">
+      <div class="flex flex-col md:flex-row items-center justify-center gap-6 mb-6">
+        <!-- Welcome Mochi & Tinker Illustration -->
+        <div class="relative w-48 h-48 sm:w-56 sm:h-56 flex-shrink-0" id="welcomeCastSlot"></div>
+
+        <div class="text-center md:text-left max-w-lg">
+          <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-900 font-display font-bold text-sm px-4 py-1.5 rounded-full mb-3 border border-amber-300">
+            <span>🎪</span> Sunset Toy Parade • Grade 1 Adventure
+          </div>
+          <h1 class="font-display font-bold text-4xl sm:text-5xl text-amber-950 leading-tight mb-3">
+            Mochi's Toyshop Parade!
+          </h1>
+          <p class="text-lg sm:text-xl text-amber-900/85 font-bold leading-relaxed mb-4">
+            Help Mochi the bear cub and Tinker the wind-up bird count, bake, measure, and light up all <strong>5 Parade Floats</strong>!
+          </p>
+          <div class="flex flex-wrap justify-center md:justify-start gap-2 text-sm font-bold text-amber-800">
+            <span class="bg-emerald-100 text-emerald-900 px-3 py-1 rounded-full">🌿 No Timers</span>
+            <span class="bg-sky-100 text-sky-900 px-3 py-1 rounded-full">🗣️ Read-Aloud Helper</span>
+            <span class="bg-rose-100 text-rose-900 px-3 py-1 rounded-full">🎵 Musical Toys</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional Student Name Input -->
+      <div class="max-w-md mx-auto mb-6">
+        <label for="welcomeStudentName" class="block font-display font-bold text-base text-amber-900 mb-1.5">
+          Parade Helper's Name (Optional)
+        </label>
+        <input id="welcomeStudentName" type="text" placeholder="Type your name..." maxlength="30"
+          class="w-full text-center font-display text-xl px-5 py-3 rounded-2xl border-3 border-amber-300 bg-white shadow-inner focus:outline-none focus:border-amber-500 text-amber-950" />
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <button id="btnStartAdventure" type="button" class="toy-btn toy-btn-amber px-8 py-4 text-2xl">
+          <span>🚀</span> <span id="startBtnText">Start the Parade!</span>
+        </button>
+        <button id="btnWelcomeMap" type="button" class="toy-btn toy-btn-cream px-6 py-4 text-lg">
+          <span>🗺️</span> Pick a Float
+        </button>
+      </div>
+    </section>
+
+    <!-- ACTIVE INTERACTIVE QUESTION STAGE -->
+    <section id="playStage" class="hidden w-full">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+
+        <!-- LEFT COLUMN: MOCHI & TINKER TOON CHARACTER COMPANION PANEL -->
+        <aside class="lg:col-span-4 stage-card p-4 sm:p-5 flex flex-row lg:flex-col items-center justify-between gap-4 relative overflow-hidden">
+          <!-- Soft sunbeam behind Mochi -->
+          <div class="absolute -top-10 -left-10 w-44 h-44 rounded-full bg-amber-200/40 blur-2xl pointer-events-none"></div>
+
+          <!-- Animated SVG Characters Container -->
+          <div class="relative flex items-end justify-center w-36 sm:w-44 lg:w-56 flex-shrink-0">
+            <!-- MOCHI THE CLAY BEAR CUB (Toon-style layered radial gradients + eye tracking) -->
+            <svg id="mochiSvg" viewBox="0 0 220 230" class="w-full h-auto drop-shadow-xl select-none" aria-label="Mochi the bear cub">
+              <defs>
+                <radialGradient id="mochiFur" cx="40%" cy="32%" r="65%">
+                  <stop offset="0%" stop-color="#E7B37F" />
+                  <stop offset="65%" stop-color="#C98A52" />
+                  <stop offset="100%" stop-color="#A66A36" />
+                </radialGradient>
+                <radialGradient id="mochiSnout" cx="45%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#FFF5E4" />
+                  <stop offset="100%" stop-color="#F2D7B4" />
+                </radialGradient>
+                <radialGradient id="mochiOveralls" cx="40%" cy="25%" r="75%">
+                  <stop offset="0%" stop-color="#FDE047" />
+                  <stop offset="65%" stop-color="#F59E0B" />
+                  <stop offset="100%" stop-color="#D97706" />
+                </radialGradient>
+                <radialGradient id="mochiEarInner" cx="50%" cy="40%" r="60%">
+                  <stop offset="0%" stop-color="#FBCFE8" />
+                  <stop offset="100%" stop-color="#F472B6" />
+                </radialGradient>
+              </defs>
+
+              <!-- Soft ground shadow -->
+              <ellipse id="mochiShadow" cx="110" cy="216" rx="60" ry="10" fill="rgba(120,72,24,0.16)" />
+
+              <g id="mochiBodyGroup" transform-origin="110 210">
+                <!-- Paws & Legs -->
+                <ellipse cx="82" cy="204" rx="18" ry="13" fill="#B67942" />
+                <ellipse cx="138" cy="204" rx="18" ry="13" fill="#B67942" />
+
+                <!-- Torso -->
+                <ellipse cx="110" cy="166" rx="48" ry="44" fill="url(#mochiFur)" />
+
+                <!-- Yellow Toon Overalls -->
+                <path d="M68 158 Q110 172 152 158 L148 198 Q110 212 72 198 Z" fill="url(#mochiOveralls)" />
+                <!-- Overall Straps -->
+                <rect x="78" y="132" width="13" height="36" rx="6" fill="#FBBF24" />
+                <rect x="129" y="132" width="13" height="36" rx="6" fill="#FBBF24" />
+                <!-- Shiny Brass Buttons -->
+                <circle cx="84.5" cy="162" r="5" fill="#FFFBEB" stroke="#B45309" stroke-width="2" />
+                <circle cx="135.5" cy="162" r="5" fill="#FFFBEB" stroke="#B45309" stroke-width="2" />
+                <!-- Center Pocket -->
+                <path d="M96 172 H124 V186 Q110 194 96 186 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2" />
+
+                <!-- Left & Right Arms -->
+                <g id="mochiArmLeft" transform-origin="68 148">
+                  <ellipse cx="56" cy="154" rx="16" ry="24" transform="rotate(24 56 154)" fill="url(#mochiFur)" />
+                </g>
+                <g id="mochiArmRight" transform-origin="152 148">
+                  <ellipse cx="164" cy="154" rx="16" ry="24" transform="rotate(-24 164 154)" fill="url(#mochiFur)" />
+                </g>
+
+                <!-- Head Group (tilts on thinking/cheering) -->
+                <g id="mochiHeadGroup" transform-origin="110 115">
+                  <!-- Fuzzy Ears -->
+                  <circle cx="62" cy="54" r="24" fill="url(#mochiFur)" />
+                  <circle cx="62" cy="54" r="13" fill="url(#mochiEarInner)" />
+                  <circle cx="158" cy="54" r="24" fill="url(#mochiFur)" />
+                  <circle cx="158" cy="54" r="13" fill="url(#mochiEarInner)" />
+
+                  <!-- Squishy Clay Head -->
+                  <ellipse cx="110" cy="92" rx="58" ry="52" fill="url(#mochiFur)" />
+                  <!-- Soft top specular light -->
+                  <ellipse cx="96" cy="56" rx="22" ry="9" fill="rgba(255,255,255,0.22)" transform="rotate(-12 96 56)" />
+
+                  <!-- Cream Snout -->
+                  <ellipse cx="110" cy="108" rx="26" ry="20" fill="url(#mochiSnout)" />
+
+                  <!-- Rosy Toon Cheeks -->
+                  <ellipse cx="68" cy="106" rx="11" ry="7" fill="#FB7185" opacity="0.4" />
+                  <ellipse cx="152" cy="106" rx="11" ry="7" fill="#FB7185" opacity="0.4" />
+
+                  <!-- Glossy Eyes (track cursor!) -->
+                  <g id="mochiEyes">
+                    <!-- Left Eye -->
+                    <ellipse cx="86" cy="86" rx="11" ry="12.5" fill="#2A1810" />
+                    <g class="mochi-pupil">
+                      <circle cx="86" cy="86" r="6" fill="#4A2B1D" />
+                      <circle cx="82.5" cy="81.5" r="4" fill="#FFFFFF" />
+                      <circle cx="90" cy="90" r="1.8" fill="#FFFFFF" opacity="0.85" />
+                    </g>
+                    <!-- Right Eye -->
+                    <ellipse cx="134" cy="86" rx="11" ry="12.5" fill="#2A1810" />
+                    <g class="mochi-pupil">
+                      <circle cx="134" cy="86" r="6" fill="#4A2B1D" />
+                      <circle cx="130.5" cy="81.5" r="4" fill="#FFFFFF" />
+                      <circle cx="138" cy="90" r="1.8" fill="#FFFFFF" opacity="0.85" />
+                    </g>
+                  </g>
+
+                  <!-- Eyelids for natural blink -->
+                  <g id="mochiBlinkLids" opacity="0">
+                    <path d="M74 86 Q86 96 98 86" fill="none" stroke="#451A03" stroke-width="3.5" stroke-linecap="round" />
+                    <path d="M122 86 Q134 96 146 86" fill="none" stroke="#451A03" stroke-width="3.5" stroke-linecap="round" />
+                  </g>
+
+                  <!-- Button Nose -->
+                  <ellipse cx="110" cy="100" rx="9" ry="6.5" fill="#451A03" />
+                  <ellipse cx="107" cy="98" rx="3" ry="1.6" fill="#FFFFFF" opacity="0.55" />
+
+                  <!-- Expressive Mouths (switched by JS state) -->
+                  <path id="mochiMouthHappy" d="M98 112 Q110 123 122 112" fill="none" stroke="#451A03" stroke-width="3.5" stroke-linecap="round" />
+                  <path id="mochiMouthCheer" class="hidden" d="M96 111 Q110 130 124 111 Z" fill="#F43F5E" stroke="#451A03" stroke-width="3" stroke-linejoin="round" />
+                  <path id="mochiMouthThink" class="hidden" d="M103 115 Q110 112 117 115" fill="none" stroke="#451A03" stroke-width="3.5" stroke-linecap="round" />
+                </g>
+              </g>
+            </svg>
+
+            <!-- TINKER THE BRASS WIND-UP BIRD -->
+            <svg id="tinkerSvg" viewBox="0 0 100 100" class="w-16 sm:w-20 h-auto -ml-5 mb-2 drop-shadow-md select-none cursor-pointer" title="Tap Tinker for a musical chirp!">
+              <defs>
+                <radialGradient id="brassGrad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#FEF08A" />
+                  <stop offset="55%" stop-color="#EAB308" />
+                  <stop offset="100%" stop-color="#A16207" />
+                </radialGradient>
+              </defs>
+              <g id="tinkerBody" transform-origin="50 60">
+                <!-- Wind-up Key -->
+                <g id="tinkerKey" transform-origin="26 52">
+                  <rect x="14" y="49" width="14" height="6" rx="2" fill="#94A3B8" />
+                  <circle cx="12" cy="46" r="6" fill="none" stroke="#64748B" stroke-width="3.5" />
+                  <circle cx="12" cy="58" r="6" fill="none" stroke="#64748B" stroke-width="3.5" />
+                </g>
+                <!-- Tiny Brass Legs -->
+                <path d="M46 82 L44 92 M58 82 L60 92" stroke="#92400E" stroke-width="3.5" stroke-linecap="round" />
+                <!-- Round Bird Body -->
+                <ellipse cx="52" cy="58" rx="26" ry="24" fill="url(#brassGrad)" />
+                <!-- Glossy Brass Belly -->
+                <ellipse cx="58" cy="64" rx="14" ry="13" fill="#FEF9C3" opacity="0.65" />
+                <!-- Flapping Wing -->
+                <ellipse id="tinkerWing" cx="44" cy="60" rx="13" ry="9" transform="rotate(-15 44 60)" fill="#CA8A04" stroke="#FEF08A" stroke-width="2" />
+                <!-- Cute Beak -->
+                <polygon points="75,52 90,57 75,63" fill="#F97316" />
+                <!-- Glossy Eye -->
+                <circle cx="64" cy="50" r="6" fill="#1E293B" />
+                <circle cx="66" cy="48" r="2.2" fill="#FFFFFF" />
+                <!-- Top Feather Crest -->
+                <path d="M48 35 Q53 20 60 33" fill="none" stroke="#EAB308" stroke-width="4" stroke-linecap="round" />
+              </g>
+            </svg>
+          </div>
+
+          <!-- Mochi's Warm Speech Bubble & Hint Box -->
+          <div class="flex-1 w-full flex flex-col gap-2.5">
+            <div class="relative bg-amber-50 border-3 border-amber-200 rounded-3xl p-3.5 sm:p-4 shadow-sm">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span id="speakerBadge" class="font-display font-bold text-xs uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-950">Mochi says</span>
+                <span id="worldStepDots" class="flex items-center gap-1 focus-hide"></span>
+              </div>
+              <p id="mochiSpeech" class="font-body font-extrabold text-base sm:text-lg text-amber-950 leading-snug">
+                Let's prepare the parade floats together!
+              </p>
+            </div>
+
+            <!-- Gentle Hint / Guided Micro-Step Banner (appears only when needed) -->
+            <div id="hintBanner" class="hidden bg-sky-50 border-3 border-sky-300 rounded-2xl p-3 text-sky-950 text-sm sm:text-base font-bold flex items-start gap-2.5 shadow-sm">
+              <span class="text-xl flex-shrink-0">💡</span>
+              <span id="hintBannerText"></span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- RIGHT COLUMN: INTERACTIVE MATH MANIPULATIVE CANVAS -->
+        <section class="lg:col-span-8 stage-card p-4 sm:p-6 flex flex-col justify-between min-h-[470px] sm:min-h-[520px] relative">
+
+          <!-- Question Header -->
+          <div class="mb-3 sm:mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span id="questionCategoryTag" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-display font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-200">
+                🌻 Counting Meadow
+              </span>
+              <span id="tinkerChallengeTag" class="hidden inline-flex items-center gap-1.5 text-xs sm:text-sm font-display font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300">
+                🐦 Fix Tinker's Silly Mistake!
+              </span>
+            </div>
+
+            <h2 id="questionPrompt" class="font-display font-bold text-2xl sm:text-3xl text-amber-950 leading-snug">
+              Loading parade task...
+            </h2>
+          </div>
+
+          <!-- DYNAMIC MANIPULATIVE WORKSPACE -->
+          <div id="manipulativeArea" class="flex-1 flex flex-col items-center justify-center w-full py-2">
+            <!-- Rendered dynamically per question type -->
+          </div>
+
+          <!-- FOOTER ACTION BAR (Feedback + Check / Next Button) -->
+          <div class="mt-4 pt-3 border-t-2 border-amber-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button id="btnPrevQ" type="button" class="toy-btn toy-btn-cream px-3.5 py-2 text-base focus-hide" title="Previous Task">
+                ←
+              </button>
+              <button id="btnResetTask" type="button" class="toy-btn toy-btn-cream px-3.5 py-2 text-sm sm:text-base" title="Clear Workspace">
+                🔄 Reset
+              </button>
+            </div>
+
+            <div id="actionRightSlot" class="flex items-center gap-2.5 ml-auto">
+              <button id="btnCheckAnswer" type="button" class="hidden toy-btn toy-btn-mint px-6 py-3 text-xl">
+                ✅ Check My Float!
+              </button>
+              <button id="btnNextTask" type="button" class="hidden toy-btn toy-btn-amber px-7 py-3 text-xl">
+                Next Task →
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- WORLD FLOAT CELEBRATION OVERLAY -->
+    <section id="celebrationScreen" class="hidden stage-card p-6 sm:p-10 text-center max-w-3xl mx-auto my-auto">
+      <div class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-900 font-display font-bold text-sm px-4 py-1.5 rounded-full mb-3 border border-emerald-300">
+        <span>🎉</span> Parade Float Ready!
+      </div>
+      <h2 id="celebTitle" class="font-display font-bold text-3xl sm:text-5xl text-amber-950 mb-3">
+        Counting Meadow Float Shines!
+      </h2>
+      <p id="celebSubtitle" class="text-lg sm:text-xl font-bold text-amber-900/85 mb-6 max-w-xl mx-auto">
+        Mochi and Tinker are cheering! Your float is rolling onto Sunny Street!
+      </p>
+
+      <!-- Custom Animated Parade Float SVG -->
+      <div id="celebFloatVisual" class="w-full max-w-md mx-auto mb-7"></div>
+
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <button id="btnNextWorld" type="button" class="toy-btn toy-btn-amber px-8 py-4 text-2xl">
+          Next World →
+        </button>
+        <button id="btnCelebMap" type="button" class="toy-btn toy-btn-cream px-6 py-4 text-lg">
+          🗺️ Parade Map
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       WORLD MAP MODAL DRAWER
+       ===================================================================== -->
+  <div id="worldMapModal" class="hidden fixed inset-0 z-50 bg-amber-950/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-[#FFFDF7] border-4 border-amber-200 rounded-[2rem] shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-gradient-to-r from-amber-100 to-orange-100 border-b-2 border-amber-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-bold text-2xl sm:text-3xl text-amber-950">🗺️ Sunny Street Parade Map</h3>
+          <p class="text-sm font-bold text-amber-800">Jump to any float or task at any time!</p>
+        </div>
+        <button id="btnCloseMap" type="button" class="toy-btn toy-btn-cream px-4 py-2 text-lg">✕</button>
+      </div>
+      <div id="worldMapContent" class="p-4 sm:p-6 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       GROWN-UP PARENT GATE MODAL (Stealth Protection for Teacher Drawer)
+       ===================================================================== -->
+  <div id="parentGateModal" class="hidden fixed inset-0 z-50 bg-amber-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border-4 border-amber-200 rounded-3xl shadow-2xl max-w-md w-full p-6 text-center">
+      <div class="text-4xl mb-2">🎓</div>
+      <h3 class="font-display font-bold text-2xl text-amber-950 mb-1">Teacher & Parent Guide</h3>
+      <p class="text-sm font-bold text-amber-800/80 mb-4">Quick grown-up check to keep scores hidden from young learners:</p>
+      <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mb-4">
+        <div id="gateQuestion" class="font-display font-bold text-2xl text-amber-950 mb-3">What is 6 × 2?</div>
+        <div id="gateOptions" class="flex justify-center gap-3"></div>
+      </div>
+      <div id="gateFeedback" class="text-sm font-bold text-rose-600 h-5 mb-2"></div>
+      <button id="btnCancelGate" type="button" class="text-sm font-bold text-amber-700 underline">Return to Parade</button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       STEALTH TEACHER / PARENT DIAGNOSTIC DRAWER
+       ===================================================================== -->
+  <div id="teacherDrawer" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex justify-end">
+    <div class="bg-[#FFFDF9] w-full max-w-2xl h-full shadow-2xl flex flex-col border-l-4 border-amber-200">
+      <!-- Drawer Header -->
+      <div class="px-5 py-4 bg-gradient-to-r from-slate-800 to-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-bold text-xl sm:text-2xl flex items-center gap-2">
+            <span>📊</span> Grade 1 Diagnostic Report
+          </h3>
+          <p class="text-xs text-slate-300 font-semibold">Stealth Mastery Tracker • 5 Domains • 44 Interactive Tasks</p>
+        </div>
+        <button id="btnCloseTeacher" type="button" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-lg">✕</button>
+      </div>
+
+      <!-- Drawer Body -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+        <!-- Student Info & Action Buttons -->
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-1 min-w-[180px]">
+            <label for="teacherStudentName" class="text-xs font-extrabold uppercase text-amber-800">Learner:</label>
+            <input id="teacherStudentName" type="text" placeholder="Student Name"
+              class="flex-1 bg-white border-2 border-amber-200 rounded-xl px-3 py-1.5 font-bold text-amber-950 focus:outline-none focus:border-amber-500" />
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnCopyWhatsApp" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm flex items-center gap-1.5">
+              <span>📋</span> Copy Parent Report
+            </button>
+            <button id="btnPrintReport" type="button" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow-sm flex items-center gap-1.5">
+              <span>🖨️</span> Print
+            </button>
+            <button id="btnAskReset" type="button" class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs sm:text-sm">
+              🔄 New Student
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Reset Confirmation Box (never uses confirm()) -->
+        <div id="resetConfirmBox" class="hidden bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-sm font-bold text-rose-900">Clear all 44 task scores and start fresh for a new student?</div>
+          <div class="flex gap-2">
+            <button id="btnConfirmReset" type="button" class="px-4 py-1.5 rounded-xl bg-rose-600 text-white font-bold text-sm">Yes, Reset</button>
+            <button id="btnCancelReset" type="button" class="px-4 py-1.5 rounded-xl bg-white border border-rose-200 text-rose-900 font-bold text-sm">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Copy Toast Banner -->
+        <div id="copyToast" class="hidden bg-emerald-600 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow">
+          ✅ Warm parent summary copied to clipboard! Ready to paste into WhatsApp or email.
+        </div>
+
+        <!-- Printable Report Wrapper -->
+        <div id="printableReportArea" class="space-y-5">
+          <!-- Tier Summary Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white border-2 border-slate-200 rounded-2xl p-3 text-center">
+              <div id="statCompleted" class="font-display font-bold text-2xl text-slate-800">0/44</div>
+              <div class="text-xs font-extrabold text-slate-500 uppercase">Completed</div>
+            </div>
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 text-center">
+              <div id="statMastered" class="font-display font-bold text-2xl text-emerald-700">0</div>
+              <div class="text-xs font-extrabold text-emerald-700 uppercase">🌟 Mastered</div>
+            </div>
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 text-center">
+              <div id="statDeveloping" class="font-display font-bold text-2xl text-amber-700">0</div>
+              <div class="text-xs font-extrabold text-amber-700 uppercase">🌱 Developing</div>
+            </div>
+            <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3 text-center">
+              <div id="statSupport" class="font-display font-bold text-2xl text-rose-700">0</div>
+              <div class="text-xs font-extrabold text-rose-700 uppercase">💛 Needs Support</div>
+            </div>
+          </div>
+
+          <!-- 5-Domain Live Breakdown -->
+          <div class="bg-white border-2 border-amber-100 rounded-2xl p-4">
+            <h4 class="font-display font-bold text-lg text-amber-950 mb-3">Grade 1 Domain Mastery</h4>
+            <div id="domainBarsContainer" class="space-y-3"></div>
+          </div>
+
+          <!-- Recommendations Box -->
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4">
+            <h4 class="font-display font-bold text-base text-sky-950 mb-1.5">🎯 Suggested Next Lesson Focus</h4>
+            <p id="teacherRecommendation" class="text-sm font-bold text-sky-900 leading-relaxed">
+              Complete a few tasks across the floats to generate tailored next-lesson recommendations.
+            </p>
+          </div>
+
+          <!-- Full 44-Item Diagnostic Log & Answer Key -->
+          <div class="bg-white border-2 border-slate-200 rounded-2xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h4 class="font-display font-bold text-lg text-slate-900">Full 44-Task Answer Key & Notes</h4>
+              <select id="filterWorldSelect" class="bg-slate-100 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800">
+                <option value="all">All 5 Worlds (44)</option>
+                <option value="0">1. Counting Meadow (8)</option>
+                <option value="1">2. Ribbon Bridge (9)</option>
+                <option value="2">3. Pop-Up Bakery (9)</option>
+                <option value="3">4. Clockwork Workshop (9)</option>
+                <option value="4">5. Lantern Carnival (9)</option>
+              </select>
+            </div>
+            <div id="itemLogContainer" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT ENGINE
+       ===================================================================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* ===================================================================
+         1. WORLD METADATA & TOON THEME PALETTES
+         =================================================================== */
+      const WORLDS = [
+        {
+          id: 0,
+          name: 'Counting Meadow',
+          domain: 'Number Sense & Place Value (0–100)',
+          emoji: '🌻',
+          bgTop: '#FFF8E6',
+          bgBottom: '#E3F6E5',
+          floatName: 'Acorn Meadow Float',
+          floatColor: '#10B981',
+          celebrationText: 'Every glowing ten-crate and stepping stone is gleaming! The Counting Meadow Float is ready to roll!',
+        },
+        {
+          id: 1,
+          name: 'Ribbon Bridge',
+          domain: 'Addition Within 20',
+          emoji: '🎀',
+          bgTop: '#EFF9FF',
+          bgBottom: '#FFF1F2',
+          floatName: 'Ribbon Bridge Float',
+          floatColor: '#0EA5E9',
+          celebrationText: 'Ten-frames full and lily pads singing! The Ribbon Bridge Float glides onto Sunny Street!',
+        },
+        {
+          id: 2,
+          name: 'Pop-Up Bakery',
+          domain: 'Subtraction Within 20',
+          emoji: '🧁',
+          bgTop: '#FFF1F5',
+          bgBottom: '#FEF3C7',
+          floatName: 'Sweet Cupcake Float',
+          floatColor: '#F43F5E',
+          celebrationText: 'Warm cupcakes boxed and biscuit towers balanced! The Pop-Up Bakery Float smells delicious!',
+        },
+        {
+          id: 3,
+          name: 'Clockwork Workshop',
+          domain: 'Measurement, Time & Data',
+          emoji: '🕰️',
+          bgTop: '#FEF9E7',
+          bgBottom: '#EDE9FE',
+          floatName: 'Brass Clockwork Float',
+          floatColor: '#8B5CF6',
+          celebrationText: 'Every wooden cube aligned and every clock chiming on time! The Clockwork Float ticks proudly!',
+        },
+        {
+          id: 4,
+          name: 'Lantern Carnival',
+          domain: '2D/3D Shapes, Fractions & Patterns',
+          emoji: '🏮',
+          bgTop: '#FFF3E0',
+          bgBottom: '#E0F2FE',
+          floatName: 'Grand Lantern Finale Float',
+          floatColor: '#F59E0B',
+          celebrationText: 'All five parade floats are glowing down Sunny Street! You are a Grade 1 Toyshop Math Star!',
+        },
+      ];
+
+      /* ===================================================================
+         2. COMPLETE 44-QUESTION GRADE 1 CURRICULUM BANK
+            8 (W1) + 9 (W2) + 9 (W3) + 9 (W4) + 9 (W5) = 44 Interactive Tasks
+         =================================================================== */
+      const QUESTIONS = [
+        // ---------------- WORLD 1: COUNTING MEADOW (8 Tasks) ----------------
+        {
+          id: 'w1_q1', world: 0, diff: 'Easy', type: 'place_value_build',
+          skill: 'Teen Place Value (Tens & Ones)',
+          prompt: 'Pack 14 acorns for Mochi! Tap a 10-Crate and loose Acorns onto the mat.',
+          mochiIntro: 'A glowing crate holds 10 acorns at once! Let’s build 14 together.',
+          target: 14,
+          hint1: 'Look at the number 14: it has 1 group of ten and 4 extra ones.',
+          hint2: 'Tap the 10-Crate 1 time, then tap the Single Acorn 4 times!',
+          answerLabel: '14 (1 ten, 4 ones)',
+          teachNote: 'Checks if the child bundles 10 as a unit rather than counting 14 singles.',
+        },
+        {
+          id: 'w1_q2', world: 0, diff: 'Easy', type: 'number_track',
+          skill: 'Counting Sequence to 30',
+          prompt: 'One stepping stone fell off the meadow path! Which number fills the gap?',
+          mochiIntro: 'Count along the stones with me: 17, 18, ... what comes next?',
+          sequence: [17, 18, null, 20, 21],
+          options: [16, 19, 22, 15],
+          answer: 19,
+          hint1: 'Say the numbers softly: 17... 18... what is 1 more than 18?',
+          hint2: '19 sits right between 18 and 20!',
+          answerLabel: '19',
+          teachNote: 'Verifies forward counting fluency across the decade boundary into 20.',
+        },
+        {
+          id: 'w1_q3', world: 0, diff: 'Easy', type: 'place_value_read',
+          skill: 'Reading Two-Digit Base-Ten Models',
+          prompt: 'How many acorns are packed on this meadow mat?',
+          mochiIntro: 'Count the full 10-crates first, then count on the loose acorns!',
+          tens: 2, ones: 6,
+          options: [26, 62, 16, 28],
+          answer: 26,
+          hint1: 'Count by tens: 10, 20... now count the 6 loose acorns!',
+          hint2: '2 tens = 20, and 6 ones makes 26.',
+          answerLabel: '26',
+          teachNote: 'Distinguishes place value order (26 vs 62 digit reversal).',
+        },
+        {
+          id: 'w1_q4', world: 0, diff: 'Medium', type: 'croc_compare',
+          skill: 'Comparing Two-Digit Numbers (<, >, =)',
+          prompt: 'Chomp the bigger pile! Pick the sign for the wooden crocodile.',
+          mochiIntro: 'Remember, the hungry croc always opens its mouth toward the bigger number!',
+          left: 34, right: 43,
+          answer: '<',
+          hint1: 'Compare the 10-crates first! 34 has 3 tens, and 43 has 4 tens.',
+          hint2: '43 has more tens, so the mouth opens right: 34 < 43.',
+          answerLabel: '34 < 43',
+          teachNote: 'Tests comparing tens place first when digits are transposed (34 vs 43).',
+        },
+        {
+          id: 'w1_q5', world: 0, diff: 'Medium', type: 'place_value_build',
+          skill: 'Building Two-Digit Numbers to 100',
+          prompt: 'Load 42 acorns onto the Meadow Float using 10-Crates and loose Acorns!',
+          mochiIntro: '42 is a big parade order! How many 10-crates do we need?',
+          target: 42,
+          hint1: 'In 42, the 4 tells us how many 10-crates, and the 2 tells us how many loose acorns.',
+          hint2: 'Place 4 Ten-Crates (40) and 2 Loose Acorns (2) to make 42!',
+          answerLabel: '42 (4 tens, 2 ones)',
+          teachNote: 'Assesses fluent construction of two-digit numbers using base-ten grouping.',
+        },
+        {
+          id: 'w1_q6', world: 0, diff: 'Medium', type: 'number_track',
+          skill: 'Skip Counting by 10s',
+          prompt: 'Mochi hops by 10s across the bridge! Which stepping stone is missing?',
+          mochiIntro: 'Listen to the rhythm: 30, 40, ... 60, 70!',
+          sequence: [30, 40, null, 60, 70],
+          options: [45, 50, 55, 41],
+          answer: 50,
+          hint1: 'Each stone adds 1 more ten! What is 10 more than 40?',
+          hint2: 'After 4 tens (40) comes 5 tens — that is 50!',
+          answerLabel: '50',
+          teachNote: 'Measures mental decade-counting fluency (+10 structure).',
+        },
+        {
+          id: 'w1_q7', world: 0, diff: 'Hard', type: 'croc_compare',
+          skill: 'Understanding Equality (=)',
+          prompt: 'Which crocodile sign belongs between 58 and 58?',
+          mochiIntro: 'Look closely at the tens and ones on both sides!',
+          left: 58, right: 58,
+          answer: '=',
+          hint1: 'Both sides have 5 ten-crates and 8 loose acorns. Are they different or the same?',
+          hint2: 'They are equal! Tap the = sign.',
+          answerLabel: '58 = 58',
+          teachNote: 'Ensures equality (=) is understood as "same value on both sides".',
+        },
+        {
+          id: 'w1_q8', world: 0, diff: 'Hard', type: 'tinker_fix',
+          skill: 'Non-Standard Place Value Reasoning',
+          prompt: 'Tinker sees 3 loose acorns and 5 ten-crates and chirps "35!" What is the true number?',
+          mochiIntro: 'Silly Tinker read the loose acorns first! Can you be the teacher and fix it?',
+          visualType: 'place_value_mix',
+          tens: 5, ones: 3,
+          tinkerClaim: '35',
+          options: [35, 53, 8, 50],
+          answer: 53,
+          hint1: 'Count the big 10-crates first! There are 5 crates of ten (50).',
+          hint2: '5 tens = 50, plus 3 loose acorns = 53!',
+          answerLabel: '53 (not 35)',
+          teachNote: 'Diagnostic stretch: reveals true place-value concept vs left-to-right digit copying.',
+        },
+
+        // ---------------- WORLD 2: RIBBON BRIDGE (9 Tasks) ----------------
+        {
+          id: 'w2_q1', world: 1, diff: 'Easy', type: 'ten_frame_add',
+          skill: 'Addition Within 10 (Concrete)',
+          prompt: 'Put 4 pink plushies and 3 blue plushies into the Ten-Frame! How many altogether?',
+          mochiIntro: 'Tap the plushies to add them to the wooden frame, then pick the total!',
+          a: 4, b: 3,
+          options: [6, 7, 8, 9],
+          answer: 7,
+          hint1: 'Start with the 4 pink plushies and count on 3 more: 5, 6, 7!',
+          hint2: 'Look at the top row (5) plus 2 more below — that makes 7!',
+          answerLabel: '7 (4 + 3)',
+          teachNote: 'Checks counting-on and 5-anchor recognition within a ten-frame.',
+        },
+        {
+          id: 'w2_q2', world: 1, diff: 'Easy', type: 'make_ten_fill',
+          skill: 'Partners to 10 (Make 10)',
+          prompt: '6 golden stars are in the frame. Tap empty spaces to fill it to 10! How many did you add?',
+          mochiIntro: 'Let’s fill every empty spot so our Ribbon Float shines with 10 stars!',
+          start: 6,
+          answer: 4,
+          options: [3, 4, 5, 6],
+          answerLabel: '4 (6 + 4 = 10)',
+          hint1: 'Tap each glowing dashed space until all 10 spots are full!',
+          hint2: 'Count the new stars you added: 1, 2, 3, 4! Because 6 + 4 = 10.',
+          teachNote: 'Core Grade 1 foundational skill: automaticity with pairs making 10.',
+        },
+        {
+          id: 'w2_q3', world: 1, diff: 'Easy', type: 'number_line_hop',
+          skill: 'Counting On Using Number Line',
+          prompt: 'Start on Lily Pad 5 and hop forward 4 times! Where does Mochi land?',
+          mochiIntro: 'Tap the Hop button 4 times to hear the lily pads sing!',
+          start: 5, delta: 4, dir: 1, min: 0, max: 12,
+          answer: 9,
+          options: [8, 9, 10, 11],
+          hint1: 'Start at 5 and make 4 hops forward: 6, 7, 8, ...',
+          hint2: 'After 4 hops forward from 5, Mochi lands on 9!',
+          answerLabel: '9 (5 + 4)',
+          teachNote: 'Confirms students count hops (intervals) rather than counting the starting number.',
+        },
+        {
+          id: 'w2_q4', world: 1, diff: 'Medium', type: 'make_ten_bridge',
+          skill: 'Bridging Through 10 (8 + 5)',
+          prompt: 'Solve 8 + 5! Tap "Fill 10!" to slide 2 plushies over and make a full 10 first.',
+          mochiIntro: 'Making 10 makes big addition super easy! Watch what happens!',
+          a: 8, b: 5,
+          options: [12, 13, 14, 15],
+          answer: 13,
+          hint1: 'Tap "Fill 10!" — 2 plushies move over to finish the 10-frame, leaving 3 in the second frame.',
+          hint2: 'Now it is 10 + 3! That equals 13.',
+          answerLabel: '13 (8 + 5 = 10 + 3)',
+          teachNote: 'Evaluates the Make-10 mental addition strategy across 10.',
+        },
+        {
+          id: 'w2_q5', world: 1, diff: 'Medium', type: 'make_ten_bridge',
+          skill: 'Bridging Through 10 (9 + 6)',
+          prompt: 'Solve 9 + 6! Slide 1 plushie over to make 10, then find the sum.',
+          mochiIntro: '9 only needs 1 tiny plushie to become a cozy 10!',
+          a: 9, b: 6,
+          options: [14, 15, 16, 17],
+          answer: 15,
+          hint1: 'Move 1 plushie from the 6 to fill the 9 into a 10. How many stay in the second frame?',
+          hint2: '10 and 5 more makes 15!',
+          answerLabel: '15 (9 + 6 = 10 + 5)',
+          teachNote: 'Assesses applying +9 as (+10 - 1) mental strategy.',
+        },
+        {
+          id: 'w2_q6', world: 1, diff: 'Medium', type: 'number_line_hop',
+          skill: 'Teen Addition Within 20',
+          prompt: 'Start on Lily Pad 11 and hop forward 6 times! What is 11 + 6?',
+          mochiIntro: 'Hop along the river bridge from 11!',
+          start: 11, delta: 6, dir: 1, min: 10, max: 20,
+          answer: 17,
+          options: [15, 16, 17, 18],
+          hint1: '11 has 1 ten and 1 one. Add 6 to the 1 one: 1 + 6 = 7!',
+          hint2: '10 plus 7 is 17! Hop 6 times from 11 to see.',
+          answerLabel: '17 (11 + 6)',
+          teachNote: 'Checks adding ones to a teen number without crossing 20.',
+        },
+        {
+          id: 'w2_q7', world: 1, diff: 'Hard', type: 'mystery_box',
+          skill: 'Missing Addend (7 + ? = 12)',
+          prompt: 'Mystery Box! 7 + ? = 12. Tap ribbons into the box until we have 12 altogether.',
+          mochiIntro: 'We already have 7 ribbons. Let’s count up to 12 to find what’s hiding inside!',
+          mode: 'add_missing',
+          start: 7, total: 12,
+          answer: 5,
+          options: [4, 5, 6, 7],
+          hint1: 'Start at 7 and count up to 12: 8, 9, 10, 11, 12.',
+          hint2: 'We added 5 glowing ribbons into the mystery box! 7 + 5 = 12.',
+          answerLabel: '5 (7 + 5 = 12)',
+          teachNote: 'Higher-order algebraic readiness: solving unknown-change addition equations.',
+        },
+        {
+          id: 'w2_q8', world: 1, diff: 'Hard', type: 'three_addend',
+          skill: 'Adding Three Numbers (Associative Property)',
+          prompt: 'Parade Ribbon Bundle! Find 4 + 6 + 5. Tip: spot two numbers that make 10!',
+          mochiIntro: 'Ooh! Two of those numbers are best friends that make 10!',
+          nums: [4, 6, 5],
+          pairIdx: [0, 1],
+          options: [13, 14, 15, 16],
+          answer: 15,
+          hint1: 'Look at 4 and 6 first: 4 + 6 = 10!',
+          hint2: 'Now add the last 5: 10 + 5 = 15!',
+          answerLabel: '15 (4 + 6 + 5)',
+          teachNote: 'Tests flexible grouping of three addends by spotting friendly 10-pairs.',
+        },
+        {
+          id: 'w2_q9', world: 1, diff: 'Hard', type: 'tinker_fix',
+          skill: 'Addition Conceptual Error Detection',
+          prompt: 'Tinker says 8 + 7 = 14! Look at the frames and help Mochi find the true sum.',
+          mochiIntro: 'Hmm, Tinker counted 8 twice on his brass claws! Let’s check with our frames.',
+          visualType: 'double_frame_fix',
+          a: 8, b: 7,
+          tinkerClaim: '14',
+          options: [13, 14, 15, 16],
+          answer: 15,
+          hint1: 'Fill the 8-frame with 2 from the 7. Now you have 10 and 5!',
+          hint2: '10 + 5 = 15! (Or think: near-double 7 + 7 = 14, plus 1 more = 15.)',
+          answerLabel: '15 (not 14)',
+          teachNote: 'Diagnostics: checks if child can verify near-doubles / Make-10 facts independently.',
+        },
+
+        // ---------------- WORLD 3: POP-UP BAKERY (9 Tasks) ----------------
+        {
+          id: 'w3_q1', world: 2, diff: 'Easy', type: 'cupcake_takeaway',
+          skill: 'Subtraction Within 10 (Take-Away)',
+          prompt: '9 cupcakes are cooling! Tap 3 cupcakes to pack them in the box. How many stay?',
+          mochiIntro: 'Tap 3 cupcakes to pack them up for delivery, then pick how many are left!',
+          total: 9, take: 3,
+          options: [5, 6, 7, 4],
+          answer: 6,
+          hint1: 'Tap 3 cupcakes so they hop into the delivery box, then count the ones left on the tray.',
+          hint2: '9 take away 3 leaves 6 yummy cupcakes!',
+          answerLabel: '6 (9 - 3)',
+          teachNote: 'Verifies concrete take-away subtraction meaning within 10.',
+        },
+        {
+          id: 'w3_q2', world: 2, diff: 'Easy', type: 'cupcake_takeaway',
+          skill: 'Subtracting From 10',
+          prompt: '10 berry tarts are on the tray. Tap 4 tarts to pack them! How many remain?',
+          mochiIntro: '10 minus 4 uses our friendly 10-partners!',
+          total: 10, take: 4,
+          options: [5, 6, 7, 8],
+          answer: 6,
+          hint1: 'Pack 4 tarts into the box and see how many remain on the ten-tray.',
+          hint2: 'Because 6 + 4 = 10, 10 - 4 = 6!',
+          answerLabel: '6 (10 - 4)',
+          teachNote: 'Links subtraction from 10 to complementary 10-pairs.',
+        },
+        {
+          id: 'w3_q3', world: 2, diff: 'Easy', type: 'number_line_hop',
+          skill: 'Counting Back on Number Line',
+          prompt: 'Hop backwards on the bakery tiles! Start at 12 and hop back 3. What is 12 - 3?',
+          mochiIntro: 'Tap the Hop Back button 3 times!',
+          start: 12, delta: 3, dir: -1, min: 5, max: 15,
+          answer: 9,
+          options: [8, 9, 10, 11],
+          hint1: 'Start at 12 and count backwards 3 hops: 11, 10, ...',
+          hint2: '3 hops back from 12 lands right on 9!',
+          answerLabel: '9 (12 - 3)',
+          teachNote: 'Checks accurate counting back across 10.',
+        },
+        {
+          id: 'w3_q4', world: 2, diff: 'Medium', type: 'tower_compare',
+          skill: 'Comparison Subtraction ("How Many More?")',
+          prompt: 'Mochi stacked 11 biscuits. Tinker stacked 7. How many MORE biscuits does Mochi have?',
+          mochiIntro: 'Line up the two biscuit towers side by side to see the extra part!',
+          leftName: 'Mochi', leftVal: 11,
+          rightName: 'Tinker', rightVal: 7,
+          options: [3, 4, 5, 6],
+          answer: 4,
+          hint1: 'Look at the dotted line at 7! Count the extra biscuits rising above the line.',
+          hint2: 'From 7 up to 11 is 4 extra biscuits (11 - 7 = 4)!',
+          answerLabel: '4 more (11 - 7)',
+          teachNote: 'Key Grade 1 milestone: comparison subtraction rather than only take-away.',
+        },
+        {
+          id: 'w3_q5', world: 2, diff: 'Medium', type: 'cupcake_takeaway',
+          skill: 'Teen Subtraction Crossing 10 (15 - 6)',
+          prompt: '15 cupcakes sit on two trays (10 and 5). Pack 6 into the box! How many stay?',
+          mochiIntro: 'First pack the 5 extras to reach 10, then pack 1 more from the 10-tray!',
+          total: 15, take: 6,
+          options: [8, 9, 10, 11],
+          answer: 9,
+          hint1: '15 minus 5 gets you to 10. Now take away 1 more cupcake!',
+          hint2: '10 minus 1 is 9! So 15 - 6 = 9.',
+          answerLabel: '9 (15 - 6)',
+          teachNote: 'Assesses decomposing down-over-10 subtraction strategy.',
+        },
+        {
+          id: 'w3_q6', world: 2, diff: 'Medium', type: 'tower_compare',
+          skill: 'Comparison Subtraction ("How Many Fewer?")',
+          prompt: 'There are 14 Strawberry jars and 8 Vanilla jars. How many FEWER Vanilla jars?',
+          mochiIntro: 'Compare the two stacks to see the gap between 8 and 14!',
+          leftName: 'Strawberry', leftVal: 14,
+          rightName: 'Vanilla', rightVal: 8,
+          options: [4, 5, 6, 7],
+          answer: 6,
+          hint1: 'Start at 8 Vanilla jars and count up to match 14 Strawberry jars.',
+          hint2: '8 + 6 = 14, so there are 6 fewer Vanilla jars!',
+          answerLabel: '6 fewer (14 - 8)',
+          teachNote: 'Tests "how many fewer" language which often trips up early readers.',
+        },
+        {
+          id: 'w3_q7', world: 2, diff: 'Hard', type: 'fact_family',
+          skill: 'Inverse Relationship (Addition & Subtraction)',
+          prompt: 'Fact-Family Oven! We know 8 + 5 = 13. Use this bond to solve 13 - 8 = ?',
+          mochiIntro: 'Addition and subtraction are family! Look at the three numbers in the oven bond.',
+          whole: 13, partA: 8, partB: 5,
+          equationText: '13 − 8 = ?',
+          givenText: '8 + 5 = 13',
+          options: [4, 5, 6, 8],
+          answer: 5,
+          hint1: '13 is made of 8 and 5. If we take away the 8, which partner is left?',
+          hint2: 'The other part in the bond is 5! So 13 - 8 = 5.',
+          answerLabel: '5 (13 - 8 = 5)',
+          teachNote: 'Measures conceptual use of part-part-whole inverse relationships.',
+        },
+        {
+          id: 'w3_q8', world: 2, diff: 'Hard', type: 'mystery_box',
+          skill: 'Unknown Subtrahend (16 - ? = 9)',
+          prompt: '16 cupcakes started on the shelf. Now only 9 are left! How many did Tinker pack?',
+          mochiIntro: 'Tap cupcakes into the box until exactly 9 remain on the shelf!',
+          mode: 'sub_missing',
+          start: 16, remain: 9,
+          answer: 7,
+          options: [5, 6, 7, 8],
+          hint1: 'Think: 9 plus how many makes 16? Or tap cupcakes into the box until 9 stay.',
+          hint2: '7 cupcakes went into the box! Because 16 - 7 = 9.',
+          answerLabel: '7 (16 - 7 = 9)',
+          teachNote: 'Stretch item: solving unknown-change subtraction (16 - □ = 9).',
+        },
+        {
+          id: 'w3_q9', world: 2, diff: 'Hard', type: 'tinker_fix',
+          skill: 'Preventing Buggy Column Subtraction',
+          prompt: 'Tinker solved 14 - 5 and got 11! (He did 5 - 4 = 1!) Help Mochi find the true answer.',
+          mochiIntro: 'Uh-oh! You can’t flip numbers backwards when subtracting! Let’s count the real tray.',
+          visualType: 'sub_tray_fix',
+          total: 14, take: 5,
+          tinkerClaim: '11',
+          options: [8, 9, 10, 11],
+          answer: 9,
+          hint1: 'Take away the 4 loose cupcakes to reach 10, then take 1 more from the 10-tray!',
+          hint2: '10 minus 1 equals 9! So 14 - 5 = 9.',
+          answerLabel: '9 (not 11)',
+          teachNote: 'Targets the classic Grade 1 misconception of subtracting smaller digit from larger.',
+        },
+
+        // ---------------- WORLD 4: CLOCKWORK WORKSHOP (9 Tasks) ----------------
+        {
+          id: 'w4_q1', world: 3, diff: 'Easy', type: 'cube_measure',
+          skill: 'Non-Standard Unit Length Measurement',
+          prompt: 'Snap wooden cubes end-to-end under the Toy Train! How many cubes long is it?',
+          mochiIntro: 'Tap "Add Cube" until the row matches the train from bumper to bumper!',
+          itemName: 'Toy Train', itemEmoji: '🚂', targetCubes: 5,
+          options: [4, 5, 6, 7],
+          answer: 5,
+          hint1: 'Keep tapping Add Cube until your wooden cubes line up with the end of the train!',
+          hint2: 'Count the snapped cubes: 1, 2, 3, 4, 5 cubes long!',
+          answerLabel: '5 cubes',
+          teachNote: 'Checks end-to-end alignment and accurate unit iteration.',
+        },
+        {
+          id: 'w4_q2', world: 3, diff: 'Easy', type: 'storybook_clock',
+          skill: 'Telling Time to the Hour',
+          prompt: 'Look at the Workshop Sun Clock! What time does it say?',
+          mochiIntro: 'The short hand points to the hour, and the long hand points straight up to 12!',
+          mode: 'read', hour: 3, minute: 0,
+          options: ['3:00', '12:00', '6:00', '4:00'],
+          answer: '3:00',
+          hint1: 'When the long minute hand is on 12, it is "o’clock." Where is the short red hour hand pointing?',
+          hint2: 'The short hand points straight at 3 — it is 3:00!',
+          answerLabel: '3:00',
+          teachNote: 'Confirms distinguishing hour hand vs minute hand on the hour.',
+        },
+        {
+          id: 'w4_q3', world: 3, diff: 'Easy', type: 'pictograph',
+          skill: 'Reading a Pictograph',
+          prompt: 'Look at Sunny’s Fruit Stall chart! How many Apples are on the chart?',
+          mochiIntro: 'Each picture stands for 1 fruit! Tap them if you want to count along.',
+          title: 'Fruit Stall Snacks',
+          rows: [
+            { label: 'Apples', emoji: '🍎', count: 5 },
+            { label: 'Bananas', emoji: '🍌', count: 3 },
+            { label: 'Pears', emoji: '🍐', count: 4 },
+          ],
+          options: [3, 4, 5, 6],
+          answer: 5,
+          hint1: 'Look at the top row labeled Apples and tap each red apple to count.',
+          hint2: 'There are 5 red apples in the Apples row!',
+          answerLabel: '5 Apples',
+          teachNote: 'Verifies one-to-one reading of categorized data in a pictograph.',
+        },
+        {
+          id: 'w4_q4', world: 3, diff: 'Medium', type: 'cube_measure',
+          skill: 'Measuring Longer Objects With Units',
+          prompt: 'Measure the Brass Parade Trumpet! Snap wooden cubes underneath to find its length.',
+          mochiIntro: 'Line up the cubes with zero gaps from end to end!',
+          itemName: 'Brass Trumpet', itemEmoji: '🎺', targetCubes: 7,
+          options: [5, 6, 7, 8],
+          answer: 7,
+          hint1: 'Tap Add Cube until the golden bar reaches the dotted finish line.',
+          hint2: 'Count your row of cubes carefully — it takes 7 cubes!',
+          answerLabel: '7 cubes',
+          teachNote: 'Assesses precision when measuring slightly longer items.',
+        },
+        {
+          id: 'w4_q5', world: 3, diff: 'Medium', type: 'storybook_clock',
+          skill: 'Setting Time to the Hour',
+          prompt: 'Parade Rollout is at 8:00! Turn the clock hands to set 8:00, then check!',
+          mochiIntro: 'Tap the hour buttons until the short hand points to 8 and the long hand stays on 12!',
+          mode: 'set', startHour: 2, startMinute: 0, targetHour: 8, targetMinute: 0,
+          answerLabel: '8:00',
+          hint1: 'Keep the minute hand on :00 (straight up at 12) and move the red hour hand to 8.',
+          hint2: 'Tap "+1 Hour" until the digital preview reads 8:00!',
+          teachNote: 'Active production task: setting an analog clock to the hour.',
+        },
+        {
+          id: 'w4_q6', world: 3, diff: 'Medium', type: 'storybook_clock',
+          skill: 'Telling Time to the Half-Hour',
+          prompt: 'What time does the Sun Clock show now?',
+          mochiIntro: 'Ooh! The long hand traveled halfway around the clock to the 6!',
+          mode: 'read', hour: 4, minute: 30,
+          options: ['4:30', '5:30', '6:04', '4:00'],
+          answer: '4:30',
+          hint1: 'Long hand on 6 means :30 (half past). Look at the short red hand — it just passed 4!',
+          hint2: 'Halfway between 4 and 5 means it is 4:30!',
+          answerLabel: '4:30',
+          teachNote: 'Checks reading half-hour when hour hand sits halfway between two numerals.',
+        },
+        {
+          id: 'w4_q7', world: 3, diff: 'Hard', type: 'storybook_clock',
+          skill: 'Setting Time to the Half-Hour',
+          prompt: 'Set Mochi’s Workshop Clock to 10:30 for the Lantern Check!',
+          mochiIntro: 'Move the hour hand past 10 and swing the long minute hand down to :30!',
+          mode: 'set', startHour: 6, startMinute: 0, targetHour: 10, targetMinute: 30,
+          answerLabel: '10:30',
+          hint1: 'First tap "+1 Hour" until the hour is 10, then tap "Toggle :00 / :30" to move the minute hand to 6!',
+          hint2: 'Make the short hand sit halfway past 10 and the long hand point to 6 (10:30).',
+          teachNote: 'Active mastery of half-past analog clock representation.',
+        },
+        {
+          id: 'w4_q8', world: 3, diff: 'Hard', type: 'pictograph',
+          skill: 'Comparing Data in a Pictograph',
+          prompt: 'Look at the Toy Stall chart! How many MORE Kites than Trains are there?',
+          mochiIntro: 'Compare the Kites row and the Trains row!',
+          title: 'Parade Toy Stall',
+          rows: [
+            { label: 'Bears', emoji: '🧸', count: 6 },
+            { label: 'Trains', emoji: '🚂', count: 4 },
+            { label: 'Kites', emoji: '🪁', count: 7 },
+          ],
+          options: [2, 3, 4, 11],
+          answer: 3,
+          hint1: 'Count Kites (7) and count Trains (4). How many extra Kites stick out past 4?',
+          hint2: '7 minus 4 equals 3 more Kites!',
+          answerLabel: '3 more Kites (7 - 4)',
+          teachNote: 'Combines data interpretation with comparison subtraction (watch for 7+4=11 distractor).',
+        },
+        {
+          id: 'w4_q9', world: 3, diff: 'Hard', type: 'tinker_fix',
+          skill: 'Measurement Rules (No Gaps, Start at Zero)',
+          prompt: 'Tinker left big gaps between cubes and said the Paintbrush is 6 cubes! What is its true length?',
+          mochiIntro: 'Oops! Measurement cubes must touch with zero gaps and start right at the edge!',
+          visualType: 'measure_gap_fix',
+          trueLength: 4,
+          tinkerClaim: '6',
+          options: [3, 4, 5, 6],
+          answer: 4,
+          hint1: 'Look at the neat bottom row where cubes touch edge-to-edge with no spaces!',
+          hint2: 'Count the tight cubes under the brush: 1, 2, 3, 4 cubes long!',
+          answerLabel: '4 cubes (not 6)',
+          teachNote: 'Assesses core measurement principle: no gaps or overlaps when iterating units.',
+        },
+
+        // ---------------- WORLD 5: LANTERN CARNIVAL (9 Tasks) ----------------
+        {
+          id: 'w5_q1', world: 4, diff: 'Easy', type: 'shape_sort',
+          skill: 'Defining Attributes of 2D Shapes',
+          prompt: 'Tap the glowing lantern that has 3 straight sides and 3 corners!',
+          mochiIntro: 'Count the sides and pointy corners on each carnival lantern!',
+          choices: [
+            { id: 'circle', name: 'Circle', desc: '0 corners' },
+            { id: 'triangle', name: 'Triangle', desc: '3 sides' },
+            { id: 'square', name: 'Square', desc: '4 sides' },
+            { id: 'hexagon', name: 'Hexagon', desc: '6 sides' },
+          ],
+          answer: 'triangle',
+          hint1: 'A circle has curves. Look for the pointy shape with exactly 3 straight edges!',
+          hint2: 'The Triangle has 3 sides and 3 corners!',
+          answerLabel: 'Triangle',
+          teachNote: 'Verifies identifying 2D shapes by defining side/vertex attributes.',
+        },
+        {
+          id: 'w5_q2', world: 4, diff: 'Easy', type: 'shape_ramp',
+          skill: '3D Solid Properties (Rolling)',
+          prompt: 'Test the wooden toys on the ramp! Which 3D shape rolls smoothly in EVERY direction?',
+          mochiIntro: 'Tap a toy to test it on the carnival ramp, then pick the best roller!',
+          solids: [
+            { id: 'cube', name: 'Cube', behavior: 'slide' },
+            { id: 'sphere', name: 'Sphere', behavior: 'roll' },
+            { id: 'pyramid', name: 'Pyramid', behavior: 'slide' },
+          ],
+          answer: 'sphere',
+          hint1: 'Tap each shape to see what happens on the ramp! Flat faces slide, curved surfaces roll.',
+          hint2: 'The Sphere (ball shape) has no flat faces — it rolls smoothly everywhere!',
+          answerLabel: 'Sphere',
+          teachNote: 'Connects 3D curved vs flat surfaces to physical rolling/sliding behavior.',
+        },
+        {
+          id: 'w5_q3', world: 4, diff: 'Easy', type: 'pattern_lantern',
+          skill: 'Extending ABAB Repeating Patterns',
+          prompt: 'Light up the carnival string! Which lantern comes next in the musical pattern?',
+          mochiIntro: 'Listen to the lantern song: Red, Gold, Red, Gold, Red, ...',
+          sequence: ['red', 'gold', 'red', 'gold', 'red'],
+          choices: ['red', 'gold', 'teal'],
+          answer: 'gold',
+          hint1: 'Say the pattern out loud: Red, Gold, Red, Gold, Red... what always follows Red?',
+          hint2: 'Gold comes right after Red!',
+          answerLabel: 'Gold Lantern (ABAB)',
+          teachNote: 'Confirms recognizing and extending a core AB repeating unit.',
+        },
+        {
+          id: 'w5_q4', world: 4, diff: 'Medium', type: 'pizza_fraction',
+          skill: 'Equal Shares: Halves (1/2)',
+          prompt: 'Mochi and Tinker want to share a clay pizza fairly! Tap the pie cut into 2 EQUAL halves.',
+          mochiIntro: 'Fair halves mean both friends get the exact same size slice!',
+          mode: 'pick_equal_halves',
+          answer: 'equal_2',
+          hint1: 'Check if both slices match in size. One pie has a tiny sliver and a giant chunk — not fair!',
+          hint2: 'Pick the pizza sliced right down the middle into 2 matching halves!',
+          answerLabel: '2 Equal Halves',
+          teachNote: 'Checks understanding that halves must be equal in area, not just 2 parts.',
+        },
+        {
+          id: 'w5_q5', world: 4, diff: 'Medium', type: 'shape_sort',
+          skill: 'Distinguishing Squares & Rectangles',
+          prompt: 'Which glowing lantern has 4 EQUAL sides and 4 square corners?',
+          mochiIntro: 'Look closely! Both the square and rectangle have 4 sides, but one has all 4 sides the exact same length!',
+          choices: [
+            { id: 'rectangle', name: 'Rectangle', desc: '2 long, 2 short' },
+            { id: 'square', name: 'Square', desc: '4 equal sides' },
+            { id: 'trapezoid', name: 'Trapezoid', desc: 'slanted sides' },
+            { id: 'triangle', name: 'Triangle', desc: '3 sides' },
+          ],
+          answer: 'square',
+          hint1: 'Compare the Rectangle and the Square: which one has all 4 edges the same length?',
+          hint2: 'The Square has 4 equal sides and 4 square corners!',
+          answerLabel: 'Square',
+          teachNote: 'Tests precise attribute distinction among quadrilaterals.',
+        },
+        {
+          id: 'w5_q6', world: 4, diff: 'Medium', type: 'pattern_lantern',
+          skill: 'Extending AAB Repeating Patterns',
+          prompt: 'What comes next on the Starlight String? Star, Star, Moon, Star, Star, ...',
+          mochiIntro: 'Clap the beat! Star-Star-Moon, Star-Star-...',
+          sequence: ['star', 'star', 'moon', 'star', 'star'],
+          choices: ['star', 'moon', 'heart'],
+          answer: 'moon',
+          hint1: 'Find the repeating group of 3: (Star, Star, Moon). We already have Star, Star...',
+          hint2: 'Moon finishes the group! Star, Star, Moon!',
+          answerLabel: 'Moon Lantern (AAB)',
+          teachNote: 'Assesses identifying a 3-element AAB repeating pattern core.',
+        },
+        {
+          id: 'w5_q7', world: 4, diff: 'Hard', type: 'pizza_fraction',
+          skill: 'Constructing One Quarter (1/4)',
+          prompt: '4 friends share this festival pie! Tap 1 slice to shade ONE QUARTER (1 out of 4 equal parts).',
+          mochiIntro: 'The pie is cut into 4 fair quarters. Tap just 1 slice for Mochi’s plate!',
+          mode: 'shade_quarter',
+          targetShaded: 1,
+          answerLabel: '1 Quarter (1/4)',
+          hint1: 'One quarter means 1 single slice out of the 4 equal slices.',
+          hint2: 'Make sure exactly 1 slice is glowing golden, then tap Check!',
+          teachNote: 'Active fraction representation: shading 1/4 of a partitioned circle.',
+        },
+        {
+          id: 'w5_q8', world: 4, diff: 'Hard', type: 'shape_ramp',
+          skill: 'Combining 3D Attributes (Roll & Stack)',
+          prompt: 'Which 3D solid can BOTH roll on its curved side AND stack flat on its circle ends?',
+          mochiIntro: 'Test them on the ramp! We need curved sides AND flat circle faces!',
+          solids: [
+            { id: 'sphere', name: 'Sphere', behavior: 'roll' },
+            { id: 'cylinder', name: 'Cylinder', behavior: 'roll_stack' },
+            { id: 'cube', name: 'Cube', behavior: 'slide' },
+          ],
+          answer: 'cylinder',
+          hint1: 'A Sphere can’t stack flat. A Cube can’t roll smoothly. Which shape has BOTH?',
+          hint2: 'The Cylinder (like a drum or can) rolls on its side and stacks on its flat circles!',
+          answerLabel: 'Cylinder',
+          teachNote: 'Higher-order 3D geometry: synthesizing two geometric attributes at once.',
+        },
+        {
+          id: 'w5_q9', world: 4, diff: 'Hard', type: 'tinker_fix',
+          skill: 'Critiquing Unequal Partitions',
+          prompt: 'Tinker cut a carnival pancake into 1 giant slice and 1 tiny slice and yelled "Halves!" Pick the TRUE halves!',
+          mochiIntro: 'Final Grand Parade task! Show Tinker what fair halves really look like!',
+          visualType: 'fraction_fix',
+          tinkerClaim: 'Unequal 2 pieces',
+          options: ['A', 'B', 'C'],
+          answer: 'B',
+          hint1: 'Halves MUST be 2 pieces of the exact same size!',
+          hint2: 'Pancake B is cut cleanly down the center into 2 equal halves!',
+          answerLabel: 'Equal Halves (Pancake B)',
+          teachNote: 'Capstone conceptual check: rejecting non-examples of halves despite having 2 parts.',
+        },
+      ];
+
+      /* ===================================================================
+         3. MUSICAL SOUND ENGINE (Tone.js with Safe Graceful Fallback)
+         =================================================================== */
+      const SoundEngine = {
+        ready: false,
+        muted: false,
+        musicVol: 0.45,
+        sfxVol: 0.8,
+        autoRead: false,
+        kalimba: null,
+        rhodes: null,
+        woodblock: null,
+        grooveSynth: null,
+        grooveLoop: null,
+        scale: ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5', 'G5', 'A5'],
+
+        async init() {
+          if (this.ready || typeof Tone === 'undefined') return;
+          try {
+            await Tone.start();
+            this.kalimba = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.01, decay: 0.25, sustain: 0.05, release: 0.4 },
+            }).toDestination();
+
+            this.rhodes = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.04, decay: 0.5, sustain: 0.25, release: 1.1 },
+            }).toDestination();
+
+            this.woodblock = new Tone.MembraneSynth({
+              pitchDecay: 0.03,
+              octaves: 2,
+              envelope: { attack: 0.004, decay: 0.12, sustain: 0, release: 0.1 },
+            }).toDestination();
+
+            this.grooveSynth = new Tone.Synth({
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.02, decay: 0.35, sustain: 0.0, release: 0.4 },
+            }).toDestination();
+
+            this.applyVolumes();
+            this.startGroove();
+            this.ready = true;
+          } catch (e) {
+            // Audio stays silent gracefully if browser blocks AudioContext
+          }
+        },
+
+        applyVolumes() {
+          if (typeof Tone === 'undefined') return;
+          try {
+            const sfxDb = this.muted || this.sfxVol <= 0.01 ? -100 : -24 + this.sfxVol * 18;
+            const musDb = this.muted || this.musicVol <= 0.01 ? -100 : -38 + this.musicVol * 18;
+            if (this.kalimba) this.kalimba.volume.value = sfxDb;
+            if (this.rhodes) this.rhodes.volume.value = sfxDb - 2;
+            if (this.woodblock) this.woodblock.volume.value = sfxDb - 4;
+            if (this.grooveSynth) this.grooveSynth.volume.value = musDb;
+          } catch (e) {}
+        },
+
+        startGroove() {
+          if (this.grooveLoop || typeof Tone === 'undefined') return;
+          const pattern = ['C4', null, 'E4', 'G4', null, 'A4', 'G4', null, 'D4', null, 'G4', 'E4', null, 'C5', 'A4', null];
+          let idx = 0;
+          try {
+            Tone.Transport.bpm.value = 92;
+            this.grooveLoop = new Tone.Loop((time) => {
+              const note = pattern[idx % pattern.length];
+              idx++;
+              if (note && !this.muted && this.musicVol > 0.01 && this.grooveSynth) {
+                this.grooveSynth.triggerAttackRelease(note, '8n', time);
+              }
+            }, '4n').start(0);
+            Tone.Transport.start();
+          } catch (e) {}
+        },
+
+        playCountNote(step = 0) {
+          this.init();
+          if (this.muted || !this.kalimba) return;
+          const note = this.scale[Math.abs(step) % this.scale.length];
+          try { this.kalimba.triggerAttackRelease(note, '16n'); } catch (e) {}
+        },
+
+        playClick() {
+          this.init();
+          if (this.muted || !this.woodblock) return;
+          try { this.woodblock.triggerAttackRelease('G4', '32n'); } catch (e) {}
+        },
+
+        playTenComplete() {
+          this.init();
+          if (this.muted || !this.rhodes) return;
+          try { this.rhodes.triggerAttackRelease(['C4', 'E4', 'G4', 'B4', 'D5'], '2n'); } catch (e) {}
+        },
+
+        playSuccess() {
+          this.init();
+          if (this.muted || !this.kalimba || !this.rhodes) return;
+          try {
+            const now = Tone.now();
+            this.kalimba.triggerAttackRelease('C5', '16n', now);
+            this.kalimba.triggerAttackRelease('E5', '16n', now + 0.09);
+            this.kalimba.triggerAttackRelease('G5', '16n', now + 0.18);
+            this.rhodes.triggerAttackRelease(['C4', 'E4', 'G4', 'C5'], '2n', now + 0.22);
+          } catch (e) {}
+        },
+
+        playGentleNudge() {
+          this.init();
+          if (this.muted || !this.woodblock) return;
+          try {
+            const now = Tone.now();
+            this.woodblock.triggerAttackRelease('E3', '16n', now);
+            this.woodblock.triggerAttackRelease('C3', '16n', now + 0.12);
+          } catch (e) {}
+        },
+
+        playFanfare() {
+          this.init();
+          if (this.muted || !this.rhodes || !this.kalimba) return;
+          try {
+            const now = Tone.now();
+            ['C4', 'E4', 'G4', 'C5', 'E5'].forEach((n, i) => {
+              this.kalimba.triggerAttackRelease(n, '8n', now + i * 0.1);
+            });
+            this.rhodes.triggerAttackRelease(['C4', 'G4', 'B4', 'E5'], '1n', now + 0.45);
+          } catch (e) {}
+        },
+
+        speak(text) {
+          if (!('speechSynthesis' in window) || this.muted) return;
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.rate = 0.92;
+            utter.pitch = 1.1;
+            window.speechSynthesis.speak(utter);
+          } catch (e) {}
+        },
+      };
+
+      /* ===================================================================
+         4. APPLICATION STATE & PERSISTENCE
+         =================================================================== */
+      const STORAGE_KEY = 'mochi_toyshop_parade_v1';
+
+      const State = {
+        studentName: '',
+        currentIndex: 0,
+        started: false,
+        focusMode: false,
+        gateUnlocked: false,
+        // results[q.id] = { status: 'mastered'|'developing'|'support', attempts: number, solved: boolean }
+        results: {},
+        // transient per-question interactive state
+        currentAttempts: 0,
+        solvedCurrent: false,
+        workspace: {},
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            State.studentName = parsed.studentName || '';
+            State.currentIndex = Math.min(Math.max(0, parsed.currentIndex || 0), QUESTIONS.length - 1);
+            State.results = parsed.results || {};
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            studentName: State.studentName,
+            currentIndex: State.currentIndex,
+            results: State.results,
+          }));
+        } catch (e) {}
+      }
+
+      /* ===================================================================
+         5. DOM REFERENCES
+         =================================================================== */
+      const $ = (id) => document.getElementById(id);
+
+      const DOM = {
+        welcomeScreen: $('welcomeScreen'),
+        playStage: $('playStage'),
+        celebrationScreen: $('celebrationScreen'),
+        welcomeCastSlot: $('welcomeCastSlot'),
+        welcomeStudentName: $('welcomeStudentName'),
+        startBtnText: $('startBtnText'),
+        worldEmoji: $('worldEmoji'),
+        worldTitleNav: $('worldTitleNav'),
+        worldProgressText: $('worldProgressText'),
+        globalProgressFill: $('globalProgressFill'),
+        globalProgressLabel: $('globalProgressLabel'),
+        worldStepDots: $('worldStepDots'),
+        speakerBadge: $('speakerBadge'),
+        mochiSpeech: $('mochiSpeech'),
+        hintBanner: $('hintBanner'),
+        hintBannerText: $('hintBannerText'),
+        questionCategoryTag: $('questionCategoryTag'),
+        tinkerChallengeTag: $('tinkerChallengeTag'),
+        questionPrompt: $('questionPrompt'),
+        manipulativeArea: $('manipulativeArea'),
+        btnPrevQ: $('btnPrevQ'),
+        btnResetTask: $('btnResetTask'),
+        btnCheckAnswer: $('btnCheckAnswer'),
+        btnNextTask: $('btnNextTask'),
+        confettiLayer: $('confettiLayer'),
+      };
+
+      /* ===================================================================
+         6. TOON CHARACTER ANIMATIONS (GSAP + Eye Tracking + Blinking)
+         =================================================================== */
+      function initCharacterAnimations() {
+        // Clone Mochi SVG into Welcome screen for warm hero appeal
+        if (DOM.welcomeCastSlot && $('mochiSvg')) {
+          DOM.welcomeCastSlot.innerHTML = $('mochiSvg').outerHTML;
+          DOM.welcomeCastSlot.querySelector('svg').removeAttribute('id');
+          DOM.welcomeCastSlot.querySelector('svg').classList.add('float-slow');
+        }
+
+        // Gentle breathing loop
+        if (typeof gsap !== 'undefined') {
+          gsap.to('#mochiBodyGroup', {
+            scaleY: 1.025,
+            scaleX: 0.985,
+            duration: 1.9,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+            transformOrigin: '110px 210px',
+          });
+
+          gsap.to('#tinkerKey', {
+            rotation: 360,
+            duration: 5.5,
+            repeat: -1,
+            ease: 'none',
+            transformOrigin: '26px 52px',
+          });
+        }
+
+        // Natural blinking every 3.5–6 seconds
+        setInterval(() => {
+          const eyes = $('mochiEyes');
+          const lids = $('mochiBlinkLids');
+          if (!eyes || !lids) return;
+          eyes.style.opacity = '0';
+          lids.style.opacity = '1';
+          setTimeout(() => {
+            eyes.style.opacity = '1';
+            lids.style.opacity = '0';
+          }, 150);
+        }, 4200);
+
+        // Smooth Toon eye-tracking toward pointer
+        window.addEventListener('pointermove', (e) => {
+          const svg = $('mochiSvg');
+          if (!svg) return;
+          const rect = svg.getBoundingClientRect();
+          if (rect.width === 0) return;
+          const cx = rect.left + rect.width * 0.5;
+          const cy = rect.top + rect.height * 0.4;
+          const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / 280));
+          const dy = Math.max(-1, Math.min(1, (e.clientY - cy) / 280));
+          document.querySelectorAll('#mochiSvg .mochi-pupil').forEach((p) => {
+            p.setAttribute('transform', `translate(${(dx * 3.5).toFixed(1)}, ${(dy * 3.2).toFixed(1)})`);
+          });
+        });
+
+        // Interactive Tinker chirp!
+        $('tinkerSvg').addEventListener('click', () => {
+          SoundEngine.playCountNote(Math.floor(Math.random() * 8));
+          animateTinkerChirp();
+        });
+      }
+
+      function setMochiMood(mood) {
+        const happy = $('mochiMouthHappy');
+        const cheer = $('mochiMouthCheer');
+        const think = $('mochiMouthThink');
+        [happy, cheer, think].forEach((el) => el && el.classList.add('hidden'));
+
+        if (mood === 'cheer') {
+          cheer && cheer.classList.remove('hidden');
+          if (typeof gsap !== 'undefined') {
+            gsap.fromTo('#mochiBodyGroup',
+              { scaleX: 1.12, scaleY: 0.88, y: 0 },
+              { scaleX: 1, scaleY: 1, y: -18, duration: 0.28, yoyo: true, repeat: 1, ease: 'power2.out' }
+            );
+            gsap.fromTo('#mochiArmLeft', { rotation: 0 }, { rotation: 48, duration: 0.25, yoyo: true, repeat: 3 });
+            gsap.fromTo('#mochiArmRight', { rotation: 0 }, { rotation: -48, duration: 0.25, yoyo: true, repeat: 3 });
+          }
+          animateTinkerChirp();
+        } else if (mood === 'think') {
+          think && think.classList.remove('hidden');
+          if (typeof gsap !== 'undefined') {
+            gsap.to('#mochiHeadGroup', { rotation: -10, duration: 0.35, ease: 'back.out(2)' });
+          }
+        } else {
+          happy && happy.classList.remove('hidden');
+          if (typeof gsap !== 'undefined') {
+            gsap.to('#mochiHeadGroup', { rotation: 0, duration: 0.35, ease: 'power2.out' });
+          }
+        }
+      }
+
+      function animateTinkerChirp() {
+        if (typeof gsap === 'undefined') return;
+        gsap.fromTo('#tinkerBody',
+          { y: 0, rotation: 0 },
+          { y: -12, rotation: 10, duration: 0.18, yoyo: true, repeat: 1, ease: 'power1.out' }
+        );
+      }
+
+      function burstConfetti(count = 28) {
+        const colors = ['#F59E0B', '#10B981', '#0EA5E9', '#F43F5E', '#A855F7', '#FDE047'];
+        for (let i = 0; i < count; i++) {
+          const piece = document.createElement('div');
+          const size = 9 + Math.random() * 9;
+          piece.style.position = 'absolute';
+          piece.style.left = `${20 + Math.random() * 60}%`;
+          piece.style.top = `${25 + Math.random() * 20}%`;
+          piece.style.width = `${size}px`;
+          piece.style.height = `${size * (Math.random() > 0.5 ? 1 : 0.55)}px`;
+          piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '3px';
+          piece.style.backgroundColor = colors[i % colors.length];
+          DOM.confettiLayer.appendChild(piece);
+
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 90 + Math.random() * 220;
+          const tx = Math.cos(angle) * dist;
+          const ty = Math.sin(angle) * dist - 60;
+
+          if (typeof gsap !== 'undefined') {
+            gsap.to(piece, {
+              x: tx,
+              y: ty + 180,
+              rotation: Math.random() * 520 - 260,
+              opacity: 0,
+              duration: 1.05 + Math.random() * 0.5,
+              ease: 'power2.out',
+              onComplete: () => piece.remove(),
+            });
+          } else {
+            setTimeout(() => piece.remove(), 800);
+          }
+        }
+      }
+
+      /* ===================================================================
+         7. CORE QUESTION LIFECYCLE, SCORING & DIAGNOSTIC HINTS
+         =================================================================== */
+      function applyWorldTheme(worldIdx) {
+        const w = WORLDS[worldIdx];
+        document.documentElement.style.setProperty('--world-bg-top', w.bgTop);
+        document.documentElement.style.setProperty('--world-bg-bottom', w.bgBottom);
+        DOM.worldEmoji.textContent = w.emoji;
+        DOM.worldTitleNav.textContent = `${w.id + 1}. ${w.name}`;
+      }
+
+      function updateGlobalProgressUI() {
+        const solvedCount = Object.values(State.results).filter((r) => r.solved).length;
+        const pct = Math.max(2, Math.round((solvedCount / QUESTIONS.length) * 100));
+        DOM.globalProgressFill.style.width = `${pct}%`;
+        DOM.globalProgressLabel.textContent = `${solvedCount} / ${QUESTIONS.length}`;
+
+        // Update world step dots
+        const q = QUESTIONS[State.currentIndex];
+        const worldQs = QUESTIONS.filter((item) => item.world === q.world);
+        const posInWorld = worldQs.findIndex((item) => item.id === q.id);
+        DOM.worldProgressText.textContent = `Float Task ${posInWorld + 1} of ${worldQs.length}`;
+
+        DOM.worldStepDots.innerHTML = worldQs.map((item, idx) => {
+          const res = State.results[item.id];
+          const isCurrent = idx === posInWorld;
+          const bg = res?.solved
+            ? 'bg-emerald-400 border-emerald-600'
+            : isCurrent
+              ? 'bg-amber-400 border-amber-700 scale-125'
+              : 'bg-amber-100 border-amber-300';
+          return `<span class="inline-block w-2.5 h-2.5 rounded-full border ${bg} transition-all"></span>`;
+        }).join('');
+      }
+
+      function renderQuestion(index) {
+        State.currentIndex = index;
+        State.currentAttempts = 0;
+        State.solvedCurrent = false;
+        State.workspace = {};
+        saveState();
+
+        const q = QUESTIONS[index];
+        const w = WORLDS[q.world];
+
+        DOM.welcomeScreen.classList.add('hidden');
+        DOM.celebrationScreen.classList.add('hidden');
+        DOM.playStage.classList.remove('hidden');
+
+        applyWorldTheme(q.world);
+        updateGlobalProgressUI();
+        setMochiMood('happy');
+
+        DOM.questionCategoryTag.textContent = `${w.emoji} ${w.name} • ${w.domain}`;
+        DOM.tinkerChallengeTag.classList.toggle('hidden', q.type !== 'tinker_fix');
+        DOM.questionPrompt.textContent = q.prompt;
+        DOM.speakerBadge.textContent = q.type === 'tinker_fix' ? 'Mochi & Tinker' : 'Mochi says';
+        DOM.mochiSpeech.textContent = q.mochiIntro;
+        DOM.hintBanner.classList.add('hidden');
+        DOM.btnNextTask.classList.add('hidden');
+        DOM.btnCheckAnswer.classList.add('hidden');
+        DOM.btnPrevQ.disabled = index === 0;
+
+        if (SoundEngine.autoRead) {
+          SoundEngine.speak(q.prompt);
+        }
+
+        // Dispatch to the matching hands-on Toon manipulative builder
+        DOM.manipulativeArea.innerHTML = '';
+        const renderer = RENDERERS[q.type];
+        if (renderer) {
+          renderer(q, DOM.manipulativeArea);
+        }
+      }
+
+      function handleCorrect(q, celebrationMessage) {
+        if (State.solvedCurrent) return;
+        State.solvedCurrent = true;
+
+        // Stealth 3-tier classification
+        let tier = 'mastered';
+        if (State.currentAttempts === 1) tier = 'developing';
+        else if (State.currentAttempts >= 2) tier = 'support';
+
+        // Preserve earliest authentic attempt record if replaying, or update cleanly
+        if (!State.results[q.id] || !State.results[q.id].solved) {
+          State.results[q.id] = {
+            status: tier,
+            attempts: State.currentAttempts + 1,
+            solved: true,
+          };
+        }
+        saveState();
+        updateGlobalProgressUI();
+
+        SoundEngine.playSuccess();
+        setMochiMood('cheer');
+        burstConfetti(30);
+
+        const praises = [
+          'Woohoo! You lit up the parade float!',
+          'Sparkling math thinking! Mochi is so proud!',
+          'Bravo! Tinker is doing a happy brass flip!',
+          'You nailed it! Ready for the next float piece?',
+        ];
+        DOM.mochiSpeech.textContent = celebrationMessage || praises[State.currentIndex % praises.length];
+        DOM.hintBanner.classList.add('hidden');
+        DOM.btnCheckAnswer.classList.add('hidden');
+
+        // Configure Next button text (detect end of world!)
+        const isLastInWorld = State.currentIndex === QUESTIONS.length - 1 ||
+          QUESTIONS[State.currentIndex + 1].world !== q.world;
+
+        DOM.btnNextTask.textContent = isLastInWorld
+          ? `🎉 Launch ${WORLDS[q.world].name} Float!`
+          : 'Next Task →';
+        DOM.btnNextTask.classList.remove('hidden');
+
+        if (typeof gsap !== 'undefined') {
+          gsap.fromTo(DOM.btnNextTask, { scale: 0.75 }, { scale: 1, duration: 0.4, ease: 'elastic.out(1, 0.5)' });
+        }
+      }
+
+      function handleGentleRetry(q, onVisualHintCallback) {
+        if (State.solvedCurrent) return;
+        State.currentAttempts++;
+        SoundEngine.playGentleNudge();
+        setMochiMood('think');
+
+        // Record in-progress attempt silently
+        if (!State.results[q.id] || !State.results[q.id].solved) {
+          State.results[q.id] = {
+            status: State.currentAttempts >= 2 ? 'support' : 'developing',
+            attempts: State.currentAttempts,
+            solved: false,
+          };
+          saveState();
+        }
+
+        // Non-punitive progressive hints (Attempt 1 = visual clue, Attempt 2+ = guided micro-step)
+        DOM.hintBanner.classList.remove('hidden');
+        if (State.currentAttempts === 1) {
+          DOM.mochiSpeech.textContent = 'Ooh, almost there! Let’s take a closer peek together.';
+          DOM.hintBannerText.textContent = q.hint1;
+        } else {
+          DOM.mochiSpeech.textContent = 'Let’s do one tiny step together — you’ve got this!';
+          DOM.hintBannerText.textContent = q.hint2;
+        }
+
+        if (typeof onVisualHintCallback === 'function') {
+          onVisualHintCallback(State.currentAttempts);
+        }
+      }
+
+      /* ===================================================================
+         8. SHARED UI HELPERS FOR MANIPULATIVES
+         =================================================================== */
+      function renderOptionButtons(options, onSelect, colsClass = 'grid-cols-2 sm:grid-cols-4') {
+        const wrap = document.createElement('div');
+        wrap.className = `grid ${colsClass} gap-3 w-full max-w-xl mt-4`;
+        options.forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.val = String(opt);
+          btn.className = 'choice-tile py-3.5 px-4 text-3xl sm:text-4xl font-bold text-amber-950 min-h-[68px]';
+          btn.textContent = opt;
+          btn.addEventListener('click', () => {
+            if (State.solvedCurrent) return;
+            SoundEngine.playClick();
+            onSelect(opt, btn, wrap);
+          });
+          wrap.appendChild(btn);
+        });
+        return wrap;
+      }
+
+      function createTenCrateSVG(sizeClass = 'w-14 h-16') {
+        return `
+          <svg viewBox="0 0 64 76" class="${sizeClass} drop-shadow-sm select-none">
+            <rect x="4" y="6" width="56" height="64" rx="10" fill="#D97706" stroke="#92400E" stroke-width="3"/>
+            <rect x="9" y="11" width="46" height="54" rx="6" fill="#FDE68A"/>
+            ${[0,1,2,3,4].map((r) => `
+              <circle cx="22" cy="${19 + r*10}" r="4.2" fill="#B45309"/>
+              <circle cx="42" cy="${19 + r*10}" r="4.2" fill="#B45309"/>
+            `).join('')}
+            <rect x="4" y="34" width="56" height="8" rx="3" fill="#B45309" opacity="0.85"/>
+            <text x="32" y="40.5" text-anchor="middle" fill="#FFFBEB" font-size="8" font-weight="800" font-family="Fredoka">10</text>
+          </svg>
+        `;
+      }
+
+      function createAcornSVG(sizeClass = 'w-9 h-10') {
+        return `
+          <svg viewBox="0 0 40 44" class="${sizeClass} drop-shadow-sm select-none">
+            <path d="M20 4 Q22 2 24 6" stroke="#78350F" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <ellipse cx="20" cy="27" rx="12" ry="13" fill="#D97706"/>
+            <ellipse cx="16" cy="24" rx="3.5" ry="5" fill="#FDE68A" opacity="0.45"/>
+            <path d="M6 18 Q20 7 34 18 Q20 22 6 18 Z" fill="#92400E"/>
+          </svg>
+        `;
+      }
+
+      function createPlushieDot(color = '#F43F5E', emoji = '🧸') {
+        return `<span class="inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full shadow-md text-xl sm:text-2xl border-2 border-white" style="background:${color};">${emoji}</span>`;
+      }
+
+      /* ===================================================================
+         9. ALL 12 INTERACTIVE TOON MANIPULATIVE RENDERERS
+         =================================================================== */
+      const RENDERERS = {
+
+        /* --- 1. PLACE VALUE BUILDER (10-Crates & Loose Acorns) --- */
+        place_value_build(q, container) {
+          State.workspace = { tens: 0, ones: 0 };
+
+          const mat = document.createElement('div');
+          mat.className = 'w-full flex flex-col items-center gap-4';
+
+          mat.innerHTML = `
+            <div class="wood-tray w-full max-w-2xl p-4 min-h-[185px] flex flex-col justify-between">
+              <div class="flex items-center justify-between text-sm font-display font-bold text-amber-950 mb-2">
+                <span>🎯 Target Float Order: <span class="text-2xl text-amber-800 ml-1">${q.target}</span></span>
+                <span id="pvLiveBadge" class="bg-white/90 px-3 py-1 rounded-full border-2 border-amber-300 text-lg">Now: 0</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+                <div class="bg-amber-50/90 border-2 border-dashed border-amber-400 rounded-2xl p-3 flex flex-col items-center">
+                  <span class="text-xs font-extrabold uppercase text-amber-800 mb-2">10-Crates (Tens)</span>
+                  <div id="pvTensZone" class="flex flex-wrap justify-center gap-1.5 min-h-[76px] items-center"></div>
+                </div>
+                <div class="bg-amber-50/90 border-2 border-dashed border-amber-400 rounded-2xl p-3 flex flex-col items-center">
+                  <span class="text-xs font-extrabold uppercase text-amber-800 mb-2">Loose Acorns (Ones)</span>
+                  <div id="pvOnesZone" class="flex flex-wrap justify-center gap-1 min-h-[76px] items-center"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3">
+              <button id="btnAddTen" type="button" class="toy-btn toy-btn-amber px-5 py-3 text-lg">
+                📦 +1 Ten-Crate (10)
+              </button>
+              <button id="btnAddOne" type="button" class="toy-btn toy-btn-cream px-5 py-3 text-lg">
+                🌰 +1 Acorn (1)
+              </button>
+              <button id="btnUndoPv" type="button" class="toy-btn toy-btn-coral px-4 py-3 text-base">
+                ↩️ Remove
+              </button>
+            </div>
+          `;
+          container.appendChild(mat);
+
+          const updateMat = () => {
+            const { tens, ones } = State.workspace;
+            const total = tens * 10 + ones;
+            $('pvLiveBadge').textContent = `Now: ${total}`;
+            $('pvTensZone').innerHTML = tens === 0
+              ? '<span class="text-amber-800/40 font-bold text-sm">Tap +1 Ten-Crate</span>'
+              : Array.from({ length: tens }).map(() => createTenCrateSVG('w-12 h-14')).join('');
+            $('pvOnesZone').innerHTML = ones === 0
+              ? '<span class="text-amber-800/40 font-bold text-sm">Tap +1 Acorn</span>'
+              : Array.from({ length: ones }).map(() => createAcornSVG('w-8 h-9')).join('');
+          };
+
+          $('btnAddTen').addEventListener('click', () => {
+            if (State.solvedCurrent || State.workspace.tens >= 9) return;
+            State.workspace.tens++;
+            SoundEngine.playTenComplete();
+            updateMat();
+          });
+
+          $('btnAddOne').addEventListener('click', () => {
+            if (State.solvedCurrent || State.workspace.ones >= 15) return;
+            State.workspace.ones++;
+            SoundEngine.playCountNote(State.workspace.ones - 1);
+            updateMat();
+          });
+
+          $('btnUndoPv').addEventListener('click', () => {
+            if (State.solvedCurrent) return;
+            SoundEngine.playClick();
+            if (State.workspace.ones > 0) State.workspace.ones--;
+            else if (State.workspace.tens > 0) State.workspace.tens--;
+            updateMat();
+          });
+
+          DOM.btnCheckAnswer.classList.remove('hidden');
+          DOM.btnCheckAnswer.onclick = () => {
+            const total = State.workspace.tens * 10 + State.workspace.ones;
+            if (total === q.target) {
+              handleCorrect(q, `Awesome! ${Math.floor(q.target / 10)} ten-crates and ${q.target % 10} acorns make ${q.target}!`);
+            } else {
+              handleGentleRetry(q, () => {
+                $('pvLiveBadge').classList.add('ring-4', 'ring-sky-300');
+              });
+            }
+          };
+
+          updateMat();
+        },
+
+        /* --- 2. PLACE VALUE READ --- */
+        place_value_read(q, container) {
+          const box = document.createElement('div');
+          box.className = 'wood-tray w-full max-w-xl p-5 flex flex-wrap items-center justify-center gap-6';
+          box.innerHTML = `
+            <div class="flex flex-col items-center bg-amber-50/90 px-4 py-3 rounded-2xl border-2 border-amber-300">
+              <span class="text-xs font-extrabold uppercase text-amber-800 mb-2">10-Crates</span>
+              <div class="flex gap-2">${Array.from({ length: q.tens }).map(() => createTenCrateSVG()).join('')}</div>
+            </div>
+            <div class="text-3xl font-display font-bold text-amber-900">+</div>
+            <div class="flex flex-col items-center bg-amber-50/90 px-4 py-3 rounded-2xl border-2 border-amber-300">
+              <span class="text-xs font-extrabold uppercase text-amber-800 mb-2">Loose Acorns</span>
+              <div class="grid grid-cols-3 gap-1">${Array.from({ length: q.ones }).map(() => createAcornSVG()).join('')}</div>
+            </div>
+          `;
+          container.appendChild(box);
+
+          const opts = renderOptionButtons(q.options, (val, btn, wrap) => {
+            if (val === q.answer) {
+              btn.classList.add('correct-pop');
+              handleCorrect(q);
+            } else {
+              btn.classList.add('soft-dim');
+              handleGentleRetry(q, (att) => {
+                if (att >= 2) {
+                  wrap.querySelector(`[data-val="${q.answer}"]`)?.classList.add('hint-glow');
+                }
+              });
+            }
+          });
+          container.appendChild(opts);
+        },
+
+        /* --- 3. STEPPING STONE NUMBER TRACK --- */
+        number_track(q, container) {
+          const track = document.createElement('div');
+          track.className = 'flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 my-4 p-4 rounded-3xl bg-emerald-50/90 border-4 border-emerald-200 w-full max-w-2xl';
+          track.innerHTML = q.sequence.map((n) => {
+            if (n === null) {
+              return `<div id="trackGap" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-4 border-dashed border-amber-500 bg-amber-100 flex items-center justify-center font-display font-bold text-3xl sm:text-4xl text-amber-700 shadow-inner">?</div>`;
+            }
+            return `<div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-b from-white to-stone-200 border-4 border-stone-300 shadow-md flex items-center justify-center font-display font-bold text-3xl sm:text-4xl text-amber-950">${n}</div>`;
+          }).join('<span class="text-emerald-400 font-bold text-xl">→</span>');
+          container.appendChild(track);
+
+          const opts = renderOptionButtons(q.options, (val, btn, wrap) => {
+            if (val === q.answer) {
+              const gap = $('trackGap');
+              if (gap) {
+                gap.textContent = val;
+                gap.className = 'w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-emerald-400 border-4 border-emerald-600 text-white shadow-lg flex items-center justify-center font-display font-bold text-3xl sm:text-4xl';
+              }
+              btn.classList.add('correct-pop');
+              handleCorrect(q);
+            } else {
+              btn.classList.add('soft-dim');
+              handleGentleRetry(q, (att) => {
+                if (att >= 2) wrap.querySelector(`[data-val="${q.answer}"]`)?.classList.add('hint-glow');
+              });
+            }
+          });
+          container.appendChild(opts);
+        },
+
+        /* --- 4. HUNGRY WOODEN CROCODILE COMPARE (<, >, =) --- */
+        croc_compare(q, container) {
+          const makeMiniStacks = (num) => {
+            const t = Math.floor(num / 10);
+            const o = num % 10;
+            return `
+              <div class="flex flex-wrap justify-center gap-1 mt-2">
+                ${Array.from({ length: t }).map(() => '<span class="inline-block w-3 h-8 rounded bg-amber-500 border border-amber-700" title="10"></span>').join('')}
+                ${Array.from({ length: o }).map(() => '<span class="inline-block w-2.5 h-2.5 self-end rounded-full bg-orange-400 border border-orange-700" title="1"></span>').join('')}
+              </div>
+            `;
+          };
+
+          const stage = document.createElement('div');
+          stage.className = 'w-full max-w-2xl flex flex-col items-center gap-5';
+          stage.innerHTML = `
+            <div class="grid grid-cols-3 items-center gap-3 w-full">
+              <div class="bg-white border-4 border-amber-200 rounded-3xl p-4 text-center shadow-md">
+                <div class="font-display font-bold text-5xl sm:text-6xl text-amber-950">${q.left}</div>
+                <div id="crocLeftHelp" class="hidden sm:block">${makeMiniStacks(q.left)}</div>
+              </div>
+
+              <div class="flex flex-col items-center">
+                <div id="crocMouthBox" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-emerald-100 border-4 border-dashed border-emerald-500 flex items-center justify-center font-display font-bold text-5xl text-emerald-800 shadow-inner">
+                  🐊
+                </div>
+                <span class="text-xs font-extrabold text-emerald-800 mt-1">Hungry Croc</span>
+              </div>
+
+              <div class="bg-white border-4 border-amber-200 rounded-3xl p-4 text-center shadow-md">
+                <div class="font-display font-bold text-5xl sm:text-6xl text-amber-950">${q.right}</div>
+                <div id="crocRightHelp" class="hidden sm:block">${makeMiniStacks(q.right)}</div>
+              </div>
+            </div>
+          `;
+          container.appendChild(stage);
+
+          const signs = [
+            { sym: '<', label: 'Less than (<)' },
+            { sym: '=', label: 'Equal (=)' },
+            { sym: '>', label: 'Greater than (>)' },
+          ];
+          const btnRow = document.createElement('div');
+          btnRow.className = 'grid grid-cols-3 gap-4 w-full max-w-lg';
+          signs.forEach((s) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.val = s.sym;
+            btn.className = 'choice-tile py-4 px-3 flex flex-col items-center';
+            btn.innerHTML = `<span class="text-5xl font-bold text-emerald-700 leading-none">${s.sym}</span><span class="text-xs font-extrabold text-amber-800 mt-1">${s.label}</span>`;
+            btn.addEventListener('click', () => {
+              if (State.solvedCurrent) return;
+              SoundEngine.playClick();
+              if (s.sym === q.answer) {
+                $('crocMouthBox').textContent = s.sym;
+                $('crocMouthBox').className = 'w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-emerald-500 border-4 border-emerald-700 flex items-center justify-center font-display font-bold text-6xl text-white shadow-lg';
+                btn.classList.add('correct-pop');
+                handleCorrect(q, `Chomp! ${q.left} ${q.answer} ${q.right}!`);
+              } else {
+                btn.classList.add('soft-dim');
+                $('crocLeftHelp').classList.remove('hidden');
+                $('crocRightHelp').classList.remove('hidden');
+                handleGentleRetry(q, (att) => {
+                  if (att >= 2) btnRow.querySelector(`[data-val="${q.answer}"]`)?.classList.add('hint-glow');
+                });
+              }
+            });
+            btnRow.appendChild(btn);
+          });
+          stage.appendChild(btnRow);
+        },
+
+        /* --- 5. TEN-FRAME ADDITION --- */
+        ten_frame_add(q, container) {
+          State.workspace = { placedA: q.a, placedB: 0 };
+
+          const wrap = document.createElement('div');
+          wrap.className = 'w-full max-w-xl flex flex-col items-center gap-4';
+          wrap.innerHTML = `
+            <div class="font-display font-bold text-4xl sm:text-5xl text-amber-950 bg-amber-50 border-2 border-amber-200 px-6 py-2 rounded-2xl">
+              <span class="text-rose-500">${q.a}</span> + <span class="text-sky-500">${q.b}</span> = <span id="tfEqAns" class="text-amber-600">?</span>
+            </div>
+            <div class="wood-tray p-4 w-full">
+              <div id="tfGrid" class="grid grid-cols-5 gap-2.5"></div>
+            </div>
+            <button id="btnAddPlushie" type="button" class="toy-btn toy-btn-sky px-6 py-2.5 text-lg">
+              🧸 Add Blue Plushie (<span id="tfRemainB">${q.b}</span> left)
+            </button>
+          `;
+          container.appendChild(wrap);
+
+          const drawFrame = () => {
+            const grid = $('tfGrid');
+            grid.innerHTML = '';
+            const totalNow = State.workspace.placedA + State.workspace.placedB;
+            for (let i = 0; i < 10; i++) {
+              const slot = document.createElement('button');
+              slot.type = 'button';
+              slot.className = 'ten-slot h-14 sm:h-16 flex items-center justify-center';
+              if (i < State.workspace.placedA) {
+                slot.classList.add('filled');
+                slot.innerHTML = createPlushieDot('#FDA4AF', '🧸');
+              } else if (i < totalNow) {
+                slot.classList.add('filled');
+                slot.innerHTML = createPlushieDot('#7DD3FC', '🐻');
+              } else {
+                // Allow tapping empty slot directly to add plushie too!
+                slot.addEventListener('click', addOneB);
+              }
+              grid.appendChild(slot);
+            }
+            const rem = q.b - State.workspace.placedB;
+            $('tfRemainB').textContent = rem;
+            $('btnAddPlushie').disabled = rem <= 0;
+          };
+
+          const addOneB = () => {
+            if (State.solvedCurrent || State.workspace.placedB >= q.b) return;
+            State.workspace.placedB++;
+            SoundEngine.playCountNote(State.workspace.placedA + State.workspace.placedB - 1);
+            drawFrame();
+          };
+
+          $('btnAddPlushie').addEventListener('click', addOneB);
+          drawFrame();
+
+          const opts = renderOptionButtons(q.options, (val, btn, optWrap) => {
+            if (val === q.answer) {
+              $('tfEqAns').textContent = val;
+              btn.classList.add('correct-pop');
+              handleCorrect(q);
+            } else {
+              btn.classList.add('soft-dim');
+              // Auto-place remaining plushies so hint visually shows the total
+              State.workspace.placedB = q.b;
+              drawFrame();
+              handleGentleRetry(q, (att) => {
+                if (att >= 2) optWrap.querySelector(`[data-val="${q.answer}"]`)?.classList.add('hint-glow');
+              });
+            }
+          });
+          container.appendChild(opts);
+        },
+
+        /* --- 6. MAKE 10 FILL FRAME --- */
+        make_ten_fill(q, container) {
+          State.workspace = { added: 0 };
+
+          const wrap = document.createElement('div');
+          wrap.className = 'w-full max-w-xl flex flex-col items-center gap-4';
+          wrap.innerHTML = `
+            <div class="font-display font-bold text-4xl text-amber-950">
+              ${q.start} + <span id="m10Blank" class="text-sky-600 underline">?</span> = 10
+            </div>
+            <div class="wood-tray p-4 w-full">
+              <div id="m10Grid" class="grid grid-cols-5 gap-2.5"></div>
+            </div>
+            <div class="text-sm font-bold text-amber-800">Tap any empty dashed spot to place a star!</div>
+          `;
+          container.appendChild(wrap);
+
+          const draw = (pulseEmpty = false) => {
+            const grid = $('m10Grid');
+            grid.innerHTML = '';
+            for (let i = 0; i < 10; i++) {
+              const slot = document.createElement('button');
+              slot.type = 'button';
+              slot.className = 'ten-slot h-14 sm:h-16 flex items-center justify-center';
+              if (i < q.start) {
+                slot.classList.add('filled');
+                slot.innerHTML = createPlushieDot('#FDE047', '⭐');
+              } else if (i < q.start + State.workspace.added) {
+                slot.classList.add('filled');
+                slot.innerHTML = createPlushieDot('#38BDF8', '🌟');
+              } else {
+                if (pulseEmpty) slot.classList.add('hint-pulse');
+                slot.innerHTML = '<span class="text-amber-400 font-bold text-xl">+</span>';
+                slot.addEventListener('click', () => {
+                  if (State.solvedCurrent) return;
+                  State.workspace.added++;
+                  SoundEngine.playCountNote(q.start + State.workspace.added - 1);
+                  if (q.start + State.workspace.added === 10) SoundEngine.playTenComplete();
+                  draw(false);
+                });
+              }
+              grid.appendChild(slot);
+            }
+          };
+
+          draw(false);
+
+          const opts = renderOptionButtons(q.options, (val, btn, optWrap) => {
+            if (val === q.answer) {
+              State.workspace.added = q.answer;
+              draw(false);
+              $('m10Blank').textContent = val;
+              btn.classList.add('correct-pop');
+              handleCorrect(q, `${q.start} + ${val} makes a glowing 10!`);
+            } else {
+              btn.classList.add('soft-dim');
+              handleGentleRetry(q, (att) => {
+                draw(true);
+                if (att >= 2) optWrap.querySelector(`[data-val="${q.answer}"]`)?.classList.add('hint-glow');
+              });
+            }
+          });
+          container.appendChild(opts);
+        },
+
+        /* --- 7. DOUBLE TEN-FRAME "MAKE 10" BRIDGING --- */
+        make_ten_bridge(q, container) {
+          State.workspace = { bridged: false };
+
+          const wrap = document.createElement('div');
+          wrap.className = 'w-full max-w-2xl flex flex-col items-center gap-3';
+          wrap.innerHTML = `
+            <div class="font-display font-bold text-4xl text-amber-950 flex items-center gap-3">
+              <span>${q.a} + ${q.b}</span>
+              <span id="bridgeArrow" class="hidden text-emerald-600 text-2xl sm:text-3xl">= 10 + ${q.a + q.b - 10}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+              <div class="wood-tray p-3">
+                <div class="text-xs font-extrabold text-amber-900 text-center mb-1.5" id="bfLabel1">Frame 1 (${q.a})</div>
+                <div id="bfGrid1" class="grid grid-cols-5 gap-1.5"></div>
+              </div>
+              <div class="wood-tray p-3">
+                <div class="text-xs font-extrabold text-amber-900 text-center mb-1.5" id="bfLabel2">Frame 2 (${q.b})</div>
+                <div id="bfGrid2" class="grid grid-cols-5 gap-1.5"></div>
+              </div>
+            </div>
+            <button id="btnMakeTenSlide" type="button" class="toy-btn toy-btn-amber px-6 py-2.5 text-lg">
+              ✨ Fill 10! (Slide ${10 - q.a} over)
+            </button>
+          `;
+          container.appendChild(wrap);
+
+          const drawFrames = () => {
+            const need = 10 - q.a;
+            const c1 = State.workspace.bridged ? 10 : q.a;
+            const c2 = State.workspace.bridged ? q.b - need : q.b;
+            $('bfLabel1').textContent = `Frame 1 (${c1})`;
+            $('bfLabel2').textContent = `Frame 2 (${c2})`;
+
+            const fillGrid = (el, count, movedCount = 0) => {
+              el.innerHTML = '';
+              for (let i = 0; i < 10; i++) {
+                const s = document.createElement('div');
+                s.className = 'ten-slot h-11 flex items-center justify-center';
+                if (i < count) {
+                  s.classList.add('filled');
+                  const isMoved = movedCount > 0 && i >= q.a;
+                  s.innerHTML = `<span class="w-8 h-8 rounded-full flex items-center justify-center text-base border border-white shadow" style="background:${isMoved ? '#38BDF8' : (el.id === 'bfGrid1' ? '#FDA4AF' : '#38BDF8')}">🧸</span>`;
+                }
+                el.appendChild(s);
+              }
+            };
+            fillGrid($('bfGrid1'), c1, State.workspace.bridged ? need : 0);
+            fillGrid($('bfGrid2'), c2, 0);
+          };
+
+          $('btnMakeTenSlide').addEventListener('click', () => {
+            if (State.workspace.bridged) return;
+            State.workspace.bridged = true;
+            SoundEngine.playTenComplete();
+            $('bridgeArrow').classList.remove('hidden');
+            $('btnMakeTenSlide').disabled = true;
+            $('btnMakeTenSlide').textContent = '🌟 Frame 1 is a Full 10!';
+            drawFrames();
+          });
+
+          drawFrames();
+
+          const opts = renderOptionButtons(q.options, (val, btn, optWrap) => {
+            if (val === q.answer) {
+              btn.classList.add('correct-pop');
+              handleCorrect(q, `Smart Make-10 move! 10 + ${q.a + q.b - 10} = ${q.answer}!`);
+            } else {
+              btn.classList.add('soft-dim');
+              if (!State.workspace.bridged) $('btnMakeTenSlide').click();
+              handleGentleRetry(q, (att) => {
+                if (att >= 2) optWrap.querySelector(`[data-val="${q.answer}"]`)?.classList.add('hint-glow');
+              });
+            }
+          });
+          container.appendChild(opts);
+        },
+
+        /* --- 8. MUSICAL LILY-PAD NUMBER LINE HOP --- */
+        number_line_hop(q, container) {
+          State.workspace = { pos: q.start, hops: 0 };
+
+          const wrap = document.createElement('div');
+          wrap.className = 'w-full max-w-2xl flex flex-col items-center gap-4';
+          wrap.innerHTML = `
+            <div class="font-display font-bold text-4xl text-amber-950">
+              ${q.start} ${q.dir > 0 ? '+' : '−'} ${q.delta} = <span id="hopAnsLabel" class="text-emerald-600">?</span>
+            </div>
+            <div class="w-full overflow-x-auto pb-2">
+              <div id="lilyRow" class="flex items-center justify-between gap-1.5 min-w-[460px] bg-sky-100/80 border-4 border-sky-200 rounded-3xl px-3 py-5"></div>
+            </div>
+            <div class="flex items-center gap-3">
+              <button id="btnDoHop" type="button" class="toy-btn toy-btn-mint px-6 py-3 text-lg">
+                🐸 ${q.dir > 0 ? 'Hop Forward!' : 'Hop Back!'} (<span id="hopCounter">0</span>/${q.delta})
+              </button>
+            </div>
+          `;
+          container.appendChild(wrap);
+
+          const drawLine = () => {
+            const row = $('lilyRow');
+            row.innerHTML = '';
+            for (let n = q.min; n <= q.max; n++) {
+              const isHere = n === State.workspace.pos;
+              const isStart = n === q.start;
+              const pad = document.createElement('div');
+              pad.className = `relative flex flex-col items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full font-display font-bold text-lg transition-all ${
+                isHere
+                  ? 'bg-emerald-500 text-white scale-115 shadow-lg ring-4 ring-amber-300'
+                  : isStart
+                    ? 'bg-amber-200 text-amber-950 border-2 border-amber-400'
+                    : 'bg-emerald-200/80 text-emerald-950 border-2 border-emerald-300'
+              }`;
+              pad.innerHTML = `${isHere ? '<span class="absolute -top-6 text-xl">🐻</span>' : ''}${n}`;
+              row.appendChild(pad);
+            }
+            $('hopCounter').textContent = State.workspace.hops;
+            $('btnDoHop').disabled = State.workspace.hops >= q.delta;
+          };
+
+          $('btnDoHop').addEventListener('click', () => {
+            if (State.solvedCurrent || State.workspace.hops >= q.delta) return;
+            State.workspace.hops++;
+            State.workspace.pos += q.dir;
+            SoundEngine.playCountNote(State.workspace.hops);
+            drawLine();
+          });
+
+          drawLine();
+
+          const opts = renderOptionButtons(q.options, (val, btn, optWrap) => {
+            if (val === q.answer) {
+              State.workspace.pos = q.answer;
+              State.workspace.hops = q.delta;
+              drawLine();
+              $('hopAnsLabel').textContent = val;
+              btn.classList.add('correct-pop');
+              handleCorrect(q);
+            } else {
+              btn.classList.add('soft-dim');
+              handleGentleRetry(q, (att) => {
+                if (att >= 1 && State.workspace.hops < q.delta) {
+                  State.workspace.hops = q.delta;
+                  State.workspace.pos = q.answer;
+                  drawLine();
+                }
+                if (att >= 2) optWrap.querySelector(`[data-val="${q.answer}"]`)?.classList.add('hint-glow');
+              });
+            }
+          });
+          container.appendChild(opts);
+        },
+
+        /* --- 9. MYSTERY BOX (Missing Addend or Missing Subtrahend) --- */
+        mystery_box(q, container) {
+          State.workspace = { packed: 0 };
+          const isAdd = q.mode === 'add_missing';
+
+          const wrap = document.createElement('div');
+          wrap.className = 'w-full max-w-xl flex flex-col items-center gap-4';
+          wrap.innerHTML = `
+            <div class="font-display font-bold text-4xl sm:text-5xl text-amber-950 bg-amber-50 px-6 py-2 rounded-2xl border-2 border-amber-200">
+              ${isAdd ? `${q.start} + <span class="text-violet-600">?</span> = ${q.total}` : `${q.start} − <span class="text-rose-600">?</span> = ${q.remain}`}
+            </div>
+
+            <div class="wood-tray w-full p-4 flex flex-col sm:flex-row items-center justify-around gap-4">
+              <div class="text-center">
+                <div class="text-xs font-extrabold uppercase text-amber-900 mb-1">${isAdd ? 'Start Ribbons' : 'Cupcakes Left on Shelf'}</div>
+                <div id="mbShelf" class="flex flex-wrap justify-center gap-1 max-w-[220px] min-h-[60px] items-center bg-white/80 rounded-2xl p-2 border-2 border-amber-200"></div>
+                <div id="mbShelfCount" class="font-display font-bold text-xl text-amber-950 mt-1"></div>
+              </div>
+
+              <div class="text-center">
+                <div class="text-xs font-extrabold uppercase text-violet-900 mb-1">Mystery Box</div>
+                <div id="mbBox" class="flex flex-wrap justify-center gap-1 min-w-[150px] max-w-[200px] min-h-[60px] items-center bg-violet-100 rounded-2xl p-2 border-3 border-dashed border-violet-400"></div>
+                <div id="mbBoxCount" class="font-display font-bold text-xl text-violet-900 mt-1">Inside: 0</div>
+              </div>
+            </div>
+
+            <div class="flex gap-3">
+              <button id="btnMbAdd" type="button" class="toy-btn toy-btn-violet px-5 py-2.5 text-lg">
+                ${isAdd ? '🎀 +1 Ribbon into Box' : '🧁 Pack 1 into Box'}
+              </button>
+              <button id="btnMbSub" type="button" class="toy-btn toy-btn-cream px-4 py-2.5 text-base">
+                ↩️ Undo
+              </button>
+            </div>
+          `;
+          container.appendChild(wrap);
+
+          const draw = () => {
+            const p = State.workspace.packed;
+            const shelfCount = isAdd ? q.start : q.start - p;
+            const icon = isAdd ? '🎀' : '🧁';
+            $('mbShelf').innerHTML = Array.from({ length: shelfCount }).map(() => `<span class="text-2xl">${icon}</span>`).join('');
+            $('mbBox').innerHTML = p === 0
+              ? '<span class="text-xs font-bold text-violet-500">Tap button to test!</span>'
+              : Array.from({ length: p }).map(() => `<span class="text-2xl">${icon}</span>`).join('');
+            $('mbShelfCount').textContent = isAdd ? `Total now: ${q.start + p} (Goal: ${q.total})` : `On shelf: ${shelfCount} (Goal: ${q.remain})`;
+            $('mbBoxCount').textContent = `Inside Box: ${p}`;
+          };
+
+          $('btnMbAdd').addEventListener('click', () => {
+            if (State.solvedCurrent) return;
+            const maxP = isAdd ? 10 : q.start - 1;
+            if (State.workspace.packed >= maxP) return;
+            State.workspace.packed++;
+            SoundEngine.playCountNote(State.workspace.packed);
+            draw();
+          });
+
+          $('btnMbSub').addEventListener('click', () => {
+            if (State.solvedCurrent || State.workspace.packed <= 0) return;
+            State.workspace.packed--;
+            SoundEngine.playClick();
+            draw();
+          });
+
+          draw();
+
+          const opts = renderOptionButtons(q.options, (val, btn, optWrap) => {
+            if (val === q.answer) {
+              State.workspace.packed = q.answer;
+              draw();
+              btn.classList.add('correct-pop');
+              handleCorrect(q);
+            } else {
+              btn.classList.add('soft-dim');
+              handleGentleRetry(q, (att) => {
+                if (att >= 2) {
+                  State.workspace.packed = q.answer;
+                  draw();
+                  optWrap.querySelector(`[data-val="${q.answer}"]`)?.classList.add('hint-glow');
+                }
+              });
+            }
+          });
+          container.appendChild(opts);
+        },
+
+        /* --- 10. THREE-ADDEND FRIENDLY 10-PAIR --- */
+        three_addend(q, container) {
+          State.workspace = { grouped: false };
+          const wrap = document.createElement('div');
+          wrap.className = 'w-full max-w-xl flex flex-col items-center gap-4';
+          wrap.innerHTML = `
+            <div class="flex items-center justify-center gap-3 sm:gap-4 bg-amber-50 border-3 border-amber-200 rounded-3xl p-5 w-full">
+              <div id="ta0" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-rose-100 border-3 border-rose-300 flex items-center justify-center font-display font-bold text-4xl text-rose-900">${q.nums[0]}</div>
+              <span class="font-display font-bold text-3xl text-amber-700">+</span>
+              <div id="ta1" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-sky-100 border-3 border-sky-300 flex items-center justify-center font-display font-bold text-4xl text-sky-900">${q.nums[1]}</div>
+              <span class="font-display font-bold text-3xl text-amber-700">+</span>
+              <div id="ta2" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-emerald-100 border-3 border-emerald-300 flex items-center justify-center font-display font-bold text-4xl text-emerald-900">${q.nums[2]}</div>
+            </div>
+            <button id="btnGroupTen" type="button" class="toy-btn toy-btn-amber px-5 py-2.5 text-base">
+              ✨ Bundle the 10-Pair First!
+            </button>
+            <div id="taGroupMsg" class="hidden font-display font-bold text-2xl text-emerald-700 bg-emerald-50 border-2 border-emerald-300 px-5 py-2 rounded-2xl">
+              (${q.nums[0]} + ${q.nums[1]}) = 10 → Now solve 10 + ${q.nums[2]}!
+            </div>
+          `;
+          container.appendChild(wrap);
+
+          $('btnGroupTen').addEventListener('click', () => {
+            SoundEngine.playTenComplete();
+            $('ta0').classList.add('ring-4', 'ring-amber-400');
+            $('ta1').classList.add('ring-4', 'ring-amber-400');
+            $('taGroupMsg').classList.remove('hidden');
+          });
+
+          const opts = renderOptionButtons(q.options, (val, btn, optWrap) => {
+            if (val === q.answer) {
+              btn.classList.add('correct-pop');
+              handleCorrect(q, `Brilliant grouping! 10 + ${q.nums[2]} = ${q.answer}!`);
+            } else {
+              btn.classList.add('soft-dim');
+              $('btnGroupTen').click();
+              handleGentleRetry(q, (att) => {
+                if (att >= 2) optWrap.querySelector(`[data-val="${q.answer}"]`)?.classList.add('hint-glow');
+              });
+            }
+          });
+          container.appendChild(opts);
+        },
+
+        /* --- 11. CUPCAKE DELIVERY BOX TAKE-AWAY --- */
+        cupcake_takeaway(q, container) {
+          State.workspace = { boxed: new Set() };
+
+          const wrap = document.createElement('div');
+          wrap.className = 'w-full max-w-2xl flex flex-col items-center gap-3';
+          wrap.innerHTML = `
+            <div class="font-display font-bold text-4xl text-amber-950">
+              ${q.total} − ${q.take} = <span id="cupEqAns" class="text-rose-600">?</span>
+            </div>
+            <div class="wood-tray w-full p-4">
+              <div class="flex justify-between items-center text-xs font-extrabold text-amber-900 mb-2">
+                <span>Bakery Cooling Tray (Tap ${q.take} cupcakes to pack!)</span>
+                <span id="cupPackBadge" class="bg-rose-100 text-rose-800 px-3 py-1 rounded-full">Packed: 0 / ${q.take}</span>
+              </div>
+              <div id="cupGrid" class="grid grid-cols-5 gap-2"></div>
+            </div>
+          `;
+          container.appendChild(wrap);
+
+          const draw = () => {
+            const grid = $('cupGrid');
+            grid.innerHTML = '';
+            for (let i = 0; i < q.total; i++) {
+              const isBoxed = State.workspace.boxed.has(i);
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = `h-14 rounded-2xl border-2 flex items-center justify-center text-3xl transition-all ${
+                isBoxed
+                  ? 'bg-rose-100/60 border-dashed border-rose-300 opacity-40 scale-90'
+                  : 'bg-white border-amber-300 shadow hover:scale-105'
+              }`;
+              btn.innerHTML = isBoxed ? '📦' : '🧁';
+              btn.addEventListener('click', () => {
+                if (State.solvedCurrent) return;
+                if (isBoxed) {
+                  State.workspace.boxed.delete(i);
+                  SoundEngine.playClick();
+                } else if (State.workspace.boxed.size < q.take) {
+                  State.workspace.boxed.add(i);
+                  SoundEngine.playCountNote(State.workspace.boxed.size);
+                }
+                draw();
+              });
+              grid.appendChild(btn);
+            }
+            $('cupPackBadge').textContent = `Packed: ${State.workspace.boxed.size} / ${q.take}`;
+          };
+          draw();
+
+          const opts = renderOptionButtons(q.options, (val, btn, optWrap) => {
+            if (val === q.answer) {
+              $('cupEqAns').textContent = val;
+              btn.classList.add('correct-pop');
+              handleCorrect(q);
+            } else {
+              btn.classList.add('soft-dim');
+              // Pack exact take-away count so visual clue shines clearly
+              State.workspace.boxed = new Set();
+              for (let k = q.total - 1; k >= q.total - q.take; k--) State.workspace.boxed.add(k);
+              draw();
+              handleGentleRetry(q, (att) => {
+                if (att >= 2) optWrap.querySelector(`[data-val="${q.answer}"]`)?.classList.add('hint-glow');
+              });
+            }
+          });
+          container.appendChild(opts);
+        },
+
+        /* --- 12. SIDE-BY-SIDE BISCUIT TOWER COMPARISON --- */
+        tower_compare(q, container) {
+          const maxVal = Math.max(q.leftVal, q.rightVal);
+          const minVal = Math.min(q.leftVal, q.rightVal);
+
+          const wrap = document.createElement('div');
+          wrap.className = 'w-full max-w-xl flex flex-col items-center gap-3';
+          wrap.innerHTML = `
+            <div class="wood-tray w-full p-5 relative">
+              <div class="flex items-end justify-center gap-12 sm:gap-20 h-56 relative">
+                <!-- Alignment Guide Line (revealed on Hint 1!) -->
+                <div id="towerAlignLine" class="hidden absolute left-6 right-6 border-t-4 border-dashed border-sky-500 z-10 pointer-events-none"
+                     style="bottom: ${(minVal / maxVal) * 185 + 26}px;">
+                  <span class="bg-sky-500 text-white text-xs font-extrabold px-2 py-0.5 rounded-full absolute -top-3.5 right-0">Match Line (${minVal})</span>
+                </div>
+
+                <!-- Left Tower -->
+                <div class="flex flex-col items-center">
+                  <div class="font-display font-bold text-2xl text-rose-700 mb-1">${q.leftVal}</div>
+                  <div class="flex flex-col-reverse gap-0.5">
+                    ${Array.from({ length: q.leftVal }).map((_, i) => `
+                      <div class="w-16 h-3 rounded-full border ${i >= minVal ? 'bg-amber-400 border-amber-700' : 'bg-rose-400 border-rose-700'}"></div>
+                    `).join('')}
+                  </div>
+                  <div class="font-display font-bold text-sm text-amber-950 mt-2">${q.leftName}</div>
+                </div>
+
+                <!-- Right Tower -->
+                <div class="flex flex-col items-center">
+                  <div class="font-display font-bold text-2xl text-sky-700 mb-1">${q.rightVal}</div>
+                  <div class="flex flex-col-reverse gap-0.5">
+                    ${Array.from({ length: q.rightVal }).map(() => `
+                      <div class="w-16 h-3 rounded-full bg-sky-400 border border-sky-700"></div>
+                    `).join('')}
+                  </div>
+                  <div class="font-display font-bold text-sm text-amber-950 mt-2">${q.rightName}</div>
+                </div>
+              </div>
+            </div>
+          `;
+          container.appendChild(wrap);
+
+          const opts = renderOptionButtons(q.options, (val, btn, optWrap) => {
+            if (val === q.answer) {
+              $('towerAlignLine').classList.remove('hidden');
+              btn.classList.add('correct-pop');
+              handleCorrect(q);
+            } else {
+              btn.classList.add('soft-dim');
+              $('towerAlignLine').classList.remove('hidden');
+              handleGentleRetry(q, (att) => {
+                if (att >= 2) optWrap.querySelector(`[data-val="${q.answer}"]`)?.classList.add('hint-glow');
+              });
+            }
+          });
+          container.appendChild(opts);
+        },
+
+        /* --- 13. FACT-FAMILY OVEN TRAY --- */
+        fact_family(q, container) {
+          const wrap = document.createElement('div');
+          wrap.className = 'w-full max-w-lg flex flex-col items-center gap-4';
+          wrap.innerHTML = `
+            <div class="wood-tray w-full p-5 flex flex-col items-center gap-3">
+              <div class="bg-emerald-100 border-2 border-emerald-400 text-emerald-900 font-display font-bold text-xl px-4 py-1.5 rounded-full">
+                Clue: ${q.givenText}
+              </div>
+              <!-- Number Bond Diagram -->
+              <svg viewBox="0 0 260 155" class="w-64 h-auto">
+                <line x1="130" y1="45" x2="65" y2="115" stroke="#92400E" stroke-width="5" stroke-linecap="round"/>
+                <line x1="130" y1="45" x2="195" y2="115" stroke="#92400E" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="130" cy="40" r="32" fill="#FEF3C7" stroke="#D97706" stroke-width="4"/>
+                <text x="130" y="49" text-anchor="middle" font-family="Fredoka" font-size="28" font-weight="700" fill="#78350F">${q.whole}</text>
+                <circle cx="65" cy="118" r="28" fill="#E0F2FE" stroke="#0284C7" stroke-width="4"/>
+                <text x="65" y="127" text-anchor="middle" font-family="Fredoka" font-size="26" font-weight="700" fill="#0C4A6E">${q.partA}</text>
+                <circle id="ffMissingCircle" cx="195" cy="118" r="28" fill="#FCE7F3" stroke="#DB2777" stroke-width="4" stroke-dasharray="6 4"/>
+                <text id="ffMissingText" x="195" y="127" text-anchor="middle" font-family="Fredoka" font-size="26" font-weight="700" fill="#9D174D">?</text>
+              </svg>
+              <div class="font-display font-bold text-4xl text-amber-950">${q.equationText}</div>
+            </div>
+          `;
+          container.appendChild(wrap);
+
+          const opts = renderOptionButtons(q.options, (val, btn, optWrap) => {
+            if (val === q.answer) {
+              $('ffMissingText').textContent = val;
+              btn.classList.add('correct-pop');
+              handleCorrect(q);
+            } else {
+              btn.classList.add('soft-dim');
+              handleGentleRetry(q, (att) => {
+                if (att >= 2) optWrap.querySelector(`[data-val="${q.answer}"]`)?.classList.add('hint-glow');
+              });
+            }
+          });
+          container.appendChild(opts);
+        },
+
+        /* --- 14. WOODEN MEASURING CUBES --- */
+        cube_measure(q, container) {
+          State.workspace = { cubes: 0 };
+          const unitPx = 44;
+          const totalWidth = q.targetCubes * unitPx;
+
+          const wrap = document.createElement('div');
+          wrap.className = 'w-full max-w-2xl flex flex-col items-center gap-4';
+          wrap.innerHTML = `
+            <div class="wood-tray w-full p-5 overflow-x-auto">
+              <div class="inline-flex flex-col items-start min-w-full">
+                <!-- Object to Measure -->
+                <div class="relative flex items-center justify-center rounded-2xl bg-gradient-to-r from-sky-200 to-indigo-200 border-3 border-sky-500 shadow-md h-16 mb-3"
+                     style="width:${totalWidth}px;">
+                  <span class="text-4xl mr-2">${q.itemEmoji}</span>
+                  <span class="font-display font-bold text-sky-950 text-base sm:text-lg">${q.itemName}</span>
+                  <!-- End alignment marker -->
+                  <div class="absolute right-0 top-0 bottom-[-70px] border-r-3 border-dashed border-amber-700/60 pointer-events-none"></div>
+                  <div class="absolute left-0 top-0 bottom-[-70px] border-r-3 border-dashed border-amber-700/60 pointer-events-none"></div>
+                </div>
+
+                <!-- Snapped Wooden Cubes Track -->
+                <div id="cubeRow" class="flex items-center min-h-[48px] bg-amber-50/70 rounded-xl p-0.5 border-2 border-dashed border-amber-400" style="min-width:${totalWidth + 8}px;"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3">
+              <button id="btnAddCube" type="button" class="toy-btn toy-btn-amber px-5 py-2.5 text-lg">
+                🟨 +1 Wooden Cube
+              </button>
+              <button id="btnPopCube" type="button" class="toy-btn toy-btn-cream px-4 py-2.5 text-base">
+                ↩️ Remove
+              </button>
+            </div>
+          `;
+          container.appendChild(wrap);
+
+          const drawCubes = () => {
+            const row = $('cubeRow');
+            row.innerHTML = '';
+            for (let i = 0; i < State.workspace.cubes; i++) {
+              const c = document.createElement('div');
+              c.style.width = `${unitPx}px`;
+              c.style.height = '42px';
+              c.className = 'flex-shrink-0 rounded-lg bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-amber-800 flex items-center justify-center font-display font-bold text-amber-950 shadow-sm';
+              c.textContent = i + 1;
+              row.appendChild(c);
+            }
+          };
+
+          $('btnAddCube').addEventListener('click', () => {
+            if (State.solvedCurrent || State.workspace.cubes >= 10) return;
+            State.workspace.cubes++;
+            SoundEngine.playCountNote(State.workspace.cubes - 1);
+            drawCubes();
+          });
+
+          $('btnPopCube').addEventListener('click', () => {
+            if (State.solvedCurrent || State.workspace.cubes <= 0) return;
+            State.workspace.cubes--;
+            SoundEngine.playClick();
+            drawCubes();
+          });
+
+          const opts = renderOptionButtons(q.options, (val, btn, optWrap) => {
+            if (val === q.answer) {
+              State.workspace.cubes = q.targetCubes;
+              drawCubes();
+              btn.classList.add('correct-pop');
+              handleCorrect(q, `Spot-on measuring! The ${q.itemName} is ${q.answer} cubes long!`);
+            } else {
+              btn.classList.add('soft-dim');
+              State.workspace.cubes = q.targetCubes;
+              drawCubes();
+              handleGentleRetry(q, (att) => {
+                if (att >= 2) optWrap.querySelector(`[data-val="${q.answer}"]`)?.classList.add('hint-glow');
+              });
+            }
+          });
+          container.appendChild(opts);
+        },
+
+        /* --- 15. STORYBOOK INTERACTIVE SUN/MOON CLOCK --- */
+        storybook_clock(q, container) {
+          const isSet = q.mode === 'set';
+          State.workspace = {
+            hour: isSet ? q.startHour : q.hour,
+            minute: isSet ? q.startMinute : q.minute,
+          };
+
+          const buildClockSVG = (h, m) => {
+            const minAngle = m * 6;
+            const hrAngle = ((h % 12) + m / 60) * 30;
+            const nums = Array.from({ length: 12 }, (_, idx) => {
+              const n = idx + 1;
+              const rad = ((n * 30) - 90) * (Math.PI / 180);
+              const x = 110 + Math.cos(rad) * 76;
+              const y = 110 + Math.sin(rad) * 76 + 6;
+              return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-family="Fredoka" font-size="18" font-weight="700" fill="#451A03">${n}</text>`;
+            }).join('');
+
+            return `
+              <svg viewBox="0 0 220 220" class="w-48 h-48 sm:w-56 sm:h-56 drop-shadow-lg select-none">
+                <circle cx="110" cy="110" r="102" fill="#F59E0B" stroke="#92400E" stroke-width="5"/>
+                <circle cx="110" cy="110" r="92" fill="#FFFDF5"/>
+                ${nums}
+                <!-- Minute Hand (Long Blue) -->
+                <line x1="110" y1="110" x2="110" y2="38" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round" transform="rotate(${minAngle} 110 110)"/>
+                <!-- Hour Hand (Short Red) -->
+                <line x1="110" y1="110" x2="110" y2="58" stroke="#E11D48" stroke-width="9" stroke-linecap="round" transform="rotate(${hrAngle} 110 110)"/>
+                <circle cx="110" cy="110" r="9" fill="#92400E"/>
+                <circle cx="110" cy="110" r="4" fill="#FEF08A"/>
+              </svg>
+            `;
+          };
+
+          const wrap = document.createElement('div');
+          wrap.className = 'w-full max-w-xl flex flex-col items-center gap-4';
+          wrap.innerHTML = `
+            <div class="flex flex-col sm:flex-row items-center gap-6">
+              <div id="clockFaceSlot"></div>
+              <div class="flex flex-col items-center gap-2.5">
+                <div class="flex gap-3 text-xs font-extrabold">
+                  <span class="text-rose-600">● Short = Hour</span>
+                  <span class="text-sky-600">● Long = Minute</span>
+                </div>
+                ${isSet ? `
+                  <div id="clockDigitalReadout" class="font-display font-bold text-4xl bg-amber-100 border-3 border-amber-300 px-5 py-2 rounded-2xl text-amber-950"></div>
+                  <div class="flex gap-2">
+                    <button id="btnHourMinus" type="button" class="toy-btn toy-btn-cream px-3.5 py-2 text-base">−1 Hr</button>
+                    <button id="btnHourPlus" type="button" class="toy-btn toy-btn-coral px-4 py-2 text-base">+1 Hr</button>
+                  </div>
+                  <button id="btnToggleHalf" type="button" class="toy-btn toy-btn-sky px-5 py-2.5 text-base">
+                    🔄 Switch :00 / :30
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+          container.appendChild(wrap);
+
+          const renderClock = () => {
+            $('clockFaceSlot').innerHTML = buildClockSVG(State.workspace.hour, State.workspace.minute);
+            if (isSet) {
+              const mStr = State.workspace.minute === 0 ? '00' : '30';
+              $('clockDigitalReadout').textContent = `${State.workspace.hour}:${mStr}`;
+            }
+          };
+          renderClock();
+
+          if (isSet) {
+            $('btnHourPlus').addEventListener('click', () => {
+              if (State.solvedCurrent) return;
+              State.workspace.hour = (State.workspace.hour % 12) + 1;
+              SoundEngine.playClick();
+              renderClock();
+            });
+            $('btnHourMinus').addEventListener('click', () => {
+              if (State.solvedCurrent) return;
+              State.workspace.hour = State.workspace.hour === 1 ? 12 : State.workspace.hour - 1;
+              SoundEngine.playClick();
+              renderClock();
+            });
+            $('btnToggleHalf').addEventListener('click', () => {
+              if (State.solvedCurrent) return;
+              State.workspace.minute = State.workspace.minute === 0 ? 30 : 0;
+              SoundEngine.playCountNote(State.workspace.minute === 0 ? 0 : 4);
+              renderClock();
+            });
+
+            DOM.btnCheckAnswer.classList.remove('hidden');
+            DOM.btnCheckAnswer.onclick = () => {
+              if (State.workspace.hour === q.targetHour && State.workspace.minute === q.targetMinute) {
+                handleCorrect(q, `Ding-dong! Right on time at ${q.answerLabel}!`);
+              } else {
+                handleGentleRetry(q);
+              }
+            };
+          } else {
+            const opts = renderOptionButtons(q.options, (val, btn, optWrap) => {
+              if (val === q.answer) {
+                btn.classList.add('correct-pop');
+                handleCorrect(q);
+              } else {
+                btn.classList.add('soft-dim');
+                handleGentleRetry(q, (att) => {
+                  if (att >= 2) optWrap.querySelector(`[data-val="${q.answer}"]`)?.classList.add('hint-glow');
+                });
+              }
+            });
+            container.appendChild(opts);
+          }
+        },
+
+        /* --- 16. TAPPABLE FRUIT/TOY STALL PICTOGRAPH --- */
+        pictograph(q, container) {
+          const wrap = document.createElement('div');
+          wrap.className = 'w-full max-w-xl flex flex-col items-center gap-3';
+          wrap.innerHTML = `
+            <div class="wood-tray w-full p-4">
+              <div class="text-center font-display font-bold text-xl text-amber-950 mb-3">📊 ${q.title}</div>
+              <div class="space-y-2.5">
+                ${q.rows.map((r, rIdx) => `
+                  <div class="bg-white/95 rounded-2xl p-2.5 border-2 border-amber-200 flex items-center gap-3">
+                    <div class="w-24 font-display font-bold text-base text-amber-950 flex-shrink-0">${r.label}</div>
+                    <div class="flex flex-wrap gap-1.5 flex-1">
+                      ${Array.from({ length: r.count }).map((_, cIdx) => `
+                        <button type="button" class="picto-tap w-10 h-10 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-2xl flex items-center justify-center transition" data-step="${cIdx}">
+                          ${r.emoji}
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="text-xs font-bold text-amber-900/75 text-center mt-2">Tip: Tap each picture to count along with music!</div>
+            </div>
+          `;
+          container.appendChild(wrap);
+
+          wrap.querySelectorAll('.picto-tap').forEach((el) => {
+            el.addEventListener('click', () => {
+              el.classList.toggle('ring-3');
+              el.classList.toggle('ring-emerald-400');
+              el.classList.toggle('bg-emerald-50');
+              SoundEngine.playCountNote(Number(el.dataset.step));
+            });
+          });
+
+          const opts = renderOptionButtons(q.options, (val, btn, optWrap) => {
+            if (val === q.answer) {
+              btn.classList.add('correct-pop');
+              handleCorrect(q);
+            } else {
+              btn.classList.add('soft-dim');
+              handleGentleRetry(q, (att) => {
+                if (att >= 2) optWrap.querySelector(`[data-val="${q.answer}"]`)?.classList.add('hint-glow');
+              });
+            }
+          });
+          container.appendChild(opts);
+        },
+
+        /* --- 17. 2D GLOWING LANTERN SHAPE MATCH --- */
+        shape_sort(q, container) {
+          const shapeSVG = (id) => {
+            const map = {
+              circle: '<circle cx="50" cy="50" r="36" fill="#FDE047" stroke="#CA8A04" stroke-width="5"/>',
+              triangle: '<polygon points="50,14 88,82 12,82" fill="#FDA4AF" stroke="#E11D48" stroke-width="5" stroke-linejoin="round"/>',
+              square: '<rect x="18" y="18" width="64" height="64" rx="4" fill="#6EE7B7" stroke="#059669" stroke-width="5"/>',
+              rectangle: '<rect x="8" y="26" width="84" height="48" rx="4" fill="#7DD3FC" stroke="#0284C7" stroke-width="5"/>',
+              hexagon: '<polygon points="50,12 83,31 83,69 50,88 17,69 17,31" fill="#C4B5FD" stroke="#7C3AED" stroke-width="5" stroke-linejoin="round"/>',
+              trapezoid: '<polygon points="28,22 72,22 90,78 10,78" fill="#FDBA74" stroke="#EA580C" stroke-width="5" stroke-linejoin="round"/>',
+            };
+            return `<svg viewBox="0 0 100 100" class="w-24 h-24 mx-auto drop-shadow">${map[id] || ''}</svg>`;
+          };
+
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-2 sm:grid-cols-4 gap-4 w-full max-w-2xl';
+          q.choices.forEach((ch) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.val = ch.id;
+            btn.className = 'choice-tile p-4 flex flex-col items-center gap-2';
+            btn.innerHTML = `${shapeSVG(ch.id)}<span class="text-lg font-bold text-amber-950">${ch.name}</span>`;
+            btn.addEventListener('click', () => {
+              if (State.solvedCurrent) return;
+              SoundEngine.playClick();
+              if (ch.id === q.answer) {
+                btn.classList.add('correct-pop');
+                handleCorrect(q);
+              } else {
+                btn.classList.add('soft-dim');
+                handleGentleRetry(q, (att) => {
+                  if (att >= 2) grid.querySelector(`[data-val="${q.answer}"]`)?.classList.add('hint-glow');
+                });
+              }
+            });
+            grid.appendChild(btn);
+          });
+          container.appendChild(grid);
+        },
+
+        /* --- 18. 3D SOLID ROLLING / STACKING RAMP LAB --- */
+        shape_ramp(q, container) {
+          const solidSVG = (id) => {
+            if (id === 'sphere') {
+              return `<svg viewBox="0 0 80 80" class="w-16 h-16"><defs><radialGradient id="spG" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#BAE6FD"/><stop offset="65%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#0369A1"/></radialGradient></defs><circle cx="40" cy="40" r="30" fill="url(#spG)"/></svg>`;
+            }
+            if (id === 'cube') {
+              return `<svg viewBox="0 0 80 80" class="w-16 h-16"><polygon points="40,10 70,25 40,40 10,25" fill="#FDE68A" stroke="#B45309" stroke-width="2.5"/><polygon points="10,25 40,40 40,70 10,55" fill="#F59E0B" stroke="#B45309" stroke-width="2.5"/><polygon points="70,25 40,40 40,70 70,55" fill="#D97706" stroke="#B45309" stroke-width="2.5"/></svg>`;
+            }
+            if (id === 'cylinder') {
+              return `<svg viewBox="0 0 80 80" class="w-16 h-16"><rect x="18" y="22" width="44" height="40" fill="#10B981" stroke="#047857" stroke-width="2.5"/><ellipse cx="40" cy="62" rx="22" ry="9" fill="#059669" stroke="#047857" stroke-width="2.5"/><ellipse cx="40" cy="22" rx="22" ry="9" fill="#6EE7B7" stroke="#047857" stroke-width="2.5"/></svg>`;
+            }
+            return `<svg viewBox="0 0 80 80" class="w-16 h-16"><polygon points="40,12 12,64 42,72" fill="#FB7185" stroke="#BE123C" stroke-width="2.5"/><polygon points="40,12 68,62 42,72" fill="#E11D48" stroke="#BE123C" stroke-width="2.5"/></svg>`;
+          };
+
+          const wrap = document.createElement('div');
+          wrap.className = 'w-full max-w-2xl flex flex-col items-center gap-4';
+          wrap.innerHTML = `
+            <!-- Interactive Ramp Preview -->
+            <div class="wood-tray w-full p-4 relative h-36 overflow-hidden flex items-end">
+              <div class="absolute top-2 left-4 text-xs font-extrabold text-amber-900" id="rampStatusText">Tap any 3D toy below to test it on the ramp!</div>
+              <!-- Sloped Wooden Ramp -->
+              <svg viewBox="0 0 400 100" class="w-full h-24">
+                <polygon points="10,95 10,25 360,95" fill="#D97706" stroke="#92400E" stroke-width="4" stroke-linejoin="round"/>
+              </svg>
+              <div id="rampActor" class="absolute left-8 top-6 transition-all duration-700"></div>
+            </div>
+
+            <div id="solidTestRow" class="grid grid-cols-3 gap-3 w-full"></div>
+          `;
+          container.appendChild(wrap);
+
+          const row = $('solidTestRow');
+          q.solids.forEach((s) => {
+            const card = document.createElement('div');
+            card.className = 'bg-white border-3 border-amber-200 rounded-3xl p-3 flex flex-col items-center gap-2 shadow';
+            card.innerHTML = `
+              ${solidSVG(s.id)}
+              <div class="font-display font-bold text-lg text-amber-950">${s.name}</div>
+              <div class="flex gap-1.5 w-full">
+                <button type="button" class="btn-test-solid flex-1 py-1.5 px-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-xs">Test Ramp</button>
+                <button type="button" data-val="${s.id}" class="btn-pick-solid flex-1 py-1.5 px-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold text-xs">Pick!</button>
+              </div>
+            `;
+
+            card.querySelector('.btn-test-solid').addEventListener('click', () => {
+              SoundEngine.playCountNote(s.behavior === 'slide' ? 1 : 5);
+              const actor = $('rampActor');
+              actor.innerHTML = solidSVG(s.id);
+              const msg = s.behavior === 'roll'
+                ? `${s.name} rolls smoothly all the way down!`
+                : s.behavior === 'roll_stack'
+                  ? `${s.name} rolls on its round side AND stacks flat on its ends!`
+                  : `${s.name} has flat faces — it slides instead of rolling!`;
+              $('rampStatusText').textContent = msg;
+              if (typeof gsap !== 'undefined') {
+                gsap.fromTo(actor,
+                  { x: 0, y: 0, rotation: 0 },
+                  {
+                    x: s.behavior === 'slide' ? 130 : 240,
+                    y: s.behavior === 'slide' ? 28 : 48,
+                    rotation: s.behavior === 'slide' ? 12 : 360,
+                    duration: 0.9,
+                    ease: 'power2.out',
+                  }
+                );
+              }
+            });
+
+            const pickBtn = card.querySelector('.btn-pick-solid');
+            pickBtn.addEventListener('click', () => {
+              if (State.solvedCurrent) return;
+              SoundEngine.playClick();
+              if (s.id === q.answer) {
+                card.classList.add('ring-4', 'ring-emerald-400', 'bg-emerald-50');
+                handleCorrect(q);
+              } else {
+                card.classList.add('opacity-50');
+                handleGentleRetry(q, (att) => {
+                  if (att >= 2) row.querySelector(`[data-val="${q.answer}"]`)?.classList.add('ring-4', 'ring-sky-400');
+                });
+              }
+            });
+
+            row.appendChild(card);
+          });
+        },
+
+        /* --- 19. MUSICAL LANTERN PATTERNS --- */
+        pattern_lantern(q, container) {
+          const lanternToken = (key) => {
+            const styles = {
+              red: { bg: 'bg-rose-500 border-rose-700 text-white', icon: '🏮', label: 'Red' },
+              gold: { bg: 'bg-amber-400 border-amber-700 text-amber-950', icon: '🌟', label: 'Gold' },
+              teal: { bg: 'bg-teal-400 border-teal-700 text-teal-950', icon: '💎', label: 'Teal' },
+              star: { bg: 'bg-amber-300 border-amber-600 text-amber-950', icon: '⭐', label: 'Star' },
+              moon: { bg: 'bg-indigo-500 border-indigo-800 text-white', icon: '🌙', label: 'Moon' },
+              heart: { bg: 'bg-pink-400 border-pink-700 text-white', icon: '💖', label: 'Heart' },
+            };
+            return styles[key] || styles.gold;
+          };
+
+          const wrap = document.createElement('div');
+          wrap.className = 'w-full max-w-2xl flex flex-col items-center gap-5';
+          wrap.innerHTML = `
+            <div class="w-full bg-slate-800/90 border-4 border-amber-400 rounded-3xl p-5 shadow-xl relative">
+              <div class="h-1 bg-amber-300/70 w-full absolute top-7 left-0"></div>
+              <div class="relative z-10 flex items-center justify-around gap-2">
+                ${q.sequence.map((item, idx) => {
+                  const st = lanternToken(item);
+                  return `<button type="button" class="pat-chime w-12 h-16 sm:w-16 sm:h-20 rounded-2xl border-3 ${st.bg} flex flex-col items-center justify-center shadow-lg text-2xl sm:text-3xl" data-idx="${idx}">${st.icon}</button>`;
+                }).join('')}
+                <div id="patTargetSlot" class="w-12 h-16 sm:w-16 sm:h-20 rounded-2xl border-4 border-dashed border-amber-300 bg-white/15 flex items-center justify-center font-display font-bold text-3xl text-amber-200">?</div>
+              </div>
+            </div>
+            <div id="patChoices" class="grid grid-cols-3 gap-4 w-full max-w-md"></div>
+          `;
+          container.appendChild(wrap);
+
+          wrap.querySelectorAll('.pat-chime').forEach((el) => {
+            el.addEventListener('click', () => SoundEngine.playCountNote(Number(el.dataset.idx)));
+          });
+
+          const choiceRow = $('patChoices');
+          q.choices.forEach((ch) => {
+            const st = lanternToken(ch);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.val = ch;
+            btn.className = 'choice-tile p-3 flex flex-col items-center gap-1';
+            btn.innerHTML = `<span class="text-4xl">${st.icon}</span><span class="text-base font-bold text-amber-950">${st.label}</span>`;
+            btn.addEventListener('click', () => {
+              if (State.solvedCurrent) return;
+              SoundEngine.playCountNote(6);
+              if (ch === q.answer) {
+                const slot = $('patTargetSlot');
+                slot.className = `w-12 h-16 sm:w-16 sm:h-20 rounded-2xl border-3 ${st.bg} flex items-center justify-center shadow-lg text-2xl sm:text-3xl`;
+                slot.textContent = st.icon;
+                btn.classList.add('correct-pop');
+                handleCorrect(q);
+              } else {
+                btn.classList.add('soft-dim');
+                handleGentleRetry(q, (att) => {
+                  if (att >= 2) choiceRow.querySelector(`[data-val="${q.answer}"]`)?.classList.add('hint-glow');
+                });
+              }
+            });
+            choiceRow.appendChild(btn);
+          });
+        },
+
+        /* --- 20. CLAY PIZZA FRACTIONS (Halves & Quarters) --- */
+        pizza_fraction(q, container) {
+          if (q.mode === 'pick_equal_halves') {
+            const pies = [
+              {
+                id: 'unequal_a', label: 'Pizza A',
+                svg: `<svg viewBox="0 0 120 120" class="w-28 h-28 mx-auto"><circle cx="60" cy="60" r="50" fill="#FDE68A" stroke="#D97706" stroke-width="5"/><line x1="34" y1="18" x2="34" y2="102" stroke="#B45309" stroke-width="5"/></svg>`,
+              },
+              {
+                id: 'equal_2', label: 'Pizza B',
+                svg: `<svg viewBox="0 0 120 120" class="w-28 h-28 mx-auto"><circle cx="60" cy="60" r="50" fill="#FDE68A" stroke="#D97706" stroke-width="5"/><line x1="60" y1="10" x2="60" y2="110" stroke="#B45309" stroke-width="5"/></svg>`,
+              },
+              {
+                id: 'unequal_c', label: 'Pizza C',
+                svg: `<svg viewBox="0 0 120 120" class="w-28 h-28 mx-auto"><circle cx="60" cy="60" r="50" fill="#FDE68A" stroke="#D97706" stroke-width="5"/><line x1="18" y1="34" x2="102" y2="34" stroke="#B45309" stroke-width="5"/></svg>`,
+              },
+            ];
+            const row = document.createElement('div');
+            row.className = 'grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-2xl';
+            pies.forEach((p) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.dataset.val = p.id;
+              btn.className = 'choice-tile p-4 flex flex-col items-center gap-2';
+              btn.innerHTML = `${p.svg}<span class="font-display font-bold text-xl text-amber-950">${p.label}</span>`;
+              btn.addEventListener('click', () => {
+                if (State.solvedCurrent) return;
+                SoundEngine.playClick();
+                if (p.id === q.answer) {
+                  btn.classList.add('correct-pop');
+                  handleCorrect(q, 'Fair & square! Both halves match exactly!');
+                } else {
+                  btn.classList.add('soft-dim');
+                  handleGentleRetry(q, (att) => {
+                    if (att >= 2) row.querySelector(`[data-val="${q.answer}"]`)?.classList.add('hint-glow');
+                  });
+                }
+              });
+              row.appendChild(btn);
+            });
+            container.appendChild(row);
+          } else {
+            // Interactive Quarter Slicer (Tap 1 of 4 equal slices)
+            State.workspace = { slices: [false, false, false, false] };
+            const wrap = document.createElement('div');
+            wrap.className = 'flex flex-col items-center gap-4';
+            wrap.innerHTML = `
+              <div id="quarterPieSlot"></div>
+              <div id="quarterCountText" class="font-display font-bold text-xl text-amber-900 bg-amber-100 px-4 py-1.5 rounded-full">Shaded: 0 out of 4 slices</div>
+            `;
+            container.appendChild(wrap);
+
+            const paths = [
+              'M100,100 L100,15 A85,85 0 0,1 185,100 Z',
+              'M100,100 L185,100 A85,85 0 0,1 100,185 Z',
+              'M100,100 L100,185 A85,85 0 0,1 15,100 Z',
+              'M100,100 L15,100 A85,85 0 0,1 100,15 Z',
+            ];
+
+            const drawPie = () => {
+              const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+              svg.setAttribute('viewBox', '0 0 200 200');
+              svg.setAttribute('class', 'w-56 h-56 drop-shadow-lg cursor-pointer');
+              paths.forEach((d, idx) => {
+                const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                p.setAttribute('d', d);
+                p.setAttribute('fill', State.workspace.slices[idx] ? '#F59E0B' : '#FEF3C7');
+                p.setAttribute('stroke', '#92400E');
+                p.setAttribute('stroke-width', '5');
+                p.addEventListener('click', () => {
+                  if (State.solvedCurrent) return;
+                  State.workspace.slices[idx] = !State.workspace.slices[idx];
+                  SoundEngine.playCountNote(idx);
+                  drawPie();
+                });
+                svg.appendChild(p);
+              });
+              $('quarterPieSlot').innerHTML = '';
+              $('quarterPieSlot').appendChild(svg);
+              const count = State.workspace.slices.filter(Boolean).length;
+              $('quarterCountText').textContent = `Shaded: ${count} out of 4 slices`;
+            };
+            drawPie();
+
+            DOM.btnCheckAnswer.classList.remove('hidden');
+            DOM.btnCheckAnswer.onclick = () => {
+              const count = State.workspace.slices.filter(Boolean).length;
+              if (count === q.targetShaded) {
+                handleCorrect(q, 'Yum! 1 out of 4 equal slices is one quarter (1/4)!');
+              } else {
+                handleGentleRetry(q);
+              }
+            };
+          }
+        },
+
+        /* --- 21. FIX TINKER'S SILLY MISTAKE (Capstone Conceptual Challenges) --- */
+        tinker_fix(q, container) {
+          const wrap = document.createElement('div');
+          wrap.className = 'w-full max-w-2xl flex flex-col items-center gap-4';
+
+          let visualHTML = '';
+          if (q.visualType === 'place_value_mix') {
+            visualHTML = `
+              <div class="wood-tray w-full p-4 flex flex-wrap items-center justify-around gap-4">
+                <div class="text-center">
+                  <div class="text-xs font-extrabold text-amber-900 mb-1">3 Loose Acorns</div>
+                  <div class="flex gap-1 justify-center">${Array.from({ length: q.ones }).map(() => createAcornSVG()).join('')}</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-xs font-extrabold text-amber-900 mb-1">5 Ten-Crates</div>
+                  <div class="flex gap-1 justify-center">${Array.from({ length: q.tens }).map(() => createTenCrateSVG('w-11 h-14')).join('')}</div>
+                </div>
+              </div>
+            `;
+          } else if (q.visualType === 'double_frame_fix') {
+            visualHTML = `
+              <div class="wood-tray w-full p-4 flex flex-wrap items-center justify-center gap-6">
+                <div class="text-center">
+                  <div class="font-display font-bold text-lg text-rose-700 mb-1">8 Plushies</div>
+                  <div class="grid grid-cols-5 gap-1">${Array.from({ length: 10 }).map((_, i) => `<div class="w-8 h-8 rounded-lg border ${i < 8 ? 'bg-rose-300 border-rose-600' : 'bg-white/60 border-dashed border-amber-400'}"></div>`).join('')}</div>
+                </div>
+                <div class="font-display font-bold text-3xl text-amber-900">+</div>
+                <div class="text-center">
+                  <div class="font-display font-bold text-lg text-sky-700 mb-1">7 Plushies</div>
+                  <div class="grid grid-cols-5 gap-1">${Array.from({ length: 10 }).map((_, i) => `<div class="w-8 h-8 rounded-lg border ${i < 7 ? 'bg-sky-300 border-sky-600' : 'bg-white/60 border-dashed border-amber-400'}"></div>`).join('')}</div>
+                </div>
+              </div>
+            `;
+          } else if (q.visualType === 'sub_tray_fix') {
+            visualHTML = `
+              <div class="wood-tray w-full p-4 flex flex-col items-center gap-2">
+                <div class="font-display font-bold text-2xl text-amber-950">14 − 5 = ? <span class="text-sm text-rose-600 ml-2">(Tinker guessed 11!)</span></div>
+                <div class="flex flex-wrap justify-center gap-1.5 max-w-md">
+                  ${Array.from({ length: 14 }).map((_, i) => `<span class="w-9 h-9 rounded-xl flex items-center justify-center text-xl border ${i >= 9 ? 'bg-rose-100 border-dashed border-rose-400 opacity-50' : 'bg-white border-amber-300'}">${i >= 9 ? '📦' : '🧁'}</span>`).join('')}
+                </div>
+              </div>
+            `;
+          } else if (q.visualType === 'measure_gap_fix') {
+            visualHTML = `
+              <div class="wood-tray w-full p-4 space-y-3">
+                <div class="text-xs font-extrabold text-rose-700">❌ Tinker's Messy Way (Gaps & wrong start):</div>
+                <div class="flex items-center gap-4 pl-6">
+                  ${[1,2,3,4,5,6].map((n) => `<div class="w-7 h-7 rounded bg-rose-200 border border-rose-500 text-xs font-bold flex items-center justify-center">${n}</div>`).join('')}
+                </div>
+                <div class="text-xs font-extrabold text-emerald-800">✅ Mochi's Neat Way (Edge-to-edge, zero gaps):</div>
+                <div class="flex flex-col items-start gap-1">
+                  <div class="h-10 rounded-xl bg-sky-200 border-2 border-sky-600 flex items-center justify-center font-display font-bold text-sky-950" style="width:176px;">🖌️ Paintbrush</div>
+                  <div class="flex">${[1,2,3,4].map((n) => `<div class="w-[44px] h-9 rounded bg-amber-400 border-2 border-amber-800 font-display font-bold flex items-center justify-center">${n}</div>`).join('')}</div>
+                </div>
+              </div>
+            `;
+          } else if (q.visualType === 'fraction_fix') {
+            visualHTML = `
+              <div class="grid grid-cols-3 gap-3 w-full">
+                <div class="bg-white border-3 border-amber-200 rounded-2xl p-3 text-center">
+                  <svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto"><circle cx="50" cy="50" r="42" fill="#FDE68A" stroke="#D97706" stroke-width="4"/><line x1="25" y1="16" x2="25" y2="84" stroke="#B45309" stroke-width="4"/></svg>
+                  <div class="font-display font-bold text-amber-950 mt-1">Pancake A</div>
+                </div>
+                <div class="bg-white border-3 border-amber-200 rounded-2xl p-3 text-center">
+                  <svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto"><circle cx="50" cy="50" r="42" fill="#FDE68A" stroke="#D97706" stroke-width="4"/><line x1="50" y1="8" x2="50" y2="92" stroke="#B45309" stroke-width="4"/></svg>
+                  <div class="font-display font-bold text-amber-950 mt-1">Pancake B</div>
+                </div>
+                <div class="bg-white border-3 border-amber-200 rounded-2xl p-3 text-center">
+                  <svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto"><circle cx="50" cy="50" r="42" fill="#FDE68A" stroke="#D97706" stroke-width="4"/><line x1="14" y1="74" x2="86" y2="74" stroke="#B45309" stroke-width="4"/></svg>
+                  <div class="font-display font-bold text-amber-950 mt-1">Pancake C</div>
+                </div>
+              </div>
+            `;
+          }
+
+          wrap.innerHTML = `
+            <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl px-4 py-2 text-sm font-bold text-rose-900">
+              🐦 Tinker chirped: <span class="underline">"${q.tinkerClaim}"</span> — Can you teach Tinker the right answer?
+            </div>
+            ${visualHTML}
+          `;
+          container.appendChild(wrap);
+
+          const opts = renderOptionButtons(
+            q.options,
+            (val, btn, optWrap) => {
+              if (val === q.answer) {
+                btn.classList.add('correct-pop');
+                handleCorrect(q, 'Super Teacher! Tinker says "Chirp-chirp! Thank you for showing me!"');
+              } else {
+                btn.classList.add('soft-dim');
+                handleGentleRetry(q, (att) => {
+                  if (att >= 2) optWrap.querySelector(`[data-val="${q.answer}"]`)?.classList.add('hint-glow');
+                });
+              }
+            },
+            q.options.length === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'
+          );
+          container.appendChild(opts);
+        },
+      };
+
+      /* ===================================================================
+         10. WORLD CELEBRATION SCREEN & CUSTOM PARADE FLOAT SVG
+         =================================================================== */
+      function showWorldCelebration(worldIdx) {
+        const w = WORLDS[worldIdx];
+        DOM.playStage.classList.add('hidden');
+        DOM.celebrationScreen.classList.remove('hidden');
+
+        SoundEngine.playFanfare();
+        burstConfetti(55);
+
+        const isFinalWorld = worldIdx === WORLDS.length - 1;
+        $('celebTitle').textContent = isFinalWorld
+          ? '🎪 Grand Sunset Toy Parade Complete!'
+          : `${w.emoji} ${w.floatName} Is Ready!`;
+        $('celebSubtitle').textContent = w.celebrationText;
+
+        $('btnNextWorld').textContent = isFinalWorld
+          ? '🌟 Replay From Float 1'
+          : `Next World: ${WORLDS[worldIdx + 1].emoji} ${WORLDS[worldIdx + 1].name} →`;
+
+        $('btnNextWorld').onclick = () => {
+          SoundEngine.playClick();
+          if (isFinalWorld) {
+            renderQuestion(0);
+          } else {
+            const nextWorldFirstIdx = QUESTIONS.findIndex((item) => item.world === worldIdx + 1);
+            renderQuestion(nextWorldFirstIdx >= 0 ? nextWorldFirstIdx : 0);
+          }
+        };
+
+        // Render Toon-inspired illustrated Parade Float SVG
+        $('celebFloatVisual').innerHTML = `
+          <svg id="floatSvgAnim" viewBox="0 0 360 190" class="w-full h-auto drop-shadow-xl">
+            <rect x="20" y="156" width="320" height="12" rx="6" fill="#E7D2B3"/>
+            <!-- Float Platform -->
+            <rect x="46" y="102" width="268" height="44" rx="18" fill="${w.floatColor}" stroke="#FFFFFF" stroke-width="5"/>
+            <!-- Decorative Scallop Trim -->
+            <circle cx="80" cy="124" r="8" fill="#FEF08A"/>
+            <circle cx="130" cy="124" r="8" fill="#FEF08A"/>
+            <circle cx="180" cy="124" r="8" fill="#FEF08A"/>
+            <circle cx="230" cy="124" r="8" fill="#FEF08A"/>
+            <circle cx="280" cy="124" r="8" fill="#FEF08A"/>
+            <!-- Canopy Arch -->
+            <path d="M85 102 Q180 18 275 102" fill="none" stroke="#F59E0B" stroke-width="8" stroke-linecap="round"/>
+            <!-- Glowing Parade Emblem -->
+            <circle cx="180" cy="70" r="32" fill="#FFFBEB" stroke="#F59E0B" stroke-width="5"/>
+            <text x="180" y="83" text-anchor="middle" font-size="36">${w.emoji}</text>
+            <!-- Wheels -->
+            <circle cx="105" cy="150" r="22" fill="#451A03" stroke="#FDE047" stroke-width="5"/>
+            <circle cx="105" cy="150" r="7" fill="#FDE047"/>
+            <circle cx="255" cy="150" r="22" fill="#451A03" stroke="#FDE047" stroke-width="5"/>
+            <circle cx="255" cy="150" r="7" fill="#FDE047"/>
+          </svg>
+        `;
+
+        if (typeof gsap !== 'undefined') {
+          gsap.fromTo('#floatSvgAnim', { x: -120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.9, ease: 'back.out(1.4)' });
+        }
+      }
+
+      /* ===================================================================
+         11. WORLD MAP DRAWER
+         =================================================================== */
+      function openWorldMap() {
+        const content = $('worldMapContent');
+        content.innerHTML = '';
+
+        WORLDS.forEach((w) => {
+          const wQs = QUESTIONS.map((q, idx) => ({ q, idx })).filter(({ q }) => q.world === w.id);
+          const doneCount = wQs.filter(({ q }) => State.results[q.id]?.solved).length;
+
+          const card = document.createElement('div');
+          card.className = 'bg-white border-3 border-amber-200 rounded-3xl p-4 shadow-sm';
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-3">
+                <span class="text-3xl">${w.emoji}</span>
+                <div>
+                  <div class="font-display font-bold text-xl text-amber-950">${w.id + 1}. ${w.name}</div>
+                  <div class="text-xs font-bold text-amber-700">${w.domain}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-display font-bold text-sm px-3 py-1 rounded-full bg-emerald-100 text-emerald-900">⭐ ${doneCount} / ${wQs.length}</span>
+                <button type="button" class="btn-jump-world toy-btn toy-btn-amber px-4 py-1.5 text-sm min-h-[40px]">Play Float</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${wQs.map(({ q, idx }, localI) => {
+                const solved = State.results[q.id]?.solved;
+                const isCur = idx === State.currentIndex && State.started;
+                return `<button type="button" data-qidx="${idx}" class="btn-jump-q w-10 h-10 rounded-xl font-display font-bold text-sm border-2 transition ${
+                  solved
+                    ? 'bg-emerald-400 border-emerald-600 text-white'
+                    : isCur
+                      ? 'bg-amber-400 border-amber-700 text-amber-950 ring-2 ring-amber-300'
+                      : 'bg-amber-50 border-amber-200 text-amber-900 hover:bg-amber-100'
+                }">${solved ? '⭐' : localI + 1}</button>`;
+              }).join('')}
+            </div>
+          `;
+
+          card.querySelector('.btn-jump-world').addEventListener('click', () => {
+            State.started = true;
+            $('worldMapModal').classList.add('hidden');
+            renderQuestion(wQs[0].idx);
+          });
+
+          card.querySelectorAll('.btn-jump-q').forEach((b) => {
+            b.addEventListener('click', () => {
+              State.started = true;
+              $('worldMapModal').classList.add('hidden');
+              renderQuestion(Number(b.dataset.qidx));
+            });
+          });
+
+          content.appendChild(card);
+        });
+
+        $('worldMapModal').classList.remove('hidden');
+      }
+
+      /* ===================================================================
+         12. STEALTH TEACHER / PARENT DIAGNOSTIC DRAWER & REPORT EXPORT
+         =================================================================== */
+      function openTeacherFlow() {
+        if (State.gateUnlocked) {
+          renderTeacherDrawer();
+          $('teacherDrawer').classList.remove('hidden');
+          return;
+        }
+        // Simple grown-up multiplication gate
+        const a = 6 + Math.floor(Math.random() * 4);
+        const b = 3 + Math.floor(Math.random() * 4);
+        const ans = a * b;
+        const choices = [ans, ans + 3, ans - 2].sort(() => Math.random() - 0.5);
+
+        $('gateQuestion').textContent = `What is ${a} × ${b}?`;
+        $('gateFeedback').textContent = '';
+        const optsDiv = $('gateOptions');
+        optsDiv.innerHTML = '';
+        choices.forEach((c) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toy-btn toy-btn-cream px-5 py-2 text-xl';
+          btn.textContent = c;
+          btn.addEventListener('click', () => {
+            if (c === ans) {
+              State.gateUnlocked = true;
+              $('parentGateModal').classList.add('hidden');
+              renderTeacherDrawer();
+              $('teacherDrawer').classList.remove('hidden');
+            } else {
+              $('gateFeedback').textContent = 'Not quite — try again!';
+            }
+          });
+          optsDiv.appendChild(btn);
+        });
+        $('parentGateModal').classList.remove('hidden');
+      }
+
+      function computeDomainStats() {
+        return WORLDS.map((w) => {
+          const qs = QUESTIONS.filter((q) => q.world === w.id);
+          let mastered = 0, developing = 0, support = 0, completed = 0;
+          qs.forEach((q) => {
+            const r = State.results[q.id];
+            if (r?.solved) {
+              completed++;
+              if (r.status === 'mastered') mastered++;
+              else if (r.status === 'developing') developing++;
+              else support++;
+            }
+          });
+          return { world: w, total: qs.length, completed, mastered, developing, support };
+        });
+      }
+
+      function renderTeacherDrawer() {
+        $('teacherStudentName').value = State.studentName;
+        $('resetConfirmBox').classList.add('hidden');
+        $('copyToast').classList.add('hidden');
+
+        const domainStats = computeDomainStats();
+        const totals = domainStats.reduce((acc, d) => {
+          acc.completed += d.completed;
+          acc.mastered += d.mastered;
+          acc.developing += d.developing;
+          acc.support += d.support;
+          return acc;
+        }, { completed: 0, mastered: 0, developing: 0, support: 0 });
+
+        $('statCompleted').textContent = `${totals.completed}/${QUESTIONS.length}`;
+        $('statMastered').textContent = totals.mastered;
+        $('statDeveloping').textContent = totals.developing;
+        $('statSupport').textContent = totals.support;
+
+        // Domain Progress Bars
+        const barsEl = $('domainBarsContainer');
+        barsEl.innerHTML = domainStats.map((d) => {
+          const mPct = Math.round((d.mastered / d.total) * 100);
+          const devPct = Math.round((d.developing / d.total) * 100);
+          const supPct = Math.round((d.support / d.total) * 100);
+          return `
+            <div>
+              <div class="flex justify-between text-xs sm:text-sm font-bold text-amber-950 mb-1">
+                <span>${d.world.emoji} ${d.world.domain}</span>
+                <span class="text-slate-600">${d.completed}/${d.total} (${d.mastered}🌟 ${d.developing}🌱 ${d.support}💛)</span>
+              </div>
+              <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden flex border border-slate-200">
+                <div style="width:${mPct}%" class="bg-emerald-500 h-full"></div>
+                <div style="width:${devPct}%" class="bg-amber-400 h-full"></div>
+                <div style="width:${supPct}%" class="bg-rose-400 h-full"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Tailored Recommendation
+        if (totals.completed === 0) {
+          $('teacherRecommendation').textContent = 'No tasks completed yet. Invite the child to explore any float — mastery tags will populate automatically without showing scores to the learner.';
+        } else {
+          const strengths = domainStats.filter((d) => d.mastered >= 2 && d.support === 0).map((d) => d.world.domain);
+          const priorities = domainStats.filter((d) => d.support > 0 || d.developing >= 2).map((d) => d.world.domain);
+          const parts = [];
+          if (strengths.length) parts.push(`Strong independent fluency in: ${strengths.join(', ')}.`);
+          if (priorities.length) parts.push(`Recommended playful hands-on practice next in: ${priorities.join(', ')}.`);
+          if (!parts.length) parts.push('Steady, confident progress across attempted Grade 1 domains! Continue through the remaining floats for a full profile.');
+          $('teacherRecommendation').textContent = parts.join(' ');
+        }
+
+        renderItemLog($('filterWorldSelect').value);
+      }
+
+      function renderItemLog(worldFilter) {
+        const container = $('itemLogContainer');
+        const filtered = worldFilter === 'all'
+          ? QUESTIONS.map((q, idx) => ({ q, idx }))
+          : QUESTIONS.map((q, idx) => ({ q, idx })).filter(({ q }) => q.world === Number(worldFilter));
+
+        container.innerHTML = filtered.map(({ q, idx }) => {
+          const r = State.results[q.id];
+          let badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">Not Tried</span>';
+          if (r?.solved) {
+            if (r.status === 'mastered') badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">🌟 Mastered (1st try)</span>';
+            else if (r.status === 'developing') badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">🌱 Developing (1 hint)</span>';
+            else badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">💛 Needs Support</span>';
+          }
+          return `
+            <div class="border border-slate-200 rounded-xl p-3 text-xs bg-slate-50/70">
+              <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+                <span class="font-extrabold text-slate-800">#${idx + 1} • ${q.skill} <span class="text-slate-400">(${q.diff})</span></span>
+                <div class="flex items-center gap-1.5">
+                  ${badge}
+                  <button type="button" data-jump="${idx}" class="btn-log-jump px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-bold hover:bg-sky-200">Open</button>
+                </div>
+              </div>
+              <div class="text-slate-700 font-semibold"><strong>Answer Key:</strong> ${q.answerLabel}</div>
+              <div class="text-slate-500 mt-0.5"><strong>Teaching Note:</strong> ${q.teachNote}</div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.btn-log-jump').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            State.started = true;
+            $('teacherDrawer').classList.add('hidden');
+            renderQuestion(Number(btn.dataset.jump));
+          });
+        });
+      }
+
+      function generateParentWhatsAppReport() {
+        const name = (State.studentName || 'Our Grade 1 Math Star').trim();
+        const domainStats = computeDomainStats();
+        const totalDone = domainStats.reduce((s, d) => s + d.completed, 0);
+        const totalMastered = domainStats.reduce((s, d) => s + d.mastered, 0);
+
+        const lines = [
+          `🎪 *Mochi's Toyshop Parade — Grade 1 Math Snapshot*`,
+          `👦👧 Learner: *${name}*`,
+          `⭐ Tasks Explored: *${totalDone} / 44* (Mastered independently: ${totalMastered})`,
+          ``,
+          `📊 *Domain Highlights:*`,
+          ...domainStats.map((d) => {
+            const label = d.completed === 0
+              ? 'Not explored yet'
+              : `${d.mastered}🌟 Mastered, ${d.developing}🌱 Developing, ${d.support}💛 Guided`;
+            return `${d.world.emoji} *${d.world.domain}*: ${label}`;
+          }),
+          ``,
+          `🎯 *Next Playful Focus:*`,
+          $('teacherRecommendation').textContent,
+          ``,
+          `💛 Crafted with zero timers & joyful hands-on discovery!`,
+        ];
+        return lines.join('\n');
+      }
+
+      function copyTextSafe(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          $('copyToast').classList.remove('hidden');
+          setTimeout(() => $('copyToast').classList.add('hidden'), 3800);
+        } catch (e) {}
+      }
+
+      /* ===================================================================
+         13. EVENT WIRING & INITIALIZATION
+         =================================================================== */
+      function wireEvents() {
+        // Start Adventure
+        $('btnStartAdventure').addEventListener('click', () => {
+          SoundEngine.init();
+          SoundEngine.playFanfare();
+          const typed = DOM.welcomeStudentName.value.trim();
+          if (typed) State.studentName = typed;
+          State.started = true;
+          saveState();
+          renderQuestion(State.currentIndex);
+        });
+
+        $('btnWelcomeMap').addEventListener('click', () => {
+          SoundEngine.init();
+          openWorldMap();
+        });
+
+        // Navigation & Task Controls
+        $('btnWorldMap').addEventListener('click', () => { SoundEngine.playClick(); openWorldMap(); });
+        $('btnCelebMap').addEventListener('click', () => { SoundEngine.playClick(); openWorldMap(); });
+        $('btnCloseMap').addEventListener('click', () => { $('worldMapModal').classList.add('hidden'); });
+
+        DOM.btnPrevQ.addEventListener('click', () => {
+          if (State.currentIndex > 0) {
+            SoundEngine.playClick();
+            renderQuestion(State.currentIndex - 1);
+          }
+        });
+
+        DOM.btnResetTask.addEventListener('click', () => {
+          SoundEngine.playClick();
+          renderQuestion(State.currentIndex);
+        });
+
+        DOM.btnNextTask.addEventListener('click', () => {
+          SoundEngine.playClick();
+          const curQ = QUESTIONS[State.currentIndex];
+          const isLastInWorld = State.currentIndex === QUESTIONS.length - 1 ||
+            QUESTIONS[State.currentIndex + 1].world !== curQ.world;
+
+          if (isLastInWorld) {
+            showWorldCelebration(curQ.world);
+          } else {
+            renderQuestion(State.currentIndex + 1);
+          }
+        });
+
+        // Read Aloud
+        $('btnReadAloud').addEventListener('click', () => {
+          SoundEngine.init();
+          const q = QUESTIONS[State.currentIndex];
+          if (q) SoundEngine.speak(`${q.prompt} ${DOM.mochiSpeech.textContent}`);
+        });
+
+        // Focus Mode Toggle
+        $('btnFocusMode').addEventListener('click', () => {
+          SoundEngine.playClick();
+          State.focusMode = !State.focusMode;
+          document.body.classList.toggle('focus-mode', State.focusMode);
+          $('focusLabel').textContent = State.focusMode ? 'Exit Focus' : 'Focus';
+          $('focusIcon').textContent = State.focusMode ? '🔍' : '✨';
+        });
+
+        // Audio Settings Popover
+        $('btnAudioPanel').addEventListener('click', () => {
+          SoundEngine.init();
+          $('audioPopover').classList.toggle('hidden');
+        });
+        $('btnCloseAudio').addEventListener('click', () => $('audioPopover').classList.add('hidden'));
+
+        $('chkMuteAll').addEventListener('change', (e) => {
+          SoundEngine.muted = e.target.checked;
+          $('audioIcon').textContent = SoundEngine.muted ? '🔇' : '🎵';
+          SoundEngine.applyVolumes();
+        });
+        $('rngMusicVol').addEventListener('input', (e) => {
+          SoundEngine.musicVol = Number(e.target.value) / 100;
+          $('musicVolVal').textContent = `${e.target.value}%`;
+          SoundEngine.applyVolumes();
+        });
+        $('rngSfxVol').addEventListener('input', (e) => {
+          SoundEngine.sfxVol = Number(e.target.value) / 100;
+          $('sfxVolVal').textContent = `${e.target.value}%`;
+          SoundEngine.applyVolumes();
+        });
+        $('chkAutoRead').addEventListener('change', (e) => {
+          SoundEngine.autoRead = e.target.checked;
+        });
+
+        // Teacher / Parent Stealth Drawer
+        $('btnTeacherGuide').addEventListener('click', openTeacherFlow);
+        $('btnCancelGate').addEventListener('click', () => $('parentGateModal').classList.add('hidden'));
+        $('btnCloseTeacher').addEventListener('click', () => $('teacherDrawer').classList.add('hidden'));
+
+        $('teacherStudentName').addEventListener('input', (e) => {
+          State.studentName = e.target.value;
+          DOM.welcomeStudentName.value = State.studentName;
+          saveState();
+        });
+
+        $('filterWorldSelect').addEventListener('change', (e) => renderItemLog(e.target.value));
+        $('btnCopyWhatsApp').addEventListener('click', () => copyTextSafe(generateParentWhatsAppReport()));
+        $('btnPrintReport').addEventListener('click', () => window.print());
+
+        $('btnAskReset').addEventListener('click', () => $('resetConfirmBox').classList.remove('hidden'));
+        $('btnCancelReset').addEventListener('click', () => $('resetConfirmBox').classList.add('hidden'));
+        $('btnConfirmReset').addEventListener('click', () => {
+          State.results = {};
+          State.currentIndex = 0;
+          State.studentName = '';
+          DOM.welcomeStudentName.value = '';
+          saveState();
+          renderTeacherDrawer();
+          updateGlobalProgressUI();
+          if (State.started) renderQuestion(0);
+        });
+      }
+
+      // Initialize application on window load
+      window.addEventListener('load', () => {
+        loadState();
+        initCharacterAnimations();
+        wireEvents();
+
+        if (State.studentName) {
+          DOM.welcomeStudentName.value = State.studentName;
+        }
+        const doneCount = Object.values(State.results).filter((r) => r.solved).length;
+        if (doneCount > 0) {
+          DOM.startBtnText.textContent = `Continue Parade (${doneCount}/44 ⭐)`;
+        }
+        updateGlobalProgressUI();
+      });
+    })();
+  </script>
+</body>
+</html>

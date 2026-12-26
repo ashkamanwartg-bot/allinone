@@ -1,0 +1,2116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AlgoBot | LearnFun</title><meta name="description" content="Ten puzzles that mix code and maths: steer a robot with loops and ifs to make the target number."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+    
+    
+    
+    <!-- Tailwind CSS for responsive layout and utility styling -->
+    <script src="../lib/tailwind.js"></script>
+    <!-- Tone.js for procedural synth sound effects (no external audio files needed) -->
+    <script src="../lib/tone.js"></script>
+    <!-- Crisp geometric + coding fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           CUSTOM THEME & GAME ANIMATIONS
+           ========================================================= */
+        :root {
+            --bg-deep: #070b14;
+            --bg-panel: rgba(15, 23, 42, 0.85);
+            --border-subtle: rgba(148, 163, 184, 0.16);
+            --accent-cyan: #22d3ee;
+            --accent-emerald: #34d399;
+            --accent-amber: #fbbf24;
+            --accent-violet: #a78bfa;
+            --accent-rose: #fb7185;
+        }
+
+        body {
+            font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-deep);
+            color: #f1f5f9;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(34, 211, 238, 0.09) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(167, 139, 250, 0.09) 0%, transparent 45%),
+                linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Glassmorphic game cards */
+        .lab-panel {
+            background: var(--bg-panel);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        /* Tactile 3D-style game buttons */
+        .game-btn {
+            transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+            position: relative;
+            user-select: none;
+        }
+        .game-btn:hover:not(:disabled) {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+        .game-btn:active:not(:disabled) {
+            transform: translateY(2px);
+        }
+        .game-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* Circuit Grid Tiles */
+        .circuit-tile {
+            position: relative;
+            border-radius: 0.75rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            user-select: none;
+        }
+
+        .tile-wall {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border: 1px solid rgba(71, 85, 105, 0.35);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+        }
+        .tile-wall::after {
+            content: '';
+            position: absolute;
+            inset: 22%;
+            border-radius: 4px;
+            background: repeating-linear-gradient(
+                -45deg,
+                rgba(100, 116, 139, 0.12),
+                rgba(100, 116, 139, 0.12) 4px,
+                transparent 4px,
+                transparent 8px
+            );
+        }
+
+        .tile-empty {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(56, 189, 248, 0.12);
+            box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .tile-pulse {
+            animation: tilePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes tilePop {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.12); filter: brightness(1.45); }
+            100% { transform: scale(1); }
+        }
+
+        /* Spinning Goal Portal */
+        .portal-ring {
+            animation: spinSlow 6s linear infinite;
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Laser Gate shimmer */
+        .laser-gate {
+            background: repeating-linear-gradient(
+                90deg,
+                rgba(244, 63, 94, 0.18),
+                rgba(244, 63, 94, 0.18) 6px,
+                rgba(244, 63, 94, 0.06) 6px,
+                rgba(244, 63, 94, 0.06) 12px
+            );
+            border: 1.5px dashed rgba(251, 113, 133, 0.75);
+            box-shadow: 0 0 14px rgba(244, 63, 94, 0.2);
+        }
+        .laser-gate.unlocked {
+            background: rgba(16, 185, 129, 0.18);
+            border: 1.5px solid rgba(52, 211, 153, 0.85);
+            box-shadow: 0 0 16px rgba(52, 211, 153, 0.35);
+        }
+
+        /* AlgoBot Sprite Container (smooth animated position & rotation) */
+        #bot-layer {
+            pointer-events: none;
+            transition: left 0.26s cubic-bezier(0.22, 1, 0.36, 1), top 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 20;
+        }
+        #bot-rotator {
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .bot-idle {
+            animation: floatBot 2.2s ease-in-out infinite;
+        }
+        @keyframes floatBot {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3px); }
+        }
+        .bot-shake {
+            animation: shakeBot 0.38s ease-in-out;
+        }
+        @keyframes shakeBot {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px) rotate(-6deg); }
+            45% { transform: translateX(6px) rotate(6deg); }
+            70% { transform: translateX(-4px) rotate(-3deg); }
+        }
+        .bot-win {
+            animation: winJump 0.6s ease-in-out infinite alternate;
+        }
+        @keyframes winJump {
+            from { transform: translateY(0) scale(1); }
+            to { transform: translateY(-7px) scale(1.08); }
+        }
+
+        /* Floating math popups above the bot */
+        .float-popup {
+            position: absolute;
+            z-index: 35;
+            pointer-events: none;
+            animation: floatUpFade 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+        }
+        @keyframes floatUpFade {
+            0% { opacity: 0; transform: translate(-50%, 6px) scale(0.7); }
+            20% { opacity: 1; transform: translate(-50%, -10px) scale(1.1); }
+            100% { opacity: 0; transform: translate(-50%, -36px) scale(0.95); }
+        }
+
+        /* Active executing code block glow */
+        .block-executing {
+            box-shadow: 0 0 0 2px #22d3ee, 0 0 18px rgba(34, 211, 238, 0.55) !important;
+            filter: brightness(1.15);
+        }
+
+        /* Active selected scope container */
+        .scope-active {
+            box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.9), 0 0 16px rgba(251, 191, 36, 0.25);
+        }
+
+        /* Custom sleek scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.45);
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.7);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen text-slate-100 selection:bg-cyan-500/30">
+
+    <!-- =========================================================
+         TOP NAVIGATION BAR
+         ========================================================= -->
+    <header class="w-full border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+            <!-- Brand -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/25">
+                    <!-- Mini Robot Icon SVG -->
+                    <svg class="w-6 h-6 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="8" width="16" height="12" rx="3" fill="currentColor" fill-opacity="0.2"></rect>
+                        <path d="M12 8V4"></path>
+                        <circle cx="12" cy="3" r="1.5" fill="currentColor"></circle>
+                        <circle cx="9" cy="13.5" r="1.2" fill="currentColor"></circle>
+                        <circle cx="15" cy="13.5" r="1.2" fill="currentColor"></circle>
+                        <path d="M9.5 17h5"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-none bg-gradient-to-r from-cyan-300 via-sky-200 to-violet-300 bg-clip-text text-transparent">
+                        AlgoBot <span class="font-mono-code text-xs sm:text-sm text-cyan-400/90">// MATH LAB</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">Code the circuit. Master the math.</p>
+                </div>
+            </div>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-2">
+                <!-- Level Picker Button -->
+                <button id="btn-levels" class="game-btn flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold text-cyan-300">
+                    <span id="header-lvl-badge">LVL 1 / 10</span>
+                    <svg class="w-4 h-4 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+
+                <!-- Total Stars Pill -->
+                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-300 text-xs sm:text-sm font-bold font-mono-code" title="Total Stars Earned">
+                    <span>★</span>
+                    <span id="total-stars">0/30</span>
+                </div>
+
+                <!-- Sound Toggle -->
+                <button id="btn-sound" class="game-btn p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-300" title="Toggle Sound Effects" aria-label="Toggle Sound">
+                    <svg id="icon-sound-on" class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                    </svg>
+                    <svg id="icon-sound-off" class="w-4 h-4 text-slate-500 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/>
+                    </svg>
+                </button>
+
+                <!-- How to Play Button -->
+                <button id="btn-help" class="game-btn p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-300" title="How to Play" aria-label="How to Play">
+                    <svg class="w-4 h-4 text-violet-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/>
+                        <circle cx="12" cy="17" r="0.7" fill="currentColor"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         MAIN GAME WORKSPACE
+         ========================================================= -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- LEFT COLUMN: MISSION, CIRCUIT ARENA, MATH TAPE & CONTROLS -->
+        <section class="lg:col-span-7 flex flex-col gap-3.5">
+
+            <!-- Mission Header Card -->
+            <div class="lab-panel rounded-2xl p-3.5 sm:p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="lvl-concept" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-violet-500/20 text-violet-300 border border-violet-400/30">
+                            Order of Operations
+                        </span>
+                        <h2 id="lvl-title" class="text-lg sm:text-xl font-bold text-white">1. Order Matters!</h2>
+                    </div>
+                    <!-- Live Bot Core Value HUD -->
+                    <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-900 border border-cyan-500/40 shadow-inner">
+                            <span class="text-xs text-slate-400 font-semibold">CORE X =</span>
+                            <span id="hud-x-val" class="font-mono-code text-base sm:text-lg font-extrabold text-cyan-300">3</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-950/60 border border-emerald-500/40">
+                            <span class="text-xs text-emerald-300/80 font-semibold">GOAL:</span>
+                            <span id="hud-target-val" class="font-mono-code text-base sm:text-lg font-extrabold text-emerald-300">14</span>
+                        </div>
+                    </div>
+                </div>
+                <p id="lvl-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Guide AlgoBot to the glowing Goal Portal so its Core Value X equals the exact target!
+                </p>
+            </div>
+
+            <!-- Interactive Circuit Grid Stage -->
+            <div class="lab-panel rounded-2xl p-3 sm:p-5 flex flex-col items-center justify-center relative">
+                <!-- Status Toast Banner (replaces alert/confirm) -->
+                <div id="status-banner" class="w-full mb-3 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-700/80 text-slate-300 transition-all">
+                    <div class="flex items-center gap-2">
+                        <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0"></span>
+                        <span id="status-text">Build your code and press RUN! Tap any tile to inspect it.</span>
+                    </div>
+                    <span id="step-counter" class="font-mono-code text-[11px] text-slate-400 shrink-0">Steps: 0</span>
+                </div>
+
+                <!-- Grid Container with Bot Overlay -->
+                <div id="grid-wrapper" class="relative w-full max-w-[460px] mx-auto select-none">
+                    <!-- Dynamic Tiles Grid -->
+                    <div id="circuit-grid" class="grid gap-1.5 sm:gap-2 w-full"></div>
+
+                    <!-- Floating Popups Layer -->
+                    <div id="popup-layer" class="absolute inset-0 pointer-events-none overflow-visible z-30"></div>
+
+                    <!-- AlgoBot Sprite Layer -->
+                    <div id="bot-layer" class="absolute flex items-center justify-center">
+                        <div id="bot-anim-wrap" class="bot-idle w-full h-full flex items-center justify-center p-1 relative">
+                            <div id="bot-rotator" class="w-full h-full flex items-center justify-center">
+                                <!-- Custom Inline SVG Robot (Facing UP by default = 0deg) -->
+                                <svg viewBox="0 0 64 64" class="w-full h-full drop-shadow-[0_4px_10px_rgba(34,211,238,0.45)]">
+                                    <!-- Direction Indicator Arrow (Top / Front of Bot) -->
+                                    <polygon points="32,2 40,12 24,12" fill="#22d3ee" />
+                                    <!-- Side Thrusters / Wheels -->
+                                    <rect x="6" y="20" width="7" height="24" rx="3" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
+                                    <rect x="51" y="20" width="7" height="24" rx="3" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
+                                    <!-- Main Chassis -->
+                                    <rect x="13" y="14" width="38" height="38" rx="11" fill="url(#botBodyGrad)" stroke="#38bdf8" stroke-width="2.5"/>
+                                    <!-- Visor Screen -->
+                                    <rect x="19" y="20" width="26" height="12" rx="5" fill="#0f172a"/>
+                                    <!-- Glowing Eyes -->
+                                    <circle cx="26" cy="26" r="3" fill="#22d3ee"/>
+                                    <circle cx="38" cy="26" r="3" fill="#22d3ee"/>
+                                    <!-- Core Chest Plate -->
+                                    <rect x="21" y="36" width="22" height="11" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1"/>
+                                    <defs>
+                                        <linearGradient id="botBodyGrad" x1="13" y1="14" x2="51" y2="52" gradientUnits="userSpaceOnUse">
+                                            <stop stop-color="#38bdf8"/>
+                                            <stop offset="0.5" stop-color="#2563eb"/>
+                                            <stop offset="1" stop-color="#4338ca"/>
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                            </div>
+                            <!-- Live X Badge floating cleanly upright on bot -->
+                            <div id="bot-x-badge" class="absolute -bottom-1 -right-1 min-w-[24px] h-6 px-1.5 rounded-full bg-slate-950 border-2 border-cyan-400 text-cyan-300 font-mono-code text-[11px] font-extrabold flex items-center justify-center shadow-lg">
+                                3
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Math Equation Trace Tape -->
+                <div class="w-full mt-4 pt-3 border-t border-slate-800/80">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Live Math Trace</span>
+                        <span id="par-info" class="text-[11px] font-mono-code text-amber-300/90">★★★ Par: ≤ 8 blocks</span>
+                    </div>
+                    <div id="math-tape" class="flex items-center gap-1.5 overflow-x-auto pb-1 min-h-[34px]">
+                        <!-- Filled dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Controls Row (Clearly outside the Grid) -->
+            <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2.5 px-1">
+                <div class="flex items-center gap-2.5 flex-wrap justify-center">
+                    <button id="btn-run" class="game-btn px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold text-sm tracking-wide shadow-lg shadow-emerald-500/25 flex items-center gap-2">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg>
+                        <span>RUN CODE</span>
+                    </button>
+
+                    <button id="btn-step" class="game-btn px-4 py-3 rounded-xl bg-gradient-to-r from-cyan-500/20 to-sky-500/20 border border-cyan-400/50 text-cyan-200 font-bold text-sm flex items-center gap-1.5 shadow-md">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 4l10 8-10 8V4zM19 5v14"/>
+                        </svg>
+                        <span>STEP</span>
+                    </button>
+
+                    <button id="btn-reset" class="game-btn px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-slate-200 font-bold text-sm flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.64 18.36A9 9 0 0019 14M18.36 5.64A9 9 0 005 10"/>
+                        </svg>
+                        <span>RESET</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="btn-speed" class="game-btn px-3 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-xs font-mono-code font-bold text-sky-300" title="Toggle Animation Speed">
+                        SPEED: 1×
+                    </button>
+                    <button id="btn-hint" class="game-btn px-3.5 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-bold flex items-center gap-1.5">
+                        <span>💡</span>
+                        <span>HINT</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: CODE BLOCK PALETTE & PROGRAM EDITOR -->
+        <section class="lg:col-span-5 flex flex-col gap-3.5">
+
+            <!-- Command Block Palette -->
+            <div class="lab-panel rounded-2xl p-3.5 sm:p-4">
+                <div class="flex items-center justify-between mb-2.5">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Command Blocks (Tap to Add)</h3>
+                    <span id="block-budget" class="font-mono-code text-xs font-bold px-2 py-0.5 rounded-lg bg-slate-800 text-cyan-300 border border-slate-700">
+                        0 / 14 blocks
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 mb-2">
+                    <button data-cmd="MOVE" class="cmd-add-btn game-btn py-2.5 px-2 rounded-xl bg-gradient-to-b from-sky-500 to-blue-600 text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-900/40 flex flex-col items-center gap-0.5">
+                        <span class="text-base leading-none">▲</span>
+                        <span>MOVE</span>
+                    </button>
+                    <button data-cmd="LEFT" class="cmd-add-btn game-btn py-2.5 px-2 rounded-xl bg-gradient-to-b from-indigo-500 to-indigo-600 text-white font-bold text-xs sm:text-sm shadow-md shadow-indigo-900/40 flex flex-col items-center gap-0.5">
+                        <span class="text-base leading-none">↺</span>
+                        <span>LEFT</span>
+                    </button>
+                    <button data-cmd="RIGHT" class="cmd-add-btn game-btn py-2.5 px-2 rounded-xl bg-gradient-to-b from-indigo-500 to-indigo-600 text-white font-bold text-xs sm:text-sm shadow-md shadow-indigo-900/40 flex flex-col items-center gap-0.5">
+                        <span class="text-base leading-none">↻</span>
+                        <span>RIGHT</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button data-cmd="REPEAT" class="cmd-add-btn game-btn py-2.5 px-3 rounded-xl bg-gradient-to-b from-amber-500 to-orange-600 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md shadow-amber-900/40 flex items-center justify-center gap-1.5">
+                        <span>🔁</span>
+                        <span>REPEAT [N]</span>
+                    </button>
+                    <button data-cmd="IF" class="cmd-add-btn game-btn py-2.5 px-3 rounded-xl bg-gradient-to-b from-violet-500 to-purple-600 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-purple-900/40 flex items-center justify-center gap-1.5">
+                        <span>⚡</span>
+                        <span>IF [COND]</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Program Workspace -->
+            <div class="lab-panel rounded-2xl p-3.5 sm:p-4 flex flex-col min-h-[340px] lg:min-h-[450px]">
+                <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-slate-800">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="font-mono-code text-xs font-bold text-cyan-400">main()</span>
+                        <span id="active-scope-pill" class="truncate text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                            Adding to: Main
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button id="btn-exit-scope" class="hidden game-btn px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-bold">
+                            ↵ Exit Block
+                        </button>
+                        <button id="btn-clear" class="game-btn px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-[11px] font-bold">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Code Blocks List -->
+                <div id="code-editor" class="flex-1 flex flex-col gap-1.5 overflow-y-auto pr-1 max-h-[380px] lg:max-h-[460px]">
+                    <!-- Rendered dynamically -->
+                </div>
+
+                <!-- Quick Tip Footer -->
+                <div class="mt-3 pt-2.5 border-t border-slate-800/80 text-[11px] text-slate-400 flex items-center justify-between gap-2">
+                    <span>Tip: Tap any <span class="text-amber-300 font-semibold">REPEAT</span> or <span class="text-violet-300 font-semibold">IF</span> block to add commands inside it.</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =========================================================
+         MODALS (LEVEL COMPLETE, LEVEL SELECTOR, HINT, HOW TO PLAY)
+         ========================================================= -->
+
+    <!-- Backdrop Modal Wrapper -->
+    <div id="modal-overlay" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+
+        <!-- 1. Victory Modal -->
+        <div id="modal-win" class="hidden lab-panel rounded-3xl max-w-md w-full p-6 text-center border-emerald-500/40 shadow-2xl shadow-emerald-950/50">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-3xl shadow-lg shadow-emerald-500/30">
+                🏆
+            </div>
+            <h2 class="text-2xl font-extrabold text-white mb-1">Circuit Solved!</h2>
+            <p id="win-subtitle" class="text-sm text-emerald-300 font-medium mb-4">Order of Operations Mastered</p>
+
+            <!-- Animated Stars -->
+            <div id="win-stars" class="flex items-center justify-center gap-2 text-4xl mb-4"></div>
+
+            <!-- Stats & Math Recap -->
+            <div class="bg-slate-900/90 rounded-2xl p-3.5 mb-5 border border-slate-800 text-left space-y-2">
+                <div class="flex justify-between text-xs">
+                    <span class="text-slate-400">Blocks Used:</span>
+                    <span id="win-blocks-stat" class="font-mono-code font-bold text-cyan-300">8 (Par: 8)</span>
+                </div>
+                <div class="flex justify-between text-xs">
+                    <span class="text-slate-400">Final Value:</span>
+                    <span id="win-math-stat" class="font-mono-code font-bold text-emerald-300">X = 14</span>
+                </div>
+                <div class="pt-2 border-t border-slate-800">
+                    <p class="text-[11px] text-slate-400 uppercase font-bold mb-1">Math Takeaway</p>
+                    <p id="win-takeaway" class="text-xs text-slate-200 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <div class="flex gap-2.5 justify-center">
+                <button id="btn-win-replay" class="game-btn flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-sm">
+                    Optimize
+                </button>
+                <button id="btn-win-next" class="game-btn flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25">
+                    Next Level →
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. Level Selector Modal -->
+        <div id="modal-levels" class="hidden lab-panel rounded-3xl max-w-2xl w-full p-5 sm:p-6 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 class="text-xl font-bold text-white">Select Mission</h2>
+                    <p class="text-xs text-slate-400">10 progressive Math + Logic Coding challenges</p>
+                </div>
+                <button class="modal-close game-btn w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+            </div>
+            <div id="levels-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto pr-1">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+
+        <!-- 3. Hint Modal -->
+        <div id="modal-hint" class="hidden lab-panel rounded-3xl max-w-md w-full p-6 border-amber-500/40">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-lg font-bold text-amber-300 flex items-center gap-2">
+                    <span>💡</span> Mission Hints
+                </h2>
+                <button class="modal-close game-btn w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-bold">✕</button>
+            </div>
+
+            <div class="space-y-3 mb-5">
+                <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-400 mb-1">Clue 1: The Math Strategy</div>
+                    <p id="hint-math-text" class="text-sm text-slate-200 leading-relaxed"></p>
+                </div>
+
+                <div id="hint-code-box" class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-violet-400 mb-1">Clue 2: The Coding Pattern</div>
+                    <p id="hint-code-text" class="text-sm text-slate-200 leading-relaxed hidden"></p>
+                    <button id="btn-reveal-hint2" class="game-btn mt-1 px-3 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-300 text-xs font-bold">
+                        Reveal Coding Clue
+                    </button>
+                </div>
+            </div>
+
+            <button class="modal-close game-btn w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-sm">
+                Got it! Back to Lab
+            </button>
+        </div>
+
+        <!-- 4. How to Play Modal -->
+        <div id="modal-help" class="hidden lab-panel rounded-3xl max-w-lg w-full p-6 max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-cyan-300">How to Play AlgoBot</h2>
+                <button class="modal-close game-btn w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-bold">✕</button>
+            </div>
+
+            <div class="space-y-3.5 text-sm text-slate-300 leading-relaxed">
+                <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800">
+                    <h3 class="font-bold text-white mb-1">🎯 1. Your Mission</h3>
+                    <p class="text-xs sm:text-sm">AlgoBot starts with a number in its <span class="text-cyan-300 font-bold">Core Value (X)</span>. Write a program to guide AlgoBot onto the glowing <span class="text-emerald-300 font-bold">Goal Portal</span> with the exact target number!</p>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800">
+                    <h3 class="font-bold text-white mb-1">🧮 2. Math Pads & Laser Gates</h3>
+                    <ul class="text-xs sm:text-sm space-y-1 list-disc list-inside text-slate-300">
+                        <li><span class="text-emerald-300 font-mono-code font-bold">+ / - / × / ÷ / x²</span> pads transform <span class="font-mono-code text-cyan-300">X</span> every time AlgoBot steps onto them.</li>
+                        <li><span class="text-rose-300 font-bold">Laser Gates</span> only unlock if <span class="font-mono-code text-cyan-300">X</span> passes their rule (like <span class="font-mono-code">X &lt; 0</span>, <span class="font-mono-code">ODD</span>, <span class="font-mono-code">%3=0</span>, or <span class="font-mono-code">PRIME</span>).</li>
+                    </ul>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800">
+                    <h3 class="font-bold text-white mb-1">💻 3. Loops & Smart Conditionals</h3>
+                    <ul class="text-xs sm:text-sm space-y-1 list-disc list-inside text-slate-300">
+                        <li>Use <span class="text-amber-300 font-bold">REPEAT [N]</span> to repeat steps and save blocks (earn ★★★ by meeting Par!).</li>
+                        <li>Use <span class="text-violet-300 font-bold">IF [CONDITION]</span> to make AlgoBot think for itself—like turning whenever <span class="font-mono-code">X IS EVEN</span> or a wall is ahead!</li>
+                        <li>Use <span class="text-cyan-300 font-bold">STEP</span> to debug your code one instruction at a time.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <button class="modal-close game-btn w-full mt-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-extrabold text-sm">
+                Start Coding!
+            </button>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         GAME ENGINE & LEVEL DEFINITIONS
+         ========================================================= -->
+    <script>
+        (function () {
+            'use strict';
+
+            /* ---------------------------------------------------------
+               1. SOUND ENGINE (Procedural Tone.js Synths)
+               --------------------------------------------------------- */
+            const SoundEngine = {
+                enabled: true,
+                initialized: false,
+                synth: null,
+                poly: null,
+
+                init() {
+                    if (this.initialized || !this.enabled) return;
+                    try {
+                        if (typeof Tone !== 'undefined') {
+                            Tone.start();
+                            this.synth = new Tone.Synth({
+                                oscillator: { type: 'triangle' },
+                                envelope: { attack: 0.01, decay: 0.1, sustain: 0.05, release: 0.15 }
+                            }).toDestination();
+                            this.synth.volume.value = -10;
+
+                            this.poly = new Tone.PolySynth(Tone.Synth, {
+                                oscillator: { type: 'sine' },
+                                envelope: { attack: 0.02, decay: 0.15, sustain: 0.1, release: 0.35 }
+                            }).toDestination();
+                            this.poly.volume.value = -10;
+                            this.initialized = true;
+                        }
+                    } catch (err) {
+                        // Silently degrade if audio is restricted
+                        this.initialized = false;
+                    }
+                },
+
+                play(type) {
+                    if (!this.enabled) return;
+                    if (!this.initialized) this.init();
+                    if (!this.initialized) return;
+                    try {
+                        const now = Tone.now();
+                        if (type === 'click') {
+                            this.synth.triggerAttackRelease('C5', '32n', now);
+                        } else if (type === 'move') {
+                            this.synth.triggerAttackRelease('E4', '32n', now);
+                        } else if (type === 'turn') {
+                            this.synth.triggerAttackRelease('A4', '32n', now);
+                        } else if (type === 'math') {
+                            this.synth.triggerAttackRelease('G5', '16n', now);
+                        } else if (type === 'gate') {
+                            this.poly.triggerAttackRelease(['C5', 'G5'], '16n', now);
+                        } else if (type === 'error') {
+                            this.synth.triggerAttackRelease('F2', '8n', now);
+                        } else if (type === 'win') {
+                            this.poly.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now);
+                            this.poly.triggerAttackRelease(['E5', 'G5', 'C6'], '4n', now + 0.16);
+                        }
+                    } catch (e) {
+                        // Ignore occasional Tone scheduling overlaps
+                    }
+                }
+            };
+
+            /* ---------------------------------------------------------
+               2. MATH & CONDITION HELPERS
+               --------------------------------------------------------- */
+            function isPrime(n) {
+                if (!Number.isInteger(n) || n < 2) return false;
+                if (n === 2) return true;
+                if (n % 2 === 0) return false;
+                for (let i = 3; i * i <= n; i += 2) {
+                    if (n % i === 0) return false;
+                }
+                return true;
+            }
+
+            function formatNum(n) {
+                if (Number.isInteger(n)) return String(n);
+                return Number(n.toFixed(2)).toString();
+            }
+
+            // Direction vectors: 0=UP, 1=RIGHT, 2=DOWN, 3=LEFT
+            const DR = [-1, 0, 1, 0];
+            const DC = [0, 1, 0, -1];
+
+            // Available IF block conditions
+            const IF_CONDITIONS = [
+                { id: 'WALL_AHEAD', label: 'WALL AHEAD' },
+                { id: 'X_EVEN',     label: 'X IS EVEN' },
+                { id: 'X_ODD',      label: 'X IS ODD' },
+                { id: 'X_GT_10',    label: 'X > 10' },
+                { id: 'X_LT_0',     label: 'X < 0' },
+                { id: 'X_PRIME',    label: 'X IS PRIME' }
+            ];
+
+            function evalGate(gateRule, x) {
+                switch (gateRule.type) {
+                    case 'LT':   return x < gateRule.val;
+                    case 'GT':   return x > gateRule.val;
+                    case 'EQ':   return Math.abs(x - gateRule.val) < 1e-9;
+                    case 'ODD':  return Number.isInteger(x) && Math.abs(x % 2) === 1;
+                    case 'EVEN': return Number.isInteger(x) && x % 2 === 0;
+                    case 'MOD':  return Number.isInteger(x) && ((x % gateRule.val) === 0);
+                    case 'PRIME': return isPrime(x);
+                    default: return true;
+                }
+            }
+
+            function applyOp(op, x) {
+                let res = x;
+                switch (op.op) {
+                    case '+': res = x + op.val; break;
+                    case '-': res = x - op.val; break;
+                    case '*': res = x * op.val; break;
+                    case '/': res = x / op.val; break;
+                    case 'sq': res = x * x; break;
+                }
+                // Round tiny float drift
+                if (Math.abs(res - Math.round(res)) < 1e-9) res = Math.round(res);
+                return res;
+            }
+
+            /* ---------------------------------------------------------
+               3. 10 HANDCRAFTED, MATHEMATICALLY VERIFIED LEVELS
+               --------------------------------------------------------- */
+            const LEVELS = [
+                {
+                    id: 1,
+                    title: '1. Order Matters!',
+                    concept: 'Order of Operations',
+                    desc: 'Start with X = 3 and reach the Goal Portal with X = 14. Choose the right path—adding before multiplying gives a totally different answer!',
+                    rows: 5, cols: 5,
+                    start: { r: 2, c: 0, dir: 1, x: 3 },
+                    targetX: 14,
+                    par: 8, maxBlocks: 14,
+                    hints: [
+                        'Compare the two routes: Top route computes (3 + 4) × 2 = 14. Bottom route computes (3 × 2) + 4 = 10.',
+                        'Turn LEFT to go UP onto row 2, then turn RIGHT and walk across +4 and ×2 before turning down into the Goal!'
+                    ],
+                    takeaway: 'In math and code, sequence matters! (3 + 4) × 2 = 14, whereas 3 × 2 + 4 = 10.',
+                    grid: [
+                        ['#', '#', '#', '#', '#'],
+                        ['.', '+4', '*2', '.', '#'],
+                        ['S', '#', '#', 'G', '#'],
+                        ['.', '*2', '+4', '.', '#'],
+                        ['#', '#', '#', '#', '#']
+                    ]
+                },
+                {
+                    id: 2,
+                    title: '2. Power of Loops',
+                    concept: 'Loops & Powers of 2',
+                    desc: 'Climb the binary staircase from X = 1 to X = 16! You only have 8 blocks max, so use a REPEAT loop to crush the pattern.',
+                    rows: 5, cols: 5,
+                    start: { r: 4, c: 0, dir: 1, x: 1 },
+                    targetX: 16,
+                    par: 5, maxBlocks: 8,
+                    hints: [
+                        'Doubling 1 four times gives 1 × 2 × 2 × 2 × 2 = 2⁴ = 16!',
+                        'Each stair step is the exact same 4 commands: MOVE, LEFT, MOVE, RIGHT. Wrap those inside REPEAT [4]!'
+                    ],
+                    takeaway: 'Loops let you express repeated multiplication (exponents like 2⁴ = 16) in just 5 blocks of code!',
+                    grid: [
+                        ['#', '#', '#', '#', 'G'],
+                        ['#', '#', '#', '.', '*2'],
+                        ['#', '#', '.', '*2', '#'],
+                        ['#', '.', '*2', '#', '#'],
+                        ['S', '*2', '#', '#', '#']
+                    ]
+                },
+                {
+                    id: 3,
+                    title: '3. The Negative Zone',
+                    concept: 'Integers & Negative Numbers',
+                    desc: 'The Laser Gate only opens if X is NEGATIVE (X < 0). Start at X = 5 and navigate to the portal with X = -7.',
+                    rows: 5, cols: 5,
+                    start: { r: 2, c: 0, dir: 1, x: 5 },
+                    targetX: -7,
+                    par: 10, maxBlocks: 16,
+                    hints: [
+                        'Check both paths: Top gives 5 - 8 = -3 (negative! opens gate), then -3 - 4 = -7. Bottom gives 5 - 3 - 4 = -2, then -2 - 4 = -6.',
+                        'Take the top route: go UP, walk through -8, turn DOWN through the X < 0 laser gate, then RIGHT through -4 to the Goal.'
+                    ],
+                    takeaway: 'Subtracting a larger number from a smaller number crosses zero into negative integers: 5 - 8 = -3, and -3 - 4 = -7.',
+                    grid: [
+                        ['#', '#', '#', '#', '#'],
+                        ['.', '-8', '.', '#', '#'],
+                        ['S', '#', 'GATE:LT:0', '-4', 'G'],
+                        ['.', '-3', '-4', '#', '#'],
+                        ['#', '#', '#', '#', '#']
+                    ]
+                },
+                {
+                    id: 4,
+                    title: '4. The Orbit Equation',
+                    concept: 'Algebra & Reusable Loops',
+                    desc: 'Start with X = 2. Solve the equation 2 + 3n = 11 by orbiting the +3 chamber the right number of times before exiting through the X = 11 gate!',
+                    rows: 5, cols: 5,
+                    start: { r: 2, c: 1, dir: 1, x: 2 },
+                    targetX: 11,
+                    par: 6, maxBlocks: 14,
+                    hints: [
+                        'Solve 2 + 3n = 11 → 3n = 9 → n = 3 full orbits around the 2×2 chamber!',
+                        'One counter-clockwise orbit is 4 steps of (MOVE, LEFT). So 3 full orbits is REPEAT [12] { MOVE, LEFT }, followed by 3 MOVEs straight out to the Goal!'
+                    ],
+                    takeaway: 'Each 4-step loop adds 3 to X. Looping 3 times (12 quarter-turns) solves 2 + 3(3) = 11!',
+                    grid: [
+                        ['#', '#', '#', '#', '#'],
+                        ['#', '.', '+3', '#', '#'],
+                        ['#', 'S', '.', 'GATE:EQ:11', 'G'],
+                        ['#', '#', '#', '#', '#'],
+                        ['#', '#', '#', '#', '#']
+                    ]
+                },
+                {
+                    id: 5,
+                    title: '5. Even-Turn Autopilot',
+                    concept: 'Conditionals & Even/Odd Parity',
+                    desc: 'Only 7 blocks allowed! Look closely at the numbers along the path: whenever X becomes EVEN, AlgoBot needs to turn LEFT. Write a smart loop!',
+                    rows: 5, cols: 5,
+                    start: { r: 4, c: 2, dir: 1, x: 1 },
+                    targetX: 11,
+                    par: 4, maxBlocks: 7,
+                    hints: [
+                        'Trace X step by step: 1 → 2 (EVEN, turn!) → 3 → 5 → 6 (EVEN, turn!) → 9 → 10 (EVEN, turn!) → 11 (Goal!). Total: 8 steps.',
+                        'Use REPEAT [8] containing: MOVE, and IF [X IS EVEN] { LEFT }. Only 4 blocks total!'
+                    ],
+                    takeaway: 'Combining a loop with an IF condition (parity check) lets 4 lines of code steer through an entire 8-step maze!',
+                    grid: [
+                        ['#', '#', '#', '.', '#'],
+                        ['.', '+1', '+3', '+1', '#'],
+                        ['#', '+1', '#', '+2', '#'],
+                        ['#', 'G', '#', '+1', '#'],
+                        ['#', '#', 'S', '+1', '.']
+                    ]
+                },
+                {
+                    id: 6,
+                    title: '6. Square & Conquer',
+                    concept: 'Exponents (x²) & Division',
+                    desc: 'Start at X = 6. Pass the ODD Gate, pick the branch that makes X > 20 using the Square (x²) pad, and finish with X = 20!',
+                    rows: 5, cols: 7,
+                    start: { r: 2, c: 0, dir: 1, x: 6 },
+                    targetX: 20,
+                    par: 12, maxBlocks: 18,
+                    hints: [
+                        '6 ÷ 2 = 3 (Odd! Passes gate). Upper branch: (3 + 2)² = 5² = 25 (> 20! Passes gate), then 25 - 5 = 20. Lower branch gives 3² + 2 = 11 (too small!).',
+                        'Go straight through ÷2 and ODD, turn UP into +2 and x², then drop back down through >20 and -5 to the Goal.'
+                    ],
+                    takeaway: 'Squaring after adding grows much faster: (3 + 2)² = 25, while 3² + 2 = 11!',
+                    grid: [
+                        ['#', '#', '#', '#', '#', '#', '#'],
+                        ['#', '#', '+2', 'sq', '.', '#', '#'],
+                        ['S', '/2', 'GATE:ODD', '#', 'GATE:GT:20', '-5', 'G'],
+                        ['#', '#', 'sq', '+2', '.', '#', '#'],
+                        ['#', '#', '#', '#', '#', '#', '#']
+                    ]
+                },
+                {
+                    id: 7,
+                    title: '7. Spiral Wall-Walker',
+                    concept: 'Autonomous AI & Divisibility',
+                    desc: 'Program an autonomous spiral bot in 8 blocks or fewer! It must collect pads to pass the Divisible-by-3 gate (%3=0) and reach the center with X = 8.',
+                    rows: 5, cols: 5,
+                    start: { r: 0, c: 0, dir: 1, x: 2 },
+                    targetX: 8,
+                    par: 4, maxBlocks: 8,
+                    hints: [
+                        'Follow the spiral math: 2 + 3 = 5, 5 + 1 = 6 (6 is divisible by 3!), 6 - 2 = 4, 4 × 2 = 8. Count the steps: 16 total moves!',
+                        'Use REPEAT [16] with: IF [WALL AHEAD] { RIGHT }, then MOVE. Just 4 blocks solves the entire spiral!'
+                    ],
+                    takeaway: 'Real robots use sensor loops like "if wall ahead, turn right" to navigate mazes with tiny programs!',
+                    grid: [
+                        ['S', '.', '+3', '.', '.'],
+                        ['#', '#', '#', '#', '.'],
+                        ['.', '*2', 'G', '#', '+1'],
+                        ['.', '#', '#', '#', 'GATE:MOD:3'],
+                        ['.', '.', '-2', '.', '.']
+                    ]
+                },
+                {
+                    id: 8,
+                    title: '8. The Binary Vault',
+                    concept: 'Recurrence & Binary Doubling',
+                    desc: 'Start at X = 1. Orbit the ×2 and +1 vault to unlock X = 30! Careful—orbiting counter-clockwise vs. clockwise builds completely different number sequences!',
+                    rows: 5, cols: 5,
+                    start: { r: 2, c: 1, dir: 1, x: 1 },
+                    targetX: 30,
+                    par: 5, maxBlocks: 12,
+                    hints: [
+                        'Going counter-clockwise applies ×2 then +1 each orbit: 1 → 3 → 7 → 15! Then exiting straight through ×2 gives 15 × 2 = 30!',
+                        'Do 3 full orbits: REPEAT [12] { MOVE, LEFT }, then exit straight: REPEAT [3] { MOVE }.'
+                    ],
+                    takeaway: 'The sequence 1, 3, 7, 15, 31 is (2ⁿ - 1)—all 1s in binary! Multiplying 15 by 2 gives 30 (11110 in binary).',
+                    grid: [
+                        ['#', '#', '#', '#', '#'],
+                        ['#', '.', '+1', '#', '#'],
+                        ['#', 'S', '*2', 'GATE:EQ:30', 'G'],
+                        ['#', '#', '#', '#', '#'],
+                        ['#', '#', '#', '#', '#']
+                    ]
+                },
+                {
+                    id: 9,
+                    title: '9. Prime Time Filter',
+                    concept: 'Prime Numbers & Threshold Logic',
+                    desc: 'Start at X = 3. Navigate the circuit using a threshold rule (IF X > 10) to unlock the Prime Number Gate and reach X = 17 in just 4 blocks!',
+                    rows: 5, cols: 5,
+                    start: { r: 0, c: 0, dir: 1, x: 3 },
+                    targetX: 17,
+                    par: 4, maxBlocks: 8,
+                    hints: [
+                        'Trace X: 3 → 7 → 12 (>10! turn right) → 6 → 4 → 12 (>10! turn right) → 9 → 17 (>10! turn right) → Prime Gate (17 is prime & >10! turn right) → Goal!',
+                        'Use REPEAT [9] containing: MOVE, and IF [X > 10] { RIGHT }!'
+                    ],
+                    takeaway: '17 is a prime number (only divisible by 1 and 17), and a single threshold check (X > 10) piloted all 4 turns!',
+                    grid: [
+                        ['S', '+4', '+5', '.', '#'],
+                        ['#', '#', '/2', '#', '#'],
+                        ['GATE:PRIME', 'G', '-2', '#', '#'],
+                        ['+8', '-3', '*3', '#', '#'],
+                        ['#', '#', '.', '#', '#']
+                    ]
+                },
+                {
+                    id: 10,
+                    title: '10. Master Cipher (Boss)',
+                    concept: 'Negative Squares, Loops & Divisibility',
+                    desc: 'Final Boss! Start at X = -3. Square a negative to go positive, loop the +1 & ×2 reactor to build X = 42, and exit through the %3=0 gate!',
+                    rows: 5, cols: 5,
+                    start: { r: 3, c: 0, dir: 1, x: -3 },
+                    targetX: 42,
+                    par: 10, maxBlocks: 16,
+                    hints: [
+                        '(-3)² = +9 (positive!). Enter the reactor at 9: Orbit 1 does (9 + 1) × 2 = 20. Half-orbit 2 does (20 + 1) × 2 = 42! And 42 ÷ 3 = 14 (divisible by 3!).',
+                        'First enter the reactor: MOVE, MOVE, LEFT, MOVE, RIGHT. Then do 1.5 orbits: REPEAT [6] { MOVE, LEFT }. You end facing LEFT at 42—now REPEAT [3] { MOVE } to win!'
+                    ],
+                    takeaway: 'Master level conquered! A negative times a negative is positive: (-3)² = 9, and 1.5 loops built 9 → 20 → 42!',
+                    grid: [
+                        ['#', '#', '#', '#', '#'],
+                        ['G', 'GATE:MOD:3', '.', '*2', '#'],
+                        ['#', '#', '.', '+1', '#'],
+                        ['S', 'sq', 'GATE:GT:0', '#', '#'],
+                        ['#', '#', '#', '#', '#']
+                    ]
+                }
+            ];
+
+            /* ---------------------------------------------------------
+               4. TILE PARSER & INSPECTOR DESCRIPTIONS
+               --------------------------------------------------------- */
+            function parseTile(code) {
+                if (code === '#') return { type: 'wall', label: '', info: 'Solid Wall — AlgoBot cannot pass through.' };
+                if (code === '.') return { type: 'empty', label: '', info: 'Circuit Floor — Safe to move onto.' };
+                if (code === 'S') return { type: 'start', label: 'START', info: 'Starting Pad — AlgoBot begins here.' };
+                if (code === 'G') return { type: 'goal', label: 'GOAL', info: 'Goal Portal — Reach this tile with the exact Target X!' };
+                if (code === 'sq') return { type: 'op', op: 'sq', label: 'x²', color: 'violet', info: 'Square Pad (x²) — Multiplies X by itself (X × X).' };
+
+                if (code.startsWith('GATE:')) {
+                    const parts = code.split(':');
+                    const ruleType = parts[1];
+                    const ruleVal = parts[2] !== undefined ? Number(parts[2]) : null;
+                    let label = '', info = '';
+                    if (ruleType === 'LT') { label = `X<${ruleVal}`; info = `Laser Gate: Opens only if X is less than ${ruleVal}.`; }
+                    else if (ruleType === 'GT') { label = `X>${ruleVal}`; info = `Laser Gate: Opens only if X is greater than ${ruleVal}.`; }
+                    else if (ruleType === 'EQ') { label = `X=${ruleVal}`; info = `Laser Gate: Opens only if X equals ${ruleVal}.`; }
+                    else if (ruleType === 'ODD') { label = 'ODD'; info = 'Laser Gate: Opens only if X is an ODD integer.'; }
+                    else if (ruleType === 'EVEN') { label = 'EVEN'; info = 'Laser Gate: Opens only if X is an EVEN integer.'; }
+                    else if (ruleType === 'MOD') { label = `%${ruleVal}=0`; info = `Laser Gate: Opens only if X is evenly divisible by ${ruleVal}.`; }
+                    else if (ruleType === 'PRIME') { label = 'PRIME'; info = 'Laser Gate: Opens only if X is a PRIME number (2, 3, 5, 7, 11, 13, 17...).'; }
+                    return { type: 'gate', rule: { type: ruleType, val: ruleVal }, label, info };
+                }
+
+                // Math Operators: +k, -k, *k, /k
+                const opChar = code[0];
+                const val = Number(code.slice(1));
+                if (opChar === '+') return { type: 'op', op: '+', val, label: `+${val}`, color: 'emerald', info: `Add Pad (+${val}) — Adds ${val} to X.` };
+                if (opChar === '-') return { type: 'op', op: '-', val, label: `-${val}`, color: 'rose', info: `Subtract Pad (-${val}) — Subtracts ${val} from X.` };
+                if (opChar === '*') return { type: 'op', op: '*', val, label: `×${val}`, color: 'amber', info: `Multiply Pad (×${val}) — Multiplies X by ${val}.` };
+                if (opChar === '/') return { type: 'op', op: '/', val, label: `÷${val}`, color: 'sky', info: `Divide Pad (÷${val}) — Divides X by ${val}.` };
+
+                return { type: 'empty', label: '', info: 'Circuit Floor' };
+            }
+
+            /* ---------------------------------------------------------
+               5. GAME STATE & PROGRESS STORAGE
+               --------------------------------------------------------- */
+            let currentLevelIdx = 0;
+            let program = [];               // Root AST array of block nodes
+            let activeScopeId = null;       // null = root program, or node.id of a REPEAT/IF container
+            let nextBlockId = 1;
+            let speedMultiplier = 1;        // 1 or 2
+
+            // Runtime simulation state
+            let sim = {
+                r: 0, c: 0, dir: 1, x: 0,
+                steps: 0,
+                running: false,
+                finished: false,
+                failed: false,
+                stack: null,                // Execution frame stack
+                activeNodeId: null,
+                timerId: null,
+                unlockedGates: new Set(),
+                trace: []                   // Array of { opLabel, val }
+            };
+
+            // Saved stars per level id: { [levelId]: 1|2|3 }
+            let progress = {};
+            try {
+                const raw = localStorage.getItem('algobot_math_progress_v1');
+                if (raw) progress = JSON.parse(raw) || {};
+            } catch (e) {
+                progress = {};
+            }
+
+            function saveProgress(levelId, stars) {
+                if (!progress[levelId] || stars > progress[levelId]) {
+                    progress[levelId] = stars;
+                    try {
+                        localStorage.setItem('algobot_math_progress_v1', JSON.stringify(progress));
+                    } catch (e) { /* Ignore storage quota errors */ }
+                }
+                updateTotalStarsUI();
+            }
+
+            /* ---------------------------------------------------------
+               6. DOM ELEMENT REFERENCES
+               --------------------------------------------------------- */
+            const el = {
+                headerLvlBadge: document.getElementById('header-lvl-badge'),
+                totalStars: document.getElementById('total-stars'),
+                lvlConcept: document.getElementById('lvl-concept'),
+                lvlTitle: document.getElementById('lvl-title'),
+                lvlDesc: document.getElementById('lvl-desc'),
+                hudX: document.getElementById('hud-x-val'),
+                hudTarget: document.getElementById('hud-target-val'),
+                parInfo: document.getElementById('par-info'),
+                statusBanner: document.getElementById('status-banner'),
+                statusDot: document.getElementById('status-dot'),
+                statusText: document.getElementById('status-text'),
+                stepCounter: document.getElementById('step-counter'),
+                gridWrapper: document.getElementById('grid-wrapper'),
+                circuitGrid: document.getElementById('circuit-grid'),
+                popupLayer: document.getElementById('popup-layer'),
+                botLayer: document.getElementById('bot-layer'),
+                botAnimWrap: document.getElementById('bot-anim-wrap'),
+                botRotator: document.getElementById('bot-rotator'),
+                botXBadge: document.getElementById('bot-x-badge'),
+                mathTape: document.getElementById('math-tape'),
+                blockBudget: document.getElementById('block-budget'),
+                activeScopePill: document.getElementById('active-scope-pill'),
+                btnExitScope: document.getElementById('btn-exit-scope'),
+                codeEditor: document.getElementById('code-editor'),
+                btnRun: document.getElementById('btn-run'),
+                btnStep: document.getElementById('btn-step'),
+                btnReset: document.getElementById('btn-reset'),
+                btnSpeed: document.getElementById('btn-speed'),
+                btnHint: document.getElementById('btn-hint'),
+                btnClear: document.getElementById('btn-clear'),
+                btnLevels: document.getElementById('btn-levels'),
+                btnSound: document.getElementById('btn-sound'),
+                iconSoundOn: document.getElementById('icon-sound-on'),
+                iconSoundOff: document.getElementById('icon-sound-off'),
+                btnHelp: document.getElementById('btn-help'),
+                modalOverlay: document.getElementById('modal-overlay'),
+                modalWin: document.getElementById('modal-win'),
+                modalLevels: document.getElementById('modal-levels'),
+                modalHint: document.getElementById('modal-hint'),
+                modalHelp: document.getElementById('modal-help'),
+                levelsGrid: document.getElementById('levels-grid'),
+                winSubtitle: document.getElementById('win-subtitle'),
+                winStars: document.getElementById('win-stars'),
+                winBlocksStat: document.getElementById('win-blocks-stat'),
+                winMathStat: document.getElementById('win-math-stat'),
+                winTakeaway: document.getElementById('win-takeaway'),
+                btnWinReplay: document.getElementById('btn-win-replay'),
+                btnWinNext: document.getElementById('btn-win-next'),
+                hintMathText: document.getElementById('hint-math-text'),
+                hintCodeText: document.getElementById('hint-code-text'),
+                btnRevealHint2: document.getElementById('btn-reveal-hint2')
+            };
+
+            /* ---------------------------------------------------------
+               7. AST HELPER FUNCTIONS (Tree Search, Count, Mutate)
+               --------------------------------------------------------- */
+            function countBlocks(list) {
+                let total = 0;
+                for (const node of list) {
+                    total += 1;
+                    if (node.children) total += countBlocks(node.children);
+                }
+                return total;
+            }
+
+            function findNodeAndParent(list, targetId, parent = null) {
+                for (let i = 0; i < list.length; i++) {
+                    if (list[i].id === targetId) {
+                        return { node: list[i], list, index: i, parent };
+                    }
+                    if (list[i].children) {
+                        const found = findNodeAndParent(list[i].children, targetId, list[i]);
+                        if (found) return found;
+                    }
+                }
+                return null;
+            }
+
+            function getActiveTargetList() {
+                if (activeScopeId === null) return program;
+                const found = findNodeAndParent(program, activeScopeId);
+                if (found && found.node.children) return found.node.children;
+                activeScopeId = null;
+                return program;
+            }
+
+            /* ---------------------------------------------------------
+               8. LEVEL LOADING & CIRCUIT RENDERING
+               --------------------------------------------------------- */
+            function getLevel() {
+                return LEVELS[currentLevelIdx];
+            }
+
+            function loadLevel(idx, keepCode = false) {
+                stopExecution();
+                currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+                const lvl = getLevel();
+
+                if (!keepCode) {
+                    program = [];
+                    activeScopeId = null;
+                }
+
+                // Update header & mission info
+                el.headerLvlBadge.textContent = `LVL ${lvl.id} / ${LEVELS.length}`;
+                el.lvlConcept.textContent = lvl.concept;
+                el.lvlTitle.textContent = lvl.title;
+                el.lvlDesc.textContent = lvl.desc;
+                el.hudTarget.textContent = formatNum(lvl.targetX);
+                el.parInfo.textContent = `★★★ Par: ≤ ${lvl.par} blocks (Max: ${lvl.maxBlocks})`;
+
+                renderGrid();
+                resetSimulation();
+                renderCodeEditor();
+                updateTotalStarsUI();
+            }
+
+            function renderGrid() {
+                const lvl = getLevel();
+                el.circuitGrid.innerHTML = '';
+                el.circuitGrid.style.gridTemplateColumns = `repeat(${lvl.cols}, minmax(0, 1fr))`;
+
+                // Adjust max width cleanly for wider grids (e.g. 5x7 on Level 6)
+                if (lvl.cols > 5) {
+                    el.gridWrapper.style.maxWidth = '540px';
+                } else {
+                    el.gridWrapper.style.maxWidth = '430px';
+                }
+
+                for (let r = 0; r < lvl.rows; r++) {
+                    for (let c = 0; c < lvl.cols; c++) {
+                        const tile = parseTile(lvl.grid[r][c]);
+                        const cell = document.createElement('div');
+                        cell.id = `tile-${r}-${c}`;
+                        cell.dataset.r = r;
+                        cell.dataset.c = c;
+                        cell.className = 'circuit-tile aspect-square flex flex-col items-center justify-center text-center cursor-pointer overflow-hidden';
+
+                        if (tile.type === 'wall') {
+                            cell.classList.add('tile-wall');
+                        } else if (tile.type === 'empty') {
+                            cell.classList.add('tile-empty');
+                            cell.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-700/70"></span>`;
+                        } else if (tile.type === 'start') {
+                            cell.classList.add('bg-cyan-950/50', 'border', 'border-cyan-500/40');
+                            cell.innerHTML = `<span class="text-[9px] sm:text-[10px] font-mono-code font-bold text-cyan-400/70 tracking-wider">START</span>`;
+                        } else if (tile.type === 'goal') {
+                            cell.classList.add('bg-emerald-950/60', 'border-2', 'border-emerald-400/80', 'shadow-[0_0_20px_rgba(52,211,153,0.25)]');
+                            cell.innerHTML = `
+                                <div class="portal-ring absolute inset-1.5 rounded-full border-2 border-dashed border-emerald-400/50 pointer-events-none"></div>
+                                <span class="text-[9px] font-bold uppercase tracking-wider text-emerald-300 leading-none relative z-10">GOAL</span>
+                                <span class="font-mono-code text-xs sm:text-base font-extrabold text-white relative z-10">=${formatNum(lvl.targetX)}</span>
+                            `;
+                        } else if (tile.type === 'gate') {
+                            cell.classList.add('laser-gate');
+                            cell.innerHTML = `
+                                <span class="text-[8px] sm:text-[9px] font-bold uppercase tracking-wider text-rose-300/90 leading-none">GATE</span>
+                                <span class="font-mono-code text-[10px] sm:text-xs font-extrabold text-white mt-0.5 leading-tight px-0.5">${tile.label}</span>
+                            `;
+                        } else if (tile.type === 'op') {
+                            const palette = {
+                                emerald: 'bg-emerald-500/15 border-emerald-400/50 text-emerald-300 shadow-[inset_0_0_12px_rgba(16,185,129,0.18)]',
+                                rose:    'bg-rose-500/15 border-rose-400/50 text-rose-300 shadow-[inset_0_0_12px_rgba(244,63,94,0.18)]',
+                                amber:   'bg-amber-500/15 border-amber-400/50 text-amber-300 shadow-[inset_0_0_12px_rgba(245,158,11,0.18)]',
+                                sky:     'bg-sky-500/15 border-sky-400/50 text-sky-300 shadow-[inset_0_0_12px_rgba(14,165,233,0.18)]',
+                                violet:  'bg-violet-500/20 border-violet-400/60 text-violet-200 shadow-[inset_0_0_14px_rgba(139,92,246,0.25)]'
+                            };
+                            cell.className += ` border ${palette[tile.color]}`;
+                            cell.innerHTML = `<span class="font-mono-code text-sm sm:text-lg font-extrabold tracking-tight">${tile.label}</span>`;
+                        }
+
+                        // Tap/click any tile to inspect what it does
+                        cell.addEventListener('click', () => {
+                            SoundEngine.play('click');
+                            setStatus(tile.info, 'info');
+                            cell.classList.remove('tile-pulse');
+                            void cell.offsetWidth;
+                            cell.classList.add('tile-pulse');
+                        });
+
+                        el.circuitGrid.appendChild(cell);
+                    }
+                }
+
+                // Wait a frame so layout computes tile dimensions, then position bot
+                requestAnimationFrame(positionBot);
+            }
+
+            function positionBot() {
+                const targetCell = document.getElementById(`tile-${sim.r}-${sim.c}`);
+                if (!targetCell) return;
+
+                el.botLayer.style.width = `${targetCell.offsetWidth}px`;
+                el.botLayer.style.height = `${targetCell.offsetHeight}px`;
+                el.botLayer.style.left = `${targetCell.offsetLeft}px`;
+                el.botLayer.style.top = `${targetCell.offsetTop}px`;
+
+                // Rotate sprite (dir: 0=0deg UP, 1=90deg RIGHT, 2=180deg DOWN, 3=270deg LEFT)
+                el.botRotator.style.transform = `rotate(${sim.dir * 90}deg)`;
+                el.botXBadge.textContent = formatNum(sim.x);
+                el.hudX.textContent = formatNum(sim.x);
+            }
+
+            function spawnPopup(text, colorClass = 'text-cyan-300') {
+                const cell = document.getElementById(`tile-${sim.r}-${sim.c}`);
+                if (!cell) return;
+                const pop = document.createElement('div');
+                pop.className = `float-popup font-mono-code font-extrabold text-sm sm:text-base ${colorClass}`;
+                pop.style.left = `${cell.offsetLeft + cell.offsetWidth / 2}px`;
+                pop.style.top = `${cell.offsetTop + 4}px`;
+                pop.textContent = text;
+                el.popupLayer.appendChild(pop);
+                setTimeout(() => pop.remove(), 980);
+            }
+
+            function setStatus(message, kind = 'info') {
+                el.statusText.textContent = message;
+                el.statusBanner.className = 'w-full mb-3 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-2 transition-all border ';
+                el.statusDot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ';
+
+                if (kind === 'error') {
+                    el.statusBanner.className += 'bg-rose-950/70 border-rose-500/50 text-rose-200';
+                    el.statusDot.className += 'bg-rose-400';
+                } else if (kind === 'win') {
+                    el.statusBanner.className += 'bg-emerald-950/70 border-emerald-400/60 text-emerald-200';
+                    el.statusDot.className += 'bg-emerald-400';
+                } else if (kind === 'run') {
+                    el.statusBanner.className += 'bg-cyan-950/60 border-cyan-500/50 text-cyan-200';
+                    el.statusDot.className += 'bg-cyan-400 animate-pulse';
+                } else {
+                    el.statusBanner.className += 'bg-slate-900/90 border-slate-700/80 text-slate-300';
+                    el.statusDot.className += 'bg-cyan-400';
+                }
+            }
+
+            function renderMathTape() {
+                el.mathTape.innerHTML = '';
+                sim.trace.forEach((item, idx) => {
+                    if (idx > 0) {
+                        const arrow = document.createElement('span');
+                        arrow.className = 'text-slate-600 text-xs font-bold shrink-0';
+                        arrow.textContent = '→';
+                        el.mathTape.appendChild(arrow);
+                    }
+                    const pill = document.createElement('div');
+                    pill.className = 'shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono-code text-xs border ';
+                    if (item.kind === 'start') {
+                        pill.className += 'bg-slate-800/90 border-slate-700 text-cyan-300 font-bold';
+                        pill.textContent = `X=${formatNum(item.val)}`;
+                    } else if (item.kind === 'gate') {
+                        pill.className += 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300 font-bold';
+                        pill.textContent = `✓ ${item.label}`;
+                    } else {
+                        pill.className += 'bg-slate-900 border-slate-700/90 text-slate-200';
+                        pill.innerHTML = `<span class="text-amber-300 font-bold">${item.label}</span><span class="text-slate-500">=</span><span class="text-white font-bold">${formatNum(item.val)}</span>`;
+                    }
+                    el.mathTape.appendChild(pill);
+                });
+                el.mathTape.scrollLeft = el.mathTape.scrollWidth;
+            }
+
+            /* ---------------------------------------------------------
+               9. SIMULATION & STEP-BY-STEP EXECUTION ENGINE
+               --------------------------------------------------------- */
+            function stopExecution() {
+                if (sim.timerId) {
+                    clearTimeout(sim.timerId);
+                    sim.timerId = null;
+                }
+                sim.running = false;
+                updateControlButtons();
+            }
+
+            function resetSimulation() {
+                stopExecution();
+                const lvl = getLevel();
+                sim = {
+                    r: lvl.start.r,
+                    c: lvl.start.c,
+                    dir: lvl.start.dir,
+                    x: lvl.start.x,
+                    steps: 0,
+                    running: false,
+                    finished: false,
+                    failed: false,
+                    stack: null,
+                    activeNodeId: null,
+                    timerId: null,
+                    unlockedGates: new Set(),
+                    trace: [{ kind: 'start', val: lvl.start.x }]
+                };
+
+                // Reset visual gate states and bot animation classes
+                document.querySelectorAll('.laser-gate.unlocked').forEach(g => g.classList.remove('unlocked'));
+                el.botAnimWrap.className = 'bot-idle w-full h-full flex items-center justify-center p-1 relative';
+                el.stepCounter.textContent = 'Steps: 0';
+                setStatus('Build your code and press RUN! Tap any tile to inspect it.', 'info');
+
+                positionBot();
+                renderMathTape();
+                highlightActiveBlock(null);
+                updateControlButtons();
+            }
+
+            function evaluateIfCondition(condId) {
+                const lvl = getLevel();
+                const nr = sim.r + DR[sim.dir];
+                const nc = sim.c + DC[sim.dir];
+                switch (condId) {
+                    case 'WALL_AHEAD':
+                        if (nr < 0 || nr >= lvl.rows || nc < 0 || nc >= lvl.cols) return true;
+                        return lvl.grid[nr][nc] === '#';
+                    case 'X_EVEN':
+                        return Number.isInteger(sim.x) && sim.x % 2 === 0;
+                    case 'X_ODD':
+                        return Number.isInteger(sim.x) && Math.abs(sim.x % 2) === 1;
+                    case 'X_GT_10':
+                        return sim.x > 10;
+                    case 'X_LT_0':
+                        return sim.x < 0;
+                    case 'X_PRIME':
+                        return isPrime(sim.x);
+                    default:
+                        return false;
+                }
+            }
+
+            /**
+             * Advances the call stack until the next atomic command (MOVE, LEFT, RIGHT)
+             * or until the program terminates.
+             */
+            function popNextAtomicCommand() {
+                let guard = 0;
+                while (sim.stack && sim.stack.length > 0 && guard < 300) {
+                    guard++;
+                    const frame = sim.stack[sim.stack.length - 1];
+
+                    // Reached end of current block list?
+                    if (frame.index >= frame.list.length) {
+                        if (frame.repeatRemaining > 1) {
+                            frame.repeatRemaining--;
+                            frame.index = 0;
+                            continue;
+                        } else {
+                            sim.stack.pop();
+                            continue;
+                        }
+                    }
+
+                    const node = frame.list[frame.index];
+                    frame.index++;
+
+                    if (node.type === 'MOVE' || node.type === 'LEFT' || node.type === 'RIGHT') {
+                        return node;
+                    } else if (node.type === 'REPEAT') {
+                        if (node.children && node.children.length > 0 && node.count > 0) {
+                            sim.stack.push({
+                                list: node.children,
+                                index: 0,
+                                repeatRemaining: node.count,
+                                parentNodeId: node.id
+                            });
+                        }
+                    } else if (node.type === 'IF') {
+                        if (node.children && node.children.length > 0 && evaluateIfCondition(node.cond)) {
+                            sim.stack.push({
+                                list: node.children,
+                                index: 0,
+                                repeatRemaining: 1,
+                                parentNodeId: node.id
+                            });
+                        }
+                    }
+                }
+                return null;
+            }
+
+            function failSimulation(reason, popupText = 'ZAP!') {
+                stopExecution();
+                sim.failed = true;
+                SoundEngine.play('error');
+                setStatus(reason, 'error');
+                spawnPopup(popupText, 'text-rose-400');
+                el.botAnimWrap.classList.remove('bot-idle', 'bot-shake');
+                void el.botAnimWrap.offsetWidth;
+                el.botAnimWrap.classList.add('bot-shake');
+                updateControlButtons();
+            }
+
+            function winSimulation() {
+                stopExecution();
+                sim.finished = true;
+                SoundEngine.play('win');
+                const lvl = getLevel();
+                const usedBlocks = countBlocks(program);
+
+                // Calculate stars: 3 = Par or fewer, 2 = within +3 of Par, 1 = solved!
+                let stars = 1;
+                if (usedBlocks <= lvl.par) stars = 3;
+                else if (usedBlocks <= lvl.par + 3) stars = 2;
+
+                saveProgress(lvl.id, stars);
+                setStatus(`Awesome! Reached Goal with X = ${formatNum(sim.x)} in ${usedBlocks} blocks!`, 'win');
+                spawnPopup('SOLVED! ★', 'text-emerald-300');
+                el.botAnimWrap.className = 'bot-win w-full h-full flex items-center justify-center p-1 relative';
+                updateControlButtons();
+
+                setTimeout(() => showWinModal(stars, usedBlocks), 550);
+            }
+
+            /**
+             * Executes ONE atomic step (used by both RUN loop and STEP button)
+             */
+            function executeStep() {
+                const lvl = getLevel();
+
+                if (program.length === 0) {
+                    setStatus('Add some command blocks on the right first!', 'error');
+                    SoundEngine.play('error');
+                    return false;
+                }
+
+                // If previous run ended, auto-reset before starting fresh
+                if (sim.finished || sim.failed) {
+                    resetSimulation();
+                }
+
+                // Initialize execution stack on first step
+                if (sim.stack === null) {
+                    sim.stack = [{ list: program, index: 0, repeatRemaining: 1 }];
+                }
+
+                if (sim.steps >= 180) {
+                    failSimulation('Program exceeded 180 steps! Check for too many loop iterations.', 'LOOP MAX');
+                    return false;
+                }
+
+                const cmd = popNextAtomicCommand();
+                if (!cmd) {
+                    // Program ended without reaching Goal
+                    failSimulation(`Program finished at X = ${formatNum(sim.x)}, before reaching the Goal (X = ${formatNum(lvl.targetX)}).`, 'STOPPED');
+                    return false;
+                }
+
+                sim.steps++;
+                el.stepCounter.textContent = `Steps: ${sim.steps}`;
+                sim.activeNodeId = cmd.id;
+                highlightActiveBlock(cmd.id);
+
+                if (cmd.type === 'LEFT') {
+                    sim.dir = (sim.dir + 3) % 4;
+                    SoundEngine.play('turn');
+                    setStatus('Turned LEFT ↺', 'run');
+                    positionBot();
+                    return true;
+                }
+
+                if (cmd.type === 'RIGHT') {
+                    sim.dir = (sim.dir + 1) % 4;
+                    SoundEngine.play('turn');
+                    setStatus('Turned RIGHT ↻', 'run');
+                    positionBot();
+                    return true;
+                }
+
+                if (cmd.type === 'MOVE') {
+                    const nr = sim.r + DR[sim.dir];
+                    const nc = sim.c + DC[sim.dir];
+
+                    // 1. Check Arena Bounds & Walls
+                    if (nr < 0 || nr >= lvl.rows || nc < 0 || nc >= lvl.cols) {
+                        failSimulation('Bonk! AlgoBot tried to leave the circuit board.', 'EDGE!');
+                        return false;
+                    }
+                    const tile = parseTile(lvl.grid[nr][nc]);
+                    if (tile.type === 'wall') {
+                        failSimulation('Bonk! AlgoBot crashed into a wall.', 'WALL!');
+                        return false;
+                    }
+
+                    // 2. Check Laser Gate Condition BEFORE entering
+                    if (tile.type === 'gate') {
+                        const ok = evalGate(tile.rule, sim.x);
+                        if (!ok) {
+                            failSimulation(`Laser Gate blocked! Needs ${tile.label}, but Core X is ${formatNum(sim.x)}.`, 'LOCKED!');
+                            return false;
+                        }
+                        // Unlock gate visually
+                        const gateCell = document.getElementById(`tile-${nr}-${nc}`);
+                        if (gateCell) gateCell.classList.add('unlocked');
+                        sim.r = nr;
+                        sim.c = nc;
+                        positionBot();
+                        SoundEngine.play('gate');
+                        spawnPopup('OPEN!', 'text-emerald-300');
+                        sim.trace.push({ kind: 'gate', label: tile.label, val: sim.x });
+                        renderMathTape();
+                        setStatus(`Laser Gate (${tile.label}) unlocked with X = ${formatNum(sim.x)}!`, 'run');
+                        return true;
+                    }
+
+                    // 3. Move Bot onto Tile
+                    sim.r = nr;
+                    sim.c = nc;
+                    positionBot();
+
+                    const cellEl = document.getElementById(`tile-${nr}-${nc}`);
+                    if (cellEl) {
+                        cellEl.classList.remove('tile-pulse');
+                        void cellEl.offsetWidth;
+                        cellEl.classList.add('tile-pulse');
+                    }
+
+                    // 4. Math Operator Pad
+                    if (tile.type === 'op') {
+                        const oldX = sim.x;
+                        sim.x = applyOp(tile, oldX);
+                        positionBot();
+                        SoundEngine.play('math');
+                        spawnPopup(`${tile.label} → ${formatNum(sim.x)}`, 'text-amber-300');
+                        sim.trace.push({ kind: 'op', label: tile.label, val: sim.x });
+                        renderMathTape();
+                        setStatus(`Applied ${tile.label}: ${formatNum(oldX)} → ${formatNum(sim.x)}`, 'run');
+                        return true;
+                    }
+
+                    // 5. Goal Portal
+                    if (tile.type === 'goal') {
+                        if (Math.abs(sim.x - lvl.targetX) < 1e-9) {
+                            winSimulation();
+                            return false; // Stop loop, we won!
+                        } else {
+                            failSimulation(`Reached Goal Portal, but X is ${formatNum(sim.x)} instead of ${formatNum(lvl.targetX)}!`, `X=${formatNum(sim.x)} ≠ ${formatNum(lvl.targetX)}`);
+                            return false;
+                        }
+                    }
+
+                    // 6. Regular Empty / Start Tile
+                    SoundEngine.play('move');
+                    setStatus(`Moved forward to (${nr}, ${nc}).`, 'run');
+                    return true;
+                }
+
+                return true;
+            }
+
+            function runProgram() {
+                if (sim.running) return;
+                if (program.length === 0) {
+                    setStatus('Add some command blocks first!', 'error');
+                    SoundEngine.play('error');
+                    return;
+                }
+                resetSimulation();
+                sim.running = true;
+                updateControlButtons();
+
+                const tick = () => {
+                    if (!sim.running) return;
+                    const shouldContinue = executeStep();
+                    if (shouldContinue && sim.running) {
+                        const delay = speedMultiplier === 2 ? 185 : 370;
+                        sim.timerId = setTimeout(tick, delay);
+                    }
+                };
+                tick();
+            }
+
+            function updateControlButtons() {
+                el.btnRun.disabled = sim.running;
+                el.btnStep.disabled = sim.running;
+                el.btnClear.disabled = sim.running;
+                document.querySelectorAll('.cmd-add-btn').forEach(btn => {
+                    btn.disabled = sim.running;
+                });
+            }
+
+            /* ---------------------------------------------------------
+               10. CODE BLOCK EDITOR UI & INTERACTIONS
+               --------------------------------------------------------- */
+            function addCommandBlock(type) {
+                if (sim.running) return;
+                const lvl = getLevel();
+                const currentCount = countBlocks(program);
+                if (currentCount >= lvl.maxBlocks) {
+                    SoundEngine.play('error');
+                    setStatus(`Block limit reached (${lvl.maxBlocks} max)! Try using a REPEAT loop.`, 'error');
+                    return;
+                }
+
+                const newNode = { id: nextBlockId++, type };
+                if (type === 'REPEAT') {
+                    newNode.count = 3;
+                    newNode.children = [];
+                } else if (type === 'IF') {
+                    // Smart default condition depending on level to make discovery smooth
+                    newNode.cond = lvl.id === 5 ? 'X_EVEN' : (lvl.id === 9 ? 'X_GT_10' : 'WALL_AHEAD');
+                    newNode.children = [];
+                }
+
+                const targetList = getActiveTargetList();
+                targetList.push(newNode);
+
+                // Auto-select newly created container so next taps go right inside it!
+                if (type === 'REPEAT' || type === 'IF') {
+                    activeScopeId = newNode.id;
+                }
+
+                SoundEngine.play('click');
+                if (sim.steps > 0 || sim.failed || sim.finished) resetSimulation();
+                renderCodeEditor();
+            }
+
+            function deleteBlock(id) {
+                if (sim.running) return;
+                const found = findNodeAndParent(program, id);
+                if (!found) return;
+                found.list.splice(found.index, 1);
+                if (activeScopeId === id || (activeScopeId !== null && !findNodeAndParent(program, activeScopeId))) {
+                    activeScopeId = found.parent ? found.parent.id : null;
+                }
+                SoundEngine.play('click');
+                if (sim.steps > 0 || sim.failed || sim.finished) resetSimulation();
+                renderCodeEditor();
+            }
+
+            function moveBlock(id, delta) {
+                if (sim.running) return;
+                const found = findNodeAndParent(program, id);
+                if (!found) return;
+                const newIdx = found.index + delta;
+                if (newIdx < 0 || newIdx >= found.list.length) return;
+                const [item] = found.list.splice(found.index, 1);
+                found.list.splice(newIdx, 0, item);
+                SoundEngine.play('click');
+                if (sim.steps > 0 || sim.failed || sim.finished) resetSimulation();
+                renderCodeEditor();
+            }
+
+            function adjustRepeatCount(id, delta) {
+                if (sim.running) return;
+                const found = findNodeAndParent(program, id);
+                if (!found || found.node.type !== 'REPEAT') return;
+                found.node.count = Math.max(2, Math.min(20, found.node.count + delta));
+                SoundEngine.play('click');
+                if (sim.steps > 0 || sim.failed || sim.finished) resetSimulation();
+                renderCodeEditor();
+            }
+
+            function cycleIfCondition(id) {
+                if (sim.running) return;
+                const found = findNodeAndParent(program, id);
+                if (!found || found.node.type !== 'IF') return;
+                const idx = IF_CONDITIONS.findIndex(c => c.id === found.node.cond);
+                const next = IF_CONDITIONS[(idx + 1) % IF_CONDITIONS.length];
+                found.node.cond = next.id;
+                SoundEngine.play('click');
+                if (sim.steps > 0 || sim.failed || sim.finished) resetSimulation();
+                renderCodeEditor();
+            }
+
+            function renderBlockList(list, depth = 0) {
+                const container = document.createElement('div');
+                container.className = 'flex flex-col gap-1.5';
+
+                list.forEach((node, idx) => {
+                    const wrapper = document.createElement('div');
+                    wrapper.dataset.blockId = node.id;
+
+                    // Styling per block type
+                    const styles = {
+                        MOVE:   'bg-sky-500/20 border-sky-400/45 text-sky-100',
+                        LEFT:   'bg-indigo-500/20 border-indigo-400/45 text-indigo-100',
+                        RIGHT:  'bg-indigo-500/20 border-indigo-400/45 text-indigo-100',
+                        REPEAT: 'bg-amber-500/15 border-amber-400/50 text-amber-100',
+                        IF:     'bg-violet-500/15 border-violet-400/50 text-violet-100'
+                    };
+
+                    const isContainer = node.type === 'REPEAT' || node.type === 'IF';
+                    const isSelectedScope = activeScopeId === node.id;
+
+                    wrapper.className = `rounded-xl border p-2 transition-all ${styles[node.type]} ${isSelectedScope ? 'scope-active' : ''}`;
+
+                    // Top row of the block
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between gap-1.5';
+
+                    // Left label / controls
+                    const left = document.createElement('div');
+                    left.className = 'flex items-center gap-2 min-w-0 flex-1';
+
+                    if (node.type === 'MOVE') {
+                        left.innerHTML = `<span class="text-sky-300 font-bold">▲</span><span class="font-mono-code text-xs sm:text-sm font-bold">MOVE</span>`;
+                    } else if (node.type === 'LEFT') {
+                        left.innerHTML = `<span class="text-indigo-300 font-bold">↺</span><span class="font-mono-code text-xs sm:text-sm font-bold">TURN LEFT</span>`;
+                    } else if (node.type === 'RIGHT') {
+                        left.innerHTML = `<span class="text-indigo-300 font-bold">↻</span><span class="font-mono-code text-xs sm:text-sm font-bold">TURN RIGHT</span>`;
+                    } else if (node.type === 'REPEAT') {
+                        left.classList.add('cursor-pointer');
+                        left.innerHTML = `
+                            <span>🔁</span>
+                            <span class="font-mono-code text-xs sm:text-sm font-extrabold text-amber-300">REPEAT</span>
+                        `;
+                        // Inline - / count / + stepper
+                        const stepper = document.createElement('div');
+                        stepper.className = 'flex items-center gap-1 bg-slate-950/70 rounded-lg px-1 py-0.5 border border-amber-400/40';
+
+                        const btnMinus = document.createElement('button');
+                        btnMinus.className = 'w-6 h-6 rounded bg-amber-500/20 hover:bg-amber-500/40 text-amber-200 font-bold text-xs flex items-center justify-center';
+                        btnMinus.textContent = '−';
+                        btnMinus.addEventListener('click', (e) => { e.stopPropagation(); adjustRepeatCount(node.id, -1); });
+
+                        const countVal = document.createElement('span');
+                        countVal.className = 'font-mono-code text-xs font-extrabold text-white min-w-[22px] text-center';
+                        countVal.textContent = node.count;
+
+                        const btnPlus = document.createElement('button');
+                        btnPlus.className = 'w-6 h-6 rounded bg-amber-500/20 hover:bg-amber-500/40 text-amber-200 font-bold text-xs flex items-center justify-center';
+                        btnPlus.textContent = '+';
+                        btnPlus.addEventListener('click', (e) => { e.stopPropagation(); adjustRepeatCount(node.id, 1); });
+
+                        stepper.append(btnMinus, countVal, btnPlus);
+                        left.appendChild(stepper);
+                    } else if (node.type === 'IF') {
+                        left.classList.add('cursor-pointer');
+                        const condObj = IF_CONDITIONS.find(c => c.id === node.cond) || IF_CONDITIONS[0];
+                        left.innerHTML = `<span>⚡</span><span class="font-mono-code text-xs sm:text-sm font-extrabold text-violet-300">IF</span>`;
+
+                        const condBtn = document.createElement('button');
+                        condBtn.className = 'px-2 py-0.5 rounded-lg bg-slate-950/75 hover:bg-violet-500/30 border border-violet-400/50 font-mono-code text-[11px] font-bold text-white transition-colors';
+                        condBtn.title = 'Tap to change condition';
+                        condBtn.textContent = `${condObj.label} ▾`;
+                        condBtn.addEventListener('click', (e) => { e.stopPropagation(); cycleIfCondition(node.id); });
+                        left.appendChild(condBtn);
+                    }
+
+                    // Right reorder & delete buttons
+                    const right = document.createElement('div');
+                    right.className = 'flex items-center gap-1 shrink-0';
+
+                    const mkMiniBtn = (txt, title, cls, onClick) => {
+                        const b = document.createElement('button');
+                        b.className = `w-6 h-6 rounded-lg text-[11px] font-bold flex items-center justify-center transition-colors ${cls}`;
+                        b.textContent = txt;
+                        b.title = title;
+                        b.addEventListener('click', (e) => { e.stopPropagation(); onClick(); });
+                        return b;
+                    };
+
+                    if (idx > 0) {
+                        right.appendChild(mkMiniBtn('↑', 'Move Up', 'bg-slate-900/60 hover:bg-slate-700 text-slate-300', () => moveBlock(node.id, -1)));
+                    }
+                    if (idx < list.length - 1) {
+                        right.appendChild(mkMiniBtn('↓', 'Move Down', 'bg-slate-900/60 hover:bg-slate-700 text-slate-300', () => moveBlock(node.id, 1)));
+                    }
+                    right.appendChild(mkMiniBtn('✕', 'Delete Block', 'bg-rose-500/20 hover:bg-rose-500/40 text-rose-200', () => deleteBlock(node.id)));
+
+                    row.append(left, right);
+                    wrapper.appendChild(row);
+
+                    // Container Children Area (for REPEAT & IF)
+                    if (isContainer) {
+                        const childZone = document.createElement('div');
+                        childZone.className = 'mt-2 ml-3 pl-2.5 border-l-2 border-dashed ' +
+                            (node.type === 'REPEAT' ? 'border-amber-400/40' : 'border-violet-400/40');
+
+                        if (node.children.length > 0) {
+                            childZone.appendChild(renderBlockList(node.children, depth + 1));
+                        } else {
+                            const emptyHint = document.createElement('div');
+                            emptyHint.className = 'text-[11px] italic text-slate-400 py-1.5 px-2 rounded-lg bg-slate-950/40';
+                            emptyHint.textContent = isSelectedScope
+                                ? 'Tap commands above to add inside here...'
+                                : 'Empty — tap this block to add inside';
+                            childZone.appendChild(emptyHint);
+                        }
+
+                        // Clicking anywhere on the container selects it as active scope
+                        wrapper.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            if (sim.running) return;
+                            activeScopeId = node.id;
+                            SoundEngine.play('click');
+                            renderCodeEditor();
+                        });
+
+                        wrapper.appendChild(childZone);
+                    }
+
+                    container.appendChild(wrapper);
+                });
+
+                return container;
+            }
+
+            function renderCodeEditor() {
+                const lvl = getLevel();
+                const used = countBlocks(program);
+
+                // Update block budget badge
+                el.blockBudget.textContent = `${used} / ${lvl.maxBlocks} blocks`;
+                if (used > lvl.par) {
+                    el.blockBudget.className = 'font-mono-code text-xs font-bold px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-400/40';
+                } else {
+                    el.blockBudget.className = 'font-mono-code text-xs font-bold px-2 py-0.5 rounded-lg bg-slate-800 text-cyan-300 border border-slate-700';
+                }
+
+                // Update Active Scope Pill
+                if (activeScopeId === null) {
+                    el.activeScopePill.textContent = 'Adding to: Main';
+                    el.activeScopePill.className = 'truncate text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+                    el.btnExitScope.classList.add('hidden');
+                } else {
+                    const found = findNodeAndParent(program, activeScopeId);
+                    if (found) {
+                        const label = found.node.type === 'REPEAT'
+                            ? `Inside REPEAT [${found.node.count}]`
+                            : `Inside IF [${(IF_CONDITIONS.find(c => c.id === found.node.cond) || {}).label}]`;
+                        el.activeScopePill.textContent = label;
+                        el.activeScopePill.className = 'truncate text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/50 font-semibold';
+                        el.btnExitScope.classList.remove('hidden');
+                    } else {
+                        activeScopeId = null;
+                        el.btnExitScope.classList.add('hidden');
+                    }
+                }
+
+                el.codeEditor.innerHTML = '';
+
+                if (program.length === 0) {
+                    const placeholder = document.createElement('div');
+                    placeholder.className = 'flex-1 flex flex-col items-center justify-center text-center p-6 rounded-2xl border-2 border-dashed border-slate-800 text-slate-500';
+                    placeholder.innerHTML = `
+                        <div class="text-3xl mb-2 opacity-70">🤖</div>
+                        <p class="text-sm font-semibold text-slate-400">Your program is empty!</p>
+                        <p class="text-xs mt-1 max-w-[240px]">Tap <span class="text-sky-400 font-bold">MOVE</span>, <span class="text-indigo-400 font-bold">LEFT/RIGHT</span>, <span class="text-amber-400 font-bold">REPEAT</span>, or <span class="text-violet-400 font-bold">IF</span> above to build your logic.</p>
+                    `;
+                    el.codeEditor.appendChild(placeholder);
+                    return;
+                }
+
+                el.codeEditor.appendChild(renderBlockList(program, 0));
+
+                // Clicking empty space below blocks returns scope to Main
+                const rootDropzone = document.createElement('button');
+                rootDropzone.className = `mt-1 py-2 px-3 rounded-xl border border-dashed text-[11px] font-semibold transition-colors ${
+                    activeScopeId === null
+                        ? 'border-cyan-500/40 bg-cyan-500/5 text-cyan-300/80'
+                        : 'border-slate-700 hover:border-cyan-400/50 text-slate-400 hover:text-cyan-300'
+                }`;
+                rootDropzone.textContent = activeScopeId === null
+                    ? '+ New blocks append here (Main Program)'
+                    : '↵ Tap here to add back to Main Program';
+                rootDropzone.addEventListener('click', () => {
+                    activeScopeId = null;
+                    renderCodeEditor();
+                });
+                el.codeEditor.appendChild(rootDropzone);
+
+                if (sim.activeNodeId) highlightActiveBlock(sim.activeNodeId);
+            }
+
+            function highlightActiveBlock(nodeId) {
+                document.querySelectorAll('.block-executing').forEach(b => b.classList.remove('block-executing'));
+                if (!nodeId) return;
+                const blockEl = el.codeEditor.querySelector(`[data-block-id="${nodeId}"]`);
+                if (blockEl) {
+                    blockEl.classList.add('block-executing');
+                    blockEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+
+            /* ---------------------------------------------------------
+               11. MODALS & UI UPDATES
+               --------------------------------------------------------- */
+            function updateTotalStarsUI() {
+                let sum = 0;
+                LEVELS.forEach(l => { sum += (progress[l.id] || 0); });
+                el.totalStars.textContent = `${sum}/${LEVELS.length * 3}`;
+            }
+
+            function openModal(modalEl) {
+                [el.modalWin, el.modalLevels, el.modalHint, el.modalHelp].forEach(m => m.classList.add('hidden'));
+                modalEl.classList.remove('hidden');
+                el.modalOverlay.classList.remove('hidden');
+                el.modalOverlay.classList.add('flex');
+            }
+
+            function closeModals() {
+                el.modalOverlay.classList.add('hidden');
+                el.modalOverlay.classList.remove('flex');
+            }
+
+            function showWinModal(stars, usedBlocks) {
+                const lvl = getLevel();
+                el.winSubtitle.textContent = `${lvl.title} — ${lvl.concept}`;
+                el.winStars.innerHTML = [1, 2, 3].map(i =>
+                    `<span class="${i <= stars ? 'text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.7)]' : 'text-slate-700'}">★</span>`
+                ).join('');
+                el.winBlocksStat.textContent = `${usedBlocks} (Par: ≤ ${lvl.par})`;
+                el.winMathStat.textContent = `X = ${formatNum(sim.x)}`;
+                el.winTakeaway.textContent = lvl.takeaway;
+
+                if (currentLevelIdx >= LEVELS.length - 1) {
+                    el.btnWinNext.textContent = 'All Levels Complete! ★';
+                } else {
+                    el.btnWinNext.textContent = 'Next Level →';
+                }
+                openModal(el.modalWin);
+            }
+
+            function openLevelsModal() {
+                el.levelsGrid.innerHTML = '';
+                LEVELS.forEach((lvl, idx) => {
+                    const stars = progress[lvl.id] || 0;
+                    const isCurrent = idx === currentLevelIdx;
+                    const card = document.createElement('button');
+                    card.className = `game-btn text-left p-3.5 rounded-2xl border transition-all flex flex-col gap-1 ${
+                        isCurrent
+                            ? 'bg-cyan-500/15 border-cyan-400/70'
+                            : 'bg-slate-900/90 hover:bg-slate-800/90 border-slate-800'
+                    }`;
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between w-full">
+                            <span class="font-bold text-sm text-white">${lvl.title}</span>
+                            <span class="text-sm tracking-tighter">${
+                                [1, 2, 3].map(s => `<span class="${s <= stars ? 'text-amber-400' : 'text-slate-700'}">★</span>`).join('')
+                            }</span>
+                        </div>
+                        <div class="flex items-center justify-between w-full">
+                            <span class="text-[11px] font-semibold text-violet-300">${lvl.concept}</span>
+                            <span class="text-[10px] font-mono-code text-slate-400">Par ${lvl.par}</span>
+                        </div>
+                    `;
+                    card.addEventListener('click', () => {
+                        SoundEngine.play('click');
+                        closeModals();
+                        loadLevel(idx);
+                    });
+                    el.levelsGrid.appendChild(card);
+                });
+                openModal(el.modalLevels);
+            }
+
+            function openHintModal() {
+                const lvl = getLevel();
+                el.hintMathText.textContent = lvl.hints[0];
+                el.hintCodeText.textContent = lvl.hints[1];
+                el.hintCodeText.classList.add('hidden');
+                el.btnRevealHint2.classList.remove('hidden');
+                openModal(el.modalHint);
+            }
+
+            /* ---------------------------------------------------------
+               12. EVENT LISTENERS & INITIALIZATION
+               --------------------------------------------------------- */
+            function bindEvents() {
+                // Command Palette Buttons
+                document.querySelectorAll('.cmd-add-btn').forEach(btn => {
+                    btn.addEventListener('click', () => addCommandBlock(btn.dataset.cmd));
+                });
+
+                // Execution Controls
+                el.btnRun.addEventListener('click', runProgram);
+                el.btnStep.addEventListener('click', () => {
+                    if (sim.running) return;
+                    executeStep();
+                });
+                el.btnReset.addEventListener('click', () => {
+                    SoundEngine.play('click');
+                    resetSimulation();
+                });
+                el.btnSpeed.addEventListener('click', () => {
+                    speedMultiplier = speedMultiplier === 1 ? 2 : 1;
+                    el.btnSpeed.textContent = `SPEED: ${speedMultiplier}×`;
+                    SoundEngine.play('click');
+                });
+                el.btnClear.addEventListener('click', () => {
+                    if (sim.running) return;
+                    program = [];
+                    activeScopeId = null;
+                    SoundEngine.play('click');
+                    resetSimulation();
+                    renderCodeEditor();
+                });
+                el.btnExitScope.addEventListener('click', () => {
+                    if (activeScopeId !== null) {
+                        const found = findNodeAndParent(program, activeScopeId);
+                        activeScopeId = (found && found.parent) ? found.parent.id : null;
+                        SoundEngine.play('click');
+                        renderCodeEditor();
+                    }
+                });
+
+                // Top Bar & Modals
+                el.btnLevels.addEventListener('click', () => {
+                    SoundEngine.play('click');
+                    openLevelsModal();
+                });
+                el.btnHint.addEventListener('click', () => {
+                    SoundEngine.play('click');
+                    openHintModal();
+                });
+                el.btnHelp.addEventListener('click', () => {
+                    SoundEngine.play('click');
+                    openModal(el.modalHelp);
+                });
+                el.btnSound.addEventListener('click', () => {
+                    SoundEngine.enabled = !SoundEngine.enabled;
+                    el.iconSoundOn.classList.toggle('hidden', !SoundEngine.enabled);
+                    el.iconSoundOff.classList.toggle('hidden', SoundEngine.enabled);
+                    if (SoundEngine.enabled) SoundEngine.play('click');
+                });
+
+                el.btnRevealHint2.addEventListener('click', () => {
+                    SoundEngine.play('click');
+                    el.hintCodeText.classList.remove('hidden');
+                    el.btnRevealHint2.classList.add('hidden');
+                });
+
+                el.btnWinReplay.addEventListener('click', () => {
+                    SoundEngine.play('click');
+                    closeModals();
+                    resetSimulation();
+                });
+                el.btnWinNext.addEventListener('click', () => {
+                    SoundEngine.play('click');
+                    closeModals();
+                    if (currentLevelIdx < LEVELS.length - 1) {
+                        loadLevel(currentLevelIdx + 1);
+                    } else {
+                        openLevelsModal();
+                    }
+                });
+
+                document.querySelectorAll('.modal-close').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        SoundEngine.play('click');
+                        closeModals();
+                    });
+                });
+
+                el.modalOverlay.addEventListener('click', (e) => {
+                    if (e.target === el.modalOverlay) closeModals();
+                });
+
+                // Keep bot aligned on responsive window resize
+                window.addEventListener('resize', () => {
+                    positionBot();
+                });
+            }
+
+            // Boot the game on window load
+            window.onload = function () {
+                bindEvents();
+                loadLevel(0);
+            };
+        })();
+    </script>
+</body>
+</html>

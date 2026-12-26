@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Wacky Logic Quest | LearnFun</title><meta name="description" content="Six island puzzles: patterns, hats, fibbing frogs, monster sorting, gears and a secret code."><meta name="robots" content="noindex,follow"><link rel="icon" href="data:,">
+  
+  
+  
+  <!-- Tailwind CSS for responsive layout & utility styling -->
+  <script src="../lib/tailwind.js"></script>
+  <!-- Tone.js for comical synthesized sound effects -->
+  <script src="../lib/tone.js"></script>
+  <!-- Playful Toon/DreamWorks-inspired rounded typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --font-display: 'Fredoka', cursive, sans-serif;
+      --font-body: 'Nunito', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: radial-gradient(circle at top, #a1662f 0%, #6f421b 65%, #4a2a0f 100%);
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* 3D Cartoon Text Outline & Drop Shadow */
+    .title-3d {
+      text-shadow:
+        0 3px 0 #92400e,
+        0 6px 0 #78350f,
+        0 10px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .sign-wood {
+      background: linear-gradient(180deg, #fde68a 0%, #fcd34d 100%);
+      border: 4px solid #78350f;
+      box-shadow: 0 6px 0 #78350f, 0 10px 15px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Chunky Toy-like 3D Buttons */
+    .btn-toy {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+    }
+    .btn-toy:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.02);
+    }
+    .btn-toy:active:not(:disabled) {
+      transform: translateY(3px) scale(0.98);
+    }
+
+    /* Keyframe Animations for Comical Characters & Props */
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-8deg); }
+      75% { transform: rotate(8deg); }
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      70% { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+
+    @keyframes gearSpinCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes gearSpinCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes pawnHop {
+      0%, 100% { transform: translate(-50%, -50%) scale(1, 1); }
+      40% { transform: translate(-50%, -85%) scale(0.92, 1.12); }
+      75% { transform: translate(-50%, -45%) scale(1.12, 0.88); }
+    }
+
+    @keyframes cardFlipIn {
+      0% { transform: perspective(800px) rotateY(90deg) scale(0.8); opacity: 0; }
+      100% { transform: perspective(800px) rotateY(0deg) scale(1); opacity: 1; }
+    }
+
+    .animate-float {
+      animation: floatBob 3.2s ease-in-out infinite;
+    }
+
+    .animate-wiggle {
+      animation: wiggle 0.45s ease-in-out;
+    }
+
+    .animate-pulse-ring {
+      animation: pulseRing 1.8s infinite;
+    }
+
+    .spin-cw {
+      animation: gearSpinCW 5s linear infinite;
+      transform-origin: center;
+    }
+
+    .spin-ccw {
+      animation: gearSpinCCW 5s linear infinite;
+      transform-origin: center;
+    }
+
+    .pawn-hopping {
+      animation: pawnHop 0.55s ease-in-out;
+    }
+
+    .modal-pop {
+      animation: cardFlipIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Board Game Surface Texture */
+    .game-board-surface {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.35) 0%, transparent 45%),
+        linear-gradient(135deg, #a7f3d0 0%, #6ee7b7 35%, #86efac 70%, #bef264 100%);
+      border: 10px solid #fef3c7;
+      box-shadow:
+        0 0 0 4px #92400e,
+        0 24px 45px rgba(0, 0, 0, 0.55),
+        inset 0 0 30px rgba(21, 128, 61, 0.25);
+    }
+
+    /* Custom Scrollbar for Modal Content on Small Screens */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(254, 243, 199, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d97706;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-2 sm:p-4 md:p-6 text-slate-800">
+
+  <!-- Confetti Overlay Canvas for Grand Finale -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- TOP HUD BAR -->
+  <header class="w-full max-w-6xl flex flex-wrap items-center justify-between gap-2 mb-3 z-20">
+    <!-- Game Logo -->
+    <div class="flex items-center gap-2 sm:gap-3 bg-amber-100/95 border-4 border-amber-800 rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-lg">
+      <span class="text-2xl sm:text-3xl" aria-hidden="true">🔍</span>
+      <div>
+        <h1 class="text-lg sm:text-2xl md:text-3xl font-bold text-amber-500 title-3d leading-none tracking-wide">
+          THE WACKY LOGIC QUEST!
+        </h1>
+        <p class="text-[11px] sm:text-xs font-extrabold text-amber-900 tracking-wider uppercase">
+          Grade 3 Brain Adventure
+        </p>
+      </div>
+    </div>
+
+    <!-- Right Controls: Brain Points, Brain Boost Cards, Audio Toggle -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- Stars / Brain Score -->
+      <div class="flex items-center gap-1.5 bg-yellow-300 border-4 border-amber-800 rounded-2xl px-3 py-1.5 shadow-md">
+        <span class="text-xl sm:text-2xl">⭐</span>
+        <span id="star-count" class="font-display text-lg sm:text-xl font-bold text-amber-950">0 / 6</span>
+      </div>
+
+      <!-- Brain Boost Hint Card Button -->
+      <button
+        id="brain-boost-btn"
+        onclick="openBrainBoost()"
+        class="btn-toy flex items-center gap-1.5 bg-gradient-to-b from-fuchsia-500 to-purple-700 text-white border-4 border-purple-950 rounded-2xl px-3 py-1.5 sm:px-4 shadow-md font-display font-bold text-sm sm:text-base"
+        title="Use a Brain Boost Card for a Detective Clue!"
+      >
+        <span class="text-lg sm:text-xl">🧠</span>
+        <span class="hidden sm:inline">BRAIN BOOST!</span>
+        <span id="boost-count" class="bg-yellow-300 text-purple-950 text-xs font-black px-2 py-0.5 rounded-full">3</span>
+      </button>
+
+      <!-- Audio Mute/Unmute -->
+      <button
+        id="sound-btn"
+        onclick="toggleSound()"
+        class="btn-toy bg-sky-400 hover:bg-sky-300 border-4 border-sky-900 rounded-2xl p-2 shadow-md text-xl"
+        aria-label="Toggle Sound"
+        title="Toggle Cartoon Sound Effects"
+      >
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN TABLETOP GAME BOARD CONTAINER -->
+  <main class="w-full max-w-6xl flex-1 flex flex-col justify-center items-center relative">
+    <!-- Decorative Tabletop Dice & Cards (Visible on Desktop) -->
+    <div class="hidden xl:flex flex-col gap-3 fixed left-4 top-1/2 -translate-y-1/2 pointer-events-none opacity-90">
+      <div class="w-14 h-14 bg-white rounded-2xl border-4 border-slate-800 shadow-xl flex items-center justify-center text-3xl rotate-[-12deg]">🎲</div>
+      <div class="w-14 h-14 bg-amber-300 rounded-2xl border-4 border-amber-900 shadow-xl flex items-center justify-center text-3xl rotate-[10deg]">🔎</div>
+    </div>
+
+    <!-- THE ILLUSTRATED GAME BOARD -->
+    <div class="w-full game-board-surface rounded-3xl p-3 sm:p-5 md:p-6 relative overflow-hidden">
+      
+      <!-- Decorative Water Ponds & Winding Path SVG Backdrop -->
+      <svg class="w-full h-auto block rounded-2xl" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <!-- Pond Water Gradient -->
+          <linearGradient id="pondGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#0284c7" />
+          </linearGradient>
+          <!-- Bridge Wood Gradient -->
+          <linearGradient id="woodGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#d97706" />
+            <stop offset="100%" stop-color="#78350f" />
+          </linearGradient>
+          <!-- Gold Trophy Gradient -->
+          <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fef08a" />
+            <stop offset="50%" stop-color="#facc15" />
+            <stop offset="100%" stop-color="#ca8a04" />
+          </linearGradient>
+        </defs>
+
+        <!-- Sky / Meadow Hills -->
+        <path d="M0,0 L1000,0 L1000,115 Q750,80 500,110 Q250,140 0,95 Z" fill="#bae6fd" opacity="0.65" />
+
+        <!-- Swamp Water 1: Top Right (Truth or Fib Swamp) -->
+        <ellipse cx="830" cy="180" rx="145" ry="82" fill="url(#pondGrad)" stroke="#0369a1" stroke-width="5" />
+        <ellipse cx="790" cy="185" rx="34" ry="15" fill="#4ade80" stroke="#15803d" stroke-width="3" />
+        <ellipse cx="875" cy="195" rx="34" ry="15" fill="#4ade80" stroke="#15803d" stroke-width="3" />
+
+        <!-- Swamp Water 2: Bottom Left (Monster Sorting Swamp) -->
+        <ellipse cx="185" cy="405" rx="150" ry="105" fill="url(#pondGrad)" stroke="#0369a1" stroke-width="5" />
+        <!-- Mini Venn Circles illustration in pond -->
+        <circle cx="160" cy="415" r="46" fill="rgba(255,255,255,0.28)" stroke="#ffffff" stroke-width="3" stroke-dasharray="6 4" />
+        <circle cx="210" cy="415" r="46" fill="rgba(255,255,255,0.28)" stroke="#ffffff" stroke-width="3" stroke-dasharray="6 4" />
+
+        <!-- Stream & Gear Lab Pond (Center Bottom) -->
+        <path d="M475,210 Q515,315 445,420 Q415,470 500,480 Q585,485 565,410 Q545,310 535,210 Z" fill="url(#pondGrad)" stroke="#0369a1" stroke-width="4" />
+
+        <!-- Winding Stepping Stone Trail -->
+        <path
+          d="M 115,175 C 220,175 310,165 405,165 C 480,165 440,265 515,265 C 615,265 730,245 815,255 C 865,265 740,340 600,335 C 450,330 330,305 295,380 C 265,445 360,505 495,500 C 610,495 660,415 730,415 C 800,415 835,455 885,465"
+          fill="none"
+          stroke="#fef08a"
+          stroke-width="28"
+          stroke-linecap="round"
+          stroke-dasharray="22 18"
+          opacity="0.9"
+        />
+        <path
+          d="M 115,175 C 220,175 310,165 405,165 C 480,165 440,265 515,265 C 615,265 730,245 815,255 C 865,265 740,340 600,335 C 450,330 330,305 295,380 C 265,445 360,505 495,500 C 610,495 660,415 730,415 C 800,415 835,455 885,465"
+          fill="none"
+          stroke="#b45309"
+          stroke-width="4"
+          stroke-linecap="round"
+          stroke-dasharray="6 14"
+        />
+
+        <!-- Wooden Bridge at Station 2 -->
+        <rect x="462" y="242" width="106" height="44" rx="10" fill="url(#woodGrad)" stroke="#451a03" stroke-width="4" />
+        <line x1="482" y1="242" x2="482" y2="286" stroke="#451a03" stroke-width="3" />
+        <line x1="504" y1="242" x2="504" y2="286" stroke="#451a03" stroke-width="3" />
+        <line x1="526" y1="242" x2="526" y2="286" stroke="#451a03" stroke-width="3" />
+        <line x1="548" y1="242" x2="548" y2="286" stroke="#451a03" stroke-width="3" />
+
+        <!-- Castle Illustration at Station 6 -->
+        <g transform="translate(685, 345)">
+          <rect x="15" y="25" width="90" height="55" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="4" />
+          <rect x="5" y="10" width="26" height="70" rx="3" fill="#94a3b8" stroke="#334155" stroke-width="4" />
+          <rect x="89" y="10" width="26" height="70" rx="3" fill="#94a3b8" stroke="#334155" stroke-width="4" />
+          <path d="M45,80 L45,50 A15,15 0 0,1 75,50 L75,80 Z" fill="#78350f" stroke="#334155" stroke-width="3" />
+        </g>
+
+        <!-- Golden Brain Trophy Pedestal at Finish -->
+        <g transform="translate(860, 415)">
+          <rect x="10" y="65" width="70" height="24" rx="6" fill="#d97706" stroke="#78350f" stroke-width="4" />
+          <path d="M28,65 L35,45 L55,45 L62,65 Z" fill="url(#goldGrad)" stroke="#78350f" stroke-width="3" />
+          <ellipse cx="45" cy="28" rx="26" ry="20" fill="url(#goldGrad)" stroke="#78350f" stroke-width="3" />
+          <!-- Cool Sunglasses on Brain Trophy -->
+          <rect x="27" y="21" width="16" height="10" rx="3" fill="#0f172a" />
+          <rect x="47" y="21" width="16" height="10" rx="3" fill="#0f172a" />
+          <line x1="43" y1="25" x2="47" y2="25" stroke="#0f172a" stroke-width="3" />
+        </g>
+      </svg>
+
+      <!-- INTERACTIVE STATION NODES OVERLAY (Positioned by % for seamless responsiveness) -->
+      <div id="board-nodes-layer" class="absolute inset-0">
+        <!-- START NODE: Detective Hamster -->
+        <div
+          style="left: 11%; top: 27%;"
+          class=" -translate-x-1/2 -translate-y-1/2 absolute flex flex-col items-center pointer-events-none"
+        >
+          <div class="text-3xl sm:text-5xl animate-float drop-shadow-md">🐹🔍</div>
+          <span class="bg-red-600 text-white font-display font-bold text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full border-2 border-amber-950 shadow">
+            START!
+          </span>
+        </div>
+
+        <!-- Station 1: Pattern Pathway -->
+        <button
+          id="node-0"
+          onclick="handleNodeClick(0)"
+          style="left: 36%; top: 25%;"
+          class="node-btn -translate-x-1/2 -translate-y-1/2 absolute group flex flex-col items-center focus:outline-none"
+        >
+          <span class="node-ring hidden absolute -inset-2 rounded-full bg-yellow-300 animate-pulse-ring"></span>
+          <div class="relative bg-amber-100 border-4 border-amber-900 rounded-2xl px-2 py-1 sm:px-3 sm:py-1.5 shadow-lg flex flex-col items-center transition-transform group-hover:scale-110">
+            <span class="text-xl sm:text-3xl">🐵🍌</span>
+            <span class="font-display font-bold text-[10px] sm:text-xs text-amber-950 whitespace-nowrap">1. Pattern Path</span>
+            <span class="node-badge hidden absolute -top-2 -right-2 bg-emerald-500 text-white text-xs font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white">✓</span>
+          </div>
+        </button>
+
+        <!-- Station 2: Deduction Bridge -->
+        <button
+          id="node-1"
+          onclick="handleNodeClick(1)"
+          style="left: 51%; top: 47%;"
+          class="node-btn -translate-x-1/2 -translate-y-1/2 absolute group flex flex-col items-center focus:outline-none"
+        >
+          <span class="node-ring hidden absolute -inset-2 rounded-full bg-yellow-300 animate-pulse-ring"></span>
+          <div class="relative bg-amber-100 border-4 border-amber-900 rounded-2xl px-2 py-1 sm:px-3 sm:py-1.5 shadow-lg flex flex-col items-center transition-transform group-hover:scale-110">
+            <span class="text-xl sm:text-3xl">🎩🐉</span>
+            <span class="font-display font-bold text-[10px] sm:text-xs text-amber-950 whitespace-nowrap">2. Hat Bridge</span>
+            <span class="node-badge hidden absolute -top-2 -right-2 bg-emerald-500 text-white text-xs font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white">✓</span>
+          </div>
+        </button>
+
+        <!-- Station 3: Truth or Fib Swamp -->
+        <button
+          id="node-2"
+          onclick="handleNodeClick(2)"
+          style="left: 82%; top: 34%;"
+          class="node-btn -translate-x-1/2 -translate-y-1/2 absolute group flex flex-col items-center focus:outline-none"
+        >
+          <span class="node-ring hidden absolute -inset-2 rounded-full bg-yellow-300 animate-pulse-ring"></span>
+          <div class="relative bg-amber-100 border-4 border-amber-900 rounded-2xl px-2 py-1 sm:px-3 sm:py-1.5 shadow-lg flex flex-col items-center transition-transform group-hover:scale-110">
+            <span class="text-xl sm:text-3xl">🐸🗝️</span>
+            <span class="font-display font-bold text-[10px] sm:text-xs text-amber-950 whitespace-nowrap">3. Frog Swamp</span>
+            <span class="node-badge hidden absolute -top-2 -right-2 bg-emerald-500 text-white text-xs font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white">✓</span>
+          </div>
+        </button>
+
+        <!-- Station 4: Monster Sorting Swamp -->
+        <button
+          id="node-3"
+          onclick="handleNodeClick(3)"
+          style="left: 22%; top: 69%;"
+          class="node-btn -translate-x-1/2 -translate-y-1/2 absolute group flex flex-col items-center focus:outline-none"
+        >
+          <span class="node-ring hidden absolute -inset-2 rounded-full bg-yellow-300 animate-pulse-ring"></span>
+          <div class="relative bg-amber-100 border-4 border-amber-900 rounded-2xl px-2 py-1 sm:px-3 sm:py-1.5 shadow-lg flex flex-col items-center transition-transform group-hover:scale-110">
+            <span class="text-xl sm:text-3xl">👾⭕</span>
+            <span class="font-display font-bold text-[10px] sm:text-xs text-amber-950 whitespace-nowrap">4. Monster Venn</span>
+            <span class="node-badge hidden absolute -top-2 -right-2 bg-emerald-500 text-white text-xs font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white">✓</span>
+          </div>
+        </button>
+
+        <!-- Station 5: Cog & Gear Lab -->
+        <button
+          id="node-4"
+          onclick="handleNodeClick(4)"
+          style="left: 49%; top: 82%;"
+          class="node-btn -translate-x-1/2 -translate-y-1/2 absolute group flex flex-col items-center focus:outline-none"
+        >
+          <span class="node-ring hidden absolute -inset-2 rounded-full bg-yellow-300 animate-pulse-ring"></span>
+          <div class="relative bg-amber-100 border-4 border-amber-900 rounded-2xl px-2 py-1 sm:px-3 sm:py-1.5 shadow-lg flex flex-col items-center transition-transform group-hover:scale-110">
+            <span class="text-xl sm:text-3xl">🐙⚙️</span>
+            <span class="font-display font-bold text-[10px] sm:text-xs text-amber-950 whitespace-nowrap">5. Gear Lab</span>
+            <span class="node-badge hidden absolute -top-2 -right-2 bg-emerald-500 text-white text-xs font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white">✓</span>
+          </div>
+        </button>
+
+        <!-- Station 6: Code-Breaker Castle -->
+        <button
+          id="node-5"
+          onclick="handleNodeClick(5)"
+          style="left: 73%; top: 72%;"
+          class="node-btn -translate-x-1/2 -translate-y-1/2 absolute group flex flex-col items-center focus:outline-none"
+        >
+          <span class="node-ring hidden absolute -inset-2 rounded-full bg-yellow-300 animate-pulse-ring"></span>
+          <div class="relative bg-amber-100 border-4 border-amber-900 rounded-2xl px-2 py-1 sm:px-3 sm:py-1.5 shadow-lg flex flex-col items-center transition-transform group-hover:scale-110">
+            <span class="text-xl sm:text-3xl">🏰🔐</span>
+            <span class="font-display font-bold text-[10px] sm:text-xs text-amber-950 whitespace-nowrap">6. Code Castle</span>
+            <span class="node-badge hidden absolute -top-2 -right-2 bg-emerald-500 text-white text-xs font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white">✓</span>
+          </div>
+        </button>
+
+        <!-- FINISH: Golden Brain Trophy -->
+        <div
+          style="left: 90%; top: 84%;"
+          class="-translate-x-1/2 -translate-y-1/2 absolute flex flex-col items-center pointer-events-none"
+        >
+          <span class="bg-yellow-400 text-amber-950 font-display font-bold text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full border-2 border-amber-950 shadow mt-10">
+            🏆 FINISH!
+          </span>
+        </div>
+
+        <!-- PLAYER PAWN TOKEN (Moves smoothly across board coordinates) -->
+        <div
+          id="player-pawn"
+          style="left: 11%; top: 32%; transition: left 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);"
+          class="-translate-x-1/2 -translate-y-1/2 absolute z-20 pointer-events-none"
+        >
+          <svg id="pawn-svg" class="w-10 h-12 sm:w-12 sm:h-14 drop-shadow-xl" viewBox="0 0 60 75">
+            <ellipse cx="30" cy="68" rx="18" ry="6" fill="rgba(0,0,0,0.3)" />
+            <path d="M14,64 C14,46 22,40 24,33 L36,33 C38,40 46,46 46,64 Z" fill="#ef4444" stroke="#1e293b" stroke-width="4" />
+            <circle cx="30" cy="21" r="13" fill="#ef4444" stroke="#1e293b" stroke-width="4" />
+            <circle cx="26" cy="17" r="3.5" fill="rgba(255,255,255,0.65)" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM DETECTIVE HAMSTER DIALOGUE & ACTION BAR -->
+    <div class="w-full mt-3 bg-amber-50 border-4 border-amber-900 rounded-3xl p-3 sm:p-4 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3 w-full sm:w-auto">
+        <!-- Detective Hamster Portrait -->
+        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-200 border-4 border-amber-800 flex items-center justify-center text-3xl sm:text-4xl shrink-0 shadow-inner">
+          🐹
+        </div>
+        <div>
+          <span class="inline-block bg-amber-800 text-amber-100 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md mb-0.5">
+            Detective Pippin Says:
+          </span>
+          <p id="hamster-dialogue" class="text-sm sm:text-base md:text-lg font-bold text-slate-800 leading-snug">
+            "Grab your magnifying glass! Tap Station 1: Pattern Pathway to begin our quest!"
+          </p>
+        </div>
+      </div>
+
+      <button
+        id="play-current-btn"
+        onclick="openCurrentStation()"
+        class="btn-toy w-full sm:w-auto shrink-0 bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-white font-display font-bold text-base sm:text-lg px-6 py-3 rounded-2xl border-4 border-emerald-950 shadow-lg flex items-center justify-center gap-2"
+      >
+        <span>PLAY STATION 1</span>
+        <span>▶</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: WELCOME & PAWN PICKER                                        -->
+  <!-- ===================================================================== -->
+  <div id="intro-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div class="modal-pop bg-amber-50 border-8 border-amber-800 rounded-3xl max-w-lg w-full p-5 sm:p-7 text-center shadow-2xl relative">
+      <div class="text-5xl sm:text-6xl mb-2 animate-float">🐹🔍</div>
+      <h2 class="text-2xl sm:text-4xl font-bold text-amber-500 title-3d mb-2">
+        THE WACKY LOGIC QUEST!
+      </h2>
+      <p class="text-slate-700 font-bold text-sm sm:text-base mb-5">
+        Help Detective Pippin solve <span class="text-amber-700 underline">6 wacky brain puzzles</span> across the island to win the <span class="text-amber-600 font-black">Golden Brain Trophy!</span>
+      </p>
+
+      <!-- Choose Pawn Color -->
+      <div class="bg-amber-100/90 border-4 border-amber-300 rounded-2xl p-4 mb-6">
+        <p class="font-display font-bold text-amber-950 text-base sm:text-lg mb-3">
+          Pick Your Detective Pawn:
+        </p>
+        <div class="flex justify-center gap-3 sm:gap-4" id="pawn-picker">
+          <button onclick="selectPawn('#ef4444', this)" class="pawn-choice ring-4 ring-amber-950 scale-110 bg-red-500 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border-4 border-white shadow-md transition-transform" aria-label="Red Pawn"></button>
+          <button onclick="selectPawn('#3b82f6', this)" class="pawn-choice bg-blue-500 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border-4 border-white shadow-md transition-transform" aria-label="Blue Pawn"></button>
+          <button onclick="selectPawn('#eab308', this)" class="pawn-choice bg-yellow-400 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border-4 border-white shadow-md transition-transform" aria-label="Yellow Pawn"></button>
+          <button onclick="selectPawn('#22c55e', this)" class="pawn-choice bg-green-500 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border-4 border-white shadow-md transition-transform" aria-label="Green Pawn"></button>
+        </div>
+      </div>
+
+      <button
+        onclick="startGame()"
+        class="btn-toy w-full bg-gradient-to-b from-amber-400 to-orange-500 text-amber-950 font-display font-bold text-xl sm:text-2xl py-3.5 rounded-2xl border-4 border-amber-950 shadow-xl"
+      >
+        LET'S SOLVE IT! 🚀
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: ACTIVE PUZZLE STAGE                                          -->
+  <!-- ===================================================================== -->
+  <div id="puzzle-modal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-30 flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="modal-pop bg-amber-50 border-8 border-amber-900 rounded-3xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl relative my-auto">
+      <!-- Modal Top Header -->
+      <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b-4 border-amber-200">
+        <div class="flex items-center gap-2">
+          <span id="puzzle-icon" class="text-2xl sm:text-4xl">🐵</span>
+          <div>
+            <span id="puzzle-subtitle" class="text-xs font-black uppercase tracking-wider text-amber-700 block">Station 1 of 6</span>
+            <h2 id="puzzle-title" class="text-xl sm:text-3xl font-bold text-slate-900 leading-tight">Pattern Pathway</h2>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            onclick="openBrainBoost()"
+            class="btn-toy bg-purple-600 hover:bg-purple-500 text-white font-display font-bold text-xs sm:text-sm px-3 py-2 rounded-xl border-2 border-purple-950 shadow"
+          >
+            🧠 Clue
+          </button>
+          <button
+            onclick="closePuzzleModal()"
+            class="btn-toy bg-rose-500 hover:bg-rose-400 text-white font-display font-bold text-sm sm:text-base w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-2 border-rose-950 shadow flex items-center justify-center"
+            aria-label="Back to Map"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Puzzle Body Injected via JS -->
+      <div id="puzzle-content" class="min-h-[260px] flex flex-col justify-between"></div>
+
+      <!-- Live Feedback Banner inside Puzzle -->
+      <div id="puzzle-feedback" class="hidden mt-4 p-3 rounded-2xl border-4 font-bold text-center text-sm sm:text-base transition-all"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: BRAIN BOOST HINT CARD                                        -->
+  <!-- ===================================================================== -->
+  <div id="boost-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div class="modal-pop bg-gradient-to-b from-purple-100 to-fuchsia-100 border-8 border-purple-800 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl">
+      <div class="inline-block bg-yellow-300 border-4 border-purple-900 rounded-full px-4 py-1 font-display font-bold text-purple-950 text-sm mb-3">
+        ⚡ BRAIN BOOST CARD! ⚡
+      </div>
+      <div class="text-5xl mb-3">🧠✨</div>
+      <h3 class="font-display text-2xl font-bold text-purple-950 mb-2">Detective Clue:</h3>
+      <p id="boost-text" class="text-slate-800 font-bold text-base sm:text-lg bg-white/90 border-4 border-purple-300 rounded-2xl p-4 mb-5">
+        Look carefully at what repeats over and over!
+      </p>
+      <button
+        onclick="closeBrainBoost()"
+        class="btn-toy w-full bg-purple-600 hover:bg-purple-500 text-white font-display font-bold text-lg py-3 rounded-2xl border-4 border-purple-950 shadow-lg"
+      >
+        GOT IT! THANKS! 👍
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: GRAND FINALE - THE GOLDEN BRAIN TROPHY                       -->
+  <!-- ===================================================================== -->
+  <div id="victory-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div class="modal-pop bg-gradient-to-b from-amber-100 via-yellow-50 to-amber-200 border-8 border-amber-700 rounded-3xl max-w-lg w-full p-6 sm:p-8 text-center shadow-2xl">
+      <div class="inline-block bg-emerald-500 text-white font-display font-bold text-xs sm:text-sm px-4 py-1 rounded-full border-2 border-emerald-900 mb-3">
+        QUEST COMPLETE! 6 / 6 SOLVED!
+      </div>
+
+      <!-- Animated Cool Golden Brain Trophy SVG -->
+      <div class="flex justify-center my-2 animate-float">
+        <svg class="w-36 h-36 sm:w-44 sm:h-44 drop-shadow-2xl" viewBox="0 0 160 160">
+          <!-- Glow Rays -->
+          <circle cx="80" cy="65" r="55" fill="#fef08a" opacity="0.6" />
+          <!-- Trophy Base -->
+          <rect x="42" y="130" width="76" height="20" rx="6" fill="#92400e" stroke="#451a03" stroke-width="4" />
+          <rect x="52" y="120" width="56" height="12" rx="4" fill="#f59e0b" stroke="#451a03" stroke-width="3" />
+          <path d="M65,120 L70,95 L90,95 L95,120 Z" fill="#facc15" stroke="#451a03" stroke-width="4" />
+          <!-- Brain Body -->
+          <path d="M45,70 C32,70 28,50 40,42 C38,26 58,18 72,26 C80,16 102,18 108,32 C124,34 128,56 115,68 C122,82 106,96 90,94 L70,94 C54,96 38,84 45,70 Z" fill="#facc15" stroke="#78350f" stroke-width="4" />
+          <!-- Brain Squiggles -->
+          <path d="M55,40 Q65,35 72,44 M88,36 Q98,32 104,42 M52,72 Q65,68 74,76 M86,76 Q96,68 106,74" fill="none" stroke="#ca8a04" stroke-width="3.5" stroke-linecap="round" />
+          <!-- Cool Black Sunglasses -->
+          <rect x="47" y="48" width="28" height="16" rx="5" fill="#0f172a" />
+          <rect x="85" y="48" width="28" height="16" rx="5" fill="#0f172a" />
+          <line x1="75" y1="53" x2="85" y2="53" stroke="#0f172a" stroke-width="4" />
+          <line x1="52" y1="52" x2="60" y2="52" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="90" y1="52" x2="98" y2="52" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
+          <!-- Big Happy Grin -->
+          <path d="M64,74 Q80,88 96,74 Z" fill="#ffffff" stroke="#78350f" stroke-width="3" />
+        </svg>
+      </div>
+
+      <h2 class="text-3xl sm:text-4xl font-bold text-amber-500 title-3d mb-2">
+        THE BRAIN TROPHY!
+      </h2>
+      <p class="text-slate-800 font-bold text-base sm:text-lg mb-5">
+        Woohoo! You outsmarted the monkeys, dragons, frogs, monsters, gears, and castle locks! You are officially a <span class="text-amber-800 font-black">Master Logic Detective!</span>
+      </p>
+
+      <button
+        onclick="resetGameWithNewPuzzles()"
+        class="btn-toy w-full bg-gradient-to-b from-emerald-400 to-emerald-600 text-white font-display font-bold text-xl py-3.5 rounded-2xl border-4 border-emerald-950 shadow-xl"
+      >
+        PLAY AGAIN (NEW PUZZLES!) 🔄
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT GAME ENGINE & PUZZLE GENERATORS                            -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * SOUND ENGINE (Tone.js with safe fallback)
+     * Generates comical, tactile cartoon sound effects without external audio files.
+     */
+    const SoundFX = {
+      enabled: true,
+      initialized: false,
+      synth: null,
+
+      init() {
+        if (this.initialized) return;
+        try {
+          if (window.Tone) {
+            Tone.start();
+            this.synth = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.02, decay: 0.15, sustain: 0.1, release: 0.3 }
+            }).toDestination();
+            this.synth.volume.value = -6;
+          }
+          this.initialized = true;
+        } catch (e) {
+          console.warn('Audio init skipped:', e);
+        }
+      },
+
+      playClick() {
+        if (!this.enabled) return;
+        this.init();
+        if (this.synth) this.synth.triggerAttackRelease('C5', '16n');
+      },
+
+      playHop() {
+        if (!this.enabled) return;
+        this.init();
+        if (this.synth) {
+          const now = Tone.now();
+          this.synth.triggerAttackRelease('E4', '16n', now);
+          this.synth.triggerAttackRelease('G4', '16n', now + 0.08);
+        }
+      },
+
+      playWrong() {
+        if (!this.enabled) return;
+        this.init();
+        if (this.synth) {
+          const now = Tone.now();
+          this.synth.triggerAttackRelease('Eb3', '8n', now);
+          this.synth.triggerAttackRelease('D3', '4n', now + 0.14);
+        }
+      },
+
+      playCorrect() {
+        if (!this.enabled) return;
+        this.init();
+        if (this.synth) {
+          const now = Tone.now();
+          this.synth.triggerAttackRelease('C5', '16n', now);
+          this.synth.triggerAttackRelease('E5', '16n', now + 0.09);
+          this.synth.triggerAttackRelease('G5', '16n', now + 0.18);
+          this.synth.triggerAttackRelease('C6', '8n', now + 0.27);
+        }
+      },
+
+      playBoost() {
+        if (!this.enabled) return;
+        this.init();
+        if (this.synth) {
+          const now = Tone.now();
+          ['A4', 'C#5', 'E5', 'A5'].forEach((note, idx) => {
+            this.synth.triggerAttackRelease(note, '16n', now + idx * 0.06);
+          });
+        }
+      },
+
+      playVictory() {
+        if (!this.enabled) return;
+        this.init();
+        if (this.synth) {
+          const now = Tone.now();
+          const fanfare = [
+            { note: 'C5', time: 0, dur: '8n' },
+            { note: 'E5', time: 0.14, dur: '8n' },
+            { note: 'G5', time: 0.28, dur: '8n' },
+            { note: 'C6', time: 0.45, dur: '4n' },
+            { note: 'G5', time: 0.72, dur: '8n' },
+            { note: 'C6', time: 0.9, dur: '2n' }
+          ];
+          fanfare.forEach(n => this.synth.triggerAttackRelease(n.note, n.dur, now + n.time));
+        }
+      }
+    };
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      const btn = document.getElementById('sound-btn');
+      btn.textContent = SoundFX.enabled ? '🔊' : '🔇';
+      if (SoundFX.enabled) SoundFX.playClick();
+    }
+
+    /**
+     * GAME STATE & BOARD COORDINATES
+     */
+    const BOARD_COORDS = [
+      { left: '36%', top: '31%' }, // Station 1: Pattern Pathway
+      { left: '51%', top: '53%' }, // Station 2: Deduction Bridge
+      { left: '82%', top: '40%' }, // Station 3: Truth or Fib Swamp
+      { left: '22%', top: '75%' }, // Station 4: Monster Sorting Swamp
+      { left: '49%', top: '87%' }, // Station 5: Cog & Gear Lab
+      { left: '73%', top: '78%' }  // Station 6: Code-Breaker Castle
+    ];
+
+    const FINISH_COORD = { left: '90%', top: '88%' };
+
+    const GameState = {
+      currentStation: 0,
+      solved: [false, false, false, false, false, false],
+      boostsLeft: 3,
+      variantSeed: 0,
+      pawnColor: '#ef4444',
+      // Temporary state for interactive multi-step stations
+      stationData: {}
+    };
+
+    /**
+     * PAWN SELECTION & GAME START
+     */
+    function selectPawn(color, btnEl) {
+      SoundFX.playClick();
+      GameState.pawnColor = color;
+      document.querySelectorAll('.pawn-choice').forEach(b => {
+        b.classList.remove('ring-4', 'ring-amber-950', 'scale-110');
+      });
+      btnEl.classList.add('ring-4', 'ring-amber-950', 'scale-110');
+
+      // Update Pawn SVG fill color
+      const pawnSvg = document.getElementById('pawn-svg');
+      pawnSvg.querySelector('path').setAttribute('fill', color);
+      pawnSvg.querySelector('circle').setAttribute('fill', color);
+    }
+
+    function startGame() {
+      SoundFX.playHop();
+      document.getElementById('intro-modal').classList.add('hidden');
+      movePawnTo(0);
+      updateBoardUI();
+    }
+
+    function movePawnTo(stationIdx) {
+      const pawn = document.getElementById('player-pawn');
+      const target = stationIdx >= 6 ? FINISH_COORD : BOARD_COORDS[stationIdx];
+      pawn.classList.remove('pawn-hopping');
+      void pawn.offsetWidth; // trigger reflow
+      pawn.classList.add('pawn-hopping');
+      pawn.style.left = target.left;
+      pawn.style.top = target.top;
+    }
+
+    function updateBoardUI() {
+      const solvedCount = GameState.solved.filter(Boolean).length;
+      document.getElementById('star-count').textContent = `${solvedCount} / 6`;
+      document.getElementById('boost-count').textContent = GameState.boostsLeft;
+
+      // Update active station rings & solved badges
+      for (let i = 0; i < 6; i++) {
+        const btn = document.getElementById(`node-${i}`);
+        const ring = btn.querySelector('.node-ring');
+        const badge = btn.querySelector('.node-badge');
+
+        if (GameState.solved[i]) {
+          badge.classList.remove('hidden');
+          ring.classList.add('hidden');
+        } else if (i === GameState.currentStation) {
+          ring.classList.remove('hidden');
+        } else {
+          ring.classList.add('hidden');
+        }
+      }
+
+      // Update Detective Hamster dialogue & main CTA button
+      const dialogueEl = document.getElementById('hamster-dialogue');
+      const ctaBtn = document.getElementById('play-current-btn');
+
+      const stationPrompts = [
+        `"Bananas, apples, and triangles! Tap Station 1 to help Bongo the Monkey finish his snack pattern!"`,
+        `"Three goofy creatures are blocking Deduction Bridge! Match their hats using the clues!"`,
+        `"Ribbit! One frog tells the truth and one is fibbing. Who has the Golden Bridge Key?"`,
+        `"Splash! Sort the silly swamp monsters into HORNS, SPOTS, or BOTH!"`,
+        `"Ollie the Octopus got tangled in the gears! Which way does the last gear spin?"`,
+        `"Crack the secret symbol code on Castle Gate #6 to claim the Golden Brain Trophy!"`
+      ];
+
+      if (solvedCount < 6) {
+        dialogueEl.textContent = stationPrompts[GameState.currentStation];
+        ctaBtn.innerHTML = `<span>PLAY STATION ${GameState.currentStation + 1}</span><span>▶</span>`;
+      } else {
+        dialogueEl.textContent = `"INCREDIBLE WORK, DETECTIVE! You solved every puzzle on the board!"`;
+        ctaBtn.innerHTML = `<span>CLAIM BRAIN TROPHY!</span><span>🏆</span>`;
+      }
+    }
+
+    function handleNodeClick(idx) {
+      SoundFX.playClick();
+      // Allow playing current station, any already solved station, or jumping sequentially
+      if (idx > GameState.currentStation && !GameState.solved[idx]) {
+        SoundFX.playWrong();
+        const dialogueEl = document.getElementById('hamster-dialogue');
+        dialogueEl.textContent = `"Hold your magnifying glass! Let's solve Station ${GameState.currentStation + 1} first before jumping ahead!"`;
+        return;
+      }
+      GameState.currentStation = idx;
+      movePawnTo(idx);
+      updateBoardUI();
+      setTimeout(() => openStationModal(idx), 320);
+    }
+
+    function openCurrentStation() {
+      SoundFX.playClick();
+      if (GameState.solved.every(Boolean)) {
+        triggerGrandFinale();
+        return;
+      }
+      movePawnTo(GameState.currentStation);
+      setTimeout(() => openStationModal(GameState.currentStation), 280);
+    }
+
+    /**
+     * BRAIN BOOST HINT SYSTEM
+     */
+    function openBrainBoost() {
+      SoundFX.playBoost();
+      const hints = [
+        [
+          "Say the pattern out loud like a song: 'Banana, Apple, Triangle — Banana, Apple, ...' What comes right after Apple?",
+          "Count how many items repeat before starting over: 'Robot, Rocket, Star — Robot, Rocket, ...'"
+        ],
+        [
+          "Start with the easiest clue! Clue #2 tells you Sparky the Dragon's exact hat. Then use Clue #1 to see which hat Barnaby CANNOT wear!",
+          "Read Clue #2 first to lock in Pip's hat! Then check which color Barnaby hates."
+        ],
+        [
+          "Check Gloop's statement first: 'We are both frogs!' Is that true? YES! That means Gloop is the Truth-Teller, so Bloop must be the Fibber!",
+          "Look at Bloop's statement: '2 + 2 = 5!' That's obviously a FIB! So Gloop must be telling the TRUTH!"
+        ],
+        [
+          "Look at each monster's head and tummy! If it has horns AND polka-dots, put it in the middle overlap called 'BOTH!'",
+          "No spots? Put it in HORNS! No horns? Put it in SPOTS! Both horns and spots? Put it in the middle!"
+        ],
+        [
+          "Touching gears always spin in OPPOSITE directions! Gear 1 goes Clockwise (↻), so Gear 2 goes Counter-Clockwise (↺), which means Gear 3 goes...",
+          "Follow the chain one gear at a time: ↻ (Gear 1) → ↺ (Gear 2) → ↻ (Gear 3) → ↺ (Gear 4)!"
+        ],
+        [
+          "Replace each shape with its number from the stone tablet, then add them up carefully on your fingers!",
+          "Match the colors and shapes to the numbers on the top sign, then add them together to unlock the gate!"
+        ]
+      ];
+
+      const v = GameState.variantSeed % 2;
+      const hintText = hints[GameState.currentStation][v];
+
+      if (GameState.boostsLeft > 0 && !GameState.stationData.boostUsedThisStation) {
+        GameState.boostsLeft--;
+        GameState.stationData.boostUsedThisStation = true;
+        document.getElementById('boost-count').textContent = GameState.boostsLeft;
+      }
+
+      document.getElementById('boost-text').textContent = hintText;
+      document.getElementById('boost-modal').classList.remove('hidden');
+    }
+
+    function closeBrainBoost() {
+      SoundFX.playClick();
+      document.getElementById('boost-modal').classList.add('hidden');
+    }
+
+    /**
+     * PUZZLE STATION RENDERERS (All 6 Stations with 2 Replayable Variants Each)
+     */
+    function openStationModal(idx) {
+      GameState.stationData = { boostUsedThisStation: false };
+      const modal = document.getElementById('puzzle-modal');
+      const feedback = document.getElementById('puzzle-feedback');
+      feedback.classList.add('hidden');
+      modal.classList.remove('hidden');
+
+      const builders = [
+        renderStation1Pattern,
+        renderStation2Deduction,
+        renderStation3TruthFib,
+        renderStation4MonsterVenn,
+        renderStation5GearLab,
+        renderStation6CodeCastle
+      ];
+      builders[idx]();
+    }
+
+    function closePuzzleModal() {
+      SoundFX.playClick();
+      document.getElementById('puzzle-modal').classList.add('hidden');
+    }
+
+    function showFeedback(isSuccess, message) {
+      const fb = document.getElementById('puzzle-feedback');
+      fb.classList.remove('hidden', 'bg-rose-100', 'border-rose-500', 'text-rose-900', 'bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'animate-wiggle');
+      void fb.offsetWidth;
+
+      if (isSuccess) {
+        SoundFX.playCorrect();
+        fb.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+        fb.innerHTML = `🎉 ${message}`;
+      } else {
+        SoundFX.playWrong();
+        fb.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'animate-wiggle');
+        fb.innerHTML = `🤪 ${message}`;
+      }
+    }
+
+    function completeCurrentStation(stationIdx) {
+      GameState.solved[stationIdx] = true;
+      updateBoardUI();
+
+      setTimeout(() => {
+        document.getElementById('puzzle-modal').classList.add('hidden');
+        if (GameState.solved.every(Boolean)) {
+          movePawnTo(6);
+          setTimeout(triggerGrandFinale, 700);
+        } else {
+          // Advance to next unsolved station
+          const nextIdx = GameState.solved.findIndex(s => !s);
+          GameState.currentStation = nextIdx;
+          movePawnTo(nextIdx);
+          updateBoardUI();
+        }
+      }, 1350);
+    }
+
+    /* -----------------------------------------------------------------------
+       STATION 1: PATTERN PATHWAY (Bongo the Monkey's Fruit & Shape Sequence)
+    ----------------------------------------------------------------------- */
+    function renderStation1Pattern() {
+      document.getElementById('puzzle-icon').textContent = '🐵';
+      document.getElementById('puzzle-subtitle').textContent = 'Station 1 of 6';
+      document.getElementById('puzzle-title').textContent = 'Pattern Pathway';
+
+      const v = GameState.variantSeed % 2;
+      const puzzle = v === 0
+        ? {
+            story: `"Ooh-ooh! Help Bongo cross the stepping stones! What comes next in this ABC pattern?"`,
+            seq: [
+              { emoji: '🍌', label: 'Banana' },
+              { emoji: '🍎', label: 'Apple' },
+              { emoji: '🔺', label: 'Triangle' },
+              { emoji: '🍌', label: 'Banana' },
+              { emoji: '🍎', label: 'Apple' }
+            ],
+            answer: 'Triangle',
+            options: [
+              { emoji: '🍌', label: 'Banana' },
+              { emoji: '🔺', label: 'Triangle' },
+              { emoji: '🍍', label: 'Pineapple' }
+            ]
+          }
+        : {
+            story: `"Bongo is building a space bridge! What comes next in this repeating pattern?"`,
+            seq: [
+              { emoji: '🤖', label: 'Robot' },
+              { emoji: '🚀', label: 'Rocket' },
+              { emoji: '⭐', label: 'Star' },
+              { emoji: '🤖', label: 'Robot' },
+              { emoji: '🚀', label: 'Rocket' }
+            ],
+            answer: 'Star',
+            options: [
+              { emoji: '⭐', label: 'Star' },
+              { emoji: '🤖', label: 'Robot' },
+              { emoji: '🍕', label: 'Pizza' }
+            ]
+          };
+
+      const stonesHTML = puzzle.seq.map(item => `
+        <div class="bg-amber-200 border-4 border-amber-800 rounded-2xl p-2 sm:p-3 flex flex-col items-center min-w-[54px] sm:min-w-[74px] shadow">
+          <span class="text-2xl sm:text-4xl">${item.emoji}</span>
+          <span class="text-[10px] sm:text-xs font-extrabold text-amber-950 mt-1">${item.label}</span>
+        </div>
+      `).join('');
+
+      const optionsHTML = puzzle.options.map(opt => `
+        <button
+          onclick="checkStation1('${opt.label}', '${puzzle.answer}')"
+          class="btn-toy bg-white hover:bg-yellow-100 border-4 border-amber-900 rounded-2xl p-3 sm:p-4 flex flex-col items-center shadow-lg min-w-[92px] sm:min-w-[115px]"
+        >
+          <span class="text-3xl sm:text-5xl mb-1">${opt.emoji}</span>
+          <span class="font-display font-bold text-sm sm:text-base text-slate-800">${opt.label}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('puzzle-content').innerHTML = `
+        <div class="bg-emerald-100 border-4 border-emerald-700 rounded-2xl p-3 sm:p-4 mb-4 flex items-center gap-3">
+          <span class="text-4xl sm:text-5xl animate-float">🐵</span>
+          <p class="font-bold text-emerald-950 text-sm sm:text-base">${puzzle.story}</p>
+        </div>
+
+        <!-- Stepping Stone Row -->
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 my-3">
+          ${stonesHTML}
+          <div id="pattern-mystery-stone" class="bg-yellow-300 border-4 border-dashed border-red-600 rounded-2xl p-2 sm:p-3 flex flex-col items-center min-w-[60px] sm:min-w-[78px] shadow-inner">
+            <span class="text-2xl sm:text-4xl font-display font-black text-red-600">❓</span>
+            <span class="text-[10px] sm:text-xs font-extrabold text-red-800 mt-1">NEXT!</span>
+          </div>
+        </div>
+
+        <!-- Answer Choices -->
+        <div class="mt-4">
+          <p class="text-center font-display font-bold text-amber-900 text-sm sm:text-base mb-3">Tap the missing stepping stone:</p>
+          <div class="flex flex-wrap justify-center gap-3 sm:gap-5">
+            ${optionsHTML}
+          </div>
+        </div>
+      `;
+    }
+
+    function checkStation1(chosen, correct) {
+      if (chosen === correct) {
+        const mystery = document.getElementById('pattern-mystery-stone');
+        mystery.classList.remove('border-dashed', 'border-red-600', 'bg-yellow-300');
+        mystery.classList.add('bg-emerald-300', 'border-emerald-800');
+        mystery.innerHTML = `<span class="text-2xl sm:text-4xl">✅</span><span class="text-xs font-black text-emerald-950 mt-1">${correct}!</span>`;
+        showFeedback(true, `Bongo does a backflip! "${correct}" completes the pattern!`);
+        completeCurrentStation(0);
+      } else {
+        showFeedback(false, `Bongo scratched his head! "${chosen}" breaks the pattern—try saying it out loud!`);
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       STATION 2: DEDUCTION BRIDGE (Match the Hats to the 3 Goofy Creatures)
+    ----------------------------------------------------------------------- */
+    function renderStation2Deduction() {
+      document.getElementById('puzzle-icon').textContent = '🎩';
+      document.getElementById('puzzle-subtitle').textContent = 'Station 2 of 6';
+      document.getElementById('puzzle-title').textContent = 'Deduction Bridge';
+
+      const v = GameState.variantSeed % 2;
+      const config = v === 0
+        ? {
+            clues: [
+              'Clue 1: Barnaby the Owl HATES the Blue Cap!',
+              'Clue 2: Sparky the Dragon is wearing the Fancy Top Hat!',
+              'Clue 3: Every creature wears a DIFFERENT hat!'
+            ],
+            solution: { pip: 'blue', sparky: 'top', barnaby: 'cowboy' }
+          }
+        : {
+            clues: [
+              'Clue 1: Pip the Monster is wearing the Fancy Top Hat!',
+              'Clue 2: Barnaby the Owl refuses to wear the Explorer Hat!',
+              'Clue 3: Every creature wears a DIFFERENT hat!'
+            ],
+            solution: { pip: 'top', sparky: 'cowboy', barnaby: 'blue' }
+          };
+
+      GameState.stationData.deduction = {
+        assignments: { pip: 'none', sparky: 'none', barnaby: 'none' },
+        solution: config.solution
+      };
+
+      const cluesHTML = config.clues.map(c => `<li class="flex items-start gap-2"><span>🔎</span><span>${c}</span></li>`).join('');
+
+      document.getElementById('puzzle-content').innerHTML = `
+        <div class="sign-wood rounded-2xl p-3 sm:p-4 mb-4">
+          <p class="font-display font-bold text-amber-950 text-sm sm:text-base mb-1">Bridge Troll's Hat Rules:</p>
+          <ul class="text-xs sm:text-sm font-extrabold text-amber-900 space-y-1">
+            ${cluesHTML}
+          </ul>
+        </div>
+
+        <p class="text-center font-bold text-slate-700 text-xs sm:text-sm mb-3">
+          Tap each creature to switch their hat until all 3 clues match!
+        </p>
+
+        <!-- 3 Creatures Interactive Cards -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-4">
+          <!-- Pip -->
+          <button onclick="cycleHat('pip')" class="btn-toy bg-purple-100 hover:bg-purple-200 border-4 border-purple-800 rounded-2xl p-2 sm:p-4 flex flex-col items-center shadow">
+            <div id="hat-pip" class="text-3xl sm:text-4xl h-10 flex items-center justify-center">❓</div>
+            <div class="text-4xl sm:text-5xl my-1">👾</div>
+            <span class="font-display font-bold text-xs sm:text-base text-purple-950">Pip</span>
+            <span id="hat-label-pip" class="text-[10px] sm:text-xs font-extrabold text-purple-700 bg-white px-2 py-0.5 rounded-full mt-1">Tap for Hat</span>
+          </button>
+
+          <!-- Sparky -->
+          <button onclick="cycleHat('sparky')" class="btn-toy bg-emerald-100 hover:bg-emerald-200 border-4 border-emerald-800 rounded-2xl p-2 sm:p-4 flex flex-col items-center shadow">
+            <div id="hat-sparky" class="text-3xl sm:text-4xl h-10 flex items-center justify-center">❓</div>
+            <div class="text-4xl sm:text-5xl my-1">🐉</div>
+            <span class="font-display font-bold text-xs sm:text-base text-emerald-950">Sparky</span>
+            <span id="hat-label-sparky" class="text-[10px] sm:text-xs font-extrabold text-emerald-700 bg-white px-2 py-0.5 rounded-full mt-1">Tap for Hat</span>
+          </button>
+
+          <!-- Barnaby -->
+          <button onclick="cycleHat('barnaby')" class="btn-toy bg-sky-100 hover:bg-sky-200 border-4 border-sky-800 rounded-2xl p-2 sm:p-4 flex flex-col items-center shadow">
+            <div id="hat-barnaby" class="text-3xl sm:text-4xl h-10 flex items-center justify-center">❓</div>
+            <div class="text-4xl sm:text-5xl my-1">🦉</div>
+            <span class="font-display font-bold text-xs sm:text-base text-sky-950">Barnaby</span>
+            <span id="hat-label-barnaby" class="text-[10px] sm:text-xs font-extrabold text-sky-700 bg-white px-2 py-0.5 rounded-full mt-1">Tap for Hat</span>
+          </button>
+        </div>
+
+        <button
+          onclick="checkStation2()"
+          class="btn-toy w-full bg-gradient-to-b from-amber-400 to-orange-500 text-amber-950 font-display font-bold text-lg py-3 rounded-2xl border-4 border-amber-950 shadow-lg"
+        >
+          CHECK HATS & CROSS BRIDGE! 🌉
+        </button>
+      `;
+    }
+
+    function cycleHat(who) {
+      SoundFX.playClick();
+      const order = ['top', 'cowboy', 'blue'];
+      const hatInfo = {
+        top: { emoji: '🎩', label: 'Top Hat' },
+        cowboy: { emoji: '🤠', label: 'Explorer Hat' },
+        blue: { emoji: '🧢', label: 'Blue Cap' }
+      };
+
+      const current = GameState.stationData.deduction.assignments[who];
+      const nextIdx = (order.indexOf(current) + 1) % order.length;
+      const nextKey = order[nextIdx];
+
+      GameState.stationData.deduction.assignments[who] = nextKey;
+      document.getElementById(`hat-${who}`).textContent = hatInfo[nextKey].emoji;
+      document.getElementById(`hat-label-${who}`).textContent = hatInfo[nextKey].label;
+    }
+
+    function checkStation2() {
+      const { assignments, solution } = GameState.stationData.deduction;
+      if (assignments.pip === 'none' || assignments.sparky === 'none' || assignments.barnaby === 'none') {
+        showFeedback(false, 'Tap all 3 creatures so everyone gets a hat on their head!');
+        return;
+      }
+
+      const uniqueHats = new Set([assignments.pip, assignments.sparky, assignments.barnaby]);
+      if (uniqueHats.size < 3) {
+        showFeedback(false, 'Oops! Clue 3 says every creature must wear a DIFFERENT hat!');
+        return;
+      }
+
+      if (
+        assignments.pip === solution.pip &&
+        assignments.sparky === solution.sparky &&
+        assignments.barnaby === solution.barnaby
+      ) {
+        showFeedback(true, 'Spot-on deduction! The creatures tip their hats and lower the bridge!');
+        completeCurrentStation(1);
+      } else {
+        showFeedback(false, 'Hmm, one of those hats breaks a clue! Re-read Clue 1 and Clue 2 carefully!');
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       STATION 3: TRUTH OR FIB SWAMP (Lily Pad Frogs)
+    ----------------------------------------------------------------------- */
+    function renderStation3TruthFib() {
+      document.getElementById('puzzle-icon').textContent = '🐸';
+      document.getElementById('puzzle-subtitle').textContent = 'Station 3 of 6';
+      document.getElementById('puzzle-title').textContent = 'Truth or Fib Swamp';
+
+      const v = GameState.variantSeed % 2;
+      const scenario = v === 0
+        ? {
+            rule: 'SWAMP SIGN: One frog ALWAYS tells the TRUTH. One frog ALWAYS tells a FIB!',
+            leftFrog: { name: 'Gloop (Left Frog)', speech: '"We are BOTH green frogs!"' },
+            rightFrog: { name: 'Bloop (Right Frog)', speech: '"Gloop has the Golden Key!"' },
+            question: 'Who is holding the Golden Key?',
+            answer: 'Bloop',
+            choices: [
+              { id: 'Gloop', label: 'Gloop (Left Frog)', emoji: '🐸' },
+              { id: 'Bloop', label: 'Bloop (Right Frog)', emoji: '🐸' }
+            ]
+          }
+        : {
+            rule: 'SWAMP SIGN: One frog ALWAYS tells the TRUTH. One frog ALWAYS tells a FIB!',
+            leftFrog: { name: 'Gloop (Left Frog)', speech: '"I have the Golden Key!"' },
+            rightFrog: { name: 'Bloop (Right Frog)', speech: '"2 + 2 equals 5!"' },
+            question: 'Who is holding the Golden Key?',
+            answer: 'Gloop',
+            choices: [
+              { id: 'Gloop', label: 'Gloop (Left Frog)', emoji: '🐸' },
+              { id: 'Bloop', label: 'Bloop (Right Frog)', emoji: '🐸' }
+            ]
+          };
+
+      document.getElementById('puzzle-content').innerHTML = `
+        <div class="sign-wood rounded-2xl p-3 text-center mb-4">
+          <p class="font-display font-bold text-amber-950 text-sm sm:text-base">📜 ${scenario.rule}</p>
+        </div>
+
+        <!-- Two Lily Pad Frogs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4">
+          <div class="bg-sky-200 border-4 border-sky-700 rounded-2xl p-3 sm:p-4 flex flex-col items-center text-center relative">
+            <div class="bg-white border-3 border-slate-800 rounded-2xl px-3 py-2 font-extrabold text-slate-900 text-sm sm:text-base shadow mb-2">
+              ${scenario.leftFrog.speech}
+            </div>
+            <div class="text-5xl animate-float">🐸</div>
+            <span class="bg-emerald-500 text-white font-display font-bold text-xs px-3 py-0.5 rounded-full border-2 border-emerald-900 mt-1">
+              ${scenario.leftFrog.name}
+            </span>
+          </div>
+
+          <div class="bg-sky-200 border-4 border-sky-700 rounded-2xl p-3 sm:p-4 flex flex-col items-center text-center relative">
+            <div class="bg-white border-3 border-slate-800 rounded-2xl px-3 py-2 font-extrabold text-slate-900 text-sm sm:text-base shadow mb-2">
+              ${scenario.rightFrog.speech}
+            </div>
+            <div class="text-5xl animate-float" style="animation-delay: 0.5s;">🐸</div>
+            <span class="bg-emerald-500 text-white font-display font-bold text-xs px-3 py-0.5 rounded-full border-2 border-emerald-900 mt-1">
+              ${scenario.rightFrog.name}
+            </span>
+          </div>
+        </div>
+
+        <p class="text-center font-display font-bold text-lg text-slate-900 mb-3">🗝️ ${scenario.question}</p>
+        <div class="grid grid-cols-2 gap-3">
+          ${scenario.choices.map(c => `
+            <button
+              onclick="checkStation3('${c.id}', '${scenario.answer}')"
+              class="btn-toy bg-emerald-400 hover:bg-emerald-300 border-4 border-emerald-950 rounded-2xl p-3 font-display font-bold text-base sm:text-lg text-emerald-950 shadow-lg flex items-center justify-center gap-2"
+            >
+              <span class="text-2xl">${c.emoji}</span>
+              <span>${c.label}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function checkStation3(chosen, answer) {
+      if (chosen === answer) {
+        showFeedback(true, `Ribbit-tastic! ${answer} tosses over the shiny Golden Key!`);
+        completeCurrentStation(2);
+      } else {
+        showFeedback(false, `Splash! Check which frog said something obviously true or silly first!`);
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       STATION 4: MONSTER SORTING SWAMP (Interactive Venn Diagram)
+    ----------------------------------------------------------------------- */
+    function renderStation4MonsterVenn() {
+      document.getElementById('puzzle-icon').textContent = '👾';
+      document.getElementById('puzzle-subtitle').textContent = 'Station 4 of 6';
+      document.getElementById('puzzle-title').textContent = 'Monster Sorting Swamp';
+
+      const monsters = [
+        {
+          id: 'm1',
+          name: 'Chomper',
+          color: '#fb923c',
+          horns: true,
+          spots: false,
+          zone: 'horns',
+          placed: false
+        },
+        {
+          id: 'm2',
+          name: 'Gooey',
+          color: '#4ade80',
+          horns: false,
+          spots: true,
+          zone: 'spots',
+          placed: false
+        },
+        {
+          id: 'm3',
+          name: 'Zappy',
+          color: '#60a5fa',
+          horns: true,
+          spots: true,
+          zone: 'both',
+          placed: false
+        }
+      ];
+
+      GameState.stationData.venn = {
+        monsters,
+        selectedId: 'm1'
+      };
+
+      const renderMonsterSVG = (m) => `
+        <svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 80 80">
+          ${m.horns ? `
+            <polygon points="20,25 14,6 30,18" fill="#fef08a" stroke="#78350f" stroke-width="3"/>
+            <polygon points="60,25 66,6 50,18" fill="#fef08a" stroke="#78350f" stroke-width="3"/>
+          ` : ''}
+          <rect x="16" y="18" width="48" height="48" rx="20" fill="${m.color}" stroke="#1e293b" stroke-width="4" />
+          ${m.spots ? `
+            <circle cx="28" cy="52" r="4.5" fill="#9333ea" />
+            <circle cx="52" cy="50" r="5" fill="#9333ea" />
+            <circle cx="40" cy="58" r="4" fill="#9333ea" />
+          ` : ''}
+          <circle cx="32" cy="34" r="6" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+          <circle cx="48" cy="34" r="6" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+          <circle cx="33" cy="34" r="2.5" fill="#0f172a" />
+          <circle cx="49" cy="34" r="2.5" fill="#0f172a" />
+          <path d="M32,45 Q40,51 48,45" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round" />
+        </svg>
+      `;
+
+      const monsterButtons = monsters.map((m, i) => `
+        <button
+          id="venn-monster-${m.id}"
+          onclick="selectVennMonster('${m.id}')"
+          class="btn-toy ${i === 0 ? 'ring-4 ring-amber-500 scale-105' : ''} bg-white border-4 border-slate-800 rounded-2xl p-2 flex flex-col items-center shadow-md"
+        >
+          ${renderMonsterSVG(m)}
+          <span class="font-display font-bold text-xs text-slate-900">${m.name}</span>
+          <span class="text-[10px] font-extrabold text-slate-600">
+            ${m.horns && m.spots ? 'Horns + Spots' : m.horns ? 'Only Horns' : 'Only Spots'}
+          </span>
+        </button>
+      `).join('');
+
+      document.getElementById('puzzle-content').innerHTML = `
+        <p class="text-center font-bold text-slate-800 text-xs sm:text-sm mb-3">
+          1️⃣ Tap a monster below, then 2️⃣ tap the swamp circle where it belongs!
+        </p>
+
+        <!-- Monster Queue -->
+        <div class="flex justify-center gap-3 mb-4" id="venn-queue">
+          ${monsterButtons}
+        </div>
+
+        <!-- Venn Diagram Interactive Buckets -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 bg-sky-300 border-4 border-sky-800 rounded-3xl p-3 sm:p-4">
+          <button
+            onclick="placeMonsterInZone('horns')"
+            class="btn-toy bg-orange-100/95 hover:bg-orange-200 border-4 border-orange-600 rounded-2xl p-2 sm:p-3 min-h-[115px] flex flex-col items-center justify-between shadow"
+          >
+            <span class="font-display font-bold text-xs sm:text-base text-orange-900 uppercase">🦌 HORNS</span>
+            <div id="zone-slot-horns" class="text-2xl sm:text-3xl my-1">⭕</div>
+            <span class="text-[10px] font-bold text-orange-800">Horns Only</span>
+          </button>
+
+          <button
+            onclick="placeMonsterInZone('both')"
+            class="btn-toy bg-purple-100/95 hover:bg-purple-200 border-4 border-purple-700 rounded-2xl p-2 sm:p-3 min-h-[115px] flex flex-col items-center justify-between shadow"
+          >
+            <span class="font-display font-bold text-xs sm:text-base text-purple-950 uppercase">✨ BOTH!</span>
+            <div id="zone-slot-both" class="text-2xl sm:text-3xl my-1">⭕</div>
+            <span class="text-[10px] font-bold text-purple-800">Horns & Spots</span>
+          </button>
+
+          <button
+            onclick="placeMonsterInZone('spots')"
+            class="btn-toy bg-emerald-100/95 hover:bg-emerald-200 border-4 border-emerald-700 rounded-2xl p-2 sm:p-3 min-h-[115px] flex flex-col items-center justify-between shadow"
+          >
+            <span class="font-display font-bold text-xs sm:text-base text-emerald-950 uppercase">🟣 SPOTS</span>
+            <div id="zone-slot-spots" class="text-2xl sm:text-3xl my-1">⭕</div>
+            <span class="text-[10px] font-bold text-emerald-800">Spots Only</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function selectVennMonster(id) {
+      SoundFX.playClick();
+      const venn = GameState.stationData.venn;
+      const m = venn.monsters.find(item => item.id === id);
+      if (!m || m.placed) return;
+
+      venn.selectedId = id;
+      venn.monsters.forEach(item => {
+        const el = document.getElementById(`venn-monster-${item.id}`);
+        if (el) {
+          el.classList.remove('ring-4', 'ring-amber-500', 'scale-105');
+          if (item.id === id) el.classList.add('ring-4', 'ring-amber-500', 'scale-105');
+        }
+      });
+    }
+
+    function placeMonsterInZone(zone) {
+      const venn = GameState.stationData.venn;
+      const m = venn.monsters.find(item => item.id === venn.selectedId);
+      if (!m || m.placed) return;
+
+      if (m.zone === zone) {
+        SoundFX.playHop();
+        m.placed = true;
+        const btn = document.getElementById(`venn-monster-${m.id}`);
+        btn.classList.add('opacity-35', 'pointer-events-none');
+        btn.classList.remove('ring-4', 'ring-amber-500', 'scale-105');
+
+        const slot = document.getElementById(`zone-slot-${zone}`);
+        slot.innerHTML = `<span class="bg-emerald-500 text-white text-xs font-black px-2 py-1 rounded-xl">👾 ${m.name} ✓</span>`;
+
+        // Auto-select next unplaced monster
+        const nextMonster = venn.monsters.find(item => !item.placed);
+        if (nextMonster) {
+          selectVennMonster(nextMonster.id);
+        } else {
+          showFeedback(true, 'All 3 swamp monsters are sorted into the Venn Diagram! Splashtastic!');
+          completeCurrentStation(3);
+        }
+      } else {
+        showFeedback(false, `Oops! Look closely at ${m.name}—does ${m.name} have horns, spots, or BOTH?`);
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       STATION 5: COG & GEAR LAB (Ollie the Octopus's Gear Chain)
+    ----------------------------------------------------------------------- */
+    function renderStation5GearLab() {
+      document.getElementById('puzzle-icon').textContent = '🐙';
+      document.getElementById('puzzle-subtitle').textContent = 'Station 5 of 6';
+      document.getElementById('puzzle-title').textContent = 'Cog & Gear Lab';
+
+      const v = GameState.variantSeed % 2;
+      // 3 gears: Gear 1 spins CW (↻) -> Gear 2 spins CCW (↺) -> Gear 3 spins CW (↻)
+      // 4 gears: Gear 1 spins CW (↻) -> Gear 2 spins CCW (↺) -> Gear 3 spins CW (↻) -> Gear 4 spins CCW (↺)
+      const gearCount = v === 0 ? 3 : 4;
+      const correctDir = gearCount === 3 ? 'CW' : 'CCW';
+
+      const gearsSVG = gearCount === 3
+        ? `
+          <svg class="w-full max-w-md h-36 mx-auto" viewBox="0 0 360 140">
+            <!-- Gear 1 (Left, spinning CW) -->
+            <g class="spin-cw" style="transform-origin: 80px 70px;">
+              <circle cx="80" cy="70" r="38" fill="#94a3b8" stroke="#1e293b" stroke-width="5" stroke-dasharray="14 8" />
+              <circle cx="80" cy="70" r="24" fill="#cbd5e1" stroke="#1e293b" stroke-width="4" />
+              <circle cx="80" cy="70" r="8" fill="#1e293b" />
+            </g>
+            <text x="80" y="130" text-anchor="middle" font-weight="900" font-size="14" fill="#065f46">1: ↻ CW</text>
+
+            <!-- Gear 2 (Middle) -->
+            <g class="spin-ccw" style="transform-origin: 175px 70px;">
+              <circle cx="175" cy="70" r="38" fill="#f59e0b" stroke="#78350f" stroke-width="5" stroke-dasharray="14 8" />
+              <circle cx="175" cy="70" r="24" fill="#fcd34d" stroke="#78350f" stroke-width="4" />
+              <circle cx="175" cy="70" r="8" fill="#78350f" />
+            </g>
+            <text x="175" y="130" text-anchor="middle" font-weight="900" font-size="14" fill="#78350f">2: Opposite</text>
+
+            <!-- Gear 3 (Target ?) -->
+            <g id="target-gear">
+              <circle cx="270" cy="70" r="38" fill="#38bdf8" stroke="#0c4a6e" stroke-width="5" stroke-dasharray="14 8" />
+              <circle cx="270" cy="70" r="24" fill="#bae6fd" stroke="#0c4a6e" stroke-width="4" />
+            </g>
+            <text x="270" y="77" text-anchor="middle" font-weight="900" font-size="24" fill="#0c4a6e">?</text>
+            <text x="270" y="130" text-anchor="middle" font-weight="900" font-size="14" fill="#0c4a6e">3: Which way?</text>
+          </svg>
+        `
+        : `
+          <svg class="w-full max-w-lg h-36 mx-auto" viewBox="0 0 440 140">
+            <!-- Gear 1 -->
+            <g class="spin-cw" style="transform-origin: 65px 70px;">
+              <circle cx="65" cy="70" r="34" fill="#94a3b8" stroke="#1e293b" stroke-width="5" stroke-dasharray="12 7" />
+              <circle cx="65" cy="70" r="20" fill="#cbd5e1" stroke="#1e293b" stroke-width="4" />
+            </g>
+            <text x="65" y="128" text-anchor="middle" font-weight="900" font-size="13" fill="#065f46">1: ↻ CW</text>
+
+            <!-- Gear 2 -->
+            <g class="spin-ccw" style="transform-origin: 152px 70px;">
+              <circle cx="152" cy="70" r="34" fill="#f59e0b" stroke="#78350f" stroke-width="5" stroke-dasharray="12 7" />
+              <circle cx="152" cy="70" r="20" fill="#fcd34d" stroke="#78350f" stroke-width="4" />
+            </g>
+            <text x="152" y="128" text-anchor="middle" font-weight="900" font-size="13" fill="#78350f">2</text>
+
+            <!-- Gear 3 -->
+            <g class="spin-cw" style="transform-origin: 239px 70px;">
+              <circle cx="239" cy="70" r="34" fill="#a855f7" stroke="#3b0764" stroke-width="5" stroke-dasharray="12 7" />
+              <circle cx="239" cy="70" r="20" fill="#e9d5ff" stroke="#3b0764" stroke-width="4" />
+            </g>
+            <text x="239" y="128" text-anchor="middle" font-weight="900" font-size="13" fill="#3b0764">3</text>
+
+            <!-- Gear 4 (?) -->
+            <g id="target-gear">
+              <circle cx="326" cy="70" r="34" fill="#38bdf8" stroke="#0c4a6e" stroke-width="5" stroke-dasharray="12 7" />
+              <circle cx="326" cy="70" r="20" fill="#bae6fd" stroke="#0c4a6e" stroke-width="4" />
+            </g>
+            <text x="326" y="77" text-anchor="middle" font-weight="900" font-size="22" fill="#0c4a6e">?</text>
+            <text x="326" y="128" text-anchor="middle" font-weight="900" font-size="13" fill="#0c4a6e">4: ?</text>
+          </svg>
+        `;
+
+      document.getElementById('puzzle-content').innerHTML = `
+        <div class="bg-purple-100 border-4 border-purple-700 rounded-2xl p-3 mb-3 flex items-center gap-3">
+          <span class="text-4xl sm:text-5xl animate-float">🐙</span>
+          <p class="font-bold text-purple-950 text-xs sm:text-base">
+            "Blub-blub! Gear #1 is spinning <span class="underline">Clockwise (↻)</span>! Remember: touching gears spin in OPPOSITE directions. Which way will Gear #${gearCount} spin?"
+          </p>
+        </div>
+
+        <div class="bg-sky-100 border-4 border-sky-700 rounded-2xl p-2 mb-4">
+          ${gearsSVG}
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 sm:gap-5">
+          <button
+            onclick="checkStation5('CW', '${correctDir}', ${gearCount})"
+            class="btn-toy bg-emerald-400 hover:bg-emerald-300 border-4 border-emerald-950 rounded-2xl p-3 sm:p-4 font-display font-bold text-base sm:text-xl text-emerald-950 shadow-lg flex flex-col items-center"
+          >
+            <span class="text-3xl sm:text-4xl">↻</span>
+            <span>CLOCKWISE</span>
+            <span class="text-xs font-extrabold">(To the Right)</span>
+          </button>
+
+          <button
+            onclick="checkStation5('CCW', '${correctDir}', ${gearCount})"
+            class="btn-toy bg-amber-400 hover:bg-amber-300 border-4 border-amber-950 rounded-2xl p-3 sm:p-4 font-display font-bold text-base sm:text-xl text-amber-950 shadow-lg flex flex-col items-center"
+          >
+            <span class="text-3xl sm:text-4xl">↺</span>
+            <span>COUNTER-CLOCKWISE</span>
+            <span class="text-xs font-extrabold">(To the Left)</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function checkStation5(chosen, correct, gearCount) {
+      if (chosen === correct) {
+        const gearEl = document.getElementById('target-gear');
+        if (gearEl) {
+          gearEl.style.transformOrigin = gearCount === 3 ? '270px 70px' : '326px 70px';
+          gearEl.classList.add(correct === 'CW' ? 'spin-cw' : 'spin-ccw');
+        }
+        showFeedback(true, `Clank-whirrr! All ${gearCount} gears are spinning together! Ollie waves all 8 arms!`);
+        completeCurrentStation(4);
+      } else {
+        showFeedback(false, `Bonk! The gears jammed! Trace each gear: 1 goes ↻, so 2 goes ↺... keep alternating!`);
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       STATION 6: CODE-BREAKER CASTLE (Algebraic Shape Lock)
+    ----------------------------------------------------------------------- */
+    function renderStation6CodeCastle() {
+      document.getElementById('puzzle-icon').textContent = '🏰';
+      document.getElementById('puzzle-subtitle').textContent = 'Station 6 of 6 — Final Gate!';
+      document.getElementById('puzzle-title').textContent = 'Code-Breaker Castle';
+
+      const v = GameState.variantSeed % 2;
+      const codePuzzle = v === 0
+        ? {
+            legend: [
+              { shape: '🔺', val: 4 },
+              { shape: '⭐', val: 2 },
+              { shape: '🔵', val: 5 }
+            ],
+            equation: '🔺 + ⭐ + 🔵 = ?',
+            answer: 11,
+            choices: [9, 10, 11, 12]
+          }
+        : {
+            legend: [
+              { shape: '🔺', val: 5 },
+              { shape: '⭐', val: 3 },
+              { shape: '🔵', val: 4 }
+            ],
+            equation: '🔺 + 🔺 + ⭐ = ?',
+            answer: 13,
+            choices: [11, 12, 13, 15]
+          };
+
+      const legendHTML = codePuzzle.legend.map(item => `
+        <div class="bg-white border-4 border-slate-700 rounded-2xl px-3 py-2 sm:px-5 sm:py-3 flex items-center gap-2 shadow">
+          <span class="text-2xl sm:text-4xl">${item.shape}</span>
+          <span class="font-display font-black text-xl sm:text-2xl text-slate-900">= ${item.val}</span>
+        </div>
+      `).join('');
+
+      const choicesHTML = codePuzzle.choices.map(num => `
+        <button
+          onclick="checkStation6(${num}, ${codePuzzle.answer})"
+          class="btn-toy bg-gradient-to-b from-yellow-300 to-amber-400 hover:from-yellow-200 hover:to-amber-300 border-4 border-amber-950 rounded-2xl py-3 sm:py-4 font-display font-black text-2xl sm:text-3xl text-amber-950 shadow-lg"
+        >
+          ${num}
+        </button>
+      `).join('');
+
+      document.getElementById('puzzle-content').innerHTML = `
+        <div class="bg-slate-200 border-4 border-slate-700 rounded-2xl p-3 sm:p-4 mb-4 text-center">
+          <p class="font-display font-bold text-slate-800 text-xs sm:text-sm uppercase tracking-wider mb-2">
+            Stone Tablet Secret Key:
+          </p>
+          <div class="flex flex-wrap justify-center gap-2 sm:gap-4">
+            ${legendHTML}
+          </div>
+        </div>
+
+        <!-- Glowing Castle Lock Equation -->
+        <div class="bg-slate-900 border-4 border-amber-400 rounded-2xl p-4 sm:p-5 text-center mb-4 shadow-inner">
+          <span class="text-xs font-extrabold text-amber-300 uppercase tracking-widest block mb-1">
+            Unlock the Golden Gate:
+          </span>
+          <div class="font-display font-black text-3xl sm:text-5xl text-white tracking-wider">
+            ${codePuzzle.equation}
+          </div>
+        </div>
+
+        <p class="text-center font-display font-bold text-slate-800 text-sm sm:text-base mb-2">
+          Press the secret castle code number:
+        </p>
+        <div class="grid grid-cols-4 gap-2 sm:gap-4">
+          ${choicesHTML}
+        </div>
+      `;
+    }
+
+    function checkStation6(chosen, answer) {
+      if (chosen === answer) {
+        showFeedback(true, `KACHA-CLANG!! ${answer} is the secret code! The Golden Castle Gates swing wide open!`);
+        completeCurrentStation(5);
+      } else {
+        showFeedback(false, `BZZT! Not ${chosen}—swap each shape for its number on the Stone Tablet and add them up!`);
+      }
+    }
+
+    /**
+     * GRAND FINALE & CONFETTI CELEBRATION
+     */
+    function triggerGrandFinale() {
+      SoundFX.playVictory();
+      document.getElementById('victory-modal').classList.remove('hidden');
+      startConfetti();
+    }
+
+    function resetGameWithNewPuzzles() {
+      SoundFX.playClick();
+      stopConfetti();
+      document.getElementById('victory-modal').classList.add('hidden');
+
+      GameState.variantSeed += 1;
+      GameState.currentStation = 0;
+      GameState.solved = [false, false, false, false, false, false];
+      GameState.boostsLeft = 3;
+
+      movePawnTo(0);
+      updateBoardUI();
+    }
+
+    /* Simple, crisp Confetti Particle Loop on Canvas */
+    let confettiAnimId = null;
+    function startConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#facc15', '#ef4444', '#3b82f6', '#22c55e', '#a855f7', '#f97316'];
+      const particles = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 10 + 6,
+        h: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speedY: Math.random() * 3 + 2,
+        speedX: Math.random() * 2 - 1,
+        rot: Math.random() * 360
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.rot += 4;
+          if (p.y > canvas.height) {
+            p.y = -20;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        confettiAnimId = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    window.addEventListener('resize', () => {
+      const canvas = document.getElementById('confetti-canvas');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    window.onload = () => {
+      updateBoardUI();
+    };
+  </script>
+</body>
+</html>
