@@ -98,6 +98,8 @@ const APPS = [
   ["noodle-python", path.join(LOGIC, "noodle-python"), ["index.html", "teacher.html", "css", "js", "img", "py"]],
   ["shape-shift", path.join(LOGIC, "contest-sprint/app1-shape-shift"), ["index.html", "teacher.html", "css", "js"], (t, f) => f.endsWith("index.html") ? repair(["https://learnfun.in/contest-sprint/app1-shape-shift/", `${ADDRESS}/play/shape-shift/`])(t) : t],
   ["fair-go", path.join(LOGIC, "fair-go"), ["index.html", "teacher.html", "css", "js", "img"]],
+  // SpeakQuest: one set of files, two games. Each starts on its own grade
+  ...[["story-island", "grade2.html", "share-island.jpg"], ["pitch-city", "grade8.html", "share-city.jpg"]].map(([name, page, picture]) => [name, path.join(LOGIC, "speak-quest"), [page, picture, "style.css", "game.js", "lessons.js", "menu.js", "sound.js", "spinner.js", "island.webp", "city.webp", "tiles.webp", "fredoka.woff2", "nunito.woff2", "space-grotesk.woff2", "fredoka-license.txt", "nunito-license.txt", "space-grotesk-license.txt"], null, page]),
   ["how-big-is-infinity", path.join(HOME, "Documents/ChatGPT/video/beth"), ["index.html", "NOTICES.txt", "source/staircase.png"], UNBOUND],
   ["ink-world", path.join(LOGIC, "ink-world"), ["index.html", "teacher.html", "css", "js", "img"], (t, f) => f.endsWith(".html") ? t.replaceAll('href="https://learnfun.in/ink-world/teacher.html"', `href="${ADDRESS}/play/ink-world/teacher.html"`) : t],
   ["puzzle-quest", path.join(LAGOON, "puzzle-quest"), ["index.html", ...["quest", "models"].map(n => n + ".css"), ...["books", "models", "adventures", "carnival", "orbit", "app", "motion", "replay", "play"].map(n => n + ".js"), "sky.webp", "stories.webp"], QUEST],

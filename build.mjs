@@ -96,7 +96,8 @@ Object.assign(TOPICS, {
   "Spelling and phonics": ["spelling", "Spelling and phonics games", "Say the sounds, build the word, then write it. Sixty short sessions go from cat to because, and every word can be played aloud.", "Spelling and Phonics Games, with 60 Free Word Lists"],
   "Reading and writing": ["reading", "Reading and writing lessons", "Find clues in a story, prove an answer with a quotation, compare two articles, then plan and check your own writing. Made for Grade 5.", "Grade 5 Reading and Writing: 29 Free Lessons"],
   "Grammar": ["grammar", "Grammar games for kids and teens", "Build sentences from word tiles and see what each part does. Older students can see tenses on a timeline, then choose the right one.", "English Grammar Games: Sentences and Tenses, Free"],
-  "Vocabulary": ["vocabulary", "Vocabulary games for ages 9 to 16", "Learn 504 words by using them: sort them, build them, spot the odd one out and put them in your own writing.", "Vocabulary Games for Ages 9 to 16: 504 Words, Free"]
+  "Vocabulary": ["vocabulary", "Vocabulary games for ages 9 to 16", "Learn 504 words by using them: sort them, build them, spot the odd one out and put them in your own writing.", "Vocabulary Games for Ages 9 to 16: 504 Words, Free"],
+  "Public speaking": ["public-speaking", "Public speaking games for kids", "Read aloud, then speak for 15 to 60 seconds at a time. Younger children tell stories with a fox. Older students pitch an idea and answer a tough question.", "Public Speaking Games for Kids: Free for Grades 2 and 8"]
 });
 // A short lesson under the games on some topic pages: a table, a worked example and a common mistake
 const facts = ([head, ...rows]) => `<div class="scroll"><table class="facts-table"><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`;
