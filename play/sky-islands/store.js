@@ -50,6 +50,7 @@ window.SKYS = (() => {
     save();
   }
   const addTime = (k, secs) => { const day = k.days[today()] || (k.days[today()] = { n: 0, ok: 0, secs: 0 }); day.secs += Math.min(600, Math.round(secs)); save(); };
+  const filmSeen = (k, topic) => !!k.films?.[topic], sawFilm = (k, topic) => { (k.films ||= {})[topic] = 1; save(); };
   const addStars = (k, id, n) => { k.stars[id] = Math.max(k.stars[id] || 0, n); save(); };
 
   const rate = s => s.recent.length ? s.recent.reduce((a, b) => a + b, 0) / s.recent.length : 0;
@@ -109,5 +110,5 @@ window.SKYS = (() => {
     try { const data = JSON.parse(text); if (data.app !== "sky-islands") return 0; const list = data.kids.map(clean).filter(Boolean); list.forEach(merge); return list.length; } catch { return 0; }
   }
 
-  return { get db() { return db; }, get saved() { return saved; }, save, FACES, PACES, NEED, LAST, track, today, addKid, kid, use, remove, skill, record, addTime, addStars, status, rate, totalStars, next, daily, report, readReport, merge, backup, restore };
+  return { get db() { return db; }, get saved() { return saved; }, save, FACES, PACES, NEED, LAST, track, today, addKid, kid, use, remove, skill, record, addTime, addStars, filmSeen, sawFilm, status, rate, totalStars, next, daily, report, readReport, merge, backup, restore };
 })();
