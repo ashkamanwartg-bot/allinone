@@ -162,7 +162,7 @@ Object.assign(HELP, {
 });
 Object.assign(TOPICS, {
   "Calculus": ["calculus", "Calculus labs you can move", "Drag a point along a curve, watch the slope change and find where it is zero. Made for Class 12 and first-year students.", "Calculus Games: Derivatives, Maxima and Minima, Free"],
-  "Class 12 exam practice": ["tamil-nadu-class-12-maths", "Tamil Nadu Class 12 maths practice", "All 12 chapters of the state board maths book, in English. Watch a short film, test the idea in a lab, then write 2, 3 and 5-mark answers and see where each mark comes from.", "Tamil Nadu Class 12 Maths: Free Exam Practice, All 12 Chapters"],
+  "Class 12 exam practice": ["tamil-nadu-class-12-maths", "Tamil Nadu Class 12 maths practice", "All 12 chapters of the state board maths book, in English. Start from zero with short interactive stops, follow each written answer with a moving picture, then practise past questions by chapter and topic.", "Tamil Nadu Class 12 Maths: Free Exam Practice, All 12 Chapters"],
   "AI and machine learning": ["ai-for-kids", "AI and machine learning for students", "See how a computer learns from examples. Move a line, shrink the error and find out what one artificial neuron can and cannot do.", "AI and Machine Learning Games for Students, Free"]
 });
 Object.assign(HELP, {
