@@ -295,7 +295,7 @@ ${five.units.map(([name, from, to], i) => `<section class="topic"><h2>${i + 1}. 
   });
 }
 {
-  const first = ["cove", "skyislands", "safari", "pip", "gumnut"], apps = [...first, ...inGrade(1).filter(a => a.subject === "maths" && !first.includes(a.id)).map(a => a.id)].map(id => APPS.find(a => a.id === id));
+  const first = ["blockparty", "cove", "skyislands", "safari", "pip", "gumnut"], apps = [...first, ...inGrade(1).filter(a => a.subject === "maths" && !first.includes(a.id)).map(a => a.id)].map(id => APPS.find(a => a.id === id));
   pages.push({
     path: "/year-1-maths-games/", crumb: "Year 1 maths games", parent: ["Maths", "/maths/"], subject: "maths", apps, tone: "green",
     links: [["Grade 1 apps", "/grade-1/"], ["Grade 1 maths check", "/maths-check/?grade=1"], ["Number sense", "/number-sense/"], ["Addition and subtraction", "/addition-subtraction/"], ["Class 1 and 2 classes", "/classes/class-1-2-maths/"]],
