@@ -162,6 +162,7 @@ Object.assign(HELP, {
 });
 Object.assign(TOPICS, {
   "Calculus": ["calculus", "Calculus labs you can move", "Drag a point along a curve, watch the slope change and find where it is zero. Made for Class 12 and first-year students.", "Calculus Games: Derivatives, Maxima and Minima, Free"],
+  "Class 12 exam practice": ["tamil-nadu-class-12-maths", "Tamil Nadu Class 12 maths practice", "All 12 chapters of the state board maths book, in English. Watch a short film, test the idea in a lab, then write 2, 3 and 5-mark answers and see where each mark comes from.", "Tamil Nadu Class 12 Maths: Free Exam Practice, All 12 Chapters"],
   "AI and machine learning": ["ai-for-kids", "AI and machine learning for students", "See how a computer learns from examples. Move a line, shrink the error and find out what one artificial neuron can and cannot do.", "AI and Machine Learning Games for Students, Free"]
 });
 Object.assign(HELP, {
@@ -170,6 +171,11 @@ Object.assign(HELP, {
     ["How do I find a maximum or a minimum?", ["Find where the derivative is 0, then check the second derivative. For x² − 6x + 10, the derivative is 2x − 6, which is 0 at x = 3. The second derivative is 2. It is positive, so x = 3 gives a <b>minimum</b>, and the value there is 1."]],
     ["The open box problem", ["Cut a square of side x from each corner of an 18 cm by 18 cm sheet and fold up the sides. The volume is x(18 − 2x)². It is largest at x = <b>3 cm</b>, where the box holds 432 cm³. You can test it in DerivLab."]],
     ["A mistake to watch for", ["A derivative of 0 does not always mean a peak or a valley. The curve x³ is flat at 0, yet it keeps rising on both sides."]]]),
+  "Class 12 exam practice": lesson([
+    ["How is the Tamil Nadu Class 12 maths paper set?", ["The public exam papers from 2023 to 2026 have 90 marks. Students get 3 hours to write, after 15 minutes to read the paper.", [["Part", "Questions", "Marks"], ["I", "20 one-mark questions, answer all", "20"], ["II", "10 two-mark questions, answer 7. The last one is compulsory", "14"], ["III", "10 three-mark questions, answer 7. The last one is compulsory", "21"], ["IV", "7 five-mark questions, each with a choice of two", "35"]]]],
+    ["Which chapters are in each volume?", [[["Volume 1", "Volume 2"], ["1. Applications of Matrices and Determinants", "7. Applications of Differential Calculus"], ["2. Complex Numbers", "8. Differentials and Partial Derivatives"], ["3. Theory of Equations", "9. Applications of Integration"], ["4. Inverse Trigonometric Functions", "10. Ordinary Differential Equations"], ["5. Two Dimensional Analytical Geometry-II", "11. Probability Distributions"], ["6. Applications of Vector Algebra", "12. Discrete Mathematics"]]]],
+    ["How should I practise a 5-mark answer?", ["Write it on paper with the book closed. Then compare it line by line with a full answer, and tick only the lines you really wrote. Try the same question again after a day, and again after a week."]],
+    ["Is this the official marking key?", ["No. The step marks in Centum are LearnFun's suggestion, made to help you practise. LearnFun is not connected with the Tamil Nadu government. For exam dates and official notices, see <a href=\"https://dge.tn.gov.in\" rel=\"noopener\">dge.tn.gov.in</a>."]]]),
   "AI and machine learning": lesson([
     ["Words you will meet", [[["Word", "What it means"], ["Model", "A rule with numbers in it that the computer can change"], ["Weight", "How much one input matters"], ["Loss", "One number for how wrong the model is"], ["Learning rate", "How big a step it takes when it corrects itself"]]]],
     ["How does a computer learn?", ["It makes a guess, measures how wrong the guess is, changes its numbers a little and tries again. If the steps are too big, it jumps past the best answer. If they are too small, it takes a very long time."]],
