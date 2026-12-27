@@ -201,7 +201,7 @@ window.APPS = [
   { id: "cubekingdom", title: "Cube Kingdom", subject: "maths", topic: "Geometry", grades: [5, 8], about: "Take 3D buildings apart, jump across zero and balance equations.", url: "/play/puzzle-quest/#book/sky" },
   { id: "unbound", title: "Unbound: How Big Is Infinity?", subject: "maths", topic: "Sets and infinity", grades: [11, 12], about: "An animated lesson on subsets, power sets and why some infinities are bigger than others.", url: "/play/how-big-is-infinity/" },
   { id: "derivlab", title: "DerivLab", subject: "maths", topic: "Calculus", grades: [12, 12], about: "See rates of change, tangents, maxima and minima on moving graphs.", url: "/play/games/derivlab/" },
-  { id: "centum", title: "Centum", subject: "maths", topic: "Class 12 exam practice", grades: [12, 12], about: "Tamil Nadu Class 12 maths, all 12 chapters: films, labs, answers with step marks and past papers.", url: "/play/centum-maths/" },
+  { id: "centum", title: "Centum", subject: "maths", topic: "Class 12 exam practice", grades: [12, 12], about: "Tamil Nadu Class 12 maths from zero: 97 interactive stops, answers with moving pictures and past questions by topic.", url: "/play/centum-maths/" },
 
   // ---------- MATHS: coordinates ----------
   { id: "constellation", title: "Constellation Connect", subject: "maths", topic: "Coordinates", grades: [5, 7], about: "Plot points in order to draw a constellation.", url: FLIX + "connectTheDots.html" },

@@ -25,19 +25,21 @@ const CHAPTERS = {
   6: ['Applications of Vector Algebra', 'Lines, planes and boxes in space', 'orange']
 };
 const ORDER = [7, 8, 9, 10, 11, 12, 1, 2, 3, 4, 5, 6];
+/* public exam papers we follow; the 2022 exam was held in May */
+const YEARS = [2020, 2022, 2023, 2024, 2025, 2026], paperName = y => (+y === 2022 ? 'May ' : 'March ') + y;
 const STAGES = [['film', 'Film', 'Watch the idea move'], ['lab', 'Lab', 'Drag it and test it'], ['cards', 'Rules', 'Remember the formulas'], ['steps', 'Steps', 'Solve 2, 3 and 5 marks'], ['ones', 'One marks', 'All textbook choices'], ['endless', 'Endless', 'New sums for ever']];
 const EXAM = new Date(2027, 2, 29, 10, 0);
 
 /* ---------- saved progress ---------- */
 const KEY = 'centum-v1';
-const BASE = { start: 0, marks: 0, days: {}, done: {}, log: [], srs: {}, papers: [], plan: {}, live: null, set: { music: true, sfx: true, vol: 0.5, voice: false } };
+const BASE = { start: 0, marks: 0, days: {}, done: {}, log: [], srs: {}, papers: [], plan: {}, live: null, ride: { at: '', done: {}, day: 0 }, track: 'new', set: { music: true, sfx: true, vol: 0.5, voice: false } };
 let S = structuredClone(BASE);
-try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && typeof o === 'object') S = { ...S, ...o, set: { ...BASE.set, ...(o.set || {}) } }; } catch (e) { /* damaged or blocked storage: start fresh */ }
+try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && typeof o === 'object') S = { ...S, ...o, set: { ...BASE.set, ...(o.set || {}) }, ride: { ...BASE.ride, ...(o.ride || {}) } }; } catch (e) { /* damaged or blocked storage: start fresh */ }
 let saveT; const flush = () => { clearTimeout(saveT); saveT = 0; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked: the app still works for this visit */ } };
 const save = () => { if (!saveT) saveT = setTimeout(flush, 250); };
 addEventListener('pagehide', flush);
 if (!S.start) { S.start = today(); save(); }
-const log = e => { S.log.push({ t: Date.now(), ...e }); if (S.log.length > 3000) S.log.splice(0, S.log.length - 3000); const d = today(); S.days[d] = (S.days[d] || 0) + 1; save(); };
+const log = e => { S.log.push({ t: Date.now(), ...e }); if (S.log.length > 8000) S.log.splice(0, S.log.length - 8000); const d = today(); S.days[d] = (S.days[d] || 0) + 1; save(); };
 const addMarks = n => { if (n > 0) { S.marks += n; save(); document.dispatchEvent(new CustomEvent('marks', { detail: n })); } };
 const doneStage = (ch, st) => { const k = ch + '/' + st; if (!S.done[k]) { S.done[k] = today(); save(); return true; } return false; };
 const dayStreak = () => { let n = 0, d = today(); if (!S.days[d]) d--; while (S.days[d]) { n++; d--; } return n; };
@@ -53,7 +55,7 @@ const tex = m => { let h = cache.get(m); if (h === undefined) { try { h = window
 const big = m => m.replace(/\\frac/g, '\\dfrac');
 const T = (s, o = {}) => String(s).split(/(\[\[[^\]]+\]\])/).map(part => {
   if (part.startsWith('[[')) return o.nofig ? '' : (window.FIG ? window.FIG(part.slice(2, -2)) : '');
-  return part.split('$').map((x, i) => i % 2 ? `<span class="mx" role="img" aria-label="${esc(speakTex(x))}">${tex(o.big ? big(x) : x)}</span>` : esc(x)).join('');
+  return part.split('$').map((x, i) => i % 2 ? `<span class="mx" role="img" aria-label="${esc(speakTex(x))}">${tex(o.big ? big(x) : x)}</span>` : esc(i && /^[,.;:?!)]/.test(x) ? '\u2060' + x : x)).join('');
 }).join('');
 /* a plain spoken version of a formula, for screen readers and the read-aloud button */
 function speakTex(m) {
@@ -97,7 +99,7 @@ const au = {
   play(n, len = '8n', v = 0.7, d = 0) { if (!A || A.wait || !S.set.sfx || quiet) return; try { A.pluck.triggerAttackRelease(n, len, A.Tn.now() + d, v); } catch (e) { /* a missed note is harmless */ } },
   tap(i = 2) { au.play(SCALE[Math.abs(i) % SCALE.length], '16n', 0.45); },
   right(run = 0) { const b = Math.min(run, 6); [0, 2, 4].forEach((k, i) => au.play(SCALE[Math.min(b + k, 10)], '8n', 0.7, i * 0.075)); },
-  wrong() { if (!A || A.wait || !S.set.sfx || quiet) return; A.wood.triggerAttackRelease('G2', '16n', A.Tn.now(), 0.7); A.wood.triggerAttackRelease('E2', '16n', A.Tn.now() + 0.11, 0.5); },
+  wrong() { if (!A || A.wait || !S.set.sfx || quiet) return; try { A.wood.triggerAttackRelease('G2', '16n', A.Tn.now(), 0.7); A.wood.triggerAttackRelease('E2', '16n', A.Tn.now() + 0.11, 0.5); } catch (e) { /* two slips at the same instant: one sound is enough */ } },
   coin(i = 0) { au.play(SCALE[Math.min(5 + i, 10)], '16n', 0.6); au.play(SCALE[Math.min(7 + i, 10)], '8n', 0.6, 0.07); },
   cheer() { ['C4', 'E4', 'G4', 'C5', 'E5', 'G5', 'C6'].forEach((n, i) => au.play(n, '8n', 0.65, i * 0.085)); },
   /* a value becomes a pitch: u runs from 0 (low) to 1 (high) */
@@ -122,5 +124,5 @@ const meter = (mood = 'happy', val = '') => `<svg viewBox="0 0 200 222" class="m
 
 const IC = { on: '<path d="M4 9.5v5h4l5 4.5V5L8 9.5z" fill="currentColor"/><path d="M16.5 9q2 3 0 6M19.5 6.5q4 5.5 0 11"/>', off: '<path d="M4 9.5v5h4l5 4.5V5L8 9.5z" fill="currentColor"/><path d="M17 9.5l5 5m0-5l-5 5"/>', focus: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>', voice: '<path d="M4 5h16v11h-8l-5 4v-4H4z"/><path d="M8 9h8M8 12.3h5"/>', play: '<path d="M7 4.5l12 7.5-12 7.5z" fill="currentColor"/>', pause: '<path d="M8 5v14M16 5v14" stroke-width="4.5"/>', again: '<path d="M5 12a7 7 0 1 0 2.4-5.3M4.5 4v4.5H9"/>' };
 const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
-window.C = { icon, $, $$, esc, clamp, rnd, pick, shuffle, today, CHAPTERS, ORDER, STAGES, EXAM, get S() { return S; }, save, flush, log, addMarks, doneStage, dayStreak, grade, due, mastery, tex, T, plain, speakTex, say, hush, canSpeak, au, burst, toast, meter, COL, calm, KEY, reset() { S = structuredClone(BASE); S.start = today(); flush(); } };
+window.C = { YEARS, paperName, icon, $, $$, esc, clamp, rnd, pick, shuffle, today, CHAPTERS, ORDER, STAGES, EXAM, get S() { return S; }, save, flush, log, addMarks, doneStage, dayStreak, grade, due, mastery, tex, T, plain, speakTex, say, hush, canSpeak, au, burst, toast, meter, COL, calm, KEY, reset() { S = structuredClone(BASE); S.start = today(); flush(); } };
 })();
