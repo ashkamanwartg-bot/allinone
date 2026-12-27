@@ -95,7 +95,7 @@ const au = {
     Tn.Transport.bpm.value = 80; A = { Tn, pluck, wood, slide, bed }; au.apply();
   },
   apply() { if (!A || A.wait) return; const s = S.set, T0 = A.Tn; T0.Destination.volume.rampTo(s.vol <= 0.01 || (!s.music && !s.sfx) ? -100 : 20 * Math.log10(s.vol) + 6, 0.1); if (s.music && !quiet && !document.hidden) { if (T0.Transport.state !== 'started') T0.Transport.start('+0.05'); } else if (T0.Transport.state === 'started') T0.Transport.pause(); },
-  exam(q) { quiet = q; au.apply(); },
+  exam(q) { quiet = q; au.apply(); }, isQuiet: () => quiet,
   play(n, len = '8n', v = 0.7, d = 0) { if (!A || A.wait || !S.set.sfx || quiet) return; try { A.pluck.triggerAttackRelease(n, len, A.Tn.now() + d, v); } catch (e) { /* a missed note is harmless */ } },
   tap(i = 2) { au.play(SCALE[Math.abs(i) % SCALE.length], '16n', 0.45); },
   right(run = 0) { const b = Math.min(run, 6); [0, 2, 4].forEach((k, i) => au.play(SCALE[Math.min(b + k, 10)], '8n', 0.7, i * 0.075)); },
