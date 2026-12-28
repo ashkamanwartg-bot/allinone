@@ -1,0 +1,28 @@
+/* One lesson screen: the board on one side; a headline, a speech bubble, a play area and buttons on the other. */
+import { crumb, icon, nod, piece, prop } from './art.js'; import { Board, wait } from './board.js'; import { think, verdict } from './engine.js'; import { sfx } from './sound.js'; import { say, pills } from './voice.js'; import { $, button, el } from './ui.js';
+const LAMP = '<svg viewBox="0 0 78 96" aria-hidden="true"><path d="M39 0v14" stroke="#21123b" stroke-width="4"/><circle class="glow" cx="39" cy="52" r="38"/><path d="M22 24q17-18 34 0z" fill="#ffc928" stroke="#21123b" stroke-width="4" stroke-linejoin="round"/><path class="glass" d="M22 26h34l5 44H17z" stroke="#21123b" stroke-width="4" stroke-linejoin="round"/><path d="M39 28v40" stroke="#21123b" stroke-width="3" opacity=".35"/><path d="M14 71h50v9H14z" fill="#ffc928" stroke="#21123b" stroke-width="4" stroke-linejoin="round"/></svg>';
+export const WORD = { win: 'Win', draw: 'Draw', loss: 'Loss' };
+export class Stage {
+  constructor(root, floor) { root.innerHTML = `<section class="room" style="--col:${floor.col};--wall:${floor.wall}"><div class="bd"></div><div class="panel"><div class="top"><div><span class="kind"></span><h1 class="big" tabindex="-1"></h1></div><div class="lamp" hidden></div></div><div class="bubble" aria-live="polite"><span class="tx"></span><button type="button" class="again" aria-label="Read it again">${icon.say}</button></div><div class="area"></div><div class="foot"><div class="acts"></div><div class="cast">${prop[floor.id] || ''}<div class="me" style="height:100%"></div></div></div></div></section>`;
+    this.root = root.firstElementChild; this.floor = floor; this.dead = false; this.run = 0; for (const [k, s] of Object.entries({ kindEl: '.kind', bigEl: '.big', lampEl: '.lamp', bub: '.bubble', tx: '.tx', area: '.area', actsEl: '.acts', me: '.me' })) this[k] = $(s, this.root);
+    this.board = new Board($('.bd', this.root)); $('.again', this.root).addEventListener('click', () => say(this.text, { box: this.tx, force: true })); this.nod('happy'); Stage.now = this;
+    /* when the words and toys need the room, the headline shrinks and Nod steps aside */
+    const p = $('.panel', this.root), fit = () => { const C = ['snug', 'tight', 'tighter', 'tiny'], foot = $('.foot', p), over = (slack = 10) => foot.getBoundingClientRect().bottom > p.getBoundingClientRect().bottom + 2 || p.scrollHeight > p.clientHeight + slack, L = this.root.classList; L.remove(...C); if (this.small !== this.run) L.remove('less', 'least'); for (const c of C) if (over()) L.add(c);
+      /* on a phone the board gives way when answers would be out of sight, and keeps that size until the next question */
+      if (innerHeight > innerWidth && (this.fits || $('.opts .b:not(:disabled)', p))) for (const c of ['less', 'least']) if (over(3)) { L.add(c); this.small = this.run; } }; let t = 0; const soon = () => { cancelAnimationFrame(t); t = requestAnimationFrame(fit); }; this.eye = new MutationObserver(soon); for (const e of [this.area, this.tx, this.bigEl, this.actsEl]) this.eye.observe(e, { childList: true, subtree: true }); this.size = new ResizeObserver(soon); this.size.observe(p); }
+  /* a new step: everything that was still running for the old one stops */
+  fresh() { this.run++; this.fits = false; this.tip = ''; const b = this.board; Object.assign(b, { allow: '', free: '', onMove: null, onDrop: null, onTap: null, onNo: null, onHover: null, busy: 0 }); b.clear(); b.el.querySelector('.promo')?.remove(); this.area.innerHTML = ''; this.actsEl.innerHTML = ''; this.lamp(null); this.nod('happy'); return this.run; }
+  on(t) { return !this.dead && t === this.run; }
+  kind(t) { this.kindEl.textContent = t; } big(t) { this.bigEl.textContent = t.replace(/\*/g, ''); }
+  say(t, tone = '', speak = true) { this.text = t.replace(/\*/g, ''); this.tx.innerHTML = pills(t); this.bub.className = 'bubble ' + tone; return speak ? say(this.text, { box: this.tx }) : Promise.resolve(); }
+  acts(...list) { this.actsEl.innerHTML = ''; const b = list.filter(Boolean).map(o => { const x = button(o); this.actsEl.append(x); return x; }); return b; }
+  nod(m, extra) { this.me.innerHTML = m === 'crumb' ? crumb() : nod(m, extra); }
+  lamp(r, label) { const l = this.lampEl; l.hidden = r === null; if (r === null) return; const was = l.dataset.r; l.dataset.r = r; l.className = `lamp ${r}`; l.innerHTML = LAMP + `<span>${label || WORD[r] || '…'}</span>`; if (WORD[r] && was !== r) sfx.verdict(r); }
+  turn(side) { return el(side === 'w' ? `<span class="turn">${piece('k', 'w')}Nod moves</span>` : `<span class="turn nix">${piece('k', 'b')}Nix moves</span>`); }
+  /* plays a list of moves by itself, with a pause between them; stops when the step changes */
+  async film(line, ms = 750) { const t = this.run; for (const san of line) { if (!this.on(t)) return false; if (!await this.board.play(san, ms)) return false; } return this.on(t); }
+}
+/* How big an engine score must be before the lamp calls it a win. The true result of the first position is known, so the scale is set by it. */
+export async function judge(fen, goal) { const v = await verdict(fen, 500).catch(() => null), cp = v?.cp, win = goal === 'win' && cp !== undefined ? Math.max(110, Math.min(280, cp * .5)) : 280, hold = goal === 'draw' && cp !== undefined ? Math.max(280, Math.abs(cp) + 160) : 280;
+  return async (f, ms = 450) => { const x = await verdict(f, ms); if (x.exact || x.cp === undefined) return x; return { ...x, r: goal === 'draw' ? (x.cp > hold ? 'win' : x.cp < -hold ? 'loss' : 'draw') : x.cp > win ? 'win' : x.cp < -280 ? 'loss' : 'draw' }; }; }
+export { think, wait };

@@ -242,6 +242,7 @@ window.APPS = [
   { id: "codeartist", title: "Code Artist Studio", subject: "coding", topic: "First steps in coding", grades: [4, 7], about: "Turn the artist through the right angle to draw with code.", url: "/play/games/code-artist-studio/" },
   { id: "scratchquest", title: "Scratch Quest", subject: "coding", topic: "Scratch", grades: [3, 7], about: "76 short Scratch activities: make music, race cars, build Pong and care for a pet.", url: "/play/scratch-quest/" },
   { id: "blockcomics", title: "Block Comics", subject: "coding", topic: "Scratch", grades: [3, 8], about: "Learn Scratch by building seven games with real blocks.", url: "/play/block-comics/", laptop: true },
+  { id: "eightstrings", title: "Eight Strings", subject: "coding", topic: "Scratch", grades: [3, 8], about: "Build eight Scratch games block by block and bring a harp's lost strings home. With logic toys and bug hunts.", url: "/play/eight-strings/" },
   { id: "codekids", title: "CodeQuest Kids", subject: "coding", topic: "Web development", grades: [4, 12], about: "44 lessons on HTML, CSS and JavaScript, with an editor that checks your code.", url: "/play/codequest-kids/", laptop: true },
   { id: "cssposition", title: "CSS Position Lab", subject: "coding", topic: "Web development", grades: [7, 12], about: "Switch a box between static, relative, absolute, fixed and sticky.", url: "/play/games/css-position-lab/" },
   { id: "badgeforge", title: "Hero Badge Forge", subject: "coding", topic: "Web development", grades: [5, 9], about: "Style a superhero badge with colours, corners and shadows in CSS.", url: "/play/games/hero-badge-forge/" },
@@ -308,6 +309,7 @@ window.APPS = [
   // ---------- CHESS ----------
   { id: "chessbuddies", title: "Chess Buddies", subject: "chess", topic: "Chess", grades: [1, 4], about: "Meet each piece and learn its moves in 180 small activities.", url: LAGOON + "play/chess/0" },
   { id: "chessbeats", title: "Chess Beats", subject: "chess", topic: "Chess", grades: [4, 12], about: "36 musical puzzles on knight forks, rook pins and checkmate, then a boss battle.", url: "/play/chess-beats/" },
+  { id: "slippers", title: "King in Slippers", subject: "chess", topic: "Chess", grades: [4, 10], about: "Chess endgames in 50 castle rooms, from the first checkmate to master tricks. Then play the ending against King Nix.", url: "/play/king-in-slippers/" },
   { id: "chessmatch", title: "Chess Against the Computer", subject: "chess", topic: "Chess", grades: [1, 8], about: "Play a full game. Choose a gentle buddy or a challenge.", url: LAGOON + "match" },
   { id: "royalgiggle", title: "Royal Giggle Kingdom", subject: "chess", topic: "Chess", grades: [1, 4], about: "Fifteen tiny chess puzzles, from rook dashes to checkmate.", url: "/play/games/royal-giggle-kingdom/" },
 

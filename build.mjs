@@ -66,7 +66,7 @@ const TOPICS = {
   "Coordinates": ["coordinates", "Coordinate grid games", "Drive a taxi, find a missing corner and reflect a shape using (x, y) coordinates. Good practice before straight-line graphs."],
   "Data and statistics": ["statistics", "Data and statistics apps", "Make charts, read scatter plots and see what one outlier does to a trend."],
   "First steps in coding": ["learn-coding", "Coding for beginners", "No experience needed. Give a computer its first instructions, find out what code is, and build a first project."],
-  "Scratch": ["learn-scratch", "Learn Scratch by making games", "Start with 76 short activities, from a letter that spins to a virtual pet. Then build seven bigger games, step by step. Free Scratch courses for ages 8 to 13.", "Learn Scratch Free: 76 Activities and 7 Games for Kids"],
+  "Scratch": ["learn-scratch", "Learn Scratch by making games", "Start with 76 short activities, from a letter that spins to a virtual pet. Then build fifteen bigger games, step by step. Free Scratch courses for ages 8 to 13.", "Learn Scratch Free: 76 Activities and 15 Games for Kids"],
   "Python": ["python", "Python for kids and teens", "Type real Python in the browser: print, variables, strings, loops and functions, with practice from first class to interview level."],
   "Web development": ["html-css-javascript", "HTML, CSS and JavaScript for kids", `Learn to build websites, free. ${lessons.length} lessons go from a first heading to games, a to-do app and a portfolio. Read a lesson here, then write the code in an editor that checks it.`,
     `HTML, CSS & JavaScript for Kids: ${lessons.length} Free Lessons`],
@@ -928,6 +928,7 @@ ErrorDocument 403 /404.html
 Options -Indexes
 AddType font/woff2 .woff2
 AddType image/webp .webp
+AddType application/wasm .wasm
 AddType application/manifest+json .webmanifest
 <IfModule mod_rewrite.c>
 RewriteEngine On

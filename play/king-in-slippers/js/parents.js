@@ -1,0 +1,7 @@
+/* The page for parents: the nine floors as a ladder, and one real puzzle to try. */
+import { Board } from './board.js'; import { FLOORS } from './data/index.js'; import { Chess } from './engine.js'; import { $, bits } from './ui.js';
+$('#ladder').innerHTML = FLOORS.map(f => `<li style="--w:${f.wall}"><b>${f.name}</b><span>${f.level}, rating ${f.rating}</span><span>${f.rooms.map(r => r.g).join(', ')}</span></li>`).join('');
+const P = [['6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1', 'White moves. Checkmate in one move!', 'Look at the black king. His own pawns lock him in.'], ['7k/8/6K1/8/8/8/8/Q7 w - - 0 1', 'Another one: checkmate in one move.', 'The white king guards the squares in front. Where can the queen give check?']];
+const B = new Board($('#board')), tell = $('#tell'); let i = 0;
+const show = () => { B.set(P[i][0]); B.allow = 'w'; B.glow(); tell.textContent = P[i][1]; };
+B.onMove = m => { const c = new Chess(m.after); if (c.isCheckmate()) { B.allow = ''; B.glow(); B.mood('K', 'joy'); bits(60); i++; if (i < 2) { tell.textContent = 'Checkmate! Here comes the next one.'; setTimeout(show, 1500); } else tell.innerHTML = 'Checkmate again! <a href="./#/room/1.1">The first room</a> is open.'; } else { tell.textContent = c.isStalemate() ? 'He cannot move, but he is not in check. That is only a draw! Try again.' : P[i][2]; setTimeout(() => { B.set(P[i][0]); B.glow(); }, 900); } }; show();
