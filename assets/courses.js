@@ -201,7 +201,7 @@ window.COURSES = [
     ],
     aims: ["Make a catch-the-apple game with a score","Build a quiz with right and wrong answers","Use loops, conditions and variables","Find and fix their own mistakes","Share a project they designed"],
     stuck: [["An idea that is too big","We build the smallest version first, then add to it."], ["It nearly works","We run one block at a time to find the bug."]],
-    apps: ["scratchquest","blockcomics","coocrew","codeislands","starquest","codeartist"]
+    apps: ["scratchquest","blockcomics","eightstrings","coocrew","codeislands","starquest"]
   },
   {
     id: "python", slug: "python", group: "coding", tile: "Python", name: "Python",
@@ -328,7 +328,7 @@ window.COURSES = [
     ],
     aims: ["Play a full game by the rules","Spot forks, pins and skewers","Start a game with sound opening principles","Make a plan in the middlegame","Finish with basic checkmates"],
     stuck: [["Losing pieces to simple threats","We ask what the last move attacks before every move."], ["Winning but not checkmating","We drill the basic checkmates."]],
-    apps: ["chessbeats","chessbuddies","chessmatch","royalgiggle"]
+    apps: ["chessbeats","slippers","chessbuddies","chessmatch","royalgiggle"]
   },
   {
     id: "abacus", slug: "abacus-vedic-maths", group: "skills", tile: "Abacus", name: "Abacus and Vedic maths",
