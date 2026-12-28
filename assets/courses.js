@@ -25,7 +25,7 @@ window.COURSES = [
     ],
     aims: ["Count forwards and backwards and compare numbers","See 23 as two tens and three ones","Make 10 and 20 without counting on fingers","Add and subtract within 100","Read the clock to the half hour"],
     stuck: [["Writing 21 for 12","We say the tens first and build the number with objects."], ["Counting on fingers for every sum","We play with pairs that make 10 until they come quickly."], ["Mixing up + and −","Every sum starts as a story, such as having 5 sweets and eating 2."]],
-    apps: ["pip","tenpop","mystery","chart100","candybar","braingym"]
+    apps: ["pip","tenpop","mystery","tensfactory","candybar","braingym"]
   },
   {
     id: "c3", slug: "class-3-maths", group: "maths", tile: "3", name: "Class 3 maths",
@@ -42,7 +42,7 @@ window.COURSES = [
     ],
     aims: ["Read, compare and order numbers up to 1000","Borrow across zeros, as in 300 − 167","Recall tables 2 to 10 and the division facts that match","Name and compare halves, thirds and quarters","Solve problems with time, money and length"],
     stuck: [["Borrowing across zeros","We use hundreds, tens and ones blocks until the reason is clear."], ["Tables learned as a chant","We link each table to an array and a pattern."], ["Choosing the operation","We draw the story first, then decide."]],
-    apps: ["numo","placevalue","equalgroups","fairshare","fracparts","money"]
+    apps: ["numo","mathorchard","divisionquest","foundry","fracparts","money"]
   },
   {
     id: "c4", slug: "class-4-maths", group: "maths", tile: "4", name: "Class 4 maths",
@@ -59,7 +59,7 @@ window.COURSES = [
     ],
     aims: ["Read, round and compare large numbers","Multiply two-digit numbers and divide with remainders","Find factors and multiples","Spot and add equivalent fractions","Use tenths and hundredths with money and metres"],
     stuck: [["Long multiplication slips","We start with a grid, then move to the short method."], ["Why 2/4 and 1/2 are equal","We line up fraction strips and number lines."], ["Area or perimeter?","We colour the inside and trace the edge."]],
-    apps: ["bus","primes","fraccircle","fracline","chemx","lakhs"]
+    apps: ["bus","primes","fraccircle","fracline","dotdisco","lakhs"]
   },
   {
     id: "c5", slug: "class-5-maths", group: "maths", tile: "5", name: "Class 5 maths",
@@ -76,7 +76,7 @@ window.COURSES = [
     ],
     aims: ["Add and subtract fractions with different denominators","Compare and calculate with decimals","Use divisibility tests, HCF and LCM","Solve problems with two or three steps","Find area, perimeter and volume"],
     stuck: [["Adding tops and bottoms of fractions","We show why with a picture, then find a common denominator."], ["Thinking 0.25 is bigger than 0.3","We line up the decimal points and use money."], ["Rushing","We estimate first, so a wrong answer stands out."]],
-    apps: ["mathquest5","forge","sliceshift","bakery","constellation","longdiv"]
+    apps: ["mathquest5","forge","sliceshift","bakery","constellation","blueprint"]
   },
   {
     id: "c6", slug: "class-6-maths", group: "maths", tile: "6", name: "Class 6 maths",
@@ -93,7 +93,7 @@ window.COURSES = [
     ],
     aims: ["Add and subtract negative numbers","Calculate with fractions and decimals","Compare quantities with ratio and the unitary method","Use a letter for an unknown number","Measure and draw angles, and read bar graphs"],
     stuck: [["Sign rules","We use temperatures and lift floors before any rule."], ["A letter standing for a number","We begin with think-of-a-number puzzles."], ["Dividing by a fraction","We ask how many halves fit into 3, and draw it."]],
-    apps: ["mathquest","integers","boxbot","divisible","satisfy","boxdiv"]
+    apps: ["mathquest","floatdive","cubekingdom","divisible","maestro","boxdiv"]
   },
   {
     id: "c7", slug: "class-7-maths", group: "maths", tile: "7", name: "Class 7 maths",
@@ -110,7 +110,7 @@ window.COURSES = [
     ],
     aims: ["Solve simple equations and check them","Use the laws of exponents and standard form","Work out percentage, profit, loss, discount and interest","Use angle sums and test triangles for congruence","Find mean, median, mode and simple probability"],
     stuck: [["Doing the same to both sides","We solve on a balance scale first."], ["Percentage of what?","We name the whole amount before we calculate."], ["SSS, SAS, ASA and RHS look alike","We build the triangles and see which ones fit."]],
-    apps: ["mathquest7","balance","fraceq","angledet","statlab","negpowers"]
+    apps: ["mathquest7","balance","slopecity","rayzap","statlab","cosmic"]
   },
   {
     id: "c8", slug: "class-8-maths", group: "maths", tile: "8", name: "Class 8 maths",
@@ -148,7 +148,7 @@ window.COURSES = [
     ],
     aims: ["Place irrational numbers on a number line","Use the remainder and factor theorems","Plot points and draw the graph of a line","Write a geometry proof with reasons","Use Heron's formula and read grouped data"],
     stuck: [["Writing proofs","We use one layout every time: given, to prove, proof."], ["Is √2 a real number?","We draw it with a right triangle."], ["Graphs of equations","We plot three points, so the third checks the first two."]],
-    apps: ["systems","funcfactory","anglelab","congruent","xray","zombie"]
+    apps: ["systems","funcfactory","parallel","congruent","xray","zombie"]
   },
   {
     id: "c10", slug: "class-10-maths", group: "maths", tile: "10", name: "Class 10 maths",
@@ -186,7 +186,7 @@ window.COURSES = [
     ],
     aims: ["Differentiate with the chain rule and other methods","Find maxima, minima and rates of change","Choose a method for each integral","Work with matrices, vectors and planes","Use Bayes' theorem and linear programming"],
     stuck: [["Choosing a method of integration","We sort integrals by type before solving any."], ["Word problems on maxima and minima","We draw, name the variable, then differentiate."], ["Vectors in space","We sketch each line and plane first."]],
-    apps: ["mathflix","galaxy"]
+    apps: ["centum","derivlab","unbound","galaxy"]
   },
   {
     id: "scratch", slug: "scratch-coding", group: "coding", tile: "Scratch", name: "Scratch coding",
@@ -201,7 +201,7 @@ window.COURSES = [
     ],
     aims: ["Make a catch-the-apple game with a score","Build a quiz with right and wrong answers","Use loops, conditions and variables","Find and fix their own mistakes","Share a project they designed"],
     stuck: [["An idea that is too big","We build the smallest version first, then add to it."], ["It nearly works","We run one block at a time to find the bug."]],
-    apps: ["scratchquest","blockcomics","coocrew","codeislands","codequest","adventure"]
+    apps: ["scratchquest","blockcomics","coocrew","codeislands","starquest","codeartist"]
   },
   {
     id: "python", slug: "python", group: "coding", tile: "Python", name: "Python",
@@ -216,7 +216,7 @@ window.COURSES = [
     ],
     aims: ["Write a number-guessing game","Build a quiz that keeps score","Make a Tic-Tac-Toe to play with a friend","Use variables, loops, lists and functions","Read an error message and fix it"],
     stuck: [["Error messages","We read them together and find the line they point to."], ["Loops that never stop","We trace each turn in a table first."]],
-    apps: ["sparky","funfair","loopquest","jungle","strings","magicpy"]
+    apps: ["pyquest","noodle","picnic","funfair","loopquest","robochef"]
   },
   {
     id: "web", slug: "web-development", group: "coding", tile: "Web", name: "Web development",
@@ -231,7 +231,7 @@ window.COURSES = [
     ],
     aims: ["Build a personal homepage","Style a page with colour, type and layout","Make a page respond to clicks","Write a calculator that works in the browser","Finish a site or small app of their own"],
     stuck: [["Layouts that fall apart","We draw the boxes on paper before writing CSS."], ["JavaScript after HTML","We start by changing one word on a click."]],
-    apps: ["codekids","cinematic","adventure"],
+    apps: ["codekids","badgeforge","cssposition"],
     title: "Online Web Development Classes for Teens: HTML, CSS & JS"
   },
   {
@@ -247,7 +247,7 @@ window.COURSES = [
     ],
     aims: ["Make a catch or dodge game","Add movement, collisions, score and lives","Design levels that get harder","Build a two-player game","Test a game with friends and improve it"],
     stuck: [["Wanting to build a huge game","We finish a small one first. It can always grow."], ["Objects passing through each other","We draw the edges and test them one by one."]],
-    apps: ["codequest","loopquest","jungle"]
+    apps: ["blockcomics","pyquest","loopquest"]
   },
   {
     id: "ai", slug: "ai-for-kids", group: "coding", tile: "AI", name: "AI and machine learning",
@@ -292,7 +292,7 @@ window.COURSES = [
     ],
     aims: ["Solve series, odd-one-out and spatial puzzles","Handle school topics asked in an unfamiliar way","Use maths with money, time and measurement","Try the harder Achievers questions","Work through timed papers"],
     stuck: [["Tricky wording","We underline what is asked and restate it."], ["Spending too long on one question","We learn when to skip and come back."]],
-    apps: ["grids","divisible","target11","glim","jmckit","polygon"]
+    apps: ["grids","divisible","puzzlequest","glim","backstage","shapeshift"]
   },
   {
     id: "cube", slug: "rubiks-cube", group: "skills", tile: "Rubik's Cube", name: "Rubik's Cube",
@@ -328,7 +328,7 @@ window.COURSES = [
     ],
     aims: ["Play a full game by the rules","Spot forks, pins and skewers","Start a game with sound opening principles","Make a plan in the middlegame","Finish with basic checkmates"],
     stuck: [["Losing pieces to simple threats","We ask what the last move attacks before every move."], ["Winning but not checkmating","We drill the basic checkmates."]],
-    apps: ["chessbeats","endgame","bishops"]
+    apps: ["chessbeats","chessbuddies","chessmatch","royalgiggle"]
   },
   {
     id: "abacus", slug: "abacus-vedic-maths", group: "skills", tile: "Abacus", name: "Abacus and Vedic maths",
@@ -345,6 +345,6 @@ window.COURSES = [
     ],
     aims: ["Add and subtract on the abacus","Picture the beads and calculate mentally","Use Vedic shortcuts for multiplying and squares","Check answers quickly","Use speed to help with school problems"],
     stuck: [["Speed without understanding","We link every trick to place value."], ["Losing the bead picture","We go back to the real beads, then try again."]],
-    apps: ["soroban","abacuslab","beads","ninja"]
+    apps: ["soroban","beads","numo","ninja"]
   }
 ];
