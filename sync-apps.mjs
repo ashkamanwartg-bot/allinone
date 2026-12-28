@@ -28,6 +28,7 @@ const onePage = (about, edit = t => t) => text => edit(text).replace(/<\/title>/
 
 // Repairs for the public copy. Each text must be found, so a changed original cannot slip through unrepaired.
 const repair = (...pairs) => text => pairs.reduce((t, [a, b]) => { if (!t.includes(a)) throw new Error("Not found, so check the repair in sync-apps.mjs: " + a.slice(0, 70)); return t.replaceAll(a, () => b); }, text);
+const TONE = repair(["https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js", "/play/games/lib/tone.js"]);
 const LEARNER = repair(["Start with what she can do", "Start with what your child can do"], ["Ask her to spell each aloud, then write it. Ask her to copy", "Ask your child to spell each aloud, then write it. Then ask them to copy"]);
 // Two of the telescope pictures cannot be shown from another site, so those two scenes are left out. Their facts stay on the Information page.
 const SPACE = t => repair(["Use the catalogue or keys 1–7", "Use the catalogue or keys 1–5"], ["Keys 1–7 switch object", "Keys 1–5 switch object"], ["if(e.key==='5')setMode('orion',true);if(e.key==='6')setMode('tadpole',true);if(e.key==='7')", "if(e.key==='5')"],
@@ -98,6 +99,14 @@ const APPS = [
   ["noodle-python", path.join(LOGIC, "noodle-python"), ["index.html", "teacher.html", "css", "js", "img", "py"]],
   ["shape-shift", path.join(LOGIC, "contest-sprint/app1-shape-shift"), ["index.html", "teacher.html", "css", "js"], (t, f) => f.endsWith("index.html") ? repair(["https://learnfun.in/contest-sprint/app1-shape-shift/", `${ADDRESS}/play/shape-shift/`])(t) : t],
   ["fair-go", path.join(LOGIC, "fair-go"), ["index.html", "teacher.html", "css", "js", "img"]],
+  // The three below use the site's own copies of the music and motion libraries
+  ["aha-line", path.join(LOGIC, "aha-line"), ["index.html", "teacher.html", "css", "js", "img"], (t, f) => f.endsWith("audio.js") ? TONE(t) : f.endsWith("index.html") ? repair(["https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js", "/play/games/lib/gsap.js"])(t) : t],
+  ["hunch", path.join(LOGIC, "hunch"), ["index.html", "teacher.html", "css", "js", "img"], (t, f) => f.endsWith("audio.js") ? TONE(t) : f.endsWith("index.html") ? repair(['<meta property="og:type" content="website">', `<meta property="og:type" content="website"><meta property="og:url" content="${ADDRESS}/play/hunch/"><meta property="og:image" content="${ADDRESS}/play/hunch/img/share.jpg">`])(t) : t],
+  ["talk-of-the-yaks", path.join(LOGIC, "talk-of-the-yaks"), ["index.html", "teacher.html", "css", "js", "img"], (t, f) => f.endsWith("audio.js") ? TONE(t) : f.endsWith("index.html") ? repair(['<meta name="robots" content="noindex">', ""], ['<meta property="og:type" content="website">', `<meta property="og:type" content="website"><meta property="og:url" content="${ADDRESS}/play/talk-of-the-yaks/"><meta property="og:image" content="${ADDRESS}/assets/thumbs/yaks.webp">`])(t) : t],
+  ["math-orchard", path.join(LAGOON, "math-orchard"), ["index.html", "style.css", "arcade.css", ...["icons", "orchard", "adventure", "arcade", "game"].map(n => n + ".js"), "art"], (t, f) => f.endsWith("index.html") ? repair(["<title>Math Orchard • Multiplication &amp; Division</title>", `<title>Math Orchard: Free Multiplication and Division Games, Ages 7 to 9 | LearnFun</title>
+  <meta property="og:type" content="website"><meta property="og:site_name" content="LearnFun"><meta property="og:title" content="Math Orchard: multiplication and division games"><meta property="og:description" content="Pick fruit with Pip the fox and learn the tables from 2 to 12."><meta property="og:url" content="${ADDRESS}/play/math-orchard/"><meta property="og:image" content="${ADDRESS}/assets/thumbs/mathorchard.webp">`],
+    ["An offline maths game for ages 7–9.", "Free maths games for ages 7 to 9, with no sign-up."])(t)
+    : f.endsWith("style.css") ? repair(["url(../assets/fonts/", "url(/play/logic-lagoon/assets/fonts/"])(t) : t],
   ["block-party", path.join(LOGIC, "block-party"), ["index.html", "teacher.html", "css", "js", "img", "vendor"]],
   ["centum-maths", path.join(LOGIC, "centum-maths"), ["index.html", "css", "js", "fonts", "img", "vendor"]],
   // SpeakQuest: one set of files, two games. Each starts on its own grade
@@ -190,7 +199,7 @@ for (const [name, from, only, change, main] of APPS) {
   for (const f of files.filter(f => /\.(html|css|js|webmanifest)$/.test(f) && fs.existsSync(f))) {
     const before = fs.readFileSync(f, "utf8");
     let text = before.replaceAll(`https://learnfun.in/${name}/`, `${ADDRESS}/play/${name}/`);
-    if (change && (/\.(html|js|webmanifest)$/.test(f) || ["puzzle-quest", "gradient-quest", "starlab-year-1", "camp-five", "pyquest"].includes(name))) text = change(text, f);
+    if (change && (/\.(html|js|webmanifest)$/.test(f) || ["puzzle-quest", "gradient-quest", "starlab-year-1", "camp-five", "pyquest", "math-orchard"].includes(name))) text = change(text, f);
     for (const [a, b] of renamed) text = text.replaceAll(a, b);
     if (f === path.join(to, "index.html") && !/rel="canonical"/.test(text)) text = text.replace(/<\/title>/, `</title>\n<link rel="canonical" href="${ADDRESS}/play/${name}/">`);
     if (text !== before) fs.writeFileSync(f, text);

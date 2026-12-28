@@ -97,7 +97,7 @@ Object.assign(TOPICS, {
   "Reading and writing": ["reading", "Reading and writing lessons", "Find clues in a story, prove an answer with a quotation, compare two articles, then plan and check your own writing. Made for Grade 5.", "Grade 5 Reading and Writing: 29 Free Lessons"],
   "Grammar": ["grammar", "Grammar games for kids and teens", "Build sentences from word tiles and see what each part does. Older students can see tenses on a timeline, then choose the right one.", "English Grammar Games: Sentences and Tenses, Free"],
   "Vocabulary": ["vocabulary", "Vocabulary games for ages 9 to 16", "Learn 504 words by using them: sort them, build them, spot the odd one out and put them in your own writing.", "Vocabulary Games for Ages 9 to 16: 504 Words, Free"],
-  "Public speaking": ["public-speaking", "Public speaking games for kids", "Read aloud, then speak for 15 to 60 seconds at a time. Younger children tell stories with a fox. Older students pitch an idea and answer a tough question.", "Public Speaking Games for Kids: Free for Grades 2 and 8"]
+  "Public speaking": ["public-speaking", "Public speaking games for kids", "Read aloud, then speak for 15 to 60 seconds at a time. Younger children tell stories with a fox. Ages 10 to 15 learn when to pause, and older students pitch an idea and answer a tough question.", "Public Speaking Games for Kids: Free, for Ages 7 to 15"]
 });
 // A short lesson under the games on some topic pages: a table, a worked example and a common mistake
 const facts = ([head, ...rows]) => `<div class="scroll"><table class="facts-table"><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -277,8 +277,8 @@ ${five.units.map(([name, from, to], i) => `<section class="topic"><h2>${i + 1}. 
   // One page to send before a class: short warm-ups and puzzles, maths first, then coding
   const SETS = [
     ["Math warm-ups for Grades 1 and 2", "Five to ten minutes of counting, adding and taking away.", "toyshop mathexplorers cove skyislands tenpop quicklook"],
-    ["Math warm-ups for Grades 3 to 5", "Mental maths, times tables and dividing. Starlight Kitchen fills about 15 minutes.", "starkitchen ninja numo hopchop mathwarmup galaxy"],
-    ["Math warm-ups for Grades 6 to 9", "Integers, equations, slope and systems.", "cosmic mathquest turbo slopeformula groovecity"],
+    ["Math warm-ups for Grades 3 to 5", "Mental maths, times tables and dividing. Starlight Kitchen fills about 15 minutes.", "starkitchen mathorchard ninja numo hopchop mathwarmup galaxy"],
+    ["Math warm-ups for Grades 6 to 9", "Integers, equations, slope and systems.", "cosmic mathquest turbo slopeformula groovecity ahaline"],
     ["Math and logic puzzles for Grades 1 to 4", "Clues, patterns and pictures. Ask your child to explain each move.", "wackylogic glim braingym peak minisudoku powerloop"],
     ["Math and logic puzzles for Grade 4 and up", "Longer puzzles that need a plan.", "pixelpop puzzlequest gizmo skypost logiclab towerriver"],
     ["Coding warm-ups", "No typing. Predict what the code will do, then watch it run.", "robochef gatekeeper copypaste pylogic"],
