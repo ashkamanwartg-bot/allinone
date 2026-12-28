@@ -42,7 +42,6 @@ window.APPS = [
   { id: "safari", title: "Maths Safari", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "Fifteen short activities on numbers, patterns, measuring and shapes.", url: "/play/maths-safari/" },
   { id: "mathexplorers", title: "Math Explorers", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "50 picture questions in five worlds: counting, adding, taking away, shapes and word problems.", url: "/play/games/math-explorers/" },
   { id: "toyshop", title: "Mochi's Toyshop Parade", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "44 hands-on jobs with a bear cub: pack acorns, bake, measure, tell the time and share pizza.", url: "/play/games/toyshop-parade/" },
-  { id: "g3mix", title: "Grade 3 Maths Playground", subject: "maths", topic: "Warm-ups and mixed practice", grades: [3, 3], about: "Place value, arrays, fractions, time, shapes and graphs in one place.", url: IXL + "grade3/grade3Mega.html" },
   { id: "starkitchen", title: "Starlight Kitchen", subject: "maths", topic: "Warm-ups and mixed practice", grades: [3, 4], about: "A 15-minute warm-up in five stages: balance, patterns, mirrors, a boss and a quick round.", url: "/play/games/starlight-kitchen/" },
   { id: "ahaline", title: "The Aha Line", subject: "maths", topic: "Warm-ups and mixed practice", grades: [6, 10], about: "Ride a night train through 36 great ideas of maths, from zero and pi to codes. Play with each one, then name the rule.", url: "/play/aha-line/" },
   { id: "ninja", title: "Math Ninja Dojo", subject: "maths", topic: "Warm-ups and mixed practice", grades: [3, 8], about: "Fast mental maths with combos and three difficulty levels.", url: FLIX + "mathNinjaDojo.html" },
@@ -53,20 +52,15 @@ window.APPS = [
   { id: "mathquest7", title: "Math Quest 7", subject: "maths", topic: "Warm-ups and mixed practice", grades: [7, 7], about: "16 worlds on slope, percent change, equations, functions, circles and probability.", url: "/play/math-quest-7/" },
   { id: "mathquest8", title: "Math Quest 8: Algebra 1", subject: "maths", topic: "Warm-ups and mixed practice", grades: [8, 8], about: "22 algebra worlds: lines, systems, exponents, factoring and parabolas.", url: "/play/math-quest-8/" },
   { id: "cosmic", title: "Cosmic Crunch", subject: "maths", topic: "Warm-ups and mixed practice", grades: [7, 7], about: "Four labs on integers, equations, percentages and angles.", url: "/play/cosmic-crunch/" },
-  { id: "mathflix", title: "MathFlix", subject: "maths", topic: "Warm-ups and mixed practice", grades: [3, 12], about: "The full game shelf, including circle theorems and calculus.", url: "https://mathflix-xi.vercel.app" },
 
   // ---------- MATHS: number sense ----------
   { id: "quicklook", title: "Quick Look", subject: "maths", topic: "Number sense", grades: [1, 1], about: "Dots flash for two seconds. See the groups and say how many.", url: QUEST + "quick-look/" },
   { id: "tenpop", title: "Ten Pop", subject: "maths", topic: "Number sense", grades: [1, 1], about: "Pop pairs of bubbles that make 10, then 20.", url: QUEST + "ten-pop/" },
   { id: "gumnut", title: "The Great Gumnut Spill", subject: "maths", topic: "Number sense", grades: [1, 1], about: "Pack gumnuts in tens and build numbers up to 120.", url: PIP + "app1-gumnut-spill/" },
   { id: "mystery", title: "Mystery Box", subject: "maths", topic: "Number sense", grades: [1, 2], about: "Find the missing number with a balance scale.", url: QUEST + "mystery-box/" },
-  { id: "chart100", title: "Hundred Chart", subject: "maths", topic: "Number sense", grades: [2, 2], about: "Find, add and subtract on a 1 to 100 chart.", url: IXL + "grade2/numberChart.html" },
   { id: "dots", title: "Everything Is a Dot", subject: "maths", topic: "Number sense", grades: [2, 5], about: "See numbers, operations, fractions and decimals as dots.", url: IXL + "dotTheory/dotTheory.html" },
-  { id: "placevalue", title: "Place Value Builder", subject: "maths", topic: "Number sense", grades: [3, 3], about: "Drag ones, tens, hundreds and thousands to build a number.", url: IXL + "grade3/place_value.html" },
   { id: "lakhs", title: "Place Value to Lakhs", subject: "maths", topic: "Number sense", grades: [4, 7], about: "Build big numbers with blocks worth up to 1,00,000.", url: IXL + "grade7Basics/grade7PlaceValueBasics.html" },
-  { id: "integers", title: "Integer Counter Lab", subject: "maths", topic: "Number sense", grades: [6, 7], about: "Add and subtract integers with counters and zero pairs.", url: IXL + "grade7/integers.html" },
   { id: "carnival", title: "Integer Carnival", subject: "maths", topic: "Number sense", grades: [6, 7], about: "Zap zero pairs and beat the timer.", url: STUDIO + "games/subtract-integers-b6" },
-  { id: "negpowers", title: "Negative Integers and Powers", subject: "maths", topic: "Number sense", grades: [7, 7], about: "Practice sets with instant checking and worked solutions.", url: IXL + "yuvan/Numbers/negativeIntegersAndPowers.html" },
   { id: "numbernights", title: "Number Nights", subject: "maths", topic: "Number sense", grades: [4, 11], about: "All twelve nights in one place: huge numbers, zero, primes, patterns and proof.", url: NIGHTS },
   { id: "rootcellar", title: "Root Cellar", subject: "maths", topic: "Number sense", grades: [5, 8], about: "Dig down with Midge the mole to square numbers and square roots.", url: NIGHTS + "night04-root-cellar/" },
   { id: "endlesszoom", title: "The Endless Zoom", subject: "maths", topic: "Number sense", grades: [4, 7], about: "Zoom out past a million and in past a millionth.", url: NIGHTS + "night01-endless-zoom/" },
@@ -79,14 +73,12 @@ window.APPS = [
 
   // ---------- MATHS: abacus ----------
   { id: "soroban", title: "Soroban Kids", subject: "maths", topic: "Abacus", grades: [1, 4], about: "Move the beads on a full Japanese abacus.", url: IXL + "abacus/Soroban.html" },
-  { id: "abacuslab", title: "Abacus Practice Lab", subject: "maths", topic: "Abacus", grades: [1, 3], about: "Free play, make a number, and first additions.", url: IXL + "abacus/abacusLab.html" },
   { id: "beads", title: "Abacus Bead Fun", subject: "maths", topic: "Abacus", grades: [1, 3], about: "Read the beads, then build the number yourself.", url: IXL + "abacus/beadsRecognition.html" },
 
   // ---------- MATHS: adding, measuring and money ----------
   { id: "candybar", title: "Candy Bar Blocks", subject: "maths", topic: "Adding, subtracting and measuring", grades: [1, 3], about: "Measure a pencil that does not start at zero.", url: CUE + "candyBlock.html" },
   { id: "frogjump", title: "Frog Jump Championship", subject: "maths", topic: "Adding, subtracting and measuring", grades: [1, 3], about: "Count the hops along a ruler to find a length.", url: CUE + "frogjump.html" },
   { id: "zero", title: "The Invisible Zero", subject: "maths", topic: "Adding, subtracting and measuring", grades: [2, 3], about: "Slide the pencil and see why the difference stays the same.", url: CUE + "invisbleZero.html" },
-  { id: "addition", title: "Addition Practice", subject: "maths", topic: "Adding, subtracting and measuring", grades: [2, 3], about: "Two-digit addition with hints and a mastery score.", url: IXL + "grade3/addition.html" },
   { id: "money", title: "Money Lab", subject: "maths", topic: "Adding, subtracting and measuring", grades: [3, 3], about: "Add and subtract rupees and paise, plus word problems.", url: IXL + "grade3/Money.html" },
   { id: "subwall", title: "Repair the Wall", subject: "maths", topic: "Adding, subtracting and measuring", grades: [3, 6], about: "Drop each subtraction block into the right answer hole.", url: FLIX + "subtractionTetris.html", laptop: true },
   { id: "takeaway", title: "Take-Away Garden", subject: "maths", topic: "Adding, subtracting and measuring", grades: [1, 2], about: "Pick, pop and hop to see what taking away means.", url: "/play/games/take-away-garden/" },
@@ -95,18 +87,8 @@ window.APPS = [
   { id: "numo", title: "Numo", subject: "maths", topic: "Multiplying and dividing", grades: [2, 6], about: "Learn the 1 to 20 times tables planet by planet, then try Olympiad puzzles.", url: "/play/numo/" },
   { id: "fairgo", title: "Fair Go!", subject: "maths", topic: "Multiplying and dividing", grades: [1, 3], about: "Share, group and halve a feast for Aussie animals, from first division to remainders.", url: "/play/fair-go/" },
   { id: "pizzashare", title: "Pizza Party Division", subject: "maths", topic: "Multiplying and dividing", grades: [2, 4], about: "Share pizza slices equally between friends.", url: CUE + "pizzaDivision.html" },
-  { id: "equalgroups", title: "Equal Groups", subject: "maths", topic: "Multiplying and dividing", grades: [3, 3], about: "Build groups and link each × fact to its ÷ fact.", url: IXL + "grade3/EqualGroups.html" },
-  { id: "multoons", title: "Multiplication with Cartoons", subject: "maths", topic: "Multiplying and dividing", grades: [3, 3], about: "Picture stories that turn into times-table facts.", url: IXL + "grade3/multiplication.html" },
-  { id: "tables", title: "Math Toons: Times Tables", subject: "maths", topic: "Multiplying and dividing", grades: [3, 4], about: "Practise facts up to 12 with a picture for each one.", url: IXL + "grade3/table.html" },
-  { id: "tablesheet", title: "Times Table Worksheet", subject: "maths", topic: "Multiplying and dividing", grades: [3, 4], about: "Fill in the blanks on a multiplication grid.", url: IXL + "grade3/tableWorksheet.html" },
-  { id: "distributive", title: "Split the Array", subject: "maths", topic: "Multiplying and dividing", grades: [3, 4], about: "Break a rectangle of dots to see the distributive property.", url: IXL + "grade3/distributive_property.html" },
-  { id: "divsort", title: "Division Fact Sorter", subject: "maths", topic: "Multiplying and dividing", grades: [3, 3], about: "Drag each division fact into the correct bin.", url: IXL + "grade3/divisionFactSorter.html" },
-  { id: "divskill", title: "Division Skill Builder", subject: "maths", topic: "Multiplying and dividing", grades: [3, 4], about: "Share cookies into groups, with facts up to 12.", url: IXL + "grade3/multiplicationSkillBuilder.html" },
   { id: "bus", title: "Bus Packer Arcade", subject: "maths", topic: "Multiplying and dividing", grades: [3, 5], about: "Fill buses with 25 seats and meet the remainder.", url: CUE + "theBus.html" },
-  { id: "longdiv", title: "Division Dojo", subject: "maths", topic: "Multiplying and dividing", grades: [5, 5], about: "Divide 4, 5 and 6-digit numbers by 2-digit numbers.", url: IXL + "grade5/longDivision.html" },
   { id: "boxdiv", title: "Box Method Division", subject: "maths", topic: "Multiplying and dividing", grades: [5, 6], about: "Break the dividend into easy chunks, box by box.", url: IXL + "grade6/boxdivision.html" },
-  { id: "divlab", title: "Division Fun Lab", subject: "maths", topic: "Multiplying and dividing", grades: [5, 6], about: "Long division and the box method, one step at a time.", url: IXL + "grade6/longDivisionBoxMethod.html" },
-  { id: "calc7", title: "Calculations and Estimation", subject: "maths", topic: "Multiplying and dividing", grades: [7, 7], about: "Real-life problems with hidden solutions to check.", url: IXL + "yuvan/Numbers/Calculation.html" },
   { id: "timesquest", title: "Times Quest", subject: "maths", topic: "Multiplying and dividing", grades: [2, 5], about: "Build arrays, find missing factors and fix a robot's mistakes.", url: "/play/games/times-quest/" },
   { id: "orchard", title: "Lumi's Starlight Orchard", subject: "maths", topic: "Multiplying and dividing", grades: [4, 6], about: "Count big groups fast by circling, slicing and doubling, not one by one.", url: "/play/games/starlight-orchard/" },
   { id: "hopchop", title: "Hop & Chop Arcade", subject: "maths", topic: "Multiplying and dividing", grades: [5, 6], about: "Four warm-up games: powers of 10, friendly numbers, remainders and decimal sense.", url: "/play/games/hop-and-chop-arcade/" },
@@ -121,20 +103,14 @@ window.APPS = [
   // ---------- MATHS: factors and primes ----------
   { id: "primes", title: "Prime Sieve Playground", subject: "maths", topic: "Factors and primes", grades: [4, 6], about: "Sweep away multiples until only the primes are left.", url: IXL + "grade4/primeNumbers.html" },
   { id: "dotdisco", title: "Dot Disco", subject: "maths", topic: "Factors and primes", grades: [4, 8], about: "Make numbers dance to find factors, primes and Goldbach pairs.", url: NIGHTS + "night03-dot-disco/" },
-  { id: "chemx", title: "Chemical X Factor Missions", subject: "maths", topic: "Factors and primes", grades: [4, 6], about: "Find every rectangle with a given area to find all the factors.", url: FLIX + "powerPuffFactorMIssion.html" },
-  { id: "perfectfit", title: "The Perfect Fit", subject: "maths", topic: "Factors and primes", grades: [4, 6], about: "Arrange cells in rows to discover factor pairs.", url: FLIX + "thePerfectFitFactorGame.html" },
   { id: "divisible", title: "Divisibility Playground", subject: "maths", topic: "Factors and primes", grades: [6, 7], about: "Test divisibility rules and see why they work.", url: IXL + "yuvan/Numbers/DivisionAndDivisibility.html" },
   { id: "sync", title: "The Sync-inator 3000", subject: "maths", topic: "Factors and primes", grades: [6, 8], about: "Sort prime factors to find the HCF and LCM.", url: FLIX + "theSync-Inator3000.html" },
 
   // ---------- MATHS: fractions ----------
   { id: "fracparts", title: "Fraction Lab: Part of a Whole", subject: "maths", topic: "Fractions", grades: [3, 3], about: "Name the fraction of a group that is coloured.", url: IXL + "grade3/fractionAsAPartOfWhole.html" },
-  { id: "fractionfun", title: "Fraction Fun", subject: "maths", topic: "Fractions", grades: [3, 4], about: "Look at the pizza and pick the fraction that is shaded.", url: IXL + "grade3/fraction.html" },
-  { id: "fairshare", title: "Pizza Factory", subject: "maths", topic: "Fractions", grades: [3, 4], about: "Are the pieces equal? Pass or reject each pizza.", url: FLIX + "fairShareValidator.html" },
-  { id: "unitcell", title: "The Unit Collector", subject: "maths", topic: "Fractions", grades: [3, 4], about: "Collect unit fractions to fill the target fraction.", url: FLIX + "theUnitCollector.html" },
   { id: "salami", title: "Salami Sniper", subject: "maths", topic: "Fractions", grades: [3, 5], about: "Slice into equal parts and see what a denominator means.", url: FLIX + "SalamiSniperDeniminatorTrainer.html" },
   { id: "hopper", title: "Number Line Hopper", subject: "maths", topic: "Fractions", grades: [3, 5], about: "Split the number line, then hop to the fraction.", url: FLIX + "NummberLineHopper-CoordinateQuest.html" },
   { id: "ghost", title: "Ghost Fraction Match", subject: "maths", topic: "Fractions", grades: [3, 5], about: "Type the fraction you see to catch the ghost.", url: FLIX + "ghostFractionMatch.html" },
-  { id: "fracadd", title: "Fraction Addition Master", subject: "maths", topic: "Fractions", grades: [3, 4], about: "Add fractions with the same denominator using bars.", url: IXL + "grade3/fractions_like_denom.html" },
   { id: "fraccircle", title: "Fraction Circle Lab", subject: "maths", topic: "Fractions", grades: [4, 4], about: "Build two circles and match equivalent fractions.", url: IXL + "grade4/equivalentFractionCircle.html" },
   { id: "fracline", title: "Fractions on Number Lines", subject: "maths", topic: "Fractions", grades: [4, 4], about: "Line up two number lines to find equal fractions.", url: IXL + "grade4/numberLineEquivalentFraction.html" },
   { id: "gumslicer", title: "The Infinite Gum Slicer", subject: "maths", topic: "Fractions", grades: [4, 6], about: "Keep cutting a strip in half. Will it ever reach zero?", url: "/play/games/infinite-gum-slicer/" },
@@ -163,14 +139,10 @@ window.APPS = [
   { id: "pinballpyramid", title: "Pinball Pyramid", subject: "maths", topic: "Patterns", grades: [4, 8], about: "Drop balls through Pascal's triangle and hunt for hidden patterns.", url: NIGHTS + "night07-pinball-pyramid/" },
 
   // ---------- MATHS: algebra ----------
-  { id: "satisfy", title: "Does x Satisfy the Equation?", subject: "maths", topic: "Algebra", grades: [6, 6], about: "Substitute a value and check if both sides match.", url: STUDIO + "math/one-variable%20equation" },
-  { id: "equatia", title: "Welcome to Equatia", subject: "maths", topic: "Algebra", grades: [6, 8], about: "A comic story about moving terms across the equals sign.", url: "https://flip-master-math.vercel.app" },
   { id: "balance", title: "Algebra Balance", subject: "maths", topic: "Algebra", grades: [7, 7], about: "Solve two-step equations on a balance scale.", url: IXL + "grade7/algebraBalance.html" },
-  { id: "fraceq", title: "Fraction and Decimal Equations", subject: "maths", topic: "Algebra", grades: [7, 7], about: "One-step and two-step equations at three difficulty levels.", url: IXL + "grade7/oneStepSolution.html" },
   { id: "eqquest", title: "Equation Quest", subject: "maths", topic: "Algebra", grades: [7, 8], about: "Multi-step equations with step-by-step solutions.", url: IXL + "grade7/multiStepEquation.html" },
   { id: "areafactor", title: "Area Model Factoring", subject: "maths", topic: "Algebra", grades: [7, 8], about: "Find the common factor using an area model.", url: IXL + "grade7/areaModelFactor.html" },
   { id: "inequality", title: "Inequality Island", subject: "maths", topic: "Algebra", grades: [7, 9], about: "Twelve mini skills on inequalities, with adaptive practice.", url: "https://chapterinequalities.vercel.app" },
-  { id: "functions", title: "Function Heroes", subject: "maths", topic: "Algebra", grades: [8, 9], about: "Function notation in a comic, with a lab and a boss exam.", url: "https://mcdaougalllittlehighschoolalgebracl.vercel.app" },
   { id: "funcfactory", title: "Function Factory", subject: "maths", topic: "Algebra", grades: [8, 9], about: "Fill the table, plot the points and find the slope.", url: "/play/function-factory/" },
   { id: "skater", title: "Boardwalk Slope Skater", subject: "maths", topic: "Algebra", grades: [7, 8], about: "Build a ramp to see what rise over run means.", url: "/play/slope-skater/" },
   { id: "turbo", title: "Algebra 1 Turbo Warm-Up", subject: "maths", topic: "Algebra", grades: [8, 9], about: "Four stations: equations, systems, exponents and area models.", url: "/play/algebra-turbo/" },
@@ -186,12 +158,6 @@ window.APPS = [
   { id: "groovecity", title: "Groove City Systems", subject: "maths", topic: "Algebra", grades: [8, 9], about: "Warm up for systems of equations at a comic-book disco.", url: "/play/games/groove-city-systems/" },
 
   // ---------- MATHS: geometry ----------
-  { id: "shapehero", title: "Shape Hero", subject: "maths", topic: "Geometry", grades: [3, 4], about: "Name triangles and quadrilaterals by their sides and angles.", url: IXL + "grade3/shape3.html" },
-  { id: "circleparts", title: "Parts of a Circle", subject: "maths", topic: "Geometry", grades: [5, 7], about: "Tap radius, chord, tangent and more to see each one.", url: IXL + "geometry/PartsOfACircle.html" },
-  { id: "boxbot", title: "Box Bot's Delivery Lab", subject: "maths", topic: "Geometry", grades: [6, 6], about: "Unfold a box, build its net and find the surface area.", url: IXL + "grade6/RectangularPrism.html" },
-  { id: "angledet", title: "Angle Detective Lab", subject: "maths", topic: "Geometry", grades: [7, 7], about: "Solve complement and supplement word problems.", url: IXL + "grade7/angleLab.html" },
-  { id: "anglejive", title: "Geometry Jive: Angles", subject: "maths", topic: "Geometry", grades: [7, 9], about: "Learn and practise angle pairs, measures and bisectors.", url: IXL + "geometry/Angle/angle.html" },
-  { id: "anglelab", title: "Geometry Lab: Angles", subject: "maths", topic: "Geometry", grades: [9, 9], about: "Vocabulary, solving for x, constructions and proofs.", url: IXL + "geometry/Angles/index.html" },
   { id: "parallel", title: "Parallel Lines", subject: "maths", topic: "Geometry", grades: [8, 9], about: "Drag a line across two parallels, then chase the angles.", url: STUDIO + "math/geometry/parallel-lines" },
   { id: "transform", title: "Rigid Motion Rescue", subject: "maths", topic: "Geometry", grades: [8, 9], about: "Rotate, translate and dilate shapes to match the outline.", url: STUDIO + "math/geometry/cartoon-transformations" },
   { id: "congruent", title: "Triangle Quest", subject: "maths", topic: "Geometry", grades: [8, 9], about: "Study the congruence rules, then test yourself.", url: "https://congruent-triangles.vercel.app" },
@@ -209,14 +175,12 @@ window.APPS = [
   // ---------- MATHS: coordinates ----------
   { id: "constellation", title: "Constellation Connect", subject: "maths", topic: "Coordinates", grades: [5, 7], about: "Plot points in order to draw a constellation.", url: FLIX + "connectTheDots.html" },
   { id: "taxi", title: "City Taxi", subject: "maths", topic: "Coordinates", grades: [5, 7], about: "Drive to each coordinate and drop passengers off.", url: FLIX + "taxiDriverChallenge.html" },
-  { id: "battleship", title: "Coordinate Battleship", subject: "maths", topic: "Coordinates", grades: [5, 7], about: "Place your fleet and fire using (x, y) coordinates.", url: FLIX + "battleshipGrid.html", laptop: true },
   { id: "corner", title: "Missing Corner Mystery", subject: "maths", topic: "Coordinates", grades: [5, 7], about: "Three corners are given. Find the coordinates of the fourth.", url: FLIX + "missingCornerMystery.html" },
   { id: "mirror", title: "Mirror Mirror", subject: "maths", topic: "Coordinates", grades: [6, 8], about: "Reflect a shape across the axis, point by point.", url: FLIX + "treasureIslandHunt.html" },
   { id: "zombie", title: "Zombie Radar", subject: "maths", topic: "Coordinates", grades: [7, 9], about: "Spot the linear pattern and predict the next points.", url: FLIX + "zombieRadar.html" },
   { id: "synthcoords", title: "Synth-Wave Coordinate Lab", subject: "maths", topic: "Coordinates", grades: [5, 6], about: "Slide across, then lift up, and hear every point you plot.", url: "/play/games/synth-wave-coordinates/" },
 
   // ---------- MATHS: data ----------
-  { id: "scatter", title: "Scatter Plot and Best-Fit Line", subject: "maths", topic: "Data and statistics", grades: [8, 9], about: "Read a trend, draw the line and predict a value.", url: IXL + "statistics/interpretScatterPlot.html" },
   { id: "scattercity", title: "Scatter City", subject: "maths", topic: "Data and statistics", grades: [8, 9], about: "Play with outliers and correlation.", url: IXL + "statistics/scatterplotInterpretOutlier.html" },
   { id: "statlab", title: "StatLab", subject: "maths", topic: "Data and statistics", grades: [5, 8], about: "Balance a beam to find the mean, then explore median, mode, range and outliers.", url: "/play/games/statlab/" },
   { id: "chance", title: "Probability Academy", subject: "maths", topic: "Data and statistics", grades: [5, 8], about: "Flip coins, roll dice, spin a wheel and draw marbles to see how chance works.", url: "/play/games/probability-academy/" },
@@ -230,8 +194,6 @@ window.APPS = [
 
   // ---------- MATHS: olympiad ----------
   { id: "shapeshift", title: "Shape Shift", subject: "maths", topic: "Olympiad and contests", grades: [5, 6], about: "Turn, flip, fold and stack shapes in 24 mini-games that end at Math Kangaroo level.", url: "/play/shape-shift/" },
-  { id: "jmckit", title: "JMC Survival Kit", subject: "maths", topic: "Olympiad and contests", grades: [7, 8], about: "A grid-paths calculator and ten quick drills for the Junior Maths Challenge.", url: STUDIO + "jmc2024/index.html" },
-  { id: "polygon", title: "The Polygon Problem", subject: "maths", topic: "Olympiad and contests", grades: [7, 9], about: "Work through a Junior Olympiad question on unit squares.", url: STUDIO + "jmc/polygon-sides" },
   { id: "backstage", title: "Backstage Shuffle", subject: "maths", topic: "Olympiad and contests", grades: [5, 9], about: "Count line-ups, handshakes and choices with a cast of puppets.", url: NIGHTS + "night08-backstage-shuffle/" },
 
   // ---------- LOGIC ----------
@@ -260,7 +222,6 @@ window.APPS = [
   { id: "pixel", title: "Pixel Pictures", subject: "logic", topic: "Picture and planning puzzles", grades: [2, 6], about: "Use the number clues to paint a hidden picture.", url: LAGOON + "play/pixel/0" },
   { id: "pixelpop", title: "Pixel Pop Detective", subject: "logic", topic: "Picture and planning puzzles", grades: [2, 7], about: "32 nonogram pictures from 3 by 3 to 8 by 8, with hints that explain each move.", url: "/play/games/pixel-pop-detective/" },
   { id: "lights", title: "Light Switch", subject: "logic", topic: "Picture and planning puzzles", grades: [2, 7], about: "Each tap flips its neighbours. Turn on every light.", url: LAGOON + "play/lights/0" },
-  { id: "target11", title: "Target 11 Clock", subject: "logic", topic: "Logic puzzles", grades: [3, 6], about: "Find every time whose digits add up to 11.", url: "https://eleven-dusky-five.vercel.app" },
   { id: "gizmo", title: "Gizmo Vault", subject: "logic", topic: "Logic puzzles", grades: [4, 7], about: "Open twelve locks with scales, rule machines and switches.", url: "/play/games/gizmo-vault/" },
   { id: "skypost", title: "Mochi's Sky-Post Express", subject: "logic", topic: "Logic puzzles", grades: [3, 6], about: "Sort parcels with AND, OR and NOT, then balance the clouds.", url: "/play/games/sky-post/" },
   { id: "puzzlequest", title: "Puzzle Quest", subject: "logic", topic: "Logic puzzles", grades: [4, 11], about: "Six puzzle books on one map: shapes, cubes, chance, detectives and logic.", url: "/play/puzzle-quest/" },
@@ -277,10 +238,6 @@ window.APPS = [
   { id: "bugbakery", title: "Bug Bakery", subject: "coding", topic: "First steps in coding", grades: [1, 3], about: "Step through a cake recipe, find the bug and fix it.", url: "/play/coo-crew/app5-bug-bakery/" },
   { id: "codeislands", title: "CodeQuest Islands", subject: "coding", topic: "First steps in coding", grades: [1, 5], about: "144 puzzles on 24 islands: loops, codes, logic, stacks, variables and functions.", url: "/play/codequest-islands/" },
   { id: "algobot", title: "AlgoBot", subject: "coding", topic: "First steps in coding", grades: [5, 9], about: "Ten puzzles that mix code and maths: steer a robot with loops and ifs to make the target number.", url: "/play/games/algobot/" },
-  { id: "codequest", title: "CodeQuest", subject: "coding", topic: "First steps in coding", grades: [2, 5], about: "Ten short levels on giving a computer instructions.", url: "https://code-quest-olive.vercel.app" },
-  { id: "cinematic", title: "Cinematic Lessons", subject: "coding", topic: "First steps in coding", grades: [4, 8], about: "What is coding? Then build a web page piece by piece.", url: "https://demodemodemo-alpha.vercel.app" },
-  { id: "adventure", title: "My Coding Adventure", subject: "coding", topic: "First steps in coding", grades: [4, 8], about: "Choose Python or web development for a first project.", url: "https://project-codingal.vercel.app" },
-  { id: "comiccode", title: "Comic Coding Class", subject: "coding", topic: "First steps in coding", grades: [4, 8], about: "A comic slide lesson that starts the coding journey.", url: "https://demo-python58.vercel.app", laptop: true },
   { id: "starquest", title: "Pip's Starlight Steps", subject: "coding", topic: "First steps in coding", grades: [2, 6], about: "Plan a path with command tiles, then reuse steps in a spell.", url: "/play/games/starlight-steps/" },
   { id: "codeartist", title: "Code Artist Studio", subject: "coding", topic: "First steps in coding", grades: [4, 7], about: "Turn the artist through the right angle to draw with code.", url: "/play/games/code-artist-studio/" },
   { id: "scratchquest", title: "Scratch Quest", subject: "coding", topic: "Scratch", grades: [3, 7], about: "76 short Scratch activities: make music, race cars, build Pong and care for a pet.", url: "/play/scratch-quest/" },
@@ -290,27 +247,17 @@ window.APPS = [
   { id: "badgeforge", title: "Hero Badge Forge", subject: "coding", topic: "Web development", grades: [5, 9], about: "Style a superhero badge with colours, corners and shadows in CSS.", url: "/play/games/hero-badge-forge/" },
 
   // ---------- CODING: Python ----------
-  { id: "sparky", title: "Sparky's Variable Playground", subject: "coding", topic: "Python", grades: [3, 6], about: "Store names and numbers in magic boxes.", url: IXL + "python/index.html" },
   { id: "funfair", title: "Python Funfair", subject: "coding", topic: "Python", grades: [3, 5], about: "Nine small games on print, variables, input and if.", url: "https://pythongrade3.vercel.app" },
-  { id: "pyclass1", title: "Python Lab: Class 1", subject: "coding", topic: "Python", grades: [4, 8], about: "Print, variables and input, one step at a time.", url: IXL + "python/printVariableSimpleInput.html" },
-  { id: "pyfirst", title: "Python First Class", subject: "coding", topic: "Python", grades: [4, 8], about: "Predict the output of short programs, from easy to hard.", url: IXL + "python/basicPython.html" },
-  { id: "magicpy", title: "Magic Python Playground", subject: "coding", topic: "Python", grades: [4, 8], about: "Predict what each short program prints, from easy to hard.", url: IXL + "python/python-kids.html" },
-  { id: "strings", title: "String Sorcerer", subject: "coding", topic: "Python", grades: [4, 8], about: "Ten spells that teach Python strings.", url: IXL + "python/String.html" },
   { id: "pyarcade", title: "Python Game Lab", subject: "coding", topic: "Python", grades: [4, 8], about: "Quick questions on variables, input, print and operators.", url: IXL + "python/pythonLabArcade.html" },
-  { id: "pydrill", title: "Python Drill Questions", subject: "coding", topic: "Python", grades: [4, 8], about: "Guess the output, then check the console.", url: IXL + "python/drillLabBasics.html" },
-  { id: "pythink", title: "Python Warm-Ups: THINK Mode", subject: "coding", topic: "Python", grades: [5, 9], about: "Predict first, then run the code in a real editor.", url: IXL + "python/variableInputPrint.html", laptop: true },
   { id: "pytyping", title: "Python Typing Practice", subject: "coding", topic: "Python", grades: [4, 12], about: "Type real programs line by line, build speed and accuracy, then run them.", url: "https://learnaiteachai.com/practice" },
   { id: "turtleloops", title: "Turtle Loops", subject: "coding", topic: "Python", grades: [3, 6], about: "Draw squares, stars and spirals with one Python loop. Slide the numbers or edit the code.", url: "/play/turtle-loops/" },
   { id: "loopquest", title: "Loop Quest", subject: "coding", topic: "Python", grades: [4, 8], about: "Build, trace and debug while loops with Loopy the robot.", url: "https://whileloop-iota.vercel.app" },
-  { id: "jungle", title: "Python Jungle", subject: "coding", topic: "Python", grades: [4, 8], about: "Write real Python, run it and get it checked, from print to functions.", url: "https://python-jungle.vercel.app" },
   { id: "picnic", title: "Pip's Picnic", subject: "coding", topic: "Python", grades: [4, 8], about: "Pack a picnic with real Python: strings, lists, tuples and dictionaries.", url: "/play/pips-picnic/", laptop: true },
   { id: "noodle", title: "Use Your Noodle", subject: "coding", topic: "Python", grades: [5, 8], about: "Learn real Python in 16 chapters, from print to two games you build yourself.", url: "/play/noodle-python/", laptop: true },
   { id: "pyquest", title: "PyQuest", subject: "coding", topic: "Python", grades: [4, 9], about: "Build 12 real Python projects in small steps: dice, turtle art, a quiz, an alien blaster and more.", url: "/play/pyquest/", laptop: true },
   { id: "robochef", title: "Robo-Chef's Kitchen Arcade", subject: "coding", topic: "Python", grades: [4, 7], about: "A Python warm-up with no typing: print and input, if and else, range, then a full pizza shift.", url: "/play/games/robo-chef-kitchen/" },
   { id: "gatekeeper", title: "Gatekeeper Arcade", subject: "coding", topic: "Python", grades: [5, 8], about: "A while loop warm-up with no typing: 24 rounds on when a loop runs, stops or never ends.", url: "/play/games/gatekeeper-arcade/" },
-  { id: "pybegin", title: "Python for Beginners", subject: "coding", topic: "Python", grades: [5, 9], about: "Short chapters, a playground, quizzes and projects.", url: "https://ashkampython.vercel.app" },
   { id: "pyinterview", title: "Python Interview Drills", subject: "coding", topic: "Python", grades: [10, 12], about: "Read the question, imagine the code, then reveal it.", url: IXL + "python/leetCodePlacement.html" },
-  { id: "pyinterview2", title: "Python Drill Lab: Interview Edition", subject: "coding", topic: "Python", grades: [10, 12], about: "Choose a topic and difficulty, from lists to nested functions.", url: IXL + "python/pythonDrillLeetcode.html" },
   { id: "robopet", title: "Chomp's Robo-Pet Lab", subject: "coding", topic: "Python", grades: [5, 8], about: "Feed a hungry robot to see when a while loop stops.", url: "/play/games/robo-pet-lab/" },
   { id: "ifelif", title: "If, Elif, Boom!", subject: "coding", topic: "Python", grades: [5, 9], about: "Predict which branch of the code runs in ten silly movie scenes.", url: "/play/games/if-elif-boom/" },
   { id: "pylogic", title: "Py-Logic Arcade", subject: "coding", topic: "Python", grades: [6, 9], about: "Fix, order and indent Python decisions, up to FizzBuzz.", url: "/play/games/py-logic-arcade/" },
@@ -320,7 +267,6 @@ window.APPS = [
   // ---------- CODING: computer science ----------
   { id: "ictlayout", title: "IGCSE ICT Layout Lab", subject: "coding", topic: "Computer science and algorithms", grades: [9, 10], about: "Three apps for Cambridge IGCSE ICT 0417, section 13: wrap text, build tables and set headers and footers.", url: "https://learnfun.in/apps/ict-layout" },
   { id: "algorithms", title: "Fundamentals of Algorithms", subject: "coding", topic: "Computer science and algorithms", grades: [9, 10], about: "AQA GCSE 3.1: flowcharts, pseudocode and trace tables.", url: "https://aqa-lac.vercel.app" },
-  { id: "dsa", title: "DSA Wonderland", subject: "coding", topic: "Computer science and algorithms", grades: [9, 12], about: "Arrays, stacks, queues and Big-O explained simply.", url: "https://dsaintro.vercel.app" },
   { id: "second", title: "Second Largest Visualizer", subject: "coding", topic: "Computer science and algorithms", grades: [9, 12], about: "Step through the code and watch the pointers move.", url: "https://dsa-fun-second-largest.vercel.app" },
   { id: "incarray", title: "Increasing Array", subject: "coding", topic: "Computer science and algorithms", grades: [9, 12], about: "Step through a greedy algorithm and count its moves.", url: "/play/games/increasing-array/" },
   { id: "linkedlist", title: "Linked List Foundations", subject: "coding", topic: "Computer science and algorithms", grades: [10, 12], about: "Add, remove and follow nodes to see how a linked list works.", url: "/play/games/linked-list-foundations/", laptop: true },
@@ -342,7 +288,6 @@ window.APPS = [
   { id: "periodic", title: "Periodic Playground", subject: "science", topic: "Chemistry", grades: [11, 11], about: "NCERT Unit 3: blocks, periodic trends, flashcards and a quiz.", url: "https://class11science1.vercel.app" },
   { id: "atomexplorer", title: "Atom Explorer", subject: "science", topic: "Chemistry", grades: [6, 10], about: "Build a 3D atom of each element and count its protons, neutrons and electrons.", url: "/play/games/atom-explorer/", laptop: true },
   { id: "tellatom", title: "Tell Me Why: The Atom", subject: "science", topic: "Chemistry", grades: [8, 10], about: "What atoms are made of, then a quiz on isotopes and ions.", url: "/play/games/tell-me-why-the-atom/" },
-  { id: "physics", title: "What Is Physics?", subject: "science", topic: "Physics", grades: [6, 9], about: "Swipe through gravity and motion demos.", url: "https://physics-blush.vercel.app" },
   { id: "static", title: "Static Shock", subject: "science", topic: "Physics", grades: [6, 9], about: "Rub materials, move electrons and work out the net charge.", url: FLIX + "static-shock.html" },
   { id: "current", title: "Inside an Electric Current", subject: "science", topic: "Physics", grades: [7, 10], about: "Change voltage and resistance, and see electrons drift through a wire.", url: "/play/games/electric-current/" },
   { id: "tractor", title: "Tractor Torque Lab", subject: "science", topic: "Physics", grades: [8, 11], about: "Find out how gears swap speed for turning force, then drive a tractor through mud.", url: "/play/games/tractor-torque-lab/" },
@@ -361,14 +306,11 @@ window.APPS = [
   { id: "swarquest", title: "SwarQuest", subject: "hindi", topic: "Hindi", grades: [1, 4], about: "Hear, see and build the Hindi vowels, one sound a day.", url: "/play/games/swarquest/" },
 
   // ---------- CHESS ----------
-  { id: "endgame", title: "Chess Endgame Trainer", subject: "chess", topic: "Chess", grades: [3, 12], about: "Queen, rook and other basic checkmates on a live board.", url: IXL + "chess/endgameTrainer.html" },
-  { id: "bishops", title: "Two Bishops Mate", subject: "chess", topic: "Chess", grades: [5, 12], about: "Push the king to the corner and finish the game.", url: IXL + "chess/bishopEndgame.html" },
   { id: "chessbuddies", title: "Chess Buddies", subject: "chess", topic: "Chess", grades: [1, 4], about: "Meet each piece and learn its moves in 180 small activities.", url: LAGOON + "play/chess/0" },
   { id: "chessbeats", title: "Chess Beats", subject: "chess", topic: "Chess", grades: [4, 12], about: "36 musical puzzles on knight forks, rook pins and checkmate, then a boss battle.", url: "/play/chess-beats/" },
   { id: "chessmatch", title: "Chess Against the Computer", subject: "chess", topic: "Chess", grades: [1, 8], about: "Play a full game. Choose a gentle buddy or a challenge.", url: LAGOON + "match" },
   { id: "royalgiggle", title: "Royal Giggle Kingdom", subject: "chess", topic: "Chess", grades: [1, 4], about: "Fifteen tiny chess puzzles, from rook dashes to checkmate.", url: "/play/games/royal-giggle-kingdom/" },
 
   // ---------- TYPING ----------
-  { id: "typingfun", title: "Kids Typing Fun", subject: "typing", topic: "Typing", grades: [1, 4], about: "Short typing lessons that start with a single key.", url: "https://typingapp-pied.vercel.app", laptop: true },
   { id: "bubbles", title: "Bubble Typing", subject: "typing", topic: "Typing", grades: [2, 6], about: "Type each letter to pop its bubble.", url: "https://bubbletyping.vercel.app", laptop: true },
 ];

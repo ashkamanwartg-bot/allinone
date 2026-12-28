@@ -1,6 +1,6 @@
 # LearnFun Apps
 
-The LearnFun site: 245 free learning apps by grade, subject and topic, and the live classes that use them.
+The LearnFun site: 242 free learning apps by grade, subject and topic, and the live classes that use them.
 
 ## Give apps to a student
 

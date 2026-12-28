@@ -29,7 +29,7 @@ window.GUIDES = [
     table: [["", "Scratch", "Python"], ["Good age to start", "7 to 10", "10 and up"], ["Typing needed", "Almost none", "Yes, every line"], ["First project", "A catching game with a score", "A number-guessing game"], ["What it feels like", "Snapping blocks together", "Writing short instructions"], ["Leads to", "Python and game making", "School computing, data and AI"]],
     parts: [
       ["Signs your child is ready for Python", [["They can type a sentence without hunting for each key.", "They read instructions by themselves.", "They can stay calm when something does not work.", "They want to build more than Scratch allows."]]],
-      ["Try both today, free", ["Let your child play [CodeQuest](/#app=codequest) to see how instructions work, then [Python Funfair](/#app=funfair) for a first taste of real code. Watch which one they ask to play again."]],
+      ["Try both today, free", ["Let your child play [CodeQuest Islands](/#app=codeislands) to see how instructions work, then [Python Funfair](/#app=funfair) for a first taste of real code. Watch which one they ask to play again."]],
       ["What about skipping Scratch?", ["That is fine for an older child. The ideas are the same in both: steps, loops, choices and variables. Scratch only makes them easier to see."]]
     ],
     next: [["Scratch classes: weekly plan", "/classes/scratch-coding/"], ["Python classes: weekly plan", "/classes/python/"]]
@@ -61,7 +61,7 @@ window.GUIDES = [
     table: [["Table", "Pattern to use"], ["2, 4, 8", "Double, double again, and once more"], ["5 and 10", "Count on a clock face or with coins"], ["3 and 6", "Double the 3s to get the 6s"], ["9", "Ten times, then take one group away"], ["7", "By now only 7 × 7 is new"]],
     parts: [
       ["A five-minute routine", [["One minute: say what the table means with a picture of dots.", "Three minutes: ten mixed questions, old and new.", "One minute: turn two facts into division."]]],
-      ["Free apps that help", ["Start with [Equal Groups](/#app=equalgroups), learn one table at a time in [Numo](/play/numo/), then race in [Math Ninja Dojo](/#app=ninja)."]],
+      ["Free apps that help", ["Start with [Equal Groups Studio](/#app=manipulator), learn one table at a time in [Numo](/play/numo/), then race in [Math Ninja Dojo](/#app=ninja)."]],
       ["When to worry", ["Most children know their tables by the end of Class 4. If your child is older and still counts on fingers, go back to the 2s, 5s and 10s without any hurry."]]
     ],
     next: [["All multiplication and division games", "/multiplication-division/"], ["Class 3 maths plan", "/classes/class-3-maths/"]]
@@ -72,7 +72,7 @@ window.GUIDES = [
     table: [["Age", "Good first step", "What they can make"], ["5 to 7", "Sequencing and logic games", "A story in the right order"], ["7 to 10", "Scratch", "A game with a score"], ["10 to 12", "Python", "A quiz or guessing game"], ["12 and up", "Python or web pages", "A website, a game or a small AI project"]],
     parts: [
       ["Starting at 12 is not late", ["Older children read faster and think further ahead, so they often move quickly. They can skip blocks and begin with typed code."]],
-      ["Before any class, try this", ["Play [Glim's Film Reel](/#app=filmreel) with a 5 to 7 year old, [CodeQuest](/#app=codequest) with an 8 year old, or [Loop Quest](/#app=loopquest) with a 10 year old. If they want another turn, they are ready."]]
+      ["Before any class, try this", ["Play [Glim's Film Reel](/#app=filmreel) with a 5 to 7 year old, [CodeQuest Islands](/#app=codeislands) with an 8 year old, or [Loop Quest](/#app=loopquest) with a 10 year old. If they want another turn, they are ready."]]
     ],
     next: [["Compare Scratch and Python", "/parents/scratch-or-python/"], ["See all coding classes", "/classes/"]]
   },

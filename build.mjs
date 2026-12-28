@@ -55,15 +55,15 @@ const TOPICS = {
   "Number sense": ["number-sense", "Number sense games", "See how numbers are built before working with them: flash dots, friends of ten, place value blocks, and counters that make negative numbers easy to picture."],
   "Abacus": ["abacus", "Online abacus practice", "Move the beads on screen, read the number, then make your own. These apps take a beginner from counting to first additions on a soroban."],
   "Adding, subtracting and measuring": ["addition-subtraction", "Addition and subtraction games", "Hop along a ruler, add money and repair a wall with subtraction. Each game ties the sum to something a child can see and move."],
-  "Multiplying and dividing": ["multiplication-division", "Multiplication and division games", "Learn the 1 to 20 times tables, build equal groups, split arrays, and work through long division one step at a time.", "Multiplication Tables 1 to 20, with Free Games"],
-  "Factors and primes": ["factors-primes", "Factors, primes, HCF and LCM games", "Arrange cells into rectangles to find factors, sweep out multiples to leave the primes, and sort prime factors to find the HCF and LCM."],
+  "Multiplying and dividing": ["multiplication-division", "Multiplication and division games", "Learn the 1 to 20 times tables, build equal groups, share things out, and work through long division one step at a time.", "Multiplication Tables 1 to 20, with Free Games"],
+  "Factors and primes": ["factors-primes", "Factors, primes, HCF and LCM games", "Group dots to find factors, sweep out multiples to leave the primes, and sort prime factors to find the HCF and LCM."],
   "Fractions": ["fractions", "Fraction games", "Slice, hop, match and hang fractions on a line. Children see what the numbers mean before they learn to find equivalent fractions, simplify and add."],
   "Decimals": ["decimals", "Decimal games", "See what a decimal is really made of. Break wholes into tenths and hundredths, slide digits along a place value chart, and turn fractions into decimals.", "Decimal Games: Free Online Practice for Grades 4 to 8"],
   "Percentages and ratio": ["percentages-ratio", "Percentage and ratio games", "Fill grids and tanks, mix potions and build bar models. These games show what a percentage or a ratio means before asking for an answer.", "Percentage and Ratio Games: Free for Grades 5 to 8"],
   "Patterns": ["patterns", "Number pattern games", "Build a pattern, hear it play, then predict bead 100 without counting. Made for Grade 5 and 6, and useful practice for Math Kangaroo."],
-  "Algebra": ["algebra", "Algebra games and practice", "Balance a scale, move terms across the equals sign and solve equations step by step, from the first unknown to inequalities and functions."],
-  "Geometry": ["geometry", "Geometry games and labs", "Unfold boxes, drag angles and test circle theorems by moving the points. Covers shapes, angles, congruence, transformations and first trigonometry."],
-  "Coordinates": ["coordinates", "Coordinate grid games", "Drive a taxi, sink a fleet and reflect a shape using (x, y) coordinates. Good practice before straight-line graphs."],
+  "Algebra": ["algebra", "Algebra games and practice", "Balance a scale and solve equations step by step, from the first unknown to inequalities and functions."],
+  "Geometry": ["geometry", "Geometry games and labs", "Build with cubes, drag angles and test circle theorems by moving the points. Covers shapes, angles, congruence, transformations and first trigonometry."],
+  "Coordinates": ["coordinates", "Coordinate grid games", "Drive a taxi, find a missing corner and reflect a shape using (x, y) coordinates. Good practice before straight-line graphs."],
   "Data and statistics": ["statistics", "Data and statistics apps", "Make charts, read scatter plots and see what one outlier does to a trend."],
   "First steps in coding": ["learn-coding", "Coding for beginners", "No experience needed. Give a computer its first instructions, find out what code is, and build a first project."],
   "Scratch": ["learn-scratch", "Learn Scratch by making games", "Start with 76 short activities, from a letter that spins to a virtual pet. Then build seven bigger games, step by step. Free Scratch courses for ages 8 to 13.", "Learn Scratch Free: 76 Activities and 7 Games for Kids"],
@@ -244,7 +244,7 @@ ${SKY_CREDIT}`
     "Adding and Subtracting Decimals": ["decimal-1 decimal-2", "decimalarcade"],
     "Multiplying Multi-Digit Whole Numbers": ["whole-1 whole-2", "orchard"],
     "Multiplying Decimals": ["decimal-3", "powersten hopchop"],
-    "Dividing Whole Numbers": ["whole-3 whole-4", "hopchop sliceshift cargocaper forge comicclub blueprint longdiv boxdiv"],
+    "Dividing Whole Numbers": ["whole-3 whole-4", "hopchop sliceshift cargocaper forge comicclub blueprint boxdiv"],
     "Dividing Decimals": ["decimal-4", "sliceshift cargocaper forge decimallab shrinklab"],
     "Adding and Subtracting Fractions and Mixed Numbers": ["fraction-1 fraction-2 fraction-3 fraction-4 fraction-5", "forge bakery"],
     "Multiplying Fractions and Mixed Numbers": ["fraction-7 fraction-8", ""],
@@ -252,7 +252,7 @@ ${SKY_CREDIT}`
     "Measurement": ["measure-1 measure-2", ""],
     "Understanding Volume": ["measure-3 measure-4 measure-5", "cubekingdom"],
     "Classifying 2-Dimensional Figures": ["geometry-3", ""],
-    "Coordinate Plane, Patterns and Relationships": ["geometry-1 geometry-2", "synthcoords constellation battleship taxi"],
+    "Coordinate Plane, Patterns and Relationships": ["geometry-1 geometry-2", "synthcoords constellation corner taxi"],
     "Represent and Interpret Data": ["data-2 data-3", ""],
     "Algebra: Patterns and Relationships": ["rules-1 rules-2 rules-3", "growing repeat"]
   };
@@ -314,7 +314,7 @@ ${five.units.map(([name, from, to], i) => `<section class="topic"><h2>${i + 1}. 
     ["List", "A list keeps items in order. Its positions start at 0. You can replace, add or remove items.", 'snacks = ["apple", "sandwich", "sock", "cookie"]\nsnacks[2] = "grapes"\nsnacks.append("banana")\nprint(snacks)'],
     ["Tuple", "A tuple keeps values together in a fixed order. To change a value, make a new tuple.", "meet = (10, 30)\nprint(meet[1])\nmeet = (11, 30)"],
     ["Dictionary", "A dictionary pairs a key with a value. Use the key to look up or change its value.", 'counts = {"apple": 3, "cookie": 2}\nprint(counts["apple"])\ncounts["cookie"] = 4']
-  ], apps = ["picnic", "jungle", "pybegin", "loopquest"].map(id => APPS.find(a => a.id === id)), py = COURSES.find(c => c.id === "python");
+  ], apps = ["picnic", "noodle", "pyquest", "loopquest"].map(id => APPS.find(a => a.id === id)), py = COURSES.find(c => c.id === "python");
   pages.push({
     path: "/python-lists-tuples-dictionaries/", crumb: "Python lists, tuples and dictionaries", parent: ["Python", "/python/"], subject: "coding", apps, tone: "purple",
     links: [["Python apps", "/python/"], ["Python classes", py.path], ["Scratch or Python?", "/parents/scratch-or-python/"], ["HTML, CSS and JavaScript", COURSE.path]],
@@ -396,7 +396,7 @@ const CLASS_PAGES = {
       ai: "is 11 or older and curious about how AI works.", web: "is 12 or older and wants to build websites with HTML, CSS and JavaScript." }).map(([id, t]) => [COURSES.find(c => c.id === id), t]),
     faqs: [["Does my child need any experience?", "No. Each course starts from the beginning, and the teacher moves faster if your child already knows some of it."],
       ["What do we need at home?", "A computer with a browser and an internet connection. A laptop is best for typing code."]],
-    next: ["Scratch or Python?", "A short answer by age, with something free to try in each.", "/parents/scratch-or-python/", "Help me choose"], apps: ["codekids", "jungle", "loopquest"]
+    next: ["Scratch or Python?", "A short answer by age, with something free to try in each.", "/parents/scratch-or-python/", "Help me choose"], apps: ["codekids", "pyquest", "loopquest"]
   }
 };
 
