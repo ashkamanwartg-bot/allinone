@@ -104,6 +104,11 @@ const APPS = [
   ["hunch", path.join(LOGIC, "hunch"), ["index.html", "teacher.html", "css", "js", "img"], (t, f) => f.endsWith("audio.js") ? TONE(t) : f.endsWith("index.html") ? repair(['<meta property="og:type" content="website">', `<meta property="og:type" content="website"><meta property="og:url" content="${ADDRESS}/play/hunch/"><meta property="og:image" content="${ADDRESS}/play/hunch/img/share.jpg">`])(t) : t],
   ["talk-of-the-yaks", path.join(LOGIC, "talk-of-the-yaks"), ["index.html", "teacher.html", "css", "js", "img"], (t, f) => f.endsWith("audio.js") ? TONE(t) : f.endsWith("index.html") ? repair(['<meta name="robots" content="noindex">', ""], ['<meta property="og:type" content="website">', `<meta property="og:type" content="website"><meta property="og:url" content="${ADDRESS}/play/talk-of-the-yaks/"><meta property="og:image" content="${ADDRESS}/assets/thumbs/yaks.webp">`])(t) : t],
   // Leave out server.py, library.py, tools and content: they are for the user's own computer, and the book indexes beside these folders must never be published
+  // Only the public edition: the "logic-grove" folder beside it holds a published book's puzzles and must never go online
+  ["logic-grove", path.join(LAGOON, "logic-grove-public/site")],
+  // The classroom edition only: 80 cases with no violence. "midnight-line" beside it is for older readers and stays off the site
+  ["gate-log", path.join(HOME, "Documents/Codex/2026-12-28/new-chat/work/classroom/play/gate-log")],
+  ["soundcheck", path.join(HOME, "Documents/Codex/2026-12-28/new-chat/work/classroom/play/soundcheck")],
   ["eight-strings", path.join(LOGIC, "eight-strings"), ["index.html", "parents.html", "teacher.html", "css", "js", "img"], (t, f) => { if (f.endsWith("sound.js")) return repair(["'vendor/tone.js'", "'/play/games/lib/tone.js'"])(t);
     if (!f.endsWith(".html")) return t; t = t.replaceAll("https://learnfun.in/eight-strings/", `${ADDRESS}/play/eight-strings/`); return f.endsWith("index.html") ? repair(['src="vendor/gsap.js"', 'src="/play/games/lib/gsap.js"'])(t) : t; }],
   ["king-in-slippers", path.join(LOGIC, "king-in-slippers"), ["index.html", "parents.html", "teacher.html", "css", "js", "icon.svg", "share.png", "vendor/chess.js", "vendor/chess-LICENSE.txt", "vendor/engine", "vendor/fonts"], (t, f) => f.endsWith("ask.js") ? repair(["status ||= fetch('api/status')", "status ||= !/^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname) ? Promise.resolve(null) : fetch('api/status')"])(t)
@@ -190,7 +195,7 @@ for (const [name, from, only, change, main] of APPS) {
   fs.rmSync(to, { recursive: true, force: true });
   for (const item of only || fs.readdirSync(from)) {
     const src = path.join(from, item);
-    if (fs.existsSync(src)) fs.cpSync(src, path.join(to, item), { recursive: true, filter: f => !SKIP.test(path.relative(from, f)) });
+    if (fs.existsSync(src)) fs.cpSync(src, path.join(to, item), { recursive: true, filter: f => /^js[\\/]tools([\\/]|$)/.test(path.relative(from, f)) || !SKIP.test(path.relative(from, f)) });
   }
   if (main) fs.renameSync(path.join(to, main), path.join(to, "index.html"));
   const files = fs.readdirSync(to, { recursive: true }).map(f => path.join(to, String(f))).filter(f => fs.statSync(f).isFile());
