@@ -29,6 +29,9 @@ window.SITE = {
   // Choices in the booking sentence
   subjects: ["Maths", "Coding", "Olympiad maths", "AI", "Rubik's Cube", "Chess"],
 
+  // What parents can say their child needs, in the booking sentence. Each one finishes "They need ..."
+  needs: ["a good start", "help with a hard topic", "a bigger challenge", "exam practice", "more fun in learning"],
+
   // Apps shown in the moving strip on the home page
-  posters: ["glim", "loopquest", "lanterns", "dotdisco", "density", "bus", "chessbuddies", "pip", "pon", "growing", "galaxy", "filmreel", "repeat", "islands", "gumnut", "algorithms"]
+  posters: ["glim", "loopquest", "lanterns", "dotdisco", "soundcheck", "coocrew", "chessbeats", "pip", "pon", "growing", "slippers", "hunch", "numo", "blockcomics", "midnightline", "fairgo"]
 };

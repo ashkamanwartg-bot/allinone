@@ -247,3 +247,46 @@ function squareCheck(p,s){
    noRepeat(seq(m).map(y=>o+(Math.floor(x/b)*b+Math.floor(y/w))*n+x%b*w+y%w))));
 }
 function solved(p,state){return p.lines?lineCheck(p,state):squareCheck(p,state)}
+
+// A practice board starts with editable worked examples. Keep the puzzle's
+// printed givens separate, so reset, undo and rule checks retain their meaning.
+function preparePractice(p){
+ const k=p.kind,t=p.practice;
+ const initial=p.initial=Array.isArray(p.start)?p.start.slice():{...p.start};
+ if(k==='story'){
+    if(t===0)initial[0]=p.target[0];
+    p.work=p.answers.length-(t===0?1:0);
+    p.challenge=t===undefined?[4.5,8.5,13.5,15.5][(p.id-1)/38|0]:t;
+    return;
+ }
+ const plots=k==='rect';
+ const moves=plots?p.given.slice():p.lines?Object.keys(p.target).filter(e=>!p.start[e]):p.ids.filter(i=>p.start[i]!==p.target[i]);
+ const capacity=moves.length;
+ // An edge, an entire plot or one cell counts as one decision. Choose
+ // examples deterministically so the same link opens the same board everywhere.
+ if(t!==undefined){
+    let seed=p.id*8971;
+    for(let i=moves.length-1;i>0;i--){
+       seed=seed*16807%2147483647;
+       const j=seed%(i+1);[moves[i],moves[j]]=[moves[j],moves[i]];
+    }
+    const fraction=[0,.18,.33,.47,.46,.54,.61,.68,.62,.69,.76,.82,.81,.87,.93,.97][t];
+    let remaining=t===0?1:Math.min(capacity,Math.max(t<4?t+1:3,Math.round(capacity*fraction)));
+    while(moves.length>remaining){
+       const i=moves.pop();
+       if(plots)group(p,i).forEach(j=>initial[j]=String(i));
+       else initial[i]=p.target[i];
+    }
+    // In the first shading games, mark known empty spaces too.
+    if(t<4&&kinds(k,'light mines orbit pic fleet mosaic')){
+       let blanks=p.ids.filter(i=>p.target[i]==='.'&&initial[i]==='.');
+       for(let i of blanks.slice(0,Math.ceil(blanks.length*(1-t/4))))initial[i]='-';
+    }
+ }
+ p.work=moves.length;
+ p.worked=capacity-p.work;
+ // Blend the number of decisions with board area, clue density and how
+ // much of the solution is supplied. Relative comparisons stay within a game.
+ p.challenge=p.work+.15*capacity+.055*p.ids.length+3*p.work/capacity;
+}
+levels.forEach(preparePractice);

@@ -12,6 +12,9 @@
      url      the live link, or /play/... for an app copied into this site
      laptop   true if it needs a keyboard, or is too small to read on a phone
 
+   Order: every page shows the best apps first and the older ones last.
+   Change BEST and OLDER at the bottom of this file to move an app.
+
    Picture: save a 480x300 image as thumbs/<id>.webp.
    With no picture, the hub draws a coloured tile with the title.
    ============================================================ */
@@ -171,7 +174,7 @@ window.APPS = [
   { id: "cubekingdom", title: "Cube Kingdom", subject: "maths", topic: "Geometry", grades: [5, 8], about: "Take 3D buildings apart, jump across zero and balance equations.", url: "/play/puzzle-quest/#book/sky" },
   { id: "unbound", title: "Unbound: How Big Is Infinity?", subject: "maths", topic: "Sets and infinity", grades: [11, 12], about: "An animated lesson on subsets, power sets and why some infinities are bigger than others.", url: "/play/how-big-is-infinity/" },
   { id: "derivlab", title: "DerivLab", subject: "maths", topic: "Calculus", grades: [12, 12], about: "See rates of change, tangents, maxima and minima on moving graphs.", url: "/play/games/derivlab/" },
-  { id: "centum", title: "Centum", subject: "maths", topic: "Class 12 exam practice", grades: [12, 12], about: "Tamil Nadu Class 12 maths from zero: 97 interactive stops, moving pictures, past questions by topic and a video for every topic.", url: "/play/centum-maths/" },
+  { id: "centum", title: "Centum", subject: "maths", topic: "Class 12 exam practice", grades: [12, 12], about: "Tamil Nadu Class 12 maths from zero: 97 interactive stops, 25 step-by-step lessons on complex numbers, past questions by topic and videos.", url: "/play/centum-maths/" },
 
   // ---------- MATHS: coordinates ----------
   { id: "constellation", title: "Constellation Connect", subject: "maths", topic: "Coordinates", grades: [5, 7], about: "Plot points in order to draw a constellation.", url: FLIX + "connectTheDots.html" },
@@ -227,7 +230,7 @@ window.APPS = [
   { id: "gizmo", title: "Gizmo Vault", subject: "logic", topic: "Logic puzzles", grades: [4, 7], about: "Open twelve locks with scales, rule machines and switches.", url: "/play/games/gizmo-vault/" },
   { id: "skypost", title: "Mochi's Sky-Post Express", subject: "logic", topic: "Logic puzzles", grades: [3, 6], about: "Sort parcels with AND, OR and NOT, then balance the clouds.", url: "/play/games/sky-post/" },
   { id: "puzzlequest", title: "Puzzle Quest", subject: "logic", topic: "Logic puzzles", grades: [4, 11], about: "Six puzzle books on one map: shapes, cubes, chance, detectives and logic.", url: "/play/puzzle-quest/" },
-  { id: "logicgrove", title: "Logic Grove", subject: "logic", topic: "Logic puzzles", grades: [2, 7], about: "152 woodland puzzles of 38 kinds with Pip the red panda: paths, pictures, number grids and riddles.", url: "/play/logic-grove/" },
+  { id: "logicgrove", title: "Logic Grove", subject: "logic", topic: "Logic puzzles", grades: [2, 7], about: "760 woodland puzzles of 38 kinds with Pip the red panda: paths, pictures, number grids and riddles.", url: "/play/logic-grove/" },
   { id: "puzzlecarnival", title: "Puzzle Carnival", subject: "logic", topic: "Logic puzzles", grades: [6, 11], about: "River crossings, water jugs, queens, magic squares and mazes: 360 classic puzzles.", url: "/play/puzzle-quest/#book/carnival" },
   { id: "logiclab", title: "Logic Lab", subject: "logic", topic: "Logic puzzles", grades: [5, 6], about: "Balance scales, follow rules and crack patterns in six acts.", url: "/play/games/logic-lab/" },
   { id: "f2l", title: "F2L Cube Guide", subject: "logic", topic: "Rubik's Cube", grades: [3, 12], about: "Answer simple questions to solve the first two layers.", url: "https://f2l-six.vercel.app" },
@@ -319,3 +322,26 @@ window.APPS = [
   // ---------- TYPING ----------
   { id: "bubbles", title: "Bubble Typing", subject: "typing", topic: "Typing", grades: [2, 6], about: "Type each letter to pop its bubble.", url: "https://bubbletyping.vercel.app", laptop: true },
 ];
+
+// ---------- WHICH APPS COME FIRST ----------
+// 1. BEST: the strongest apps, in this order. The first eight are also the big cards on the home page and at the top of /play/.
+const BEST = [
+  "comicclub", "blockparty", "eightstrings", "logicgrove", "mathquest5", "pyquest", "ahaline", "inkworld",
+  "skyislands", "numbernights", "mathquest", "mathquest7", "mathquest8", "campfive", "soundcheck", "shapeshift", "fairgo", "numo", "mathorchard", "forge",
+  "centum", "coocrew", "codeislands", "blockcomics", "scratchquest", "noodle", "codekids", "picnic", "hunch", "gradientquest",
+  "midnightline", "puzzlequest", "glim", "lanterns", "pon", "slippers", "chessbeats", "spellbeat", "yaks"
+];
+// 2. Everything else, in the order above.
+// 3. OLDER: early apps. Everything from these addresses is older, and so are the single apps listed here.
+const OLDER_FROM = ["/play/games/", IXL, FLIX, CUE, STUDIO];
+const OLDER = ["cosmic", "funcfactory", "skater", "turbo", "congruent", "trig", "f2l", "funfair", "algorithms", "second", "periodic", "bubbles"];
+
+window.TOPICS_IN_ORDER = [...new Set(window.APPS.map(a => a.topic))];   // topics keep the order above, whatever comes first inside them
+{
+  const APPS = window.APPS;
+  const lost = [...BEST, ...OLDER].filter(id => !APPS.some(a => a.id === id));
+  if (lost.length) throw new Error("apps.js: BEST or OLDER names apps that do not exist: " + lost);
+  for (const a of APPS) a.older = !BEST.includes(a.id) && (OLDER.includes(a.id) || OLDER_FROM.some(from => a.url.startsWith(from)));
+  const place = a => BEST.includes(a.id) ? BEST.indexOf(a.id) : a.older ? 2000 : 1000;
+  APPS.sort((a, b) => place(a) - place(b));                       // apps with the same place stay in the order above
+}
