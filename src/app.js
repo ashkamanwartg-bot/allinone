@@ -92,6 +92,7 @@
   filters.forEach(b => b.addEventListener("click", () => {
     filters.forEach(x => x.setAttribute("aria-pressed", x === b));
     all("#results .topic").forEach(t => { t.hidden = Boolean(b.dataset.filter) && !t.querySelector(".card." + b.dataset.filter); });
+    all("#results .more-apps").forEach(m => { m.hidden = !m.querySelector(".topic:not([hidden])"); });
   }));
 
   // ---------- a teacher's list ----------
@@ -158,6 +159,8 @@
     if (state.app === playing) return;
     const from = playing, to = byId.get(state.app);
     playing = state.app;
+    if (from && !to) played(from); else closeCheer();
+    if (to) since = Date.now();
     const finish = () => { if (!to && from) all(`[data-app="${from}"]`).find(x => x.offsetParent)?.focus({ preventScroll: true }); };
     const picture = from && to ? null : pictureOf(from || playing);
     if (!document.startViewTransition || calm.matches || !picture) { showPlayer(to); finish(); return; }
@@ -192,9 +195,70 @@
   // ---------- booking ----------
   $("bookForm")?.addEventListener("submit", e => {
     e.preventDefault();
-    const text = `Hi LearnFun! My child is in ${$("bGrade").value} and wants to learn ${$("bSubject").value}. We live in ${$("bCountry").value}. I would like to book a free demo class.`;
+    const text = `Hi LearnFun! My child is in ${$("bGrade").value} and wants to learn ${$("bSubject").value}. They need ${$("bNeed").value}. We live in ${$("bCountry").value}. I would like to book a free demo class.`;
     open(`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
   });
+
+  // ---------- live classes: what does your child need? ----------
+  // Choosing a need also fills in the booking sentence further down.
+  all("[data-need]").forEach(b => b.addEventListener("click", () => {
+    all("[data-need]").forEach(x => x.setAttribute("aria-pressed", x === b));
+    const card = $("need-" + b.dataset.need);
+    all("#need-cards > .need").forEach(c => { c.hidden = c !== card; c.classList.add("swap"); });
+    $("bNeed").value = card.dataset.want;
+    if (card.dataset.learn) $("bSubject").value = card.dataset.learn;
+    const box = card.getBoundingClientRect();
+    if (box.top > innerHeight * .7) card.scrollIntoView({ block: "center" });
+  }));
+  if ($("need-cards")) {                                     // fetch the other cards' pictures when the section comes near, so a tap never shows a gap
+    const near = new IntersectionObserver(items => { if (items.some(i => i.isIntersecting)) { all("#need-cards img").forEach(i => { i.loading = "eager"; }); near.disconnect(); } }, { rootMargin: "400px" });
+    near.observe($("need-cards"));
+  }
+
+  // ---------- parents tell a friend what their child learned ----------
+  const waLink = (text, to = "") => `https://wa.me/${to}?text=${encodeURIComponent(text)}`;
+  const shareText = a => `My child has been learning ${LF.learned(a)} with ${a.title}, a free app from LearnFun. Your child can try it here: ${SITE.address}/#app=${a.id}`;
+  if ($("share")) {
+    const what = $("tWhat"), which = $("tApp");
+    const show = () => {
+      const a = byId.get(which.value), text = shareText(a);
+      $("tText").textContent = text;
+      $("tWa").href = waLink(text);
+      $("tUs").href = waLink(`Hi LearnFun! My child has been learning ${LF.learned(a)} with ${a.title}. `, SITE.whatsapp);
+    };
+    const fill = chosen => {
+      which.replaceChildren(...APPS.filter(a => LF.learned(a) === what.value).map(a => new Option(a.title, a.id)));
+      if (chosen) which.value = chosen;
+      show();
+    };
+    what.addEventListener("change", () => fill());
+    which.addEventListener("change", show);
+    $("tCopy").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText($("tText").textContent); toast("Message copied. Paste it anywhere."); }
+      catch { window.prompt("Copy this message:", $("tText").textContent); }
+    });
+    const last = byId.get(keep(localStorage, "lf-last-app"));           // start with the app this family played last
+    if (last) { what.value = LF.learned(last); fill(last.id); }
+  }
+
+  // After a good play, one quiet card: share it, or learn it live. Once per app, and never while a teacher makes a list.
+  const PLAYED = 60000, thanked = new Set((keep(sessionStorage, "lf-thanked") || "").split(","));
+  let since = 0;
+  const closeCheer = () => { $("cheer").hidden = true; body.classList.remove("cheering"); };
+  function played(id) {
+    const a = byId.get(id), long = Date.now() - since >= PLAYED;
+    keep(localStorage, "lf-last-app", id);
+    if (!long || picking || state.list.length || thanked.has(id)) return;
+    thanked.add(id);
+    keep(sessionStorage, "lf-thanked", [...thanked].join(","));
+    $("cheerTitle").textContent = `Parents, did ${a.title} help?`;
+    $("cheerText").textContent = `Tell a friend, or book a live class on ${LF.learned(a)}.`;
+    $("cheerWa").href = waLink(shareText(a));
+    $("cheerDemo").href = waLink(`Hi LearnFun! My child has been learning ${LF.learned(a)} with ${a.title}. I would like to book a free demo class.`, SITE.whatsapp);
+    $("cheer").hidden = false;
+    body.classList.add("cheering");
+  }
+  all("#cheer a, #cheerClose").forEach(x => x.addEventListener("click", closeCheer));
 
   // ---------- live classes: prices in the visitor's currency ----------
   // The guess comes from the browser's own time zone. Nothing is sent anywhere.
@@ -246,7 +310,7 @@
     for (const i of items) busy[i.isIntersecting ? "add" : "delete"](i.target);
     $("float").classList.toggle("show", !busy.size);
   });
-  [$("heroActions"), $("book"), document.querySelector(".foot")].filter(Boolean).forEach(x => watch.observe(x));
+  [$("heroActions"), $("need-cards"), $("share"), $("book"), document.querySelector(".foot")].filter(Boolean).forEach(x => watch.observe(x));
 
   // ---------- home: any number as rectangles of dots ----------
   if ($("dots")) {

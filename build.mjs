@@ -10,7 +10,7 @@ import { COURSE, LESSONS } from "./codequest/search.js";
 const ROOT = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(ROOT, "dist");
 globalThis.window = {};
 for (const f of ["site.js", "apps.js", "courses.js", "guides.js", "src/cards.js", "src/skills.js", "play/sky-islands/curriculum.js", "play/sky-islands/questions.js", "play/sky-islands/q-number.js", "play/sky-islands/q-world.js"]) (0, eval)(fs.readFileSync(path.join(ROOT, f), "utf8"));
-const { SITE, APPS, COURSES, GUIDES, GUIDES_UPDATED, SKILLS, SKY, SKYQ, LF } = window, { SUBJECTS, esc, slug, plural, gradeText, cards, groups } = LF;
+const { SITE, APPS, COURSES, GUIDES, GUIDES_UPDATED, SKILLS, SKY, SKYQ, LF } = window, { SUBJECTS, esc, slug, plural, gradeText, cards, groups, topicsOf, learned } = LF;
 
 const lessons = JSON.parse(fs.readFileSync(path.join(ROOT, "codequest/lessons.json"), "utf8")).map(l => {
   if (!LESSONS[l.id]) throw new Error(`codequest/search.js: lesson ${l.id} needs an address, a question and an answer`);
@@ -48,6 +48,7 @@ const money = n => `<span class="money" data-inr="${n}">${rupees(n)}</span>`;
 const inGrade = g => APPS.filter(a => a.grades[0] <= g && g <= a.grades[1]);
 const span = apps => gradeText([Math.min(...apps.map(a => a.grades[0])), Math.max(...apps.map(a => a.grades[1]))]);
 const span12 = apps => span(apps).replace("All grades", "Grades 1–12");
+const ranked = ids => APPS.filter(a => ids.includes(a.id));   // the same order as every other page: best first
 const and = list => list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + " and " + list.at(-1);
 
 const TOPICS = {
@@ -205,8 +206,8 @@ const pages = [], NJ5 = "/montgomery-nj-grade-5-math/";
 const COVE = [...fs.readFileSync(path.join(ROOT, "play/maths-cove/games.js"), "utf8").matchAll(/\[(['"])(.+?)\1,(['"])(.+?)\3,['"][0-9a-f]{6}['"]\]/g)].map(m => [m[2], m[4]]);
 if (COVE.length !== 20) throw new Error(`play/maths-cove/games.js: expected 20 games, found ${COVE.length}. Update build.mjs.`);
 for (let g = 1; g <= 12; g++) {
-  const apps = inGrade(g), topics = [...new Set(apps.filter(a => a.subject === "maths" && a.topic !== "Warm-ups and mixed practice").map(a => IN_WORDS[a.topic] || a.topic.toLowerCase()))].slice(0, 5);
-  const others = [...new Set(apps.map(a => a.subject))].filter(s => s !== "maths").map(s => SUBJECTS[s].toLowerCase());
+  const apps = inGrade(g), topics = topicsOf(apps.filter(a => a.subject === "maths" && a.topic !== "Warm-ups and mixed practice")).map(t => IN_WORDS[t] || t.toLowerCase()).slice(0, 5);
+  const others = Object.keys(SUBJECTS).filter(s => s !== "maths" && apps.some(a => a.subject === s)).map(s => s === "english" || s === "hindi" ? SUBJECTS[s] : SUBJECTS[s].toLowerCase());
   pages.push({
     path: `/grade-${g}/`, crumb: `Grade ${g}`, grade: g, apps, tone: g < 3 ? "green" : g < 6 ? "yellow" : g < 9 ? "blue" : "purple",
     h1: `Grade ${g} learning apps`, title: `Grade ${g} Maths & Coding Games: ${apps.length} Free Apps | LearnFun`,
@@ -290,7 +291,7 @@ ${five.units.map(([name, from, to], i) => `<section class="topic"><h2>${i + 1}. 
     links: [["Maths warm-up games", "/maths-warm-ups/"], ["Coding apps", "/coding/"], ["Grade 1 apps", "/grade-1/"], ["Free maths check", "/maths-check/"], ["Live classes", "/classes/"]],
     h1: "Math and coding warm-ups and puzzles", title: "Math and Coding Warm-Ups and Puzzles for Kids, Free | LearnFun",
     intro: "Short warm-ups and puzzles for the start of a lesson, for Grade 1 up to Grade 9. Pick a grade, open one and play. They are free, with no sign-up.",
-    body: SETS.map(([name, text, ids]) => `<section class="topic"><h2>${esc(name)}</h2><p>${esc(text)}</p>${cards(ids.split(" ").map(get))}</section>`).join("\n") +
+    body: SETS.map(([name, text, ids]) => `<section class="topic"><h2>${esc(name)}</h2><p>${esc(text)}</p>${cards(ranked(ids.split(" ")))}</section>`).join("\n") +
       `\n<section class="topic help"><h2>How to run a ten-minute warm-up</h2><ul class="ticks"><li>Pick something your child can nearly always get right. A warm-up should build confidence.</li><li>Play for five minutes, then stop at the end of a round.</li><li>Ask "How did you work that out?" once or twice.</li><li>Finish with one puzzle. It is fine to leave it half done and come back tomorrow.</li></ul></section>`
   });
 }
@@ -349,13 +350,13 @@ for (const [topic, [s, h1, intro, title]] of Object.entries(TOPICS)) {
 
 // Every game on one page. Its address is the folder the games live in, so a shortened game link lands here.
 {
-  const first = ["mathquest", "numo", "scratchquest", "spellbeat", "picnic", "numbernights", "glim", "skyislands"].map(id => APPS.find(a => a.id === id)), topics = Object.fromEntries(Object.entries(TOPICS).map(([t, [s]]) => [t, `/${s}/`]));
+  const first = APPS.slice(0, 8), topics = Object.fromEntries(Object.entries(TOPICS).map(([t, [s]]) => [t, `/${s}/`]));
   pages.push({
     path: "/play/", crumb: "All games", apps: APPS, tone: "yellow",
     links: Object.entries(SUBJECTS).map(([s, name]) => [`${name} (${APPS.filter(a => a.subject === s).length})`, `#${s}`]),
     h1: "All games", title: `All ${APPS.length} Free Learning Games for Grades 1 to 12 | LearnFun`,
     intro: `Every free game and app on LearnFun, all ${APPS.length} of them, by subject and topic. Pick a grade above, or choose a game below and it opens straight away. No sign-up.`,
-    body: `<section class="topic"><h2>Good ones to start with</h2>${cards(first)}</section>` + Object.entries(SUBJECTS).map(([s, name]) => { const list = APPS.filter(a => a.subject === s); return `<section class="topic every" id="${s}"><h2><a href="/${s}/">${name}</a></h2><div class="every-topics">${[...new Set(list.map(a => a.topic))].map(t => `<div><h3>${topics[t] ? `<a href="${topics[t]}">${esc(t)}</a>` : esc(t)}</h3><ul>${list.filter(a => a.topic === t).map(a => `<li><a href="${esc(a.url)}" data-app="${a.id}">${esc(a.title)}</a> <small>${gradeText(a.grades)}</small></li>`).join("")}</ul></div>`).join("")}</div></section>`; }).join("")
+    body: `<section class="topic"><h2>Our best apps</h2>${cards(first)}</section>` + Object.entries(SUBJECTS).map(([s, name]) => { const list = APPS.filter(a => a.subject === s); return `<section class="topic every" id="${s}"><h2><a href="/${s}/">${name}</a></h2><div class="every-topics">${topicsOf(list).map(t => `<div><h3>${topics[t] ? `<a href="${topics[t]}">${esc(t)}</a>` : esc(t)}</h3><ul>${list.filter(a => a.topic === t).map(a => `<li><a href="${esc(a.url)}" data-app="${a.id}">${esc(a.title)}</a> <small>${gradeText(a.grades)}</small></li>`).join("")}</ul></div>`).join("")}</div></section>`; }).join("")
   });
 }
 
@@ -420,6 +421,7 @@ const booking = p => `<section class="book" id="book" aria-labelledby="book-titl
 <form id="bookForm" class="madlib" action="https://wa.me/${SITE.whatsapp}" target="_blank">
 <p>My child is in <label><span class="sr">Grade</span><select id="bGrade">${options([["KG", "KG"], ...Array.from({ length: 12 }, (_, i) => [`Grade ${i + 1}`, `Grade ${i + 1}`])], `Grade ${p.grade || Number(/^c(\d+)$/.exec(p.course?.id)?.[1]) || 5}`)}</select></label>
 and wants to learn <label><span class="sr">Subject</span><select id="bSubject">${options([...(p.course ? [[p.course.name, p.course.name]] : []), ...SITE.subjects.map(n => [n, n]), ["something else", "something else"]], p.course ? p.course.name : p.subject === "coding" ? "Coding" : "Maths")}</select></label>.
+They need <label><span class="sr">What your child needs</span><select id="bNeed">${options(SITE.needs.map(n => [n, n]))}</select></label>.
 We live in <label><span class="sr">Country</span><select id="bCountry">${options(Object.values(SITE.countries).map(([n]) => [n, n]), "India")}</select></label>.</p>
 <div class="actions"><button class="btn big ink" type="submit">Send on WhatsApp</button><a class="btn big" href="tel:${SITE.phone}">Call ${SITE.phoneText}</a></div>
 <p class="note">This opens WhatsApp with your message ready to send. We reply with a time, the format and the fee before anything is booked.</p>
@@ -433,6 +435,44 @@ const footer = `<footer class="foot"><div class="wrap">
 <h2>Help for parents</h2><ul><li><a href="/maths-check/">Free maths check</a></li>${GUIDES.map(g => `<li><a href="/parents/${g.slug}/">${esc(g.crumb)}</a></li>`).join("")}</ul>
 <h2>Live classes</h2><ul><li><a href="/classes/">All classes and fees</a></li><li><a href="${ABROAD.path}">Classes for families abroad</a></li>${Object.values(CLASS_PAGES).map(g => `<li><a href="${g.path}">${esc(g.crumb)}</a></li>`).join("")}${COURSES.map(c => `<li><a href="${c.path}">${esc(c.name)}</a></li>`).join("")}</ul></nav>
 </div></footer>`;
+
+// ---------- live classes: what does your child need? ----------
+// [id, button, what the parent tells us, the need chosen in the booking sentence, heading, what we do, an app they might use, page with the plans, price level, price words]
+const NEEDS = [
+  ["hard", "Maths feels hard", "My child finds maths hard.", "help with a hard topic", "We find the step where it goes wrong",
+    ["Your child moves blocks, bars and number lines before they learn the rule.", "The teacher asks what they think, then works on one gap at a time.", "Practice starts easy and gets harder when they are ready."], "mathquest5", CLASS_PAGES.maths.path, "Foundation", "Maths up to Class 8"],
+  ["ahead", "Needs a bigger challenge", "My child needs a bigger challenge.", "a bigger challenge", "Harder puzzles, and time to think",
+    ["Math Kangaroo and Olympiad puzzles that do not look like homework.", "Your child explains the idea, then tries a harder twist.", "A log of mistakes shows what to try again."], "shapeshift", "/classes/maths-olympiad/", "Skills", "Contest maths"],
+  ["exam", "Has an exam coming", "My child has an exam coming.", "exam practice", "A plan that leads up to the exam",
+    ["We follow your board and your textbook.", "Exam-style questions, with every step of the working.", "A log of mistakes, so revision goes where it is needed."], "centum", CLASS_PAGES.maths.path, "Skills", "Class 9 and 10"],
+  ["code", "Wants to code", "My child wants to learn coding.", "a good start", "They make things that run",
+    ["Scratch from age 7, Python from 10 and websites from 12.", "Your child runs the program, breaks it and fixes it.", "They finish with a game or a project to show you."], "eightstrings", CLASS_PAGES.coding.path, "Foundation", "Scratch"],
+  ["bored", "Gets bored in class", "My child gets bored in ordinary classes.", "more fun in learning", "Their hands and brain stay busy",
+    ["They drag, build, type and test in every class.", "The teacher keeps asking questions, so nobody only watches.", "Ages 5 to 7 have shorter classes, 30 to 45 minutes."], "comicclub", "/classes/", "Foundation", "Classes up to Class 8"],
+  ["other", "Something else", "I would like to talk about what my child needs.", "a good start", "Tell us, and we plan from there",
+    ["Rubik's Cube, chess, abacus, or one topic before a test.", "The free demo class shows the teacher where your child is.", "You get the plan, the time and the fee before you pay anything."], "slippers", "/classes/", "Foundation", "Cube, chess and abacus"]
+];
+const needs = () => `<h3 class="need-ask" id="need-ask">What does your child need?</h3>
+<div class="needs" role="group" aria-labelledby="need-ask">${NEEDS.map(([id, button], i) => `<button type="button" data-need="${id}" aria-controls="need-cards" aria-pressed="${!i}">${button}</button>`).join("")}</div>
+<div id="need-cards">${NEEDS.map(([id, , says, want, title, lines, appId, to, level, words], i) => {
+  const a = APPS.find(x => x.id === appId), p = SITE.prices[level];
+  if (!a) throw new Error("build.mjs: NEEDS names an app that does not exist: " + appId);
+  if (!SITE.needs.includes(want)) throw new Error("build.mjs: NEEDS uses a need that is not in site.js: " + want);
+  return `<article class="need" id="need-${id}" data-want="${esc(want)}"${id === "code" ? ' data-learn="Coding"' : id === "ahead" ? ' data-learn="Olympiad maths"' : id === "other" ? "" : ' data-learn="Maths"'}${i ? " hidden" : ""}>
+<a class="need-pic" href="${esc(a.url)}" data-app="${a.id}"><img src="/assets/thumbs/${a.id}.webp" alt="" width="480" height="300" loading="lazy" decoding="async"><span>Try one we made: <b>${esc(a.title)}</b></span></a>
+<div><h4>${esc(title)}</h4><ul class="ticks">${lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul>
+<p class="need-fee">${esc(words)}: from ${money(p.group[0])} a class in a small group, or ${money(p.one[0])} one to one.</p>
+<div class="actions"><a class="btn big ink" href="${wa(`Hi LearnFun! ${says} I would like to book a free demo class.`)}" target="_blank" rel="noopener">Book a free demo</a><a class="btn big" href="${to}">See the weekly plans</a></div></div></article>`; }).join("\n")}</div>`;
+
+// ---------- parents tell a friend what their child learned ----------
+const shareText = a => `My child has been learning ${learned(a)} with ${a.title}, a free app from LearnFun. Your child can try it here: ${SITE.address}/#app=${a.id}`;
+const tell = () => { const a = APPS.find(x => x.id === "soundcheck"), what = [...new Set(topicsOf(APPS).map(t => learned({ topic: t })))]; return `<section class="tell" id="share" aria-labelledby="tell-title"><div class="wrap">
+<div><h2 id="tell-title">Learned something? Tell a friend</h2>
+<p class="fill">My child has been learning <label><span class="sr">What your child has been learning</span><select id="tWhat">${options(what.map(w => [w, w]), learned(a))}</select></label> with <label><span class="sr">The app they used</span><select id="tApp">${options(APPS.filter(x => learned(x) === learned(a)).map(x => [x.id, x.title]), a.id)}</select></label>.</p></div>
+<div><div class="bubble"><p id="tText">${esc(shareText(a))}</p></div>
+<div class="actions"><a id="tWa" class="btn big ink" href="https://wa.me/?text=${encodeURIComponent(shareText(a))}" target="_blank" rel="noopener">Share on WhatsApp</a><button id="tCopy" class="btn big" type="button">Copy the message</button></div>
+<p class="note">You can change the words before you send it. We would love to hear too: <a id="tUs" href="${wa(`Hi LearnFun! My child has been learning ${learned(a)} with ${a.title}. `)}" target="_blank" rel="noopener">tell LearnFun what your child learned</a>.</p></div>
+</div></section>`; };
 
 // ---------- live classes: picker, fees and reasons ----------
 const country = `<label class="country">Prices for <select data-country>${options(Object.entries(SITE.countries).map(([k, [n]]) => [k, n]), "IN")}</select></label>`;
@@ -476,7 +516,7 @@ const why = `<section class="why" id="why" aria-labelledby="why-title"><div clas
 const header = home => `<header class="bar"><div class="wrap">
 <a class="brand" href="/" aria-label="LearnFun home"><span class="brand-mark" aria-hidden="true"></span>LearnFun</a>
 <label class="search"><span class="sr">Search all apps</span><input id="q" type="search" placeholder="Search ${APPS.length} apps" autocomplete="off"></label>
-${home ? `<nav class="bar-nav" aria-label="Main"><a href="#grades">Free apps</a><a href="/maths-check/">Maths check</a><a href="#courses">Classes and fees</a><a href="#why">Why LearnFun</a></nav>` : ""}
+${home ? `<nav class="bar-nav" aria-label="Main"><a href="#classes">Live classes</a><a href="#best">Free apps</a><a href="/maths-check/">Maths check</a><a href="#fees">Fees</a></nav>` : ""}
 <button id="pick" class="btn" type="button" aria-pressed="false">Make a list</button>
 <a class="btn ink cta" href="${DEMO}" target="_blank" rel="noopener">Book a free demo</a>
 </div></header>`;
@@ -486,6 +526,9 @@ const shell = `<section id="tray" class="tray" aria-label="Your list" hidden>
 <label class="tray-name"><span class="sr">List name</span><input id="listName" type="text" maxlength="60" placeholder="List name, like Friday homework"></label>
 <div class="tray-actions"><button id="listCopy" class="btn ink" type="button">Copy link</button><button id="listWa" class="btn" type="button">WhatsApp</button><button id="listOpen" class="btn" type="button">Preview</button><button id="listClear" class="btn plain" type="button">Clear</button></div>
 </section>
+<section id="cheer" class="cheer" aria-label="Share this app or book a class" hidden>
+<p><b id="cheerTitle"></b> <span id="cheerText"></span></p>
+<div class="actions"><a id="cheerWa" class="btn ink" target="_blank" rel="noopener">Share on WhatsApp</a><a id="cheerDemo" class="btn" target="_blank" rel="noopener">Book a free demo</a></div><button id="cheerClose" type="button" aria-label="Close">✕</button></section>
 <a id="float" class="btn ink float" href="${DEMO}" target="_blank" rel="noopener">Book a free demo</a>`;
 
 const player = `<section id="player" class="player" aria-label="App" hidden>
@@ -540,7 +583,8 @@ ${player}
 // ---------- class pages ----------
 const gradeClass = p => {
   const c = p.grade && COURSES.find(x => x.id === (p.grade < 3 ? "c1" : "c" + p.grade));
-  return c ? `<aside class="band"><div class="wrap"><p><b>${esc(c.name)}, live online.</b> ${c.classes} classes over ${c.span} weeks, from ${money(c.group1)} a class.</p><p class="band-links">${p.grade <= 10 ? `<a class="btn" href="/maths-check/?grade=${p.grade}">Take the maths check</a>` : ""}<a class="btn" href="${c.path}">See the weekly plan</a></p></div></aside>` : "";
+  return c ? `<aside class="band"><div class="wrap"><p><b>${esc(c.name)}, live online.</b> Planned around what your child needs. ${c.classes} classes over ${c.span} weeks, from ${money(c.group1)} a class.</p><p class="band-links">${p.grade <= 10 ? `<a class="btn" href="/maths-check/?grade=${p.grade}">Take the maths check</a>` : ""}<a class="btn" href="${c.path}">See the weekly plan</a></p></div></aside>`
+    : `<aside class="band"><div class="wrap"><p><b>Like these apps? Learn live with a teacher.</b> Classes are planned around what your child needs, one to one or in a small group of up to 6.</p><p class="band-links"><a class="btn" href="${p.subject === "coding" ? CLASS_PAGES.coding.path : p.subject === "maths" ? CLASS_PAGES.maths.path : "/classes/"}">See the classes</a><a class="btn" href="#book">Book a free demo</a></p></div></aside>`;
 };
 const crumbs = trail => ({ "@type": "BreadcrumbList", itemListElement: trail.map(([name, to], i) => ({ "@type": "ListItem", position: i + 1, name, item: BASE + to })) });
 const lead = (trail, h1, intro, tone, extra = "") => `<div class="lead ${tone}"><div class="wrap"><p class="trail">${trail.map(([n, to]) => `<a href="${to}">${esc(n)}</a>`).join(" / ")}</p><h1>${esc(h1)}</h1><p class="intro">${esc(intro)}</p>${extra}</div></div>`;
@@ -570,7 +614,7 @@ function coursePage(c) {
 <div class="two"><section><h2>What your child works towards</h2><ul class="ticks">${c.aims.map(a => `<li>${esc(a)}</li>`).join("")}</ul></section>
 <section><h2>Where children get stuck, and how we help</h2><dl>${c.stuck.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join("")}</dl></section></div>
 ${isMaths && c.id !== "c12" ? `<aside class="nudge"><p><b>Not sure this is the right place to start?</b> Eight questions show what is going well and what to practise.</p><a class="btn ink" href="/maths-check/?grade=${/^c(\d+)$/.exec(c.id)[1]}">Take the free maths check</a></aside>` : ""}
-<section id="results"><h2>Try these free before you join</h2>${cards(c.apps.map(id => APPS.find(a => a.id === id)))}</section>
+<section id="results"><h2>Try these free before you join</h2>${cards(ranked(c.apps))}</section>
 <section class="faq"><div><h2>Parents ask</h2><div>${faqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></div></section>
 ${c.id === "web" ? `<section><h2>Read the lessons first</h2><p class="note">${lessons.length} free lessons cover the same ground, from a first web page to a portfolio.</p>${lessonList([1, 8, 18, 24, 36, 42].map(id => lessons.find(l => l.id === id)))}<p class="actions"><a class="btn" href="${COURSE.path}">See all ${lessons.length} lessons</a></p></section>` : ""}
 <nav class="chips" aria-label="Other classes">${CLASS_PAGES[c.group] ? `<a href="${CLASS_PAGES[c.group].path}">${esc(CLASS_PAGES[c.group].crumb)}</a>` : ""}${more.map(x => `<a href="${x.path}">${esc(x.name)}</a>`).join("")}<a href="${ABROAD.path}">Classes for families abroad</a><a href="/classes/">All classes and fees</a></nav></div>
@@ -594,7 +638,7 @@ function classGroupPage(g) {
 <div class="wrap course both"><section>${country}<h2>Courses and fees</h2>${courseTable(g)}<p class="note">Prices are for one live class.</p></section>
 <section><h2>${esc(p.heading)}</h2><div class="scroll"><table class="facts-table"><thead><tr>${p.head.map(h => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${p.rows().map(([c, t]) => `<tr><th scope="row"><a href="${c.path}">${esc(c.name)}</a></th><td>${esc(t)}</td></tr>`).join("")}</tbody></table></div></section>
 <aside class="nudge"><p><b>${esc(q)}</b> ${esc(text)}</p><a class="btn ink" href="${to}">${esc(go)}</a></aside>
-<section id="results"><h2>Try these free before you join</h2>${cards(p.apps.map(id => APPS.find(a => a.id === id)))}</section>
+<section id="results"><h2>Try these free before you join</h2>${cards(ranked(p.apps))}</section>
 <section class="faq"><div><h2>Parents ask</h2><div>${faqs.map(([a, b]) => `<details><summary>${esc(a)}</summary><p>${esc(b)}</p></details>`).join("")}</div></div></section></div>
 ${why}
 ${booking({ subject: g })}`);
@@ -804,13 +848,13 @@ ${booking(p)}`);
 function home() {
   const poster = id => { const a = APPS.find(x => x.id === id); if (!a) throw new Error("site.js: no app called " + id); return `<a href="${esc(a.url)}" data-app="${a.id}"><img src="/assets/thumbs/${a.id}.webp" alt="" width="480" height="300" loading="lazy" decoding="async"><span>${esc(a.title)}</span></a>`; };
   const half = Math.ceil(SITE.posters.length / 2);
-  const peek = ["pip", "glim", "frogjump", "bus", "growing", "constellation", "inequality", "corner", "algorithms", "trig", "periodic", "second"];
-  const panel = (img, title, text) => `<li><img src="/assets/thumbs/${img}.webp" alt="" width="480" height="300" loading="lazy" decoding="async"><h3>${title}</h3><p>${text}</p></li>`;
+  const peek = ["blockparty", "glim", "mathorchard", "eightstrings", "mathquest5", "mathquest", "mathquest7", "mathquest8", "systems", "ahaline", "unbound", "centum"];
+  const panel = (img, title, text) => `<li><img src="/assets/thumbs/${img}.webp" alt="" width="480" height="300" loading="lazy" decoding="async"><h4>${title}</h4><p>${text}</p></li>`;
   const main = `<section class="hero"><div class="wrap">
 <div class="hero-copy">
 <h1><span>Maths you</span> <span>can play.</span> <span>Code you</span> <span>can run.</span></h1>
-<p>${APPS.length} free learning apps for Grades 1 to 12, and live online classes that use them.</p>
-<div class="actions" id="heroActions"><a class="btn big ink" href="#book">Book a free demo class</a><a class="btn big" href="#grades">Play a free app</a></div>
+<p>Play ${APPS.length} free apps for Grades 1 to 12. Then join live online classes planned around what your child needs.</p>
+<div class="actions" id="heroActions"><a class="btn big ink" href="#book">Book a free demo class</a><a class="btn big" href="#best">Play a free app</a></div>
 </div>
 <div class="dots" id="dots">
 <p class="sum" id="sum" aria-live="polite">3 × 4 = 12</p>
@@ -819,6 +863,25 @@ function home() {
 <div class="shapes" id="shapes"></div>
 <label class="slide"><span>Drag the number</span><input id="n" type="range" min="1" max="36" value="12"></label>
 </div>
+</div></section>
+
+<section class="classes" id="classes" aria-labelledby="classes-title"><div class="wrap">
+<div class="classes-head"><h2 id="classes-title">The best class of your child's week</h2>
+<p>Live online classes where your child touches, builds, plays and solves from the first minute. A real teacher plans them around what your child needs, one to one or in a group of up to six, in your own time zone.</p></div>
+${needs()}
+<h3 class="need-ask">What happens in a live class</h3>
+<ol class="panels">
+${panel("galaxy", "Warm up", "A quick game wakes the brain up. Everyone votes and says why.")}
+${panel("growing", "Touch the idea", "Your child moves the model, graph or code while the teacher asks questions.")}
+${panel("loopquest", "Practise", "Three levels of questions, with help the moment it is needed.")}
+${panel("density", "Show it", "A short quiz, then a project to build or finish at home.")}
+</ol>
+<p class="after">After every class, parents get a WhatsApp message with what was studied, the homework and links to practise. Ashkam, the founder of LearnFun, builds these apps and teaches maths, coding and the Rubik's Cube live.</p>
+</div></section>
+
+<section class="best" id="best" aria-labelledby="best-title"><div class="wrap">
+<div class="side"><h2 id="best-title">Our best apps. All free.</h2><a class="btn big" href="/play/">See all ${APPS.length} apps</a></div>
+${cards(APPS.slice(0, 8))}
 </div></section>
 
 <section class="grades" id="grades"><div class="wrap">
@@ -835,17 +898,7 @@ function home() {
 
 <section class="reel" aria-label="Some of the apps"><div class="row">${SITE.posters.slice(0, half).map(poster).join("")}</div><div class="row back">${SITE.posters.slice(half).map(poster).join("")}</div></section>
 
-<section class="classes" id="classes" aria-labelledby="classes-title"><div class="wrap">
-<div class="classes-head"><h2 id="classes-title">Live classes, taught with these apps</h2>
-<div><p>Ashkam, the founder of LearnFun, builds these apps and teaches maths, coding and the Rubik's Cube live. Your child joins one to one, or in a group of up to six, in your own time zone.</p></div></div>
-<ol class="panels">
-${panel("galaxy", "Warm up", "A quick game wakes the brain up. Everyone votes and says why.")}
-${panel("growing", "Touch the idea", "Your child moves the model, graph or code while the teacher asks questions.")}
-${panel("loopquest", "Practise", "Three levels of questions, with help the moment it is needed.")}
-${panel("density", "Show it", "A short quiz, then a project to build or finish at home.")}
-</ol>
-<p class="after">After every class, parents get a WhatsApp message with what was studied, the homework and links to practise.</p>
-</div></section>
+${tell()}
 
 ${courses()}
 
@@ -859,6 +912,7 @@ ${booking({})}
 <h2 id="faq-title">Parents ask</h2>
 <div>
 <details><summary>Are the apps really free?</summary><p>Yes. Every app on this site opens in the browser and is free to play. Live classes are separate and paid, and the demo class is free.</p></details>
+<details><summary>Can classes follow what my child needs?</summary><p>Yes. Tell us the grade, the textbook and the goal: a topic that feels hard, an exam, a contest or a first coding project. In the free demo class the teacher sees where your child is, and starts there.</p></details>
 <details><summary>How much do classes cost?</summary><p>In India, from ${rupees(SITE.prices.Foundation.group[0])} a class in a small group and ${rupees(SITE.prices.Foundation.one[0])} one to one. Courses of 20 or more classes cost 8% less a class, and 40 or more cost 12% less.</p></details>
 <details><summary>Which boards do you teach?</summary><p>CBSE, ICSE and state boards, and international curricula such as IGCSE and IB. Tell us your textbook and the teacher follows its order.</p></details>
 <details><summary>How long is a live class?</summary><p>Usually 45 to 60 minutes, and 30 to 45 minutes for ages 5 to 7.</p></details>
@@ -867,9 +921,9 @@ ${booking({})}
 </div></div></section>`;
   return html({
     kind: "home", path: "/", title: "Free Maths & Coding Apps, and Live Online Classes | LearnFun",
-    description: `Play ${APPS.length} free maths, English, coding and science apps for Grades 1 to 12. Book a free demo of LearnFun's live online classes, one to one or in a small group.`,
+    description: `Play ${APPS.length} free maths, English, coding and science apps for Grades 1 to 12. Book a free demo of live online classes planned around what your child needs.`,
     schema: [ORG, { "@type": "WebSite", "@id": BASE + "/#site", name: "LearnFun Apps", url: BASE + "/", publisher: { "@id": ORG["@id"] } },
-      { "@type": "Service", name: "LearnFun live online classes", serviceType: "Online tutoring in maths and coding", url: BASE + "/classes/", provider: { "@id": ORG["@id"] }, audience: { "@type": "EducationalAudience", educationalRole: "student" } }]
+      { "@type": "Service", name: "LearnFun live online classes", serviceType: "Online tutoring in maths and coding", description: "Live, interactive online classes planned around what each child needs, one to one or in a group of up to six.", url: BASE + "/classes/", provider: { "@id": ORG["@id"] }, audience: { "@type": "EducationalAudience", educationalRole: "student" } }]
   }, main);
 }
 

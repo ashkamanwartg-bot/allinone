@@ -69,7 +69,7 @@
     const name = id => SKILLS.info(id).name, low = ids => list(ids.map(id => /^(HCF|LCM|Pyth)/.test(name(id)) ? name(id) : name(id)[0].toLowerCase() + name(id).slice(1)));
     const focus = [...practise, ...nearly], course = COURSES.find(c => c.id === (grade < 3 ? "c1" : "c" + grade));
     const weekOf = id => course.weeks.find(w => SKILLS.info(id).week.test(w[1]) || SKILLS.info(id).week.test(w[2]));
-    const apps = [...new Set(focus.flatMap(id => SKILLS.info(id).apps))].slice(0, 6).map(id => APPS.find(a => a.id === id));
+    const apps = [...new Set(focus.flatMap(id => SKILLS.info(id).apps))].slice(0, 6).map(id => APPS.find(a => a.id === id)).sort((a, b) => APPS.indexOf(a) - APPS.indexOf(b));
     const row = (id, kind) => { const w = kind !== "strong" && weekOf(id); return `<li><b>${esc(name(id))}</b>${w ? `<span>${esc(w[0])} of the ${esc(course.name)} plan</span>` : ""}</li>`; };
     const block = (title, note, ids, kind) => ids.length ? `<section class="group ${kind}"><h3>${title}</h3><p>${note}</p><ul>${ids.map(id => row(id, kind)).join("")}</ul></section>` : "";
     const below = practise.length > 4 && grade > 1 ? grade - 1 : 0;       // most of it was new: look one grade earlier

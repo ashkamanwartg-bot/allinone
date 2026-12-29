@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Play 152 woodland logic puzzles with Pip. Try drawing paths, discovering pictures, solving riddles and filling number grids.">
+<meta name="description" content="Play 760 woodland logic puzzles with Pip. Try drawing paths, discovering pictures, solving riddles and filling number grids.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; media-src 'self' data:; font-src 'self' data:; connect-src 'self' data:; form-action 'none'; base-uri 'none'; object-src 'none'">
 <link rel="icon" href="assets/pip.webp">
@@ -10,24 +10,40 @@
 <meta name="theme-color" content="#fdf6de">
 <title>Logic Grove · Woodland puzzles</title>
 <link rel="canonical" href="https://learnfunlive.com/play/logic-grove/">
-<link rel="stylesheet" href="grove.css">
+<link rel="stylesheet" href="grove.css?v=practice20">
 <style>.aboutLink{text-decoration:underline;margin-left:6px;color:#416132}.item small{line-height:1.25}.board.overlap .cell{font-weight:850}.board .cell .sum{left:10%;top:10%;font-size:calc(var(--unit)*.2)}.board.cage .cell>span{position:relative;top:7%}.board.mosaic .cell.fill{background-color:#52744a}.board .label.side{font-variant-numeric:tabular-nums}.board.pic .label{font-size:min(14px,calc(var(--unit)*.34))}</style>
 </head>
 <body>
 <div id="valley" aria-hidden="true"></div>
 <div id="breeze" aria-hidden="true"></div>
 <header>
-<button id="brand" data-go="library" aria-label="Logic Grove puzzle library">
+<button id="brand" data-go="home" aria-label="Logic Grove home">
 <svg viewBox="0 0 68 65" width="62" fill="none" stroke="#433b23" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
 <path d="M40 27Q38 18 50 10" stroke-width="6"/><path d="M42 19Q34 1 14 6Q23 23 42 19Z" fill="#97c44d"/><path d="M23 10Q35 14 41 20" stroke="#5a832d" stroke-width="2"/><path d="M44 15Q48 3 65 6Q62 21 44 15" fill="#b7d451"/><g transform="rotate(23 32 38)"><path d="M13 34Q12 53 30 59L33 62L36 59Q52 53 52 34" fill="#de843c"/><path d="M17 35Q17 49 31 55Q44 53 46 35" fill="#ffbc57" stroke="none"/><path d="M11 37Q9 16 32 16Q56 16 54 37Q32 33 11 37Z" fill="#934e29"/><path d="M16 29Q21 19 34 20" stroke="#d4914c" stroke-width="4"/><path d="M12 36Q32 32 54 36" stroke="#5d351e" stroke-width="5"/><path d="M22 41V44" stroke="#fff6b5" stroke-width="4"/></g></svg>
 <span>Logic Grove</span></button>
+<div id="modes" role="group" aria-label="Play mode">
+<button data-go="levels" aria-pressed="true"><svg viewBox="0 0 24 24" width="21" fill="currentColor" aria-hidden="true"><rect x="1" y="14" width="6" height="8" rx="1.7"/><rect x="9" y="8" width="6" height="14" rx="1.7"/><rect x="17" y="2" width="6" height="20" rx="1.7"/></svg>Levels</button>
+<button data-go="mixed" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h3c5 0 8 12 13 12h4m-4-4 4 4-4 4M2 18h3q2 0 4-3m6-7q2-2 4-2h3m-4-4 4 4-4 4"/></svg>Mixed</button>
+</div>
 <nav aria-label="Puzzle controls">
-<button data-go="library" class="pill" id="library"><i data-i="grid"></i><span>All puzzles</span></button>
+<button data-go="library" class="pill" id="library" aria-label="All puzzles"><i data-i="grid"></i><span>All puzzles</span></button>
 <button data-go="stars" class="pill" id="score" aria-label="My stars"><i data-i="star"></i><span id="stars">0</span></button>
 <button data-go="music" id="music" class="round"></button>
 <button data-go="sound" id="sound" class="round"></button>
 </nav>
 </header>
+<section id="lobby" aria-label="Choose a game">
+ <div class="welcome">
+  <img src="assets/pip.webp" alt="Pip the red panda">
+  <div class="welcomeText"><h1>Pick a puzzle!</h1><p>Play at your pace. Pip can help along the way.</p></div>
+ </div>
+ <div id="curated"></div>
+ <div class="homeActions">
+  <button class="green" data-go="library"><i data-i="grid"></i><span id="explore">Explore all 38 games</span></button>
+  <button class="butter" id="resume" hidden></button>
+ </div>
+ <span id="totalStars"></span>
+</section>
 <main>
 <section id="card" aria-label="Puzzle">
 <div class="titlebar">
@@ -38,11 +54,15 @@
 <h1 id="title"></h1>
 <p id="task"></p>
 <div id="play"></div>
+<div id="live" role="status" aria-live="polite">
+ <div class="measure"><span id="amount"></span><div class="tube"><div id="meter"></div></div></div>
+ <div id="coach"></div>
+</div>
 <div id="toolbar">
 <button data-go="undo" id="undo" aria-label="Undo" class="soft"><i data-i="undo"></i><span>Undo</span></button>
 <button data-go="reset" class="soft" aria-label="Reset puzzle"><i data-i="reset"></i><span>Reset</span></button>
 <button data-go="hint" class="butter"><i data-i="bulb"></i>Hint</button>
-<button data-go="check" class="green"><i data-i="check"></i>Check</button>
+<button data-go="check" class="green"><i data-i="check"></i><span id="checkLabel">Check</span></button>
 </div>
 </section>
 <aside><button data-go="help" id="pip" aria-label="Ask Pip for help"><span id="tip"></span><img src="assets/pip.webp" alt="Pip the red panda" draggable="false"></button></aside>
@@ -52,10 +72,11 @@
 <div id="message" role="status" aria-live="polite"></div>
 <audio id="bgm" src="assets/grove.mp3" loop preload="auto"></audio>
 <audio id="note" src="assets/harp.mp3" preload="auto"></audio>
-<script src="levels.js"></script>
-<script src="engine.js"></script>
-<script src="guide.js"></script>
+<script src="levels.js?v=practice20"></script>
+<script src="engine.js?v=practice20"></script>
+<script src="guide.js?v=practice20"></script>
 <script src="art.js"></script>
-<script src="app.js"></script>
+<script src="coach.js?v=practice20"></script>
+<script src="app.js?v=practice20"></script>
 </body>
 </html>

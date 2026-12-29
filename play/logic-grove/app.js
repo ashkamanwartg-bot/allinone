@@ -66,16 +66,19 @@ function pluck(tone=0,volume=.42){
 const ping=i=>pluck([0,2,4,7,9,12][Math.abs(i)%6],.32);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause();else if(ready)unlock()});
 function openPuzzle(i){
+ document.body.classList.remove('atHome');
+ focusedLine=null;lastMove=-1;$('live').dataset.win='';
  if(modal.open)modal.close();
  notice('');index=(i+levels.length)%levels.length;doc=docs[index];p=doc.p;k=p.kind;
- s=clone(prefs.saves[p.key]||p.start);undo=[];selected=-1;tool=k==='split'?'a':'';marks=[];drag=null;zoom=-1;
- $('badge').innerHTML=sprig+'<span>PUZZLE '+label(p)+'</span>'+sprig;
+ if(location.hash!==routeFor(index))location.hash=routeFor(index);
+ s=clone(prefs.saves[p.key]||p.initial);undo=[];selected=-1;tool=k==='split'?'a':'';marks=[];drag=null;zoom=-1;
+ showMode();renderRank();
  $('title').textContent=doc.name;
- $('task').textContent=doc.rule;
+ $('task').textContent=k==='pic'?'Shade groups to match the numbers. Leave a gap between groups.':doc.rule;
  $('tip').textContent=tips();
  $('card').classList.toggle('complex',!kinds(k,'loop dots'));
  $('card').classList.remove('arrive');void $('card').offsetWidth;$('card').classList.add('arrive');
- draw();controls();save();window.scrollTo(0,0);
+ draw();controls();rememberMode();window.scrollTo(0,0);
 }
 function palette(){
  let keys='';
@@ -181,7 +184,7 @@ function cell(i){
  return '<button class="'+cls+'" '+attr+' data-cell="'+i+'" aria-label="'+esc(name)+'" '+(fixed||p.wall.includes(i)?'aria-disabled="true"':'')+'>'+body+'</button>';
 }
 function draw(keepFocus=false){
- if(k==='story'){play.innerHTML=story();return}
+ if(k==='story'){play.innerHTML=story();feedback();return}
  let was=keepFocus?document.activeElement?.dataset?.cell:null;
  layout=boardLayout();
  let {w,h,origin,clues,pad,end,cols,rows,id}=layout, out='';
@@ -200,7 +203,7 @@ function draw(keepFocus=false){
  let styles='--cols:'+w+';--rows:'+h+';--aspect:'+cols+'/'+rows+';--unit:'+100/cols+'cqw';
  let board='<div id="board" class="board '+k+(p.lines?' lines':'')+'" style="'+styles+'">'+out+
    '<div class="cells" style="inset:'+pad/rows*100+'% '+end/cols*100+'% '+end/rows*100+'% '+pad/cols*100+'%">'+cells+'</div>'+overlay()+'</div>';
- play.innerHTML=extraControls()+board+palette();
+ play.innerHTML=extraControls()+board+palette();feedback();
  if(was!==null)document.querySelector('[data-cell="'+was+'"]')?.focus({preventScroll:true});
 }
 function overlay(){
@@ -244,7 +247,7 @@ function overlay(){
  return '<svg class="overlay" viewBox="0 0 '+cols+' '+rows+'" aria-hidden="true">'+out+'</svg>';
 }
 function commit(before,i){
- undo.push(before);if(undo.length>180)undo.shift();
+ lastMove=i;focusedLine=null;undo.push(before);if(undo.length>180)undo.shift();
  marks=[];notice('');ping(+i||0);save();$('undo').disabled=false;
 }
 function changeLine(i,j){
@@ -315,10 +318,16 @@ play.addEventListener('pointerdown',e=>{
  unlock();let i=hit(e);if(i<0||p.wall.includes(i)||p.locked?.includes(i))return;
  e.preventDefault();play.setPointerCapture(e.pointerId);
  drag={first:i,prev:i,id:e.pointerId,moved:false};
+ if(k==='pic'){
+   const color={'.':'x','x':'-','-':'.'}[s[i]];
+   drag.seen=new Set([i]);drag.color=color;put(i,color);draw();return;
+ }
  if(kinds(k,pathTypes)){drag.old=selected;selected=i;draw()}
 });
 function trace(e){
- if(!drag||e.pointerId!==drag.id||!kinds(k,pathTypes))return;
+ if(!drag||e.pointerId!==drag.id)return;
+ if(k==='pic')return paint(e);
+ if(!kinds(k,pathTypes))return;
  let j=hit(e),i=drag.prev;
  if(j<0||j===i||p.wall.includes(j))return;
  let path=straight(p,i,j);
@@ -334,6 +343,7 @@ play.addEventListener('pointerup',e=>{
  if(!drag||e.pointerId!==drag.id)return;
  trace(e);
  let {first,old,moved}=drag,i=hit(e);drag=null;
+ if(k==='pic')return;
  if(moved){selected=-1;draw();return}
  if(kinds(k,pathTypes))selected=old;
  if(i<0)return;
@@ -343,10 +353,10 @@ play.addEventListener('pointerup',e=>{
 play.addEventListener('pointercancel',()=>{drag=null;selected=-1;draw()});
 play.addEventListener('change',e=>{
  if(e.target.dataset.choice===undefined)return;
- let i=+e.target.dataset.choice,before=s.slice();s[i]=e.target.value;commit(before,i);
+ let i=+e.target.dataset.choice,before=s.slice();s[i]=e.target.value;commit(before,i);feedback();
 });
 document.addEventListener('keydown',e=>{
- if(modal.open)return;
+ if(modal.open||document.body.classList.contains('atHome'))return;
  if(e.ctrlKey&&e.key.toLowerCase()==='z'){e.preventDefault();act('undo');return}
  if(e.key==='Escape'){selected=-1;tool=k==='split'?'a':'';marks=[];draw();return}
  const active=e.target.dataset.cell;
@@ -364,9 +374,9 @@ function dialogBox(title,content,style=''){
  modal.scrollTop=0;
 }
 function openGuide(step=false){
- let advice=step?stepAdvice(p,s):{text:doc.hint};
+ let advice=step?(k==='pic'&&!solved(p,s)&&pictureHint()||stepAdvice(p,s)):{text:$('live').className==='retry'?$('coach').textContent:doc.hint};
  let detail=specificRule(doc);
- let instruction=kinds(k,shadeTypes)?'Tap an empty square to mark it. Tap again to cross it out and once more to clear it.':k==='domino'||k==='pair'||k==='bridge'?'Tap both ends of a pair to connect them. Repeat to change or remove the connection.':p.lines?'Drag between dots or tap each one in order. Retrace a line to erase it.':k==='rect'?'Tap opposite corners to make a rectangle. Tap a shape to erase it.':k==='split'?'Pick a color, then tap squares to paint. Tap again to erase.':k==='story'?'Use the menus to try a choice for each friend.':cycle[k]?'Tap a tile to cycle through the choices.':'Select a square and choose a value below the board. Use the eraser to clear it.';
+ let instruction=k==='pic'?'Tap or drag to shade squares. Tap a shaded square to cross it out and again to clear it. Green numbers match your groups. Tap a number to examine its line.':kinds(k,shadeTypes)?'Tap an empty square to mark it. Tap again to cross it out and once more to clear it.':k==='domino'||k==='pair'||k==='bridge'?'Tap both ends of a pair to connect them. Repeat to change or remove the connection.':p.lines?'Drag between dots or tap each one in order. Retrace a line to erase it.':k==='rect'?'Tap opposite corners to make a rectangle. Tap a shape to erase it.':k==='split'?'Pick a color, then tap squares to paint. Tap again to erase.':k==='story'?'Use the menus to try a choice for each friend.':cycle[k]?'Tap a tile to cycle through the choices.':'Select a square and choose a value below the board. Use the eraser to clear it.';
  marks=advice.indices||[];
  if(marks.length&&zoom!==-1)zoom=-1;
  draw();
@@ -387,13 +397,20 @@ function openGuide(step=false){
 }
 function library(mode='All'){
  const cats=['All','Paths','Numbers','Patterns','Letters','Riddles','Solved'];
- dialogBox(mode==='Solved'?'My stars':'All puzzles','<div class="tracker">'+icon('star')+' <b>'+prefs.stars.length+' / '+levels.length+' stars</b><progress max="'+levels.length+'" value="'+prefs.stars.length+'"></progress></div><label class="search">'+icon('search')+'<input autocomplete="off" spellcheck="false" autocorrect="off" type="search" id="search" aria-label="Search puzzles" placeholder="Puzzle name or number"></label><div class="filters">'+cats.map(c=>'<button data-filter="'+c+'" class="tab">'+c+'</button>').join('')+'</div><div id="results"></div><small>'+(saved?'Progress is saved in this browser.':'Storage is unavailable. Progress will last for this session.')+' <button data-go="about" class="aboutLink">About &amp; privacy</button></small>','library');
+ dialogBox(mode==='Solved'?'My stars':byLevel?'All games':'All puzzles','<div class="tracker">'+icon('star')+' <b>'+prefs.stars.length+' / '+levels.length+' stars</b><progress max="'+levels.length+'" value="'+prefs.stars.length+'"></progress></div><label class="search">'+icon('search')+'<input autocomplete="off" spellcheck="false" autocorrect="off" type="search" id="search" aria-label="Search puzzles" placeholder="Puzzle name or number"></label><div class="filters">'+cats.map(c=>'<button data-filter="'+c+'" class="tab">'+c+'</button>').join('')+'</div><div id="results"></div><small>'+(saved?'Progress is saved in this browser.':'Storage is unavailable. Progress will last for this session.')+' <button data-go="about" class="aboutLink">About &amp; privacy</button></small>','library');
  function list(){
     $$('.filters button').forEach(a=>a.classList.toggle('on',a.dataset.filter===mode));
     let result=retrieve($('search').value.trim()).filter(d=>mode==='All'||mode===d.category||mode==='Solved'&&mark(docs.indexOf(d)));
+    $('dialogTitle').textContent=mode==='Solved'?'My stars':byLevel?'All games':'All puzzles';
+    const grouped=byLevel&&mode!=='Solved'&&!$('search').value.trim().match(/\d/);
+    if(grouped)result=[...new Set(result.map(d=>d.p.kind))].map(kind=>docs[games.get(kind)[0]]);
     $('results').innerHTML=result.map(d=>{
       let i=docs.indexOf(d),section=d.p;
-      return '<button class="item '+(i===index?'current':'')+'" data-index="'+i+'"><b>'+label(section)+'</b><span>'+esc(d.name)+'<small>'+section.trail+' · '+(section.kind==='story'?'Clues':section.n+' × '+section.h)+'</small></span>'+(mark(i)?icon('star'):i===index?icon('right'):'')+'</button>';
+      if(grouped){
+        const order=series(i),completed=order.filter(mark).length,to=nextOpen(i);
+        return '<button class="item gameItem '+(k===section.kind?'current':'')+'" data-index="'+to+'"><b>'+completed+'/20</b><span>'+esc(gameName(i))+'<small>'+(completed===20?'All levels solved':'Level '+(rankOf(to)+1)+' · '+ranks[rankOf(to)])+'</small></span><progress class="miniMeter" value="'+completed+'" max="20"></progress></button>';
+      }
+      return '<button class="item '+(i===index?'current':'')+'" data-index="'+i+'"><b>'+label(section)+'</b><span>'+esc(d.name)+'<small>'+(byLevel?'Level '+(rankOf(i)+1)+' · '+ranks[rankOf(i)]:section.trail)+' · '+(section.kind==='story'?'Clues':section.n+' × '+section.h)+'</small></span>'+(mark(i)?icon('star'):i===index?icon('right'):'')+'</button>';
     }).join('')||'<p class="noResult">'+(mode==='Solved'?'Solve a puzzle to earn your first star!':'No matches. Try a number or another topic.')+'</p>';
     $('results').scrollTop=0;
  }
@@ -406,13 +423,25 @@ function celebrate(){
  save();controls();
  [0,4,7,12].forEach((v,i)=>setTimeout(()=>pluck(v,.5),145*i));
  let finish=prefs.stars.length===levels.length;
- dialogBox(finish?'Grove champion!':'You did it!','<div class="bigStar">'+icon('star')+'</div><p>'+esc(doc.name)+' · '+label(p)+' solved</p><p class="smallprint">'+(first?'You earned a star! ':'')+prefs.stars.length+' of '+levels.length+' stars</p><div class="row"><button class="soft" data-go="library">All puzzles</button><button class="green" data-go="next">Next puzzle '+icon('right')+'</button></div>','win');
+ renderRank();
+ const r=rankOf(index),order=series(index),allDone=order.every(mark);
+ let next=byLevel?order[r+1]:undefined;
+ if(byLevel&&r===order.length-1)next=order.find(n=>!mark(n));
+ const primary=!byLevel?'<button class="green" data-go="next">Next puzzle</button>':
+   next!==undefined?'<button class="green" data-index="'+next+'">Level '+(rankOf(next)+1)+' · '+ranks[rankOf(next)]+'</button>':
+   '<button class="green" data-go="library">Choose a game</button>';
+ const secondary=byLevel&&next===undefined?'<button class="soft" data-go="home">Home</button>':'<button class="soft" data-go="library">'+(byLevel?'All games':'All puzzles')+'</button>';
+ dialogBox(finish?'Grove champion!':byLevel&&allDone?'All 20 levels solved!':'You did it!',
+    '<div class="bigStar">'+icon('star')+'</div><p>'+esc(doc.name)+' · '+(byLevel?'Level '+(r+1):label(p))+' solved</p>'+
+    (byLevel?'<div class="winSteps"><progress value="'+order.filter(mark).length+'" max="20"></progress><b>'+order.filter(mark).length+' / 20</b></div>':'')+
+    '<p class="smallprint">'+(first?'You earned a star! ':'')+prefs.stars.length+' of '+levels.length+' stars</p><div class="row">'+secondary+primary+'</div>','win');
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let i=0;i<32;i++){
    let el=document.createElement('i');el.className='confetti';el.style.cssText='left:'+Math.random()*100+'%;background:'+partColors[i%4]+';animation-delay:'+Math.random()*.5+'s';modal.append(el);
  }
 }
 function check(){
  if(solved(p,s)){celebrate();return}
+ if($('live').className==='retry'){pluck(-4);notice($('coach').textContent,4700);return}
  pluck(-4);let feedback='Keep going! A few squares still need a look.';
  if(p.lines)feedback=k==='domino'?'Check that every tile pair is used exactly once.':k==='pair'||k==='match'?'Check that each pair is joined.':k==='rail'||k==='trail'?'Check that your path matches the totals.':k==='bridge'?'Check the island counts and connect every island.':'Look for loose ends and little loops.';
  if(k==='loop'){
@@ -431,25 +460,28 @@ function act(action){
  if(action!=='check'&&action!=='sound')pluck(action==='prev'?-3:4,.32);
  switch(action){
  case 'close':modal.close();break;
+ case 'home':home();break;
+ case 'pick':pickLevel();break;
+ case 'levels':case 'mixed':switchMode(action==='levels');break;
  case 'about':
    dialogBox('For families',
-    '<p class="guideText">Logic Grove has four trails with 38 puzzles each. Start on Clover Hill or jump to any game. Pip’s hints can show one way through a puzzle. Other solutions can work too.</p>'+
+    '<p class="guideText">In Levels, choose a game and try 20 boards from Starter to Expert. Pip starts the early boards for you. Tap the level number to choose another board. Mixed switches games after every puzzle. Stars and saved moves count in both modes. Pip’s hints can show one way through a puzzle. Other solutions can work too.</p>'+
     '<p class="guideText"><b>On this device</b><br>This game stores stars, moves and sound settings in your browser. It uses no ads, accounts or analytics. Searches and questions stay on this device. Please leave names and personal details out of questions.</p>'+
     '<p class="guideText">When you play online, the hosting service handles requests to load the game and may keep technical logs. The downloaded game works offline.</p>'+
     '<p class="guideText">Made with AI assistance, including the illustrations and audio. Nunito and Lilita One are used under the SIL Open Font License.</p>'+
     '<div class="row"><button class="soft" data-go="forget">Clear progress</button><button class="green" data-go="library">Puzzles</button></div>');
    break;
  case 'forget':
-   dialogBox('Clear progress?', '<p>This removes all stars and saved puzzles for these four trails in this browser. You cannot undo it.</p><div class="row"><button class="soft" data-go="about">Cancel</button><button class="green" data-go="clear">Clear all</button></div>');
+   dialogBox('Clear progress?', '<p>This removes all stars and saved puzzles for all 38 games in this browser. You cannot undo it.</p><div class="row"><button class="soft" data-go="about">Cancel</button><button class="green" data-go="clear">Clear all</button></div>');
    break;
  case 'clear':
-   prefs.saves={};prefs.stars=[];openPuzzle(0);notice('Progress cleared.');break;
+   prefs.saves={};prefs.stars=[];delete prefs.levelIndex;delete prefs.mixedIndex;openPuzzle(0);notice('Progress cleared.');break;
  case 'library':library();break;
  case 'stars':library('Solved');break;
- case 'next':openPuzzle(index+1);break;
- case 'prev':openPuzzle(index-1);break;
- case 'undo':if(undo.length){s=undo.pop();selected=-1;marks=[];save();draw();controls();notice('')}break;
- case 'reset':if(JSON.stringify(s)!==JSON.stringify(p.start)){commit(clone(s),1);s=clone(p.start)}selected=-1;marks=[];save();draw();notice('Board reset. Undo brings your moves back.');break;
+ case 'next':advance(1);break;
+ case 'prev':advance(-1);break;
+ case 'undo':lastMove=-1;focusedLine=null;if(undo.length){s=undo.pop();selected=-1;marks=[];save();draw();controls();notice('')}break;
+ case 'reset':focusedLine=null;lastMove=-1;if(JSON.stringify(s)!==JSON.stringify(p.initial)){commit(clone(s),1);s=clone(p.initial)}selected=-1;marks=[];save();draw();notice('Board reset. Undo brings your moves back.');break;
  case 'hint':case 'help':openGuide();break;
  case 'step':openGuide(true);break;
  case 'check':check();break;
@@ -467,7 +499,7 @@ document.addEventListener('click',e=>{
  let b=e.target.closest('button');if(!b)return;
  let a=b.dataset;if(a.go!=='music')unlock();
  if(a.go)act(a.go);
- if(a.index!==undefined){ping(+a.index);openPuzzle(+a.index)}
+ if(a.index!==undefined){if(b.classList.contains('rank')&&+a.index===index){modal.close();return}ping(+a.index);openPuzzle(+a.index)}
  if(a.val)choose(a.val);
  if(a.zoom!==undefined){zoom=+a.zoom;selected=-1;draw()}
  if(a.cell!==undefined&&e.detail===0)tap(+a.cell,true);
@@ -475,4 +507,5 @@ document.addEventListener('click',e=>{
 modal.addEventListener('click',e=>{if(e.target===modal){let r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}});
 $$('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i));
 $('breeze').innerHTML=seq(34).map(i=>'<i style="left:'+(Math.random()*109)+'%;animation-delay:-'+(Math.random()*21)+'s;animation-duration:'+(10+Math.random()*16)+'s"></i>').join('');
-openPuzzle(prefs.index||0);
+setupRoutes();
+routeToPage();

@@ -2,6 +2,10 @@
 
 The LearnFun site: 247 free learning apps by grade, subject and topic, and the live classes that use them.
 
+## Parents share what their child learned
+
+The home page has a sentence to fill in, "My child has been learning ... with ...", which becomes a WhatsApp message with a link to the app. The same offer appears once when a child closes an app after a minute or more.
+
 ## Give apps to a student
 
 - **One app:** press **Copy link** on its card.
@@ -13,6 +17,8 @@ The LearnFun site: 247 free learning apps by grade, subject and topic, and the l
 | To change | Edit |
 |---|---|
 | Apps | `apps.js`. Copy a line and change it. The notes at the top explain each field |
+| Which apps come first | `BEST` at the bottom of `apps.js`: the first eight are the big cards on the home page. `OLDER` and `OLDER_FROM` go last, under "More games to practise with" |
+| "What does your child need?" on the home page | `NEEDS` in `build.mjs`. The choices in the booking sentence are `needs` in `site.js` |
 | Put the site live without the Hostinger tool | `node build.mjs`, then `node publish.mjs` puts the built site on the `live` branch. In hPanel > Advanced > Git, press Deploy |
 | Games chosen from the Gemini collection | List them in `games.js`, look through them with `node sync-games.mjs`, then `node sync-games.mjs --publish` and add them to `apps.js` |
 | CodeQuest Kids (HTML, CSS and JavaScript) | Change it in its own folder, then run `node sync-codequest.mjs`. The question and short answer on each lesson page are in `codequest/search.js` |

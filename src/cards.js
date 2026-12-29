@@ -12,15 +12,27 @@ window.LF = (() => {
 <button type="button" class="btn copy" data-copy="${a.id}" aria-label="Copy link to ${esc(a.title)}">Copy link</button><button type="button" class="btn pick" data-pick="${a.id}">+ Add to list</button></li>`;
   const cards = (apps, numbered) => `<ul class="cards">${apps.map((a, i) => card(a, numbered ? i + 1 : 0)).join("\n")}</ul>`;
 
-  /* Apps under topic headings. `pages` maps a topic to its own page, when it has one. */
-  function groups(apps, { mixed, pages = {} } = {}) {
-    const by = new Map();
-    for (const a of apps) by.set(a.topic, [...(by.get(a.topic) || []), a]);
-    return [...by].map(([topic, members]) => {
+  const topicsOf = apps => window.TOPICS_IN_ORDER.filter(t => apps.some(a => a.topic === t));
+
+  /* What a child learned in an app, as it reads inside a sentence. */
+  const LEARNED = { "Warm-ups and mixed practice": "maths", "Abacus": "the abacus", "Patterns": "number patterns", "Class 12 exam practice": "Class 12 maths", "Olympiad and contests": "contest maths",
+    "Logic puzzles": "logic", "Clues and deduction": "logic", "Paths, loops and bridges": "logic", "Number puzzles": "logic", "Picture and planning puzzles": "logic", "Rubik's Cube": "the Rubik's Cube",
+    "First steps in coding": "coding", "Scratch": "Scratch coding", "Python": "Python", "Computer science and algorithms": "computer science", "AI and machine learning": "how AI works", "Vocabulary": "new words", "Hindi": "Hindi" };
+  const learned = a => LEARNED[a.topic] || a.topic.toLowerCase();
+
+  /* Apps under topic headings, the best ones first and the older ones after them under their own heading. `pages` maps a topic to its own page, when it has one. */
+  function groups(apps, options) {
+    const best = apps.filter(a => !a.older), older = apps.filter(a => a.older);
+    if (!best.length || !older.length) return byTopic(apps, options);
+    return `${byTopic(best, options)}\n<div class="more-apps"><h2 class="more-title">More games to practise with</h2>\n${byTopic(older, options)}</div>`;
+  }
+  function byTopic(apps, { mixed, pages = {} } = {}) {
+    return topicsOf(apps).map(topic => {
+      const members = apps.filter(a => a.topic === topic);
       const subject = SUBJECTS[members[0].subject];
       const name = esc(mixed && topic !== subject ? `${subject}: ${topic}` : topic);
       return `<section class="topic"><h2>${pages[topic] ? `<a href="${pages[topic]}">${name}</a>` : name}</h2>${cards(members)}</section>`;
     }).join("\n");
   }
-  return { SUBJECTS, esc, slug, plural, gradeText, cards, groups };
+  return { SUBJECTS, esc, slug, plural, gradeText, cards, groups, topicsOf, learned };
 })();
