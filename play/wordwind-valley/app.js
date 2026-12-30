@@ -26,12 +26,12 @@ function burst(){
 function modal(title,body){pop.innerHTML='<div class="row"><h2>'+title+'</h2>'+round('close','X','Close window')+'</div>'+body;if(!pop.open)pop.showModal()}
 function day(){let d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')}
 function done(t,s=state){return courses[t].filter(l=>s.work[l.id]?.done||s.work[l.id]?.earned).length}
-function stars(s=state){return Object.values(s.work).filter(w=>w.done||w.earned).length*3+Object.values(s.daily).filter(w=>w.done||w.earned).length*5}
+function stars(s=state){return Object.values(s.work).filter(w=>w.done||w.earned).length*3+Object.values(s.daily).filter(w=>w.done||w.earned).length*5+flown(s)*10}
 function meter(n,total){return '<div class="meter"><span style="width:'+100*n/total+'%"></span></div>'}
 function nav(){
  document.body.classList.toggle('still',!motion)
  header.innerHTML='<div class="bar">'+btn('home','<img alt="" width="51" height="45" src="assets/mark.svg"><span>Wordwind<span> Valley</span></span>','brand')+
- '<nav>'+[['home','Explore','Compass'],['progress','My progress','ChartNoAxesColumn'],['notebook','Notebook','NotebookPen']].map(([cmd,label,ico])=>btn(cmd,label,((section===cmd||(cmd==='home'&&['track','play','end'].includes(section)))?'current':'')+' navitem',ico)).join('')+'</nav>'+
+ '<nav>'+[['home','Explore','Compass'],['progress','My progress','ChartNoAxesColumn'],['notebook','Notebook','NotebookPen']].map(([cmd,label,ico])=>btn(cmd,label,((section===cmd||(cmd==='home'&&['track','play','end','trip'].includes(section)))?'current':'')+' navitem',ico)).join('')+'</nav>'+
  '<div class="controls">'+btn('progress',star+stars(),'coins','','title="My stars" aria-label="'+stars()+' stars. View progress"')+round('sound',muted?'VolumeX':'Volume2',muted?'Turn on sounds':'Mute sounds')+btn('teacher','<span>Teacher</span>','teacherlink '+(section==='teacher'?'current':''),'GraduationCap','aria-label="Teacher desk"')+'</div></div>'
 }
 function show(at,html,cl='',keep=false){
@@ -45,11 +45,11 @@ function show(at,html,cl='',keep=false){
 function banner(cmd,text,ico='Compass'){return '<div class="row breadcrumb">'+btn(cmd,text,'plain',ico)+round('settings','Settings','Sound and motion settings')+'</div>'}
 function sheet(at,body,cl='',keep=false){show(at,'<section class="sheet '+cl+'">'+body+'</section>','inside',keep)}
 function home(){
- const a=state.active&&lookup[state.active],note=lookup[state.assign],daily=state.daily[day()]
+ const a=state.active&&lookup[state.active],note=lookup[state.assign],daily=state.daily[day()],now=nextTrip(),half=state.trips?.[now]&&!state.trips[now].finished&&state.trips[now]
  const action=note&&!state.work[note.id]?.done?['lesson:'+note.id,'Teacher’s pick','BookMarked']:a&&!state.work[a.id]?.done?['lesson:'+a.id,'Continue practice','Play']:['daily',daily?.done?'Daily quest complete':daily?'Continue daily quest':'Daily quest',daily?.done?'CircleCheck':'Sparkles']
  const sparkle='<svg class="glint" viewBox="0 0 44 50" aria-hidden="true"><path d="M21 1Q24 22 42 25Q25 28 21 49Q17 28 1 25Q18 22 21 1" stroke="#fffde7" stroke-width="3" fill="#ffcd3e"/></svg>'
- show('home','<div class="hero"><button class="meet" aria-label="Meet Pip, your flying guide" title="Meet Pip" data-act="meet"></button><div class="headline"><div class="eyebrow"><span></span>Grade 5 English<span></span></div><h1>Choose your<br><em>adventure!</em>'+sparkle+sparkle+'</h1>'+btn(action[0],action[1],'quest',action[2])+'</div>'+round('settings','Settings','Sound and motion settings','landsettings')+
- '</div><div class="trails">'+labels.map((name,t)=>{
+ show('home','<div class="hero"><button class="meet" aria-label="Meet Pip, your flying guide" title="Meet Pip" data-act="meet"></button><div class="headline"><div class="eyebrow"><span></span>Grades 3 and 4 English<span></span></div><h1>Choose your<br><em>adventure!</em>'+sparkle+sparkle+'</h1><div class="start">'+btn('trip:open:'+now,(half?'Continue':state.trips?.[now]?'Look at':'Start')+' session '+(now+1),'quest','Play')+'<span class="steps">'+(half?'Step '+(half.k+1)+' of 7 · '+trips[now].title:'45 minutes, 7 steps')+'</span>'+btn(action[0],action[1],'soft small',action[2])+'</div></div>'+round('settings','Settings','Sound and motion settings','landsettings')+
+ '</div><div class="trails"><button class="trail t3" data-act="trip:list"><span class="postcard"><span></span></span><span class="cardbody"><strong>Sessions</strong><span class="desc">45 minutes, one step after another.</span><span class="bottom"><span class="growth"><span class="row"><b>'+flown()+' / '+trips.length+' sessions</b></span>'+meter(flown(),trips.length)+'</span><span class="play">'+icon('Play')+'</span></span></span></button>'+labels.map((name,t)=>{
  const n=done(t),total=courses[t].length
  return '<button class="trail t'+t+'" data-act="track:'+t+'"><span class="postcard"><span></span></span><span class="cardbody"><strong>'+name+'</strong><span class="desc">'+desc[t]+'</span><span class="bottom"><span class="growth"><span class="row"><b>'+n+' / '+total+' '+kind[t]+'</b></span>'+meter(n,total)+'</span><span class="play">'+icon(n===total?'Check':'Play')+'</span></span></span></button>'
  }).join('')+'</div>','landing')
@@ -67,7 +67,7 @@ function trail(t,p=-1){
 }
 function dailyLesson(){
  let seed=Array.from(day()).reduce((a,c)=>(a*33+c.charCodeAt(0))%9967,1)
- let qs=Array.from({length:5},(_,i)=>{const l=courses[0][(seed+i*7)%17];return {...l.questions[(seed+i)%5],topic:l.title,tip:l.tip,passage:l.passage}})
+ let qs=Array.from({length:5},(_,i)=>{const l=courses[0][(seed+i*7)%courses[0].length];return {...l.questions[(seed+i)%5],topic:l.title,tip:l.tip,passage:l.passage}})
  return {id:'daily',title:'Daily quest',questions:qs}
 }
 function start(id,restart=false,review=false){
