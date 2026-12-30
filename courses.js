@@ -93,7 +93,7 @@ window.COURSES = [
     ],
     aims: ["Add and subtract negative numbers","Calculate with fractions and decimals","Compare quantities with ratio and the unitary method","Use a letter for an unknown number","Measure and draw angles, and read bar graphs"],
     stuck: [["Sign rules","We use temperatures and lift floors before any rule."], ["A letter standing for a number","We begin with think-of-a-number puzzles."], ["Dividing by a fraction","We ask how many halves fit into 3, and draw it."]],
-    apps: ["mathquest","floatdive","cubekingdom","divisible","maestro","boxdiv"]
+    apps: ["mathquest","goosepost","floatdive","cubekingdom","divisible","maestro","boxdiv"]
   },
   {
     id: "c7", slug: "class-7-maths", group: "maths", tile: "7", name: "Class 7 maths",
@@ -110,7 +110,7 @@ window.COURSES = [
     ],
     aims: ["Solve simple equations and check them","Use the laws of exponents and standard form","Work out percentage, profit, loss, discount and interest","Use angle sums and test triangles for congruence","Find mean, median, mode and simple probability"],
     stuck: [["Doing the same to both sides","We solve on a balance scale first."], ["Percentage of what?","We name the whole amount before we calculate."], ["SSS, SAS, ASA and RHS look alike","We build the triangles and see which ones fit."]],
-    apps: ["mathquest7","balance","slopecity","rayzap","statlab","cosmic"]
+    apps: ["mathquest7","goosepost","balance","slopecity","rayzap","statlab","cosmic"]
   },
   {
     id: "c8", slug: "class-8-maths", group: "maths", tile: "8", name: "Class 8 maths",
