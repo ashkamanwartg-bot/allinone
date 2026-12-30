@@ -247,7 +247,7 @@ window.COURSES = [
     ],
     aims: ["Make a catch or dodge game","Add movement, collisions, score and lives","Design levels that get harder","Build a two-player game","Test a game with friends and improve it"],
     stuck: [["Wanting to build a huge game","We finish a small one first. It can always grow."], ["Objects passing through each other","We draw the edges and test them one by one."]],
-    apps: ["blockcomics","pyquest","loopquest"]
+    apps: ["blockcomics","blocksmith","pyquest","loopquest"]
   },
   {
     id: "ai", slug: "ai-for-kids", group: "coding", tile: "AI", name: "AI and machine learning",

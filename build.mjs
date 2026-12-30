@@ -68,6 +68,7 @@ const TOPICS = {
   "Data and statistics": ["statistics", "Data and statistics apps", "Make charts, read scatter plots and see what one outlier does to a trend."],
   "First steps in coding": ["learn-coding", "Coding for beginners", "No experience needed. Give a computer its first instructions, find out what code is, and build a first project."],
   "Scratch": ["learn-scratch", "Learn Scratch by making games", "Start with 76 short activities, from a letter that spins to a virtual pet. Then build fifteen bigger games, step by step. Free Scratch courses for ages 8 to 13.", "Learn Scratch Free: 76 Activities and 15 Games for Kids"],
+  "Roblox Studio": ["learn-roblox-studio", "Learn Roblox Studio by making games", "Stop only playing and start making. 45 short, free lessons go from a first block to a full obstacle course, with Luau code explained in plain words.", "Learn Roblox Studio Free: 45 Lessons for Kids"],
   "Python": ["python", "Python for kids and teens", "Type real Python in the browser: print, variables, strings, loops and functions, with practice from first class to interview level."],
   "Web development": ["html-css-javascript", "HTML, CSS and JavaScript for kids", `Learn to build websites, free. ${lessons.length} lessons go from a first heading to games, a to-do app and a portfolio. Read a lesson here, then write the code in an editor that checks it.`,
     `HTML, CSS & JavaScript for Kids: ${lessons.length} Free Lessons`],
@@ -138,7 +139,16 @@ const HELP = {
       "The chapter themes follow the Scratch Team's Coding Cards. The activities and pictures are our own, and LearnFun is not connected with Scratch."]],
     ["Seven bigger games to build", ["<a href=\"/play/block-comics/\" data-app=\"blockcomics\">Block Comics</a> has seven chapters, each one a game: they include a maze, moon basketball, a brick breaker and a platform game. Children use sequences, loops, events, conditions, variables and clones along the way. It needs a laptop."]],
     ["What age is Scratch for?", ["Ages 8 to 13 suit these courses. Children join blocks instead of typing, so they can think about the game and not about spelling. When typing feels easy, <a href=\"/python/\">Python</a> is a good next step."]],
-    ["Want a teacher?", ["Our live <a href=\"/classes/scratch-coding/\">Scratch classes</a> are for ages 7 to 11, one to one or in a small group. <a href=\"/parents/scratch-or-python/\">Scratch or Python: which first?</a>"]]])
+    ["Want a teacher?", ["Our live <a href=\"/classes/scratch-coding/\">Scratch classes</a> are for ages 7 to 11, one to one or in a small group. <a href=\"/parents/scratch-or-python/\">Scratch or Python: which first?</a>"]]]),
+  "Roblox Studio": lesson([
+    ["45 Roblox Studio lessons, in order", ["These are the nine units of <a href=\"/play/blocksmith/\" data-app=\"blocksmith\">Blocksmith</a>. Each unit has five lessons of 8 to 18 minutes. A lesson has one idea, three steps to try in Roblox Studio and one question.", [["Unit", "What children make or learn"],
+      ["Studio basics", "Set up Roblox Studio, move the camera, place a block, test it and save"], ["Build a world", "A bridge, a tree, a glass wall, a grassy hill and a ramp"], ["Code with Luau", "Print, variables, if, loops and functions"], ["Game mechanics", "Touch pads, scores for each player and coins to collect"], ["Screens and controls", "A live score, a hint button and a screen that fits a phone"],
+      ["Multiplayer and data", "What the server does, messages, high scores and testing with two players"], ["Effects and animation", "Light, sparkles, a glowing sign, sound and a waving character"], ["Sky Steps project", "A full obstacle course with a checkpoint, a reset floor and a finish"], ["Test and share safely", "Finding bugs, fair testing, backups and private publishing"]],
+      "The lessons, code and pictures are our own. LearnFun is not connected with Roblox."]],
+    ["What do we need?", ["A Windows PC or a Mac with Roblox Studio, which is free from Roblox, and a Roblox account. Please set these up together. Studio does not run on a phone or tablet, but the seven Luau challenges in the Code lab run in any browser."]],
+    ["What age is Roblox Studio for?", ["These lessons suit ages 10 to 14. Children type real code, so it helps if they have tried <a href=\"/learn-scratch/\">Scratch</a> first."]],
+    ["Is it safe?", ["The course keeps every game private. No spending, chat or public sharing is needed. The videos are on YouTube and load only when someone presses play, so check them with your child."]],
+    ["Want a teacher?", ["Our live <a href=\"/classes/game-development/\">game making classes</a> are for ages 9 and up, one to one or in a small group."]]])
 };
 Object.assign(HELP, {
   "Spelling and phonics": lesson([
