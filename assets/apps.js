@@ -53,6 +53,7 @@ window.APPS = [
   { id: "forge", title: "Forge & Infer Studio", subject: "maths", topic: "Multiplying and dividing", grades: [5, 6], about: "28 build-it challenges on long division, decimals and fractions. Say why, then answer.", url: "/play/forge-and-infer/" },
   { id: "mathquest5", title: "Math Quest 5", subject: "maths", topic: "Warm-ups and mixed practice", grades: [5, 5], about: "16 worlds with Pip the cat: decimals, fractions, volume, coordinates and shapes.", url: "/play/math-quest-5/" },
   { id: "mathquest7", title: "Math Quest 7", subject: "maths", topic: "Warm-ups and mixed practice", grades: [7, 7], about: "16 worlds on slope, percent change, equations, functions, circles and probability.", url: "/play/math-quest-7/" },
+  { id: "goosepost", title: "Goose Post", subject: "maths", topic: "Algebra", grades: [6, 8], about: "A pre-algebra course in 51 lessons: move things, spot the rule, then use it.", url: "/play/goose-post/" },
   { id: "mathquest8", title: "Math Quest 8: Algebra 1", subject: "maths", topic: "Warm-ups and mixed practice", grades: [8, 8], about: "22 algebra worlds: lines, systems, exponents, factoring and parabolas.", url: "/play/math-quest-8/" },
   { id: "cosmic", title: "Cosmic Crunch", subject: "maths", topic: "Warm-ups and mixed practice", grades: [7, 7], about: "Four labs on integers, equations, percentages and angles.", url: "/play/cosmic-crunch/" },
 
@@ -307,6 +308,7 @@ window.APPS = [
   { id: "tensetimeline", title: "Tense Timeline", subject: "english", topic: "Grammar", grades: [6, 12], about: "See five English tenses on a timeline, then pick the right one in six cases.", url: "/play/tense-timeline/" },
   { id: "campreading", title: "Camp Five Reading", subject: "english", topic: "Reading and writing", grades: [5, 5], about: "29 lessons on stories, nonfiction, poems, grammar, writing and research, with hints.", url: "/play/camp-five/#trail/fiction" },
   { id: "inkworld", title: "Ink World", subject: "english", topic: "Vocabulary", grades: [4, 10], about: "Learn 504 words to paint a comic-book city back to life.", url: "/play/ink-world/" },
+  { id: "wordwind", title: "Wordwind Valley", subject: "english", topic: "Vocabulary", grades: [3, 5], about: "Learn new words, climb 100 word ladders, then plan and write your own stories.", url: "/play/wordwind-valley/" },
   { id: "storyisland", title: "Story Island", subject: "english", topic: "Public speaking", grades: [2, 2], about: "Read a short story aloud, learn a new word, then tell your own tale with Pip the fox.", url: "/play/story-island/" },
   { id: "yaks", title: "Talk of the Yaks", subject: "english", topic: "Public speaking", grades: [5, 10], about: "Place a silence in a line, wake a hall of yaks, then say it aloud. Learn the power of a pause.", url: "/play/talk-of-the-yaks/" },
   { id: "pitchcity", title: "Pitch City", subject: "english", topic: "Public speaking", grades: [8, 8], about: "Pitch an idea out loud, answer a tough question and explain a trade-off.", url: "/play/pitch-city/" },
@@ -327,9 +329,9 @@ window.APPS = [
 // 1. BEST: the strongest apps, in this order. The first eight are also the big cards on the home page and at the top of /play/.
 const BEST = [
   "comicclub", "blockparty", "eightstrings", "logicgrove", "mathquest5", "pyquest", "ahaline", "inkworld",
-  "skyislands", "numbernights", "mathquest", "mathquest7", "mathquest8", "campfive", "soundcheck", "shapeshift", "fairgo", "numo", "mathorchard", "forge",
+  "skyislands", "numbernights", "mathquest", "mathquest7", "mathquest8", "goosepost", "campfive", "soundcheck", "shapeshift", "fairgo", "numo", "mathorchard", "forge",
   "centum", "coocrew", "codeislands", "blockcomics", "scratchquest", "noodle", "codekids", "picnic", "hunch", "gradientquest",
-  "midnightline", "puzzlequest", "glim", "lanterns", "pon", "slippers", "chessbeats", "spellbeat", "yaks"
+  "midnightline", "puzzlequest", "glim", "lanterns", "pon", "slippers", "chessbeats", "spellbeat", "yaks", "wordwind"
 ];
 // 2. Everything else, in the order above.
 // 3. OLDER: early apps. Everything from these addresses is older, and so are the single apps listed here.
