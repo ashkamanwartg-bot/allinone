@@ -165,8 +165,16 @@
     s.onerror = () => { panel = undefined; s.remove(); no(); };
     document.head.append(s);
   });
-  const videos = (title, pick, first) => withPanel().then(() => window.openVideos(title, pick, first)).catch(() => false).then(ok => { if (!ok) toast("The videos did not load. Check your internet and try again."); });
-  $("playerVideos").addEventListener("click", () => { const a = byId.get(state.app); if (a) videos(`Videos for ${a.title}`, V => V.forApp(a)); });
+  const videos = (title, pick, first, done, lesson) => withPanel().then(() => window.openVideos(title, pick, first, done, lesson)).catch(() => false).then(ok => { if (!ok) toast("The videos did not load. Check your internet and try again."); return ok; });
+  // The apps in /play/ are part of this site, so their address says which lesson is open, and its own video comes first in the list
+  const inside = () => { try { const w = $("stage").querySelector("iframe").contentWindow; return w.location.hash === undefined ? null : w; } catch { return null; } };
+  $("playerVideos").addEventListener("click", () => {
+    const a = byId.get(state.app), w = inside();
+    if (!a) return;
+    w?.hushApp?.(true);
+    videos(`Videos for ${a.title}`, V => V.here(a, w?.location.hash || ""), "", () => w?.hushApp?.(false));
+  });
+  window.LearnFunLesson = (title, pick, first, done) => videos(title, pick, first, done, true);   // an app asks for this before a lesson
   const pictureOf = id => all(`[data-app="${id}"] img`).find(i => { const r = i.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; });
   function renderPlayer() {
     if (state.app === playing) return;

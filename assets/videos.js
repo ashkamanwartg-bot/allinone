@@ -388,7 +388,92 @@ c18GjbnZXMw|warm|4-12|Riddle: the lockers|TED-Ed
     // English and more
     inkworld: "vocab", wordwind: "vocab mainidea writing", spellbeat: "phonics", yaks: "speaking", storyisland: "retell writing speaking", pitchcity: "speaking", sentencedirector: "tenses", tensetimeline: "tenses commas", campreading: "mainidea writing suspense vocab", swarquest: "hindi", bubbles: "typing"
   };
-  const KINDS = { learn: "Learn the idea", solve: "How to solve it", wow: "Wow!", warm: "Warm up" }, ORDER = Object.keys(KINDS), SOLVE_FIRST = ["solve", "learn", "wow", "warm"], MOST = { learn: 4, solve: 3, wow: 2, warm: 2 };
+  /* "Watch first": the video a child is offered when they open a lesson. It belongs to one lesson, not to the whole app.
+     App id: [what its lesson addresses begin with, the list]. One video a line:  YouTube id | lessons | our short title | channel | length in minutes
+     Leave a lesson out when no video teaches exactly what it does: the lesson then opens as usual. */
+  const STEPS = {
+    blockparty: ["#play/", `y_jbS_0AYjA|1.1|What is addition?|MATH-N-ROLL|2
+GOzNm3k8uG8|1.2|More cats come: add them|MATH-N-ROLL|3
+b7GaHPuB92g|1.3|Put two groups together|Boddle Learning|2
+fJ6k7vkV99o|1.4|Numberblocks: The Whole of Me|Numberblocks|5
+hbz0HJgArbQ|1.5|Take away with pictures|Boddle Learning|2
+pKndauI1cjA|1.6 1.7|How many more? How many fewer?|MATH-N-ROLL|3
+If1ev7DoqnU|1.8|Find the missing pumpkins|Read Aloud Corner|4
+QNOg7mYXNBU|1.9|Number bonds: parts and a whole|WSKG Public Media|2
+UGXp5GjqifQ|2.1|Adding zero|Homeschool Pop|4
+dWFd04dVvFg|2.2|Take away zero, or take away all|GuidedTeacher|3
+VPUSrsudOzo|2.3|One more, one less song|BrainJangles|3
+NDqbCfplYrg|2.4|Adding doubles song|Jack Hartmann Kids Music Channel|2
+YD1VqzDTq6c|2.5 4.2|Doubles plus 1, doubles minus 1|MATH-N-ROLL|3
+EBHLHwBn-lo|2.6|Turn the numbers around|Rodney & Roo! Educational Videos For Kids|3
+D-l6lRdYhoU|2.7|Add by counting on|MATH-N-ROLL|6
+2KnuOXdWAis|2.8|Count back to take away|MATH-N-ROLL|2
+XQvouYpa3Oo|2.9|Adding and taking away go together|MATH-N-ROLL|4
+-uyegO5Rg0M|3.1 3.2 3.3|Find the missing number in a story|Aaron Daffern|5
+tlHMLEq6kXs|3.6 5.5|What the equal sign means|Boddle Learning|4
+ch7KzI3n2Zk|3.7|Number pairs that make 10|Jack Hartmann Kids Music Channel|4
+aK3FKEZJKec|3.8|Fact families|EasyTeaching|4
+bJrm_VW1LBc|4.1|Doubles facts|MATH-N-ROLL|2
+NE6hHaIeZdE|4.3|Add on a number line|MATH-N-ROLL|2
+uQiUTFO78Jk|4.4|Add three numbers|Boddle Learning|4
+81NfQ350vw8|4.5|Three numbers: find the 10|Math & Learning Videos 4 Kids|3
+CVP3iDrd42s|4.6|The plus 9 trick|Steven Wright|4
+Ceqo2Y3K3wA|4.7|Make a 10 to add|MATH-N-ROLL|3
+zJyT6MIlkAw|4.8 5.7|Stories that add and take away|Boddle Learning|3
+iJzAI3Vufyw|5.1|Count back on a number line|THE MATH PLANET|2
+0R0NPbs4tPQ|5.2|Count up to take away|THE MATH PLANET|4
+__JnyeG92Tg|5.3|Make 10 to take away|THE MATH PLANET|3
+k7mWQgVIqFE|5.4|Break a number apart to take away|MATH-N-ROLL|3
+8Ss9GezqBCc|5.6|Find the unknown number|MATH-N-ROLL|4
+hbfYqz3huyU|6.1|Count by ones to 120|MATH-N-ROLL|4
+E9qGZiZLol8|6.2|Count by tens to 120|MATH-N-ROLL|2
+Er1RrnMe_6I|6.3|Ten and some ones|MATH-N-ROLL|3
+kXxSy06iz4s|6.4|Groups of ten|MATH-N-ROLL|2
+0gzSsbsQpeM|6.5|Tens and ones to 100|MATH-N-ROLL|3
+r9cp_g4v9nQ|6.6|Draw quick tens and quick ones|WSKG Public Media|2
+1F3AycEDksY|6.7|Place value: tens and ones|Math & Learning Videos 4 Kids|4
+EAdV4qzonlA|6.9|Count to 120 song|Jack Hartmann Kids Music Channel|5
+DVq2KUQqk0s|7.1|Which number is greater?|MATH-N-ROLL|3
+Fui9VPoiIWc|7.2|Race car numbers: which is greater?|Kids Academy|4
+i9j8Q2VQyEM|7.3|Compare two-digit numbers|Boddle Learning|4
+WOIw9kKdATs|7.4|Remember the signs > and <|MATH-N-ROLL|2
+APtNJZVBOPc|7.5|Compare on a number line|Virtual Urban|8
+5Vn_qYZiJA4|7.6|1 more, 1 less, 10 more, 10 less|VistaMeister|6
+zau4jtSA_kY|8.1 8.2|10 more, 10 less song|Jack Hartmann Kids Music Channel|3
+pAfmQD0BTC4|8.3|Add tens|MATH-N-ROLL|2
+wVP-FmTZBjM|8.4|Jump by tens on a number line|Math For Kids|2
+vs7UxCjioRY|8.5|Take away tens|MATH-N-ROLL|2
+fUbfahGLCwk|8.6|Count back by tens|Ready Set Educate|7
+RbKgIPJm3lc|8.8|Add tens with blocks|MATH-N-ROLL|2
+DplFr7glHTM|9.1|Add tens and ones|MATH-N-ROLL|3
+HX9_YRWLZeQ|9.2|Jump by tens, then ones|Math Pond|3
+fFQrEHr4lPw|9.3|Make a new ten|MATH-N-ROLL|3
+KM3BEfbNo58|9.4|Add two-digit numbers|Standards in Elementary|5
+Jm3OVzwcnBI|9.5|Another way: add on a hundred chart|MATH-N-ROLL|3
+7_pVUP5VeF0|10.1|Put things in order by length|Standards in Elementary|6
+q8o7n-A0SC0|10.3|Measure with paper clips|Teaching Without Frills|2
+VIQg8e0erEE|10.4|Compare and measure lengths|Boddle Learning|3
+yXiWOpxF0Nw|11.1|Tally marks: stomp and count|Shelly & Me|2
+Xenoc6Ob8-4|11.2|Picture graphs|Puddle Garden|7
+nDaKJBjZszQ|11.3|Bar graphs|Tutoring Hour|4
+BO5hobhkaXI|11.4|Show it in a graph|MATH-N-ROLL|7
+lc4r2jOwT7E|11.5|Read a graph and answer questions|Puddle Garden|5
+-tZ-l7hhtto|12.1|O'clock and half past|MATH-N-ROLL|3
+WGtIF5ncQ-Y|12.2|Hour and half hour on a clock|Twinkl Teaching Resources - United States|3
+QWMMVC5AyeU|12.3|Tell time: hour or half hour|Learning Time Fun|2
+sAYiUZSRmk0|12.4|Two kinds of clocks|Boddle Learning|5
+WKeyhZ1d3Yg|13.1|What makes a triangle?|Astral Homeschool|3
+tRC_4IMOTSQ|13.2|Sides and corners|Tutoring Hour|3
+pr1SnlhrkEQ|13.3 13.4|Make big shapes from small ones|Jessica Willwood|5
+KbDXgDeFoG4|13.5|Join shapes and take them apart|Underwater Math|2
+RiKPL7imzw0|13.6|Flat and solid shapes|FirstStepReading|6
+cF33Y7VtF5Y|13.7|Faces, edges and corners|Learning with Mr. González|5
+aJo22qO07-Y|13.8 13.9|Solids made from solids|TenMarks Amazon|2
+MVzlbOK_vhU|14.1|Equal parts and fair shares|Homeschool Pop|7
+NFJLxia1kGE|14.2|Halves and fourths|Boddle Learning|3
+YSnGI5uLbtQ|14.3|One half, one fourth|Miacademy & MiaPrep Learning Channel|5`]
+  };
+  const KINDS = { step: "For this lesson", learn: "Learn the idea", solve: "How to solve it", wow: "Wow!", warm: "Warm up" }, ORDER = ["learn", "solve", "wow", "warm"], SOLVE_FIRST = ["solve", "learn", "wow", "warm"], MOST = { learn: 4, solve: 3, wow: 2, warm: 2 };
 
   const read = name => (SETS[name] || "").split("\n").filter(Boolean).map(line => {
     const [id, kind, grades, title, channel] = line.split("|"), [from, to] = grades.split("-").map(Number);
@@ -416,6 +501,13 @@ c18GjbnZXMw|warm|4-12|Riddle: the lockers|TED-Ed
     return ORDER.flatMap(k => list.filter(v => v.kind === k).slice(0, most[k] || 0));
   }
   const warmUps = g => ["warmmaths", "warmall"].flatMap(read).filter(v => fits(v, [g, g])).filter(seen());
+  const steps = (app = "") => (STEPS[app]?.[1] || "").split("\n").filter(Boolean).map(line => { const [id, lessons, title, channel, minutes] = line.split("|"); return { id, kind: "step", lessons: lessons.split(" "), title, channel, minutes: Number(minutes) }; });
+  // The video for the lesson an app is showing. An app says which one it is in its address: #play/1.1/learn
+  function step(app, hash) {
+    const at = STEPS[app]?.[0], lesson = at && String(hash).startsWith(at) ? hash.slice(at.length).split("/")[0] : "", v = lesson && steps(app).find(v => v.lessons.includes(lesson));
+    return v ? { ...v, lesson } : null;
+  }
+  const here = (a, hash) => { const now = step(a.id, hash); return now ? [now, ...forApp(a).filter(v => v.id !== now.id)] : forApp(a); };
   const all = () => Object.keys(SETS).flatMap(read).filter(seen());
-  return { SETS, FOR_APP, KINDS, read, forApp, forPage, warmUps, all };
+  return { SETS, FOR_APP, STEPS, KINDS, read, forApp, forPage, warmUps, all, steps, step, here };
 })();
