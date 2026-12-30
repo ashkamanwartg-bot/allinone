@@ -7,7 +7,7 @@ function brief(id,w){
 }
 function progress(){
  const items=entries(state)
- sheet('progress',banner('home','All adventures')+'<div class="row wrap"><div><p class="kicker">'+esc(state.alias)+'</p><h1>My progress</h1></div><div class="buttons">'+btn('change','Change nickname','soft small','Pencil')+btn('export','Download report','btn small','FileDown')+'</div></div><div class="stats">'+labels.map((name,t)=>btn('track:'+t,icon(symbol[t])+'<b>'+done(t)+' / '+courses[t].length+'</b>'+name+meter(done(t),courses[t].length),'stat t'+t)).join('')+'</div><div class="row wrap"><h2>Recent practice</h2>'+btn('daily','Daily quest','soft','Sparkles')+'</div>'+
+ sheet('progress',banner('home','All adventures')+'<div class="row wrap"><div><p class="kicker">'+esc(state.alias)+'</p><h1>My progress</h1></div><div class="buttons">'+btn('change','Change nickname','soft small','Pencil')+btn('export','Download report','btn small','FileDown')+'</div></div><div class="stats four">'+btn('trip:list',icon('CalendarDays')+'<b>'+flown()+' / '+trips.length+'</b>Sessions'+meter(flown(),trips.length),'stat t3')+labels.map((name,t)=>btn('track:'+t,icon(symbol[t])+'<b>'+done(t)+' / '+courses[t].length+'</b>'+name+meter(done(t),courses[t].length),'stat t'+t)).join('')+'</div><div class="row wrap"><h2>Recent practice</h2>'+btn('daily','Daily quest','soft','Sparkles')+'</div>'+
  (items.length?items.map(([id,w])=>'<div class="entry"><span>'+brief(id,w)+'</span>'+(lookup[id]?btn('lesson:'+id,w.done?'Review':'Continue','soft small'):id==='daily-'+day()?btn('daily','View','soft small'):'')+'</div>').join(''):'<p>Complete an adventure to collect three stars. The daily quest earns five.</p>')+
  '<div class="helpbox"><b>Share with your teacher</b><p>Your answers and drafts stay in this browser. Use a nickname. Download the report and give it to your teacher privately.</p><div class="buttons">'+btn('restore','Load saved report','soft small','FileUp')+btn('clear','Clear this device','plain small','Trash2')+'</div></div>')
 }
@@ -56,7 +56,7 @@ function importFile(mode){
  f.click()
 }
 function valid(s){
- if(!s||typeof s.alias!=='string'||s.alias.length>30||typeof s.id!=='string'||!/^[a-z0-9]+$/.test(s.id)||!Array.isArray(s.pins)||!s.notes||!s.daily||!s.work)return false
+ if(!s||typeof s.alias!=='string'||s.alias.length>30||typeof s.id!=='string'||!/^[a-z0-9]+$/.test(s.id)||!Array.isArray(s.pins)||!s.notes||!s.daily||!s.work||!validTrips(s.trips))return false
  const ok=(w,id)=>w&&Array.isArray(w.items)&&w.items.length<10&&w.items.every(x=>Array.isArray(x.tries)&&x.tries.every(t=>typeof t==='string')&&(!x.qid||!!qmap[x.qid]))&&(id[0]!=='2'||(typeof w.story==='string'&&Array.isArray(w.plan)&&Array.isArray(w.checks)))
  return Object.keys(s.work).every(id=>Object.hasOwn(lookup,id)&&ok(s.work[id],id))&&Object.keys(s.daily).every(d=>/^\d+-\d+-\d+$/.test(d)&&ok(s.daily[d],'daily'))&&s.pins.every(p=>Object.hasOwn(qmap,p))&&Object.keys(s.notes).every(id=>Object.hasOwn(lookup,id))
 }
@@ -81,12 +81,13 @@ function teacher(){
  let body=teacherTab==='work'?
  '<div class="row wrap"><h2>Learner reports</h2>'+btn('report','Load report','btn small','FileUp')+'</div><div class="buttons">'+(!teacherFile?btn('student:-1','This device',viewing===-1?'btn small':'soft small'):'')+historyList.map((x,i)=>btn('student:'+i,esc(x.alias),viewing===i?'btn small':'soft small')).join('')+'</div>'+
  (s?'<div class="row wrap"><h2>'+esc(s.alias)+' · '+stars(s)+' stars</h2><div class="buttons">'+btn('note','Write feedback','soft small','Pencil')+(viewing!==-1?btn('remove','Remove report','plain small','Trash2'):'')+'</div></div>'+
- '<p>'+items.filter(([id,w])=>w.done).length+' completed activities. Open each activity to review responses.</p>'+items.map(([id,w])=>'<details class="report"><summary>'+brief(id,w)+'</summary>'+detail(id,w)+(w.old?.length?'<details><summary>Earlier attempts</summary>'+w.old.map(o=>'<h3>'+dateLabel(o.at)+'</h3>'+(id[0]==='2'?'<blockquote>'+esc(o.story)+'</blockquote>':detail(id,o))).join('')+'</details>':'')+'</details>').join(''):
+ '<p>'+items.filter(([id,w])=>w.done).length+' completed activities. Open each activity to review responses.</p>'+tripReport(s)+items.map(([id,w])=>'<details class="report"><summary>'+brief(id,w)+'</summary>'+detail(id,w)+(w.old?.length?'<details><summary>Earlier attempts</summary>'+w.old.map(o=>'<h3>'+dateLabel(o.at)+'</h3>'+(id[0]==='2'?'<blockquote>'+esc(o.story)+'</blockquote>':detail(id,o))).join('')+'</details>':'')+'</details>').join(''):
  '<div class="helpbox"><h2>Review your student’s practice</h2><p>Ask your student to choose <b>My progress</b> and <b>Download report</b>. Load that file here to see each try, hints and story drafts.</p><p>Reports you load here stay in this browser until removed. A new report from the same learner replaces the previous copy.</p></div>'):
- teacherTab==='keys'?'<label>Select a lesson'+selectLesson(l.id,'selectLesson')+'</label><h2>'+l.title+'</h2><p>'+l.tip+'</p>'+(l.passage?'<blockquote>'+l.passage+'</blockquote>':'')+
+ teacherTab==='plans'?plans():teacherTab==='keys'?'<label>Select a lesson'+selectLesson(l.id,'selectLesson')+'</label><h2>'+l.title+'</h2><p>'+l.tip+'</p>'+(l.passage?'<blockquote>'+l.passage+'</blockquote>':'')+
  (l.questions?l.questions.map((q,i)=>'<div class="answerline"><b>'+(i+1)+'. '+(q.rule?esc(i?answers[i-1]:l.start)+' · '+q.rule+' · ':'')+esc(q.text)+'</b><p class="correct">'+esc(answers[i])+'</p><small>'+esc(q.hint)+'</small></div>').join(''):'<blockquote>'+l.text+'</blockquote>'+model(l.id)):
- '<h2>A 15-minute routine</h2><p><b>3 minutes · Recall</b>　Revisit a saved clue. Ask what helped last time.</p><p><b>5 minutes · Practise</b>　Choose a vocabulary lesson or ladder. Ask the student to say why the word fits before checking it.</p><p><b>5 minutes · Write</b>　Choose a story. Add a word from today’s game to the draft. Continue the draft tomorrow.</p><p><b>2 minutes · Reflect</b>　Choose one line to improve. Download a fresh report for review.</p><h2>Lesson guide</h2><p><b>Spectrum Vocabulary, Grade 4</b>　The first 15 lessons follow the vocabulary topics. The last two check reading and mixed skills.</p><p><b>Daily Word Ladders, Grades 4–6</b>　100 new puzzles practise changing, adding, removing and rearranging letters. The ladders grow from five to eight steps.</p><p><b>Primary Eureka 2</b>　28 original prompts follow the book’s themes in order. Each includes a planning aid, a writing technique and a model opening in the answer key.</p><p>Stars recognise completion. First-try results and support used are recorded separately. Story quality is for you to assess.</p>'
- sheet('teacher','<div class="row wrap"><h1>Teacher desk</h1>'+btn('lock',teacherFile?'Student view':'Lock desk','soft','Lock')+'</div><div class="pages">'+[['work','Student work'],['keys','Answer key'],['guide','Teaching guide']].map(([k,n])=>btn('tab:'+k,n,teacherTab===k?'btn small':'soft small')).join('')+'</div>'+body,'desk')
+ '<h2>A 45-minute session</h2><p>Each of the 24 sessions has seven steps. The child presses Start, and each step leads to the next.</p>'+STEPS.map(s=>'<p><b>'+s.min+' minutes · '+s.name+'</b>　'+({warm:'Words from earlier sessions come back, with the missed ones first.',words:'Six words: hear each one, say it in a sentence, fit it in a gap, then spell it.',read:'A short reading with the new words, three questions, a proof sentence, the order of events and one minute of talk.',climb:'A ladder that ends on a word linked to the first.',fix:'One grammar rule, five mistakes to find and two sentences to build.',write:'A short piece with two or more of the new words.',last:'Five quick questions on today’s words.'})[s.k]+'</p>').join('')+'<p>If a step ends early, use its bonus round. If the class runs late, tap any later step at the top. Session plans shows every answer.</p><h2>A 15-minute routine</h2><p><b>5 minutes</b>　Choose a vocabulary lesson or ladder. Ask why the word fits before checking.</p><p><b>8 minutes</b>　Choose a story. Add a word from today’s game to the draft.</p><p><b>2 minutes</b>　Choose one line to improve. Download a fresh report for review.</p><p>Stars recognise completion. First-try results and support used are recorded separately. Story quality is for you to assess.</p>'
+ sheet('teacher','<div class="row wrap"><h1>Teacher desk</h1>'+btn('lock',teacherFile?'Student view':'Lock desk','soft','Lock')+'</div><div class="pages">'+[['work','Student work'],['plans','Session plans'],['keys','Answer key'],['guide','Teaching guide']].map(([k,n])=>btn('tab:'+k,n,teacherTab===k?'btn small':'soft small')).join('')+'</div>'+body,'desk')
+ if($('#planPick'))$('#planPick').onchange=e=>{planShown=+e.target.value;teacher()}
  if($('#selectLesson'))$('#selectLesson').onchange=e=>{teacherLesson=e.target.value;teacher()}
 }
 function note(){
@@ -99,12 +100,13 @@ function send(){
  if(viewing===-1){state.assign=n.pick;state.notes[n.pick]=n.text;save();toast('Note saved to Notebook.')}else download(n,'Wordwind-Note')
  pop.close()
 }
-function handle(action){
+function handle(action,el){
  const [a,b]=action.split(':'),q=lesson?.questions?.[step]
- if(!['pick','next','sound','stage','lesson','track','letter','daily','listen'].includes(a))ring('tap',track)
+ if(!['pick','next','sound','stage','lesson','track','letter','daily','listen','trip'].includes(a))ring('tap',track)
  if('speechSynthesis'in window&&a!=='listen')speechSynthesis.cancel()
  switch(a){
  case 'home':return home()
+ case 'trip':return tripAct(action.slice(5),el)
  case 'settings':return settings()
  case 'sound':muted=!muted;localStorage.setItem('wv.quiet',muted?'yes':'no');nav();if(!muted)ring('right');if(pop.open)settings();return
  case 'motion':motion=!motion;writeStore('wordwind.motion',motion);nav();return settings()
@@ -149,7 +151,7 @@ function handle(action){
  case 'feedback':return importFile('feedback')
  }
 }
-document.addEventListener('click',e=>{let button=e.target.closest('button[data-act]');if(button){e.preventDefault();handle(button.dataset.act)}})
+document.addEventListener('click',e=>{let button=e.target.closest('button[data-act]');if(button){e.preventDefault();handle(button.dataset.act,button)}})
 document.addEventListener('keydown',e=>{
  if(section!=='play'||pop.open||track===2||e.target.matches('input,textarea,select'))return
  if(e.key==='Enter'&&e.target===app&&chosen){e.preventDefault();check()}
