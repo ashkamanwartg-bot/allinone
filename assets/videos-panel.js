@@ -163,7 +163,7 @@ ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(236px, 1
     $(".no").addEventListener("click", begin);
     first.addEventListener("cancel", e => { e.preventDefault(); begin(); });
     $(".yes").addEventListener("click", () => {
-      const v = asked, title = `Lesson ${v.lesson}: ${v.title}`, pick = V => [V.step(app, "" + location.hash) || v];
+      const v = asked, title = /^\d/.test(v.lesson) ? `Lesson ${v.lesson}: ${v.title}` : v.title, pick = V => [V.step(app, "" + location.hash) || v];
       first.close();
       (site() || openVideos)(title, pick, v.id, begin, true).then(ok => { if (!ok) begin(); }, begin);
     });

@@ -471,7 +471,44 @@ cF33Y7VtF5Y|13.7|Faces, edges and corners|Learning with Mr. González|5
 aJo22qO07-Y|13.8 13.9|Solids made from solids|TenMarks Amazon|2
 MVzlbOK_vhU|14.1|Equal parts and fair shares|Homeschool Pop|7
 NFJLxia1kGE|14.2|Halves and fourths|Boddle Learning|3
-YSnGI5uLbtQ|14.3|One half, one fourth|Miacademy & MiaPrep Learning Channel|5`]
+YSnGI5uLbtQ|14.3|One half, one fourth|Miacademy & MiaPrep Learning Channel|5`],
+    campfive: ["#learn/", `u0mREOY0xso|place-1|Decimal place value|MATH-N-ROLL|5
+yFnj0ZnZVW0|place-2|Write decimals in words|MATH-N-ROLL|4
+X0Z3QMKI5Gg|place-3|Powers of 10 song|Numberock|4
+RHUl4kZDD6c|place-4|Which decimal is greater?|Numberock|4
+sdq2ckDsSbA|place-5|Rounding decimals song|Numberock|3
+WYJsQo7ZTC4|whole-1|Multiply in parts: the area model|Numberock|3
+9dYXfZZsbzc|whole-2|Long multiplication song|Numberock|3
+OYilodqVddA|whole-3|Divide by a two-digit number|MATH-N-ROLL|5
+0dPQEKjTFjg|whole-4|What to do with the remainder|LaFountaine of Knowledge|7
+vKXqzpz-G0s|fraction-1|Equivalent fractions song|Numberock|2
+KEmCZGbd4R8|fraction-2|Mixed numbers and improper fractions|EasyTeaching|4
+T5OAS4_hn7c|fraction-3|Add unlike fractions with strips|MATH-N-ROLL|4
+4FKpy8zcIF0|fraction-4|Subtract mixed numbers|MATH-N-ROLL|6
+yfEJZfkhrxE|fraction-5|Estimate with 0, 1/2 and 1|MATH-N-ROLL|4
+hfuIUuELmBk|fraction-6|Fractions are sharing|MATH-N-ROLL|2
+QBirp7HMHG4|fraction-7|Multiply fractions with a picture|MATH-N-ROLL|2
+jyA2xYo30r4|fraction-8|Will it get bigger or smaller?|TenMarks Amazon|4
+65Dvc5njCRg|fraction-9|Divide with unit fractions|MATH-N-ROLL|3
+nMZJKGyu-Kk|fraction-10|Keep, change, flip song|Numberock|3
+n-OcbG1FlBQ|decimal-1|Add and subtract decimals song|Numberock|3
+4vTxinMvRH8|decimal-2|Subtract decimals and trade|MATH-N-ROLL|6
+rJa5SNijEAU|decimal-3|Multiply decimals on a grid|MATH-N-ROLL|5
+BaUYMYx6u8I|decimal-4|Divide by a decimal|MATH-N-ROLL|4
+HMpMNvT4kQ4|rules-1|Parentheses, brackets and braces|Astral Homeschool|5
+FCSD8AQS27g|rules-2|Writing expressions song|Numberock|3
+Ti-BZCnh2v8|rules-3|Two patterns, side by side|Freckle by Renaissance|1
+djTNUp4XIRo|measure-1|Metric units song|Numberock|2
+J7y7MUTLFNI|measure-2|Change inches, feet and yards|MATH-N-ROLL|3
+1CqGXVi9TlU|measure-3|Count unit cubes|MATH-N-ROLL|4
+vPRBO6DhEYA|measure-4|Volume of a box|MATH-N-ROLL|2
+YgE550j0syI|measure-5|Volume of joined boxes|MATH-N-ROLL|6
+S8ZX1uROWzo|data-2|Line plots song|Numberock|2
+p5cCyxKBMsI|data-3|Double bar charts|Twinkl Educational Publishing|5
+UvqDQX78cnw|data-4|Which graph should you use?|STEM Spark Zone|4
+d6vhjpnfd3c|geometry-1|Ordered pairs song|Numberock|2
+zsi3tKMZ1mc|geometry-2|What does a point tell you?|TenMarks Amazon|3
+zvMK7DaUHqU|geometry-3|Sort the four-sided shapes|Llama Learning|6`]
   };
   const KINDS = { step: "For this lesson", learn: "Learn the idea", solve: "How to solve it", wow: "Wow!", warm: "Warm up" }, ORDER = ["learn", "solve", "wow", "warm"], SOLVE_FIRST = ["solve", "learn", "wow", "warm"], MOST = { learn: 4, solve: 3, wow: 2, warm: 2 };
 
