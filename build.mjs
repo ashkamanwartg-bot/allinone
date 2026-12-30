@@ -460,7 +460,8 @@ const script = (from, to) => `<script defer src="/assets/${to}${v(from)}"></scri
 const ORG = {
   "@type": "EducationalOrganization", "@id": "https://learnfun.in/#org", name: "LearnFun", url: SITE.website + "/", logo: BASE + "/assets/icon-512.png",
   contactPoint: { "@type": "ContactPoint", contactType: "customer support", telephone: "+" + SITE.whatsapp, availableLanguage: ["English", "Hindi"] },
-  sameAs: [SITE.instagram, SITE.facebook, SITE.linkedin]
+  sameAs: [SITE.instagram, SITE.facebook, SITE.linkedin],
+  founder: { "@type": "Person", "@id": BASE + "/about/#ashkam", name: "Ashkam Anwar", jobTitle: "Founder and teacher", url: BASE + "/about/", sameAs: [SITE.linkedin, SITE.instagram] }
 };
 const options = (list, chosen) => list.map(([value, text]) => `<option value="${esc(value)}"${value === chosen ? " selected" : ""}>${esc(text)}</option>`).join("");
 
@@ -481,7 +482,7 @@ const footer = `<footer class="foot"><div class="wrap">
 <div class="foot-top"><p class="foot-name">LearnFun</p>
 <address><a href="https://wa.me/${SITE.whatsapp}" target="_blank" rel="noopener">WhatsApp ${SITE.whatsappText}</a><a href="tel:${SITE.phone}">Call ${SITE.phoneText}</a><a href="${SITE.website}">learnfun.in</a><a href="${SITE.instagram}" target="_blank" rel="noopener">Instagram</a><a href="${SITE.facebook}" target="_blank" rel="noopener">Facebook</a><a href="${SITE.linkedin}" target="_blank" rel="noopener">LinkedIn</a></address></div>
 <nav aria-label="All pages"><h2>Free apps</h2><ul>${pages.map(p => `<li><a href="${p.path}">${esc(p.crumb)}</a></li>`).join("")}</ul>
-<h2>Help for parents</h2><ul><li><a href="/maths-check/">Free maths check</a></li>${GUIDES.map(g => `<li><a href="/parents/${g.slug}/">${esc(g.crumb)}</a></li>`).join("")}</ul>
+<h2>Help for parents</h2><ul><li><a href="/about/">About the teacher</a></li><li><a href="/maths-check/">Free maths check</a></li>${GUIDES.map(g => `<li><a href="/parents/${g.slug}/">${esc(g.crumb)}</a></li>`).join("")}</ul>
 <h2>Live classes</h2><ul><li><a href="/classes/">All classes and fees</a></li><li><a href="${ABROAD.path}">Classes for families abroad</a></li>${Object.values(CLASS_PAGES).map(g => `<li><a href="${g.path}">${esc(g.crumb)}</a></li>`).join("")}${COURSES.map(c => `<li><a href="${c.path}">${esc(c.name)}</a></li>`).join("")}</ul></nav>
 </div></footer>`;
 
@@ -772,6 +773,31 @@ ${why}
 ${booking({})}`);
 }
 
+// ---------- who teaches ----------
+const ABOUT = "/about/";
+function aboutPage() {
+  const h1 = "Hello, I'm Ashkam", intro = "I started LearnFun. I teach maths, coding and the Rubik's Cube live online, and I build the free apps on this site.";
+  const faqs = [
+    ["Can I meet the teacher before I pay?", "Yes. The demo class is free, and you do not need to give any payment details. Sit beside your child and ask anything you like."],
+    ["Where are you based?", "In Jharkhand, India. Classes are online, and we agree a time that suits your country."],
+    ["Which boards do you teach?", "CBSE, ICSE and state boards, and international curricula such as IGCSE and IB. Tell me your textbook and the class follows its order."],
+    ["How will I know what my child did?", "You get a WhatsApp message after every class with what was studied, the homework and links to practise."]
+  ];
+  return html({
+    kind: "listing", path: ABOUT, crumb: "About the teacher", title: "Ashkam Anwar: Online Maths and Coding Teacher | LearnFun",
+    description: "Meet Ashkam Anwar, founder of LearnFun. Teaching children since 2020: maths, coding and the Rubik's Cube, live online from India. The demo class is free.",
+    schema: [ORG, { "@type": "ProfilePage", url: BASE + ABOUT, name: h1, mainEntity: { "@id": ORG.founder["@id"] } }, crumbs([["Home", "/"], ["About the teacher", ABOUT]])]
+  }, `${lead([["Home", "/"]], h1, intro, "yellow", `<p class="actions"><a class="btn big ink" href="#book">Book a free demo</a><a class="btn big" href="/classes/">See classes and fees</a></p>`)}
+<article class="wrap course guide">
+<section><h2>What I have taught</h2><ul class="ticks"><li>School students since 2020, one to one and in small groups.</li><li>Maths, Olympiad preparation, Python and web development.</li><li>Rubik's Cube courses for children from 2021 to 2024, including speed-solving and blindfold methods.</li></ul></section>
+<section><h2>What I studied</h2><ul class="ticks"><li>Bachelor of Computer Applications (BCA), IGNOU.</li><li>Full stack web development certificate, Intellipaat, 2024.</li></ul></section>
+<section><h2>How a class works</h2><p>Your child does the work: moves a model, solves a puzzle or runs some code. I ask what they think, find the step that goes wrong, and start there. When it is easy, we go harder.</p><p>I made ${APPS.length} free learning apps, so practice at home can match the class. <a href="/play/">Try a few with your child</a> before you decide anything.</p></section>
+<section><h2>See for yourself</h2><p>Start with the <a href="/maths-check/">free five-minute maths check</a>. It shows which topics are going well and which need practice. Then send me the result on <a href="https://wa.me/${SITE.whatsapp}" target="_blank" rel="noopener">WhatsApp</a> and we can plan a free demo class. You can also find me on <a href="${SITE.linkedin}" target="_blank" rel="noopener">LinkedIn</a>.</p></section>
+<section class="faq"><div><h2>Parents ask</h2><div>${faqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></div></section>
+</article>
+${booking({})}`);
+}
+
 // ---------- the maths check ----------
 function checkPage() {
   const grades = Object.keys(SKILLS.GRADES), h1 = "Free maths check for Grades 1 to 10";
@@ -926,7 +952,7 @@ ${panel("growing", "Touch the idea", "Your child moves the model, graph or code 
 ${panel("loopquest", "Practise", "Three levels of questions, with help the moment it is needed.")}
 ${panel("density", "Show it", "A short quiz, then a project to build or finish at home.")}
 </ol>
-<p class="after">After every class, parents get a WhatsApp message with what was studied, the homework and links to practise. Ashkam, the founder of LearnFun, builds these apps and teaches maths, coding and the Rubik's Cube live.</p>
+<p class="after">After every class, parents get a WhatsApp message with what was studied, the homework and links to practise. <a href="/about/">Ashkam, the founder of LearnFun</a>, builds these apps and teaches maths, coding and the Rubik's Cube live.</p>
 </div></section>
 
 <section class="best" id="best" aria-labelledby="best-title"><div class="wrap">
@@ -1024,6 +1050,7 @@ write("index.html", home());
 for (const p of pages) write(p.path + "index.html", listing(p));
 write("classes/index.html", classesPage());
 write(ABROAD.path + "index.html", abroadPage());
+write("about/index.html", aboutPage());
 write("maths-check/index.html", checkPage());
 write("parents/index.html", parentsPage());
 for (const g of GUIDES) write(`parents/${g.slug}/index.html`, guidePage(g));
@@ -1043,7 +1070,7 @@ const changed = u => {
   dates[u] = seen[u]?.[0] === is ? seen[u] : [is, today];
   return dates[u][1];
 };
-write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/", "/maths-check/", "/classes/", ABROAD.path, "/parents/", ...GUIDES.map(g => `/parents/${g.slug}/`), ...Object.values(CLASS_PAGES).map(g => g.path), ...COURSES.map(c => c.path), ...pages.map(p => p.path), ...lessons.map(l => l.path), ...SKY.ISLANDS.map(skyLink), ...SKY.SKILLS.map(skyLink), ...PLAY].map(u => `<url><loc>${BASE + u}</loc><lastmod>${changed(u)}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/", "/about/", "/maths-check/", "/classes/", ABROAD.path, "/parents/", ...GUIDES.map(g => `/parents/${g.slug}/`), ...Object.values(CLASS_PAGES).map(g => g.path), ...COURSES.map(c => c.path), ...pages.map(p => p.path), ...lessons.map(l => l.path), ...SKY.ISLANDS.map(skyLink), ...SKY.SKILLS.map(skyLink), ...PLAY].map(u => `<url><loc>${BASE + u}</loc><lastmod>${changed(u)}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 if (!process.env.SITE_URL) fs.writeFileSync(DATES, JSON.stringify(dates, null, 0).replace(/\],/g, "],\n") + "\n");
 // Hostinger and other Apache-style hosts read this; Vercel uses vercel.json instead
 write(".htaccess", `ErrorDocument 404 /404.html
@@ -1084,4 +1111,4 @@ Header set Cache-Control "public, max-age=300"
 fs.copyFileSync(path.join(ROOT, "assets/favicon.ico"), path.join(OUT, "favicon.ico"));
 write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
 write("site.webmanifest", JSON.stringify({ name: "LearnFun Apps", short_name: "LearnFun", start_url: "/", display: "standalone", background_color: "#FFD23F", theme_color: "#FFD23F", icons: [{ src: "/assets/icon-512.png", sizes: "512x512", type: "image/png" }] }));
-console.log(`Built ${pages.length + COURSES.length + GUIDES.length + lessons.length + SKY.ISLANDS.length + SKY.SKILLS.length + Object.keys(CLASS_PAGES).length + 5} pages for ${APPS.length} apps at ${BASE}`);
+console.log(`Built ${pages.length + COURSES.length + GUIDES.length + lessons.length + SKY.ISLANDS.length + SKY.SKILLS.length + Object.keys(CLASS_PAGES).length + 6} pages for ${APPS.length} apps at ${BASE}`);
