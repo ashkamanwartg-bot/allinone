@@ -1,6 +1,6 @@
 # LearnFun Apps
 
-The LearnFun site: 247 free learning apps by grade, subject and topic, and the live classes that use them.
+The LearnFun site: 250 free learning apps by grade, subject and topic, and the live classes that use them.
 
 ## Parents share what their child learned
 
@@ -17,6 +17,7 @@ The home page has a sentence to fill in, "My child has been learning ... with ..
 | To change | Edit |
 |---|---|
 | Apps | `apps.js`. Copy a line and change it. The notes at the top explain each field |
+| Videos | `videos.js`: the videos by topic, and which topics go with each app. Use only the channel of the people who made a video. Then run `node check-videos.mjs`, which asks YouTube whether each one still plays and has the same owner. The panel and the small button on app pages are in `src/videos-panel.js` |
 | Which apps come first | `BEST` at the bottom of `apps.js`: the first eight are the big cards on the home page. `OLDER` and `OLDER_FROM` go last, under "More games to practise with" |
 | "What does your child need?" on the home page | `NEEDS` in `build.mjs`. The choices in the booking sentence are `needs` in `site.js` |
 | Put the site live without the Hostinger tool | `node build.mjs`, then `node publish.mjs` puts the built site on the `live` branch. In hPanel > Advanced > Git, press Deploy |

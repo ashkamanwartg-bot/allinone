@@ -9,8 +9,8 @@ import { COURSE, LESSONS } from "./codequest/search.js";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(ROOT, "dist");
 globalThis.window = {};
-for (const f of ["site.js", "apps.js", "courses.js", "guides.js", "src/cards.js", "src/skills.js", "play/sky-islands/curriculum.js", "play/sky-islands/questions.js", "play/sky-islands/q-number.js", "play/sky-islands/q-world.js"]) (0, eval)(fs.readFileSync(path.join(ROOT, f), "utf8"));
-const { SITE, APPS, COURSES, GUIDES, GUIDES_UPDATED, SKILLS, SKY, SKYQ, LF } = window, { SUBJECTS, esc, slug, plural, gradeText, cards, groups, topicsOf, learned } = LF;
+for (const f of ["site.js", "apps.js", "videos.js", "courses.js", "guides.js", "src/cards.js", "src/skills.js", "play/sky-islands/curriculum.js", "play/sky-islands/questions.js", "play/sky-islands/q-number.js", "play/sky-islands/q-world.js"]) (0, eval)(fs.readFileSync(path.join(ROOT, f), "utf8"));
+const { SITE, APPS, COURSES, GUIDES, GUIDES_UPDATED, SKILLS, SKY, SKYQ, LF, VIDEOS } = window, { SUBJECTS, esc, slug, plural, gradeText, cards, groups, topicsOf, learned } = LF;
 
 const lessons = JSON.parse(fs.readFileSync(path.join(ROOT, "codequest/lessons.json"), "utf8")).map(l => {
   if (!LESSONS[l.id]) throw new Error(`codequest/search.js: lesson ${l.id} needs an address, a question and an answer`);
@@ -101,6 +101,7 @@ Object.assign(TOPICS, {
   "Vocabulary": ["vocabulary", "Vocabulary games for ages 9 to 16", "Learn 504 words by using them: sort them, build them, spot the odd one out and put them in your own writing.", "Vocabulary Games for Ages 9 to 16: 504 Words, Free"],
   "Public speaking": ["public-speaking", "Public speaking games for kids", "Read aloud, then speak for 15 to 60 seconds at a time. Younger children tell stories with a fox. Ages 10 to 15 learn when to pause, and older students pitch an idea and answer a tough question.", "Public Speaking Games for Kids: Free, for Ages 7 to 15"]
 });
+const crumbVideos = t => ({ "Warm-ups and mixed practice": "Maths videos", "Class 12 exam practice": "Class 12 maths videos" })[t] || t + " videos";
 // A short lesson under the games on some topic pages: a table, a worked example and a common mistake
 const facts = ([head, ...rows]) => `<div class="scroll"><table class="facts-table"><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 const lesson = parts => parts.map(([h, body]) => `<section class="topic help"><h2>${h}</h2>${body.map(b => Array.isArray(b) ? facts(b) : `<p>${b}</p>`).join("")}</section>`).join("");
@@ -346,6 +347,21 @@ for (const [key, [h1, intro]] of Object.entries(SUBJECT_INFO)) {
     body: groups(apps, { pages: Object.fromEntries(Object.entries(TOPICS).map(([t, [s]]) => [t, `/${s}/`])) }) + (HELP[key] || "")
   });
 }
+// Videos from YouTube. Each one is a plain link that also works without the site's script; with it, the video plays in a panel on this page.
+{
+  const sets = Object.keys(VIDEOS.SETS), lines = Object.values(VIDEOS.SETS).flatMap(s => s.split("\n")), wrong = lines.filter(l => !/^[\w-]{11}\|(learn|solve|wow|warm)\|\d+-\d+\|[^|]+\|[^|]+$/.test(l));
+  if (wrong.length) throw new Error("videos.js: these lines are not written correctly:\n" + wrong.join("\n"));
+  for (const [id, names] of Object.entries(VIDEOS.FOR_APP)) {
+    if (!APPS.some(a => a.id === id)) throw new Error("videos.js: there is no app called " + id);
+    const lost = names.split(" ").filter(n => !sets.includes(n));
+    if (lost.length) throw new Error(`videos.js: ${id} asks for a set that does not exist: ${lost}`);
+  }
+  const without = APPS.filter(a => VIDEOS.forApp(a).filter(x => x.kind !== "warm").length < 2);
+  if (without.length) throw new Error("videos.js: these apps need at least two videos of their own: " + without.map(a => a.id));
+}
+const KIND = { learn: "Learn it", solve: "How to solve it", wow: "Wow!", warm: "Warm up" };
+const videoList = (title, list) => `<ul class="vids" data-videos="${esc(title)}">${list.map(x => `<li><a class="vid ${x.kind}" href="https://www.youtube.com/watch?v=${x.id}" target="_blank" rel="noopener" data-video="${x.id}"><span class="vid-kind">${KIND[x.kind]}</span><b>${esc(x.title)}</b><small>${esc(x.channel)}</small></a></li>`).join("")}</ul>`;
+const videoPart = (h, title, list, more = "") => list.length ? `<section class="topic videos-on"><h2>${esc(h)}</h2>${videoList(title, list)}<p class="note">The videos belong to the channels named on them and play from YouTube, which may show adverts.${more}</p></section>` : "";
 const lessonList = list => `<ol class="lessons">${list.map(l => `<li value="${l.id}"><a href="${l.path}">${esc(l.q)}</a></li>`).join("")}</ol>`;
 for (const [topic, [s, h1, intro, title]] of Object.entries(TOPICS)) {
   const apps = APPS.filter(a => a.topic === topic);
@@ -354,7 +370,24 @@ for (const [topic, [s, h1, intro, title]] of Object.entries(TOPICS)) {
   pages.push({
     path: `/${s}/`, crumb: topic, parent: [SUBJECTS[subject], `/${subject}/`], topic, subject, apps, tone: pages.find(p => p.path === `/${subject}/`).tone,
     h1, title: `${title || `${h1}: ${apps.length} Free Apps for ${span12(apps)}`} | LearnFun`, intro,
-    body: cards(apps) + (HELP[topic] || "") + (`/${s}/` === COURSE.path ? Object.entries(COURSE.worlds).map(([w, name]) => `<section class="topic"><h2>${esc(name)}</h2>${lessonList(lessons.filter(l => l.world === w))}</section>`).join("") : "")
+    body: cards(apps) + videoPart("Videos to watch", crumbVideos(topic), VIDEOS.forPage(apps), ` <a href="/videos/">See all videos</a>.`) + (HELP[topic] || "") + (`/${s}/` === COURSE.path ? Object.entries(COURSE.worlds).map(([w, name]) => `<section class="topic"><h2>${esc(name)}</h2>${lessonList(lessons.filter(l => l.world === w))}</section>`).join("") : "")
+  });
+}
+
+// Every video on one page, by topic, and each video once
+{
+  const used = new Set(), fresh = list => list.filter(x => !used.has(x.id) && used.add(x.id)), total = VIDEOS.all().length;
+  const topicPage = Object.fromEntries(Object.entries(TOPICS).map(([t, [s]]) => [t, `/${s}/`]));
+  const parts = Object.entries(SUBJECTS).map(([s, name]) => [s, name, topicsOf(APPS.filter(a => a.subject === s && a.topic !== "Warm-ups and mixed practice")).map(t => [t, fresh(APPS.filter(a => a.topic === t).flatMap(a => (VIDEOS.FOR_APP[a.id] || "").split(" ").flatMap(VIDEOS.read)))]).filter(([, l]) => l.length)]);
+  const rest = fresh(VIDEOS.all()), warm = rest.filter(x => x.kind === "warm"), other = rest.filter(x => x.kind !== "warm");
+  pages.push({
+    path: "/videos/", crumb: "Videos", apps: [], tone: "pink",
+    links: [...parts.map(([s, name]) => [name, "#" + s]), ["Warm-ups", "#warm-ups"]],
+    h1: "Learning videos for kids", title: `${total} Free Learning Videos for Kids, by Topic | LearnFun`,
+    intro: `${total} free videos on maths, coding, logic, science and English, sorted by topic. Watch one, then open the game that goes with it. Every app on LearnFun also has a Videos button.`,
+    body: parts.map(([s, name, topics]) => `<section class="topic every" id="${s}"><h2><a href="/${s}/">${name}</a></h2>${topics.map(([t, l]) => `<h3 class="vid-topic">${topicPage[t] ? `<a href="${topicPage[t]}">${esc(t)}</a>` : esc(t)}</h3>${videoList(crumbVideos(t), l)}`).join("")}</section>`).join("")
+      + (other.length ? `<section class="topic every"><h2>More to watch</h2>${videoList("More to watch", other)}</section>` : "")
+      + `<section class="topic every" id="warm-ups"><h2>Warm-ups</h2>${videoList("Warm-ups", warm)}</section><p class="note">The videos belong to the channels named on them and play from YouTube, which may show adverts. We choose them by topic and channel. Please watch along with younger children, and <a href="https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent("Hi LearnFun! One of the videos on your site needs a look: ")}" target="_blank" rel="noopener">tell us</a> if one should not be here.</p>`
   });
 }
 
@@ -526,7 +559,7 @@ const why = `<section class="why" id="why" aria-labelledby="why-title"><div clas
 const header = home => `<header class="bar"><div class="wrap">
 <a class="brand" href="/" aria-label="LearnFun home"><span class="brand-mark" aria-hidden="true"></span>LearnFun</a>
 <label class="search"><span class="sr">Search all apps</span><input id="q" type="search" placeholder="Search ${APPS.length} apps" autocomplete="off"></label>
-${home ? `<nav class="bar-nav" aria-label="Main"><a href="#classes">Live classes</a><a href="#best">Free apps</a><a href="/maths-check/">Maths check</a><a href="#fees">Fees</a></nav>` : ""}
+${home ? `<nav class="bar-nav" aria-label="Main"><a href="#classes">Live classes</a><a href="#best">Free apps</a><a href="/videos/">Videos</a><a href="/maths-check/">Maths check</a><a href="#fees">Fees</a></nav>` : ""}
 <button id="pick" class="btn" type="button" aria-pressed="false">Make a list</button>
 <a class="btn ink cta" href="${DEMO}" target="_blank" rel="noopener">Book a free demo</a>
 </div></header>`;
@@ -541,9 +574,10 @@ const shell = `<section id="tray" class="tray" aria-label="Your list" hidden>
 <div class="actions"><a id="cheerWa" class="btn ink" target="_blank" rel="noopener">Share on WhatsApp</a><a id="cheerDemo" class="btn" target="_blank" rel="noopener">Book a free demo</a></div><button id="cheerClose" type="button" aria-label="Close">✕</button></section>
 <a id="float" class="btn ink float" href="${DEMO}" target="_blank" rel="noopener">Book a free demo</a>`;
 
+const panel = `data-panel="/assets/videos-panel.js${v("src/videos-panel.js")}" data-list="${v("videos.js").slice(1)}"`;
 const player = `<section id="player" class="player" aria-label="App" hidden>
 <div class="player-bar"><button id="back" class="btn" type="button" aria-label="Close this app">← <span id="backText">Back</span></button><p id="playerTitle"></p>
-<div class="player-actions"><button id="prev" class="btn" type="button" aria-label="Previous app">‹</button><button id="next" class="btn" type="button" aria-label="Next app">›</button><button id="playerShare" class="btn wide" type="button">Copy link</button><a id="full" class="btn" target="_blank" rel="noopener">Full page</a></div></div>
+<div class="player-actions"><button id="prev" class="btn" type="button" aria-label="Previous app">‹</button><button id="next" class="btn" type="button" aria-label="Next app">›</button><button id="playerVideos" class="btn" type="button" ${panel}><span aria-hidden="true">▶\uFE0E</span> Videos</button><button id="playerShare" class="btn wide" type="button">Copy link</button><a id="full" class="btn" target="_blank" rel="noopener" aria-label="Full page"><span class="wide">Full page</span><span class="narrow" aria-hidden="true">⤢</span></a></div></div>
 <div id="stage" class="stage"></div></section>
 <div id="toast" class="toast" role="status"></div>`;
 
@@ -843,7 +877,7 @@ function listing(p) {
     ...p, kind: "listing", description: `${p.intro} Free to play, with live online classes from LearnFun.`.slice(0, 300),
     schema: [ORG, {
       "@type": "CollectionPage", name: p.h1, url: BASE + p.path, description: p.intro, publisher: { "@id": ORG["@id"] },
-      mainEntity: { "@type": "ItemList", numberOfItems: p.apps.length, itemListElement: p.apps.map((a, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "LearningResource", name: a.title, description: a.about, url: a.url.startsWith("/") ? BASE + a.url : a.url, educationalLevel: gradeText(a.grades), learningResourceType: "Interactive app", isAccessibleForFree: true, provider: { "@id": ORG["@id"] } } })) }
+      ...(p.apps.length && { mainEntity: { "@type": "ItemList", numberOfItems: p.apps.length, itemListElement: p.apps.map((a, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "LearningResource", name: a.title, description: a.about, url: a.url.startsWith("/") ? BASE + a.url : a.url, educationalLevel: gradeText(a.grades), learningResourceType: "Interactive app", isAccessibleForFree: true, provider: { "@id": ORG["@id"] } } })) } })
     }, { "@type": "BreadcrumbList", itemListElement: trail.map(([name, to], i) => ({ "@type": "ListItem", position: i + 1, name, item: BASE + to })) }]
   }, `<nav class="strip" aria-label="Grades"><div class="wrap">${strip}</div></nav>
 <div class="lead ${p.tone}"><div class="wrap">
@@ -940,6 +974,19 @@ ${booking({})}
 // ---------- write everything ----------
 fs.rmSync(OUT, { recursive: true, force: true });
 for (const dir of ["assets", "play"]) fs.cpSync(path.join(ROOT, dir), path.join(OUT, dir), { recursive: true });
+// People also open an app at its own address, so those pages get a small Videos button. Blocksmith shows its own videos in each lesson.
+// A page with a strict content policy, because it runs a child's code, is left as it is: its videos open from the site's player.
+{
+  const byPage = {};
+  for (const a of APPS.filter(a => a.url.startsWith("/play/") && a.id !== "blocksmith")) (byPage[a.url.split("#")[0]] ??= []).push(a);
+  for (const [folder, apps] of Object.entries(byPage)) {
+    const file = path.join(OUT, folder, "index.html"), page = fs.readFileSync(file, "utf8"), end = page.toLowerCase().lastIndexOf("</body>");
+    if (/http-equiv=["']?Content-Security-Policy/i.test(page)) continue;
+    const about = [apps[0].title, ...apps.map(a => [a.id, a.grades, a.subject, a.url.includes("#") ? a.url.slice(a.url.indexOf("#")) : "", a.title])];
+    const tag = `<script defer src="/assets/videos-panel.js${v("src/videos-panel.js")}" data-list="${v("videos.js").slice(1)}" data-app="${esc(JSON.stringify(about))}"></script>\n`;
+    fs.writeFileSync(file, end < 0 ? page + "\n" + tag : page.slice(0, end) + tag + page.slice(end));
+  }
+}
 // The host lets browsers keep scripts and styles for a week, so Sky Islands' links carry each file's own version.
 // Its offline worker saves the same addresses, in a cache whose name changes with them.
 {
@@ -959,7 +1006,7 @@ const PLAY = [...new Set([...APPS.filter(a => a.url.startsWith("/play/") && !a.u
    .map(a => a.url.split("#")[0]),
   // Math Warm-Up has its own page for every grade and topic
   ...fs.readdirSync(path.join(ROOT, "play/warm-up/math-warm-up"), { recursive: true }).map(String).filter(f => f.endsWith("index.html")).map(f => "/play/warm-up/math-warm-up/" + f.replaceAll("\\", "/").replace(/index\.html$/, "")).sort()])];
-for (const [from, to] of [["site.js", "site.js"], ["apps.js", "apps.js"], ["src/cards.js", "cards.js"], ["src/app.js", "app.js"], ["src/style.css", "style.css"], ["courses.js", "courses.js"], ["src/skills.js", "skills.js"], ["src/check.js", "check.js"]]) fs.copyFileSync(path.join(ROOT, from), path.join(OUT, "assets", to));
+for (const [from, to] of [["site.js", "site.js"], ["apps.js", "apps.js"], ["src/cards.js", "cards.js"], ["src/app.js", "app.js"], ["videos.js", "videos.js"], ["src/videos-panel.js", "videos-panel.js"], ["src/style.css", "style.css"], ["courses.js", "courses.js"], ["src/skills.js", "skills.js"], ["src/check.js", "check.js"]]) fs.copyFileSync(path.join(ROOT, from), path.join(OUT, "assets", to));
 const write = (file, text) => { const f = path.join(OUT, file); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
 write("index.html", home());
 for (const p of pages) write(p.path + "index.html", listing(p));

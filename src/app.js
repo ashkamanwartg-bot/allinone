@@ -134,6 +134,7 @@
     return here.includes(a) ? here : APPS.filter(x => x.topic === a?.topic);
   }
   function showPlayer(a) {
+    window.closeVideos?.();
     $("library").inert = Boolean(a);
     body.classList.toggle("playing", Boolean(a));
     $("player").hidden = !a;
@@ -154,6 +155,18 @@
     $("stage").replaceChildren(wait, frame);
     $("back").focus({ preventScroll: true });
   }
+  // ---------- videos: the panel and its list are fetched when someone first asks for them ----------
+  let panel;
+  const withPanel = () => panel ??= new Promise((ok, no) => {
+    const s = document.createElement("script"), from = $("playerVideos").dataset;
+    s.dataset.list = from.list;
+    s.src = from.panel;
+    s.onload = ok;
+    s.onerror = () => { panel = undefined; s.remove(); no(); };
+    document.head.append(s);
+  });
+  const videos = (title, pick, first) => withPanel().then(() => window.openVideos(title, pick, first)).catch(() => false).then(ok => { if (!ok) toast("The videos did not load. Check your internet and try again."); });
+  $("playerVideos").addEventListener("click", () => { const a = byId.get(state.app); if (a) videos(`Videos for ${a.title}`, V => V.forApp(a)); });
   const pictureOf = id => all(`[data-app="${id}"] img`).find(i => { const r = i.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; });
   function renderPlayer() {
     if (state.app === playing) return;
@@ -176,11 +189,16 @@
   $("prev").addEventListener("click", () => step(-1));
   $("next").addEventListener("click", () => step(1));
   $("playerShare").addEventListener("click", () => copy(rootLink({ app: state.app }), "App link copied. Paste it to your student."));
-  addEventListener("keydown", e => { if (e.key === "Escape" && state.app) go({ app: "" }); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && state.app && !window.videosOpen?.()) go({ app: "" }); });
 
   document.addEventListener("click", e => {
-    const open = e.target.closest("[data-app]"), link = e.target.closest("[data-copy]"), pick = e.target.closest("[data-pick]");
+    const open = e.target.closest("[data-app]"), link = e.target.closest("[data-copy]"), pick = e.target.closest("[data-pick]"), video = e.target.closest("[data-video]");
     if (open && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) { e.preventDefault(); go({ app: open.dataset.app }); }
+    else if (video && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) {
+      e.preventDefault();
+      const list = video.closest("[data-videos]"), ids = all("[data-video]", list).map(x => x.dataset.video);
+      videos(list.dataset.videos, V => V.all().filter(x => ids.includes(x.id)), video.dataset.video);
+    }
     else if (link) copy(rootLink({ app: link.dataset.copy }), "App link copied. Paste it to your student.");
     else if (pick) { const id = pick.dataset.pick; setPicked(picked.includes(id) ? picked.filter(x => x !== id) : [...picked, id]); }
   });
