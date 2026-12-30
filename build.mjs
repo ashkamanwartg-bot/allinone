@@ -356,6 +356,12 @@ for (const [key, [h1, intro]] of Object.entries(SUBJECT_INFO)) {
     const lost = names.split(" ").filter(n => !sets.includes(n));
     if (lost.length) throw new Error(`videos.js: ${id} asks for a set that does not exist: ${lost}`);
   }
+  for (const [id, [at, list]] of Object.entries(VIDEOS.STEPS)) {
+    const app = APPS.find(a => a.id === id), lessons = VIDEOS.steps(id).flatMap(v => v.lessons), bad = list.split("\n").filter(l => !/^[\w-]{11}\|[^|]+\|[^|]+\|[^|]+\|\d+$/.test(l));
+    if (!app?.url.startsWith("/play/") || !at.startsWith("#")) throw new Error(`videos.js: lesson videos need an app in /play/ whose lessons have an address: ${id}`);
+    if (bad.length) throw new Error("videos.js: these lesson videos are not written correctly:\n" + bad.join("\n"));
+    if (new Set(lessons).size < lessons.length) throw new Error(`videos.js: ${id} has a lesson with two videos`);
+  }
   const without = APPS.filter(a => VIDEOS.forApp(a).filter(x => x.kind !== "warm").length < 2);
   if (without.length) throw new Error("videos.js: these apps need at least two videos of their own: " + without.map(a => a.id));
 }
@@ -983,8 +989,14 @@ for (const dir of ["assets", "play"]) fs.cpSync(path.join(ROOT, dir), path.join(
     const file = path.join(OUT, folder, "index.html"), page = fs.readFileSync(file, "utf8"), end = page.toLowerCase().lastIndexOf("</body>");
     if (/http-equiv=["']?Content-Security-Policy/i.test(page)) continue;
     const about = [apps[0].title, ...apps.map(a => [a.id, a.grades, a.subject, a.url.includes("#") ? a.url.slice(a.url.indexOf("#")) : "", a.title])];
-    const tag = `<script defer src="/assets/videos-panel.js${v("src/videos-panel.js")}" data-list="${v("videos.js").slice(1)}" data-app="${esc(JSON.stringify(about))}"></script>\n`;
-    fs.writeFileSync(file, end < 0 ? page + "\n" + tag : page.slice(0, end) + tag + page.slice(end));
+    const steps = apps.find(a => VIDEOS.STEPS[a.id]);
+    const tag = `<script defer src="/assets/videos-panel.js${v("src/videos-panel.js")}" data-list="${v("videos.js").slice(1)}" data-app="${esc(JSON.stringify(about))}"${steps ? ` data-steps="${steps.id}"` : ""}></script>\n`;
+    let done = end < 0 ? page + "\n" + tag : page.slice(0, end) + tag + page.slice(end);
+    if (steps) {                                             // a page tells its listeners about a new address in the order they were added, so this one must be the first
+      if (!/<head>/i.test(done)) throw new Error("There is no <head> to put the lesson videos in: " + folder);
+      done = done.replace(/<head>/i, m => m + `\n<script>addEventListener("hashchange", e => window.holdLesson?.(e))</script>`);
+    }
+    fs.writeFileSync(file, done);
   }
 }
 // The host lets browsers keep scripts and styles for a week, so Sky Islands' links carry each file's own version.

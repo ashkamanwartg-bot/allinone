@@ -3,7 +3,7 @@
 import fs from "node:fs";
 globalThis.window = globalThis;
 (0, eval)(fs.readFileSync(new URL("videos.js", import.meta.url), "utf8"));
-const list = VIDEOS.all(), bad = [];
+const once = new Set(), list = [...VIDEOS.all(), ...Object.keys(VIDEOS.STEPS).flatMap(VIDEOS.steps)].filter(v => !once.has(v.id) && once.add(v.id)), bad = [];
 const ask = async v => {
   for (let go = 0; go < 3; go++) {
     try {
