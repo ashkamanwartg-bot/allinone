@@ -7,7 +7,7 @@ window.LF = (() => {
   const gradeText = ([a, b]) => a === 1 && b === 12 ? "All grades" : a === b ? `Grade ${a}` : `Grades ${a}–${b}`;
 
   const card = (a, number) => `<li class="card ${a.subject}">
-<a class="open" href="${esc(a.url)}" data-app="${a.id}"><span class="pic"><img src="/assets/thumbs/${a.id}.webp" alt="" width="480" height="300" loading="lazy" decoding="async" data-title="${esc(a.title)}"></span>
+<a class="open" href="${esc(a.page)}" data-app="${a.id}"><span class="pic"><img src="/assets/thumbs/${a.id}.webp" alt="" width="480" height="300" loading="lazy" decoding="async" data-title="${esc(a.title)}"></span>
 <span class="title">${number ? number + ". " : ""}${esc(a.title)}</span><span class="about">${esc(a.about)}</span><span class="meta">${gradeText(a.grades)}${a.laptop ? " · Best on a computer" : ""}</span></a>
 <button type="button" class="btn copy" data-copy="${a.id}" aria-label="Copy link to ${esc(a.title)}">Copy link</button><button type="button" class="btn pick" data-pick="${a.id}">+ Add to list</button></li>`;
   const cards = (apps, numbered) => `<ul class="cards">${apps.map((a, i) => card(a, numbered ? i + 1 : 0)).join("\n")}</ul>`;

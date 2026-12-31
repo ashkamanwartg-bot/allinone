@@ -1,6 +1,7 @@
 /* LearnFun in the browser. The pages are complete without this file;
    it adds search, the app player, shared lists, booking and the dot demo.
-   Shared links:  /#app=ninja   and   /#list=ninja,primes&name=Homework   */
+   Shared links:  /games/math-ninja-dojo/#app=ninja   and   /#list=ninja,primes&name=Homework
+   An older link, /#app=ninja, still opens the app.   */
 (() => {
   "use strict";
   const { APPS, LF, SITE } = window;
@@ -42,7 +43,9 @@
     const text = p.toString().replace(/%2C/g, ",");
     return text && "#" + text;
   }
-  const rootLink = s => location.origin + "/" + hashFor(s);
+  // One app is shared from its own page here when it has one, so the link says what it is and still opens the app
+  const appPage = a => a.page !== a.url ? a.page : "/";
+  const rootLink = s => location.origin + (s.app && !s.list?.length && !s.q ? appPage(byId.get(s.app)) : "/") + hashFor(s);
   function go(change, replace) {
     history[replace ? "replaceState" : "pushState"](null, "", location.pathname + hashFor({ ...state, ...change }));
     render();
@@ -133,6 +136,8 @@
     const a = byId.get(state.app);
     return here.includes(a) ? here : APPS.filter(x => x.topic === a?.topic);
   }
+  // These two sites do not let another site show their pages inside it, so their games open by themselves
+  const alone = a => /^https:\/\/(www\.)?(learnfun\.in|learnaiteachai\.com)\//.test(a.url);
   function showPlayer(a) {
     window.closeVideos?.();
     $("library").inert = Boolean(a);
@@ -152,7 +157,13 @@
     frame.allow = "autoplay; fullscreen; clipboard-write; gamepad";
     frame.addEventListener("load", () => wait.remove());
     frame.src = a.url;
-    $("stage").replaceChildren(wait, frame);
+    if (alone(a)) {
+      const link = document.createElement("a");
+      Object.assign(link, { href: a.url, target: "_blank", rel: "noopener", className: "btn big ink", textContent: `Open ${a.title}` });
+      wait.className = "wait alone";
+      wait.replaceChildren("This one opens in its own tab.", link);
+      $("stage").replaceChildren(wait);
+    } else $("stage").replaceChildren(wait, frame);
     $("back").focus({ preventScroll: true });
   }
   // ---------- videos: the panel and its list are fetched when someone first asks for them ----------
@@ -201,6 +212,7 @@
 
   document.addEventListener("click", e => {
     const open = e.target.closest("[data-app]"), link = e.target.closest("[data-copy]"), pick = e.target.closest("[data-pick]"), video = e.target.closest("[data-video]");
+    if (open && alone(byId.get(open.dataset.app))) return;      // follow the link: a card leads to the game's page, and Play to the game
     if (open && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) { e.preventDefault(); go({ app: open.dataset.app }); }
     else if (video && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) {
       e.preventDefault();
@@ -243,7 +255,7 @@
 
   // ---------- parents tell a friend what their child learned ----------
   const waLink = (text, to = "") => `https://wa.me/${to}?text=${encodeURIComponent(text)}`;
-  const shareText = a => `My child has been learning ${LF.learned(a)} with ${a.title}, a free app from LearnFun. Your child can try it here: ${SITE.address}/#app=${a.id}`;
+  const shareText = a => `My child has been learning ${LF.learned(a)} with ${a.title}, a free app from LearnFun. Your child can try it here: ${SITE.address}${appPage(a)}#app=${a.id}`;
   if ($("share")) {
     const what = $("tWhat"), which = $("tApp");
     const show = () => {

@@ -17,6 +17,7 @@ The home page has a sentence to fill in, "My child has been learning ... with ..
 | To change | Edit |
 |---|---|
 | Apps | `apps.js`. Copy a line and change it. The notes at the top explain each field |
+| The page about a game, such as `/games/salami-sniper/` | `game-pages.js`: one line for each game. A new app needs a line here unless it has its own address in `/play/`; the build tells you if one is missing. The page address comes from the title in `apps.js` |
 | Videos | `videos.js`: the videos by topic, and which topics go with each app. Use only the channel of the people who made a video. Then run `node check-videos.mjs`, which asks YouTube whether each one still plays and has the same owner. The panel and the small button on app pages are in `src/videos-panel.js` |
 | A video before a lesson | `STEPS` in `videos.js`: one line for each video, with the lessons it is for. The app must be in `/play/` and show the lesson in its address, such as `#play/1.1`. The "Watch first" card then appears once for each lesson, and the app itself needs no change. |
 | Which apps come first | `BEST` at the bottom of `apps.js`: the first eight are the big cards on the home page. `OLDER` and `OLDER_FROM` go last, under "More games to practise with" |
@@ -68,4 +69,4 @@ Hostinger does not rebuild by itself, so repeat this after each change.
 
 ## Search engines
 
-Every grade, subject, topic and live course has its own page with its own title, description and structured data. `sitemap.xml` and `robots.txt` are made by the build. Addresses come from `address` in `site.js`.
+Every grade, subject, topic, game and live course has its own page with its own title, description and structured data. A game without a searchable address of its own (on another address, behind a `#` link, or in `/play/games/`) has a page in `/games/`. "Copy link" shares that page, and it opens the game at once. `sitemap.xml` and `robots.txt` are made by the build. Addresses come from `address` in `site.js`.
