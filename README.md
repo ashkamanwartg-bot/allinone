@@ -26,6 +26,7 @@ The home page has a sentence to fill in, "My child has been learning ... with ..
 | CodeQuest Kids (HTML, CSS and JavaScript) | Change it in its own folder, then run `node sync-codequest.mjs`. The question and short answer on each lesson page are in `codequest/search.js` |
 | Apps made in your own folders (Logic Quest, Number Nights, Logic Lagoon and others) | Change them there, then run `node sync-apps.mjs` to copy them into `play/`, or `node sync-apps.mjs number-nights` for just one |
 | An app's picture | `assets/thumbs/<id>.webp`, 480 x 300. Without one, the site draws a titled tile |
+| Class booking (`/schedule/`, teacher page `/schedule/?teacher`) | `schedule/`. It needs PHP, so `npm start` shows only the page. Bookings are kept on the server in `learnfunlife-private`, beside `public_html`, with a copy for each of the last 14 days it changed. Never put that folder in this project or in `public_html` |
 | Phone, WhatsApp, prices for every country | `site.js` |
 | Courses: weekly plans, ages, length | `courses.js` |
 | Answers for parents | `guides.js` |
