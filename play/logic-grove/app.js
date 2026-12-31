@@ -13,7 +13,7 @@ const shadeTypes='light orbit mines fleet mosaic pic';
 const partColors=['#90b981','#f5bf6d','#88c5d3','#dd9586'];
 const cycle={four:'XO',yin:'xo',binary:'01',rays:'-|'};
 function tips(){
- if(k==='loop'||k==='dots')return 'Drag from dot to dot!';
+ if(k==='loop'||k==='dots')return 'Drag from dot to dot! Tap a line to rub it out.';
  if(k==='pair'||k==='bridge'||k==='domino')return 'Tap a pair to join them!';
  if(p.lines)return 'Drag to draw a path!';
  if(k==='story')return 'Read the clues one by one!';
@@ -244,12 +244,16 @@ function overlay(){
    for(let x=1;x<l.length;x++)out+=line(pos(l[x-1]),pos(l[x]),colors[j],.11+x*.055,'opacity=".32"');
    let [a,b]=pos(l.at(-1));out+='<circle cx="'+a+'" cy="'+b+'" r=".34" fill="none" stroke="'+colors[j]+'" stroke-width=".06"/>';
  });
+ if(drag?.at)out+='<line id="pull" x1="'+pos(selected)[0]+'" y1="'+pos(selected)[1]+'" x2="'+drag.at[0]+'" y2="'+drag.at[1]+'"/>';
  return '<svg class="overlay" viewBox="0 0 '+cols+' '+rows+'" aria-hidden="true">'+out+'</svg>';
 }
 function commit(before,i){
  lastMove=i;focusedLine=null;undo.push(before);if(undo.length>180)undo.shift();
  marks=[];notice('');ping(+i||0);save();$('undo').disabled=false;
 }
+// The most lines a dot can hold, so that a third one never starts by accident
+const mostLines=i=>k==='cross'?4:k==='match'&&p.paths.some(l=>ends(l).includes(i))?1:2;
+const full=i=>kinds(k,pathTypes)&&degree(s,i)>=mostLines(i);
 function changeLine(i,j){
  if(i===j||p.wall.includes(i)||p.wall.includes(j))return false;
  let long=k==='pair'||k==='bridge',e=edge(i,j);
@@ -263,6 +267,7 @@ function changeLine(i,j){
    }
  }else if(!p.around(i).includes(j))return false;
  if(p.start[e]){notice('The brown lines are part of the puzzle.');return false}
+ if(!s[e]&&(full(i)||full(j))){notice(mostLines(full(i)?i:j)===1?'A path starts here, so it takes just one line.':'That dot has all its lines. Tap a line to rub it out.');return false}
  if(!s[e]&&k==='domino'&&(degree(s,i)||degree(s,j))){notice('Unpair a tile by tapping its two ends.');return false}
  const before=clone(s);
  if(s[e]&&!(k==='bridge'&&s[e]===1))delete s[e];else s[e]=(s[e]||0)+1;
@@ -313,8 +318,46 @@ function hit(e){
  let x=Math.floor((e.clientX-r.left)*cols/r.width-pad),y=Math.floor((e.clientY-r.top)*rows/r.height-pad);
  return x>=0&&y>=0&&x<w&&y<h?id(x,y):-1;
 }
+// Drawing works like a pencil. A line joins as the finger nears the next dot and is never rubbed out by drawing
+// over it. Going back along the line just drawn takes it back, and a tap on a line rubs it out.
+const REACH=.6;   // how far towards the next dot joins it. Over half, so a finger resting between two dots does not flicker
+function boardPoint(e){
+ const r=$('board').getBoundingClientRect(),{cols,rows}=layout;
+ return [(e.clientX-r.left)*cols/r.width,(e.clientY-r.top)*rows/r.height];
+}
+function lineAt([x,y]){
+ return Object.keys(s).find(e=>{
+   if(p.start[e])return false;
+   const [[a,b],[c,d]]=nums(e).map(layout.pos),along=a===c?Math.abs(y-Math.min(b,d)):Math.abs(x-Math.min(a,c)),off=a===c?Math.abs(x-a):Math.abs(y-b);
+   return off<.3&&along>.28&&along<.72&&(a===c?y>Math.min(b,d):x>Math.min(a,c));
+ });
+}
+function rubOut(e){const before=clone(s);delete s[e];commit(before,nums(e)[0])}
+function stepTo(j){
+ const trail=drag.trail,{i,added}=trail.at(-1);
+ if(trail.length>1&&trail.at(-2).i===j){
+   if(added){s=undo.pop();lastMove=j;focusedLine=null;ping(j);save();$('undo').disabled=!undo.length;notice('')}
+   trail.pop();return true;
+ }
+ if(s[edge(i,j)]){trail.push({i:j});return true}
+ if(!changeLine(i,j))return false;
+ trail.push({i:j,added:true});return true;
+}
+function follow(point){
+ for(let n=0;n<3;n++){
+   const i=drag.trail.at(-1).i,[a,b]=layout.pos(i),d=[point[0]-a,point[1]-b];
+   if(Math.max(Math.abs(d[0]),Math.abs(d[1]))>1.6)return;      // the finger went elsewhere: wait for it to come back
+   const back=drag.trail.at(-2)?.i;
+   const next=[0,1].filter(o=>Math.abs(d[o])>REACH).sort((o,u)=>Math.abs(d[u])-Math.abs(d[o])).map(o=>i+Math.sign(d[o])*(o?p.n:1)).filter(j=>p.around(i).includes(j)&&!p.wall.includes(j));
+   const open=next.find(j=>j===back||s[edge(i,j)]||!full(i)&&!full(j)),j=open??next[0];
+   if(j===undefined){drag.stop=-1;return}
+   if(drag.stop===j&&open===undefined)return;                  // say it once, not at every small move
+   if(!stepTo(j)){drag.stop=j;return}
+   drag.stop=-1;drag.moved=true;selected=j;draw();
+ }
+}
 play.addEventListener('pointerdown',e=>{
- if(!e.isPrimary||e.button!==0||!e.target.closest('.cell'))return;
+ if(!e.isPrimary||e.button!==0||!e.target.closest(kinds(k,pathTypes)?'#board':'.cell'))return;   // a line also crosses the gaps between squares
  unlock();let i=hit(e);if(i<0||p.wall.includes(i)||p.locked?.includes(i))return;
  e.preventDefault();play.setPointerCapture(e.pointerId);
  drag={first:i,prev:i,id:e.pointerId,moved:false};
@@ -322,30 +365,31 @@ play.addEventListener('pointerdown',e=>{
    const color={'.':'x','x':'-','-':'.'}[s[i]];
    drag.seen=new Set([i]);drag.color=color;put(i,color);draw();return;
  }
- if(kinds(k,pathTypes)){drag.old=selected;selected=i;draw()}
+ if(kinds(k,pathTypes)){drag.old=selected;drag.down=drag.at=boardPoint(e);drag.trail=[{i}];drag.stop=-1;selected=i;draw()}
 });
 function trace(e){
  if(!drag||e.pointerId!==drag.id)return;
  if(k==='pic')return paint(e);
  if(!kinds(k,pathTypes))return;
- let j=hit(e),i=drag.prev;
- if(j<0||j===i||p.wall.includes(j))return;
- let path=straight(p,i,j);
- if(!path.length||path.some(v=>p.wall.includes(v)))return;
- for(let x=1;x<path.length;x++){
-   let a=path[x-1],b=path[x];
-   if(!p.start[edge(a,b)])changeLine(a,b);
- }
- drag.prev=j;drag.moved=true;selected=j;draw();
+ // A quick move reports only a few points, so follow the whole way between them
+ const [x,y]=drag.at,[u,v]=boardPoint(e),parts=Math.max(1,Math.ceil(Math.max(Math.abs(u-x),Math.abs(v-y))/.2));
+ for(let n=1;n<=parts;n++){drag.at=[x+(u-x)*n/parts,y+(v-y)*n/parts];follow(drag.at)}
+ $('pull')?.setAttribute('x2',u);$('pull')?.setAttribute('y2',v);
 }
 play.addEventListener('pointermove',trace);
 play.addEventListener('pointerup',e=>{
  if(!drag||e.pointerId!==drag.id)return;
  trace(e);
- let {first,old,moved}=drag,i=hit(e);drag=null;
+ let {first,old,moved,down,stop}=drag,i=hit(e);drag=null;
  if(k==='pic')return;
- if(moved){selected=-1;draw();return}
- if(kinds(k,pathTypes))selected=old;
+ if(moved||stop>=0){selected=-1;draw();return}
+ if(kinds(k,pathTypes)){
+   const line=lineAt(down);
+   if(line){rubOut(line);selected=-1}
+   else if(old===first)selected=-1;
+   else{if(old>=0&&!s[edge(old,first)])changeLine(old,first);selected=first;ping(first)}
+   draw();return;
+ }
  if(i<0)return;
  if(first!==i&&(p.lines||k==='rect'))selected=first;
  tap(i);
@@ -376,7 +420,7 @@ function dialogBox(title,content,style=''){
 function openGuide(step=false){
  let advice=step?(k==='pic'&&!solved(p,s)&&pictureHint()||stepAdvice(p,s)):{text:$('live').className==='retry'?$('coach').textContent:doc.hint};
  let detail=specificRule(doc);
- let instruction=k==='pic'?'Tap or drag to shade squares. Tap a shaded square to cross it out and again to clear it. Green numbers match your groups. Tap a number to examine its line.':kinds(k,shadeTypes)?'Tap an empty square to mark it. Tap again to cross it out and once more to clear it.':k==='domino'||k==='pair'||k==='bridge'?'Tap both ends of a pair to connect them. Repeat to change or remove the connection.':p.lines?'Drag between dots or tap each one in order. Retrace a line to erase it.':k==='rect'?'Tap opposite corners to make a rectangle. Tap a shape to erase it.':k==='split'?'Pick a color, then tap squares to paint. Tap again to erase.':k==='story'?'Use the menus to try a choice for each friend.':cycle[k]?'Tap a tile to cycle through the choices.':'Select a square and choose a value below the board. Use the eraser to clear it.';
+ let instruction=k==='pic'?'Tap or drag to shade squares. Tap a shaded square to cross it out and again to clear it. Green numbers match your groups. Tap a number to examine its line.':kinds(k,shadeTypes)?'Tap an empty square to mark it. Tap again to cross it out and once more to clear it.':k==='domino'||k==='pair'||k==='bridge'?'Tap both ends of a pair to connect them. Repeat to change or remove the connection.':p.lines?'Drag between dots or tap each one in order. Go back the way you came to undo. Tap a line to rub it out.':k==='rect'?'Tap opposite corners to make a rectangle. Tap a shape to erase it.':k==='split'?'Pick a color, then tap squares to paint. Tap again to erase.':k==='story'?'Use the menus to try a choice for each friend.':cycle[k]?'Tap a tile to cycle through the choices.':'Select a square and choose a value below the board. Use the eraser to clear it.';
  marks=advice.indices||[];
  if(marks.length&&zoom!==-1)zoom=-1;
  draw();
