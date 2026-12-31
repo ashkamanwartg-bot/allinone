@@ -329,7 +329,7 @@
     const top = $("plans").getBoundingClientRect().top;
     if (top > innerHeight * .75 || top < 0) $("plans").scrollIntoView({ block: "start" });
   }));
-  if ($("bCountry")) setCountry(country);
+  if ($("bCountry")) setCountry(document.body.dataset.place || country); // a page about one country books for that country
 
   const busy = new Set();                                    // hide the floating button next to a real one
   const watch = new IntersectionObserver(items => {

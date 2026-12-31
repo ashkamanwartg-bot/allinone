@@ -51,6 +51,8 @@ const span12 = apps => span(apps).replace("All grades", "Grades 1–12");
 const ranked = ids => APPS.filter(a => ids.includes(a.id));   // the same order as every other page: best first
 const and = list => list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + " and " + list.at(-1);
 
+// A page title in capitals, with the grades it suits: "Fraction Games: Free for Grades 3 to 6"
+const freeTitle = (h1, apps) => `${h1.replace(/\b[a-z][a-z]*/g, (w, i) => i && /^(and|for|in|of|the|to)$/.test(w) ? w : w[0].toUpperCase() + w.slice(1))}: Free for ${span12(apps).replace("–", " to ")}`;
 const TOPICS = {
   "Warm-ups and mixed practice": ["maths-warm-ups", "Maths warm-up games", "Start a class or a study session with five to fifteen minutes of mixed maths. Choose a grade, beat the timer and find out which skills need more practice."],
   "Number sense": ["number-sense", "Number sense games", "See how numbers are built before working with them: flash dots, friends of ten, place value blocks, and counters that make negative numbers easy to picture."],
@@ -343,7 +345,7 @@ for (const [key, [h1, intro]] of Object.entries(SUBJECT_INFO)) {
   const apps = APPS.filter(a => a.subject === key);
   pages.push({
     path: `/${key}/`, crumb: SUBJECTS[key], subject: key, apps, tone: { maths: "blue", coding: "purple", logic: "pink", science: "green", english: "pink", hindi: "orange", chess: "yellow", typing: "orange" }[key],
-    h1, title: `${h1}: ${apps.length} Free Apps for ${span12(apps)} | LearnFun`, intro,
+    h1, title: freeTitle(h1, apps) + " | LearnFun", intro,
     body: groups(apps, { pages: Object.fromEntries(Object.entries(TOPICS).map(([t, [s]]) => [t, `/${s}/`])) }) + (HELP[key] || "")
   });
 }
@@ -375,7 +377,7 @@ for (const [topic, [s, h1, intro, title]] of Object.entries(TOPICS)) {
   const subject = apps[0].subject;
   pages.push({
     path: `/${s}/`, crumb: topic, parent: [SUBJECTS[subject], `/${subject}/`], topic, subject, apps, tone: pages.find(p => p.path === `/${subject}/`).tone,
-    h1, title: `${title || `${h1}: ${apps.length} Free Apps for ${span12(apps)}`} | LearnFun`, intro,
+    h1, title: `${title || freeTitle(h1, apps)} | LearnFun`, intro,
     body: cards(apps) + videoPart("Videos to watch", crumbVideos(topic), VIDEOS.forPage(apps), ` <a href="/videos/">See all videos</a>.`) + (HELP[topic] || "") + (`/${s}/` === COURSE.path ? Object.entries(COURSE.worlds).map(([w, name]) => `<section class="topic"><h2>${esc(name)}</h2>${lessonList(lessons.filter(l => l.world === w))}</section>`).join("") : "")
   });
 }
@@ -427,6 +429,41 @@ const ABROAD = {
   ]
 };
 
+// ---------- one page for each country most families abroad write from ----------
+// years: [the year there, what to be sure of, free practice, course id]. times: [when, there, in India]
+const PLACES = {
+  GB: {
+    path: "/classes/online-maths-tutor-uk/", crumb: "Online maths tutor, UK", title: "Online Maths Tutor for UK Children: Years 2 to 11, Fees", h1: "Online maths tutor for children in the UK",
+    intro: "Live maths lessons that follow the National Curriculum, from Year 2 to GCSE. The teacher is in India, so lessons are at weekends, in the morning.",
+    heading: "What to be sure of in each school year", head: ["Year", "What to be sure of", "Practise free", "Class plan"],
+    years: [["Year 2", "Tens and ones, adding and subtracting within 100, and the 2, 5 and 10 times tables", ["Number sense", "/number-sense/"], "c1"], ["Year 4", "Every times table up to 12 × 12, ready for the multiplication tables check in June", ["Times tables", "/multiplication-division/"], "c3"], ["Year 5", "Equivalent fractions, decimals and first percentages", ["Fractions", "/fractions/"], "c4"],
+      ["Year 6", "The four operations with fractions, ratio and first algebra, ready for the SATs in May", ["Percentages and ratio", "/percentages-ratio/"], "c5"], ["Year 8", "Negative numbers, equations, angles and proportion", ["Algebra", "/algebra/"], "c7"], ["Years 10 and 11", "Quadratics, trigonometry, probability and statistics for GCSE", ["Geometry", "/geometry/"], "c9"]],
+    times: [["Winter (GMT)", "Weekends, 9 am to 12 noon", "2:30 pm to 5:30 pm"], ["Summer (BST)", "Weekends, 9 am to 12 noon", "1:30 pm to 4:30 pm"]],
+    help: ["How can I help with the Year 4 multiplication check?", "The check has 25 questions, with six seconds for each one. Speed comes after understanding, so begin with a table your child half knows and use one fact to find the next: if 6 × 7 is 42, then 7 × 7 is 7 more, which is <b>49</b>. Five minutes a day works better than an hour on Sunday. <a href=\"/parents/learn-times-tables/\">See the pattern in each table</a>."],
+    faqs: [["Do you follow the National Curriculum?", "Yes. Tell us the school year and what the class is learning now, and the teacher follows that. For GCSE, tell us the exam board too: AQA, Edexcel or OCR."], ["Can lessons be on a weekday evening?", "Usually not. 6 pm in the UK is close to midnight in India. Weekend mornings work best, and weekday mornings can work in school holidays or if you teach your child at home."]]
+  },
+  US: {
+    path: "/classes/online-math-tutor-usa/", crumb: "Online math tutor, USA", title: "Online Math Tutor from India for US Kids: Grades 1 to 10", h1: "Online math tutor for kids in the US",
+    intro: "Live math lessons that follow your child's grade and state standards, with a teacher in India. Lessons are on weekend mornings, one to one or in a small group of up to 6.",
+    heading: "What to be sure of in each grade", head: ["Grade", "What to be sure of", "Practice free", "Class plan"],
+    years: [["Grade 3", "Multiplying and dividing within 100, and what a fraction means", ["Multiplication", "/multiplication-division/"], "c3"], ["Grade 4", "Multi-digit multiplication and equivalent fractions", ["Fractions", "/fractions/"], "c4"], ["Grade 5", "Adding and multiplying fractions, decimals to thousandths, and volume", ["Decimals", "/decimals/"], "c5"],
+      ["Grade 6", "Ratios, negative numbers and first expressions", ["Percentages and ratio", "/percentages-ratio/"], "c6"], ["Grade 7", "Proportions, percent change and probability", ["Statistics", "/statistics/"], "c7"], ["Grade 8 and Algebra 1", "Linear equations, functions and the Pythagorean theorem", ["Algebra", "/algebra/"], "c8"]],
+    times: [["East Coast, winter", "Weekends, 8 am to 11 am", "6:30 pm to 9:30 pm"], ["East Coast, summer", "Weekends, 8 am to 11 am", "5:30 pm to 8:30 pm"], ["West Coast, winter", "Weekends, 7 am to 9 am", "8:30 pm to 10:30 pm"], ["West Coast, summer", "Weekends, 7 am to 9 am", "7:30 pm to 9:30 pm"]],
+    help: ["My child multiplies fractions well but adds them wrongly. Why?", "Multiplying works straight across, so children try the same thing with adding and write 1/2 + 1/3 = 2/5. That is less than 1/2, so it cannot be right. Cut both into sixths: 3/6 + 2/6 = <b>5/6</b>. Ask \"Should the answer be more than a half?\" before any adding begins."],
+    faqs: [["Do you follow Common Core?", "Yes, or your state's own standards. Send us the unit your child is on, and the teacher follows the same order and the same methods."], ["Can you help with math contests?", "Yes. We have a <a href=\"/classes/math-kangaroo/\">Math Kangaroo course</a> and <a href=\"/classes/maths-olympiad/\">olympiad practice</a> for children who want harder problems."]]
+  },
+  AE: {
+    path: "/classes/online-maths-tuition-uae/", crumb: "Online maths tuition, UAE", title: "Online CBSE Maths Tuition in the UAE: Fees and Times", h1: "Online maths tuition for children in the UAE",
+    intro: "Live maths tuition on weekday evenings for children in Dubai, Abu Dhabi, Sharjah and across the UAE. We follow CBSE, ICSE or the British curriculum.",
+    heading: "What to be sure of in each class", head: ["Class", "What to be sure of", "Practise free", "Class plan"],
+    years: [["Class 3", "Times tables, sharing equally and first fractions", ["Times tables", "/multiplication-division/"], "c3"], ["Class 5", "Fractions, decimals, factors and multiples", ["Factors and primes", "/factors-primes/"], "c5"], ["Class 6", "Negative numbers, ratio and first algebra", ["Percentages and ratio", "/percentages-ratio/"], "c6"],
+      ["Class 8", "Linear equations, squares and cubes, and percentages", ["Algebra", "/algebra/"], "c8"], ["Class 9", "Polynomials, coordinate geometry and triangles", ["Coordinates", "/coordinates/"], "c9"], ["Class 10", "Quadratics, trigonometry and statistics for the board exam", ["Geometry", "/geometry/"], "c10"]],
+    times: [["All year", "Weekdays, 5 pm to 8 pm", "6:30 pm to 9:30 pm"], ["All year", "Weekends, 10 am to 1 pm", "11:30 am to 2:30 pm"]],
+    help: ["Why does algebra feel sudden in Class 6?", "Letters appear before children see why they are useful. Start with a number trick: think of a number, add 5, double it, take away 10. The answer is always twice the first number. Writing the number as n shows why: 2(n + 5) − 10 = <b>2n</b>. Now the letter has a job."],
+    faqs: [["Do you teach CBSE from the NCERT book?", "Yes. Tell us the class and the chapter your child's school is on, and the teacher follows that order. For ICSE or a British school, we follow that syllabus."], ["Does the class time change during the year?", "No. The UAE and India do not change their clocks, so the time stays the same all year. The UAE is an hour and a half behind India. We can move lessons in Ramadan if school hours change."]]
+  }
+};
+
 // ---------- one page for all maths classes, and one for all coding classes ----------
 const CLASS_PAGES = {
   maths: {
@@ -472,7 +509,7 @@ const booking = p => `<section class="book" id="book" aria-labelledby="book-titl
 <p>My child is in <label><span class="sr">Grade</span><select id="bGrade">${options([["KG", "KG"], ...Array.from({ length: 12 }, (_, i) => [`Grade ${i + 1}`, `Grade ${i + 1}`])], `Grade ${p.grade || Number(/^c(\d+)$/.exec(p.course?.id)?.[1]) || 5}`)}</select></label>
 and wants to learn <label><span class="sr">Subject</span><select id="bSubject">${options([...(p.course ? [[p.course.name, p.course.name]] : []), ...SITE.subjects.map(n => [n, n]), ["something else", "something else"]], p.course ? p.course.name : p.subject === "coding" ? "Coding" : "Maths")}</select></label>.
 They need <label><span class="sr">What your child needs</span><select id="bNeed">${options(SITE.needs.map(n => [n, n]))}</select></label>.
-We live in <label><span class="sr">Country</span><select id="bCountry">${options(Object.values(SITE.countries).map(([n]) => [n, n]), "India")}</select></label>.</p>
+We live in <label><span class="sr">Country</span><select id="bCountry">${options(Object.values(SITE.countries).map(([n]) => [n, n]), p.country ? SITE.countries[p.country][0] : "India")}</select></label>.</p>
 <div class="actions"><button class="btn big ink" type="submit">Send on WhatsApp</button><a class="btn big" href="tel:${SITE.phone}">Call ${SITE.phoneText}</a></div>
 <p class="note">This opens WhatsApp with your message ready to send. We reply with a time, the format and the fee before anything is booked.</p>
 </form>
@@ -483,7 +520,7 @@ const footer = `<footer class="foot"><div class="wrap">
 <address><a href="https://wa.me/${SITE.whatsapp}" target="_blank" rel="noopener">WhatsApp ${SITE.whatsappText}</a><a href="tel:${SITE.phone}">Call ${SITE.phoneText}</a><a href="${SITE.website}">learnfun.in</a><a href="${SITE.instagram}" target="_blank" rel="noopener">Instagram</a><a href="${SITE.facebook}" target="_blank" rel="noopener">Facebook</a><a href="${SITE.linkedin}" target="_blank" rel="noopener">LinkedIn</a></address></div>
 <nav aria-label="All pages"><h2>Free apps</h2><ul>${pages.map(p => `<li><a href="${p.path}">${esc(p.crumb)}</a></li>`).join("")}</ul>
 <h2>Help for parents</h2><ul><li><a href="/about/">About the teacher</a></li><li><a href="/maths-check/">Free maths check</a></li>${GUIDES.map(g => `<li><a href="/parents/${g.slug}/">${esc(g.crumb)}</a></li>`).join("")}</ul>
-<h2>Live classes</h2><ul><li><a href="/classes/">All classes and fees</a></li><li><a href="${ABROAD.path}">Classes for families abroad</a></li>${Object.values(CLASS_PAGES).map(g => `<li><a href="${g.path}">${esc(g.crumb)}</a></li>`).join("")}${COURSES.map(c => `<li><a href="${c.path}">${esc(c.name)}</a></li>`).join("")}</ul></nav>
+<h2>Live classes</h2><ul><li><a href="/classes/">All classes and fees</a></li><li><a href="${ABROAD.path}">Classes for families abroad</a></li>${Object.values(PLACES).map(p => `<li><a href="${p.path}">${esc(p.crumb)}</a></li>`).join("")}${Object.values(CLASS_PAGES).map(g => `<li><a href="${g.path}">${esc(g.crumb)}</a></li>`).join("")}${COURSES.map(c => `<li><a href="${c.path}">${esc(c.name)}</a></li>`).join("")}</ul></nav>
 </div></footer>`;
 
 // ---------- live classes: what does your child need? ----------
@@ -612,7 +649,7 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" 
 ${scripts}${p.scripts || ""}
 <script type="application/ld+json">${JSON.stringify(graph).replace(/</g, "\\u003c")}</script>
 </head>
-<body class="${p.kind}"${p.grade ? ` data-grade="${p.grade}"` : ""}${p.subject ? ` data-subject="${p.subject}"` : ""}${p.topic ? ` data-topic="${esc(p.topic)}"` : ""} data-name="${esc(p.crumb || "LearnFun")}">
+<body class="${p.kind}"${p.place ? ` data-place="${p.place}"` : ""}${p.grade ? ` data-grade="${p.grade}"` : ""}${p.subject ? ` data-subject="${p.subject}"` : ""}${p.topic ? ` data-topic="${esc(p.topic)}"` : ""} data-name="${esc(p.crumb || "LearnFun")}">
 <a class="skip" href="#main">Skip to the main content</a>
 <div id="library">
 ${header(p.kind === "home")}
@@ -728,6 +765,29 @@ ${l.concepts.map(c => `<section><h2>${esc(c.title)}</h2>${prose(c.body)}${exampl
 ${booking({ course: web })}`);
 }
 
+function placePage(k) {
+  const p = PLACES[k], f = n => ABROAD.fee(k, n), at = id => COURSES.find(c => c.id === id), low = at("c5"), high = at("c10"), where = SITE.countries[k][0], math = k === "US" ? "math" : "maths";
+  const faqs = [
+    [`How much does an online ${math} tutor cost in ${where}?`, `With LearnFun, a one-hour class up to ${k === "GB" ? "Year 9" : k === "US" ? "Grade 8" : "Class 8"} is ${f(low.group1)} in a small group or ${f(low.one1)} one to one. For older students it is ${f(high.group1)} or ${f(high.one1)}. Longer courses cost a little less a class and shorter ones a little more.`],
+    ...p.faqs, ["Is the first class free?", "Yes. The demo is a normal class with a real teacher, and you do not need to give any payment details."]
+  ];
+  return html({
+    kind: "listing", place: k, path: p.path, crumb: p.crumb, title: p.title + " | LearnFun", description: `Live online ${math} lessons for children in ${where}, from ${f(low.group1)} a class in a small group or ${f(low.one1)} one to one. See topics by year and lesson times. First class free.`,
+    schema: [ORG, { "@type": "Service", name: p.h1, description: p.intro, url: BASE + p.path, serviceType: `Online ${math} tutoring`, provider: { "@id": ORG["@id"] }, areaServed: { "@type": "Country", name: where.replace(/^the /, "") } }, crumbs([["Home", "/"], ["Classes and fees", "/classes/"], ["Families abroad", ABROAD.path], [p.crumb, p.path]])]
+  }, `${lead([["Home", "/"], ["Classes and fees", "/classes/"], ["Families abroad", ABROAD.path]], p.h1, p.intro, "green", `<p class="facts"><span>From ${f(low.group1)} a class</span><span>One to one from ${f(low.one1)}</span><span>First class free</span></p><div class="actions"><a class="btn big ink" href="#book">Book a free demo class</a></div>`)}
+<div class="wrap course both"><section><h2>${p.heading}</h2><div class="scroll"><table class="facts-table"><thead><tr>${p.head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${p.years.map(([y, t, [n, to], id]) => `<tr><th scope="row">${y}</th><td>${t}</td><td><a href="${to}">${n}</a></td><td><a href="${at(id).path}">${esc(at(id).name)}</a></td></tr>`).join("")}</tbody></table></div>
+<p class="note">Class plans use India's class names${k === "GB" ? ", which are one number lower than the UK school year" : ""}. The teacher changes the order to match your child's school.</p></section>
+<section><h2>Lesson times</h2><div class="scroll"><table class="all"><thead><tr><th scope="col">Season</th><th scope="col">In ${where}</th><th scope="col">In India</th></tr></thead><tbody>${p.times.map(([s, a, b]) => `<tr><th scope="row">${s}</th><td>${a}</td><td>${b}</td></tr>`).join("")}</tbody></table></div><p class="note">These are the times that usually work. Tell us what suits you, and we agree a time before anything is booked.</p></section>
+<section class="help"><h2>${p.help[0]}</h2><p>${p.help[1]}</p></section>
+<section class="help"><h2>Who teaches?</h2><p>LearnFun was started by Ashkam Anwar, who has taught children maths and coding since 2020. <a href="/about/">Read about the teacher</a>.</p></section>
+<aside class="nudge"><p><b>Not sure where to start?</b> Eight questions show what is going well and what to ${k === "US" ? "practice" : "practise"}.</p><a class="btn ink" href="/maths-check/">Take the free ${math} check</a></aside>
+<section id="results"><h2>Try these free before you join</h2>${cards(["mathwarmup", "percentcity", "eqquest"].map(id => APPS.find(a => a.id === id)))}</section>
+<section class="faq"><div><h2>Parents ask</h2><div>${faqs.map(([a, b]) => `<details><summary>${esc(a)}</summary><p>${b}</p></details>`).join("")}</div></div></section>
+<nav class="chips" aria-label="Other pages">${Object.values(PLACES).filter(x => x !== p).map(x => `<a href="${x.path}">${esc(x.crumb)}</a>`).join("")}<a href="${ABROAD.path}">All countries</a><a href="/classes/coding-for-kids/">Coding classes</a></nav></div>
+${why}
+${booking({ country: k })}`);
+}
+
 function abroadPage() {
   const h1 = "Online maths and coding classes for Indian families abroad", name = k => SITE.countries[k][0].replace(/^the /, ""), at = id => COURSES.find(c => c.id === id), low = at("c5"), high = at("c10"), f = ABROAD.fee;
   const intro = "Live classes with a teacher in India, at a time that suits your country, taught to your child's own school syllabus. One to one, or in a small group of up to 6.";
@@ -746,7 +806,7 @@ function abroadPage() {
   }, `${lead([["Home", "/"], ["Classes and fees", "/classes/"]], h1, intro, "green", `<p class="facts"><span>7 countries</span><span>Your time zone</span><span>Your currency</span><span>Free demo class</span></p><div class="actions"><a class="btn big ink" href="#book">Book a free demo class</a></div>`)}
 <div class="wrap course both"><section><h2>Fees for one class, by country</h2>${table(["Country", "Up to Class 8, small group", "Up to Class 8, one to one", "Class 9, 10 and coding, small group", "Class 9, 10 and coding, one to one"], ABROAD.rows.map(([k]) => [name(k), f(k, low.group1), f(k, low.one1), f(k, high.group1), f(k, high.one1)]))}
 <p class="note">These are for courses of 20 to 39 classes, like most of ours. Shorter courses cost a little more a class and longer ones a little less. We agree the price in writing before anything is booked.</p></section>
-<section><h2>Class times where you live</h2>${table(["Country", "A time families often choose", "In India", "School systems"], ABROAD.rows.map(([k, page, school, there, india]) => [`<a href="${SITE.website}/classes-abroad/${page}">${name(k)}</a>`, there, india, school]))}
+<section><h2>Class times where you live</h2>${table(["Country", "A time families often choose", "In India", "School systems"], ABROAD.rows.map(([k, page, school, there, india]) => [`<a href="${PLACES[k]?.path || `${SITE.website}/classes-abroad/${page}`}">${name(k)}</a>`, there, india, school]))}
 <p class="note">Times in the UK, US, Canada and Australia move by an hour when the clocks change. Open a country for more times and the school tests there.</p></section>
 <section><h2>What is my child's class called in India?</h2>${table(["India", "US and Canada", "UK", "Australia", "Singapore"], [1, 3, 5, 6, 8, 10].map(n => { const c = at(n < 3 ? "c1" : "c" + n); return [`<a href="${c.path}">Class ${n}</a>`, "Grade " + n, "Year " + (n + 1), "Year " + n, n < 7 ? "Primary " + n : "Secondary " + (n - 6)]; }))}
 <p class="note">This is a close match, not an exact one. Birthdays and school calendars differ, so the teacher checks what your child already knows.</p></section>
@@ -1050,6 +1110,7 @@ write("index.html", home());
 for (const p of pages) write(p.path + "index.html", listing(p));
 write("classes/index.html", classesPage());
 write(ABROAD.path + "index.html", abroadPage());
+for (const k in PLACES) write(PLACES[k].path + "index.html", placePage(k));
 write("about/index.html", aboutPage());
 write("maths-check/index.html", checkPage());
 write("parents/index.html", parentsPage());
@@ -1070,7 +1131,7 @@ const changed = u => {
   dates[u] = seen[u]?.[0] === is ? seen[u] : [is, today];
   return dates[u][1];
 };
-write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/", "/about/", "/maths-check/", "/classes/", ABROAD.path, "/parents/", ...GUIDES.map(g => `/parents/${g.slug}/`), ...Object.values(CLASS_PAGES).map(g => g.path), ...COURSES.map(c => c.path), ...pages.map(p => p.path), ...lessons.map(l => l.path), ...SKY.ISLANDS.map(skyLink), ...SKY.SKILLS.map(skyLink), ...PLAY].map(u => `<url><loc>${BASE + u}</loc><lastmod>${changed(u)}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/", "/about/", "/maths-check/", "/classes/", ABROAD.path, ...Object.values(PLACES).map(p => p.path), "/parents/", ...GUIDES.map(g => `/parents/${g.slug}/`), ...Object.values(CLASS_PAGES).map(g => g.path), ...COURSES.map(c => c.path), ...pages.map(p => p.path), ...lessons.map(l => l.path), ...SKY.ISLANDS.map(skyLink), ...SKY.SKILLS.map(skyLink), ...PLAY].map(u => `<url><loc>${BASE + u}</loc><lastmod>${changed(u)}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 if (!process.env.SITE_URL) fs.writeFileSync(DATES, JSON.stringify(dates, null, 0).replace(/\],/g, "],\n") + "\n");
 // Hostinger and other Apache-style hosts read this; Vercel uses vercel.json instead
 write(".htaccess", `ErrorDocument 404 /404.html
@@ -1111,4 +1172,4 @@ Header set Cache-Control "public, max-age=300"
 fs.copyFileSync(path.join(ROOT, "assets/favicon.ico"), path.join(OUT, "favicon.ico"));
 write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
 write("site.webmanifest", JSON.stringify({ name: "LearnFun Apps", short_name: "LearnFun", start_url: "/", display: "standalone", background_color: "#FFD23F", theme_color: "#FFD23F", icons: [{ src: "/assets/icon-512.png", sizes: "512x512", type: "image/png" }] }));
-console.log(`Built ${pages.length + COURSES.length + GUIDES.length + lessons.length + SKY.ISLANDS.length + SKY.SKILLS.length + Object.keys(CLASS_PAGES).length + 6} pages for ${APPS.length} apps at ${BASE}`);
+console.log(`Built ${pages.length + COURSES.length + GUIDES.length + lessons.length + SKY.ISLANDS.length + SKY.SKILLS.length + Object.keys(CLASS_PAGES).length + Object.keys(PLACES).length + 6} pages for ${APPS.length} apps at ${BASE}`);
