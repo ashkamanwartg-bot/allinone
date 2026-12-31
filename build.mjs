@@ -1111,7 +1111,8 @@ ${booking({ subject: a.subject })}`);
 
 // ---------- write everything ----------
 fs.rmSync(OUT, { recursive: true, force: true });
-for (const dir of ["assets", "play"]) fs.cpSync(path.join(ROOT, dir), path.join(OUT, dir), { recursive: true });
+for (const dir of ["assets", "play", "schedule"])   // schedule/ is the class booking page, with its own PHP
+  fs.cpSync(path.join(ROOT, dir), path.join(OUT, dir), { recursive: true });
 // People also open an app at its own address, so those pages get a small Videos button. Blocksmith shows its own videos in each lesson.
 // A page with a strict content policy, because it runs a child's code, is left as it is: its videos open from the site's player.
 {
