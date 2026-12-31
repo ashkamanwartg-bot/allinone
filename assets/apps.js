@@ -348,3 +348,11 @@ window.TOPICS_IN_ORDER = [...new Set(window.APPS.map(a => a.topic))];   // topic
   const place = a => BEST.includes(a.id) ? BEST.indexOf(a.id) : a.older ? 2000 : 1000;
   APPS.sort((a, b) => place(a) - place(b));                       // apps with the same place stay in the order above
 }
+
+// ---------- THE PAGE GOOGLE CAN FIND ----------
+// An app with its own address on this site uses that. Every other app (on another address, behind a # link, or in /play/games/)
+// gets a page made from game-pages.js. The page's address comes from the title, so changing a title moves the page.
+for (const a of window.APPS) {
+  const own = a.url.startsWith("/play/") && !a.url.startsWith("/play/games/") && !a.url.includes("#");
+  a.page = own ? a.url : "/games/" + a.title.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "/";
+}

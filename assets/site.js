@@ -11,7 +11,7 @@ window.SITE = {
   phoneText: "+91 88396 94312",
   website: "https://learnfun.in",
   instagram: "https://www.instagram.com/ashkam_ash_/",
-  facebook: "https://www.facebook.com/profile.php?id=100081118906115",
+  facebook: "https://www.facebook.com/profile.php?id=61598200341297",
   linkedin: "https://www.linkedin.com/in/ashkam-anwar-0a5400211/",
   // Price per live class in rupees, for each learner: [under 20 classes, 20 to 39, 40 or more]
   prices: {
