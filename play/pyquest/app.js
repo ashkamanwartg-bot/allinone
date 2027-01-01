@@ -54,7 +54,7 @@ function showDialog(title, content) {
 }
 function guide() {
   showDialog('How it works', `<div class="guide">
-    <div>${icon('grid',26)}<p><b>Choose a project</b>Start with Hello, Robot! or jump into any project. Each step has a small goal.</p></div>
+    <div>${icon('grid',26)}<p><b>Choose a project</b>Follow the learning path or pick any project. Each step has a picture guide and one goal.</p></div>
     <div>${icon('code',26)}<p><b>Edit and run</b>Change the Python code and press Run code. Watch Output for a drawing, a message or a question.</p></div>
     <div>${icon('hint',26)}<p><b>Try a hint</b>Get a clue, see a working example or reset the step. Try as many times as you like.</p></div>
     <div>${pixel('star',26)}<p><b>Earn 10 XP per step</b>Each step counts once, even if you use help. Your work stays in this browser. Use a made-up name in your programs.</p></div>
@@ -71,7 +71,7 @@ function suggested() {
 function drawHeader(active) {
   const link = (page, label, symbol) => `<a href="#${page}" ${active === page ? 'aria-current="page"' : ''}>${icon(symbol,21)}${label}</a>`;
   $('#bar').innerHTML = `<a class="brand" href="#projects" aria-label="PyQuest projects">${pixel('snake',53)}<span>Py<em>Quest</em></span></a>
-    <nav aria-label="Main">${link('projects','Projects','grid')}${link('playground','Playground','code')}${link('progress','My Progress','trophy')}</nav>
+    <nav aria-label="Main">${link('projects','Projects','grid')}${link('path','Learning path','book')}${link('playground','Playground','code')}${link('progress','My Progress','trophy')}</nav>
     <div class="player">
       <a class="xp" href="#progress" title="See your experience points">${pixel('star',24)}<span id="xp">${xp()} XP</span></a>
       <button class="icon-btn sound" data-action="sound" aria-label="Sound effects" aria-pressed="${state.sounds}" title="Turn sound ${state.sounds ? 'off' : 'on'}">${icon(state.sounds ? 'sound' : 'mute',23)}</button>
@@ -83,6 +83,10 @@ function chooseAvatar() {
     <div class="avatars">${avatars.map(a => `<button data-avatar="${a}" aria-pressed="${a === state.avatar}"><span class="avatar">${pixel(a,38)}</span>${a}</button>`).join('')}</div>`);
 }
 function artStyle(p) {
+  if (p.art>=12) {
+    const n=p.art-12;
+    return `--sheet:var(--chapters);background-size:400% 400%;background-position:${n%4*100/3}% ${Math.floor(n/4)*100/3}%`;
+  }
   return `background-position:${(p.art % 3) * 50}% ${Math.floor(p.art / 3) * 100 / 3}%`;
 }
 function saveButton(p) {
@@ -115,7 +119,7 @@ function drawGallery() {
 }
 function home() {
   const next = suggested(), resume = next && state.work[next.id];
-  const filters = { All:'grid', Basics:'book', Games:'game', Art:'art', Saved:'heart' };
+  const filters = { All:'grid', Basics:'book', Games:'game', Art:'art', Apps:'terminal', Saved:'heart' };
   main.innerHTML = `<section class="banner" aria-labelledby="welcome">
     <div class="scene"></div>
     <div class="intro">
@@ -160,15 +164,18 @@ function progress() {
 }
 function navigate() {
   endRun();
+  closeActivity?.();
   if (modal.open) modal.close();
   const [, page, id] = location.hash.match(/^#([^/]+)(?:\/([^/]+))?$/) || [];
-  const p = page === 'project' ? projects.find(item => item.id === id) : null;
-  const active = ['playground','progress'].includes(page) ? page : 'projects';
+  const p = ['project','lesson'].includes(page) ? projects.find(item => item.id === id) : null;
+  onPath = page === 'lesson' && !!p && !!stageOf(p.id);
+  const active = onPath ? 'path' : ['playground','progress','path'].includes(page) ? page : 'projects';
   drawHeader(active);
   if (p || active === 'playground') openStudio(p);
+  else if(active==='path') showStage(Number(id)||1);
   else if (active === 'progress') progress();
   else home();
-  document.title = (p?.name || {projects:'Python projects for kids',progress:'My Progress',playground:'Playground'}[active]) + ' • PyQuest';
+  document.title = (p?.name || {projects:'Python projects for kids',path:'Learning path',progress:'My Progress',playground:'Playground'}[active]) + ' • PyQuest';
   window.scrollTo(0,0);
   main.focus({preventScroll:true});
 }
@@ -180,7 +187,8 @@ document.addEventListener('click', event => {
   if (target.classList.contains('skip')) {
     event.preventDefault();
     main.focus();
-  } else if (d.category || d.action === 'all') {
+  } else if (d.pathAction) pathAction(d);
+  else if (d.category || d.action === 'all') {
     if (d.action === 'all') level = $('#level').value = 'all';
     category = d.category || 'All';
     drawGallery();
