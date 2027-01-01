@@ -1,7 +1,7 @@
 // A disposable worker isolates each run from the editor and lets Stop interrupt loops.
 // The lesson and playground both use this runner, including when opened from file://.
 function pythonWorker() {
-  let input, outputLength = 0;
+  let input, outputLength = 0, program;
   const drawing = [];
   const tell = (type, value) => postMessage({ type, value });
 
@@ -65,8 +65,17 @@ function pythonWorker() {
       return;
     }
     try {
-      await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody('<stdin>', false, data.value, true));
-      tell('done', drawing);
+      if (data.type === 'call') {
+        const {name, args} = data.value;
+        const fn = program.$d[Sk.fixReserved(name)];
+        if (!fn) throw new Error('Check the name of the function ' + name);
+        const answer = await Sk.misceval.asyncToPromise(() =>
+          Sk.misceval.callsimOrSuspend(fn, ...args.map(x => Sk.ffi.remapToPy(x))));
+        tell('reply', Sk.ffi.remapToJs(answer));
+      } else {
+        program = await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody('<stdin>', false, data.value, true));
+        tell(data.type === 'live' ? 'ready' : 'done', drawing);
+      }
     } catch (error) {
       tell('error', String(error).slice(0, 600));
     }
@@ -79,7 +88,7 @@ const workerFile = URL.createObjectURL(new Blob([
   pythonWorker.toString(), ')();'
 ], {type: 'text/javascript'}));
 
-function runPython(source, callback) {
+function runPython(source, callback, live = false) {
   const worker = new Worker(workerFile);
   let timeout;
   function stop() {
@@ -87,7 +96,7 @@ function runPython(source, callback) {
     worker.terminate();
   }
   function report(type, value) {
-    if (type === 'input') clearTimeout(timeout);
+    if (['input','ready','reply'].includes(type)) clearTimeout(timeout);
     if (type === 'done' || type === 'error') stop();
     callback(type, value);
   }
@@ -97,12 +106,12 @@ function runPython(source, callback) {
   }
   worker.onmessage = e => report(e.data.type, e.data.value);
   worker.onerror = () => report('error', 'Python could not start. Try opening PyQuest in another browser.');
-  send('start', source);
-  return { stop, answer: value => send('answer', value) };
+  send(live ? 'live' : 'start', source);
+  return { stop, answer: value => send('answer', value), call: (name, args) => send('call', {name, args}) };
 }
 
 // Simulate the pen, measure its path, then fit the drawing in the output panel.
-function paint(canvas, commands) {
+function paint(canvas, commands, limit = commands.length) {
   const c = canvas.getContext('2d');
   let x = 0, y = 0, angle = 0, down = true, visible = true;
   let bg = 'white', ink = '#6439d5', size = 3, shapes = [];
@@ -112,7 +121,9 @@ function paint(canvas, commands) {
     x = nx;
     y = ny;
   }
-  for (const [name, a, b] of commands) {
+  let stage;
+  for (const [index, [name, a, b]] of commands.entries()) {
+    if(index===limit) stage = {x,y,angle,length:shapes.length};
     switch (name) {
       case 'forward': case 'backward': {
         const distance = name === 'forward' ? a : -a;
@@ -153,6 +164,11 @@ function paint(canvas, commands) {
   c.translate((canvas.width - width * scale) / 2, (canvas.height - height * scale) / 2);
   c.scale(scale, scale);
   c.translate(-minX, -minY);
+  if(stage) {
+    ({x,y,angle}=stage);
+    shapes=shapes.slice(0,stage.length);
+    visible=true;
+  }
   c.lineCap = 'round';
   for (const s of shapes) {
     c.strokeStyle = c.fillStyle = s.ink;

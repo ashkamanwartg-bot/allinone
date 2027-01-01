@@ -269,7 +269,9 @@ window.APPS = [
   { id: "picnic", title: "Pip's Picnic", subject: "coding", topic: "Python", grades: [4, 8], about: "Pack a picnic with real Python: strings, lists, tuples and dictionaries.", url: "/play/pips-picnic/", laptop: true },
   { id: "noodle", title: "Use Your Noodle", subject: "coding", topic: "Python", grades: [5, 8], about: "Learn real Python in 16 chapters, from print to two games you build yourself.", url: "/play/noodle-python/", laptop: true },
   { id: "blocksmith", title: "Blocksmith", subject: "coding", topic: "Roblox Studio", grades: [5, 8], about: "45 lessons on making Roblox games: build an island, code with Luau, then finish an obstacle course.", url: "/play/blocksmith/", laptop: true },
-  { id: "pyquest", title: "PyQuest", subject: "coding", topic: "Python", grades: [4, 9], about: "Build 12 real Python projects in small steps: dice, turtle art, a quiz, an alien blaster and more.", url: "/play/pyquest/", laptop: true },
+  { id: "pyquest", title: "PyQuest", subject: "coding", topic: "Python", grades: [4, 9], about: "Build 28 real Python projects in 101 small steps: games, turtle art, a number lock, a tiny translator and more.", url: "/play/pyquest/", laptop: true },
+  { id: "pythonarcade", title: "Python Arcade", subject: "coding", topic: "Python", grades: [5, 10], about: "60 small Python projects. Explore each program, fill in the missing code, pass three tests and take a quick quiz.", url: "/play/python-arcade/", laptop: true },
+  { id: "pyhaven", title: "PyHaven", subject: "coding", topic: "Python", grades: [7, 12], about: "36 Python projects for teens, from a first print line to solving a maze, with 24 short debugging and ordering tasks.", url: "/play/pyhaven/", laptop: true },
   { id: "robochef", title: "Robo-Chef's Kitchen Arcade", subject: "coding", topic: "Python", grades: [4, 7], about: "A Python warm-up with no typing: print and input, if and else, range, then a full pizza shift.", url: "/play/games/robo-chef-kitchen/" },
   { id: "gatekeeper", title: "Gatekeeper Arcade", subject: "coding", topic: "Python", grades: [5, 8], about: "A while loop warm-up with no typing: 24 rounds on when a loop runs, stops or never ends.", url: "/play/games/gatekeeper-arcade/" },
   { id: "pyinterview", title: "Python Interview Drills", subject: "coding", topic: "Python", grades: [10, 12], about: "Read the question, imagine the code, then reveal it.", url: IXL + "python/leetCodePlacement.html" },
@@ -335,7 +337,7 @@ window.APPS = [
 // ---------- WHICH APPS COME FIRST ----------
 // 1. BEST: the strongest apps, in this order. The first eight are also the big cards on the home page and at the top of /play/.
 const BEST = [
-  "comicclub", "blockparty", "eightstrings", "logicgrove", "mathquest5", "pyquest", "blocksmith", "ahaline", "inkworld", "toughnuts",
+  "comicclub", "blockparty", "eightstrings", "logicgrove", "mathquest5", "pyquest", "blocksmith", "ahaline", "inkworld", "toughnuts", "pythonarcade", "pyhaven",
   "skyislands", "numbernights", "mathquest", "mathquest7", "mathquest8", "goosepost", "campfive", "soundcheck", "shapeshift", "fairgo", "numo", "mathorchard", "forge",
   "centum", "coocrew", "codeislands", "blockcomics", "scratchquest", "noodle", "codekids", "picnic", "hunch", "gradientquest",
   "midnightline", "puzzlequest", "glim", "lanterns", "pon", "slippers", "chessbeats", "spellbeat", "yaks", "wordwind"
