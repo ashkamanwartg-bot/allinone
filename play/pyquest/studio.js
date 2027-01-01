@@ -21,7 +21,7 @@ function openStudio(project) {
   } else {
     state.scratch ??= demos.Welcome;
   }
-  const back = `<a href="#projects" class="icon-btn" aria-label="Back to projects">${icon('back')}</a>`;
+  const back = `<a href="${onPath?'#path/'+stageOf(project.id):'#projects'}" class="icon-btn" aria-label="${onPath?'Back to the path':'Back to projects'}">${icon('back')}</a>`;
   main.innerHTML = `<div class="studio">
     <div class="heading">${back}
     ${project ? `<div class="cover" style="${artStyle(project)}"></div><h1>${project.name}</h1>${badge(project)}
@@ -39,6 +39,7 @@ function openStudio(project) {
     <div class="panels">
       <section class="panel editor">
         <div class="panel-head"><h2>${icon('code',22)}main.py</h2>
+          ${step && editLine(step)>=0 ? `<button class="jump" data-studio="jump" title="Find the line to edit">Line ${editLine(step)+1} ${icon('down',14)}</button>`:''}
           <button data-studio="download" aria-label="Download Python file" title="Download Python file">${icon('download')}</button>
           <button data-studio="reset" aria-label="Reset code" title="Reset code">${icon('reset')}</button>
         </div>
@@ -49,9 +50,9 @@ function openStudio(project) {
         <button class="btn primary" id="run" data-studio="run" title="Run code (Ctrl + Enter)">${icon('play',18)}Run code</button></div>
       </section>
       <section class="panel result" aria-labelledby="out-title">
-        <div class="panel-head"><h2 id="out-title">${icon('terminal',21)}Output</h2><span class="run-state" role="status">Ready</span></div>
+        <div class="panel-head"><h2 id="out-title">${icon('terminal',21)}Output</h2>${step?'<button class="see-guide" data-studio="walk">'+icon('book',18)+'Visual guide</button>':''}<span class="run-state" role="status">Ready</span></div>
         <div class="console">
-          <div id="welcome-out">${pixel('snake',90)}<p>Press <b>Run code</b> to see<br>what happens here.</p></div>
+          <div id="welcome-out" class="${step?'preview':''}">${step?visualSteps():pixel('snake',90)+'<p>Press <b>Run code</b> to see<br>what happens here.</p>'}</div>
           <div id="visual" aria-hidden="true" hidden></div><pre id="prints"></pre>
           <form id="question" hidden><label for="answer"></label><div><input id="answer" maxlength="180" autocomplete="off" autocapitalize="off"><button class="btn purple" type="submit">Send ${icon('right',16)}</button></div></form>
           <canvas width="800" height="520" aria-label="Your turtle drawing" role="img" hidden></canvas>
@@ -90,7 +91,20 @@ function openStudio(project) {
     job.answer(value);
   };
   highlight();
+  if (step && area.value===step.example) focusLine(false);
   resetOutput();
+}
+function focusLine(select) {
+  const area=$('#code'), lines=area.value.split('\n');
+  const n=Math.min(lines.length-1,Math.max(0,editLine(step)));
+  if (select) {
+    const pos=lines.slice(0,n).reduce((offset,line)=>offset+line.length+1,0);
+    area.focus();
+    area.setSelectionRange(pos,pos+lines[n].length);
+  }
+  const lineHeight=parseFloat(getComputedStyle(area).lineHeight);
+  area.scrollTop=Math.max(0,(n+1)*lineHeight - area.clientHeight*.65);
+  syncEditor();
 }
 function insert(text) {
   const area = $('#code');
@@ -127,7 +141,8 @@ function colorCode(code) {
 }
 function highlight() {
   const code = $('#code').value;
-  $('#gutter').textContent = code.split('\n').map((_,i) => i+1).join('\n') + '\n ';
+  const focus=step?editLine(step):-1;
+  $('#gutter').innerHTML = code.split('\n').map((_,i) => i===focus ? `<b>${i+1}</b>` : i+1).join('\n') + '\n ';
   $('#highlight').innerHTML = colorCode(code) + '\n ';
   syncEditor();
 }
@@ -138,7 +153,7 @@ function feedback(style, message, actions='') {
   node.innerHTML = `<div>${message}</div>${actions}`;
 }
 function nextButton() {
-  return `<button class="btn purple" data-studio="next">${record.index === current.steps.length-1 ? 'Finish project' : 'Next step'} ${icon('right',17)}</button>`;
+  return playButton()+`<button class="btn purple" data-studio="next">${record.index === current.steps.length-1 ? 'Finish project' : 'Next step'} ${icon('right',17)}</button>`;
 }
 function resetOutput() {
   $('#prints').textContent = '';
@@ -179,6 +194,7 @@ function endRun() {
   job.stop();
   job = null;
   $('#code').readOnly = false;
+  if(step) $('.see-guide').disabled=false;
   $('#question').hidden = true;
   $('#run').innerHTML = icon('play',18) + 'Run code';
   $('#run').classList.remove('stopping');
@@ -209,6 +225,7 @@ function execute() {
   $('#run').innerHTML = icon('stop',18) + 'Stop';
   $('#run').classList.add('stopping');
   $('#code').readOnly = true;
+  if(step) $('.see-guide').disabled=true;
   job = runPython(code, (type, value) => {
     const screen = $('.console');
     if (type === 'print') {
@@ -275,12 +292,13 @@ function goToStep(index) {
   main.focus({preventScroll:true});
 }
 function finishDialog() {
-  const next = suggested();
+  const next = onPath ? nextOnPath(current.id) : suggested();
   showDialog('Project complete!', `<div class="cover finish" style="${artStyle(current)}"></div>
     <h3>${current.name}</h3>
     <p>You solved all ${current.steps.length} steps and earned ${current.steps.length * 10} XP. Your code is saved here for another round.</p>
     <div class="dialog-actions">
-      <a class="btn primary" href="${next ? '#project/'+next.id : '#playground'}">${next ? 'Next project' : 'Playground'} ${icon('right',17)}</a>
+      ${playButton()}
+      <a class="btn primary" href="${next ? (onPath?'#lesson/':'#project/')+next.id : onPath?'#path/8':'#playground'}">${next ? 'Next project' : onPath?'Word list':'Playground'} ${icon('right',17)}</a>
       <a class="btn" href="#projects">All projects</a>
     </div>`);
   sound('success');
@@ -310,7 +328,10 @@ function reference() {
     </div>`);
 }
 function studioAction(action) {
-  if (action.startsWith('step-')) goToStep(Number(action.slice(5)));
+  if (action==='jump') focusLine(true);
+  else if (action==='walk') showVisualGuide();
+  else if (action==='play' && canPlay()) openActivity();
+  else if (action.startsWith('step-')) goToStep(Number(action.slice(5)));
   else if (action === 'run') {
     if (job) {
       endRun();

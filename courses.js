@@ -216,7 +216,7 @@ window.COURSES = [
     ],
     aims: ["Write a number-guessing game","Build a quiz that keeps score","Make a Tic-Tac-Toe to play with a friend","Use variables, loops, lists and functions","Read an error message and fix it"],
     stuck: [["Error messages","We read them together and find the line they point to."], ["Loops that never stop","We trace each turn in a table first."]],
-    apps: ["pyquest","noodle","picnic","funfair","loopquest","robochef"]
+    apps: ["pyquest","pythonarcade","pyhaven","noodle","picnic","loopquest"]
   },
   {
     id: "web", slug: "web-development", group: "coding", tile: "Web", name: "Web development",

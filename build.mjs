@@ -297,7 +297,7 @@ ${five.units.map(([name, from, to], i) => `<section class="topic"><h2>${i + 1}. 
     ["Math and logic puzzles for Grade 4 and up", "Longer puzzles that need a plan.", "pixelpop puzzlequest gizmo skypost logiclab towerriver"],
     ["Coding warm-ups", "No typing. Predict what the code will do, then watch it run.", "robochef gatekeeper copypaste pylogic"],
     ["Coding puzzles", "Put the steps in order, use a loop, then find the bug.", "coocrew codeislands starquest algobot"],
-    ["Ready to type real code?", "These run real Python in the browser. A laptop is best.", "pyquest noodle picnic"]
+    ["Ready to type real code?", "These run real Python in the browser. A laptop is best.", "pyquest pythonarcade pyhaven noodle picnic"]
   ], get = id => APPS.find(a => a.id === id) || (() => { throw new Error("Warm-ups page: no app " + id); })(), apps = [...new Set(SETS.flatMap(s => s[2].split(" ")))].map(get);
   pages.push({
     path: "/warm-ups-and-puzzles/", crumb: "Warm-ups and puzzles", parent: ["Maths", "/maths/"], subject: "maths", apps, tone: "yellow",
@@ -328,7 +328,7 @@ ${five.units.map(([name, from, to], i) => `<section class="topic"><h2>${i + 1}. 
     ["List", "A list keeps items in order. Its positions start at 0. You can replace, add or remove items.", 'snacks = ["apple", "sandwich", "sock", "cookie"]\nsnacks[2] = "grapes"\nsnacks.append("banana")\nprint(snacks)'],
     ["Tuple", "A tuple keeps values together in a fixed order. To change a value, make a new tuple.", "meet = (10, 30)\nprint(meet[1])\nmeet = (11, 30)"],
     ["Dictionary", "A dictionary pairs a key with a value. Use the key to look up or change its value.", 'counts = {"apple": 3, "cookie": 2}\nprint(counts["apple"])\ncounts["cookie"] = 4']
-  ], apps = ["picnic", "noodle", "pyquest", "loopquest"].map(id => APPS.find(a => a.id === id)), py = COURSES.find(c => c.id === "python");
+  ], apps = ["picnic", "noodle", "pyquest", "pythonarcade", "pyhaven", "loopquest"].map(id => APPS.find(a => a.id === id)), py = COURSES.find(c => c.id === "python");
   pages.push({
     path: "/python-lists-tuples-dictionaries/", crumb: "Python lists, tuples and dictionaries", parent: ["Python", "/python/"], subject: "coding", apps, tone: "purple",
     links: [["Python apps", "/python/"], ["Python classes", py.path], ["Scratch or Python?", "/parents/scratch-or-python/"], ["HTML, CSS and JavaScript", COURSE.path]],
@@ -1220,7 +1220,9 @@ for (const dir of ["assets", "play", "schedule"])   // schedule/ is the class bo
 const PLAY = [...new Set([...APPS.filter(a => a.url.startsWith("/play/") && !a.url.startsWith("/play/games/"))   // those pages are noindex: their pages in /games/ are the ones to find
    .map(a => a.url.split("#")[0]),
   // Math Warm-Up has its own page for every grade and topic
-  ...fs.readdirSync(path.join(ROOT, "play/warm-up/math-warm-up"), { recursive: true }).map(String).filter(f => f.endsWith("index.html")).map(f => "/play/warm-up/math-warm-up/" + f.replaceAll("\\", "/").replace(/index\.html$/, "")).sort()])];
+  ...fs.readdirSync(path.join(ROOT, "play/warm-up/math-warm-up"), { recursive: true }).map(String).filter(f => f.endsWith("index.html")).map(f => "/play/warm-up/math-warm-up/" + f.replaceAll("\\", "/").replace(/index\.html$/, "")).sort(),
+  // PyHaven has its own page for every project
+  ...fs.readdirSync(path.join(ROOT, "play/pyhaven/projects")).sort().map(f => "/play/pyhaven/projects/" + f)])];
 for (const [from, to] of [["site.js", "site.js"], ["apps.js", "apps.js"], ["src/cards.js", "cards.js"], ["src/app.js", "app.js"], ["videos.js", "videos.js"], ["src/videos-panel.js", "videos-panel.js"], ["src/style.css", "style.css"], ["courses.js", "courses.js"], ["src/skills.js", "skills.js"], ["src/check.js", "check.js"]]) fs.copyFileSync(path.join(ROOT, from), path.join(OUT, "assets", to));
 const write = (file, text) => { const f = path.join(OUT, file); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
 write("index.html", home());
@@ -1244,7 +1246,7 @@ write("404.html", html({ kind: "listing", noindex: true, path: "/404", title: "P
 // The sitemap says when each page last changed. page-dates.json remembers what every page looked like, so a rebuild alone does not change a date.
 const DATES = path.join(ROOT, "page-dates.json"), seen = fs.existsSync(DATES) ? JSON.parse(fs.readFileSync(DATES, "utf8")) : {}, today = new Date().toISOString().slice(0, 10), dates = {};
 const changed = u => {
-  const text = fs.readFileSync(path.join(OUT, u, "index.html"), "utf8"), main = (/<main[\s\S]*<\/main>/.exec(/^\/play\/./.test(u) ? "" : text) || [text])[0].replace(/\?v=[0-9a-f]{8}/g, "");
+  const text = fs.readFileSync(path.join(OUT, u, u.endsWith(".html") ? "" : "index.html"), "utf8"), main = (/<main[\s\S]*<\/main>/.exec(/^\/play\/./.test(u) ? "" : text) || [text])[0].replace(/\?v=[0-9a-f]{8}/g, "");
   const is = createHash("sha1").update(main).digest("hex").slice(0, 10);
   dates[u] = seen[u]?.[0] === is ? seen[u] : [is, today];
   return dates[u][1];

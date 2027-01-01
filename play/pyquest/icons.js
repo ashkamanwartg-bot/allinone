@@ -1,4 +1,6 @@
 const paths = {
+  bulb: '<path d="M9 18h6m-5 3h4M8.5 15a7 7 0 1 1 7 0v3h-7z" fill="#ffe25c"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.7"/><rect x="14" y="3" width="7" height="7" rx="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.7"/>',
   code: '<path d="m7 7-5 5 5 5m10-10 5 5-5 5M14.5 4l-5 16"/>',
   trophy: '<path d="M6.5 4h11v5.5a5.5 5.5 0 0 1-11 0zM6.5 6H2c0 4 1.5 6 5.1 6M18 6h4c0 4-1.5 6-5.1 6M12 15v3l-2 2M12 18l2 2M7 21h10"/>',

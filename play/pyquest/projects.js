@@ -244,7 +244,7 @@ function resultOf(code, output, answers, draw) {
   return {
     code, flat, out, lines: out.split('\n'), answers, draw,
     count: (pattern, compact = false) => ((compact ? flat : code).match(pattern) || []).length,
-    has: (cmd, a) => draw.some(d => d[0] === cmd && d[1] === a),
+    has: (cmd, a, b) => draw.some(d => d[0] === cmd && d[1] === a && (b === undefined || d[2] === b)),
     times: cmd => draw.filter(d => d[0] === cmd).length,
     path: draw.map(d => d.join('')).join(' '),
     colors: new Set(draw.filter(d => d[0] === 'color').map(d => d[1])).size

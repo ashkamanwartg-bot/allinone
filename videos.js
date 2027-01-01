@@ -377,7 +377,7 @@ c18GjbnZXMw|warm|4-12|Riddle: the lockers|TED-Ed
     pixel: "nonogram", lights: "lights binary", pixelpop: "nonogram", f2l: "rubik",
     slippers: "mates pieces tactics", chessbeats: "tactics mates", chessbuddies: "pieces", chessmatch: "pieces mates tactics", royalgiggle: "pieces mates",
     // coding
-    eightstrings: "scratch", blockcomics: "scratch", scratchquest: "scratch", pyquest: "python pyinput turtle pylists", noodle: "python pyinput pyif pyloops", picnic: "pylists python", pytyping: "typing python", turtleloops: "turtle forloops", loopquest: "until pyloops bugs", funfair: "pyinput codeif python",
+    eightstrings: "scratch", blockcomics: "scratch", scratchquest: "scratch", pyquest: "python pyinput turtle pylists", pythonarcade: "python pyinput pyif forloops pylists", pyhaven: "pyinput pyloops pylists pyfunc", noodle: "python pyinput pyif pyloops", picnic: "pylists python", pytyping: "typing python", turtleloops: "turtle forloops", loopquest: "until pyloops bugs", funfair: "pyinput codeif python",
     pyarcade: "pyinput python inside", robochef: "pyinput codeif pyif forloops", gatekeeper: "until pyloops", pyinterview: "pylists pyfunc bigo", robopet: "until pyloops", ifelif: "pyif codeif", pylogic: "pyif andor", looprunner: "pyloops pyfunc", copypaste: "forloops pyloops",
     blocksmith: "codeif codeloops coding inside",
     coocrew: "coding codeloops", codeislands: "coding codeloops codeif", rooftoprun: "coding", secretpost: "secret coding", loopfair: "codeloops patterns", tubepost: "codeif andor coding", bugbakery: "bugs coding", algobot: "codeloops codeif coding inside", starquest: "coding codeloops", codeartist: "angles turtle coding",
