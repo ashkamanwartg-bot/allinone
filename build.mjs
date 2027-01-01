@@ -461,6 +461,46 @@ const PLACES = {
     times: [["All year", "Weekdays, 5 pm to 8 pm", "6:30 pm to 9:30 pm"], ["All year", "Weekends, 10 am to 1 pm", "11:30 am to 2:30 pm"]],
     help: ["Why does algebra feel sudden in Class 6?", "Letters appear before children see why they are useful. Start with a number trick: think of a number, add 5, double it, take away 10. The answer is always twice the first number. Writing the number as n shows why: 2(n + 5) − 10 = <b>2n</b>. Now the letter has a job."],
     faqs: [["Do you teach CBSE from the NCERT book?", "Yes. Tell us the class and the chapter your child's school is on, and the teacher follows that order. For ICSE or a British school, we follow that syllabus."], ["Does the class time change during the year?", "No. The UAE and India do not change their clocks, so the time stays the same all year. The UAE is an hour and a half behind India. We can move lessons in Ramadan if school hours change."]]
+  },
+  CA: {
+    path: "/classes/online-math-tutor-canada/", crumb: "Online math tutor, Canada", title: "Online Math Tutor for Kids in Canada: Grades 3 to 9", h1: "Online math tutor for kids in Canada",
+    intro: "Live math lessons that follow your child's grade and province, with a teacher in India. Lessons are on weekend mornings, one to one or in a small group of up to 6.",
+    heading: "What to be sure of in each grade", head: ["Grade in Ontario", "What to be sure of", "Practise free", "Class plan"],
+    years: [["Grade 3", "The 2, 5 and 10 times tables, sharing equally and first fractions, before the EQAO test in spring", ["Times tables", "/multiplication-division/"], "c3"], ["Grade 4", "Every times table up to 10 × 10, and the division facts that match", ["Fractions", "/fractions/"], "c4"], ["Grade 5", "Times tables up to 12 × 12, and how fractions, decimals and percents match", ["Decimals", "/decimals/"], "c5"],
+      ["Grade 6", "Negative numbers, ratios and percents of a number, before the EQAO test in spring", ["Percentages and ratio", "/percentages-ratio/"], "c6"], ["Grade 7", "Multiplying and dividing fractions, and adding negative numbers", ["Fractions", "/fractions/"], "c7"], ["Grades 8 and 9", "Equations, graphs of straight lines and the Pythagorean theorem", ["Algebra", "/algebra/"], "c8"]],
+    times: [["Toronto, winter", "Weekends, 8 am to 11 am", "6:30 pm to 9:30 pm"], ["Toronto, summer", "Weekends, 8 am to 11 am", "5:30 pm to 8:30 pm"], ["Vancouver, all year", "Weekends, 7 am to 9 am", "7:30 pm to 9:30 pm"]],
+    help: ["Why does my child say −8 is bigger than −3?", "Eight is bigger than three, so the same rule feels right below zero. Use the weather. A day at −8 °C is colder than a day at −3 °C, so −8 is the <b>smaller</b> number. Draw a thermometer, mark both days and ask which one is lower. Then ask how many degrees it must warm up to go from −8 to −3. That is <b>5</b>."],
+    faqs: [["Do you follow the Ontario curriculum?", "Yes. If you live in another province, tell us which one and what the class is learning now, and the teacher follows that. Grades do not match exactly from one province to the next."], ["Can you help my child get ready for EQAO?", "Yes. Ontario tests math in Grades 3, 6 and 9. The teacher works on the topics behind the test, then uses sample questions so the computer format feels familiar. We do not promise a result."]]
+  },
+  AU: {
+    path: "/classes/online-maths-tutor-australia/", crumb: "Online maths tutor, Australia", title: "Online Maths Tutor in Australia: Years 3 to 10", h1: "Online maths tutor for children in Australia",
+    intro: "Live maths lessons after school, for Years 3 to 10. The teacher follows the Australian Curriculum and is in India, where it is still daytime when your child gets home.",
+    heading: "What to be sure of in each year", head: ["Year", "What to be sure of", "Practise free", "Class plan"],
+    years: [["Year 3", "The 2, 3, 4, 5 and 10 times tables, and fractions such as one third", ["Times tables", "/multiplication-division/"], "c3"], ["Year 4", "Quick times tables, equivalent fractions, tenths and hundredths", ["Fractions", "/fractions/"], "c4"], ["Year 5", "Factors, multiples, decimals and common percentages", ["Factors and primes", "/factors-primes/"], "c5"],
+      ["Year 6", "Negative numbers, prime numbers, and a fraction or percentage of an amount", ["Percentages and ratio", "/percentages-ratio/"], "c6"], ["Years 7 and 8", "Adding negative numbers, ratios, linear equations and Pythagoras' theorem", ["Algebra", "/algebra/"], "c7"], ["Years 9 and 10", "Quadratics, trigonometry and simultaneous equations", ["Geometry", "/geometry/"], "c9"]],
+    times: [["Sydney and Melbourne, daylight saving", "Weekdays, 4 pm to 7 pm", "10:30 am to 1:30 pm"], ["Sydney and Melbourne, winter", "Weekdays, 4 pm to 7 pm", "11:30 am to 2:30 pm"], ["Brisbane, all year", "Weekdays, 4 pm to 7 pm", "11:30 am to 2:30 pm"], ["Perth, all year", "Weekdays, 4 pm to 7 pm", "1:30 pm to 4:30 pm"]],
+    help: ["Why does my child think 0.35 is bigger than 0.4?", "They see 35 and 4, and 35 is more. Write both numbers to the same length: 0.35 and 0.<b>40</b>. Now it is 35 hundredths against 40 hundredths, so <b>0.4 is bigger</b>. Money helps too: $0.40 buys more than $0.35. <a href=\"/decimals/\">Practise comparing decimals</a>."],
+    faqs: [["Can you help with NAPLAN numeracy?", "Yes. Children sit NAPLAN in Years 3, 5, 7 and 9, and in 2027 it runs from 10 to 22 March. <a href=\"/parents/naplan-numeracy-practice/\">See what the numeracy test covers and how to practise</a>."], ["Can lessons be on a school day?", "Yes. India is behind Australia, so late afternoon for your child is the middle of the day for the teacher. Weekday lessons after school are easy to arrange."]]
+  },
+  SG: {
+    path: "/classes/online-maths-tuition-singapore/", crumb: "Online maths tuition, Singapore", title: "Online Maths Tuition in Singapore: P3 to Sec 2, PSLE", h1: "Online maths tuition for children in Singapore",
+    intro: "Live maths tuition on weekday evenings, from Primary 3 to Secondary 2. The teacher follows the Ministry of Education syllabus, one to one or in a small group of up to 6.",
+    heading: "What to be sure of in each level", head: ["Level", "What to be sure of", "Practise free", "Class plan"],
+    years: [["Primary 3", "The 6, 7, 8 and 9 times tables, and equivalent fractions", ["Times tables", "/multiplication-division/"], "c3"], ["Primary 4", "Factors and multiples, mixed numbers, and decimals to three places", ["Factors and primes", "/factors-primes/"], "c4"], ["Primary 5", "Multiplying fractions, percentage, rate, and the area of a triangle", ["Fractions", "/fractions/"], "c5"],
+      ["Primary 6", "Ratio, average, first algebra, circles, and percentage increase and decrease, ready for the PSLE", ["Percentages and ratio", "/percentages-ratio/"], "c6"], ["Secondary 1", "Negative numbers, algebra and linear equations", ["Algebra", "/algebra/"], "c7"], ["Secondary 2", "Expanding and factorising, graphs and Pythagoras' theorem", ["Coordinates", "/coordinates/"], "c8"]],
+    times: [["All year", "Weekdays, 5 pm to 8 pm", "2:30 pm to 5:30 pm"], ["All year", "Weekends, 10 am to 1 pm", "7:30 am to 10:30 am"]],
+    help: ["My child mixes up ratios and fractions. What can I do?", "Ali and Ben share $60 in the ratio 2 : 3. Many children say Ali gets 2/3. Draw the bar model: 2 boxes for Ali and 3 for Ben. There are 5 boxes in all, so each box is $12 and Ali gets 2/5, which is <b>$24</b>. Ask \"How many boxes altogether?\" before anything else."],
+    faqs: [["Do you teach the new PSLE maths syllabus?", "Yes. In the syllabus used for the PSLE since 2026, ratio and average are taught in Primary 6, and speed is no longer a primary topic. If you practise with older papers, skip the speed questions."], ["Do you teach bar models?", "Yes. We draw the model first and write the sums after it. In Primary 6 we show how the same model turns into an equation, which helps in Secondary 1."]]
+  },
+  SA: {
+    path: "/classes/online-maths-tuition-saudi-arabia/", crumb: "Online maths tuition, Saudi Arabia", title: "Online CBSE Maths Tuition in Saudi Arabia: Fees and Times", h1: "Online maths tuition for children in Saudi Arabia",
+    intro: "Live CBSE maths tuition after school for children in Riyadh, Jeddah, Dammam and across Saudi Arabia. We follow your child's textbook, one to one or in a small group of up to 6.",
+    heading: "What to be sure of in each class", head: ["Class", "What to be sure of", "Practise free", "Class plan"],
+    years: [["Class 4", "Long multiplication, division with remainders and equivalent fractions", ["Fractions", "/fractions/"], "c4"], ["Class 5", "Decimals, factors and multiples", ["Decimals", "/decimals/"], "c5"], ["Class 7", "Negative numbers, simple equations, and lines and angles", ["Angles and shapes", "/geometry/"], "c7"],
+      ["Class 8", "Linear equations, squares and cubes, and percentages", ["Algebra", "/algebra/"], "c8"], ["Class 9", "Polynomials, coordinate geometry and triangles", ["Coordinates", "/coordinates/"], "c9"], ["Class 10", "Quadratics, trigonometry and statistics for the board exam", ["Statistics", "/statistics/"], "c10"]],
+    times: [["All year", "Sunday to Thursday, 5 pm to 8 pm", "7:30 pm to 10:30 pm"], ["All year", "Saturday, 10 am to 1 pm", "12:30 pm to 3:30 pm"]],
+    help: ["My child knows the formula but cannot start a word problem. Why?", "The hard part is turning words into maths, so practise only that. A rectangle is 4 cm longer than it is wide, and its perimeter is 28 cm. Name the width w, so the length is w + 4. Going all the way round gives 2(w + w + 4) = 28, so the width is <b>5 cm</b> and the length is <b>9 cm</b>. Ask your child to stop after writing the equation, and do five of those before solving any."],
+    faqs: [["Do you teach CBSE from the NCERT book?", "Yes. Tell us the class and the chapter your child's school is on, and the teacher follows that order. For a British, American or other school, we follow that syllabus."], ["Does the class time change during the year?", "No. Saudi Arabia and India do not change their clocks, so the time stays the same all year. Saudi Arabia is two and a half hours behind India. We can move lessons in Ramadan if school hours change."]]
   }
 };
 
@@ -766,9 +806,9 @@ ${booking({ course: web })}`);
 }
 
 function placePage(k) {
-  const p = PLACES[k], f = n => ABROAD.fee(k, n), at = id => COURSES.find(c => c.id === id), low = at("c5"), high = at("c10"), where = SITE.countries[k][0], math = k === "US" ? "math" : "maths";
+  const p = PLACES[k], f = n => ABROAD.fee(k, n), at = id => COURSES.find(c => c.id === id), low = at("c5"), high = at("c10"), where = SITE.countries[k][0], math = k === "US" || k === "CA" ? "math" : "maths", top = { GB: "Year 9", US: "Grade 8", CA: "Grade 8", AU: "Year 8", SG: "Secondary 2" }[k] || "Class 8";
   const faqs = [
-    [`How much does an online ${math} tutor cost in ${where}?`, `With LearnFun, a one-hour class up to ${k === "GB" ? "Year 9" : k === "US" ? "Grade 8" : "Class 8"} is ${f(low.group1)} in a small group or ${f(low.one1)} one to one. For older students it is ${f(high.group1)} or ${f(high.one1)}. Longer courses cost a little less a class and shorter ones a little more.`],
+    [`How much does an online ${math} tutor cost in ${where}?`, `With LearnFun, a one-hour class up to ${top} is ${f(low.group1)} in a small group or ${f(low.one1)} one to one. For older students it is ${f(high.group1)} or ${f(high.one1)}. Longer courses cost a little less a class and shorter ones a little more.`],
     ...p.faqs, ["Is the first class free?", "Yes. The demo is a normal class with a real teacher, and you do not need to give any payment details."]
   ];
   return html({
@@ -895,7 +935,7 @@ function guidePage(g) {
   const to = `/parents/${g.slug}/`;
   return html({
     kind: "listing", path: to, crumb: g.crumb, title: `${g.q} | LearnFun`, description: fill(g.short).slice(0, 290).replace(/\s+\S*$/, ""),
-    schema: [ORG, { "@type": "Article", headline: g.q, description: fill(g.short), url: BASE + to, dateModified: GUIDES_UPDATED, author: { "@id": ORG["@id"] }, publisher: { "@id": ORG["@id"] }, image: BASE + "/assets/og.jpg" }, crumbs([["Home", "/"], ["Help for parents", "/parents/"], [g.crumb, to]])]
+    schema: [ORG, { "@type": "Article", headline: g.q, description: fill(g.short), url: BASE + to, dateModified: g.updated || GUIDES_UPDATED, author: { "@id": ORG["@id"] }, publisher: { "@id": ORG["@id"] }, image: BASE + "/assets/og.jpg" }, crumbs([["Home", "/"], ["Help for parents", "/parents/"], [g.crumb, to]])]
   }, `${lead([["Home", "/"], ["Help for parents", "/parents/"]], g.q, fill(g.short), "pink")}
 <article class="wrap course guide">${grid(g.table)}
 ${g.parts.map(([h, body]) => `<section><h2>${esc(h)}</h2>${body.map(b => Array.isArray(b) ? `<ul class="ticks">${b.map(x => `<li>${rich(x)}</li>`).join("")}</ul>` : `<p>${rich(b)}</p>`).join("")}</section>`).join("\n")}

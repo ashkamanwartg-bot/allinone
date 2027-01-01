@@ -67,6 +67,30 @@ window.GUIDES = [
     next: [["All multiplication and division games", "/multiplication-division/"], ["Class 3 maths plan", "/classes/class-3-maths/"]]
   },
   {
+    slug: "year-4-multiplication-check", q: "How do we practise for the Year 4 times tables check?", crumb: "Year 4 multiplication check", updated: "2027-01-01",
+    short: "Five minutes a day is enough. The check has 25 questions on the 2 to 12 times tables, with 6 seconds for each answer. Learn the facts without a timer first, and give most of the time to the 6, 7, 8, 9 and 12 times tables, because those come up most. Add a timer only in the last few weeks.",
+    table: [["When", "What to practise"], ["January", "The 2, 5, 10 and 11 times tables, then 3 and 4"], ["February and March", "The 6, 8 and 9 times tables"], ["April", "The 7 and 12 times tables"], ["May", "All of them mixed, 25 at a time, with 6 seconds each"], ["June 2027", "Schools run the check in the two weeks from Monday 7 June"]],
+    parts: [
+      ["What happens in the check", ["Children in Year 4 in England take it at school, on a computer or tablet. They see a question such as 7 × 8 and type the answer. There is a short gap before the next one. The whole check takes about five minutes, and there is no pass mark."]],
+      ["Use a fact you know to find one you do not", [["6 × 7: you know 5 × 7 is 35, so add one more 7 to get 42.", "9 × 8: you know 10 × 8 is 80, so take away one 8 to get 72.", "12 × 6: add 10 × 6 and 2 × 6, which is 60 + 12 = 72.", "8 × 7: double 4 × 7, so 28 becomes 56."]]],
+      ["Free practice here", ["Learn one table at a time in [Numo](/play/numo/). When your child knows most of them, race in [Math Ninja Dojo](/#app=ninja)."]],
+      ["If the timer upsets your child", ["Turn it off. Six seconds is plenty once a fact is known, so go back to the tables that are slow and learn those calmly. Ask the teacher about extra help too, because schools can make changes for children who need them."]]
+    ],
+    next: [["The best order to learn times tables", "/parents/learn-times-tables/"], ["Online maths tutor in the UK", "/classes/online-maths-tutor-uk/"]]
+  },
+  {
+    slug: "naplan-numeracy-practice", q: "How should my child practise for NAPLAN numeracy?", crumb: "NAPLAN numeracy", updated: "2027-01-01",
+    short: "Practise last year's maths, not harder maths. Most NAPLAN questions use what children learned in earlier school years. In 2027 the tests run from 10 to 22 March. Three short sessions a week are enough: mixed questions, one weak topic, and a little time with the official practice site so the computer format feels familiar.",
+    table: [["Year", "Topics to be sure of", "Calculator"], ["Year 3", "Adding, taking away, the 2 times table, halves and quarters", "No"], ["Year 5", "Times tables, equivalent fractions, tenths and hundredths", "No"], ["Year 7", "Decimals, percentages, and adding fractions", "Yes, for most of the test"], ["Year 9", "Negative numbers, ratios, linear equations and Pythagoras' theorem", "Yes, for most of the test"]],
+    parts: [
+      ["A plan for the weeks before March", [["First week: try some past questions with no timer, and write down each topic that goes wrong.", "Next weeks: practise one of those topics at a time.", "Last two weeks: mix the topics, then use the public demonstration site on the NAPLAN website."]]],
+      ["Questions children often rush", [["Which is bigger, 0.35 or 0.4? Write 0.4 as 0.40 first.", "How much change? Count up from the price to the money paid.", "How long is it from 9:45 to 11:10? Go to 10:00 first, then count on."]]],
+      ["Free practice here", ["Year 3 and 5 children can use [times tables](/multiplication-division/) and [fractions](/fractions/). Year 7 and 9 children can use [percentages and ratio](/percentages-ratio/) and [algebra](/algebra/)."]],
+      ["What not to do", ["Do not set a full test every day. NAPLAN shows how a child is going at one point in the year. It is not a test they pass or fail. Check dates and rules with your school, because LearnFun does not run NAPLAN."]]
+    ],
+    next: [["Online maths tutor in Australia", "/classes/online-maths-tutor-australia/"], ["Free maths check: eight questions", "/maths-check/"]]
+  },
+  {
     slug: "coding-age", q: "What age should a child start coding?", crumb: "Best age for coding",
     short: "Children can start from about 5 with puzzles about order and patterns, from 7 with block coding such as Scratch, and from 10 or 11 with typed Python. Age matters less than interest. A child who likes building things and can follow three steps in order is ready to begin.",
     table: [["Age", "Good first step", "What they can make"], ["5 to 7", "Sequencing and logic games", "A story in the right order"], ["7 to 10", "Scratch", "A game with a score"], ["10 to 12", "Python", "A quiz or guessing game"], ["12 and up", "Python or web pages", "A website, a game or a small AI project"]],
