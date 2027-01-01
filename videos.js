@@ -342,7 +342,7 @@ c18GjbnZXMw|warm|4-12|Riddle: the lockers|TED-Ed
   // Which sets go with an app, the closest first. The page builder stops if an app is missing here.
   const FOR_APP = {
     // warm-ups and mixed maths
-    comicclub: "longdiv slope powers roots", blockparty: "tens add subtract shapes measure", toughnuts: "counting add subtract patterns shapes", mathquest5: "decimals fracadd volume coords longdiv", ahaline: "zero primes infinity golden codes",
+    comicclub: "longdiv slope powers roots", blockparty: "tens add subtract shapes measure", toughnuts: "counting add subtract patterns shapes", hornok: "tens add subtract times shapes", mathquest5: "decimals fracadd volume coords longdiv", ahaline: "zero primes infinity golden codes",
     skyislands: "tens add subtract patterns measure time", mathquest: "area ratio fracops equations chance", mathquest7: "slope percent equations functions circles chance", mathquest8: "systems slope powers quadratics functions",
     campfive: "fracadd decimals volume coords longdiv", galaxy: "add times fractions algebra pythagoras fast", mathwarmup: "add times fractions decimals algebra fast", pip: "bonds counting tens patterns", starlab: "tens add subtract counting patterns",
     cove: "counting add time measure divide", safari: "shapes counting patterns measure", mathexplorers: "counting add subtract shapes", toyshop: "counting add time measure fractions", starkitchen: "patterns moves equiv algebra fast add",
