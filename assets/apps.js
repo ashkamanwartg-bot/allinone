@@ -39,6 +39,7 @@ window.APPS = [
   { id: "comicclub", title: "Math Comic Club", subject: "maths", topic: "Warm-ups and mixed practice", grades: [5, 8], about: "19 hands-on comic worlds on long division, slope, exponents and radicals, with boss battles. For grades 5, 7 and 8.", url: "/play/math-comic-club/" },
   { id: "blockparty", title: "Block Party", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "All of Grade 1 maths in 96 hands-on lessons, with lesson plans, answers and worksheets for teachers.", url: "/play/block-party/" },
   { id: "toughnuts", title: "Tough Nuts", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "42 Grade 1 maths lessons for quick children. Pick a peanut, walnut or coconut, and crack hard questions into small steps.", url: "/play/tough-nuts/" },
+  { id: "hornok", title: "Horn OK Maths", subject: "maths", topic: "Warm-ups and mixed practice", grades: [2, 2], about: "All of Grade 2 maths on a truck road trip: 47 hands-on lessons, fresh questions in three gears, and plans, answers and worksheets for teachers.", url: "/play/horn-ok-maths/" },
   { id: "skyislands", title: "Sky Islands", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "Australian Year 1 maths: over 100 skills at Easy, Medium and Hard, logic puzzles and a teacher's dashboard.", url: "/play/sky-islands/" },
   { id: "pip", title: "Pip's Outback Maths Arcade", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "Ten-frames, make 10, patterns, skip counting and Australian coins.", url: PIP },
   { id: "starlab", title: "STARLAB Year 1", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "Harder Year 1 maths for quick learners: 16 chapters, 160 levels and 30 mixed units.", url: "/play/starlab-year-1/" },
@@ -337,7 +338,7 @@ window.APPS = [
 // ---------- WHICH APPS COME FIRST ----------
 // 1. BEST: the strongest apps, in this order. The first eight are also the big cards on the home page and at the top of /play/.
 const BEST = [
-  "comicclub", "blockparty", "eightstrings", "logicgrove", "mathquest5", "pyquest", "blocksmith", "ahaline", "inkworld", "toughnuts", "pythonarcade", "pyhaven",
+  "comicclub", "blockparty", "hornok", "eightstrings", "logicgrove", "mathquest5", "pyquest", "blocksmith", "ahaline", "inkworld", "toughnuts", "pythonarcade", "pyhaven",
   "skyislands", "numbernights", "mathquest", "mathquest7", "mathquest8", "goosepost", "campfive", "soundcheck", "shapeshift", "fairgo", "numo", "mathorchard", "forge",
   "centum", "coocrew", "codeislands", "blockcomics", "scratchquest", "noodle", "codekids", "picnic", "hunch", "gradientquest",
   "midnightline", "puzzlequest", "glim", "lanterns", "pon", "slippers", "chessbeats", "spellbeat", "yaks", "wordwind"
