@@ -22,7 +22,9 @@ const dataOf=(id,n)=>profile.stats[key(id,n)]||{};
 const stars=()=>Object.values(profile.stats).filter(x=>x.won).length;
 const size=id=>LEVELS[id].length;
 const total=sum(ids.map(size));
-const completed=(id,t=-1)=>LEVELS[id].filter((_,n)=>(t<0||(id==='chess'?chessCourse.tier(n):tierOf(n))===t)&&dataOf(id,n).won).length;
+const difficulty=(id,n)=>id==='chess'?chessCourse.tier(n):Math.min(2,tierOf(n));
+const inTier=(id,t)=>t<0?size(id):LEVELS[id].filter((_,n)=>difficulty(id,n)===t).length;
+const completed=(id,t=-1)=>LEVELS[id].filter((_,n)=>(t<0||difficulty(id,n)===t)&&dataOf(id,n).won).length;
 const isFav=id=>profile.favorites.includes(id);
 function save(){
  try{localStorage.setItem(storageKey,JSON.stringify(profile));storageOk=true}
@@ -43,7 +45,7 @@ function streak(){
  return days;
 }
 function nextBoard(id,t=-1){
- const prior=profile.last[id],matches=n=>n!==undefined&&(t<0||(id==='chess'?chessCourse.tier(n):tierOf(n))===t);
+ const prior=profile.last[id],matches=n=>n!==undefined&&(t<0||difficulty(id,n)===t);
  if(matches(prior)&&!dataOf(id,prior).won)return prior;
  const n=id==='chess'?(chessCourse.order.find(i=>matches(i)&&!dataOf(id,i).won)??-1):LEVELS[id].findIndex((_,i)=>matches(i)&&!dataOf(id,i).won);
  return n<0?(matches(prior)?prior:Math.max(0,t*perTier)):n;
@@ -100,6 +102,7 @@ function hero(){
     <div class="hero-text"><h1>Logic <span>Lagoon</span></h1>
     <p>${ids.length} games. ${total} puzzles. One big adventure!</p>
     ${btn('surprise',icon('dice',25)+'Surprise me','','sun surprise')}</div>
+    ${document.querySelector('meta[name="quest-library"]') ? `<a class="quest-link" href="Puzzle-Quest.html">${icon('book',20)} Puzzle Quest</a>` : ''}
     <i class="twinkle t1"></i><i class="twinkle t2"></i><i class="twinkle t3"></i>
  </section>`;
 }
@@ -108,7 +111,7 @@ function levelFilter(){
  <select id="filter" aria-label="Starting difficulty">${['All levels',...tiers].map((v,i)=>`<option value="${i-1}" ${i-1===filter?'selected':''}>${v}</option>`).join('')}</select>${icon('down',17)}</label>`;
 }
 function card(id){
- const g=games[id],n=nextBoard(id,filter),done=completed(id,filter),count=filter===-1?size(id):size(id)/tiers.length;
+ const g=games[id],n=nextBoard(id,filter),done=completed(id,filter),count=inTier(id,filter);
  return `<article class="card theme-${id} ${comicGames.includes(id)?'comic-card':''}">
  <a href="#play/${id}/${n}" class="card-link" aria-label="Play ${g.title}, ${levelName(n,id)}">
  <div class="scene">${art(id)}${comicGames.includes(id)&&!done?'<span class="new-tag">NEW!</span>':''}${done?`<span class="ribbon">${icon('star',18)} ${done} / ${count}</span>`:''}</div>
@@ -180,7 +183,7 @@ function onAction(action,el){
  }
  if(action==='stars'){go('progress');return}
  if(action==='surprise'){
-   const pool=ids.filter(id=>completed(id,filter)<(filter===-1?size(id):size(id)/tiers.length));
+   const pool=ids.filter(id=>completed(id,filter)<(inTier(id,filter)));
    const set=pool.length?pool:ids,id=set[Math.floor(Math.random()*set.length)];
    go('play/'+id+'/'+nextBoard(id,filter));return;
  }
@@ -238,5 +241,6 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden)sound.quiet();
 });
 if(!location.hash&&$('meta[name="start-game"][content="match"]'))location.replace('#match');
+else if(!location.hash&&$('meta[name="start-game"][content="bridge"]'))location.replace('#play/bridge/'+nextBoard('bridge'));
 else if(!location.hash&&$('meta[name="start-game"][content="chess"]'))location.replace('#play/chess/'+nextBoard('chess'));
 else route();

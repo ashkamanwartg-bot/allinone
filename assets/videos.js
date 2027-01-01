@@ -342,7 +342,7 @@ c18GjbnZXMw|warm|4-12|Riddle: the lockers|TED-Ed
   // Which sets go with an app, the closest first. The page builder stops if an app is missing here.
   const FOR_APP = {
     // warm-ups and mixed maths
-    comicclub: "longdiv slope powers roots", blockparty: "tens add subtract shapes measure", mathquest5: "decimals fracadd volume coords longdiv", ahaline: "zero primes infinity golden codes",
+    comicclub: "longdiv slope powers roots", blockparty: "tens add subtract shapes measure", toughnuts: "counting add subtract patterns shapes", mathquest5: "decimals fracadd volume coords longdiv", ahaline: "zero primes infinity golden codes",
     skyislands: "tens add subtract patterns measure time", mathquest: "area ratio fracops equations chance", mathquest7: "slope percent equations functions circles chance", mathquest8: "systems slope powers quadratics functions",
     campfive: "fracadd decimals volume coords longdiv", galaxy: "add times fractions algebra pythagoras fast", mathwarmup: "add times fractions decimals algebra fast", pip: "bonds counting tens patterns", starlab: "tens add subtract counting patterns",
     cove: "counting add time measure divide", safari: "shapes counting patterns measure", mathexplorers: "counting add subtract shapes", toyshop: "counting add time measure fractions", starkitchen: "patterns moves equiv algebra fast add",
@@ -352,7 +352,7 @@ c18GjbnZXMw|warm|4-12|Riddle: the lockers|TED-Ed
     hotelforever: "infinity zeno", dots: "counting tens times fractions decimals", lakhs: "big tens", carnival: "integers", foundry: "tens", floatdive: "integers", bloop: "tens", tensfactory: "tens counting",
     // algebra
     goosepost: "algebra integers equations expand", inequality: "inequalities equations", grandgala: "minus imaginary", systems: "systems", radicallab: "roots", slopeformula: "slope", balance: "equations algebra", eqquest: "equations algebra",
-    areafactor: "expand quadratics", funcfactory: "functions slope", skater: "slope", turbo: "equations systems powers", shieldlab: "inequalities minus equations", expdimension: "powers", xray: "systems", slopecity: "slope", funcnotation: "functions", groovecity: "systems",
+    areafactor: "expand quadratics", funcfactory: "functions slope", skater: "slope", turbo: "equations systems powers", shieldlab: "inequalities minus equations", expdimension: "powers", powerfactory: "powers", fusionreactor: "powers", quotientslicer: "powers", rulereactor: "powers", expolab: "powers functions", xray: "systems", slopecity: "slope", funcnotation: "functions", groovecity: "systems",
     // fractions
     soundcheck: "fracadd fractions", fracparts: "fractions fracline", salami: "fractions", hopper: "fracline fractions", ghost: "fractions equiv", fraccircle: "equiv fractions", fracline: "equiv fracline", gumslicer: "zeno fractions fracline", bakery: "equiv fractions",
     // contests, multiplying and dividing

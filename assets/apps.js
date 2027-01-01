@@ -38,6 +38,7 @@ window.APPS = [
   { id: "mathwarmup", title: "Math Warm-Up", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 10], about: "Endless questions that get harder or gentler as you play.", url: "/play/warm-up/" },
   { id: "comicclub", title: "Math Comic Club", subject: "maths", topic: "Warm-ups and mixed practice", grades: [5, 8], about: "19 hands-on comic worlds on long division, slope, exponents and radicals, with boss battles. For grades 5, 7 and 8.", url: "/play/math-comic-club/" },
   { id: "blockparty", title: "Block Party", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "All of Grade 1 maths in 96 hands-on lessons, with lesson plans, answers and worksheets for teachers.", url: "/play/block-party/" },
+  { id: "toughnuts", title: "Tough Nuts", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "42 Grade 1 maths lessons for quick children. Pick a peanut, walnut or coconut, and crack hard questions into small steps.", url: "/play/tough-nuts/" },
   { id: "skyislands", title: "Sky Islands", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "Australian Year 1 maths: over 100 skills at Easy, Medium and Hard, logic puzzles and a teacher's dashboard.", url: "/play/sky-islands/" },
   { id: "pip", title: "Pip's Outback Maths Arcade", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "Ten-frames, make 10, patterns, skip counting and Australian coins.", url: PIP },
   { id: "starlab", title: "STARLAB Year 1", subject: "maths", topic: "Warm-ups and mixed practice", grades: [1, 1], about: "Harder Year 1 maths for quick learners: 16 chapters, 160 levels and 30 mixed units.", url: "/play/starlab-year-1/" },
@@ -154,6 +155,11 @@ window.APPS = [
   { id: "grandgala", title: "The Grand Gala", subject: "maths", topic: "Algebra", grades: [7, 11], about: "See why minus times minus is plus, and meet i as a quarter turn.", url: NIGHTS + "night12-grand-gala/" },
   { id: "systems", title: "Systems Quest", subject: "maths", topic: "Algebra", grades: [8, 9], about: "Find where two lines meet, by graphing, substitution and elimination.", url: "/play/systems-quest/", laptop: true },
   { id: "shieldlab", title: "Inequality Shield Lab", subject: "maths", topic: "Algebra", grades: [8, 10], about: "See why the sign flips, then draw solutions on a number line.", url: "/play/games/inequality-shield-lab/" },
+  { id: "powerfactory", title: "Power Factory", subject: "maths", topic: "Algebra", grades: [7, 9], about: "Forge powers from factor blocks, then tell −3² from (−3)².", url: "/play/games/power-factory/" },
+  { id: "fusionreactor", title: "Fusion Reactor", subject: "maths", topic: "Algebra", grades: [8, 9], about: "Fuse, stack and copy powers to find the rules for multiplying them.", url: "/play/games/fusion-reactor/" },
+  { id: "quotientslicer", title: "Quotient Slicer", subject: "maths", topic: "Algebra", grades: [8, 9], about: "Slice matching factors from a fraction to see how powers divide.", url: "/play/games/quotient-slicer/" },
+  { id: "rulereactor", title: "Exponent Rule Reactor", subject: "maths", topic: "Algebra", grades: [8, 9], about: "Simplify 40 exponent problems one rule at a time, from easy to boss.", url: "/play/games/exponent-rule-reactor/" },
+  { id: "expolab", title: "Expo Lab", subject: "maths", topic: "Algebra", grades: [8, 9], about: "Tinker with growth and decay, then write the rule y = a · bˣ.", url: "/play/games/expo-lab/" },
   { id: "expdimension", title: "Exponent Dimension", subject: "maths", topic: "Algebra", grades: [7, 9], about: "Stack and slice 3D blocks to see the rules for powers, down to negative ones.", url: "/play/games/exponent-dimension/" },
   { id: "xray", title: "Systems X-Ray", subject: "maths", topic: "Algebra", grades: [8, 10], about: "One answer, none or endless? Slide two lines and find out.", url: "/play/games/systems-x-ray/" },
   { id: "radicallab", title: "Radical Lab", subject: "maths", topic: "Algebra", grades: [8, 10], about: "Build a square from tiles to see why √18 is 3√2, then simplify more roots.", url: "/play/radical-lab/" },
@@ -175,7 +181,7 @@ window.APPS = [
   { id: "cubekingdom", title: "Cube Kingdom", subject: "maths", topic: "Geometry", grades: [5, 8], about: "Take 3D buildings apart, jump across zero and balance equations.", url: "/play/puzzle-quest/#book/sky" },
   { id: "unbound", title: "Unbound: How Big Is Infinity?", subject: "maths", topic: "Sets and infinity", grades: [11, 12], about: "An animated lesson on subsets, power sets and why some infinities are bigger than others.", url: "/play/how-big-is-infinity/" },
   { id: "derivlab", title: "DerivLab", subject: "maths", topic: "Calculus", grades: [12, 12], about: "See rates of change, tangents, maxima and minima on moving graphs.", url: "/play/games/derivlab/" },
-  { id: "centum", title: "Centum", subject: "maths", topic: "Class 12 exam practice", grades: [12, 12], about: "Tamil Nadu Class 12 maths from zero: 97 interactive stops, 25 step-by-step lessons on complex numbers, past questions by topic and videos.", url: "/play/centum-maths/" },
+  { id: "centum", title: "Centum", subject: "maths", topic: "Class 12 exam practice", grades: [12, 12], about: "Tamil Nadu Class 12 maths from zero: 97 interactive stops, 82 step-by-step lessons on complex numbers, probability and logic, past questions by topic and videos.", url: "/play/centum-maths/" },
 
   // ---------- MATHS: coordinates ----------
   { id: "constellation", title: "Constellation Connect", subject: "maths", topic: "Coordinates", grades: [5, 7], about: "Plot points in order to draw a constellation.", url: FLIX + "connectTheDots.html" },
@@ -293,7 +299,7 @@ window.APPS = [
   { id: "neuron", title: "Inside a Neuron", subject: "coding", topic: "AI and machine learning", grades: [10, 12], about: "Tilt a line to build AND and OR, then find out why XOR will not fit.", url: "/play/games/binary-neuron/" },
 
   // ---------- SCIENCE ----------
-  { id: "density", title: "Matter and Density Test", subject: "science", topic: "Chemistry", grades: [6, 8], about: "A 70-mark unit test with hints and worked solutions.", url: "https://sajeevtestchemistrygrade8.vercel.app" },
+  { id: "density", title: "Matter and Density Test", subject: "science", topic: "Chemistry", grades: [6, 8], about: "A 70-mark unit test with hints and worked solutions.", url: "/play/matter-and-density-test/" },
   { id: "periodic", title: "Periodic Playground", subject: "science", topic: "Chemistry", grades: [11, 11], about: "NCERT Unit 3: blocks, periodic trends, flashcards and a quiz.", url: "https://class11science1.vercel.app" },
   { id: "atomexplorer", title: "Atom Explorer", subject: "science", topic: "Chemistry", grades: [6, 10], about: "Build a 3D atom of each element and count its protons, neutrons and electrons.", url: "/play/games/atom-explorer/", laptop: true },
   { id: "tellatom", title: "Tell Me Why: The Atom", subject: "science", topic: "Chemistry", grades: [8, 10], about: "What atoms are made of, then a quiz on isotopes and ions.", url: "/play/games/tell-me-why-the-atom/" },
@@ -329,7 +335,7 @@ window.APPS = [
 // ---------- WHICH APPS COME FIRST ----------
 // 1. BEST: the strongest apps, in this order. The first eight are also the big cards on the home page and at the top of /play/.
 const BEST = [
-  "comicclub", "blockparty", "eightstrings", "logicgrove", "mathquest5", "pyquest", "blocksmith", "ahaline", "inkworld",
+  "comicclub", "blockparty", "eightstrings", "logicgrove", "mathquest5", "pyquest", "blocksmith", "ahaline", "inkworld", "toughnuts",
   "skyislands", "numbernights", "mathquest", "mathquest7", "mathquest8", "goosepost", "campfive", "soundcheck", "shapeshift", "fairgo", "numo", "mathorchard", "forge",
   "centum", "coocrew", "codeislands", "blockcomics", "scratchquest", "noodle", "codekids", "picnic", "hunch", "gradientquest",
   "midnightline", "puzzlequest", "glim", "lanterns", "pon", "slippers", "chessbeats", "spellbeat", "yaks", "wordwind"
