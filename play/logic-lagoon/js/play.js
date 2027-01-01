@@ -35,7 +35,7 @@ function readCoach(s){
 }
 function drawBoard(msg=''){
  const s=session;
- if(!msg&&!s.hint&&s.selected===null&&s.game.recovery)s.hint=s.game.recovery(s)||null;
+ if(!msg&&!s.hint&&s.selected===null&&s.game.feedback)msg=s.game.feedback(s);
  if(s.id==='chess'){
    for(const node of $$('.puzzle .chessman,.puzzle .cell'))node.lagoonTween?.cancel();
    s.game.guide=chess.guide(s);
@@ -193,12 +193,13 @@ function levels(t){
  if(session.id==='chess'){chessCourse.menu(t===undefined?chessCourse.page(session.n):t*5);return}
  t??=tierOf(session.n);
  const {id,n}=session;
- openModal('Choose a puzzle',`<div class="tabs">${tiers.map((label,i)=>`<button data-action="tier-${i}" aria-pressed="${i===t}">${label}</button>`).join('')}</div>
+ const labels=id==='bridge'?bridges.names:tiers;
+ openModal('Choose a puzzle',`<div class="tabs ${id==='bridge'?'bridge-tabs':''}">${labels.map((label,i)=>`<button data-action="tier-${i}" aria-pressed="${i===t}">${label}</button>`).join('')}</div>
  <div class="choices">${range(perTier).map(i=>{
    const j=t*perTier+i,r=dataOf(id,j);
-   return btn('level-'+j,(i+1)+(r.won?icon('star',17):r.moves?'•':''),levelName(j)+(r.won?', solved':r.moves?', started':''),j===n?'chosen':'');
+   return btn('level-'+j,(i+1)+(r.won?icon('star',17):r.moves?'•':''),levelName(j,id)+(r.won?', solved':r.moves?', started':''),j===n?'chosen':'');
  }).join('')}</div>
- <p class="muted">${completed(id,t)} of ${perTier} solved · ${games[id].title}</p>`);
+ <p class="muted">${range(perTier).filter(i=>dataOf(id,t*perTier+i).won).length} of ${perTier} solved · ${games[id].title}</p>`);
 }
 function help(){
  const s=session;
@@ -225,6 +226,7 @@ function showWork(id,n,student=false){
 function showFrame(){
  const {s,steps,student,i}=review;
  s.board=steps[i].board;
+ if(student&&s.id==='bridge')s.history=steps.slice(0,i).map(step=>step.board);
  openModal((student?'Saved work':'Solution')+' · '+levelName(s.n,s.id),`<div class="demo theme-${s.id}" inert>${s.game.draw(s,'example')}</div>
  <p class="step-copy">${steps[i].msg}</p>
  <div class="stepper">${icoBtn('prevFrame','back','Previous step')}<b>Step ${i} of ${steps.length-1}</b>${icoBtn('nextFrame','next','Next step')}</div>

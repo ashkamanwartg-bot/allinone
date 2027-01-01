@@ -9,7 +9,7 @@ const spot = (i,w)=>String.fromCharCode(65+i%w)+(Math.floor(i/w)+1);
 const tiers=['Easy','Medium','Hard'];
 const perTier=12;
 const tierOf=n=>Math.floor(n/perTier);
-const levelName=(n,id)=>id==='chess'?chessCourse.label(n):tiers[tierOf(n)]+' '+(n%perTier+1);
+const levelName=(n,id)=>id==='chess'?chessCourse.label(n):(id==='bridge'?bridges.names:tiers)[tierOf(n)]+' '+(n%perTier+1);
 const artId=id=>Object.keys(LEVELS).indexOf(id);
 const paths={
  games:'M7 6h10c2 0 3 2 3.6 5l1.1 6.1a2.5 2.5 0 0 1-4 2.4L14.5 16h-5l-3.2 3.5a2.5 2.5 0 0 1-4-2.4L3.4 11C4 8 5 6 7 6ZM6.5 11h5M9 8.5v5M15.5 12.5h.1M18 10h.1',
@@ -51,6 +51,6 @@ function tools(s,opts){
 }
 function change(s,i,v){s.board[i]=v}
 function newState(id,n){
- const p=LEVELS[id][n],base=games[id],game=base.lesson?{...base,...base.lesson(p)}:base;
+ const p=LEVELS[id][n],base=games[id],game=base.lesson?{...base,...base.lesson(p,n)}:base;
  return {id,n,p,game,board:p.given?.slice()||Array(p.edges?.length||p.answer.length).fill(0),selected:null,tool:1,history:[],hint:null};
 }

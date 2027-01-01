@@ -23,12 +23,25 @@ const problems = [], esc = t => t.replace(/&/g, "&amp;").replace(/"/g, "&quot;")
 for (const g of GAMES) {
   let t = gunzipSync(Buffer.from(part(`id="game-${g.from}">`), "base64")).toString("utf8");
   const lib = name => { if (!LIBS[name]) { problems.push(`${g.title}: no library "${name}"`); return ""; } used.add(name); return `<script src="../lib/${name}.js"></script>`; };
+  const learner = g.learner && t.match(g.learner)?.[1];
+  if (g.learner && !learner) problems.push(`${g.title}: the learner's name is not where it was`);
   for (const [a, b] of g.fix || []) {
     if (a === "sounds") { t = t.replace(/https:\/\/assets\.mixkit\.co\/[^"']+/g, () => b); continue; }
     if (a instanceof RegExp) { const n = [...t.matchAll(new RegExp(a, a.flags + "g"))].length; if (n !== 1) problems.push(`${g.title}: found ${String(a).slice(0, 60)} ${n} times`); t = t.replace(a, () => b); continue; }
     const all = a.startsWith("all:"), find = all ? a.slice(4) : a, n = t.split(find).length - 1;
     if (all ? n < 1 : n !== 1) problems.push(`${g.title}: found "${find.slice(0, 60)}" ${n} times`);
     t = t.replaceAll(find, () => b);
+  }
+  if (learner) {   // a game made for one child becomes a game for any child, and the teacher's PIN is no longer printed beside its lock
+    const n = learner;
+    for (const [r, b] of [[new RegExp(`((?:storage_key|getItem|setItem|removeItem)[^\\n]*?)${n}_`, "gi"), "$1learner_"], [new RegExp(`(🧑‍🚀 |Agent: <span[^>]*>)${n}\\b`, "g"), "$1Player"], [new RegExp(`(Report): ${n}\\b|(Live )${n} `, "g"), "$1$2"],
+      [new RegExp(`,? ?\\b${n}'s (?=[\\p{L}\\d])`, "giu"), m => /^,? /.test(m) ? " " : ""], [new RegExp(`(?:,| for| —)? ${n}\\b`, "gi"), ""], [new RegExp(`\\b${n}\\b(?: • | )?`, "gi"), ""],
+      [/ \((?:PIN:? |Default: )1234\)/g, ""], [/placeholder="PIN \(1234\)"/g, 'placeholder="PIN"'], [/Incorrect PIN(?: — try 1234!|\. Hint: 1234)/g, "That is not the PIN. Try again."], [/<p[^>]*>Tutor Hint: Default PIN is [\s\S]*?<\/p>/g, ""]]) t = t.replace(r, b);
+    if (new RegExp(n, "i").test(t)) problems.push(`${g.title}: still names the learner: ${t.match(new RegExp(`.{30}${n}.{20}`, "i"))?.[0]}`);
+  }
+  if (g.mix) {   // show the choices in a new order each time
+    for (const list of g.mix) { if (!t.includes(list + ".forEach(")) problems.push(`${g.title}: no list called ${list}`); t = t.replaceAll(list + ".forEach(", () => `mixed(${list}).forEach(`); }
+    t = t.replace("<script", () => "<script>function mixed(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }</script>\n<script");
   }
   // No film studios, textbooks, exams or school districts we have no link with. Whole words change everywhere, so the code still agrees with itself.
   for (const [r, b] of [[/pixar/g, "toon"], [/PIXAR/g, "TOON"], [/Pixar/g, "Toon"], [/Disney/g, "Storybook"], [/disney/g, "storybook"], [/DISNEY/g, "STORYBOOK"], [/mcDougal/g, "reference"],

@@ -130,7 +130,8 @@ function animateMove(s,before,changed,from,source){
    const [a,b]=s.p.edges[changed[0]],across=Math.floor(s.p.cells[a]/s.p.w)===Math.floor(s.p.cells[b]/s.p.w);
    const group=$('[data-edge="'+changed[0]+'"]',board);
    const start=from===b?'100%':'0%';
-   for(const band of $$('.rail,.track,.planks',group)){
+   for(const band of $$('.rail,.track,.planks,.plank',group)){
+     if(band.classList.contains('plank')&&band.previousElementSibling===null&&before[changed[0]])continue;
      const origin=across?start+' 50%':'50% '+start;
      easeNode(band,[{transformOrigin:origin,transform:across?'scaleX(0)':'scaleY(0)'},{transformOrigin:origin,transform:'none'}],300);
    }

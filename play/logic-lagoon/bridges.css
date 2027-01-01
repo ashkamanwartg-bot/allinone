@@ -1,0 +1,87 @@
+/* The board is the common coordinate system for islands, lanes and rocks. */
+.board.archipelago{display:block;container-type:size}
+.archipelago :is(.cell,.lane,.rock){
+ position:absolute;
+ --step:min(calc(100cqw / var(--w)),calc(100cqh / var(--h)));
+}
+.archipelago .cell,.archipelago .rock{translate:-50% -50%}
+.archipelago .cell{z-index:3}
+.archipelago .cell:is(.picked,.cue,:focus-visible){z-index:4}
+.archipelago .rock{pointer-events:none;width:calc(.58 * var(--step));z-index:2}
+.archipelago .reef{display:block;width:100%}
+.archipelago .mystery .land{background:linear-gradient(#f5ebff,#cebaff);color:#512b87;border-color:#8960bc;box-shadow:inset 0 3px white,0 0 0 2px #ffedb2,0 4px 0 2px #c78141}
+.archipelago .warning .land{outline:3px solid #db6a09;outline-offset:2px}
+.archipelago .over .land{
+ color:white;background:linear-gradient(#ed4346,#c51b37);border-color:#9c142b;
+ box-shadow:inset 0 3px #ff8d83,0 0 0 2px #fff,0 4px 0 2px #a81731,0 6px 0 3px #1482af55;
+}
+.archipelago .over>small{background:#aa112b}
+.archipelago:not(.many-islands) .cell>small{right:-3px;bottom:-1px;font-size:17px}
+.archipelago .cell>small{z-index:4;white-space:nowrap;pointer-events:none}
+.theme-bridge .stage:not(.solved):has(.over,.conflict):not(:has(.picked)) .feedback.active:not(:has(button)){
+ background:#ffefec;border-left:5px solid #dc2b44;
+}
+.theme-bridge .stage:has(.over,.conflict):not(:has(.picked)) .feedback.active:not(:has(button)) p{color:#871b2a}
+
+.archipelago .lane{
+ --thickness:clamp(5px,calc(.115 * var(--step)),18px);
+ --hit:clamp(20px,calc(.65 * var(--step)),50px);
+ --dot:clamp(2px,calc(.035 * var(--step)),6px);
+ --guide:#17667466;
+ cursor:pointer;touch-action:none;display:flex;align-items:center;justify-content:center;
+}
+.lane.ew{height:var(--hit);translate:0 -50%;--along:90deg;--across:180deg}
+.lane.ns{width:var(--hit);translate:-50% 0;--along:180deg;--across:90deg}
+.lane:not(.built)::before{
+ content:"";border-radius:8px;
+ background:repeating-linear-gradient(var(--along),var(--guide) 0 calc(2 * var(--dot)),transparent calc(2 * var(--dot)) calc(4 * var(--dot)));
+}
+.lane.ew::before{width:100%;height:var(--dot)}
+.lane.ns::before{height:100%;width:var(--dot)}
+.lane.possible{--guide:#fff}
+.lane.built{z-index:1}
+.lane.built .deck{display:flex;gap:clamp(2px,calc(.033 * var(--step)),6px)}
+.lane.built.ew .deck{flex-direction:column;width:100%}
+.lane.built.ns .deck{height:100%}
+.lane .plank{
+ --rail:#7a3b20;--wood:#e99a41;--light:#ffe5a0;--rim:clamp(1px,calc(.16 * var(--thickness)),3px);
+ display:block;background:
+  linear-gradient(var(--across),var(--rail) var(--rim),transparent var(--rim) calc(100% - var(--rim)),var(--rail) calc(100% - var(--rim))),
+  repeating-linear-gradient(var(--along),var(--wood) 0 calc(.55 * var(--thickness)),var(--light) calc(.55 * var(--thickness)) calc(.72 * var(--thickness)));
+ box-shadow:0 2px 0 #0d61794d;
+}
+.lane.ew .plank{height:var(--thickness)}
+.lane.ns .plank{width:var(--thickness)}
+.lane.marked{--guide:#ee6a00;--dot:clamp(4px,calc(.065 * var(--step)),9px)}
+.lane.marked .plank{--wood:#ff810c;--light:#fff0a1;outline:2px solid #fff7c7}
+.lane.conflict .plank,.lane .plank.extra{--rail:#a10b28;--wood:#f42a43;--light:#ffafa5}
+@media(hover:hover){
+ .lane:not(.built):hover{--guide:white}
+ .lane.built:hover .deck{filter:brightness(1.1)}
+}
+@container (max-width:590px){
+ .archipelago.many-islands .cell{
+   width:min(calc(.86 * var(--step)),clamp(48px,calc(.72 * var(--step)),72px));
+   --diameter:min(calc(.58 * var(--step)),clamp(34px,calc(.53 * var(--step)),60px));
+ }
+ .archipelago.many-islands .land{font-size:clamp(13px,calc(.5 * var(--diameter)),28px)}
+}
+@container (max-width:500px){
+ .archipelago.many-islands .cell>small{padding:1px 3px;border-width:1px;transform:none;bottom:-1px;right:-1px}
+ .archipelago.many-islands .full>small{width:1.4em;height:1.4em;padding:0}
+}
+/* Keep the island number readable above its count on the 7–11 column boards. */
+@container (max-width:590px){
+ .archipelago.dense .cell>small{
+   transform:none;border-width:1px;font-size:clamp(10px,calc(.26 * var(--step)),12px);
+   line-height:1;padding:0 2px;top:calc(50% + .38 * var(--diameter));bottom:auto;
+   right:50%;translate:50% 0;
+ }
+ .archipelago.dense .full>small{
+   padding:0;width:1.13em;height:1.13em;top:auto;bottom:0;right:0;translate:none;
+ }
+ .archipelago.dense .land{border-width:1px;box-shadow:inset 0 1px #ffffff85,0 0 0 1px #fff4bf,0 2px 0 1px #c78141}
+ .archipelago.dense .over .land{box-shadow:0 0 0 1.5px white}
+}
+.tabs.bridge-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tabs.bridge-tabs button{padding:0 3px;font-size:clamp(14px,4vw,17px)}
