@@ -358,7 +358,7 @@ c18GjbnZXMw|warm|4-12|Riddle: the lockers|TED-Ed
     // contests, multiplying and dividing
     shapeshift: "nets moves shapes solids", backstage: "combos pascal", fairgo: "divide times", numo: "times fast bigtimes", mathorchard: "times divide", forge: "longdiv decimals fracops", pizzashare: "divide fractions", bus: "divide longdiv",
     boxdiv: "longdiv divide", timesquest: "times fast", orchard: "times bigtimes fast", hopchop: "ptens longdiv", sliceshift: "longdiv ptens", cargocaper: "longdiv decimals fracops", blueprint: "longdiv divide", manipulator: "times divide", robohop: "times codeloops", divisionquest: "divide times",
-    centum: "matrices imaginary calculus", derivlab: "calculus",
+    centum: "matrices imaginary calculus", paperreplay: "matrices imaginary calculus", derivlab: "calculus",
     // factors and patterns
     dotdisco: "primes factors", primes: "primes factors", divisible: "factors", sync: "hcf factors primes", repeat: "codeloops pattern2 factors", growing: "pattern2 gauss", grids: "factors primes magic", stackattack: "gauss squares powers", spiralseason: "pattern2 golden", pinballpyramid: "pascal chance",
     // geometry
