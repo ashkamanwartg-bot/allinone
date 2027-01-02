@@ -139,6 +139,7 @@ const APPS = [
     : f.endsWith("style.css") ? repair(["url(../assets/fonts/", "url(/play/logic-lagoon/assets/fonts/"])(t) : t],
   ["block-party", path.join(LOGIC, "block-party"), ["index.html", "teacher.html", "css", "js", "img", "vendor"]],
   ["horn-ok-maths", path.join(LOGIC, "horn-ok-maths"), ["index.html", "teacher.html", "css", "js", "img", "vendor"]],
+  ["paper-replay", path.join(LOGIC, "paper-replay"), ["index.html", "css", "js", "fonts", "img", "vendor"]],
   ["centum-maths", path.join(LOGIC, "centum-maths"), ["index.html", "css", "js", "fonts", "img", "vendor"]],
   // SpeakQuest: one set of files, two games. Each starts on its own grade
   ...[["story-island", "grade2.html", "share-island.jpg"], ["pitch-city", "grade8.html", "share-city.jpg"]].map(([name, page, picture]) => [name, path.join(LOGIC, "speak-quest"), [page, picture, "style.css", "game.js", "lessons.js", "menu.js", "sound.js", "spinner.js", "island.webp", "city.webp", "tiles.webp", "fredoka.woff2", "nunito.woff2", "space-grotesk.woff2", "fredoka-license.txt", "nunito-license.txt", "space-grotesk-license.txt"], null, page]),

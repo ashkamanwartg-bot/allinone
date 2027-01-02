@@ -182,6 +182,7 @@ window.APPS = [
   { id: "cubekingdom", title: "Cube Kingdom", subject: "maths", topic: "Geometry", grades: [5, 8], about: "Take 3D buildings apart, jump across zero and balance equations.", url: "/play/puzzle-quest/#book/sky" },
   { id: "unbound", title: "Unbound: How Big Is Infinity?", subject: "maths", topic: "Sets and infinity", grades: [11, 12], about: "An animated lesson on subsets, power sets and why some infinities are bigger than others.", url: "/play/how-big-is-infinity/" },
   { id: "derivlab", title: "DerivLab", subject: "maths", topic: "Calculus", grades: [12, 12], about: "See rates of change, tangents, maxima and minima on moving graphs.", url: "/play/games/derivlab/" },
+  { id: "paperreplay", title: "Paper Replay", subject: "maths", topic: "Class 12 exam practice", grades: [12, 12], about: "A full Tamil Nadu Class 12 maths test solved step by step: moving pictures, what to write for full marks, formulas and 108 practice questions.", url: "/play/paper-replay/" },
   { id: "centum", title: "Centum", subject: "maths", topic: "Class 12 exam practice", grades: [12, 12], about: "Tamil Nadu Class 12 maths from zero: 97 interactive stops, 82 step-by-step lessons on complex numbers, probability and logic, past questions by topic and videos.", url: "/play/centum-maths/" },
 
   // ---------- MATHS: coordinates ----------
@@ -340,7 +341,7 @@ window.APPS = [
 const BEST = [
   "comicclub", "blockparty", "hornok", "eightstrings", "logicgrove", "mathquest5", "pyquest", "blocksmith", "ahaline", "inkworld", "toughnuts", "pythonarcade", "pyhaven",
   "skyislands", "numbernights", "mathquest", "mathquest7", "mathquest8", "goosepost", "campfive", "soundcheck", "shapeshift", "fairgo", "numo", "mathorchard", "forge",
-  "centum", "coocrew", "codeislands", "blockcomics", "scratchquest", "noodle", "codekids", "picnic", "hunch", "gradientquest",
+  "centum", "paperreplay", "coocrew", "codeislands", "blockcomics", "scratchquest", "noodle", "codekids", "picnic", "hunch", "gradientquest",
   "midnightline", "puzzlequest", "glim", "lanterns", "pon", "slippers", "chessbeats", "spellbeat", "yaks", "wordwind"
 ];
 // 2. Everything else, in the order above.
